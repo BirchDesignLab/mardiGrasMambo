@@ -29,3 +29,28 @@ test("needsReload", () => {
   assert.equal(needsReload({ currentVersion: undefined, fetchedVersion: "b" }), false);
   assert.equal(needsReload({ currentVersion: "", fetchedVersion: "b" }), false);
 });
+
+test("sw: build.json goes network-first only for the no-store update check", async () => {
+  const { readFileSync } = await import("node:fs");
+  const vm = await import("node:vm");
+  const src = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8")
+    .replace("/*VERSION*/", '"v1"').replace("/*PRECACHE*/", "[]");
+  let handler;
+  const origin = "https://example.test";
+  const cached = new Response("cached");
+  const fetched = new Response("network");
+  const sandbox = {
+    URL, Response,
+    self: { location: { origin }, addEventListener: (t, f) => { if (t === "fetch") handler = f; } },
+    caches: { match: async () => cached },
+    fetch: async () => fetched,
+  };
+  vm.runInNewContext(src, sandbox);
+  const ask = async (cache) => {
+    let p;
+    handler({ request: { method: "GET", url: origin + "/build.json", cache, mode: "cors" }, respondWith: (x) => { p = x; } });
+    return p;
+  };
+  assert.equal(await ask("no-store"), fetched);
+  assert.equal(await ask("default"), cached);
+});

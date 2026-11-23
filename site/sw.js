@@ -21,8 +21,9 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // build.json is how an open page learns a newer build exists, so ask the network first.
-  if (url.pathname.endsWith("/build.json")) {
+  // The update check (fetch with cache: no-store) asks the network first. The page's own load of
+  // build.json is answered from the cache like everything else, so it matches the cached page version.
+  if (url.pathname.endsWith("/build.json") && req.cache === "no-store") {
     event.respondWith(fetch(req).catch(() => caches.match(req, { ignoreSearch: true })));
     return;
   }
