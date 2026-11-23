@@ -46,7 +46,7 @@ test("formatDate and formatTime", () => {
 
 test("STATUS labels and meanings", () => {
   assert.deepEqual(STATUS.confirmed, { label: "Confirmed", meaning: "Read on the organiser's or the city's page." });
-  assert.deepEqual(STATUS.reported, { label: "Reported", meaning: "Listed by a news or tourism source. Not yet read on the organiser's or the city's page." });
+  assert.deepEqual(STATUS.reported, { label: "Reported", meaning: "A source gives this date, but it is not yet confirmed on the organiser's or the city's page." });
   assert.deepEqual(STATUS.expected, { label: "Expected", meaning: "Worked out from this parade's usual slot. Not yet published." });
 });
 
@@ -185,4 +185,16 @@ test("no em dash in generated text", () => {
   const odd = feature({ review: "unreviewed", directionKnown: false });
   const text = JSON.stringify([rows, STATUS, TAG_LABELS, routeInfo(rows[0], undefined, 2027), routeInfo({}, odd, 2027)]);
   assert.ok(!text.includes(EM));
+});
+
+test("an expected row with no usual time does not call the missing time usual", () => {
+  const data = {
+    sources: {},
+    parades: [{ id: "a", name: "A", region: "r", city: "C", counties: [], organiser: null, tags: ["day"],
+      slot: { type: "offset", days: -3 }, usualTime: null, follows: null, route: { status: "none", group: null, note: "" }, years: {} }],
+  };
+  const [row] = paradeRows(data, 2027, "2027-01-01");
+  assert.equal(row.status, "expected");
+  assert.equal(row.timeText, "Time not published");
+  assert.equal(row.timeIsUsual, false);
 });

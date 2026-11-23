@@ -17,7 +17,9 @@ Background: `docs/04-recommendation.md` (Step 1), `docs/decisions.md` ("Plain, n
 
 - Task 2: a calendar file with a timed event now carries a `VTIMEZONE` block for `config.timeZone` (the standard asks for one per `TZID`; some calendar programs misread the start time without it). A zone not in the table in `lib/ics.mjs` throws. Octets are counted with `TextEncoder`, because `lib/ics.mjs` runs in the browser. A corrections address that already has a query gets `&parade=`.
 - Task 6 is no longer waiting: the developer said yes to the downloads, and the map measured 6.1 MB (`scripts/build-map-extract.mjs`).
-- Still to check by hand: the calendar button in a real browser once Task 4 is built; a generated file imported into the common calendar programs (the developer).
+- Wave 1 is built (Tasks 1 to 5). Checked in a desktop browser at phone width on 11-23-26: the list, a confirmed, a reported and an expected parade, the about page, an unknown parade, the city and tag filters, the calendar download (a file is made and the address does not change), the update bar after a rebuild, and a reload with the server stopped (the page and a parade load from the saved copy).
+- Changed after that check: the tag filters sit in a wrapping row so the list is on the first screen; a missing time is no longer called "(usual time)"; an expected parade's note is not shown beside the same words; last season's sources are named as such; the about page shows the build date as a date; "Reported" now reads "A source gives this date, but it is not yet confirmed on the organiser's or the city's page." (one reported date comes from a krewe's own site, so "news or tourism source" was wrong).
+- Not checked: a real phone; the share and share-my-spot buttons; the home-screen hint on an iPhone; a generated calendar file imported into the common calendar programs (the developer).
 
 ## Shared rules for every task
 
@@ -64,7 +66,7 @@ Exports:
 - `formatDate(iso)`: `"Sat, Feb 6, 2027"`. `formatTime("17:30")`: `"5:30 pm"`; `"12:00"`: `"12:00 pm"`; `"00:15"`: `"12:15 am"`; `null`: `"Time not published"`.
 - `STATUS`: for each of `confirmed`, `reported`, `expected`, a `{ label, meaning }` pair:
   - confirmed: `Confirmed`, "Read on the organiser's or the city's page."
-  - reported: `Reported`, "Listed by a news or tourism source. Not yet read on the organiser's or the city's page."
+  - reported: `Reported`, "A source gives this date, but it is not yet confirmed on the organiser's or the city's page."
   - expected: `Expected`, "Worked out from this parade's usual slot. Not yet published."
 - `paradeRows(data, year, todayIso)`: the `season` rows, each extended with:
   - `dateText`, `timeText`, `statusLabel`, `statusMeaning`
@@ -169,7 +171,7 @@ Tests: `installHint` for an iPhone Safari string, an iPhone standalone, an Andro
 
 Not to be started until the matching answer is in `docs/decisions.md`.
 
-- **Task 6: Offline map.** Route line, start and end marks, direction arrows only where the direction is known, your dot (never leaves the phone), the shared spot. Session's lean: a small vector map file cut to a band around the routes, with the map library copied into the repo. **Needs the developer's yes** for the downloads (the map-cutting tool, one map extract, the map library, one font file), and a measured file size before committing to it (free hosting caps a single file at 25 MiB). Fallback if the file is too big: street lines drawn from the street file already on this machine.
+- **Task 6: Offline map.** Unblocked 11-23-26. Route line, start and end marks, direction arrows only where the direction is known, your dot (never leaves the phone), the shared spot. A small vector map file cut to a band around the routes (`scripts/build-map-extract.mjs`, 6.1 MB at zoom 15), drawn by the map library copied into `site/vendor/` at a fixed version with its licence file (maplibre-gl 6.19.0 and pmtiles 4.5.0 are in the cache), one font, and a style file made once at authoring time. The map file itself is not committed; the build copies it from the cache and fails with a clear message when it is missing. The service worker saves the map file too. The parade page must stay complete with the map missing or broken: the route in words stays. Built by hand with a browser check, not as a reviewed task: the reviewers cannot run a browser, and the library's current version must be read from its own files, not from memory.
 - **Task 7: Parking, first cut.** Per parade: published closure time with its source, "be parked by" (only where a closure time is published, with the margin stated), walk rings (an estimate, labeled), the bus option and tow rules with their sources, and the developer's local note (labeled local advice). **Needs** the developer to say whether they will write the notes, and the closure, bus and tow facts read from each city's page.
 - **Task 8: "Something wrong?"** Set `corrections` in `data/site.json`. **Needs** the developer's choice of where corrections go.
 - **Task 9: Go-live.** Set `name` and `origin`. Test on a real phone in airplane mode. Word-list and em-dash check on `dist/`. Deploy only with the developer's yes.

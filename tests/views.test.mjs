@@ -163,10 +163,10 @@ test("aboutView and notFoundView", () => {
   assert.match(h, /Not official\./);
   assert.match(h, /This page is not official\. It is not run by any krewe, city or carnival association\./);
   assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
-  assert.match(h, /Listed by a news or tourism source/);
+  assert.match(h, /A source gives this date/);
   assert.match(h, /Worked out from this parade&#39;s usual slot/);
   assert.match(h, /Your position never leaves your phone\./);
-  assert.match(h, /Data built 2026-11-23/);
+  assert.match(h, /Data built Mon, Nov 23, 2026/);
   assert.match(h, /26 parades: 3 confirmed, 4 reported, 19 expected/);
   assert.match(h, /&copy; <a href="https:\/\/www\.openstreetmap\.org\/copyright"/);
   assert.match(h, /Works with no signal once it has loaded once\./);
@@ -210,4 +210,17 @@ test("installHintView and updateBarView", () => {
     assert.ok(!o.includes(EM));
     assert.doesNotMatch(o, /\blive\b/i);
   }
+});
+
+test("paradeView: an expected row's note is not shown beside the same meaning; last season's sources are named so", () => {
+  const row = {
+    id: "a", name: "A", city: "C", organiser: null, tags: [], status: "expected", statusLabel: "Expected",
+    statusMeaning: "Worked out.", dateText: "Sat, Jan 2, 2027", timeText: "2:00 pm", timeIsUsual: true,
+    note: "NOTE-TEXT", sourceLinks: [], checkedText: null, rollsBehind: null, followedBy: [],
+    lastSeason: { year: 2026, dateText: "Sat, Jan 3, 2026", timeText: "2:00 pm", statusLabel: "Reported",
+      sourceLinks: [{ name: "List", url: "https://example.test/list" }], checkedText: "Mon, Nov 23, 2026" },
+  };
+  const h = paradeView({ row, routeInfo: { kind: "none", heading: "Route", lines: [], legs: [], lengthText: null }, config: { name: "N", corrections: null }, spot: null });
+  assert.ok(!h.includes("NOTE-TEXT"));
+  assert.match(h, /Last season&#39;s sources: |Last season's sources: /);
 });
