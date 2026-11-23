@@ -68,6 +68,9 @@ The developer's rulings, in their own words, with the date. Under each, the sess
   - Session's reading: corrections end up as issues on the repo's public issue page, and the public reaches it through a short form on the page, not by being sent to the issue page itself.
   - Session's note, not ruled on: the issue page only takes reports from people with an account there, which most of the public will not have. A form anyone can use needs the small backend (Step 2) to pass the report on, with a guard against junk. It also needs the repo to have its public home first. Until both exist the "Something wrong?" link stays hidden.
 
+- **Corrections form in Step 1.** Asked "Bring a small piece of the backend forward so the public can use the corrections form from day one?", the developer answered "Bring it forward".
+  - Session's reading: Step 1 gains one small backend piece: it takes a report from the form and files it on the repo's issue page. Free tier, no accounts, a guard against junk, and no personal data asked for. The rest of the backend (sightings, parking reports) stays in Step 2. It still needs the repo's public home and the page's address before it can run. This answers the open question in `handoffs/11-23-26-parking-and-corrections.md`.
+
 ## Standing rules
 
 - Free to run. No purchases, no paid services, no paid model calls.

@@ -20,7 +20,7 @@ Updated 11-23-26. Answered questions moved to `decisions.md`. Each has the sessi
 7. **Parades the lists miss.** Neighborhood, school, base or boat parades you know of.
 8. **Picayune.** One inland parade exists (Krewe of the Pearl). Stay with three counties, or add it?
    - Session's lean: leave it for the "whole area" expansion.
-9. **Where corrections go.** Answered 11-23-26: the repo's issue page, through a simple form on the page. Still open: a form the general public can use needs the small backend to pass reports on (the issue page itself needs an account). Build that with Step 2, or bring a small piece of the backend forward into Step 1 for it?
+9. **Where corrections go.** Answered 11-23-26: the repo's issue page, through a simple form on the page. The small backend piece that passes reports on is brought forward into Step 1 (answered 11-23-26). It waits on the repo's public home and the page's address.
 
 ## Raised by the screens plan (`plans/step-1-screens.md`)
 
