@@ -16,11 +16,11 @@ Updated 11-23-26. Answered questions moved to `decisions.md`. Each has the sessi
 
 5. **The six weak routes.** Gemini, Diamondhead, Biloxi Children's, Nereids, North Bay and St. Paul's are traced but not signed off (the other 11 are, 11-23-26). Each needs a look in the preview page. Six loops also need their direction.
    - Routes with no map: You know most of them. Would you rather review lines the session traces from the published maps, or sketch the ones with no map yourself? Fourteen parades have no map the session has seen.
-6. **Parking.** Answered 11-23-26: no per-parade notes ("get there early and good luck"). Still open: should the page carry that one line, labeled local advice, on every parade? And is parking from published facts alone (closure times, bus detours, tow rules) worth building for Step 1?
+6. **Parking.** Answered 11-23-26: published facts only, no local notes. See `decisions.md`.
 7. **Parades the lists miss.** Neighborhood, school, base or boat parades you know of.
 8. **Picayune.** One inland parade exists (Krewe of the Pearl). Stay with three counties, or add it?
    - Session's lean: leave it for the "whole area" expansion.
-9. **Where corrections go.** An email address you are willing to publish, or the repo's public issue page.
+9. **Where corrections go.** Answered 11-23-26: the repo's issue page, through a simple form on the page. Still open: a form the general public can use needs the small backend to pass reports on (the issue page itself needs an account). Build that with Step 2, or bring a small piece of the backend forward into Step 1 for it?
 
 ## Raised by the screens plan (`plans/step-1-screens.md`)
 

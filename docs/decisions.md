@@ -62,6 +62,12 @@ The developer's rulings, in their own words, with the date. Under each, the sess
 - **Parking notes.** "there's really nothing to say about parking. get there early and good luck."
   - Session's reading: no per-parade parking notes from the developer. Parking shrinks to what a source publishes (closure times, bus detours, tow rules). Whether the page carries the developer's one line as local advice is not ruled on.
 
+- **Parking scope.** "we can do published facts only for parking."
+  - Session's reading: Task 7 is closure times, bus detours and tow rules, each with its source and checked date, plus walk rings labeled as an estimate. No local notes. The developer's one line about arriving early is not shown unless they say so.
+- **Corrections.** "i suppose the repo's issue page. maybe giving a simple error form to submit to the issue page would be best. we're handing this to the general public to use"
+  - Session's reading: corrections end up as issues on the repo's public issue page, and the public reaches it through a short form on the page, not by being sent to the issue page itself.
+  - Session's note, not ruled on: the issue page only takes reports from people with an account there, which most of the public will not have. A form anyone can use needs the small backend (Step 2) to pass the report on, with a guard against junk. It also needs the repo to have its public home first. Until both exist the "Something wrong?" link stays hidden.
+
 ## Standing rules
 
 - Free to run. No purchases, no paid services, no paid model calls.
