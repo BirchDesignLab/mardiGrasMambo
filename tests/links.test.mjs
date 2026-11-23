@@ -1,0 +1,43 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseHash, paradeHash, spotHash, absolute, correctionsLink } from "../lib/links.mjs";
+
+test("parseHash: list cases", () => {
+  for (const h of ["", "#", "#/", "#/nope", "#/p/", "#/p/Bad_Id", undefined]) {
+    assert.deepEqual(parseHash(h), { view: "list" }, String(h));
+  }
+});
+
+test("parseHash: parade, spot, about", () => {
+  assert.deepEqual(parseHash("#/p/os-night"), { view: "parade", id: "os-night" });
+  assert.deepEqual(parseHash("#/p/os-night/at/30.4112,-88.8278"), {
+    view: "parade", id: "os-night", spot: { lat: 30.4112, lon: -88.8278 },
+  });
+  assert.deepEqual(parseHash("#/about"), { view: "about" });
+});
+
+test("parseHash: bad spots are dropped, parade still opens", () => {
+  for (const s of ["91,0", "-91,0", "0,181", "0,-181", "a,b", "1", "1,2,3", ","]) {
+    assert.deepEqual(parseHash(`#/p/x1/at/${s}`), { view: "parade", id: "x1" }, s);
+  }
+});
+
+test("paradeHash and spotHash", () => {
+  assert.equal(paradeHash("os-night"), "#/p/os-night");
+  assert.equal(spotHash("os-night", 30.41123456, -88.82789), "#/p/os-night/at/30.4112,-88.8279");
+});
+
+test("absolute", () => {
+  assert.equal(absolute({ origin: null }, "#/about"), "#/about");
+  assert.equal(absolute({ origin: "https://example.test" }, "#/about"), "https://example.test/#/about");
+  assert.equal(absolute({ origin: "https://example.test/" }, "#/about"), "https://example.test/#/about");
+});
+
+test("correctionsLink", () => {
+  const row = { id: "os-night", name: "Night <Parade>" };
+  assert.equal(correctionsLink({ corrections: null }, row), null);
+  assert.equal(correctionsLink({ corrections: "https://example.test/fix" }, row), "https://example.test/fix?parade=os-night");
+  assert.equal(correctionsLink({ corrections: "http://example.test/fix" }, row), null);
+  assert.equal(correctionsLink({ corrections: "mailto:x" }, row), null);
+  assert.equal(correctionsLink({}, row), null);
+});
