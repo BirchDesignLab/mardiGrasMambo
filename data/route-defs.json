@@ -1,0 +1,419 @@
+{
+  "version": 1,
+  "routes": {
+    "os-downtown": {
+      "town": "Ocean Springs",
+      "bbox": [
+        30.38,
+        -88.86,
+        30.44,
+        -88.76
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Porter Avenue",
+        "cross": "Front Beach Drive"
+      },
+      "legs": [
+        {
+          "along": "Porter Avenue",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Holcomb Boulevard"
+        }
+      ],
+      "read from": [
+        "cta-maps-2026",
+        "oscarnival"
+      ],
+      "note": ""
+    },
+    "gautier": {
+      "town": "Gautier",
+      "bbox": [
+        30.36,
+        -88.72,
+        30.45,
+        -88.58
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": false,
+      "start": {
+        "street": "William Paynes Boulevard",
+        "cross": "Dolphin Drive"
+      },
+      "legs": [
+        {
+          "along": "Dolphin Drive",
+          "to": "Gautier Vancleave Road"
+        },
+        {
+          "along": "Gautier Vancleave Road",
+          "to": "US 90"
+        },
+        {
+          "along": "US 90",
+          "to": "Beasley Road"
+        },
+        {
+          "along": "Beasley Road",
+          "to": "William Paynes Boulevard"
+        },
+        {
+          "along": "William Paynes Boulevard",
+          "to": "Dolphin Drive"
+        }
+      ],
+      "read from": [
+        "wlox-2026"
+      ],
+      "note": ""
+    },
+    "little-rascals": {
+      "town": "Pascagoula",
+      "bbox": [
+        30.33,
+        -88.58,
+        30.4,
+        -88.49
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": false,
+      "start": {
+        "street": "Magnolia Street",
+        "cross": "Delmas Avenue"
+      },
+      "legs": [
+        {
+          "along": "Magnolia Street",
+          "to": "Watts Avenue"
+        },
+        {
+          "along": "Watts Avenue",
+          "to": "Canty Street"
+        },
+        {
+          "along": "Canty Street",
+          "to": "Delmas Avenue"
+        },
+        {
+          "along": "Delmas Avenue",
+          "to": "Magnolia Street"
+        }
+      ],
+      "read from": [
+        "wlox-2026"
+      ],
+      "note": ""
+    },
+    "jcca": {
+      "town": "Pascagoula",
+      "bbox": [
+        30.33,
+        -88.58,
+        30.4,
+        -88.49
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": false,
+      "start": {
+        "street": "Ingalls Avenue",
+        "cross": "Pascagoula Street"
+      },
+      "legs": [
+        {
+          "along": "Ingalls Avenue",
+          "to": "Market Street"
+        },
+        {
+          "along": "Market Street",
+          "to": "Jackson Avenue"
+        },
+        {
+          "along": "Jackson Avenue",
+          "to": "Pascagoula Street"
+        },
+        {
+          "along": "Pascagoula Street",
+          "to": "Ingalls Avenue"
+        }
+      ],
+      "read from": [
+        "wlox-2026"
+      ],
+      "note": ""
+    },
+    "st-pauls": {
+      "town": "Pass Christian",
+      "bbox": [
+        30.29,
+        -89.28,
+        30.34,
+        -89.19
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": false,
+      "start": {
+        "street": "Davis Avenue",
+        "cross": "West 2nd Street"
+      },
+      "legs": [
+        {
+          "along": "Davis Avenue",
+          "to": "East Scenic Drive"
+        },
+        {
+          "along": "East Scenic Drive",
+          "to": "Henderson Avenue"
+        },
+        {
+          "along": "Henderson Avenue",
+          "to": "West 2nd Street"
+        },
+        {
+          "along": "West 2nd Street",
+          "to": "Davis Avenue"
+        }
+      ],
+      "read from": [
+        "wlox-2026"
+      ],
+      "note": ""
+    },
+    "real-people": {
+      "town": "Bay St. Louis",
+      "bbox": [
+        30.28,
+        -89.38,
+        30.34,
+        -89.3
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": false,
+      "start": {
+        "street": "South Necaise Avenue",
+        "cross": "Bookter Street"
+      },
+      "legs": [
+        {
+          "along": "South Necaise Avenue",
+          "to": "Main Street"
+        },
+        {
+          "along": "Main Street",
+          "to": "South Beach Boulevard"
+        },
+        {
+          "along": "South Beach Boulevard",
+          "to": "Union Street"
+        },
+        {
+          "along": "Union Street",
+          "to": "Blaize Avenue"
+        },
+        {
+          "along": "Blaize Avenue",
+          "to": "Sycamore Street"
+        },
+        {
+          "along": "Sycamore Street",
+          "to": "Old Spanish Trail"
+        },
+        {
+          "along": "Old Spanish Trail",
+          "to": "Bookter Street"
+        },
+        {
+          "along": "Bookter Street",
+          "to": "South Necaise Avenue"
+        }
+      ],
+      "read from": [
+        "wlox-2026"
+      ],
+      "note": ""
+    },
+    "biloxi-main": {
+      "town": "Biloxi",
+      "bbox": [
+        30.38,
+        -88.93,
+        30.42,
+        -88.86
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Main Street",
+        "cross": "Esters Boulevard"
+      },
+      "legs": [
+        {
+          "along": "Main Street",
+          "to": "Beach Boulevard"
+        },
+        {
+          "along": "Beach Boulevard",
+          "to": "Lameuse Street"
+        },
+        {
+          "along": "Lameuse Street",
+          "to": "Dr. Martin Luther King Jr. Boulevard"
+        },
+        {
+          "along": "Dr. Martin Luther King Jr. Boulevard",
+          "to": "Reynoir Street"
+        },
+        {
+          "along": "Reynoir Street",
+          "to": "Howard Avenue"
+        },
+        {
+          "along": "Howard Avenue",
+          "to": "Porter Avenue"
+        },
+        {
+          "along": "Porter Avenue",
+          "to": "Beach Boulevard"
+        }
+      ],
+      "read from": [
+        "wlox-2026",
+        "biloxi-2026",
+        "cta-maps-2026"
+      ],
+      "note": "Shared by two parades; the city map says they follow the same route."
+    },
+    "second-liners": {
+      "town": "Biloxi",
+      "bbox": [
+        30.38,
+        -88.93,
+        30.42,
+        -88.86
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": false,
+      "start": {
+        "street": "Howard Avenue",
+        "cross": "Bellman Street"
+      },
+      "legs": [
+        {
+          "along": "Howard Avenue",
+          "to": "Reynoir Street"
+        },
+        {
+          "along": "Reynoir Street",
+          "to": "Dr. Martin Luther King Jr. Boulevard"
+        },
+        {
+          "along": "Dr. Martin Luther King Jr. Boulevard",
+          "to": "Howard Avenue"
+        },
+        {
+          "along": "Howard Avenue",
+          "to": "Bellman Street"
+        }
+      ],
+      "read from": [
+        "wlox-2026",
+        "biloxi-2026"
+      ],
+      "note": "The city says it begins and ends on Bellman Street. Which way round is not shown."
+    },
+    "gemini": {
+      "town": "Gulfport",
+      "bbox": [
+        30.35,
+        -89.12,
+        30.4,
+        -89.06
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": false,
+      "start": {
+        "street": "25th Avenue",
+        "cross": "19th Street"
+      },
+      "legs": [
+        {
+          "along": "25th Avenue",
+          "to": "14th Street"
+        },
+        {
+          "along": "14th Street",
+          "to": "27th Avenue"
+        },
+        {
+          "along": "27th Avenue",
+          "to": "13th Street"
+        },
+        {
+          "along": "13th Street",
+          "to": "24th Avenue"
+        },
+        {
+          "along": "24th Avenue",
+          "to": "14th Street"
+        },
+        {
+          "along": "14th Street",
+          "to": "22nd Avenue"
+        },
+        {
+          "along": "22nd Avenue",
+          "to": "15th Street"
+        },
+        {
+          "along": "15th Street",
+          "to": "24th Avenue"
+        },
+        {
+          "along": "24th Avenue",
+          "to": "14th Street"
+        },
+        {
+          "along": "14th Street",
+          "to": "25th Avenue"
+        },
+        {
+          "along": "25th Avenue",
+          "to": "19th Street"
+        }
+      ],
+      "read from": [
+        "wlox-2026",
+        "cta-maps-2026"
+      ],
+      "note": "Low confidence. The map shows two loops off 14th Street; the order round them is a guess."
+    }
+  },
+  "pending": {
+    "long-beach": "Needs a start or end point that is not a street corner; waits on street data.",
+    "pine-island": "Needs a start or end point that is not a street corner; waits on street data.",
+    "nereids": "Needs a start or end point that is not a street corner; waits on street data.",
+    "diamondhead": "Needs a start or end point that is not a street corner; waits on street data. One street on the map is unnamed.",
+    "seahorse": "Needs a start or end point that is not a street corner; waits on street data.",
+    "pawseidon": "Needs a start or end point that is not a street corner; waits on street data.",
+    "north-bay": "Needs a start or end point that is not a street corner; waits on street data.",
+    "second-street": "Needs a start or end point that is not a street corner; waits on street data.",
+    "biloxi-childrens": "Start corner is uncertain; waits on the developer or street data."
+  }
+}
