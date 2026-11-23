@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { paradeRows, cityList, tagList, routeInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, aboutView, notFoundView, pageTitle,
+  esc, listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView,
 } from "../lib/views.mjs";
 
 const EM = String.fromCharCode(0x2014);
@@ -192,6 +192,21 @@ test("no em dash and no claim of live tracking in any output", () => {
     notFoundView(),
   ];
   for (const o of outs) {
+    assert.ok(!o.includes(EM));
+    assert.doesNotMatch(o, /\blive\b/i);
+  }
+});
+
+test("installHintView and updateBarView", () => {
+  const h = installHintView("ios");
+  assert.match(h, /On an iPhone, add this page to your Home Screen \(Share, then Add to Home Screen\)\. Otherwise the phone may clear the saved copy after a week without use\./);
+  assert.match(h, /<button[^>]*data-action="dismiss-hint"[^>]*>Dismiss<\/button>/);
+  assert.equal(installHintView(null), "");
+  assert.equal(installHintView("other"), "");
+  const u = updateBarView();
+  assert.match(u, /A newer parade list is ready\./);
+  assert.match(u, /<button[^>]*data-action="reload"[^>]*>Reload<\/button>/);
+  for (const o of [h, u]) {
     assert.ok(!o.includes(EM));
     assert.doesNotMatch(o, /\blive\b/i);
   }

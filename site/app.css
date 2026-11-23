@@ -49,3 +49,9 @@ h2 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
 .credit { color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
 .actions a, .actions button { font: inherit; padding: 0 1rem; border: 2px solid var(--fg); border-radius: .5rem; background: transparent; color: var(--fg); text-decoration: none; cursor: pointer; }
+
+#notices { max-width: 40rem; margin-inline: auto; padding: 0 1rem; }
+#notices:empty { display: none; }
+.notice { border: 2px solid var(--fg); border-radius: .5rem; padding: .5rem .75rem; margin: .5rem 0; }
+.notice p { margin: 0 0 .5rem; }
+.notice button { font: inherit; min-height: 44px; padding: 0 1rem; border: 2px solid var(--fg); border-radius: .5rem; background: transparent; color: var(--fg); cursor: pointer; }

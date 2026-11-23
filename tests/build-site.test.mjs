@@ -10,9 +10,14 @@ function input(over = {}) {
   const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, `export const x = "${n}";\n`]));
   return {
     siteFiles: {
-      "index.html": `<!doctype html><html lang="en"><head><title>{{name}}</title><link rel="stylesheet" href="app.css"><script type="module" src="app.mjs"></script></head><body><p>{{tagline}}</p><a href="#/about">About</a><a href="https://example.org/">x</a></body></html>`,
+      "index.html": `<!doctype html><html lang="en"><head><title>{{name}}</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4b2a7b"><link rel="stylesheet" href="app.css"><script type="module" src="app.mjs"></script></head><body><p>{{tagline}}</p><a href="#/about">About</a><a href="https://example.org/">x</a></body></html>`,
       "app.css": "body{margin:0}",
       "app.mjs": "export {};",
+      "sw.js": `const VERSION = /*VERSION*/;
+const PRECACHE = /*PRECACHE*/;
+`,
+      "manifest.webmanifest": JSON.stringify({ start_url: "./", display: "standalone", icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml" }] }),
+      "icon.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3"/></svg>`,
     },
     libFiles,
     parades: { version: 1, parades: [] },
@@ -25,7 +30,7 @@ function input(over = {}) {
 
 test("output paths", () => {
   const { files, version } = planBuild(input());
-  const want = ["index.html", "app.css", "app.mjs", ...BROWSER_LIBS.map((n) => `lib/${n}`),
+  const want = ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg", ...BROWSER_LIBS.map((n) => `lib/${n}`),
     "data/parades.json", "data/routes.json", "data/site.json", "build.json"].sort();
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
@@ -95,7 +100,7 @@ test("every relative href and src in index.html names a planned file", () => {
 
 test("a build from the real repo files succeeds", () => {
   const siteFiles = {};
-  for (const n of ["index.html", "app.css", "app.mjs"]) siteFiles[n] = read(`site/${n}`);
+  for (const n of ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg"]) siteFiles[n] = read(`site/${n}`);
   const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, read(`lib/${n}`)]));
   const routeFeatures = {};
   for (const f of readdirSync(new URL("../data/routes/", import.meta.url)).filter((f) => f.endsWith(".geojson"))) {
@@ -118,4 +123,37 @@ test("a build from the real repo files succeeds", () => {
 
 test("no output text holds an em dash", () => {
   for (const [path, text] of planBuild(input()).files) assert.ok(!text.includes(EM), path);
+});
+
+test("sw.js is filled: version, every precache path, no marker", () => {
+  const { files, version } = planBuild(input());
+  const sw = files.get("sw.js");
+  assert.ok(sw.includes(JSON.stringify(version)));
+  assert.ok(!sw.includes("/*PRECACHE*/") && !sw.includes("/*VERSION*/"));
+  const list = JSON.parse(sw.match(/const PRECACHE = (\[.*\]);/s)[1]);
+  assert.ok(list.includes("./"));
+  assert.ok(!list.includes("sw.js"));
+  for (const p of list) assert.ok(p === "./" || files.has(p), p);
+  for (const p of files.keys()) if (p !== "sw.js") assert.ok(list.includes(p), p);
+});
+
+test("version changes when sw.js, the manifest or the icon changes", () => {
+  const a = planBuild(input()).version;
+  for (const n of ["sw.js", "manifest.webmanifest", "icon.svg"]) {
+    const i = input();
+    i.siteFiles[n] = n === "manifest.webmanifest" ? i.siteFiles[n].replace("standalone", "browser") : i.siteFiles[n] + " ";
+    assert.notEqual(planBuild(i).version, a, n);
+  }
+});
+
+test("manifest names the app and the icon; index links it", () => {
+  const { files } = planBuild(input());
+  const m = JSON.parse(files.get("manifest.webmanifest"));
+  assert.equal(m.name, "Parade Day");
+  assert.equal(m.short_name, "Parade Day");
+  assert.equal(m.start_url, "./");
+  assert.equal(m.display, "standalone");
+  assert.ok(m.icons.some((ic) => files.has(ic.src)));
+  assert.match(files.get("index.html"), /rel="manifest" href="manifest\.webmanifest"/);
+  assert.match(files.get("index.html"), /name="theme-color"/);
 });

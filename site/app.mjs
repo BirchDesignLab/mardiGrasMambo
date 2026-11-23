@@ -2,10 +2,12 @@
 import { currentSeasonYear, paradeRows, filterRows, cityList, tagList, routeInfo } from "./lib/view-model.mjs";
 import { parseHash, spotHash } from "./lib/links.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
-import { listView, paradeView, aboutView, notFoundView, pageTitle } from "./lib/views.mjs";
+import { listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView } from "./lib/views.mjs";
+import { installHint, needsReload } from "./lib/offline.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
+const notices = document.getElementById("notices");
 const state = { data: null, routes: null, config: null, build: null, year: 0, today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
 let current = null;
 
@@ -105,8 +107,40 @@ function shareSpot(row) {
   );
 }
 
+const HINT_KEY = "parade-day-hint-seen";
+
+function addNotice(html) {
+  notices.insertAdjacentHTML("beforeend", html);
+}
+
+function showInstallHint() {
+  try {
+    if (localStorage.getItem(HINT_KEY)) return;
+  } catch { /* storage blocked: show the hint, it just may repeat */ }
+  const kind = installHint({ userAgent: navigator.userAgent, standalone: navigator.standalone === true });
+  if (!kind) return;
+  addNotice(installHintView(kind));
+  try { localStorage.setItem(HINT_KEY, "1"); } catch { /* ignored */ }
+}
+
+async function checkForUpdate() {
+  try {
+    const res = await fetch("build.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const fetched = await res.json();
+    if (needsReload({ currentVersion: state.build?.version, fetchedVersion: fetched?.version })) addNotice(updateBarView());
+  } catch { /* no signal: stay quiet */ }
+}
+
+function setUpOffline() {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  try { navigator.storage?.persist?.()?.catch?.(() => {}); } catch { /* ignored */ }
+}
+
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
+  if (el && el.dataset.action === "dismiss-hint") { el.closest(".notice")?.remove(); return; }
+  if (el && el.dataset.action === "reload") { location.reload(); return; }
   if (!el || !current) return;
   e.preventDefault();
   say("");
@@ -123,7 +157,9 @@ document.addEventListener("change", (e) => {
 
 window.addEventListener("hashchange", () => { say(""); if (state.data) render(); });
 
-load().then(render, () => {
+setUpOffline();
+
+load().then(() => { render(); showInstallHint(); checkForUpdate(); }, () => {
   const p = document.createElement("p");
   p.textContent = "Could not load the parade list. Check your connection and reload.";
   app.replaceChildren(p);

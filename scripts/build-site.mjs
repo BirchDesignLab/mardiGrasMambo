@@ -7,7 +7,7 @@ import { BROWSER_LIBS, planBuild, writeBuild } from "../lib/build-site.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (...p) => readFileSync(join(root, ...p), "utf8");
 
-const siteFiles = Object.fromEntries(["index.html", "app.css", "app.mjs"].map((n) => [n, read("site", n)]));
+const siteFiles = Object.fromEntries(["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg"].map((n) => [n, read("site", n)]));
 const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, read("lib", n)]));
 const routeFeatures = {};
 for (const f of readdirSync(join(root, "data", "routes")).filter((f) => f.endsWith(".geojson")).sort()) {
