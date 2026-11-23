@@ -100,6 +100,7 @@ test("the request is one POST to the Overpass service with the query", async () 
     assert.equal(seen[0].init.method, "POST");
     assert.ok(String(seen[0].init.body).includes(encodeURIComponent(streetQuery(["Porter Avenue"], BOX))));
     assert.ok(seen[0].init.signal);
+    assert.match(seen[0].init.headers["user-agent"], /\S/);
   } finally {
     h.done();
   }
