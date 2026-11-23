@@ -154,6 +154,33 @@ test("three failures throw with the status and cache nothing", async () => {
   }
 });
 
+test("a 200 with a server error remark is retried and never cached", async () => {
+  const h = harness();
+  try {
+    let calls = 0;
+    const remarkBody = { elements: [], remark: "runtime error: Query timed out in \"query\" at line 3 after 61 seconds." };
+    const fetchFn = async () => (calls++, calls < 3 ? okResponse(remarkBody) : okResponse());
+    const ways = await fetchStreets(["Porter Avenue"], BOX, { fetchFn, cacheDir: h.cacheDir, now: h.now, sleep: h.sleep });
+    assert.equal(calls, 3);
+    assert.ok(ways.length > 0);
+    assert.equal(readdirSync(h.cacheDir).length, 1);
+
+    const h2 = harness();
+    try {
+      const failing = async () => okResponse(remarkBody);
+      await assert.rejects(
+        fetchStreets(["Porter Avenue"], BOX, { fetchFn: failing, cacheDir: h2.cacheDir, now: h2.now, sleep: h2.sleep }),
+        /timed out/,
+      );
+      assert.equal(readdirSync(h2.cacheDir).length, 0);
+    } finally {
+      h2.done();
+    }
+  } finally {
+    h.done();
+  }
+});
+
 test("requests are spaced at least 1.5 seconds apart", async () => {
   const h = harness();
   try {
