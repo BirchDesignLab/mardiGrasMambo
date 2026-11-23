@@ -78,6 +78,12 @@ The developer's rulings, in their own words, with the date. Under each, the sess
   - An older city notice against a newer news report (Ocean Springs): "Show both, labeled".
   - Session's reading: the page shows only the published closure time, with no margin of its own. Closed streets are words only for go-live; drawing them joins the later list (idea P1 in `03-ideas.md`). An undated page is entered under its likely season with "gives no year" in its text. For each kind of notice the page shows the newest season's, and when none of those is from a city, transit or organiser page, the newest older one that is; each carries its season.
 
+- **Corrections form, three choices.** Asked with choices on 11-23-26; the developer picked:
+  - Where a report lands first: "Private inbox first".
+  - How junk is kept out: "Both".
+  - What to build now: "Build, do not deploy".
+  - Session's reading: the worker files each report as an issue in a private repository; the developer moves the real ones to the public issue page, so nothing a stranger types is public unread. This refines the earlier ruling that reports land on the repo's issue page. The built-in guards (a trap field, length limits, a per-sender limit, a daily cap) are on from the start; the bot check is wired and stays off until a site key is set. Nothing is deployed, no account is touched and no key is made until the developer says yes.
+
 ## Standing rules
 
 - Free to run. No purchases, no paid services, no paid model calls.

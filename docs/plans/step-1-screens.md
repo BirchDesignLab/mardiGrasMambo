@@ -181,7 +181,7 @@ Not to be started until the matching answer is in `docs/decisions.md`.
 
 - **Task 6: Offline map.** Unblocked 11-23-26. Route line, start and end marks, direction arrows only where the direction is known, your dot (never leaves the phone), the shared spot. A small vector map file cut to a band around the routes (`scripts/build-map-extract.mjs`, 6.1 MB at zoom 15), drawn by the map library copied into `site/vendor/` at a fixed version with its licence file (maplibre-gl 6.19.0 and pmtiles 4.5.0 are in the cache), one font, and a style file made once at authoring time. The map file itself is not committed; the build copies it from the cache and fails with a clear message when it is missing. The service worker saves the map file too. The parade page must stay complete with the map missing or broken: the route in words stays. Built by hand with a browser check, not as a reviewed task: the reviewers cannot run a browser, and the library's current version must be read from its own files, not from memory.
 - **Task 7: Parking, first cut.** Ruled 11-23-26: published facts only. Written in full below ("Task 7: Parking, first cut"). **Needs** the closure, bus and tow facts read from each city's and the transit authority's page, both now done for the first pass (see the end of that section).
-- **Task 8: "Something wrong?"** Ruled 11-23-26: a simple form on the page, for the general public, whose reports land on the repo's issue page; the small backend piece that passes them on is brought forward into Step 1. To be written in full before building: the form (which parade, what is wrong, an optional source link; no name, no contact details asked for), a small worker on the free tier that files the issue, a guard against junk, what the page says when there is no signal or the worker is down (the report is kept on the phone and offered again, or a plain message), and tests with the worker's network calls faked. **Needs** the repo's public home and the page's address, and the developer's yes before anything is deployed or any access key is made. Recheck the free tier's limits when it is built.
+- **Task 8: "Something wrong?"** Ruled 11-23-26: a simple form on the page, for the general public; the small backend piece that passes reports on is brought forward into Step 1. Written in full below ("Task 8: Something wrong?"). Built without deploying. **Needs**, before it can go live: the page's address, a private inbox repository, and the developer's yes before anything is deployed or any access key is made.
 - **Task 9: Go-live.** Set `name` and `origin`. Test on a real phone in airplane mode. Word-list and em-dash check on `dist/`. Deploy only with the developer's yes.
 
 ## Task 7: Parking, first cut
@@ -293,6 +293,137 @@ Enter only what is read on the page itself, opened by the session. A search list
 - Part A is built (wave w3) and Part B's first pass is entered: 22 notices from 8 source pages, for 12 of the 26 parades, all from the 2026 or 2024 season (`scripts/data-fixes/2026-11-23-parking-notices.mjs`, `docs/research/parking-facts.md`). Nothing for 2027 is published yet.
 - Checked in a desktop browser at phone width: a parade with a city closure time, one with a news report beside an older city notice, one with nothing published, rings in light and dark on two routes, no console errors. Not checked: a real phone.
 - Each January: `npm run season` lists the parades with no notice for the new season.
+
+## Task 8: Something wrong?
+
+A short form on each parade page where anyone can say what is wrong. A small worker passes each report on as an issue in a private inbox repository; the developer reads it and moves the real ones to the public issue page. The form asks for no name and no contact details. Built and tested here with every network call faked. Nothing is deployed, no account is touched and no key is made by this task.
+
+Ruled 11-23-26: reports land in a "Private inbox first"; the junk guard is "Both" (built-in guards now, the bot check wired so it can be switched on); "Build, do not deploy".
+
+### Config (`data/site.json`)
+
+- `corrections`: the worker's address (`https://...`), or `null`. While it is `null` the page shows no "Something wrong?" link and no form. It stays `null` in this task.
+- `turnstileSiteKey`: the bot check's public site key, or `null`. `null` means the bot check is off. It stays `null` in this task.
+
+### Shared rules for a report (`lib/report.mjs`, tests in `tests/report.test.mjs`)
+
+Browser-safe and pure. The page and the worker both use it, so the two cannot drift apart.
+
+- `REPORT_KINDS`: `date-time` "The date or time", `route` "The route", `parking` "Closures, bus or parking", `cancelled` "It is cancelled or moved", `other` "Something else". In that order.
+- `LIMITS`: `text` 600 characters, `source` 300 characters, `queue` 5 reports, `body` 4096 bytes.
+- `validateReport(input)`: takes `{ parade, kind, text, source, trap, token }` and returns `{ ok, errors, report }`.
+  - `parade`: `[a-z0-9-]`, 1 to 40 characters. `kind`: one of `REPORT_KINDS`.
+  - `text`: trimmed, 1 to 600 characters. `source`: empty, or an `https://` address of at most 300 characters that `new URL` accepts; anything else is an error.
+  - `trap`: the hidden field. `report.trapped` is true when it is not empty. A trapped report is still `ok`: the caller decides what to do.
+  - `token`: passed through when it is a string of at most 2048 characters, else dropped.
+  - `errors`: a map of field to a plain sentence, e.g. `text: "Say what is wrong, in up to 600 characters."`, `source: "The link must start with https://"`.
+  - Any other key in the input is ignored.
+- `addToQueue(queue, report)`: a new list with the report at the end, the oldest dropped past 5. `removeFromQueue(queue, index)`. Both leave their input untouched. A queued report never holds a token.
+
+### Addresses (`lib/links.mjs`, tests in `tests/links.test.mjs`)
+
+- `parseHash("#/p/os-night/fix")` gives `{ view: "fix", id: "os-night" }`.
+- `fixHash(id)`: `"#/p/<id>/fix"`.
+- `correctionsLink(config, row)` now returns `fixHash(row.id)` when `config.corrections` is an `https://` address, else `null`. It no longer builds an outside address with `?parade=`; the old tests for that change.
+
+### The form (`lib/views.mjs`, tests in `tests/views.test.mjs`)
+
+`fixView({ row, config, draft, errors, status })` returns the form as HTML text:
+
+- Heading "Something wrong?" and the parade's name. A link back to the parade.
+- "Tell us what is wrong with this parade's entry. Someone reads every report before anything is changed."
+- "Do not put your name, phone number or email here. We ask for no contact details, so we cannot reply."
+- A `<form data-form="fix">` with:
+  - a `<select name="kind">` of `REPORT_KINDS`;
+  - a `<textarea name="text" maxlength="600" required>` labeled "What is wrong?";
+  - an `<input name="source" type="url" maxlength="300">` labeled "A link that shows the right answer (optional)";
+  - the trap: an `<input name="website" tabindex="-1" autocomplete="off">` inside a wrapper hidden from sight and from screen readers (`aria-hidden="true"`, moved off screen in CSS, not `display:none`);
+  - when `config.turnstileSiteKey` is set, an empty `<div data-turnstile>` for the bot check, and under it "This check comes from Cloudflare and needs a signal.";
+  - a "Send report" button.
+- `draft` refills the fields; `errors` shows each sentence beside its field (`role="alert"`).
+- `status` picks one line in a `role="status"` paragraph: `sent` "Thanks. Your report was sent."; `saved` "No signal, or the report service is down. Your report is saved on this phone and will be offered again when you open this page."; `busy` "Too many reports just now. Your report is saved on this phone. Try again in a few minutes."; `refused` "The report could not be accepted. Check the fields and try again."; `check` "The check could not be completed. Try again with a signal."
+- Under the form: "What is sent: the parade, your choice, your words and your link. Nothing about you or your phone is added. This page does not keep your network address."
+- `unsentBarView(count)`: "You have <count> unsent report(s) saved on this phone." with "Send now" (`data-action="send-queued"`) and "Discard" (`data-action="discard-queued"`) buttons.
+- `paradeView` keeps its "Something wrong?" link; it now points at `fixHash`.
+
+Tests: every line above; the trap field is present and not `display:none`; the bot check slot only with a site key; a draft with `<` and `"` comes out escaped; no em dash; the word "live" nowhere; no link or form when `corrections` is `null`.
+
+### The glue (`site/app.mjs`, `site/app.css`)
+
+- Route `fix`: render `fixView` for a known parade when `config.corrections` is set; otherwise the not-found view.
+- On submit: read the fields, `validateReport`; on errors re-render with them. Otherwise `fetch(config.corrections, { method: "POST", headers: { "content-type": "application/json" }, body })` with a 10 second limit.
+  - 2xx: status `sent`, the form is cleared.
+  - 429: the report is queued, status `busy`.
+  - any other 4xx: status `refused` (or `check` when the body says `"error":"check"`), not queued.
+  - a network failure, a timeout or a 5xx: the report is queued, status `saved`.
+- The queue lives in `localStorage` under one key, read and written inside try/catch; with storage blocked the status line says the report could not be saved.
+- On load, when the queue is not empty and `corrections` is set, the unsent bar shows above the view. "Send now" sends them one at a time and stops at the first failure. With the bot check on, a queued report is not sent in the background: "Send now" opens it in the form again so the check can run.
+- The bot check script is loaded from `https://challenges.cloudflare.com/turnstile/v0/api.js` only when the form opens and only when a site key is set. No other page loads it. The widget is rendered explicitly with `action: "report"`, its token read at submit, and reset after each attempt. If the script cannot load, status `check`.
+- The service worker is not changed: it already leaves other origins and POST requests alone.
+
+### The worker (`worker/`, tests in `tests/worker.test.mjs`)
+
+Its own small project in its own folder, so it can be deployed and moved apart from the page. No dependencies. Tests run in Node with `fetch`, the limiter and the store faked.
+
+- `worker/src/handle.mjs`: `handleReport(request, env, { fetch })` returns a `Response`. All the logic. Imports `../../lib/report.mjs`.
+- `worker/src/index.mjs`: `export default { fetch(request, env) { return handleReport(request, env, { fetch }); } }`.
+- `worker/wrangler.jsonc`: name `parade-day-reports`, a compatibility date, `main`, the bindings below with placeholder ids, and the plain variables. No secret in it.
+- `worker/README.md`: what it does, the bindings, and the go-live steps, each marked as the developer's to do.
+
+Bindings and settings:
+
+| Name | Kind | What |
+|---|---|---|
+| `ALLOWED_ORIGIN` | variable | The page's origin. Requests from any other origin are refused. |
+| `INBOX_REPO` | variable | `owner/name` of the private inbox repository. |
+| `DAILY_CAP` | variable | Reports accepted per day across everyone. Default 50. |
+| `TURNSTILE_HOSTNAMES` | variable | Comma-separated hostnames the bot check may come from. |
+| `GITHUB_TOKEN` | secret | A fine-grained token that can write issues on the inbox repository and nothing else. |
+| `TURNSTILE_SECRET` | secret, optional | When set, the bot check is required. When not set, it is off. |
+| `SENDER_LIMIT` | rate limit binding | 3 reports per 60 seconds per sender. |
+| `COUNTS` | KV namespace | One counter key per day for the daily cap. |
+
+What `handleReport` does, in order. Every answer is JSON with CORS headers for `ALLOWED_ORIGIN` only.
+
+1. `OPTIONS`: 204 with the CORS headers (`POST`, `content-type`). Any method but `POST`: 405.
+2. The `Origin` header must equal `ALLOWED_ORIGIN`: else 403. The content type must be JSON: else 415. The body is read as text; over 4096 bytes: 413; not JSON: 400.
+3. `validateReport`. Errors: 400 with `{ ok: false, error: "invalid", errors }`.
+4. A trapped report: 200 `{ ok: true }` and nothing more happens. The sender is not told.
+5. `env.SENDER_LIMIT.limit({ key })` with the `CF-Connecting-IP` header as the key: over the limit, 429 `{ ok: false, error: "busy" }`.
+6. When `TURNSTILE_SECRET` is set: a missing token is 403 `{ ok: false, error: "check" }`. Otherwise POST the secret and the token (not the sender's address) to `https://challenges.cloudflare.com/turnstile/v0/siteverify` with a 10 second limit; the answer must have `success` true, `action` equal to `"report"` and a `hostname` in `TURNSTILE_HOSTNAMES`; anything else, or a failure to reach it, is 403 `check`.
+7. The daily cap: read `count:<UTC date>` from `COUNTS`; at or over `DAILY_CAP`, 429 `busy`. Otherwise write it back one higher with a two-day expiry. The count is approximate (the store is eventually consistent); that is fine for a cap.
+8. File the issue: `POST https://api.github.com/repos/<INBOX_REPO>/issues` with the token, a `User-Agent`, `Accept: application/vnd.github+json`, and `{ title, body, labels: ["report"] }`.
+   - Title: `<parade>: <kind label>`.
+   - Body: the parade id, the kind, then the words and the link inside one fenced block opened and closed with four tildes, with any run of three or more tildes in the sender's text broken up first. Inside a fenced block nothing is a link, a mention or markup, so a report cannot notify anyone or disguise a link.
+   - Nothing about the sender goes in: no address, no user agent, no time beyond the issue's own.
+   - 201 from the repository: 201 `{ ok: true }`. Anything else, or a failure to reach it: 502 `{ ok: false, error: "upstream" }`, and the day's count is not given back.
+9. Nothing is logged: not the body, not the sender's address.
+
+Tests: each numbered step, with the fakes recording what was called. In particular: a wrong origin never reaches the limiter; a trapped report files nothing and still answers 200; the bot check is skipped without the secret and enforced with it (wrong action, wrong hostname, `success` false, unreachable); the cap refuses at the limit; the issue request carries the token and the right address; a report whose text holds a mention, a markdown link and a run of tildes comes out inside one unbroken fenced block; no call ever carries the sender's address except the limiter's key; a 500 from the repository gives 502.
+
+### The build
+
+- `report.mjs` joins `BROWSER_LIBS`. `worker/` is not part of `dist/`.
+- `data/site.json` gains `turnstileSiteKey: null`.
+
+### Free tier, read from the provider's pages on 11-23-26
+
+- Workers free plan: 100,000 requests a day, 10 ms of processor time and 50 outside requests per request. This worker makes at most two outside requests.
+- Key-value store, free: 1,000 writes a day. The daily cap of 50 keeps it far under.
+- The rate limit binding counts per location and is approximate; its period is 10 or 60 seconds.
+- The bot check: tokens last 5 minutes, are single use and at most 2048 characters; the check must be confirmed on the server.
+- The repository's issue API: recheck its limits for the token when the worker is deployed.
+
+### Before it can go live (each is the developer's, with their yes)
+
+1. The page's address (`origin`), and a private repository to be the inbox.
+2. A fine-grained token: issues write, that one repository only.
+3. The key-value namespace and, if wanted, the bot check widget made on the account.
+4. Deploy the worker; set `corrections` (and `turnstileSiteKey`) in `data/site.json`; send one test report.
+
+### Hand work
+
+Reading the inbox, and moving real reports to the public issue page or straight into the data. No yearly work.
 
 ## Hand work this adds each year
 
