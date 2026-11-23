@@ -124,10 +124,9 @@ test("routeBox: holds the padded box and is roomy both ways", async () => {
   }
 });
 
-test("mapLegend names the dashed rings as an estimate", () => {
+test("mapLegend leaves the rings to the page, which can take that sentence away", () => {
   const text = mapLegend(line(open, { directionKnown: true }));
-  assert.ok(text.includes("Dashed rings: about 5, 10 and 15 minutes on foot from the route, in a straight line. An estimate."));
-  assert.ok(mapLegend(line(loop, { directionKnown: false })).includes("An estimate."));
+  assert.ok(!text.includes("rings"));
   assert.ok(!text.includes(EM));
 });
 

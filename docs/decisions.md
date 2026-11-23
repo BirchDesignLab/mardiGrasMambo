@@ -71,6 +71,13 @@ The developer's rulings, in their own words, with the date. Under each, the sess
 - **Corrections form in Step 1.** Asked "Bring a small piece of the backend forward so the public can use the corrections form from day one?", the developer answered "Bring it forward".
   - Session's reading: Step 1 gains one small backend piece: it takes a report from the form and files it on the repo's issue page. Free tier, no accounts, a guard against junk, and no personal data asked for. The rest of the backend (sightings, parking reports) stays in Step 2. It still needs the repo's public home and the page's address before it can run. This answers the open question in `handoffs/11-23-26-parking-and-corrections.md`.
 
+- **Parking, four choices.** Asked with choices on 11-23-26; the developer picked:
+  - "Be parked by" line: "Leave it out".
+  - Closed streets on the map: "Draw them later".
+  - A source page that states no year (Pass Christian's organiser page): "Enter, say undated".
+  - An older city notice against a newer news report (Ocean Springs): "Show both, labeled".
+  - Session's reading: the page shows only the published closure time, with no margin of its own. Closed streets are words only for go-live; drawing them joins the later list (idea P1 in `03-ideas.md`). An undated page is entered under its likely season with "gives no year" in its text. For each kind of notice the page shows the newest season's, and when none of those is from a city, transit or organiser page, the newest older one that is; each carries its season.
+
 ## Standing rules
 
 - Free to run. No purchases, no paid services, no paid model calls.

@@ -269,12 +269,12 @@ test("parking section: sources and checked date go through the same block", () =
 
 test("parking section: last season's item and a reported item", () => {
   const last = parkingView(group([item({ lastSeasonYear: 2026 })]));
-  assert.ok(last.includes("Last season (2026):"));
+  assert.ok(last.includes("From the 2026 season:"));
   assert.ok(last.includes("Not yet published for 2027."));
   const rep = parkingView(group([item({ reported: true })]));
   assert.ok(rep.includes("Reported:"));
   const plain = parkingView(group([item()]));
-  assert.ok(!plain.includes("Reported:") && !plain.includes("Last season ("));
+  assert.ok(!plain.includes("Reported:") && !plain.includes("From the "));
 });
 
 test("parking section: the empty case", () => {
@@ -306,4 +306,12 @@ test("parking section: values are escaped, no em dash, no claim of live", () => 
   assert.ok(h.includes("Bad &lt;i&gt;&quot;text&quot;&lt;/i&gt;"));
   assert.ok(!h.includes(EM));
   assert.ok(!/\blive\b/i.test(h));
+});
+
+test("the map block carries the rings legend in its own removable paragraph", async () => {
+  const { MAP_RINGS } = await import("../lib/views.mjs");
+  assert.ok(MAP_RINGS.includes("An estimate."));
+  const feature = { type: "Feature", properties: { group: "g", year: 2026, review: "unreviewed", directionKnown: true, lengthMiles: 1, legs: [] }, geometry: { type: "LineString", coordinates: [[0, 0], [0, 1]] } };
+  const html = paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), feature, 2027), config: { name: "N", corrections: null }, spot: null, mapLegend: "Legend." });
+  assert.ok(html.includes(`<p class="map-legend" data-rings-note>${MAP_RINGS}</p>`));
 });

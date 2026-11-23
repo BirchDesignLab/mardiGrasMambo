@@ -180,7 +180,7 @@ Tests: `installHint` for an iPhone Safari string, an iPhone standalone, an Andro
 Not to be started until the matching answer is in `docs/decisions.md`.
 
 - **Task 6: Offline map.** Unblocked 11-23-26. Route line, start and end marks, direction arrows only where the direction is known, your dot (never leaves the phone), the shared spot. A small vector map file cut to a band around the routes (`scripts/build-map-extract.mjs`, 6.1 MB at zoom 15), drawn by the map library copied into `site/vendor/` at a fixed version with its licence file (maplibre-gl 6.19.0 and pmtiles 4.5.0 are in the cache), one font, and a style file made once at authoring time. The map file itself is not committed; the build copies it from the cache and fails with a clear message when it is missing. The service worker saves the map file too. The parade page must stay complete with the map missing or broken: the route in words stays. Built by hand with a browser check, not as a reviewed task: the reviewers cannot run a browser, and the library's current version must be read from its own files, not from memory.
-- **Task 7: Parking, first cut.** Ruled 11-23-26: published facts only. Written in full below ("Task 7: Parking, first cut"). **Needs** the closure, bus and tow facts read from each city's and the transit authority's page, and the developer's word on the two questions at the end of that section.
+- **Task 7: Parking, first cut.** Ruled 11-23-26: published facts only. Written in full below ("Task 7: Parking, first cut"). **Needs** the closure, bus and tow facts read from each city's and the transit authority's page, both now done for the first pass (see the end of that section).
 - **Task 8: "Something wrong?"** Ruled 11-23-26: a simple form on the page, for the general public, whose reports land on the repo's issue page; the small backend piece that passes them on is brought forward into Step 1. To be written in full before building: the form (which parade, what is wrong, an optional source link; no name, no contact details asked for), a small worker on the free tier that files the issue, a guard against junk, what the page says when there is no signal or the worker is down (the report is kept on the phone and offered again, or a plain message), and tests with the worker's network calls faked. **Needs** the repo's public home and the page's address, and the developer's yes before anything is deployed or any access key is made. Recheck the free tier's limits when it is built.
 - **Task 9: Go-live.** Set `name` and `origin`. Test on a real phone in airplane mode. Word-list and em-dash check on `dist/`. Deploy only with the developer's yes.
 
@@ -223,20 +223,20 @@ A new optional top-level list in `data/parades.json`, `notices`. One notice is o
 - 19: `kind` is one of the three; `year` is a whole number of four digits; `parades` is a non-empty list of known parade ids with no repeats.
 - 20: `text` is a non-empty string of at most 240 characters. (The stray-text rule already covers em dashes, @ signs and long digit runs.)
 - 21: `sources` is a non-empty list of known source ids; `checked` is a valid ISO date.
-- 22: `time` is allowed only on a `closure` and is `HH:MM` or `null`. A closure time later than the parade's start that year (the year entry's time, else `usualTime`) is reported: it is almost surely a typing slip.
+- 22: `time` is allowed only on a `closure` (a `bus` or `tow` notice has no `time` key at all) and is `HH:MM` or `null`. A closure time later than the parade's start that year (the year entry's time, else `usualTime`) is reported: it is almost surely a typing slip.
 
 ### The view model (`lib/view-model.mjs`, tests in `tests/parking.test.mjs`)
 
 `parkingInfo(data, row, year)` returns `{ groups, empty }`. Pure; no HTML.
 
 - `groups`: one per kind that has anything to show, in the order closure, bus, tow, each `{ kind, heading, items }`. Headings: "Street closures", "Bus", "No parking and towing".
-- For each kind: the notices for this parade and `year`. When there are none, the notices of the most recent earlier year, each marked as last season's. Never both.
+- For each kind: the notices of the newest season up to `year`. When none of those has a city, transit or organiser source, the notices that do from the newest older season follow them (ruled 11-23-26: "Show both, labeled"). A notice for a later season is never shown.
 - An item: `{ text, timeText, lastSeasonYear, reported, sourceLinks, checkedText }`.
   - `timeText`: `formatTime(time)` when a time is set, else `null`.
   - `lastSeasonYear`: the notice's year when it is earlier than `year`, else `null`.
   - `reported`: true when none of its sources is of kind `city`, `transit` or `organiser`.
   - `sourceLinks`, `checkedText`: as on a parade row.
-- `empty`: true when there is no group.
+- `empty`: true when there is no group. `year`: the season asked for, so the page can say which season is not yet published.
 
 ### The parade page (`lib/views.mjs`, tests in `tests/views.test.mjs`)
 
@@ -246,13 +246,13 @@ A new optional top-level list in `data/parades.json`, `notices`. One notice is o
 - First line, always: "Only what a city, the transit authority or an organiser has published. This page does not know where there are free spaces."
 - Per group, its heading, then per item:
   - a closure with a time: "Streets close at <timeText>." then the text; without a time, the text alone.
-  - `lastSeasonYear` set: the item starts "Last season (<year>):" and ends "Not yet published for <season year>."
+  - `lastSeasonYear` set: the item starts "From the <year> season:" and ends "Not yet published for <season year>." (Not "last season": a notice can be older than that.)
   - `reported` true: the item starts "Reported:".
   - "Sources:" with links, and "Checked <checkedText>.", through the same `sourcesBlock` the date uses.
 - `empty`: "No city, transit or organiser page has published closure, bus or towing details for this parade yet."
 - When `hasRings`: "The rings on the map are an estimate: about 5, 10 and 15 minutes on foot from the route, measured in a straight line. Real streets take longer."
 - Last line, always: "Closures and rules change. Check the source on the day."
-- No "be parked by" line: the margin would be this page's own number, not a published one (question 1 below).
+- No "be parked by" line: the margin would be this page's own number, not a published one (ruled 11-23-26: "Leave it out").
 
 Tests: each line above for a fitting input; a closure with and without a time; a last-season item; a reported item; the empty case; the rings line only with `hasRings`; a value with `<` and `"` comes out escaped; no em dash; the word "live" appears nowhere.
 
@@ -261,7 +261,7 @@ Tests: each line above for a fitting input; a closure with and without a time; a
 - `WALK_METRES_PER_MINUTE = 80` (about 3 miles an hour). `RING_MINUTES = [5, 10, 15]`, so rings at 400, 800 and 1200 metres. The map already reaches 1.5 km past every route (`MAP_PAD_KM`), so the map file is not re-cut.
 - `walkRings(coords, { minutes, cellMetres = 30 })`: pure, browser-safe, no dependencies. Projects the route onto a flat grid about its centre, takes each grid corner's distance to the nearest part of the line, and walks the grid (marching squares) to draw the line where that distance equals each ring's. Returns one GeoJSON Feature per ring, a MultiLineString of closed loops, with properties `{ minutes, metres, label }`; `label` is `"5 min walk (estimate)"`.
 - Worked out in the browser when a map opens, not at build time: it adds nothing to the download and nothing to the saved copy.
-- `ringLayers({ source, font, dark })` in `lib/map-data.mjs`: a thin dashed line per ring, drawn under the route line, and the label repeated along it, so the word "estimate" is on the map itself. `mapLegend` gains: "Dashed rings: about 5, 10 and 15 minutes on foot from the route, in a straight line. An estimate."
+- `ringLayers({ source, font, dark })` in `lib/map-data.mjs`: a thin dashed line per ring, drawn under the route line, and the label repeated along it, so the word "estimate" is on the map itself. Under the map's legend the page adds its own paragraph: "Dashed rings: about 5, 10 and 15 minutes on foot from the route, in a straight line. An estimate." It and the parking section's rings sentence are taken away if the rings cannot be drawn.
 - A parade with no route line has no map and so no rings; its parking section still shows.
 - Tests: for a straight line, every point of a ring lies within one cell of its distance from the line, and the 400 metre ring's length is close to twice the line's length plus a circle's; a loop route gives an outer loop (and an inner one only when the loop is wide enough); rings never cross each other; a two-point route works; the label carries "estimate".
 - Browser check, by hand as for Task 6: the rings sit where the map's own scale says they should, in light and dark, on a straight route and a loop, and the map stays quick on a phone.
@@ -283,10 +283,16 @@ Enter only what is read on the page itself, opened by the session. A search list
 - Where sources disagree, enter one notice per source and say so in each text. Do not pick.
 - What could not be found is written down in `docs/research/` with the pages tried, so next year's pass starts from it.
 
-### Questions for the developer
+### Answered by the developer (11-23-26)
 
-1. "Be parked by": leave it out (the plan as written), or show it with a stated margin, for example "Streets close at 3:00 pm. Be parked by 2:30 pm (30 minutes before, this page's own margin)"?
-2. Closed streets drawn on the map (idea P1): left out of this cut, since a city's list of closed streets would have to be traced by hand each year. Words only for now?
+1. "Be parked by": left out.
+2. Closed streets drawn on the map (idea P1): later. Words only for go-live.
+
+### Where it stands (11-23-26)
+
+- Part A is built (wave w3) and Part B's first pass is entered: 22 notices from 8 source pages, for 12 of the 26 parades, all from the 2026 or 2024 season (`scripts/data-fixes/2026-11-23-parking-notices.mjs`, `docs/research/parking-facts.md`). Nothing for 2027 is published yet.
+- Checked in a desktop browser at phone width: a parade with a city closure time, one with a news report beside an older city notice, one with nothing published, rings in light and dark on two routes, no console errors. Not checked: a real phone.
+- Each January: `npm run season` lists the parades with no notice for the new season.
 
 ## Hand work this adds each year
 

@@ -39,6 +39,9 @@ function listHtml() {
 }
 
 // The map is an extra: any failure leaves one sentence in its place and the route in words.
+// Every sentence that speaks of the walk rings goes when the rings are not on the map.
+const dropRingsNotes = () => app.querySelectorAll("[data-rings-note]").forEach((el) => el.remove());
+
 function startMap(feature, spot, turn) {
   const block = app.querySelector("[data-map-block]");
   const box = block?.querySelector("[data-map]");
@@ -50,10 +53,10 @@ function startMap(feature, spot, turn) {
     p.className = "map-note";
     p.textContent = MAP_FAILED;
     block.replaceChildren(p);
-    app.querySelector("[data-rings-note]")?.remove(); // no map, so no rings to explain
+    dropRingsNotes(); // no map, so no rings to explain
   };
   import("./map.mjs")
-    .then((m) => m.showMap(box, { feature, spot, say: (text) => { if (note.isConnected) note.textContent = text; } }))
+    .then((m) => m.showMap(box, { feature, spot, noRings: dropRingsNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
     .then((handle) => {
       if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
       mapHandle = handle;

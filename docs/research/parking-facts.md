@@ -2,7 +2,7 @@
 
 Read 11-23-26 by five reader agents, one per area, for Task 7 of `docs/plans/step-1-screens.md`.
 
-**Status: not yet re-read by the session, and nothing here is entered in `data/parades.json`.** Each reader says it opened the page itself unless marked otherwise. Before any line becomes a notice, the session opens the page and checks it. Summaries are in our own words; open the source for the wording.
+**Status: the pages behind every entered notice were read a second time, by separate readers that were not told what the first pass found; the two readings agree.** Entered in `data/parades.json` by `scripts/data-fixes/2026-11-23-parking-notices.mjs`: Biloxi, the transit notice, Ocean Springs (night parade), Gautier and Pass Christian. Not entered: Waveland (an aggregator's summary only) and anything seen only in a search listing. Summaries are in our own words; open the source for the wording.
 
 No page for the 2027 season was found anywhere, except one date listing (Diamondhead, below). No spectator shuttle or park-and-ride was found for any parade.
 
@@ -21,11 +21,11 @@ Other city pages:
 
 - https://biloxi.ms.us/mardi-gras-safety-traffic-what-you-need-to-know/ (city, posted 02-13-26; read by two readers). Many downtown streets closed and rerouted; no street list or times. Do not park near the railroad tracks (cars there have been towed) or in the city cemetery. No shuttle.
 - https://biloxi.ms.us/parade-time-biloxi-prepares-for-mardi-gras/ (city, 2026). No-parking areas marked, above all along the railroad tracks. No times.
-- https://biloxi.ms.us/your-guide-to-the-parades-and-traffic/ is a **2022** article, per the reader. `build-constraints.md` section 3 lists it beside the 2026 file without a year; correct that once the session has opened it. Its 2022 times (Neptune route closed 5:00 pm; the Tuesday route 12:30 pm) differ from 2026, so closure times move from year to year.
+- https://biloxi.ms.us/your-guide-to-the-parades-and-traffic/ is a **2022** article (two readings). `build-constraints.md` section 3 now says so. Its 2022 times (Neptune route closed 5:00 pm; the Tuesday route 12:30 pm) differ from 2026, so closure times move from year to year.
 
 Not found: anything for Barkloxi; closure times for the Children's Walking Parade.
 
-Check against our data: the readers have Neptune on Sat 02-14-26, not Fat Tuesday. Confirm what `data/parades.json` says for 2026 before entering its notices.
+The data already had Neptune on Sat 02-14-26, as the city and the transit notice do.
 
 ## Transit
 
@@ -65,7 +65,7 @@ The operator's map files (2025, 2026 draft) open but their text cannot be read b
 - Waveland, 2026: only an aggregator's summary of a news story was opened. US 90 closed both ways between Drinkwater Rd and Auderer Blvd for the Sunday parade; no time. Not good enough to enter: find the original or the city's notice.
 - Waveland, 2026: https://www.gulfcoastweekend.com/2026/02/05/new-safety-measures-implemented-mardi-gras-parade-weekend (news). Spectator rules (no pets, no glass, no roping off spots). Not a closure, bus or tow fact. The same article says fencing went up along the railroad near the Long Beach route because people parked too close the year before.
 - Bay St. Louis: nothing found for any of its four parades.
-- Diamondhead: the city lists the 2027 parade for Sat 02-06-27 at noon: https://diamondhead.ms.gov/node/12331 (city). No closure or parking words. This is a date reading, not a parking one: once the session has opened it, it may confirm the 2027 date. The city's 2026 parade page refused the fetch.
+- Diamondhead: the city lists the 2027 parade for Sat 02-06-27 at noon: https://diamondhead.ms.gov/node/12331 (city). No closure or parking words. The data already carries that date as confirmed from this page. The city's 2026 parade page refused the fetch.
 
 ## Nothing found
 

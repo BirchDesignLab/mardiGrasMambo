@@ -33,8 +33,8 @@ const rowA = () => paradeRows(data, 2027, "2026-11-23").find((r) => r.id === "a"
 const info = (notices, year = 2027) => parkingInfo({ ...data, notices }, rowA(), year);
 
 test("no notices at all: empty, no groups", () => {
-  assert.deepEqual(parkingInfo({ ...data, notices: undefined }, rowA(), 2027), { groups: [], empty: true });
-  assert.deepEqual(info([]), { groups: [], empty: true });
+  assert.deepEqual(parkingInfo({ ...data, notices: undefined }, rowA(), 2027), { groups: [], empty: true, year: 2027 });
+  assert.deepEqual(info([]), { groups: [], empty: true, year: 2027 });
 });
 
 test("a notice for another parade does not count", () => {
@@ -112,4 +112,28 @@ test("a source id the data does not hold is left out of the links", () => {
 test("no em dash in any text it makes", () => {
   const r = info([notice("c", { time: "15:00" }), notice("t", { kind: "tow" })]);
   assert.ok(!JSON.stringify(r).includes(EM));
+});
+
+test("a news-only newest season also shows the newest older city, transit or organiser notice", () => {
+  const r = info([
+    notice("n26", { year: 2026, sources: ["news"] }),
+    notice("c24", { year: 2024, sources: ["city"] }),
+    notice("c23", { year: 2023, sources: ["city"] }),
+    notice("n25", { year: 2025, sources: ["news"] }),
+  ]);
+  const items = r.groups.find((g) => g.kind === "closure").items;
+  assert.deepEqual(items.map((i) => [i.text, i.lastSeasonYear, i.reported]), [["Text n26.", 2026, true], ["Text c24.", 2024, false]]);
+});
+
+test("a newest season with a city notice shows nothing older", () => {
+  const r = info([notice("c26", { year: 2026 }), notice("n26", { year: 2026, sources: ["news"] }), notice("c24", { year: 2024 })]);
+  assert.deepEqual(r.groups[0].items.map((i) => i.text), ["Text c26.", "Text n26."]);
+});
+
+test("a notice for a later season than the one asked for is not shown", () => {
+  assert.equal(info([notice("later", { year: 2028 })]).empty, true);
+});
+
+test("the result carries the season year asked for", () => {
+  assert.equal(info([], 2026).year, 2026);
 });

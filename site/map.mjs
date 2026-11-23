@@ -57,7 +57,7 @@ function dot(className, label) {
 }
 
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { feature, spot, say }) {
+export async function showMap(container, { feature, spot, say, noRings }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const { maplibre } = shared;
   const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
@@ -100,7 +100,7 @@ export async function showMap(container, { feature, spot, say }) {
     const rings = { type: "FeatureCollection", features: RING_MINUTES.map((minutes) => walkRings(coords, { minutes })) };
     map.addSource("rings", { type: "geojson", data: rings });
     for (const layer of ringLayers({ source: "rings", font: FONT, dark })) map.addLayer(layer);
-  } catch { /* no rings */ }
+  } catch { noRings?.(); }
   map.addSource("route", { type: "geojson", data: routeMarks(feature) });
   for (const layer of routeLayers({ source: "route", font: FONT, directionKnown: feature.properties?.directionKnown, dark })) {
     map.addLayer(layer);

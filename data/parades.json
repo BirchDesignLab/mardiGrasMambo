@@ -85,6 +85,41 @@
       "name": "Gazebo Gazette article",
       "kind": "news",
       "url": "https://thegazebogazette.com/2025/02/44th-annual-krewe-of-kids-parade-strolls-through/"
+    },
+    "cta-notice-2026": {
+      "name": "Coast Transit Authority 2026 Mardi Gras notice",
+      "kind": "transit",
+      "url": "https://coasttransit.com/?p=254791"
+    },
+    "biloxi-safety-2026": {
+      "name": "City of Biloxi 2026 safety and traffic page",
+      "kind": "city",
+      "url": "https://biloxi.ms.us/mardi-gras-safety-traffic-what-you-need-to-know/"
+    },
+    "os-city-2024": {
+      "name": "City of Ocean Springs 2024 night parade notice",
+      "kind": "city",
+      "url": "https://oceansprings-ms.gov/m/newsflash?cat=7"
+    },
+    "wxxv-os-night-2026": {
+      "name": "WXXV 2026 Ocean Springs night parade report",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/?p=3002414"
+    },
+    "wxxv-gautier-2026": {
+      "name": "WXXV 2026 Gautier parade report",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/?p=2998283"
+    },
+    "st-pauls-parking": {
+      "name": "St. Paul's Carnival Association parking page",
+      "kind": "organiser",
+      "url": "https://www.stpaulcarnival.com/parade-parking-tips"
+    },
+    "wxxv-st-pauls-2024": {
+      "name": "WXXV 2024 Pass Christian closures report",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/?p=2106440"
     }
   },
   "parades": [
@@ -1105,6 +1140,308 @@
           "note": "A news recap gives this date."
         }
       }
+    }
+  ],
+  "notices": [
+    {
+      "id": "biloxi-closure-second-liners-2026",
+      "kind": "closure",
+      "year": 2026,
+      "parades": [
+        "second-liners"
+      ],
+      "time": "11:30",
+      "text": "Howard Ave at Bellman St closes earlier, at 9:00 am, for staging. The route stays closed until the parade ends.",
+      "sources": [
+        "biloxi-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "biloxi-closure-neptune-2026",
+      "kind": "closure",
+      "year": 2026,
+      "parades": [
+        "neptune"
+      ],
+      "time": "16:30",
+      "text": "Southbound I-110 is diverted to Division St from 6:30 pm until about 8:30 pm. Eastbound Beach Blvd is down to one lane from 6:30 pm between Porter Ave and Caillavet St.",
+      "sources": [
+        "biloxi-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "biloxi-closure-gcca-2026",
+      "kind": "closure",
+      "year": 2026,
+      "parades": [
+        "gcca"
+      ],
+      "time": "12:00",
+      "text": "Southbound I-110 is diverted to Division St from 2:00 pm. Eastbound Beach Blvd is down to one lane from 2:30 pm between Porter Ave and Lee St.",
+      "sources": [
+        "biloxi-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "biloxi-tow-routes-2026",
+      "kind": "tow",
+      "year": 2026,
+      "parades": [
+        "biloxi-childrens",
+        "second-liners",
+        "neptune",
+        "gcca"
+      ],
+      "text": "No street parking on parade routes. Park only in marked areas, not on the median or on sidewalks. Do not move or go around barricades.",
+      "sources": [
+        "biloxi-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "biloxi-tow-tracks-2026",
+      "kind": "tow",
+      "year": 2026,
+      "parades": [
+        "second-liners",
+        "neptune",
+        "gcca"
+      ],
+      "text": "Do not park close to the railroad tracks or in the city cemetery. The city says cars parked too close to the tracks have been towed in past years.",
+      "sources": [
+        "biloxi-safety-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "cta-os-day-2026",
+      "kind": "bus",
+      "year": 2026,
+      "parades": [
+        "os-elks",
+        "krewe-unique"
+      ],
+      "text": "Route 7 runs an alternate route from 11:30 am to 5:30 pm.",
+      "sources": [
+        "cta-notice-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "cta-biloxi-childrens-2026",
+      "kind": "bus",
+      "year": 2026,
+      "parades": [
+        "biloxi-childrens"
+      ],
+      "text": "Beachcomber, Casino Hopper, Route 7 and Route 34 run alternate routes from 8:00 am to noon.",
+      "sources": [
+        "cta-notice-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "cta-os-night-2026",
+      "kind": "bus",
+      "year": 2026,
+      "parades": [
+        "os-night"
+      ],
+      "text": "Route 7 runs an alternate route from 4:30 pm. The notice gives no end time.",
+      "sources": [
+        "cta-notice-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "cta-gemini-2026",
+      "kind": "bus",
+      "year": 2026,
+      "parades": [
+        "gemini"
+      ],
+      "text": "Buses use a temporary transfer point at 22nd St and 22nd Ave from 12:45 pm to 5:10 pm. A bus links it with the Gulfport transit center.",
+      "sources": [
+        "cta-notice-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "cta-neptune-2026",
+      "kind": "bus",
+      "year": 2026,
+      "parades": [
+        "neptune"
+      ],
+      "text": "From 3:20 pm, Casino Hopper, Beachcomber and Routes 4, 7 and 34 run alternate routes, with a transfer point on Diaz Ave under the I-110 overpass. Casino Hopper skips two casino stops. The notice gives no end time.",
+      "sources": [
+        "cta-notice-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "cta-second-street-2026",
+      "kind": "bus",
+      "year": 2026,
+      "parades": [
+        "second-street"
+      ],
+      "text": "Routes 34 and 37 run alternate routes from 11:24 am to 2:30 pm. The notice gives two dates for this parade: February 15 in its heading and March 2 in its text.",
+      "sources": [
+        "cta-notice-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "cta-north-bay-2026",
+      "kind": "bus",
+      "year": 2026,
+      "parades": [
+        "north-bay"
+      ],
+      "text": "Route 4 runs an alternate route from 10:45 am to 3:45 pm, with no service to Auto Mall Pkwy, Rodriguez St, Lemoyne Blvd or Big Ridge Rd. One casino stop cannot be reached.",
+      "sources": [
+        "cta-notice-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "cta-gcca-2026",
+      "kind": "bus",
+      "year": 2026,
+      "parades": [
+        "gcca"
+      ],
+      "text": "Buses run a Sunday schedule all day. From 10:00 am to 5:00 pm, Casino Hopper and Routes 4 and 34 run alternate routes, with a transfer point on Diaz Ave under the I-110 overpass.",
+      "sources": [
+        "cta-notice-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "os-closure-night-2026",
+      "kind": "closure",
+      "year": 2026,
+      "parades": [
+        "os-night"
+      ],
+      "time": null,
+      "text": "A news report crediting the city: roads and the route close about an hour before the 6:00 pm start. Side streets are barricaded until the parade is over. Front Beach is one-way westbound.",
+      "sources": [
+        "wxxv-os-night-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "os-tow-night-2026",
+      "kind": "tow",
+      "year": 2026,
+      "parades": [
+        "os-night"
+      ],
+      "text": "A news report crediting the city: no parking along Government St, Washington Ave or Porter Ave, with signs up from the night before. Cars in the area may be towed.",
+      "sources": [
+        "wxxv-os-night-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "os-closure-night-2024",
+      "kind": "closure",
+      "year": 2024,
+      "parades": [
+        "os-night"
+      ],
+      "time": null,
+      "text": "For that year's 7:00 pm parade: barricades at intersections from 6:00 pm, and Front Beach Dr one-way westbound from 3:00 pm. Porter Ave, Washington Ave, Government St and the side streets on the route were closed.",
+      "sources": [
+        "os-city-2024"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "os-tow-night-2024",
+      "kind": "tow",
+      "year": 2024,
+      "parades": [
+        "os-night"
+      ],
+      "text": "No parking on the city right-of-way on Government St or Porter Ave. No-parking signs went up the evening before. Vehicles left in the route are towed.",
+      "sources": [
+        "os-city-2024"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "gautier-closure-2026",
+      "kind": "closure",
+      "year": 2026,
+      "parades": [
+        "gautier"
+      ],
+      "time": null,
+      "text": "A news report crediting the city: closures begin around 6:30, ahead of the 7:00 evening start, and last up to two hours. Named roads include Highway 90, Beasley Rd, Dolphin Dr and Gautier-Vancleave Rd. Detour by Old Spanish Trail.",
+      "sources": [
+        "wxxv-gautier-2026"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "st-pauls-closure-organiser",
+      "kind": "closure",
+      "year": 2024,
+      "parades": [
+        "st-pauls"
+      ],
+      "time": null,
+      "text": "The organiser's page gives no year. Staging streets around Davis Ave, Second St and Fleitas Ave close at 9:00 am; streets from Davis Ave west to Henderson Ave close at 10:00 am. A 2024 news list gives other times.",
+      "sources": [
+        "st-pauls-parking"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "st-pauls-tow-organiser",
+      "kind": "tow",
+      "year": 2024,
+      "parades": [
+        "st-pauls"
+      ],
+      "text": "The organiser's page gives no year. No parking on the Highway 90 median. Cars in no-parking areas on the route may be towed. The page says the city offers parking at the harbor on parade day.",
+      "sources": [
+        "st-pauls-parking"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "st-pauls-closure-news-2024",
+      "kind": "closure",
+      "year": 2024,
+      "parades": [
+        "st-pauls"
+      ],
+      "time": null,
+      "text": "For the 12:30 pm parade in 2024: staging streets from 8:00 am and the whole route from 10:30 am, with residents and business staff let in until 11:00 am. The organiser's undated page gives other times.",
+      "sources": [
+        "wxxv-st-pauls-2024"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "st-pauls-tow-news-2024",
+      "kind": "tow",
+      "year": 2024,
+      "parades": [
+        "st-pauls"
+      ],
+      "text": "No parking on the Highway 90 median; vehicles parked there are towed.",
+      "sources": [
+        "wxxv-st-pauls-2024"
+      ],
+      "checked": "2026-11-23"
     }
   ]
 }
