@@ -160,7 +160,7 @@ test("worker: every saved file is asked for fresh from the network", () => {
   const sw = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8");
   assert.match(sw, /new Request\(path, \{ cache: "reload" \}\)/);
   assert.match(sw, /addAll\(PRECACHE\.map\(fresh\)\)/);
-  assert.match(sw, /cache\.add\(fresh\(path\)\)/);
+  assert.match(sw, /fetch\(fresh\(path\)\)/);
 });
 
 test("page glue: the first screen failing to draw is caught, and Reload waits for the new copy", () => {

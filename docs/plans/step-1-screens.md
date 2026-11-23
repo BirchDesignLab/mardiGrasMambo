@@ -27,6 +27,8 @@ Background: `docs/04-recommendation.md` (Step 1), `docs/decisions.md` ("Plain, n
   - Your position is asked for only on a tap, shown with the phone's own accuracy figure, and not shown if it is outside the map.
   - Checked in a desktop browser at phone width: a route with arrows, two loops without, light and dark, a shared spot, the refusal message from the position button, a load with the server stopped, and the sentence shown when the map cannot load. Seen once and not reproduced: a map made while scrolled out of view stayed on "Loading the map." until the window changed size; the map now redraws when it scrolls into view.
 - The review's smaller findings are folded in, with tests in `tests/screens-hardening.test.mjs`: one shared day-difference function; a confirmed date with no published time shows the usual time and says so; the calendar control is a button; a bad shared spot is ignored; the import guard catches backtick imports and names a missing file; the site config's name wins over the manifest base file; the home-screen hint shows only in Safari and on recent iPads; the worker fills a new version from the network, not from an older kept copy; Reload waits for the new copy; a failure while drawing the first screen shows the load message; filter focus no longer depends on the browser focusing a checkbox; a bad port number is refused.
+- The update path, rebuilt after a review found that a page could run a mix of two versions after a rebuild (the map then failed until a reload). Now a new version installs beside the old one and waits; a page keeps getting every file from its own version until the visitor taps Reload, which tells the new version to take over. Each version reads only its own saved copy. The map files are listed with a hash of their bytes: an unchanged file is copied from the older saved copy, not downloaded again, and a newer build's file is refused instead of mixed in. If another tab has already moved the phone to a newer version, an old page shows the map's failure sentence and the update bar instead of loading the newer map code. Checked in a desktop browser with two builds and two tabs; not on a phone.
+- `scripts/check-dist.mjs` checks the built site before publishing (Task 9, step 4).
 - Not checked: a real phone (the map above all: speed, memory, touch); the share and share-my-spot buttons; the home-screen hint on an iPhone; a generated calendar file imported into the common calendar programs (the developer).
 
 ## Shared rules for every task
@@ -182,7 +184,7 @@ Not to be started until the matching answer is in `docs/decisions.md`.
 - **Task 6: Offline map.** Unblocked 11-23-26. Route line, start and end marks, direction arrows only where the direction is known, your dot (never leaves the phone), the shared spot. A small vector map file cut to a band around the routes (`scripts/build-map-extract.mjs`, 6.1 MB at zoom 15), drawn by the map library copied into `site/vendor/` at a fixed version with its licence file (maplibre-gl 6.19.0 and pmtiles 4.5.0 are in the cache), one font, and a style file made once at authoring time. The map file itself is not committed; the build copies it from the cache and fails with a clear message when it is missing. The service worker saves the map file too. The parade page must stay complete with the map missing or broken: the route in words stays. Built by hand with a browser check, not as a reviewed task: the reviewers cannot run a browser, and the library's current version must be read from its own files, not from memory.
 - **Task 7: Parking, first cut.** Ruled 11-23-26: published facts only. Written in full below ("Task 7: Parking, first cut"). **Needs** the closure, bus and tow facts read from each city's and the transit authority's page, both now done for the first pass (see the end of that section).
 - **Task 8: "Something wrong?"** Ruled 11-23-26: a simple form on the page, for the general public; the small backend piece that passes reports on is brought forward into Step 1. Written in full below ("Task 8: Something wrong?"). Built without deploying. **Needs**, before it can go live: the page's address, a private inbox repository, and the developer's yes before anything is deployed or any access key is made.
-- **Task 9: Go-live.** Set `name` and `origin`. Test on a real phone in airplane mode. Word-list and em-dash check on `dist/`. Deploy only with the developer's yes.
+- **Task 9: Go-live.** Written as a checklist below ("Task 9: Go-live"). Deploy only with the developer's yes.
 
 ## Task 7: Parking, first cut
 
@@ -431,6 +433,28 @@ Tests: each numbered step, with the fakes recording what was called. In particul
 ### Hand work
 
 Reading the inbox, and moving real reports to the public issue page or straight into the data. No yearly work.
+
+## Task 9: Go-live
+
+A checklist, in order. Nothing here is done until the developer says yes to that step.
+
+Needs from the developer first: the name, the page's address, the repo's public home, a private inbox repository for reports.
+
+1. Set `name`, `tagline` and `origin` in `data/site.json`. `origin` is `https://` with no path.
+2. `npm test`, `npm run check`, `npm run season` (read the season through once).
+3. Fetch the map files if this machine does not have them (`site/map/README.md`). `npm run build`.
+4. `node scripts/check-dist.mjs <word list file>`. It must find nothing: no em dash, no word-list match, no email, phone or local path in our own files, the config ready, "Not official" on the page. (Before the address is chosen, add `--allow-unset-origin`.)
+5. `npm run serve`, open it on a real phone on the same network or from a preview address:
+   - the list, a parade with a map, a parade with none, the about page;
+   - turn on airplane mode, close and reopen: the page, a parade and its map still load;
+   - add to calendar, share, share my spot, show where I am;
+   - the home-screen hint on an iPhone.
+6. Publish the built `dist/` to the static host. Open the public address on the phone and repeat step 5's airplane-mode check.
+7. The update path, once, on the public address: publish a second build with any small change; the open page shows "A newer parade list is ready."; Reload moves it to the new version with the map working; the map file is not downloaded again.
+8. The report worker, when the developer wants the form on: the steps in `worker/README.md` (inbox repository, token, key-value namespace, optional bot check, deploy), then set `corrections` (and `turnstileSiteKey`), rebuild, run step 4 again, publish, and send one test report from the phone.
+9. Record what was checked and what was not in this plan, and write the handoff.
+
+After go-live, each data change is: edit, `npm run check`, `npm run build`, step 4, publish. Visitors get the bar and Reload.
 
 ## Hand work this adds each year
 

@@ -1,0 +1,51 @@
+// Go-live check over the built site in dist/ (made by `npm run build`): no em dash, nothing from the
+// private word list, no email address, phone number or local path, config ready to publish, and
+// index.html says "Not official". The word list is one regular expression per line (lines starting
+// with # are skipped) and lives outside this repo; pass its path.
+//
+// Usage: node scripts/check-dist.mjs <word list file> [--allow-unset-origin]
+// --allow-unset-origin: do not fail on an unset origin, so this can run before the address is chosen.
+// Exits 1 when anything is found.
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { checkDist } from "../lib/check-dist.mjs";
+
+const args = process.argv.slice(2);
+const allowUnsetOrigin = args.includes("--allow-unset-origin");
+const [listFile] = args.filter((a) => !a.startsWith("--"));
+if (!listFile) {
+  console.error("usage: node scripts/check-dist.mjs <word list file> [--allow-unset-origin]");
+  process.exit(1);
+}
+
+const dist = join(fileURLToPath(new URL("..", import.meta.url)), "dist");
+if (!existsSync(dist)) {
+  console.error("dist/ not found. Run `npm run build` first.");
+  process.exit(1);
+}
+
+const patterns = readFileSync(listFile, "utf8")
+  .split(/\r?\n/)
+  .filter((l) => l.trim() && !l.startsWith("#"))
+  .map((p) => new RegExp(p, "i"));
+
+const TEXT = /\.(html|css|mjs|js|json|webmanifest|svg|ics|txt)$/;
+const files = new Map();
+for (const f of readdirSync(dist, { recursive: true })) {
+  const rel = String(f).replaceAll("\\", "/");
+  if (!TEXT.test(rel) || !statSync(join(dist, rel)).isFile()) continue;
+  files.set(rel, readFileSync(join(dist, rel), "utf8"));
+}
+
+const sitePath = join(dist, "data", "site.json");
+if (!existsSync(sitePath)) {
+  console.error("dist/data/site.json not found. Run `npm run build` first.");
+  process.exit(1);
+}
+const config = JSON.parse(readFileSync(sitePath, "utf8"));
+
+const problems = checkDist({ files, patterns, config, allowUnsetOrigin });
+for (const { where, problem } of problems) console.log(`${where}: ${problem}`);
+console.log(`${files.size} files checked, ${problems.length} found`);
+process.exit(problems.length ? 1 : 0);

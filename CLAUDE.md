@@ -6,7 +6,7 @@ Every Mardi Gras parade on the Mississippi Gulf Coast on one phone page. Works w
 
 ## Where things stand
 
-Research is done. The data layer, route tracing and the first screens are built: the list, a page per parade with its route in words and on an offline map, calendar files, sharing, and it works with no signal. Not built: parking, the corrections link, the backend. Nothing is deployed.
+Research is done. The data layer, route tracing and the Step 1 screens are built: the list, a page per parade with its route in words and on an offline map, published closures, bus changes and tow rules with walk rings, calendar files, sharing, a "Something wrong?" form with its report worker, and it works with no signal. Not built: the rest of the backend (sightings, parking reports). Nothing is deployed, and the form stays hidden until the report worker has an address.
 
 - `data/parades.json`: the 26 parades. `npm run check` validates it; `npm run season` prints a season.
 - `data/route-defs.json`: each route written as a start corner and "along this street to that one". `data/routes/*.geojson`: the traced lines. Every route is `unreviewed` until the developer has checked it.
@@ -14,7 +14,10 @@ Research is done. The data layer, route tracing and the first screens are built:
 - To look at the lines: `node scripts/preview-routes.mjs`, then `node scripts/serve-preview.mjs`, then open `http://localhost:4173/`.
 - The screens are built plain: no framework, no bundler. `docs/plans/step-1-screens.md` is the plan; `npm run build` writes `dist/`, `npm run serve` serves it on this machine.
 - The map needs files that are not in the repo (the map file, and the map library, whose licence text names individuals). `site/map/README.md` says how to fetch them; without them the build still works and shows routes in words only.
+- `data/parades.json` also holds `notices`: published closures, bus changes and tow rules, each with its season, source and checked date. `npm run season` lists the parades with none for a season. What was read and what was not found: `docs/research/parking-facts.md`.
+- The report worker is its own small project in `worker/` (`worker/README.md` has the go-live steps). To try the form on this machine: `node scripts/serve-fake-reports.mjs`.
 - Before a commit: `node scripts/check-public-copy.mjs <word list file>`.
+- Before publishing: `npm run build`, then `node scripts/check-dist.mjs <word list file>`. The go-live steps are Task 9 in `docs/plans/step-1-screens.md`.
 - `docs/plans/`: the plans the build has followed so far.
 
 Start from:

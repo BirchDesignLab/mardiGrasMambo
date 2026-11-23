@@ -57,7 +57,9 @@ test("TAG_LABELS", () => {
 test("real rows: confirmed, reported, expected", () => {
   const rows = paradeRows(real, 2027, "2026-11-23");
   const by = (s) => rows.find((r) => r.status === s);
-  const c = by("confirmed"), r = by("reported"), e = by("expected");
+  // A confirmed date with a published time: one confirmed with no time shows the usual time instead.
+  const c = rows.find((x) => x.id === "os-night"), r = by("reported"), e = by("expected");
+  assert.equal(c.status, "confirmed");
   assert.ok(c && r && e);
   assert.equal(c.statusLabel, "Confirmed");
   assert.equal(c.timeIsUsual, false);

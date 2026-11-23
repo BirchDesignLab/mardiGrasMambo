@@ -13,7 +13,7 @@ test("2027 counts, first and last", () => {
   const s = summary(rows);
   assert.deepEqual(
     { total: s.total, confirmed: s.confirmed, reported: s.reported, expected: s.expected },
-    { total: 26, confirmed: 3, reported: 3, expected: 20 },
+    { total: 26, confirmed: 4, reported: 3, expected: 19 },
   );
   assert.equal(rows[0].date, "2027-01-02");
   assert.equal(rows[0].id, "moss-point-kings");

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { REPORT_KINDS, LIMITS, validateReport, addToQueue, removeFromQueue } from "../lib/report.mjs";
+import { REPORT_KINDS, LIMITS, validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } from "../lib/report.mjs";
 
 const good = { parade: "os-night", kind: "route", text: "  The turn is wrong.  ", source: "", trap: "", token: "t" };
 
@@ -78,4 +78,22 @@ test("queue helpers", () => {
   assert.deepEqual(q2.map((r) => r.text), ["2", "4", "5", "6"]);
   assert.deepEqual(q, before);
   assert.equal(removeFromQueue(q, 9).length, 5);
+});
+
+test("sendOutcome: what an answer from the worker means for the form", () => {
+  for (const status of [200, 201, 204, 299]) assert.equal(sendOutcome({ status }), "sent", String(status));
+  assert.equal(sendOutcome({ status: 429 }), "busy");
+  assert.equal(sendOutcome({ status: 429, error: "check" }), "busy");
+  for (const status of [400, 403, 404, 413, 499]) assert.equal(sendOutcome({ status }), "refused", String(status));
+  assert.equal(sendOutcome({ status: 400, error: "bad" }), "refused");
+  assert.equal(sendOutcome({ status: 403, error: "check" }), "check");
+  for (const status of [500, 502, 503, 0, null, undefined]) assert.equal(sendOutcome({ status }), "saved", String(status));
+  assert.equal(sendOutcome({ status: 503, error: "check" }), "saved");
+  assert.equal(sendOutcome({}), "saved");
+});
+
+test("sameReport: parade, kind, text and source decide; token and trap do not", () => {
+  const a = { parade: "p", kind: "route", text: "t", source: "" };
+  assert.equal(sameReport(a, { ...a, token: "x", trapped: true }), true);
+  for (const k of ["parade", "kind", "text", "source"]) assert.equal(sameReport(a, { ...a, [k]: "other" }), false, k);
 });

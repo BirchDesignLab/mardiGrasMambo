@@ -1,7 +1,7 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { currentSeasonYear, paradeRows, filterRows, cityList, tagList, routeInfo, parkingInfo } from "./lib/view-model.mjs";
 import { parseHash, paradeHash, spotHash, fixHash, reportAddress } from "./lib/links.mjs";
-import { validateReport, addToQueue, removeFromQueue } from "./lib/report.mjs";
+import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
 import { listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
@@ -59,7 +59,12 @@ function startMap(feature, spot, turn) {
     block.replaceChildren(p);
     dropRingsNotes(); // no map, so no rings to explain
   };
-  import("./map.mjs")
+  sameVersionServed()
+    .then((same) => {
+      if (same) return import("./map.mjs");
+      showUpdateBar();
+      throw new Error("newer version");
+    })
     .then((m) => m.showMap(box, { feature, spot, noRings: dropRingsNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
     .then((handle) => {
       if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
@@ -133,8 +138,6 @@ function writeQueue(list) {
   try { localStorage.setItem(QUEUE_KEY, JSON.stringify(list)); return true; } catch { return false; }
 }
 
-const sameReport = (a, b) => a.parade === b.parade && a.kind === b.kind && a.text === b.text && a.source === b.source;
-
 function queueReport(report) {
   const list = readQueue();
   if (list.some((r) => sameReport(r, report))) return true;
@@ -163,15 +166,12 @@ async function postReport(r) {
     const res = await fetch(reportAddress(state.config), {
       method: "POST", headers: { "content-type": "application/json" }, body, signal: stop.signal,
     });
-    if (res.ok) return "sent";
-    if (res.status === 429) return "busy";
-    if (res.status >= 400 && res.status < 500) {
-      let error = "";
+    let error = "";
+    if (res.status >= 400 && res.status < 500 && res.status !== 429) {
       try { error = (await res.json()).error; } catch { /* no body: a plain refusal */ }
-      return error === "check" ? "check" : "refused";
     }
-    return "saved";
-  } catch { return "saved"; } finally { clearTimeout(timer); }
+    return sendOutcome({ status: res.status, error });
+  } catch { return sendOutcome({ status: 0 }); } finally { clearTimeout(timer); }
 }
 
 function fixHtml() {
@@ -326,27 +326,54 @@ function showInstallHint() {
   try { localStorage.setItem(HINT_KEY, "1"); } catch { /* ignored */ }
 }
 
+function showUpdateBar() {
+  if (!notices.querySelector("[data-action='reload']")) addNotice(updateBarView());
+}
+
 async function checkForUpdate() {
   try {
     const res = await fetch("build.json", { cache: "no-store" });
     if (!res.ok) return;
     const fetched = await res.json();
-    if (needsReload({ currentVersion: state.build?.version, fetchedVersion: fetched?.version })) addNotice(updateBarView());
+    if (needsReload({ currentVersion: state.build?.version, fetchedVersion: fetched?.version })) showUpdateBar();
   } catch { /* no signal: stay quiet */ }
 }
 
-// Reload only once the newer copy is in place; reloading while it is still being saved would
-// show the old page again with the bar gone.
+// The map's code is loaded only when a parade is opened. If another tab has since moved this
+// phone to a newer version, this page's own files are gone from the saved copy: loading the map
+// now would run the newer version's code beside this page's. build.json, asked for the usual way,
+// says which version would answer.
+async function sameVersionServed() {
+  try {
+    const res = await fetch("build.json");
+    if (!res.ok) return true;
+    const served = await res.json();
+    return !needsReload({ currentVersion: state.build?.version, fetchedVersion: served?.version });
+  } catch { return true; } // no signal and no saved copy: the map fails on its own
+}
+
+// The newer version waits beside the old one until the visitor asks for it. Reload tells it to
+// take over, waits until it controls the page, then reloads, so every file comes from the new copy.
 async function reloadWhenReady() {
   try {
-    const reg = await navigator.serviceWorker?.getRegistration();
-    await reg?.update();
-    const sw = reg?.installing ?? reg?.waiting;
-    if (sw && sw.state !== "activated") {
-      await new Promise((done) => {
-        sw.addEventListener("statechange", () => { if (sw.state === "activated" || sw.state === "redundant") done(); });
-        setTimeout(done, 8000);
-      });
+    const sws = navigator.serviceWorker;
+    const reg = await sws?.getRegistration();
+    if (reg) {
+      await reg.update().catch(() => {}); // no signal: use whatever is already waiting
+      const sw = reg.installing ?? reg.waiting;
+      if (sw) {
+        await new Promise((done) => {
+          const timer = setTimeout(done, 8000);
+          const finish = () => { clearTimeout(timer); done(); };
+          sws.addEventListener("controllerchange", finish, { once: true });
+          const step = () => {
+            if (sw.state === "installed") sw.postMessage("skip-waiting");
+            else if (sw.state === "redundant") finish();
+          };
+          sw.addEventListener("statechange", step);
+          step();
+        });
+      }
     }
   } catch { /* no worker or no signal: a plain reload is all there is */ }
   location.reload();

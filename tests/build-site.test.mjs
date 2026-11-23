@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
 
 const EM = String.fromCharCode(0x2014);
@@ -168,7 +169,10 @@ test("extra files: copied as they are, kept out of the core precache, listed for
   const sw = plan.files.get("sw.js");
   const precache = JSON.parse(sw.match(/const P = (\[.*?\]);/)[1]);
   const extra = JSON.parse(sw.match(/const E = (\[.*?\]);/)[1]);
-  assert.deepEqual(extra, ["map/band.pmtiles", "vendor/lib/x.mjs"]);
+  // Each extra carries the SHA-256 of its bytes, so the worker can keep an unchanged map file
+  // across versions and refuse a copy from a newer build.
+  const sha = (b) => createHash("sha256").update(b).digest("hex");
+  assert.deepEqual(extra, [["map/band.pmtiles", sha(bytes)], ["vendor/lib/x.mjs", sha("export const x = 1;\n")]]);
   assert.ok(!precache.some((p) => p.startsWith("map/") || p.startsWith("vendor/")));
   assert.ok(precache.includes("index.html"));
   assert.ok(!sw.includes("/*"));

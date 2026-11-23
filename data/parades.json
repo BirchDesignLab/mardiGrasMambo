@@ -120,6 +120,11 @@
       "name": "WXXV 2024 Pass Christian closures report",
       "kind": "news",
       "url": "https://www.wxxv25.com/?p=2106440"
+    },
+    "calb-parade": {
+      "name": "Carnival Association of Long Beach parade page",
+      "kind": "organiser",
+      "url": "https://www.longbeachcarnival.com/parade"
     }
   },
   "parades": [
@@ -420,6 +425,16 @@
             "wxxv-2026"
           ],
           "checked": "2026-11-23"
+        },
+        "2027": {
+          "date": "2027-01-30",
+          "time": null,
+          "status": "confirmed",
+          "sources": [
+            "calb-parade"
+          ],
+          "checked": "2026-11-23",
+          "note": "The organiser's page is headed 2027 and gives this date, though one line still calls it the 2026 parade. No time is given."
         }
       }
     },
@@ -1440,6 +1455,20 @@
       "text": "No parking on the Highway 90 median; vehicles parked there are towed.",
       "sources": [
         "wxxv-st-pauls-2024"
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pascagoula-closure-jcca-2026",
+      "kind": "closure",
+      "year": 2026,
+      "parades": [
+        "jcca"
+      ],
+      "time": "11:00",
+      "text": "A news report crediting the city: roads on the route close, with detours. The float staging area closes earlier, at 8:00 am. No streets are named.",
+      "sources": [
+        "wxxv-jcca-2026"
       ],
       "checked": "2026-11-23"
     }

@@ -82,6 +82,16 @@ Two 2026 dates came up differently in search listings (Nereids: Sat 02-07 or Sun
 - Pass Christian's city site: address not found.
 - A closure file on a `jacksonms.gov` address came up in a search. That is the city of Jackson, not Jackson County. Ignore it.
 
+## Second pass (11-23-26)
+
+- Pascagoula, Jackson County Carnival Association, 2026: https://wxxv25.com/jackson-county-carnival-association-parade-set-to-roll-saturday (news, dated 02-12-26, crediting the city; read twice). The float staging area closes at 8:00 am and the route's roads at 11:00 am, with detours, for the noon parade. No streets named, no parking rules. Entered as a reported closure (`scripts/data-fixes/2026-11-23-second-pass.mjs`).
+- Ocean Springs day parades: the article found (https://www.wxxv25.com/?p=105994) is from 2020. Not entered: six seasons old.
+- D'Iberville and St. Martin: the article found (https://www.wxxv25.com/?p=6044) is from 2015. Not entered.
+- Waveland: still only the aggregator's summary; neither the original story nor a city notice was found. Not entered.
+- Long Beach: no closure or parking page found. The same pass found the organiser's 2027 date (Sat 01-30-27, no time) at https://www.longbeachcarnival.com/parade ; the page is headed 2027 but one line still says "Our 2026 Parade". Entered as the 2027 date, with that said in its note.
+- 2027 dates otherwise: nothing new on any organiser, city, chamber or tourism page that opened. No coast-wide 2027 list exists yet; last season's was published on 12-26. Repeat the date pass in late December.
+- Not read, because the sites refuse a plain fetch: the Bay St. Louis city site, the Waveland city site, the county site, the Nereids krewe site, Diamondhead's 2026 parade page.
+
 ## Leads for the next pass
 
 - City and police social pages, where the smaller cities seem to post closures. Not tried.
