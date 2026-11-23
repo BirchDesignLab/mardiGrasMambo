@@ -242,3 +242,10 @@ test("rule 17: traced file", () => {
   assertRouteProblem((f) => { f.routeFiles.g.geometry.coordinates = [[-88.8, 30.4], [-88.8001, 30.4]]; }, "g", "length");
   assertRouteProblem((f) => { f.routeFiles.g.geometry.coordinates = [[-88.86, 30.38], [-88.76, 30.44], [-88.86, 30.38], [-88.76, 30.44], [-88.86, 30.38], [-88.76, 30.44]]; }, "g", "length");
 });
+
+test("rule 17: bad coordinates do not throw, and a file needs a definition", () => {
+  for (const bad of [[[-88.8, 30.4], null], [[-88.8, 30.4], [1]], [[-88.8, 30.4], ["a", "b"]], [[-88.8, 30.4], [NaN, 30.4]]]) {
+    assertRouteProblem((f) => { f.routeFiles.g.geometry.coordinates = bad; }, "g", "coordinate");
+  }
+  assertRouteProblem((f) => { delete f.routeDefs.routes.g; }, "routes.g", "no definition for this route file");
+});
