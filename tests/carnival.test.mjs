@@ -42,7 +42,7 @@ test("resolveSlot throws on nonexistent nth weekday", () => {
   // Feb 2027 has exactly four Saturdays
   assert.throws(
     () => resolveSlot({ type: "nth-weekday", month: 2, n: 5, weekday: "sat" }, 2027),
-    /nth|exist|weekday/i,
+    /does not exist/,
   );
 });
 

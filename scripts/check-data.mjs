@@ -8,6 +8,7 @@ try {
   data = JSON.parse(readFileSync(path, "utf8"));
 } catch (e) {
   console.log(`file: ${e.message}`);
+  console.log("0 parades, 1 problems");
   process.exit(1);
 }
 const problems = checkData(data);

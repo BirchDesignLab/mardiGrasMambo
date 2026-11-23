@@ -12,11 +12,11 @@ function defaultYear() {
 }
 
 const arg = process.argv[2];
-const year = arg === undefined ? defaultYear() : Number(arg);
-if (!Number.isInteger(year)) {
-  console.log(`bad year: ${arg}`);
+if (arg !== undefined && !/^\d{4}$/.test(arg)) {
+  console.error(`bad year: ${JSON.stringify(arg)} (use four digits, for example 2027)`);
   process.exit(1);
 }
+const year = arg === undefined ? defaultYear() : Number(arg);
 
 const rows = season(data, year);
 for (const r of rows) {

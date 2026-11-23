@@ -79,7 +79,7 @@ test("fatTuesdayOffset", () => {
 });
 
 test("reported neptune 2027 row keeps null time", () => {
-  const n = season(data, 2027).find((r) => r.id.includes("neptune"));
+  const n = byId(season(data, 2027), "neptune");
   assert.ok(n);
   assert.equal(n.time, null);
 });
