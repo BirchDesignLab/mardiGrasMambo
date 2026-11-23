@@ -1,0 +1,40 @@
+# Decisions
+
+The developer's rulings, in their own words, with the date. Under each, the session's reading of what it means, marked as such.
+
+## 11-23-26, first answer
+
+- **Coverage edge.** "I think just the 3 coastal counties because they don't have any in pearl river, stone, and george. i could be wrong"
+  - Session's reading: Hancock, Harrison and Jackson counties. One inland parade does exist (Picayune); it stays out unless the developer says otherwise.
+
+## 11-23-26, after reading the research
+
+- **Position and pace.** "i think position and pace are things we cannot count on. maybe if we're lucky we can get users to hit 'i see the front' or something."
+  - Session's reading: the page must be fully useful with no position at all. Estimated times are a secondary layer, never the headline. Sightings are a bonus when they come.
+- **Reach.** "I would like to build this out for the gulf coast and then likely expand it to the whole area down the road."
+  - Session's reading: Mississippi Coast first. Data and code must not assume one region (every parade carries its region; nothing is hard-coded to three counties).
+- **Parking.** "parking here for those is a nightmare."
+  - Session's reading: parking moves from "cut" to a headline problem to solve. What data it uses is an open question.
+- **First aid and lost-child stations.** "we can do the first aid and lost child thing if they're posted somewhere, don't want to guess on that"
+  - Session's reading: show them only where an official source publishes locations, with that source. Never inferred.
+- **Earlier limit on safety-adjacent features: lifted.** The developer is "not worried about any of that".
+  - Session's reading: closure times, the boxed-in warning, "clear of you", city rules and sightings are all allowed.
+- **How to build.** "we'll aim for mvs then enhance until WOW. i do like all your idea suggestions that are possible"
+  - Session's reading: smallest useful version first, then keep adding. Every idea in `03-ideas.md` that can be done stays on the list; none is rejected.
+- **Order.** "we'll do parades first then add events later."
+- **Routes.** "these routes barely change and i know most of them for decades now."
+  - Session's reading: routes are stored once and carried forward. The developer is a reviewer of traced routes and a source for the ones no map covers.
+- **Backend.** "i think we'll need at least a lightweight backend"
+  - Session's reading: a small backend is in scope, on a free tier. The page must still work with no signal and with the backend down.
+- **Home.** "it's own repo for sure. gonna go in the lab. maybe we need to host it on its own or something. i'd rather piggyback what we have for now and possibly pivot later."
+  - Session's reading: its own repo; listed in the Lab; hosted on the hosting account the Lab already uses, built so it can move.
+- **Public from the start.** "let's scrub and setup gitignores since we're planning this to be a public facing repo from the jump"
+  - Session's reading: no individual named anywhere in the repo, no private paths or planning notes, raw fetched reviews kept out. Git history rewritten once so the earlier unscrubbed commits are not in it.
+
+## Standing rules
+
+- Free to run. No purchases, no paid services, no paid model calls.
+- No remote, push or public release without the developer's yes.
+- It is not official. Every date shows its source and when it was checked.
+- Anything estimated is labeled as an estimate every time it appears. No claim of live tracking unless a real position is on the screen.
+- No em dashes in public copy. No individual named.

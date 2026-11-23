@@ -1,0 +1,31 @@
+# Open questions for the developer
+
+Updated 11-23-26. Answered questions moved to `decisions.md`. Each has the session's lean, marked as such.
+
+## Needed before building starts
+
+1. **The name and the address.** "Parade Day" is a working name. What is it called, and where does it live: a path or subdomain under the Lab's address, or an address of its own?
+   - Session's lean: its own subdomain, so a later move is one change.
+2. **Built how.** On its own (plain static page plus a small worker), or on the Lab's site framework?
+   - Session's lean: on its own. It is an offline app more than a site, and it keeps the repo free of anything the Lab's rules restrict.
+3. **Is Step 1 right?** `04-recommendation.md`: the full list, offline routes, first-cut parking, calendar and share, no backend yet. Add, drop or swap?
+4. **Go-live.** About 01-01-27, with dates shown as "expected" until a source confirms. Right date? Is "expected" acceptable on a public page?
+
+## Only you can supply these
+
+5. **Routes.** You know most of them. Would you rather review lines the session traces from the published maps, or sketch the ones with no map yourself? Fourteen parades have no map the session has seen.
+6. **Parking notes.** A sentence or two per parade on where people park and what to avoid. Will you write them, and are you comfortable with them shown as local advice, not official?
+7. **Parades the lists miss.** Neighborhood, school, base or boat parades you know of.
+8. **Picayune.** One inland parade exists (Krewe of the Pearl). Stay with three counties, or add it?
+   - Session's lean: leave it for the "whole area" expansion.
+9. **Where corrections go.** An email address you are willing to publish, or the repo's public issue page.
+
+## Asking other people
+
+10. Would you email the transit authority for its route map file each January? It could save tracing 7 routes a year.
+11. Would you ask cities whether they post first aid, lost-child, restroom or accessible-viewing locations? Nothing was found for any Mississippi city.
+12. A phone on a lead float: this season or next?
+
+## Housekeeping
+
+13. No tool-gating note reached this session, so it could not see what was switched off. Nothing was blocked. Worth a look on your side.
