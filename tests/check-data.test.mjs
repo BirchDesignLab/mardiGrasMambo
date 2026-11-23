@@ -155,7 +155,7 @@ test("rule 12: slot agreement and exception", () => {
 });
 
 test("rule 13: stray text", () => {
-  assertProblem((d) => { d.parades[0].name = "Parade — one"; }, "name", "em dash");
+  assertProblem((d) => { d.parades[0].name = "Parade \u2014 one"; }, "name", "em dash");
   assertProblem((d) => { d.parades[0].route.note = "word@word"; }, "note", "@ sign");
   assertProblem((d) => { d.parades[0].years["2027"].note = "call 12345678901"; }, "note", "ten or more digits");
   assert.deepEqual(problems((d) => { d.parades[0].route.note = "year 2027 and 123456789"; }), []);
