@@ -1,8 +1,9 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { currentSeasonYear, paradeRows, filterRows, cityList, tagList, routeInfo, parkingInfo } from "./lib/view-model.mjs";
-import { parseHash, paradeHash, spotHash } from "./lib/links.mjs";
+import { parseHash, paradeHash, spotHash, fixHash } from "./lib/links.mjs";
+import { validateReport, addToQueue, removeFromQueue } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
-import { listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, MAP_FAILED } from "./lib/views.mjs";
+import { listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend } from "./lib/map-data.mjs";
 
@@ -13,6 +14,9 @@ const state = { data: null, routes: null, config: null, build: null, year: 0, to
 let current = null;
 let mapHandle = null; // the map on the page now, if any
 let renderCount = 0;
+let fixUi = null; // the open form: its parade, what was typed, the sentences beside fields, the status line
+let nextDraft = null; // a queued report to put back in the form when it opens
+let checkWidget = null; // the bot check on the open form, if any
 
 const say = (text) => { statusEl.textContent = text; };
 
@@ -91,6 +95,15 @@ function render() {
     } else {
       html = notFoundView();
     }
+  } else if (route.view === "fix") {
+    row = state.config.corrections ? state.rows.find((r) => r.id === route.id) ?? null : null;
+    if (row) {
+      fixUi = { row, draft: nextDraft ?? {}, errors: {}, status: null, busy: false, checkFailed: false };
+      html = fixHtml();
+    } else {
+      html = notFoundView();
+    }
+    nextDraft = null;
   } else {
     html = listHtml();
   }
@@ -101,6 +114,146 @@ function render() {
   heading.focus();
   window.scrollTo(0, 0);
   if (feature) startMap(feature, route.spot ?? null, turn);
+  if (row && route.view === "fix") mountCheck();
+}
+
+// Something wrong? The form, the unsent queue (one key in localStorage) and the optional bot check.
+const QUEUE_KEY = "parade-day-unsent";
+const CHECK_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+const SEND_LIMIT_MS = 10000;
+
+function readQueue() {
+  try {
+    const list = JSON.parse(localStorage.getItem(QUEUE_KEY) ?? "[]");
+    return Array.isArray(list) ? list.map(validateReport).filter((v) => v.ok).map((v) => v.report) : [];
+  } catch { return []; }
+}
+
+function writeQueue(list) {
+  try { localStorage.setItem(QUEUE_KEY, JSON.stringify(list)); return true; } catch { return false; }
+}
+
+const sameReport = (a, b) => a.parade === b.parade && a.kind === b.kind && a.text === b.text && a.source === b.source;
+
+function queueReport(report) {
+  const list = readQueue();
+  if (list.some((r) => sameReport(r, report))) return true;
+  return writeQueue(addToQueue(list, report));
+}
+
+function dropQueued(report) {
+  const list = readQueue();
+  const i = list.findIndex((r) => sameReport(r, report));
+  if (i >= 0) writeQueue(removeFromQueue(list, i));
+}
+
+function showUnsent() {
+  notices.querySelector("[data-unsent]")?.remove();
+  const count = readQueue().length;
+  if (count > 0 && state.config?.corrections) addNotice(`<div data-unsent>${unsentBarView(count)}</div>`);
+}
+
+// "sent", "busy", "refused", "check" or "saved" (no signal, a timeout or a 5xx).
+async function postReport(r) {
+  const body = JSON.stringify({ parade: r.parade, kind: r.kind, text: r.text, source: r.source, trap: r.trapped ? "1" : "", token: r.token });
+  try {
+    const res = await fetch(state.config.corrections, {
+      method: "POST", headers: { "content-type": "application/json" }, body, signal: AbortSignal.timeout(SEND_LIMIT_MS),
+    });
+    if (res.ok) return "sent";
+    if (res.status === 429) return "busy";
+    if (res.status >= 400 && res.status < 500) {
+      let error = "";
+      try { error = (await res.json()).error; } catch { /* no body: a plain refusal */ }
+      return error === "check" ? "check" : "refused";
+    }
+    return "saved";
+  } catch { return "saved"; }
+}
+
+function fixHtml() {
+  return fixView({ row: fixUi.row, config: state.config, draft: fixUi.draft, errors: fixUi.errors, status: fixUi.status });
+}
+
+function redrawFix() {
+  app.innerHTML = fixHtml();
+  mountCheck();
+  const note = app.querySelector("[role='alert']") ?? app.querySelector("[role='status']");
+  note?.setAttribute("tabindex", "-1");
+  note?.focus();
+}
+
+// The bot check script is loaded only here, only when a site key is set.
+let checkScript = null;
+function loadCheck() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  checkScript ??= new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = CHECK_SRC;
+    s.async = true;
+    s.onload = () => (window.turnstile ? ok(window.turnstile) : no(new Error("check")));
+    s.onerror = () => { checkScript = null; no(new Error("check")); };
+    document.head.appendChild(s);
+  });
+  return checkScript;
+}
+
+function mountCheck() {
+  checkWidget = null;
+  const box = app.querySelector("[data-turnstile]");
+  const key = state.config.turnstileSiteKey;
+  if (!box || !key || fixUi.checkFailed) return;
+  loadCheck()
+    .then((t) => { if (box.isConnected) checkWidget = t.render(box, { sitekey: key, action: "report" }); })
+    .catch(() => {
+      if (!box.isConnected) return;
+      fixUi.checkFailed = true;
+      fixUi.status = "check";
+      redrawFix();
+    });
+}
+
+async function submitFix(form) {
+  if (!fixUi || fixUi.busy) return;
+  const f = new FormData(form);
+  const draft = { kind: f.get("kind"), text: f.get("text"), source: f.get("source") };
+  const token = checkWidget !== null ? window.turnstile?.getResponse(checkWidget) : undefined;
+  const { ok, errors, report } = validateReport({ parade: fixUi.row.id, ...draft, trap: f.get("website"), token: token || undefined });
+  fixUi.draft = draft;
+  fixUi.errors = errors;
+  fixUi.status = null;
+  if (!ok) return redrawFix();
+  if (state.config.turnstileSiteKey && !report.token) { fixUi.status = "check"; return redrawFix(); }
+  const mine = fixUi;
+  mine.busy = true;
+  form.querySelector("button[type='submit']").disabled = true;
+  const result = await postReport(report);
+  mine.busy = false;
+  mine.status = result;
+  if (result === "sent") { mine.draft = {}; dropQueued(report); }
+  else if ((result === "busy" || result === "saved") && !queueReport(report)) mine.status = "unsaved";
+  showUnsent();
+  if (fixUi !== mine || !form.isConnected) return; // the person moved on while it sent
+  redrawFix(); // a fresh bot check each time: a token is single use
+}
+
+async function sendQueued() {
+  const list = readQueue();
+  if (list.length === 0) return showUnsent();
+  if (state.config.turnstileSiteKey) { // the check has to run, so the person sends it from the form
+    const first = list[0];
+    nextDraft = { kind: first.kind, text: first.text, source: first.source };
+    const target = fixHash(first.parade);
+    if (location.hash === target) render(); else location.hash = target;
+    return;
+  }
+  for (const r of list) {
+    const result = await postReport(r);
+    if (result === "sent" || result === "refused") dropQueued(r);
+    else break;
+  }
+  say(readQueue().length === 0 ? "Your saved reports were sent." : "Some reports could not be sent. They are still saved on this phone.");
+  showUnsent();
 }
 
 // `changed` is the control the person used. Safari does not focus a clicked checkbox, so the
@@ -200,6 +353,8 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
   if (el && el.dataset.action === "dismiss-hint") { el.closest(".notice")?.remove(); return; }
   if (el && el.dataset.action === "reload") { reloadWhenReady(); return; }
+  if (el && el.dataset.action === "send-queued") { sendQueued(); return; }
+  if (el && el.dataset.action === "discard-queued") { writeQueue([]); say("Unsent reports discarded."); showUnsent(); return; }
   if (!el || !current) return;
   e.preventDefault();
   say("");
@@ -215,13 +370,20 @@ document.addEventListener("change", (e) => {
   if (form) onFilter(form, e.target);
 });
 
+document.addEventListener("submit", (e) => {
+  const form = e.target.closest?.("[data-form='fix']");
+  if (!form) return;
+  e.preventDefault();
+  submitFix(form);
+});
+
 window.addEventListener("hashchange", () => { say(""); if (state.data) render(); });
 
 setUpOffline();
 
 // One message whether the data could not be fetched or the first screen could not be drawn:
 // either way there is no list to show.
-load().then(() => { render(); showInstallHint(); checkForUpdate(); }).catch(() => {
+load().then(() => { render(); showInstallHint(); showUnsent(); checkForUpdate(); }).catch(() => {
   const p = document.createElement("p");
   p.textContent = "Could not load the parade list. Check your connection and reload.";
   app.replaceChildren(p);

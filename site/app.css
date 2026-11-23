@@ -65,3 +65,16 @@ h2 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
 .map-dot { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #111; }
 .map-dot-me { background: #0b6ef6; }
 .map-dot-spot { background: #0b6ef6; border-radius: 3px; } /* a square: the map library owns this element's transform */
+
+/* Something wrong? */
+.fix form { display: grid; gap: 1rem; margin: 1rem 0; }
+.fix label { display: grid; gap: .25rem; font-weight: 700; }
+.fix select, .fix textarea, .fix input { font: inherit; min-height: 44px; padding: .5rem; border: 2px solid var(--fg); border-radius: .5rem; background: var(--bg); color: var(--fg); width: 100%; }
+.fix button[type="submit"] { font: inherit; min-height: 44px; padding: 0 1rem; border: 2px solid var(--fg); border-radius: .5rem; background: transparent; color: var(--fg); cursor: pointer; }
+.fix button[type="submit"] { justify-self: start; }
+.fix button[disabled] { opacity: .6; cursor: default; }
+.field-error { color: var(--fg); border-left: 4px solid var(--fg); padding-left: .75rem; font-weight: 700; margin: 0; }
+.fix [role="status"] { font-weight: 700; border: 2px solid var(--fg); border-radius: .5rem; padding: .5rem .75rem; }
+.fix-sent, .check-note { color: var(--muted); }
+/* The trap: off screen, not display:none, and skipped by keyboards and screen readers. */
+.trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }

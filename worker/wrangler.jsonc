@@ -1,0 +1,23 @@
+{
+  // Placeholders only. No secret belongs in this file: GITHUB_TOKEN and TURNSTILE_SECRET are set
+  // as secrets on the account. Nothing here has been deployed.
+  "name": "parade-day-reports",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-11-01",
+  "vars": {
+    "ALLOWED_ORIGIN": "https://REPLACE-WITH-THE-PAGE-ORIGIN",
+    "INBOX_REPO": "REPLACE-OWNER/REPLACE-PRIVATE-INBOX-REPO",
+    "DAILY_CAP": "50",
+    "TURNSTILE_HOSTNAMES": "REPLACE-WITH-THE-PAGE-HOSTNAME"
+  },
+  "kv_namespaces": [
+    { "binding": "COUNTS", "id": "REPLACE-WITH-THE-NAMESPACE-ID" }
+  ],
+  "ratelimits": [
+    {
+      "name": "SENDER_LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 3, "period": 60 }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseHash, paradeHash, spotHash, absolute, correctionsLink } from "../lib/links.mjs";
+import { parseHash, paradeHash, spotHash, fixHash, absolute, correctionsLink } from "../lib/links.mjs";
 
 test("parseHash: list cases", () => {
   for (const h of ["", "#", "#/", "#/nope", "#/p/", "#/p/Bad_Id", undefined]) {
@@ -14,6 +14,12 @@ test("parseHash: parade, spot, about", () => {
     view: "parade", id: "os-night", spot: { lat: 30.4112, lon: -88.8278 },
   });
   assert.deepEqual(parseHash("#/about"), { view: "about" });
+});
+
+test("parseHash: fix view, and fixHash", () => {
+  assert.deepEqual(parseHash("#/p/os-night/fix"), { view: "fix", id: "os-night" });
+  assert.deepEqual(parseHash("#/p/os-night/fixx"), { view: "list" });
+  assert.equal(fixHash("os-night"), "#/p/os-night/fix");
 });
 
 test("parseHash: bad spots are dropped, parade still opens", () => {
@@ -36,12 +42,12 @@ test("absolute", () => {
 test("correctionsLink", () => {
   const row = { id: "os-night", name: "Night <Parade>" };
   assert.equal(correctionsLink({ corrections: null }, row), null);
-  assert.equal(correctionsLink({ corrections: "https://example.test/fix" }, row), "https://example.test/fix?parade=os-night");
+  assert.equal(correctionsLink({ corrections: "https://example.test/fix" }, row), "#/p/os-night/fix");
   assert.equal(correctionsLink({ corrections: "http://example.test/fix" }, row), null);
   assert.equal(correctionsLink({ corrections: "mailto:x" }, row), null);
   assert.equal(correctionsLink({}, row), null);
 });
 
 test("corrections address that already has a query keeps it", () => {
-  assert.equal(correctionsLink({ corrections: "https://example.test/new?x=1" }, { id: "os-night" }), "https://example.test/new?x=1&parade=os-night");
+  assert.equal(correctionsLink({ corrections: "https://example.test/new?x=1" }, { id: "os-night" }), "#/p/os-night/fix");
 });

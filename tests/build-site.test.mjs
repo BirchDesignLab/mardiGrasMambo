@@ -190,3 +190,10 @@ test("map.mjs is copied when the site has one", () => {
   i.siteFiles["map.mjs"] = "export const m = 1;\n";
   assert.equal(planBuild(i).files.get("map.mjs"), "export const m = 1;\n");
 });
+
+test("the report rules ship to the browser, and the report service stays off until set", () => {
+  assert.ok(BROWSER_LIBS.includes("report.mjs"));
+  const site = JSON.parse(read("data/site.json"));
+  assert.equal(site.corrections, null);
+  assert.equal(site.turnstileSiteKey, null);
+});

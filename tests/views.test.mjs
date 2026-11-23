@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { paradeRows, cityList, tagList, routeInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView,
+  esc, listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView,
 } from "../lib/views.mjs";
 
 const EM = String.fromCharCode(0x2014);
@@ -154,7 +154,7 @@ test("paradeView: spot, and corrections link", () => {
   assert.doesNotMatch(h, /Something wrong\?/);
   const cfg = { ...config, corrections: "https://example.org/fix" };
   const h2 = paradeView({ row, routeInfo: ri, config: cfg, spot: null });
-  assert.match(h2, /<a href="https:\/\/example\.org\/fix\?parade=a"[^>]*>Something wrong\?<\/a>/);
+  assert.match(h2, /<a href="#\/p\/a\/fix"[^>]*>Something wrong\?<\/a>/);
 });
 
 test("aboutView and notFoundView", () => {
@@ -314,4 +314,81 @@ test("the map block carries the rings legend in its own removable paragraph", as
   const feature = { type: "Feature", properties: { group: "g", year: 2026, review: "unreviewed", directionKnown: true, lengthMiles: 1, legs: [] }, geometry: { type: "LineString", coordinates: [[0, 0], [0, 1]] } };
   const html = paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), feature, 2027), config: { name: "N", corrections: null }, spot: null, mapLegend: "Legend." });
   assert.ok(html.includes(`<p class="map-legend" data-rings-note>${MAP_RINGS}</p>`));
+});
+
+// Something wrong?
+const fixCfg = { ...config, corrections: "https://example.org/fix", turnstileSiteKey: null };
+const fix = (over = {}) => fixView({ row: byId("a"), config: fixCfg, draft: {}, errors: {}, status: null, ...over });
+
+test("fixView: words, fields and the trap", () => {
+  const h = fix();
+  assert.match(h, /<h1>Something wrong\?<\/h1>/);
+  assert.match(h, /Bad &lt;i&gt;&quot;name&quot;&lt;\/i&gt;/);
+  assert.match(h, /<a href="#\/p\/a">/);
+  assert.match(h, /Tell us what is wrong with this parade&#39;s entry\. Someone reads every report before anything is changed\./);
+  assert.match(h, /Do not put your name, phone number or email here\. We ask for no contact details, so we cannot reply\./);
+  assert.match(h, /<form[^>]*data-form="fix"/);
+  assert.match(h, /<select[^>]*name="kind"/);
+  for (const k of ["The date or time", "The route", "Closures, bus or parking", "It is cancelled or moved", "Something else"]) assert.ok(h.includes(k), k);
+  assert.match(h, /<textarea[^>]*name="text"[^>]*maxlength="600"[^>]*required/);
+  assert.match(h, /What is wrong\?/);
+  assert.match(h, /<input[^>]*name="source"[^>]*type="url"[^>]*maxlength="300"/);
+  assert.match(h, /A link that shows the right answer \(optional\)/);
+  assert.match(h, /<div class="trap" aria-hidden="true">[\s\S]*<input[^>]*name="website"[^>]*tabindex="-1"[^>]*autocomplete="off"/);
+  assert.doesNotMatch(h, /display:\s*none/);
+  assert.match(h, />Send report<\/button>/);
+  assert.match(h, /What is sent: the parade, your choice, your words and your link\. Nothing about you or your phone is added\. This page does not keep your network address\./);
+});
+
+test("fixView: the bot check slot only with a site key", () => {
+  assert.doesNotMatch(fix(), /data-turnstile|needs a signal/);
+  const h = fix({ config: { ...fixCfg, turnstileSiteKey: "k" } });
+  assert.match(h, /<div data-turnstile><\/div>/);
+  assert.match(h, /This check comes from Cloudflare and needs a signal\./);
+});
+
+test("fixView: draft refills and is escaped; errors sit by their field", () => {
+  const h = fix({ draft: { kind: "route", text: 'a < b "q"', source: 'https://x.test/?a=1&b="2' }, errors: { text: "Say what is wrong, in up to 600 characters." } });
+  assert.match(h, /a &lt; b &quot;q&quot;/);
+  assert.ok(!h.includes("a < b"));
+  assert.match(h, /value="route" selected/);
+  assert.match(h, /value="https:\/\/x\.test\/\?a=1&amp;b=&quot;2"/);
+  assert.match(h, /role="alert"[^>]*>Say what is wrong, in up to 600 characters\./);
+});
+
+test("fixView: one status line", () => {
+  assert.doesNotMatch(fix(), /role="status"/);
+  const lines = {
+    sent: "Thanks. Your report was sent.",
+    saved: "No signal, or the report service is down. Your report is saved on this phone and will be offered again when you open this page.",
+    busy: "Too many reports just now. Your report is saved on this phone. Try again in a few minutes.",
+    refused: "The report could not be accepted. Check the fields and try again.",
+    check: "The check could not be completed. Try again with a signal.",
+    unsaved: "The report could not be saved on this phone.",
+  };
+  for (const [status, line] of Object.entries(lines)) {
+    const h = fix({ status });
+    assert.match(h, /<p role="status">/);
+    assert.ok(h.includes(line), status);
+  }
+});
+
+test("unsentBarView", () => {
+  const one = unsentBarView(1);
+  assert.match(one, /You have 1 unsent report saved on this phone\./);
+  assert.match(unsentBarView(3), /You have 3 unsent reports saved on this phone\./);
+  assert.match(one, /data-action="send-queued"[^>]*>Send now/);
+  assert.match(one, /data-action="discard-queued"[^>]*>Discard/);
+});
+
+test("no link on the parade page when corrections is null", () => {
+  const h = paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config: { name: "N", corrections: null }, spot: null });
+  assert.doesNotMatch(h, /Something wrong\?|\/fix/);
+});
+
+test("fixView and unsentBarView: no em dash, no claim of live tracking", () => {
+  for (const o of [fix(), fix({ config: { ...fixCfg, turnstileSiteKey: "k" }, status: "busy" }), unsentBarView(2)]) {
+    assert.ok(!o.includes(EM));
+    assert.doesNotMatch(o, /\blive\b/i);
+  }
 });
