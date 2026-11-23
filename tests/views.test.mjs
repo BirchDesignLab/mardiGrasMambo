@@ -1,0 +1,198 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { paradeRows, cityList, tagList, routeInfo } from "../lib/view-model.mjs";
+import {
+  esc, listView, paradeView, aboutView, notFoundView, pageTitle,
+} from "../lib/views.mjs";
+
+const EM = String.fromCharCode(0x2014);
+const config = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
+
+function parade(id, over = {}) {
+  return {
+    id, name: `P ${id}`, region: "r", city: "Biloxi", counties: ["Harrison"], organiser: "Krewe X",
+    tags: ["day"], slot: { type: "offset", days: -10 }, usualTime: "13:00", follows: null,
+    route: { status: "text", group: "g1", note: "A note." }, years: {}, ...over,
+  };
+}
+const data = {
+  sources: {
+    s1: { name: 'Src <b>"One"</b>', url: "https://example.org/1" },
+    s2: { name: "Source Two", url: "https://example.org/2" },
+  },
+  parades: [
+    parade("a", {
+      name: 'Bad <i>"name"</i>',
+      years: {
+        "2026": { date: "2026-01-31", time: "12:00", status: "confirmed", sources: ["s2", "s1"], checked: "2026-11-01" },
+        "2027": { date: "2027-01-30", time: "12:00", status: "confirmed", sources: ["s1", "s2"], checked: "2026-11-02", note: "Rain date applies." },
+      },
+    }),
+    parade("b", {
+      follows: "a", city: "Gulfport", tags: ["night", "kids"],
+      years: {
+        "2026": { date: "2026-02-01", time: "18:00", status: "confirmed", sources: ["s2"], checked: "2026-11-01" },
+        "2027": { date: "2027-01-31", time: null, status: "reported", sources: ["s2"], checked: "2026-11-03" },
+      },
+    }),
+    parade("c", {
+      city: "Ocean Springs", tags: ["day", "pets"],
+      years: { "2026": { date: "2026-02-07", time: "11:00", status: "confirmed", sources: ["s2"], checked: "2026-11-01" } },
+    }),
+  ],
+};
+const rows = paradeRows(data, 2027, "2026-11-23");
+const byId = (id) => rows.find((r) => r.id === id);
+const filters = { city: null, tags: [], showPast: false };
+const list = (over = {}) => listView({ rows, cities: cityList(rows), tags: tagList(rows), filters, year: 2027, config, ...over });
+
+const feature = {
+  properties: {
+    year: 2027, review: "unreviewed", directionKnown: true, lengthMiles: 1.234,
+    legs: [{ along: "Main St", to: "Oak St", lengthMiles: 0.5 }, { along: "Oak St", to: "End <x>", lengthMiles: 0.7 }],
+  },
+};
+
+test("esc escapes the five characters", () => {
+  assert.equal(esc(`<a href="x">&'`), "&lt;a href=&quot;x&quot;&gt;&amp;&#39;");
+});
+
+test("listView: filter form, rows, statuses", () => {
+  const h = list();
+  assert.match(h, /<select name="city">\s*<option value="">All cities<\/option>/);
+  assert.match(h, /<input type="checkbox" name="tag" value="night"[^>]*> Night/);
+  assert.match(h, /name="past"[^>]*> Show past parades/);
+  assert.match(h, /2027 season\. Dates marked Expected are worked out from each parade&#39;s usual slot and are not yet published\./);
+  assert.match(h, /<ol class="parades">/);
+  assert.equal((h.match(/<li/g) ?? []).length, rows.length);
+  assert.match(h, /href="#\/p\/b"/);
+  assert.match(h, /Rolls behind Bad &lt;i&gt;&quot;name&quot;&lt;\/i&gt;/);
+  assert.match(h, /status status-confirmed/);
+  assert.match(h, /status status-reported/);
+  assert.match(h, /status status-expected/);
+  assert.match(h, /\(usual time\)/);
+  assert.match(h, /Gulfport/);
+});
+
+test("listView: filters reflected, empty state", () => {
+  const h = list({ filters: { city: "Gulfport", tags: ["night"], showPast: true } });
+  assert.match(h, /<option value="Gulfport" selected>/);
+  assert.match(h, /value="night" checked/);
+  assert.match(h, /name="past"[^>]*checked/);
+  const none = list({ rows: [] });
+  assert.match(none, /No parades match these filters\./);
+  assert.doesNotMatch(none, /<li/);
+});
+
+test("paradeView: confirmed row", () => {
+  const row = byId("a");
+  const h = paradeView({ row, routeInfo: routeInfo(row, feature, 2027), config, spot: null });
+  assert.match(h, /Krewe X/);
+  assert.match(h, /Biloxi/);
+  assert.match(h, /Day/);
+  assert.match(h, /Sat, Jan 30, 2027/);
+  assert.match(h, /12:00 pm/);
+  assert.doesNotMatch(h, /\(usual time\)/);
+  assert.match(h, /Confirmed/);
+  assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
+  assert.match(h, /Rain date applies\./);
+  assert.match(h, /Sources:/);
+  assert.match(h, /<a href="https:\/\/example\.org\/1" rel="noopener">/);
+  assert.match(h, /Checked Mon, Nov 2, 2026\./);
+  assert.match(h, /Parades get moved and rained out\. Check the source on the day\./);
+  assert.match(h, /Followed by <a href="#\/p\/b">/);
+  assert.match(h, /<h2>Route<\/h2>/);
+  assert.match(h, /<p>Traced from the 2027 published map\.<\/p>/);
+  assert.match(h, /<ol class="legs">\s*<li>Along Main St to Oak St<\/li>/);
+  assert.match(h, /End &lt;x&gt;/);
+  assert.match(h, /1\.23 miles/);
+  assert.match(h, /Map data: &copy; <a href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>OpenStreetMap<\/a> contributors/);
+  assert.match(h, /data-action="calendar"/);
+  assert.match(h, /<button[^>]*data-action="share"[^>]*>Share this parade<\/button>/);
+  assert.match(h, /<button[^>]*data-action="share-spot"[^>]*>Share my spot<\/button>/);
+  assert.match(h, /<a href="#\/"[^>]*>Back to all parades<\/a>/);
+  assert.doesNotMatch(h, /Someone shared a spot/);
+});
+
+test("paradeView: escaping of names and source names", () => {
+  const row = byId("a");
+  const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
+  assert.match(h, /Bad &lt;i&gt;&quot;name&quot;&lt;\/i&gt;/);
+  assert.match(h, /Src &lt;b&gt;&quot;One&quot;&lt;\/b&gt;/);
+  assert.doesNotMatch(h, /<b>/);
+  assert.doesNotMatch(h, /<i>/);
+  assert.doesNotMatch(h, /Map data/);
+});
+
+test("paradeView: reported row and rolls behind", () => {
+  const row = byId("b");
+  const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
+  assert.match(h, /Reported/);
+  assert.match(h, /Time not published/);
+  assert.match(h, /Rolls behind <a href="#\/p\/a">/);
+  assert.doesNotMatch(h, /Followed by/);
+});
+
+test("paradeView: expected row shows last season", () => {
+  const row = byId("c");
+  assert.equal(row.status, "expected");
+  const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
+  assert.match(h, /\(usual time\)/);
+  assert.match(h, /No source has published this date yet\./);
+  assert.match(h, /Last season \(2026\): Sat, Feb 7, 2026, 11:00 am, Confirmed\./);
+  assert.match(h, /href="https:\/\/example\.org\/2"/);
+  assert.match(h, /Checked Sun, Nov 1, 2026/);
+  assert.match(h, /Expected/);
+});
+
+test("paradeView: spot, and corrections link", () => {
+  const row = byId("a");
+  const ri = routeInfo(row, null, 2027);
+  const h = paradeView({ row, routeInfo: ri, config, spot: { lat: 30.41123, lon: -88.82789 } });
+  assert.match(h, /Someone shared a spot with you: 30\.4112, -88\.8279\./);
+  assert.doesNotMatch(h, /Something wrong\?/);
+  const cfg = { ...config, corrections: "https://example.org/fix" };
+  const h2 = paradeView({ row, routeInfo: ri, config: cfg, spot: null });
+  assert.match(h2, /<a href="https:\/\/example\.org\/fix\?parade=a"[^>]*>Something wrong\?<\/a>/);
+});
+
+test("aboutView and notFoundView", () => {
+  const h = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 26, confirmed: 3, reported: 4, expected: 19 } });
+  assert.match(h, /Parade Day/);
+  assert.match(h, /Not official\./);
+  assert.match(h, /This page is not official\. It is not run by any krewe, city or carnival association\./);
+  assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
+  assert.match(h, /Listed by a news or tourism source/);
+  assert.match(h, /Worked out from this parade&#39;s usual slot/);
+  assert.match(h, /Your position never leaves your phone\./);
+  assert.match(h, /Data built 2026-11-23/);
+  assert.match(h, /26 parades: 3 confirmed, 4 reported, 19 expected/);
+  assert.match(h, /&copy; <a href="https:\/\/www\.openstreetmap\.org\/copyright"/);
+  assert.match(h, /Works with no signal once it has loaded once\./);
+  const nf = notFoundView();
+  assert.match(nf, /That parade is not on the list\./);
+  assert.match(nf, /href="#\/"/);
+});
+
+test("pageTitle", () => {
+  assert.equal(pageTitle({ view: "parade", id: "a" }, byId("a"), config), `${byId("a").name} | Parade Day`);
+  assert.equal(pageTitle({ view: "list" }, null, config), "Parade Day");
+  assert.equal(pageTitle({ view: "parade", id: "zz" }, null, config), "Parade Day");
+});
+
+test("no em dash and no claim of live tracking in any output", () => {
+  const row = byId("c");
+  const cfg = { ...config, corrections: "https://example.org/fix" };
+  const outs = [
+    list(), list({ rows: [] }),
+    paradeView({ row, routeInfo: routeInfo(row, feature, 2027), config: cfg, spot: { lat: 1, lon: 2 } }),
+    paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config, spot: null }),
+    aboutView({ config, build: { built: "x" }, counts: { total: 1, confirmed: 1, reported: 0, expected: 0 } }),
+    notFoundView(),
+  ];
+  for (const o of outs) {
+    assert.ok(!o.includes(EM));
+    assert.doesNotMatch(o, /\blive\b/i);
+  }
+});
