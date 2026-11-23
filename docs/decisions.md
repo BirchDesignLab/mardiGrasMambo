@@ -53,6 +53,15 @@ The developer's rulings, in their own words, with the date. Under each, the sess
   - Session's reading: build the offline map by hand with browser checks, and fix every smaller finding the reviews had set aside. Done 11-23-26.
   - Session's own call, for the developer to overrule: the map library is kept out of the repo because its licence text names individuals. See `05-questions.md`.
 
+## 11-23-26, after the map
+
+- **Map library stays out of the repo.** "let's keep the map out. can we build our own if that's necessary?"
+  - Session's reading: the library is fetched to a local cache and copied in at build time; it is never committed. A map drawn by our own code (street lines and names from the street file, on a canvas) is possible and would remove the outside library; it is not needed now. It stays an option, not a task.
+- **Calendar check dropped.** "that calendar thing has popped up many times and i'm not installing it here. i don't even use anything with .ics files as far as i know."
+  - Session's reading: the developer will not test calendar files in a calendar program, and is not to be asked again. The calendar button stays; how other programs read the file is unverified and is said so in the plan.
+- **Parking notes.** "there's really nothing to say about parking. get there early and good luck."
+  - Session's reading: no per-parade parking notes from the developer. Parking shrinks to what a source publishes (closure times, bus detours, tow rules). Whether the page carries the developer's one line as local advice is not ruled on.
+
 ## Standing rules
 
 - Free to run. No purchases, no paid services, no paid model calls.

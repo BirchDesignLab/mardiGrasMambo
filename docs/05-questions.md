@@ -16,7 +16,7 @@ Updated 11-23-26. Answered questions moved to `decisions.md`. Each has the sessi
 
 5. **The six weak routes.** Gemini, Diamondhead, Biloxi Children's, Nereids, North Bay and St. Paul's are traced but not signed off (the other 11 are, 11-23-26). Each needs a look in the preview page. Six loops also need their direction.
    - Routes with no map: You know most of them. Would you rather review lines the session traces from the published maps, or sketch the ones with no map yourself? Fourteen parades have no map the session has seen.
-6. **Parking notes.** A sentence or two per parade on where people park and what to avoid. Will you write them, and are you comfortable with them shown as local advice, not official?
+6. **Parking.** Answered 11-23-26: no per-parade notes ("get there early and good luck"). Still open: should the page carry that one line, labeled local advice, on every parade? And is parking from published facts alone (closure times, bus detours, tow rules) worth building for Step 1?
 7. **Parades the lists miss.** Neighborhood, school, base or boat parades you know of.
 8. **Picayune.** One inland parade exists (Krewe of the Pearl). Stay with three counties, or add it?
    - Session's lean: leave it for the "whole area" expansion.
@@ -24,9 +24,7 @@ Updated 11-23-26. Answered questions moved to `decisions.md`. Each has the sessi
 
 ## Raised by the screens plan (`plans/step-1-screens.md`)
 
-10. **The map downloads.** Answered 11-23-26: yes. See `decisions.md`.
-    - New: would you import one generated calendar file into the calendar programs you use and check the start time? The session cannot test those.
-    - New: the map library's licence text names two individuals, as its licence requires. The session kept the library out of the repo (the build copies it from a local cache) so the repo names no one. The cost: a fresh copy of the repo cannot build the map until those files are fetched again. Keep it that way, or commit the library with its licence text as the one exception? Either way the licence text ships with the built site.
+10. **The map downloads.** Answered 11-23-26: yes. The map library stays out of the repo (answered 11-23-26). The calendar check is dropped (answered 11-23-26). See `decisions.md`.
 11. **"Reported" as a third label.** Dates listed by a news or tourism source, but not yet read on the organiser's or city's page, show as "Reported". Acceptable beside Confirmed and Expected?
 
 ## Asking other people
