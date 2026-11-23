@@ -123,3 +123,28 @@ test("routeBox: holds the padded box and is roomy both ways", async () => {
     assert.ok(wide >= Math.max(pWide, pHigh * 1.6) - 1e-6, `${wide} x ${high}`);
   }
 });
+
+test("mapLegend names the dashed rings as an estimate", () => {
+  const text = mapLegend(line(open, { directionKnown: true }));
+  assert.ok(text.includes("Dashed rings: about 5, 10 and 15 minutes on foot from the route, in a straight line. An estimate."));
+  assert.ok(mapLegend(line(loop, { directionKnown: false })).includes("An estimate."));
+  assert.ok(!text.includes(EM));
+});
+
+test("ringLayers: a thin dashed line and a label along it, both from the ring source", async () => {
+  const { ringLayers } = await import("../lib/map-data.mjs");
+  const layers = ringLayers({ source: "rings", font: "noto", dark: false });
+  assert.deepEqual(layers.map((l) => l.id), ["ring-lines", "ring-labels"]);
+  for (const l of layers) assert.equal(l.source, "rings");
+  const [lines, labels] = layers;
+  assert.equal(lines.type, "line");
+  assert.ok(Array.isArray(lines.paint["line-dasharray"]));
+  assert.ok(lines.paint["line-width"] <= 2);
+  assert.equal(labels.type, "symbol");
+  assert.equal(labels.layout["symbol-placement"], "line");
+  assert.deepEqual(labels.layout["text-field"], ["get", "label"]);
+  assert.deepEqual(labels.layout["text-font"], ["noto"]);
+  const dark = ringLayers({ source: "rings", font: "noto", dark: true });
+  assert.notEqual(dark[0].paint["line-color"], lines.paint["line-color"]);
+  assert.ok(!JSON.stringify(layers).includes(EM));
+});

@@ -249,3 +249,76 @@ test("rule 17: bad coordinates do not throw, and a file needs a definition", () 
   }
   assertRouteProblem((f) => { delete f.routeDefs.routes.g; }, "routes.g", "no definition for this route file");
 });
+
+// Rules 18 to 22: notices.
+function withNotice(over = {}) {
+  const d = fixture();
+  d.notices = [{
+    id: "n1", kind: "closure", year: 2027, parades: ["p1"], time: "10:00", text: "The route closes.",
+    sources: ["org"], checked: "2026-11-23", ...over,
+  }];
+  return d;
+}
+function noticeProblems(over, edit) {
+  const d = withNotice(over);
+  if (edit) edit(d);
+  return checkData(d);
+}
+const hasProblem = (found, expected) => found.some((p) => p.where.includes("notices") && p.problem.includes(expected));
+
+test("notices: a good list is clean, and the list is optional", () => {
+  assert.deepEqual(checkData(withNotice()), []);
+  assert.deepEqual(checkData(withNotice({ time: null })), []);
+  const d = withNotice();
+  delete d.notices[0].time;
+  d.notices.push({ id: "n2", kind: "tow", year: 2026, parades: ["p1", "p2"], text: "Tow rule.", sources: ["news"], checked: "2026-11-23" });
+  assert.deepEqual(checkData(d), []);
+});
+
+test("rule 18: notices is a list of objects with unique ids", () => {
+  assert.ok(hasProblem(noticeProblems({}, (d) => { d.notices = {}; }), "must be a list"));
+  assert.ok(hasProblem(noticeProblems({}, (d) => { d.notices = [5]; }), "not an object"));
+  assert.ok(hasProblem(noticeProblems({ id: "Bad_Id" }), "id must be lowercase"));
+  assert.ok(hasProblem(noticeProblems({}, (d) => { d.notices.push({ ...d.notices[0] }); }), "duplicate id"));
+});
+
+test("rule 19: kind, year and parades", () => {
+  assert.ok(hasProblem(noticeProblems({ kind: "parking" }), "kind is not"));
+  assert.ok(hasProblem(noticeProblems({ year: 27 }), "year must be"));
+  assert.ok(hasProblem(noticeProblems({ year: "2027" }), "year must be"));
+  assert.ok(hasProblem(noticeProblems({ year: 2027.5 }), "year must be"));
+  assert.ok(hasProblem(noticeProblems({ parades: [] }), "parades must be a non-empty list"));
+  assert.ok(hasProblem(noticeProblems({ parades: ["nope"] }), "unknown parade: nope"));
+  assert.ok(hasProblem(noticeProblems({ parades: ["p1", "p1"] }), "repeats parade: p1"));
+  assert.ok(hasProblem(noticeProblems({ parades: ["__proto__"] }), "unknown parade"));
+});
+
+test("rule 20: text is a non-empty string of at most 240 characters", () => {
+  assert.ok(hasProblem(noticeProblems({ text: "" }), "text must be"));
+  assert.ok(hasProblem(noticeProblems({ text: 5 }), "text must be"));
+  assert.ok(hasProblem(noticeProblems({ text: "x".repeat(241) }), "text must be"));
+  assert.deepEqual(checkData(withNotice({ text: "x".repeat(240) })), []);
+  assert.ok(checkData(withNotice({ text: `a ${String.fromCharCode(0x2014)} b` })).length > 0);
+});
+
+test("rule 21: sources and checked", () => {
+  assert.ok(hasProblem(noticeProblems({ sources: [] }), "needs at least one source"));
+  assert.ok(hasProblem(noticeProblems({ sources: ["nope"] }), "unknown source: nope"));
+  assert.ok(hasProblem(noticeProblems({ sources: ["__proto__"] }), "unknown source"));
+  assert.ok(hasProblem(noticeProblems({ checked: "2026-02-30" }), "checked is not a valid ISO date"));
+  assert.ok(hasProblem(noticeProblems({ checked: undefined }), "checked is not a valid ISO date"));
+});
+
+test("rule 22: time only on a closure, HH:MM or null, and not after the start", () => {
+  assert.ok(hasProblem(noticeProblems({ time: "25:00" }), "time is not HH:MM or null"));
+  assert.ok(hasProblem(noticeProblems({ time: 900 }), "time is not HH:MM or null"));
+  assert.ok(hasProblem(noticeProblems({ kind: "bus", time: "10:00" }), "time is allowed only on a closure"));
+  assert.ok(hasProblem(noticeProblems({ kind: "tow", time: null }), "time is allowed only on a closure"));
+  // p1 starts at 12:00 in 2027
+  assert.deepEqual(checkData(withNotice({ time: "12:00" })), []);
+  assert.ok(hasProblem(noticeProblems({ time: "12:01" }), "later than the parade start"));
+  // p2 has no 2027 entry and no usual time: nothing to compare with
+  assert.deepEqual(checkData(withNotice({ parades: ["p2"], time: "23:00" })), []);
+  // no year entry: the usual time (p1 is 12:00)
+  assert.ok(hasProblem(noticeProblems({ year: 2030, time: "13:00" }), "later than the parade start"));
+});

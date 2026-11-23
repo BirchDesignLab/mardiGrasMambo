@@ -224,3 +224,86 @@ test("paradeView: an expected row's note is not shown beside the same meaning; l
   assert.ok(!h.includes("NOTE-TEXT"));
   assert.match(h, /Last season&#39;s sources: |Last season's sources: /);
 });
+
+// Parking and getting there.
+const ONLY_PUBLISHED = "Only what a city, the transit authority or an organiser has published. This page does not know where there are free spaces.";
+const RINGS_LINE = "The rings on the map are an estimate: about 5, 10 and 15 minutes on foot from the route, measured in a straight line. Real streets take longer.";
+const item = (over = {}) => ({
+  text: "The route closes.", timeText: null, lastSeasonYear: null, reported: false,
+  sourceLinks: [{ name: "City page", url: "https://example.org/c" }], checkedText: "Mon, Nov 23, 2026", ...over,
+});
+const parkingView = (parking, hasRings = false) =>
+  paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config: { name: "N", corrections: null }, spot: null, parking, hasRings });
+const group = (items, kind = "closure", heading = "Street closures") => ({ groups: [{ kind, heading, items }], empty: false });
+
+test("parking section: heading, first and last lines, after the route block", () => {
+  const h = parkingView(group([item()]));
+  assert.ok(h.includes("<h2>Parking and getting there</h2>"));
+  assert.ok(h.includes(ONLY_PUBLISHED));
+  assert.ok(h.includes("Closures and rules change. Check the source on the day."));
+  assert.ok(h.indexOf("Parking and getting there") > h.indexOf('<section class="route">'));
+  assert.ok(h.indexOf("Closures and rules change.") > h.indexOf(ONLY_PUBLISHED));
+  assert.ok(!/be parked by/i.test(h));
+});
+
+test("parking section: a closure with a time, and without", () => {
+  const withTime = parkingView(group([item({ timeText: "3:00 pm" })]));
+  assert.ok(withTime.includes("Streets close at 3:00 pm."));
+  assert.ok(withTime.includes("The route closes."));
+  assert.ok(withTime.includes("<h3>Street closures</h3>"));
+  const without = parkingView(group([item()]));
+  assert.ok(!without.includes("Streets close at"));
+  assert.ok(without.includes("The route closes."));
+});
+
+test("parking section: a time is shown only for a closure", () => {
+  const h = parkingView(group([item({ timeText: "3:00 pm" })], "bus", "Bus"));
+  assert.ok(!h.includes("Streets close at"));
+});
+
+test("parking section: sources and checked date go through the same block", () => {
+  const h = parkingView(group([item()]));
+  assert.ok(h.includes('<p>Sources: <a href="https://example.org/c" rel="noopener">City page</a></p>'));
+  assert.ok(h.includes("<p>Checked Mon, Nov 23, 2026.</p>"));
+});
+
+test("parking section: last season's item and a reported item", () => {
+  const last = parkingView(group([item({ lastSeasonYear: 2026 })]));
+  assert.ok(last.includes("Last season (2026):"));
+  assert.ok(last.includes("Not yet published for 2027."));
+  const rep = parkingView(group([item({ reported: true })]));
+  assert.ok(rep.includes("Reported:"));
+  const plain = parkingView(group([item()]));
+  assert.ok(!plain.includes("Reported:") && !plain.includes("Last season ("));
+});
+
+test("parking section: the empty case", () => {
+  const h = parkingView({ groups: [], empty: true });
+  assert.ok(h.includes("No city, transit or organiser page has published closure, bus or towing details for this parade yet."));
+  assert.ok(h.includes(ONLY_PUBLISHED));
+  assert.ok(!parkingView(group([item()])).includes("No city, transit or organiser page"));
+});
+
+test("parking section: the rings line only with hasRings", () => {
+  assert.ok(parkingView(group([item()]), true).includes(RINGS_LINE));
+  assert.ok(!parkingView(group([item()]), false).includes("estimate"));
+});
+
+test("parking section: nothing is shown when no parking info is given", () => {
+  const h = paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config: { name: "N", corrections: null }, spot: null });
+  assert.ok(!h.includes("Parking and getting there"));
+});
+
+test("parking section: values are escaped, no em dash, no claim of live", () => {
+  const bad = item({
+    text: 'Bad <i>"text"</i>', timeText: '3 <b>"pm"</b>', checkedText: 'D <u>"x"</u>',
+    sourceLinks: [{ name: 'S <b>"n"</b>', url: 'https://example.org/?a="b"&c=<d>' }],
+  });
+  const h = parkingView({ groups: [{ kind: "closure", heading: 'H <i>"x"</i>', items: [bad] }], empty: false }, true);
+  for (const raw of ["<i>", "<b>", "<u>", '"text"', "<d>"]) {
+    assert.ok(!h.includes(raw), `unescaped ${raw}`);
+  }
+  assert.ok(h.includes("Bad &lt;i&gt;&quot;text&quot;&lt;/i&gt;"));
+  assert.ok(!h.includes(EM));
+  assert.ok(!/\blive\b/i.test(h));
+});

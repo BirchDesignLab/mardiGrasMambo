@@ -96,3 +96,17 @@ test("confirmed null time falls back to usualTime; reported does not", () => {
   assert.equal(rows[0].time, "12:00");
   assert.equal(rows[1].time, null);
 });
+
+test("paradesWithoutNotice: the parades with no notice for that year", async () => {
+  const { paradesWithoutNotice } = await import("../lib/season.mjs");
+  const data = {
+    parades: [{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }],
+    notices: [
+      { id: "n1", year: 2027, parades: ["a"] },
+      { id: "n2", year: 2026, parades: ["b", "c"] },
+    ],
+  };
+  assert.deepEqual(paradesWithoutNotice(data, 2027).map((p) => p.id), ["b", "c"]);
+  assert.deepEqual(paradesWithoutNotice(data, 2026).map((p) => p.id), ["a"]);
+  assert.deepEqual(paradesWithoutNotice({ parades: data.parades }, 2027).map((p) => p.id), ["a", "b", "c"]);
+});

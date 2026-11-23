@@ -1,5 +1,5 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
-import { currentSeasonYear, paradeRows, filterRows, cityList, tagList, routeInfo } from "./lib/view-model.mjs";
+import { currentSeasonYear, paradeRows, filterRows, cityList, tagList, routeInfo, parkingInfo } from "./lib/view-model.mjs";
 import { parseHash, paradeHash, spotHash } from "./lib/links.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
 import { listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, MAP_FAILED } from "./lib/views.mjs";
@@ -50,6 +50,7 @@ function startMap(feature, spot, turn) {
     p.className = "map-note";
     p.textContent = MAP_FAILED;
     block.replaceChildren(p);
+    app.querySelector("[data-rings-note]")?.remove(); // no map, so no rings to explain
   };
   import("./map.mjs")
     .then((m) => m.showMap(box, { feature, spot, say: (text) => { if (note.isConnected) note.textContent = text; } }))
@@ -82,6 +83,7 @@ function render() {
       html = paradeView({
         row, routeInfo: routeInfo(row, feature, state.year), config: state.config, spot: route.spot,
         mapLegend: feature ? mapLegend(feature) : null,
+        parking: parkingInfo(state.data, row, state.year), hasRings: feature !== null,
       });
     } else {
       html = notFoundView();

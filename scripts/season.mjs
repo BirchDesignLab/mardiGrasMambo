@@ -1,7 +1,7 @@
 // Usage: node scripts/season.mjs [year]
 import { readFileSync } from "node:fs";
 import { fatTuesday, weekdayOf } from "../lib/carnival.mjs";
-import { season, summary } from "../lib/season.mjs";
+import { season, summary, paradesWithoutNotice } from "../lib/season.mjs";
 
 const data = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
 
@@ -28,3 +28,6 @@ const s = summary(rows);
 console.log(
   `${year}: ${s.total} parades (${s.confirmed} confirmed, ${s.reported} reported, ${s.expected} expected), ${s.first} to ${s.last}`,
 );
+const bare = paradesWithoutNotice(data, year);
+console.log(`${bare.length} of ${data.parades.length} parades have no closure, bus or tow notice for ${year}${bare.length > 0 ? ":" : "."}`);
+for (const p of bare) console.log(`  ${p.id}  (${p.city})`);

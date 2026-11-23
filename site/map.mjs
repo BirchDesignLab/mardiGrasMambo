@@ -1,6 +1,7 @@
 // The map on a parade page. Thin glue over the map library; what gets drawn is decided in
 // lib/map-data.mjs. Loaded only when a parade with a route line is opened.
-import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
+import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
+import { walkRings, RING_MINUTES } from "./lib/walk-rings.mjs";
 
 const FONT = "noto";
 const CREDIT = '<a href="https://www.openstreetmap.org/copyright" rel="noopener">&copy; OpenStreetMap contributors</a>';
@@ -93,6 +94,13 @@ export async function showMap(container, { feature, spot, say }) {
     map.once("load", resolve);
     map.once("error", (e) => reject(e?.error ?? new Error("map error")));
   });
+  // The walk rings are worked out here, when the map opens, and go in first so they sit under the route.
+  // They are an extra: if they cannot be worked out, the route is still drawn.
+  try {
+    const rings = { type: "FeatureCollection", features: RING_MINUTES.map((minutes) => walkRings(coords, { minutes })) };
+    map.addSource("rings", { type: "geojson", data: rings });
+    for (const layer of ringLayers({ source: "rings", font: FONT, dark })) map.addLayer(layer);
+  } catch { /* no rings */ }
   map.addSource("route", { type: "geojson", data: routeMarks(feature) });
   for (const layer of routeLayers({ source: "route", font: FONT, directionKnown: feature.properties?.directionKnown, dark })) {
     map.addLayer(layer);
