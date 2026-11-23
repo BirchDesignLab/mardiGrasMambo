@@ -13,6 +13,12 @@ Background: `docs/04-recommendation.md` (Step 1), `docs/decisions.md` ("Plain, n
 - **Name and address are placeholders** in `data/site.json`. Nothing else may spell the name or an address.
 - **Two waves.** Wave 1 (Tasks 1 to 5) needs nothing from the developer and no network. Wave 2 (Tasks 6 to 9) waits on answers listed at the end.
 
+## What changed while building (11-23-26)
+
+- Task 2: a calendar file with a timed event now carries a `VTIMEZONE` block for `config.timeZone` (the standard asks for one per `TZID`; some calendar programs misread the start time without it). A zone not in the table in `lib/ics.mjs` throws. Octets are counted with `TextEncoder`, because `lib/ics.mjs` runs in the browser. A corrections address that already has a query gets `&parade=`.
+- Task 6 is no longer waiting: the developer said yes to the downloads, and the map measured 6.1 MB (`scripts/build-map-extract.mjs`).
+- Still to check by hand: the calendar button in a real browser once Task 4 is built; a generated file imported into the common calendar programs (the developer).
+
 ## Shared rules for every task
 
 - Plain JavaScript ES modules (`.mjs`), Node 22+, **no dependencies**. Tests use `node:test` and `node:assert/strict`, live in `tests/*.test.mjs`, run with `npm test`. TDD: the failing test first.

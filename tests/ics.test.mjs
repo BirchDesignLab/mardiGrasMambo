@@ -47,9 +47,9 @@ test("summary prefixes", () => {
 });
 
 test("folding at 75 octets, escaping", () => {
-  const row = { ...base, name: `A, B; C${BS}D ` + "long".repeat(40) + " ייי", city: "Bay St. Louis" };
+  const row = { ...base, name: `A, B; C${BS}D ` + "long".repeat(40) + " " + String.fromCharCode(0xe9).repeat(3), city: "Bay St. Louis" };
   const t = paradeIcs(row, config, { stamp });
-  for (const l of t.split("\r\n")) assert.ok(Buffer.byteLength(l) <= 75, l);
+  for (const l of t.split("\r\n")) assert.ok(new TextEncoder().encode(l).length <= 75, l);
   assert.ok(t.includes("\r\n "));
   assert.ok(unfold(t).includes(`SUMMARY:A${BS}, B${BS}; C${BS}${BS}D long`));
   const nl = paradeIcs({ ...base, statusMeaning: "one\ntwo" }, config, { stamp });
@@ -69,4 +69,34 @@ test("season: order kept, none skipped, file name", () => {
 test("no em dash in output", () => {
   const t = seasonIcs([base], config, { stamp });
   assert.ok(!t.includes(String.fromCharCode(0x2014)));
+});
+
+test("time zone block: once for timed events, none for all-day only", () => {
+  const timed = seasonIcs([base, { ...base, id: "b" }], config, { stamp });
+  assert.equal(timed.match(/BEGIN:VTIMEZONE/g).length, 1);
+  assert.equal(timed.split("\r\n").filter((l) => l === "TZID:America/Chicago").length, 1);
+  assert.ok(timed.indexOf("END:VTIMEZONE") < timed.indexOf("BEGIN:VEVENT"));
+  const allDay = paradeIcs({ ...base, time: null }, config, { stamp });
+  assert.ok(!allDay.includes("VTIMEZONE"));
+});
+
+test("an unknown time zone throws for a timed event", () => {
+  assert.throws(() => paradeIcs(base, { ...config, timeZone: "Mars/Olympus" }, { stamp }), /time zone/);
+});
+
+test("runs where there is no Buffer, as in a browser", () => {
+  const saved = globalThis.Buffer;
+  globalThis.Buffer = undefined;
+  try {
+    const t = paradeIcs({ ...base, name: "x".repeat(200) }, config, { stamp });
+    assert.ok(t.includes("\r\n "));
+  } finally {
+    globalThis.Buffer = saved;
+  }
+});
+
+test("a lone carriage return in text does not break a line", () => {
+  const t = paradeIcs({ ...base, statusMeaning: "one\rtwo" }, config, { stamp });
+  assert.ok(unfold(t).includes("one" + BS + "ntwo"));
+  assert.ok(!t.replace(/\r\n/g, "").includes("\r"));
 });

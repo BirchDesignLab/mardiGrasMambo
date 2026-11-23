@@ -41,3 +41,7 @@ test("correctionsLink", () => {
   assert.equal(correctionsLink({ corrections: "mailto:x" }, row), null);
   assert.equal(correctionsLink({}, row), null);
 });
+
+test("corrections address that already has a query keeps it", () => {
+  assert.equal(correctionsLink({ corrections: "https://example.test/new?x=1" }, { id: "os-night" }), "https://example.test/new?x=1&parade=os-night");
+});

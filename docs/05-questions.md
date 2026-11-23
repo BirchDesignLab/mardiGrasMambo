@@ -24,7 +24,8 @@ Updated 11-23-26. Answered questions moved to `decisions.md`. Each has the sessi
 
 ## Raised by the screens plan (`plans/step-1-screens.md`)
 
-10. **The map downloads.** The offline map needs a map-cutting tool, one map extract, the map library and one font file fetched once. Yes or no?
+10. **The map downloads.** Answered 11-23-26: yes. See `decisions.md`.
+    - New: would you import one generated calendar file into the calendar programs you use and check the start time? The session cannot test those.
 11. **"Reported" as a third label.** Dates listed by a news or tourism source, but not yet read on the organiser's or city's page, show as "Reported". Acceptable beside Confirmed and Expected?
 
 ## Asking other people

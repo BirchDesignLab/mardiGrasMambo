@@ -46,6 +46,9 @@ The developer's rulings, in their own words, with the date. Under each, the sess
 - **How the build is run.** "let's build this sdd-style if at all possible"
   - Session's reading: the screens plan is written as tasks and run through the developer's task workflow, as the data and route plans were.
 
+- **Map downloads.** Asked "May I download the offline map pieces (cutting tool, one extract, map library, one font)?", the developer answered "Yes, download".
+  - Session's reading: a one-time yes for those pieces, fetched 11-23-26 into the uncommitted cache. Measured: the map for a 1.5 km band around the 17 routes is 6.1 MB at street zoom, under the free host's 25 MiB limit per file.
+
 ## Standing rules
 
 - Free to run. No purchases, no paid services, no paid model calls.
