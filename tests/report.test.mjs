@@ -7,7 +7,7 @@ const good = { parade: "os-night", kind: "route", text: "  The turn is wrong.  "
 test("kinds and limits", () => {
   assert.deepEqual(REPORT_KINDS.map((k) => k.id), ["date-time", "route", "parking", "cancelled", "other"]);
   assert.deepEqual(REPORT_KINDS.map((k) => k.label), ["The date or time", "The route", "Closures, bus or parking", "It is cancelled or moved", "Something else"]);
-  assert.deepEqual(LIMITS, { text: 600, source: 300, queue: 5, body: 4096 });
+  assert.deepEqual(LIMITS, { text: 600, source: 300, queue: 5, body: 8192 });
 });
 
 test("a good report", () => {

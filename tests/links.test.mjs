@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseHash, paradeHash, spotHash, fixHash, absolute, correctionsLink } from "../lib/links.mjs";
+import { parseHash, paradeHash, spotHash, fixHash, absolute, correctionsLink, reportAddress } from "../lib/links.mjs";
 
 test("parseHash: list cases", () => {
   for (const h of ["", "#", "#/", "#/nope", "#/p/", "#/p/Bad_Id", undefined]) {
@@ -50,4 +50,15 @@ test("correctionsLink", () => {
 
 test("corrections address that already has a query keeps it", () => {
   assert.equal(correctionsLink({ corrections: "https://example.test/new?x=1" }, { id: "os-night" }), "#/p/os-night/fix");
+});
+
+test("reportAddress: https anywhere, plain http on this machine only", () => {
+  assert.equal(reportAddress({ corrections: "https://example.test/r" }), "https://example.test/r");
+  assert.equal(reportAddress({ corrections: "http://localhost:8787/" }), "http://localhost:8787/");
+  assert.equal(reportAddress({ corrections: "http://127.0.0.1:8787" }), "http://127.0.0.1:8787");
+  assert.equal(reportAddress({ corrections: "http://example.test/r" }), null);
+  assert.equal(reportAddress({ corrections: "http://localhost.example.test/" }), null);
+  assert.equal(reportAddress({ corrections: null }), null);
+  assert.equal(reportAddress({}), null);
+  assert.equal(correctionsLink({ corrections: "http://localhost:8787/" }, { id: "a" }), "#/p/a/fix");
 });

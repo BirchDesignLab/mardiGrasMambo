@@ -13,7 +13,7 @@ repository root, with every outside call faked.
 ## What it does, in order
 
 1. Refuses anything but `POST` (and answers `OPTIONS` for the browser).
-2. Refuses a request whose `Origin` is not `ALLOWED_ORIGIN`, a body that is not JSON, or one over 4096 bytes.
+2. Refuses a request whose `Origin` is not `ALLOWED_ORIGIN`, a body that is not JSON, or one over 8192 bytes.
 3. Validates the report with the shared rules.
 4. Quietly drops a report that filled the hidden trap field, and still answers success.
 5. Applies the per sender rate limit.
@@ -27,7 +27,7 @@ repository root, with every outside call faked.
 |---|---|---|
 | `ALLOWED_ORIGIN` | variable | The page's origin. Requests from any other origin are refused. |
 | `INBOX_REPO` | variable | `owner/name` of the private inbox repository. |
-| `DAILY_CAP` | variable | Reports accepted per day across everyone. Default 50. |
+| `DAILY_CAP` | variable | Reports accepted per day across everyone. Default 50. Set to 0 to pause intake. |
 | `TURNSTILE_HOSTNAMES` | variable | Comma separated hostnames the bot check may come from. |
 | `GITHUB_TOKEN` | secret | A fine-grained token that can write issues on the inbox repository and nothing else. |
 | `TURNSTILE_SECRET` | secret, optional | When set, the bot check is required. When not set, it is off. |

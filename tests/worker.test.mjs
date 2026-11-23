@@ -63,7 +63,7 @@ test("2. a wrong origin is refused before the limiter; wrong type, big or bad bo
   assert.equal(calls.fetch.length, 0);
   assert.equal((await run(post(GOOD, { type: "text/plain" }))).status, 415);
   assert.equal((await run(post(GOOD, { type: null }))).status, 415);
-  assert.equal((await run(post("x".repeat(4097)))).status, 413);
+  assert.equal((await run(post("x".repeat(8193)))).status, 413);
   assert.equal((await run(post("{not json"))).status, 400);
   assert.equal((await run(post("[1]"))).status, 400);
   assert.equal(calls.limit.length, 0);
@@ -71,7 +71,7 @@ test("2. a wrong origin is refused before the limiter; wrong type, big or bad bo
 
 test("2. the size limit counts bytes, not characters", async () => {
   const { run } = rig();
-  const r = await run(post(JSON.stringify({ ...GOOD, text: "é".repeat(2100) })));
+  const r = await run(post(JSON.stringify({ ...GOOD, text: "é".repeat(4200) })));
   assert.equal(r.status, 413);
 });
 
@@ -261,4 +261,11 @@ test("every answer is JSON with CORS for the allowed origin only, and has no em 
 test("index.mjs hands the request and the global fetch to handleReport", async () => {
   const r = await worker.fetch(post("", { method: "GET" }), { ALLOWED_ORIGIN: ORIGIN });
   assert.equal(r.status, 405);
+});
+
+test("a daily cap of 0 pauses intake", async () => {
+  const paused = rig({ env: { DAILY_CAP: "0" } });
+  const res = await paused.run(post(GOOD));
+  assert.equal(res.status, 429);
+  assert.equal(paused.calls.fetch.length, 0);
 });

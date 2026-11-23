@@ -56,6 +56,7 @@ export async function handleReport(request, env, { fetch: fetchFn, now = Date.no
   if (!env.ALLOWED_ORIGIN || request.headers.get("origin") !== env.ALLOWED_ORIGIN) return reply(env, 403, { ok: false, error: "origin" });
   if (!/^application\/json\b/i.test(request.headers.get("content-type") ?? "")) return reply(env, 415, { ok: false, error: "type" });
 
+  if (Number(request.headers.get("content-length")) > LIMITS.body) return reply(env, 413, { ok: false, error: "size" });
   const raw = await request.text();
   if (new TextEncoder().encode(raw).length > LIMITS.body) return reply(env, 413, { ok: false, error: "size" });
   let input;
@@ -80,7 +81,8 @@ export async function handleReport(request, env, { fetch: fetchFn, now = Date.no
   try {
     // Approximate on purpose: the store is eventually consistent, and a cap does not need to be exact.
     const key = `count:${new Date(now()).toISOString().slice(0, 10)}`;
-    const cap = Number.parseInt(env.DAILY_CAP, 10) || DEFAULT_CAP;
+    const asked = Number.parseInt(env.DAILY_CAP, 10);
+    const cap = Number.isInteger(asked) && asked >= 0 ? asked : DEFAULT_CAP; // 0 pauses intake
     const used = Number.parseInt(await env.COUNTS.get(key), 10) || 0;
     if (used >= cap) return reply(env, 429, { ok: false, error: "busy" });
     await env.COUNTS.put(key, String(used + 1), { expirationTtl: TWO_DAYS });

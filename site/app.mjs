@@ -1,6 +1,6 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { currentSeasonYear, paradeRows, filterRows, cityList, tagList, routeInfo, parkingInfo } from "./lib/view-model.mjs";
-import { parseHash, paradeHash, spotHash, fixHash } from "./lib/links.mjs";
+import { parseHash, paradeHash, spotHash, fixHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
 import { listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, MAP_FAILED } from "./lib/views.mjs";
@@ -96,7 +96,7 @@ function render() {
       html = notFoundView();
     }
   } else if (route.view === "fix") {
-    row = state.config.corrections ? state.rows.find((r) => r.id === route.id) ?? null : null;
+    row = reportAddress(state.config) ? state.rows.find((r) => r.id === route.id) ?? null : null;
     if (row) {
       fixUi = { row, draft: nextDraft ?? {}, errors: {}, status: null, busy: false, checkFailed: false };
       html = fixHtml();
@@ -150,15 +150,18 @@ function dropQueued(report) {
 function showUnsent() {
   notices.querySelector("[data-unsent]")?.remove();
   const count = readQueue().length;
-  if (count > 0 && state.config?.corrections) addNotice(`<div data-unsent>${unsentBarView(count)}</div>`);
+  if (count > 0 && reportAddress(state.config)) addNotice(`<div data-unsent>${unsentBarView(count)}</div>`);
 }
 
 // "sent", "busy", "refused", "check" or "saved" (no signal, a timeout or a 5xx).
 async function postReport(r) {
   const body = JSON.stringify({ parade: r.parade, kind: r.kind, text: r.text, source: r.source, trap: r.trapped ? "1" : "", token: r.token });
+  // A plain timer, not AbortSignal.timeout: older phones do not have it.
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), SEND_LIMIT_MS);
   try {
-    const res = await fetch(state.config.corrections, {
-      method: "POST", headers: { "content-type": "application/json" }, body, signal: AbortSignal.timeout(SEND_LIMIT_MS),
+    const res = await fetch(reportAddress(state.config), {
+      method: "POST", headers: { "content-type": "application/json" }, body, signal: stop.signal,
     });
     if (res.ok) return "sent";
     if (res.status === 429) return "busy";
@@ -168,7 +171,7 @@ async function postReport(r) {
       return error === "check" ? "check" : "refused";
     }
     return "saved";
-  } catch { return "saved"; }
+  } catch { return "saved"; } finally { clearTimeout(timer); }
 }
 
 function fixHtml() {
@@ -237,7 +240,9 @@ async function submitFix(form) {
   redrawFix(); // a fresh bot check each time: a token is single use
 }
 
+let sendingQueued = false; // a second tap while reports are going must not send them twice
 async function sendQueued() {
+  if (sendingQueued) return;
   const list = readQueue();
   if (list.length === 0) return showUnsent();
   if (state.config.turnstileSiteKey) { // the check has to run, so the person sends it from the form
@@ -247,11 +252,14 @@ async function sendQueued() {
     if (location.hash === target) render(); else location.hash = target;
     return;
   }
-  for (const r of list) {
-    const result = await postReport(r);
-    if (result === "sent" || result === "refused") dropQueued(r);
-    else break;
-  }
+  sendingQueued = true;
+  try {
+    for (const r of list) {
+      const result = await postReport(r);
+      if (result === "sent" || result === "refused") dropQueued(r);
+      else break;
+    }
+  } finally { sendingQueued = false; }
   say(readQueue().length === 0 ? "Your saved reports were sent." : "Some reports could not be sent. They are still saved on this phone.");
   showUnsent();
 }

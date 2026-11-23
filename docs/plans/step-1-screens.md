@@ -310,7 +310,7 @@ Ruled 11-23-26: reports land in a "Private inbox first"; the junk guard is "Both
 Browser-safe and pure. The page and the worker both use it, so the two cannot drift apart.
 
 - `REPORT_KINDS`: `date-time` "The date or time", `route` "The route", `parking` "Closures, bus or parking", `cancelled` "It is cancelled or moved", `other` "Something else". In that order.
-- `LIMITS`: `text` 600 characters, `source` 300 characters, `queue` 5 reports, `body` 4096 bytes.
+- `LIMITS`: `text` 600 characters, `source` 300 characters, `queue` 5 reports, `body` 8192 bytes (600 characters can be 2,400 bytes, and a check token up to 2,048).
 - `validateReport(input)`: takes `{ parade, kind, text, source, trap, token }` and returns `{ ok, errors, report }`.
   - `parade`: `[a-z0-9-]`, 1 to 40 characters. `kind`: one of `REPORT_KINDS`.
   - `text`: trimmed, 1 to 600 characters. `source`: empty, or an `https://` address of at most 300 characters that `new URL` accepts; anything else is an error.
@@ -386,7 +386,7 @@ Bindings and settings:
 What `handleReport` does, in order. Every answer is JSON with CORS headers for `ALLOWED_ORIGIN` only.
 
 1. `OPTIONS`: 204 with the CORS headers (`POST`, `content-type`). Any method but `POST`: 405.
-2. The `Origin` header must equal `ALLOWED_ORIGIN`: else 403. The content type must be JSON: else 415. The body is read as text; over 4096 bytes: 413; not JSON: 400.
+2. The `Origin` header must equal `ALLOWED_ORIGIN`: else 403. The content type must be JSON: else 415. The body is read as text; over 8192 bytes: 413; not JSON: 400.
 3. `validateReport`. Errors: 400 with `{ ok: false, error: "invalid", errors }`.
 4. A trapped report: 200 `{ ok: true }` and nothing more happens. The sender is not told.
 5. `env.SENDER_LIMIT.limit({ key })` with the `CF-Connecting-IP` header as the key: over the limit, 429 `{ ok: false, error: "busy" }`.
@@ -413,6 +413,13 @@ Tests: each numbered step, with the fakes recording what was called. In particul
 - The rate limit binding counts per location and is approximate; its period is 10 or 60 seconds.
 - The bot check: tokens last 5 minutes, are single use and at most 2048 characters; the check must be confirmed on the server.
 - The repository's issue API: recheck its limits for the token when the worker is deployed.
+
+### Where it stands (11-23-26)
+
+- Built (wave w4). `corrections` is still `null`, so the public page shows no link and no form.
+- Changed after the review: one rule (`reportAddress` in `lib/links.mjs`) decides whether reports can be sent, https only, with plain http allowed for this machine alone; the send limit uses a plain timer, since older phones lack the newer call; a second tap on "Send now" cannot send twice; a daily cap of 0 pauses intake; the body limit is 8192 bytes.
+- Checked in a desktop browser at phone width against `scripts/serve-fake-reports.mjs`, which runs the real worker code with the inbox faked: the link on a parade, an empty form refused with its sentence, a report sent and the form cleared, the service down (report saved, unsent bar shown), then "Send now" tapped twice (sent once, bar gone). The filed text came out inside one fenced block with a mention, a markdown link and a tilde run in it.
+- Not checked: a real phone; the bot check (it needs a site key, which needs the account); the real inbox.
 
 ### Before it can go live (each is the developer's, with their yes)
 
