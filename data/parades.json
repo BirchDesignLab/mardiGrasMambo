@@ -260,9 +260,9 @@
       "usualTime": "11:00",
       "follows": null,
       "route": {
-        "status": "image-reported",
-        "group": "barkloxi",
-        "note": ""
+        "status": "none",
+        "group": null,
+        "note": "No route published; listed as an event at Point Cadet."
       },
       "years": {
         "2026": {
@@ -371,7 +371,7 @@
       "usualTime": "18:00",
       "follows": null,
       "route": {
-        "status": "image-reported",
+        "status": "map-seen",
         "group": "long-beach",
         "note": ""
       },
@@ -408,7 +408,7 @@
       "usualTime": "10:30",
       "follows": null,
       "route": {
-        "status": "image-reported",
+        "status": "map-seen",
         "group": "little-rascals",
         "note": ""
       },
@@ -444,7 +444,7 @@
       "usualTime": "19:00",
       "follows": null,
       "route": {
-        "status": "image-reported",
+        "status": "map-seen",
         "group": "gautier",
         "note": ""
       },
@@ -479,7 +479,7 @@
       "usualTime": "13:30",
       "follows": null,
       "route": {
-        "status": "text",
+        "status": "map-seen",
         "group": "pine-island",
         "note": ""
       },
@@ -516,7 +516,7 @@
       "usualTime": "12:00",
       "follows": null,
       "route": {
-        "status": "image-reported",
+        "status": "map-seen",
         "group": "nereids",
         "note": ""
       },
@@ -767,7 +767,7 @@
       "usualTime": "12:00",
       "follows": null,
       "route": {
-        "status": "image-reported",
+        "status": "map-seen",
         "group": "jcca",
         "note": ""
       },
@@ -803,7 +803,7 @@
       "usualTime": "12:00",
       "follows": null,
       "route": {
-        "status": "text",
+        "status": "map-seen",
         "group": "diamondhead",
         "note": ""
       },
@@ -884,7 +884,7 @@
       "usualTime": "12:00",
       "follows": null,
       "route": {
-        "status": "image-reported",
+        "status": "map-seen",
         "group": "st-pauls",
         "note": ""
       },
@@ -958,7 +958,7 @@
       "usualTime": "17:30",
       "follows": null,
       "route": {
-        "status": "image-reported",
+        "status": "map-seen",
         "group": "seahorse",
         "note": ""
       },
@@ -1041,7 +1041,7 @@
       "usualTime": "13:00",
       "follows": null,
       "route": {
-        "status": "image-reported",
+        "status": "map-seen",
         "group": "real-people",
         "note": ""
       },
@@ -1079,7 +1079,7 @@
       "usualTime": "14:00",
       "follows": null,
       "route": {
-        "status": "text",
+        "status": "map-seen",
         "group": "pawseidon",
         "note": ""
       },

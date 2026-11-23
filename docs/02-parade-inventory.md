@@ -68,6 +68,16 @@ All rows checked 11-23-26. Scope: Hancock, Harrison and Jackson counties (develo
 
 ## The route work, counted
 
+**Update, later on 11-23-26.** The session has now viewed every route image on the WLOX list. The table below is superseded:
+
+- **21 parades have a drawn map the session has looked at.** The ten "image reported" rows are confirmed as clear maps with streets named (rows 8, 9, 10, 12, 18, 21, 23, 25), and so are Vancleave (row 11), Diamondhead (row 19) and the dog parade (row 26), which were listed as text only.
+- **Row 5, the Biloxi pet parade, has no route image.** It is an event at one place. Route: none.
+- That leaves 5 without a map: rows 1 and 13 (text only) and rows 2, 5 and 6 (nothing).
+- 21 parades share **18 lines**. Twelve are written out street by street in `plans/step-1-routes.md`; six wait on the developer's street order.
+- `data/parades.json` holds the current route status for each parade.
+
+The table as first written:
+
 | Route state | Parades | Lines to trace |
 |---|---|---|
 | Drawn map seen by the session | 10 (rows 3, 4, 7, 14, 15, 16, 17, 20, 22, 24) | **7** (three Ocean Springs parades share one line; Neptune and GCCA share one) |
