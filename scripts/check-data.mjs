@@ -1,5 +1,5 @@
 // Usage: node scripts/check-data.mjs [path-to-parades.json]
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { checkData } from "../lib/check-data.mjs";
 
 const path = process.argv[2] ?? new URL("../data/parades.json", import.meta.url);
@@ -11,7 +11,25 @@ try {
   console.log("0 parades, 1 problems");
   process.exit(1);
 }
-const problems = checkData(data);
+// Route definitions and traced files are checked once the definitions file exists.
+const defsUrl = new URL("../data/route-defs.json", import.meta.url);
+let extra;
+if (existsSync(defsUrl)) {
+  try {
+    const routeDefs = JSON.parse(readFileSync(defsUrl, "utf8"));
+    const dir = new URL("../data/routes/", import.meta.url);
+    const routeFiles = {};
+    for (const f of existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".geojson")) : []) {
+      routeFiles[f.slice(0, -".geojson".length)] = JSON.parse(readFileSync(new URL(f, dir), "utf8"));
+    }
+    extra = { routeDefs, routeFiles };
+  } catch (e) {
+    console.log(`route data: ${e.message}`);
+    console.log("0 parades, 1 problems");
+    process.exit(1);
+  }
+}
+const problems = checkData(data, extra);
 for (const p of problems) console.log(`${p.where}: ${p.problem}`);
 const count = Array.isArray(data?.parades) ? data.parades.length : 0;
 console.log(`${count} parades, ${problems.length} problems`);

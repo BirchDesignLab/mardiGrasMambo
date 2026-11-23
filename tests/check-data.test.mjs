@@ -160,3 +160,85 @@ test("rule 13: stray text", () => {
   assertProblem((d) => { d.parades[0].years["2027"].note = "call 12345678901"; }, "note", "ten or more digits");
   assert.deepEqual(problems((d) => { d.parades[0].route.note = "year 2027 and 123456789"; }), []);
 });
+
+// Rules 14 to 17: route definitions and traced files (only run when given).
+import { defHash } from "../lib/street-data.mjs";
+
+function routeFixture() {
+  const d = fixture();
+  d.parades[1].route = { status: "map-seen", group: "g", note: "" };
+  const def = {
+    town: "Town",
+    bbox: [30.38, -88.86, 30.44, -88.76],
+    year: 2026,
+    review: "unreviewed",
+    directionKnown: true,
+    start: { street: "A Street", cross: "B Street" },
+    legs: [{ along: "A Street", to: "C Street" }],
+    "read from": ["org"],
+    note: "",
+  };
+  const file = {
+    type: "Feature",
+    properties: { group: "g", defHash: defHash(def), lengthMiles: 1 },
+    geometry: { type: "LineString", coordinates: [[-88.8, 30.4], [-88.79, 30.41]] },
+  };
+  return { d, routeDefs: { version: 1, routes: { g: def } }, routeFiles: { g: file } };
+}
+
+function routeProblems(mutate) {
+  const f = routeFixture();
+  mutate(f);
+  return checkData(f.d, { routeDefs: f.routeDefs, routeFiles: f.routeFiles });
+}
+
+function assertRouteProblem(mutate, where, expected) {
+  const found = routeProblems(mutate);
+  assert.ok(
+    found.some((p) => p.where.includes(where) && p.problem.includes(expected)),
+    `expected "${expected}" at ${where}, got ${JSON.stringify(found)}`,
+  );
+}
+
+test("rules 14 to 17: clean fixture, and skipped when not given", () => {
+  assert.deepEqual(routeProblems(() => {}), []);
+  const f = routeFixture();
+  assert.deepEqual(checkData(f.d), []);
+});
+
+test("rule 14: map-seen group needs a definition unless pending", () => {
+  assertRouteProblem((f) => { delete f.routeDefs.routes.g; delete f.routeFiles.g; }, "p2", "no route definition");
+  assert.deepEqual(routeProblems((f) => {
+    delete f.routeDefs.routes.g;
+    delete f.routeFiles.g;
+    f.routeDefs.pending = { g: "not traced yet" };
+  }), []);
+  // only map-seen needs one
+  assert.deepEqual(routeProblems((f) => {
+    f.d.parades[1].route.status = "text";
+    delete f.routeDefs.routes.g;
+    delete f.routeFiles.g;
+  }), []);
+});
+
+test("rule 15: every definition is used by a parade", () => {
+  assertRouteProblem((f) => { f.routeDefs.routes.extra = { ...f.routeDefs.routes.g }; }, "extra", "not used by any parade");
+});
+
+test("rule 16: definition shape", () => {
+  assertRouteProblem((f) => { f.routeDefs.routes.g.bbox = [30.5, -88.86, 30.44, -88.76]; }, "g", "bbox");
+  assertRouteProblem((f) => { f.routeDefs.routes.g.bbox = [30.38, -88.7, 30.44, -88.76]; }, "g", "bbox");
+  assertRouteProblem((f) => { f.routeDefs.routes.g.bbox = [30.38, -88.86]; }, "g", "bbox");
+  assertRouteProblem((f) => { delete f.routeDefs.routes.g.start; }, "g", "start");
+  assertRouteProblem((f) => { f.routeDefs.routes.g.legs = []; }, "g", "at least one leg");
+  assertRouteProblem((f) => { f.routeDefs.routes.g.review = "maybe"; }, "g", "review");
+  assertRouteProblem((f) => { f.routeDefs.routes.g["read from"] = ["nope"]; }, "g", "unknown source: nope");
+});
+
+test("rule 17: traced file", () => {
+  assertRouteProblem((f) => { f.routeFiles.g.properties.defHash = "old"; }, "g", "stale, run trace-routes");
+  assertRouteProblem((f) => { f.routeFiles.g.geometry.coordinates = [[-88.8, 30.4]]; }, "g", "at least two points");
+  assertRouteProblem((f) => { f.routeFiles.g.geometry.coordinates = [[-88.8, 30.4], [-87, 30.41]]; }, "g", "outside the bbox");
+  assertRouteProblem((f) => { f.routeFiles.g.geometry.coordinates = [[-88.8, 30.4], [-88.8001, 30.4]]; }, "g", "length");
+  assertRouteProblem((f) => { f.routeFiles.g.geometry.coordinates = [[-88.86, 30.38], [-88.76, 30.44], [-88.86, 30.38], [-88.76, 30.44], [-88.86, 30.38], [-88.76, 30.44]]; }, "g", "length");
+});
