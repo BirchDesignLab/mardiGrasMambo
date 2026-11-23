@@ -1,0 +1,152 @@
+// Builds a tiny .osm.pbf in memory and reads it back. No file, no network.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { deflateSync } from "node:zlib";
+import { blobs, readWays, readNodes, extractStreets, streetsNamed, applyAliases, namesWithAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
+
+// ---- a minimal encoder, for the test only ---------------------------------------------------
+function varint(n) {
+  const out = [];
+  while (n >= 128) {
+    out.push((n % 128) + 128);
+    n = Math.floor(n / 128);
+  }
+  out.push(n);
+  return Buffer.from(out);
+}
+const zig = (n) => (n >= 0 ? n * 2 : -n * 2 - 1);
+const key = (field, wire) => varint(field * 8 + wire);
+const vfield = (field, n) => Buffer.concat([key(field, 0), varint(n)]);
+const bfield = (field, buf) => Buffer.concat([key(field, 2), varint(buf.length), buf]);
+const packedField = (field, nums) => bfield(field, Buffer.concat(nums.map(varint)));
+const delta = (nums) => nums.map((n, i) => zig(n - (i ? nums[i - 1] : 0)));
+
+function blob(type, data, { raw = false } = {}) {
+  const body = raw ? bfield(1, data) : Buffer.concat([vfield(2, data.length), bfield(3, deflateSync(data))]);
+  const header = Buffer.concat([bfield(1, Buffer.from(type)), vfield(3, body.length)]);
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(header.length);
+  return Buffer.concat([len, header, body]);
+}
+
+function block({ strings, nodes = [], ways = [] }) {
+  const table = Buffer.concat(strings.map((s) => bfield(1, Buffer.from(s))));
+  const groups = [];
+  if (nodes.length) {
+    const unit = (deg) => Math.round(deg * 1e7); // granularity 100 nanodegrees
+    const dense = Buffer.concat([
+      packedField(1, delta(nodes.map((n) => n.id))),
+      packedField(8, delta(nodes.map((n) => unit(n.lat)))),
+      packedField(9, delta(nodes.map((n) => unit(n.lon)))),
+    ]);
+    groups.push(bfield(2, bfield(2, dense)));
+  }
+  for (const w of ways) {
+    const way = Buffer.concat([
+      vfield(1, w.id),
+      packedField(2, w.tags.map(([k]) => strings.indexOf(k))),
+      packedField(3, w.tags.map(([, v]) => strings.indexOf(v))),
+      packedField(8, delta(w.refs)),
+    ]);
+    groups.push(bfield(2, bfield(3, way)));
+  }
+  return Buffer.concat([bfield(1, table), ...groups]);
+}
+
+// A big id proves ids past 32 bits survive. Coordinates are near the Mississippi coast.
+const BIG = 12_345_678_901;
+const nodes = [
+  { id: 1, lon: -88.83, lat: 30.41 },
+  { id: 2, lon: -88.82, lat: 30.41 },
+  { id: 3, lon: -88.82, lat: 30.42 },
+  { id: BIG, lon: -88.81, lat: 30.42 },
+  { id: BIG + 5, lon: -80.0, lat: 35.0 },
+  { id: BIG + 6, lon: -80.1, lat: 35.0 },
+];
+const strings = ["", "highway", "residential", "name", "First Street", "Second Street", "ref", "US 90;MS 1", "building", "yes", "Far Road"];
+const ways = [
+  { id: 100, tags: [["highway", "residential"], ["name", "First Street"]], refs: [1, 2] },
+  { id: 101, tags: [["highway", "residential"], ["name", "Second Street"], ["ref", "US 90;MS 1"]], refs: [2, 3, BIG] },
+  { id: 102, tags: [["building", "yes"], ["name", "First Street"]], refs: [1, 2, 3] },
+  { id: BIG + 9, tags: [["highway", "residential"], ["name", "Far Road"]], refs: [BIG + 5, BIG + 6] },
+];
+const file = Buffer.concat([
+  blob("OSMHeader", Buffer.alloc(0), { raw: true }),
+  blob("OSMData", block({ strings, nodes })),
+  blob("OSMData", block({ strings, ways })),
+]);
+const coast = [30.0, -89.8, 30.8, -88.3];
+
+test("blobs: header and data blobs, compressed and raw", () => {
+  assert.deepEqual([...blobs(file)].map((b) => b.type), ["OSMHeader", "OSMData", "OSMData"]);
+});
+
+test("readNodes: ids and positions, including ids past 32 bits", () => {
+  const seen = [];
+  readNodes(file, (id, lon, lat) => seen.push([id, lon, lat]));
+  assert.equal(seen.length, 6);
+  assert.deepEqual(seen[0], [1, -88.83, 30.41]);
+  assert.deepEqual(seen[3], [BIG, -88.81, 30.42]);
+});
+
+test("readWays: tags and node references", () => {
+  const seen = [];
+  readWays(file, (w) => seen.push(w));
+  assert.equal(seen.length, 4);
+  assert.deepEqual(seen[1], { id: 101, tags: { highway: "residential", name: "Second Street", ref: "US 90;MS 1" }, refs: [2, 3, BIG] });
+  assert.equal(seen[3].id, BIG + 9);
+});
+
+test("extractStreets: named highways in the box, with geometry; buildings and far roads left out", () => {
+  const streets = extractStreets(file, coast);
+  assert.deepEqual(streets.map((s) => s.id), [100, 101]);
+  assert.deepEqual(streets[1].nodes, [2, 3, BIG]);
+  assert.deepEqual(streets[1].geometry, [[-88.82, 30.41], [-88.82, 30.42], [-88.81, 30.42]]);
+  assert.equal(streets[1].ref, "US 90;MS 1");
+});
+
+test("streetsNamed: by name ignoring case, and by highway number", () => {
+  const streets = extractStreets(file, coast);
+  assert.deepEqual(streetsNamed(streets, [" first street "], coast).map((s) => [s.id, s.name]), [[100, " first street "]]);
+  const byRef = streetsNamed(streets, ["US 90", "Second Street"], coast);
+  assert.deepEqual(byRef.map((s) => [s.id, s.name]).sort(), [[101, "Second Street"], [101, "US 90"]]);
+  assert.deepEqual(streetsNamed(streets, ["First Street"], [10, -10, 11, -9]), []);
+});
+
+test("aliases: a street that changes name is walked as one", () => {
+  const waysIn = [
+    { id: 1, name: "West Howard Avenue", nodes: [1, 2], geometry: [] },
+    { id: 2, name: "Howard Avenue", nodes: [2, 3], geometry: [] },
+    { id: 3, name: "Main Street", nodes: [3, 4], geometry: [] },
+  ];
+  const aliases = { "Howard Avenue": ["west howard avenue ", "East Howard Avenue"] };
+  assert.deepEqual(applyAliases(waysIn, aliases).map((w) => w.name), ["Howard Avenue", "Howard Avenue", "Main Street"]);
+  assert.equal(waysIn[0].name, "West Howard Avenue");
+  assert.deepEqual(applyAliases(waysIn).map((w) => w.name), waysIn.map((w) => w.name));
+  assert.deepEqual(
+    namesWithAliases(["Howard Avenue", "Main Street"], aliases),
+    ["Howard Avenue", "Main Street", "west howard avenue ", "East Howard Avenue"],
+  );
+});
+
+test("bridgeGaps: joins two pieces of one street that end close together, and nothing else", () => {
+  const near = 0.0001; // about 11 metres of latitude
+  const waysIn = [
+    { id: 1, name: "Oak Street", nodes: [1, 2], geometry: [[0, 0], [0, 0.001]] },
+    { id: 2, name: "Oak Street", nodes: [3, 4], geometry: [[0, 0.001 + near], [0, 0.002]] },
+    { id: 3, name: "Oak Street", nodes: [4, 5], geometry: [[0, 0.002], [0, 0.003]] },
+    { id: 4, name: "Elm Street", nodes: [6, 7], geometry: [[0, 0.001 + near], [0.001, 0.001]] },
+    { id: 5, name: "Oak Street", nodes: [8, 9], geometry: [[0.01, 0], [0.01, 0.001]] },
+  ];
+  const out = bridgeGaps(waysIn, 30);
+  const added = out.slice(waysIn.length);
+  assert.equal(added.length, 1);
+  assert.deepEqual(added[0].nodes, [2, 3]);
+  assert.equal(added[0].name, "Oak Street");
+  assert.deepEqual(bridgeGaps(waysIn, 5), waysIn);
+  assert.equal(bridgeGaps(waysIn, 0), waysIn);
+});
+
+test("a truncated file is refused", () => {
+  assert.throws(() => [...blobs(file.subarray(0, 3))], /truncated/);
+});

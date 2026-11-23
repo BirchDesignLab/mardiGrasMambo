@@ -1,9 +1,13 @@
-// Usage: node scripts/trace-routes.mjs [group...]
+// Usage: node scripts/trace-routes.mjs [--online] [group...]
 // Looks each route in data/route-defs.json up in open street data, builds the line
-// and writes data/routes/<group>.geojson. Uses the network (cached in .cache/street-data/).
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+// and writes data/routes/<group>.geojson.
+// Street data comes from the local extract (.cache/osm/streets-ms-coast.json, made by
+// scripts/build-street-extract.mjs; no network). With --online, or when there is no extract,
+// it asks the public street-data service instead (cached in .cache/street-data/).
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { buildLine } from "../lib/route-line.mjs";
 import { fetchStreets, routeStreetNames, defHash } from "../lib/street-data.mjs";
+import { streetsNamed, applyAliases, namesWithAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
 
 const root = new URL("../", import.meta.url);
 let defs;
@@ -17,7 +21,19 @@ const cacheDir = new URL(".cache/street-data/", root).pathname.replace(/^\/([A-Z
 const outDir = new URL("data/routes/", root);
 mkdirSync(outDir, { recursive: true });
 
-const wanted = process.argv.slice(2);
+const args = process.argv.slice(2);
+const online = args.includes("--online");
+const wanted = args.filter((a) => a !== "--online");
+const extractUrl = new URL(".cache/osm/streets-ms-coast.json", root);
+const extract = !online && existsSync(extractUrl) ? JSON.parse(readFileSync(extractUrl, "utf8")) : null;
+console.log(extract ? "street data: local extract" : "street data: public service");
+const streetsFor = async (def) => {
+  const names = namesWithAliases(routeStreetNames(def), def.aliases);
+  const ways = extract
+    ? streetsNamed(extract.streets, names, def.bbox)
+    : await fetchStreets(names, def.bbox, { fetchFn: fetch, cacheDir, now: Date.now });
+  return bridgeGaps(applyAliases(ways, def.aliases), def.bridgeGapsMetres);
+};
 const groups = wanted.length ? wanted : Object.keys(defs.routes ?? {});
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -27,7 +43,7 @@ for (const group of groups) {
   try {
     const def = defs.routes?.[group];
     if (!def) throw new Error("no such route in data/route-defs.json");
-    const ways = await fetchStreets(routeStreetNames(def), def.bbox, { fetchFn: fetch, cacheDir, now: Date.now });
+    const ways = await streetsFor(def);
     const line = buildLine(def, ways);
     const feature = {
       type: "Feature",

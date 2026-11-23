@@ -6,7 +6,15 @@ Every Mardi Gras parade on the Mississippi Gulf Coast on one phone page. Works w
 
 ## Where things stand
 
-Research is done; no product code yet. Start from:
+Research is done. The data layer and route tracing are built; there are no screens yet.
+
+- `data/parades.json`: the 26 parades. `npm run check` validates it; `npm run season` prints a season.
+- `data/route-defs.json`: each route written as a start corner and "along this street to that one". `data/routes/*.geojson`: the traced lines. Every route is `unreviewed` until the developer has checked it.
+- Tracing uses no network. Once a year: download the state street file (see the top of `scripts/build-street-extract.mjs`), run that script, then `node scripts/trace-routes.mjs`. When a route fails, `node scripts/find-streets.mjs` shows how the open data spells a street and what it meets.
+- To look at the lines: `node scripts/preview-routes.mjs`, then `node scripts/serve-preview.mjs`, then open `http://localhost:4173/`.
+- `docs/plans/`: the plans the build has followed so far.
+
+Start from:
 
 - `docs/decisions.md`: the developer's rulings, in their words. These win over everything else.
 - `docs/04-recommendation.md`: build order (Step 1 smallest useful version, Step 2 backend and sightings, Step 3 onward).

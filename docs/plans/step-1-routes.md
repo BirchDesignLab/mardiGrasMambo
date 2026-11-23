@@ -13,6 +13,13 @@ A route is written down the way it is published: a starting corner, then "along 
 - **Every route starts as "unreviewed"** and stays that way until the developer has looked at it on the preview page.
 - **Credit:** every generated file carries the open-data credit line. The page must show it.
 
+## What changed while building (11-23-26)
+
+- The public street-data service stopped answering during Task 4. Tracing now reads a downloaded state file instead (`lib/osm-pbf.mjs`, `scripts/build-street-extract.mjs`), with no network. The public service remains as a fallback (`--online`).
+- Route definitions gained two optional fields: `aliases` (a street that changes name part way, such as Howard Avenue and West Howard Avenue) and `bridgeGapsMetres` (a short break in a street in the open data).
+- On a divided road the line now stays on one carriageway.
+- The route table in Task 4 below is the first reading. `data/route-defs.json` is the current one: 17 routes traced, 1 pending (Gautier, where one street is not named in the open data).
+
 ## Shared rules for every task
 
 - Plain JavaScript ES modules (`.mjs`), Node 22+, **no dependencies**. Tests use `node:test`, live in `tests/*.test.mjs`, run with `npm test`.
