@@ -10,29 +10,25 @@
 // Usage: node scripts/build-map-extract.mjs <build> [maxzoom] [padKm]
 //   <build> is a daily build name such as 20261123 (list: https://build-metadata.protomaps.dev/builds.json)
 // Writes .cache/map/band/band.geojson and .cache/map/band/band-z<maxzoom>.pmtiles and prints the size.
-// Measured 11-23-26, 17 routes, 1.5 km pad: 6.1 MB at zoom 15, 3.2 MB at zoom 14.
+// Measured 11-23-26, 17 routes, 1.5 km pad, boxes grown to fit upright and wide screens:
+// 7.1 MB at zoom 15. (Tight boxes were 6.1 MB, but a long route could not be seen whole.)
 // Map data: (c) OpenStreetMap contributors, through the Protomaps basemap build.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { routeBox, MAP_PAD_KM } from "../lib/map-data.mjs";
 
 const root = new URL("../", import.meta.url);
-const [build, maxzoom = "15", padKm = "1.5"] = process.argv.slice(2);
+const [build, maxzoom = "15", padKm = String(MAP_PAD_KM)] = process.argv.slice(2);
 if (!/^\d{8}$/.test(build ?? "")) {
   console.error("usage: node scripts/build-map-extract.mjs <build, e.g. 20261123> [maxzoom] [padKm]");
   process.exit(1);
 }
 
-// One padded box per route. Boxes may overlap; the tool takes their union.
-export function bandFor(features, pad) {
+// One box per route (see routeBox). Boxes may overlap; the tool takes their union.
+function bandFor(features, pad) {
   const boxes = features.map((f) => {
-    let w = 180, e = -180, s = 90, n = -90;
-    for (const [lon, lat] of f.geometry.coordinates) {
-      w = Math.min(w, lon); e = Math.max(e, lon); s = Math.min(s, lat); n = Math.max(n, lat);
-    }
-    const dLat = pad / 111.32;
-    const dLon = pad / (111.32 * Math.cos((((s + n) / 2) * Math.PI) / 180));
-    w -= dLon; e += dLon; s -= dLat; n += dLat;
+    const [[w, s], [e, n]] = routeBox(f.geometry.coordinates, pad);
     return [[[w, s], [e, s], [e, n], [w, n], [w, s]]];
   });
   return { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: boxes } };

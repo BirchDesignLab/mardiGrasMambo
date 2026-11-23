@@ -34,14 +34,14 @@ test("sw: build.json goes network-first only for the no-store update check", asy
   const { readFileSync } = await import("node:fs");
   const vm = await import("node:vm");
   const src = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8")
-    .replace("/*VERSION*/", '"v1"').replace("/*PRECACHE*/", "[]");
+    .replace("/*VERSION*/", '"v1"').replace("/*PRECACHE*/", "[]").replace("/*EXTRA*/", "[]");
   let handler;
   const origin = "https://example.test";
   const cached = new Response("cached");
   const fetched = new Response("network");
   const sandbox = {
     URL, Response,
-    self: { location: { origin }, addEventListener: (t, f) => { if (t === "fetch") handler = f; } },
+    self: { location: { origin, href: origin + "/sw.js" }, addEventListener: (t, f) => { if (t === "fetch") handler = f; } },
     caches: { match: async () => cached },
     fetch: async () => fetched,
   };

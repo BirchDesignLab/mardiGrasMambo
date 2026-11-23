@@ -1,0 +1,140 @@
+// The map on a parade page. Thin glue over the map library; what gets drawn is decided in
+// lib/map-data.mjs. Loaded only when a parade with a route line is opened.
+import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
+
+const FONT = "noto";
+const CREDIT = '<a href="https://www.openstreetmap.org/copyright" rel="noopener">&copy; OpenStreetMap contributors</a>';
+const here = (path) => new URL(path, import.meta.url).href;
+
+let shared = null; // the library, the map file and the style layers, loaded once per visit
+
+async function loadShared() {
+  const [maplibre, pmtiles, bytes] = await Promise.all([
+    import("./vendor/maplibre/maplibre-gl.mjs"),
+    import("./vendor/pmtiles/pmtiles.mjs"),
+    fetch(here("map/band.pmtiles")).then((r) => {
+      if (!r.ok) throw new Error("no map file");
+      return r.arrayBuffer();
+    }),
+  ]);
+  // The whole map file is held in memory (a few megabytes), so no part of it is asked for
+  // again and it reads the same with or without a signal.
+  const source = {
+    getKey: () => "band",
+    getBytes: async (offset, length) => ({ data: bytes.slice(offset, offset + length) }),
+  };
+  const protocol = new pmtiles.Protocol();
+  protocol.add(new pmtiles.PMTiles(source));
+  maplibre.addProtocol("pmtiles", protocol.tile);
+  if (!document.querySelector("link[data-map-css]")) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = here("vendor/maplibre/maplibre-gl.css");
+    link.dataset.mapCss = "";
+    document.head.appendChild(link);
+  }
+  const layers = {};
+  return { maplibre, layers };
+}
+
+async function baseLayers(dark) {
+  const key = dark ? "dark" : "light";
+  if (!shared.layers[key]) {
+    const res = await fetch(here(`map/layers-${key}.json`));
+    if (!res.ok) throw new Error("no map style");
+    shared.layers[key] = await res.json();
+  }
+  return shared.layers[key];
+}
+
+function dot(className, label) {
+  const el = document.createElement("div");
+  el.className = className;
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", label);
+  return el;
+}
+
+// Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
+export async function showMap(container, { feature, spot, say }) {
+  shared ??= await loadShared().catch((e) => { shared = null; throw e; });
+  const { maplibre } = shared;
+  const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
+  const coords = feature.geometry.coordinates;
+  const bounds = routeBox(coords); // the same box the map file is cut to
+  const style = mapStyle({
+    baseLayers: await baseLayers(dark),
+    glyphs: `${here("vendor/fonts/")}{fontstack}/{range}.pbf`,
+    tilesUrl: "pmtiles://band",
+    attribution: CREDIT,
+  });
+  const map = new maplibre.Map({
+    container,
+    style,
+    bounds: routeBounds(coords, 0.15),
+    fitBoundsOptions: { padding: 24 },
+    maxBounds: bounds,
+    maxZoom: 18,
+    dragRotate: false,
+    pitchWithRotate: false,
+    attributionControl: { compact: false },
+  });
+  // The map sits below the fold. A map made off-screen can stall until something makes it
+  // draw again, so it is told to measure and draw when it scrolls into view.
+  const seen = typeof IntersectionObserver === "function"
+    ? new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { map.resize(); map.triggerRepaint(); }
+    })
+    : null;
+  seen?.observe(container);
+  map.touchZoomRotate?.disableRotation?.();
+  map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
+  await new Promise((resolve, reject) => {
+    map.once("load", resolve);
+    map.once("error", (e) => reject(e?.error ?? new Error("map error")));
+  });
+  map.addSource("route", { type: "geojson", data: routeMarks(feature) });
+  for (const layer of routeLayers({ source: "route", font: FONT, directionKnown: feature.properties?.directionKnown, dark })) {
+    map.addLayer(layer);
+  }
+  if (spot && inBounds(bounds, spot.lon, spot.lat)) {
+    new maplibre.Marker({ element: dot("map-dot map-dot-spot", "The spot someone shared with you") }).setLngLat([spot.lon, spot.lat]).addTo(map);
+  }
+
+  let watch = null;
+  let me = null;
+  const stopWatching = () => {
+    if (watch !== null) navigator.geolocation.clearWatch(watch);
+    watch = null;
+  };
+  // Asked for only when the person taps the button. The reading stays in this page.
+  function locate() {
+    if (!navigator.geolocation) return say("Your phone did not give a position.");
+    if (watch !== null) return;
+    say("Asking your phone for its position.");
+    watch = navigator.geolocation.watchPosition((pos) => {
+      const { longitude: lon, latitude: lat, accuracy } = pos.coords;
+      const inside = inBounds(bounds, lon, lat);
+      say(positionNote({ inside, accuracy }));
+      if (!inside) {
+        me?.remove();
+        me = null;
+        return;
+      }
+      me ??= new maplibre.Marker({ element: dot("map-dot map-dot-me", "Your position") }).setLngLat([lon, lat]).addTo(map);
+      me.setLngLat([lon, lat]);
+    }, () => {
+      stopWatching();
+      say("Your phone did not give a position.");
+    }, { enableHighAccuracy: true, maximumAge: 10000 });
+  }
+
+  return {
+    locate,
+    destroy() {
+      seen?.disconnect();
+      stopWatching();
+      map.remove();
+    },
+  };
+}

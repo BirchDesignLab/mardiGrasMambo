@@ -26,6 +26,7 @@ Updated 11-23-26. Answered questions moved to `decisions.md`. Each has the sessi
 
 10. **The map downloads.** Answered 11-23-26: yes. See `decisions.md`.
     - New: would you import one generated calendar file into the calendar programs you use and check the start time? The session cannot test those.
+    - New: the map library's licence text names two individuals, as its licence requires. The session kept the library out of the repo (the build copies it from a local cache) so the repo names no one. The cost: a fresh copy of the repo cannot build the map until those files are fetched again. Keep it that way, or commit the library with its licence text as the one exception? Either way the licence text ships with the built site.
 11. **"Reported" as a third label.** Dates listed by a news or tourism source, but not yet read on the organiser's or city's page, show as "Reported". Acceptable beside Confirmed and Expected?
 
 ## Asking other people

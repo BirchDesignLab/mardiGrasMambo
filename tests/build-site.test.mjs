@@ -157,3 +157,36 @@ test("manifest names the app and the icon; index links it", () => {
   assert.match(files.get("index.html"), /rel="manifest" href="manifest\.webmanifest"/);
   assert.match(files.get("index.html"), /name="theme-color"/);
 });
+
+test("extra files: copied as they are, kept out of the core precache, listed for the worker", () => {
+  const i = input();
+  const bytes = Buffer.from([0, 1, 2, 255]);
+  i.siteFiles["sw.js"] = "const V = /*VERSION*/; const P = /*PRECACHE*/; const E = /*EXTRA*/;";
+  i.extraFiles = { "map/band.pmtiles": bytes, "vendor/lib/x.mjs": "export const x = 1;\n" };
+  const plan = planBuild(i);
+  assert.equal(plan.files.get("map/band.pmtiles"), bytes);
+  const sw = plan.files.get("sw.js");
+  const precache = JSON.parse(sw.match(/const P = (\[.*?\]);/)[1]);
+  const extra = JSON.parse(sw.match(/const E = (\[.*?\]);/)[1]);
+  assert.deepEqual(extra, ["map/band.pmtiles", "vendor/lib/x.mjs"]);
+  assert.ok(!precache.some((p) => p.startsWith("map/") || p.startsWith("vendor/")));
+  assert.ok(precache.includes("index.html"));
+  assert.ok(!sw.includes("/*"));
+});
+
+test("extra files: a changed byte changes the version; a path outside vendor/ and map/ throws", () => {
+  const a = input();
+  a.extraFiles = { "map/band.pmtiles": Buffer.from([1, 2, 3]) };
+  const b = input();
+  b.extraFiles = { "map/band.pmtiles": Buffer.from([1, 2, 4]) };
+  assert.notEqual(planBuild(a).version, planBuild(b).version);
+  const c = input();
+  c.extraFiles = { "elsewhere.bin": Buffer.from([1]) };
+  assert.throws(() => planBuild(c), /vendor\/ or map\//);
+});
+
+test("map.mjs is copied when the site has one", () => {
+  const i = input();
+  i.siteFiles["map.mjs"] = "export const m = 1;\n";
+  assert.equal(planBuild(i).files.get("map.mjs"), "export const m = 1;\n");
+});

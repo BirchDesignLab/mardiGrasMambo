@@ -49,6 +49,10 @@ The developer's rulings, in their own words, with the date. Under each, the sess
 - **Map downloads.** Asked "May I download the offline map pieces (cutting tool, one extract, map library, one font)?", the developer answered "Yes, download".
   - Session's reading: a one-time yes for those pieces, fetched 11-23-26 into the uncommitted cache. Measured: the map for a 1.5 km band around the 17 routes is 6.1 MB at street zoom, under the free host's 25 MiB limit per file.
 
+- **The map.** "Build the map", then "and fold in all the minor findings".
+  - Session's reading: build the offline map by hand with browser checks, and fix every smaller finding the reviews had set aside. Done 11-23-26.
+  - Session's own call, for the developer to overrule: the map library is kept out of the repo because its licence text names individuals. See `05-questions.md`.
+
 ## Standing rules
 
 - Free to run. No purchases, no paid services, no paid model calls.

@@ -28,12 +28,14 @@ const built = existsSync("dist")
 const EM_DASH = String.fromCharCode(0x2014);
 const BROKEN = String.fromCharCode(0xfffd);
 const BINARY = /\.(pmtiles|pbf|png|jpg|ico|woff2?)$/;
+// Outside code copied into dist/ as it is; not ours to reword.
+const OUTSIDE = /^dist\/vendor\//;
 let checked = 0;
 let hits = 0;
 const hit = (msg) => { hits++; console.log(msg); };
 
 for (const file of new Set([...changed, ...built])) {
-  if (!existsSync(file) || !statSync(file).isFile() || BINARY.test(file)) continue;
+  if (!existsSync(file) || !statSync(file).isFile() || BINARY.test(file) || OUTSIDE.test(file)) continue;
   checked++;
   const text = readFileSync(file, "utf8");
   if (text.includes(EM_DASH)) hit(`${file}: em dash`);

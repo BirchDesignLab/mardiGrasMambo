@@ -6,13 +6,15 @@ Every Mardi Gras parade on the Mississippi Gulf Coast on one phone page. Works w
 
 ## Where things stand
 
-Research is done. The data layer and route tracing are built; there are no screens yet.
+Research is done. The data layer, route tracing and the first screens are built: the list, a page per parade with its route in words and on an offline map, calendar files, sharing, and it works with no signal. Not built: parking, the corrections link, the backend. Nothing is deployed.
 
 - `data/parades.json`: the 26 parades. `npm run check` validates it; `npm run season` prints a season.
 - `data/route-defs.json`: each route written as a start corner and "along this street to that one". `data/routes/*.geojson`: the traced lines. Every route is `unreviewed` until the developer has checked it.
 - Tracing uses no network. Once a year: download the state street file (see the top of `scripts/build-street-extract.mjs`), run that script, then `node scripts/trace-routes.mjs`. When a route fails, `node scripts/find-streets.mjs` shows how the open data spells a street and what it meets.
 - To look at the lines: `node scripts/preview-routes.mjs`, then `node scripts/serve-preview.mjs`, then open `http://localhost:4173/`.
 - The screens are built plain: no framework, no bundler. `docs/plans/step-1-screens.md` is the plan; `npm run build` writes `dist/`, `npm run serve` serves it on this machine.
+- The map needs files that are not in the repo (the map file, and the map library, whose licence text names individuals). `site/map/README.md` says how to fetch them; without them the build still works and shows routes in words only.
+- Before a commit: `node scripts/check-public-copy.mjs <word list file>`.
 - `docs/plans/`: the plans the build has followed so far.
 
 Start from:

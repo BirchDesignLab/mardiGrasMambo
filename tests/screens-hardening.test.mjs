@@ -1,0 +1,172 @@
+// Tests for the smaller findings from the review of the screens (docs/plans/step-1-screens.md).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { season, daysBetween } from "../lib/season.mjs";
+import { currentSeasonYear, paradeRows } from "../lib/view-model.mjs";
+import { installHint } from "../lib/offline.mjs";
+import { listView, paradeView } from "../lib/views.mjs";
+import { BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
+
+const real = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+const BT = String.fromCharCode(96);
+
+const parade = (over = {}) => ({
+  id: "a", name: "A", region: "r", city: "C", counties: [], organiser: null, tags: ["day"],
+  slot: { type: "offset", days: -3 }, usualTime: "13:00", follows: null,
+  route: { status: "none", group: null, note: "" }, years: {}, ...over,
+});
+
+test("daysBetween is one function, shared", () => {
+  assert.equal(daysBetween("2027-02-06", "2027-02-09"), 3);
+  assert.equal(daysBetween("2027-02-09", "2027-02-06"), -3);
+  assert.ok(!readFileSync(new URL("../lib/view-model.mjs", import.meta.url), "utf8").includes("function daysBetween"));
+});
+
+test("currentSeasonYear: with no parades it is today's year", () => {
+  assert.equal(currentSeasonYear({ sources: {}, parades: [] }, "2030-06-01"), 2030);
+});
+
+test("a confirmed date with no published time shows the usual time, marked as usual", () => {
+  const data = {
+    sources: { s: { name: "S", url: "https://example.test/s" } },
+    parades: [parade({ years: { 2027: { date: "2027-02-06", time: null, status: "confirmed", sources: ["s"], checked: "2026-11-23" } } })],
+  };
+  const [raw] = season(data, 2027);
+  assert.equal(raw.time, "13:00");
+  assert.equal(raw.timeIsUsual, true);
+  const [row] = paradeRows(data, 2027, "2027-01-01");
+  assert.equal(row.timeText, "1:00 pm");
+  assert.equal(row.timeIsUsual, true);
+});
+
+test("a published time is never marked usual; a reported date with no time stays without one", () => {
+  const data = {
+    sources: { s: { name: "S", url: "https://example.test/s" } },
+    parades: [
+      parade({ id: "p", years: { 2027: { date: "2027-02-06", time: "14:00", status: "confirmed", sources: ["s"], checked: "2026-11-23" } } }),
+      parade({ id: "q", years: { 2027: { date: "2027-02-06", time: null, status: "reported", sources: ["s"], checked: "2026-11-23" } } }),
+    ],
+  };
+  const rows = paradeRows(data, 2027, "2027-01-01");
+  assert.equal(rows.find((r) => r.id === "p").timeIsUsual, false);
+  const q = rows.find((r) => r.id === "q");
+  assert.equal(q.timeText, "Time not published");
+  assert.equal(q.timeIsUsual, false);
+});
+
+test("a source id the data does not define is left out of the links", () => {
+  const data = {
+    sources: { s: { name: "S", url: "https://example.test/s" } },
+    parades: [parade({ years: { 2027: { date: "2027-02-06", time: "14:00", status: "confirmed", sources: ["nope", "s"], checked: "2026-11-23" } } })],
+  };
+  const [row] = paradeRows(data, 2027, "2027-01-01");
+  assert.deepEqual(row.sourceLinks, [{ name: "S", url: "https://example.test/s" }]);
+});
+
+test("a real expected 2027 row carries last season's date, label and sources", () => {
+  const row = paradeRows(real, 2027, "2026-11-23").find((r) => r.id === "moss-point-kings");
+  assert.equal(row.status, "expected");
+  assert.equal(row.lastSeason.year, 2026);
+  assert.equal(row.lastSeason.dateText, "Sat, Jan 3, 2026");
+  assert.equal(row.lastSeason.statusLabel, "Reported");
+  assert.ok(row.lastSeason.sourceLinks.length > 0);
+  assert.equal(row.lastSeason.checkedText, "Mon, Nov 23, 2026");
+});
+
+test("listView shows each row's date and how far off it is", () => {
+  const rows = paradeRows(real, 2027, "2026-11-23").slice(0, 3);
+  const h = listView({ rows, cities: [], tags: [], filters: {}, year: 2027, config: { name: "N" } });
+  for (const r of rows) {
+    assert.ok(h.includes(r.dateText), r.dateText);
+    assert.ok(h.includes(r.whenText), r.whenText);
+  }
+});
+
+test("paradeView: the calendar control is a button, and a bad spot is not shown", () => {
+  const row = paradeRows(real, 2027, "2026-11-23")[0];
+  const info = { kind: "none", heading: "Route", lines: [], legs: [], lengthText: null };
+  const h = paradeView({ row, routeInfo: info, config: { name: "N", corrections: null }, spot: { lat: NaN, lon: "x" } });
+  assert.match(h, /<button type="button" data-action="calendar">Add to calendar<\/button>/);
+  assert.ok(!h.includes('href="#"'));
+  assert.ok(!h.includes("NaN"));
+  assert.ok(!h.includes("Someone shared a spot"));
+});
+
+test("paradeView: a map block only when a legend is given for a route line", () => {
+  const row = paradeRows(real, 2027, "2026-11-23")[0];
+  const line = { kind: "line", heading: "Route", lines: ["x"], legs: [], lengthText: "1.00 miles" };
+  const none = { kind: "none", heading: "Route", lines: [], legs: [], lengthText: null };
+  const config = { name: "N", corrections: null };
+  const withMap = paradeView({ row, routeInfo: line, config, spot: null, mapLegend: "LEGEND <b>" });
+  assert.match(withMap, /data-map-block/);
+  assert.match(withMap, /LEGEND &lt;b&gt;/);
+  assert.match(withMap, /data-action="locate"/);
+  assert.ok(!paradeView({ row, routeInfo: line, config, spot: null }).includes("data-map-block"));
+  assert.ok(!paradeView({ row, routeInfo: none, config, spot: null, mapLegend: "L" }).includes("data-map-block"));
+});
+
+const SAFARI_IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
+const CHROME_IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/124.0.0.0 Mobile/15E148 Safari/604.1";
+const FIREFOX_IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/125.0 Mobile/15E148 Safari/605.1.15";
+const IN_APP_IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 320.0";
+const MAC_SAFARI = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15";
+
+test("installHint: Safari only, and a recent iPad that calls itself a Macintosh", () => {
+  assert.equal(installHint({ userAgent: SAFARI_IPHONE, standalone: false }), "ios");
+  assert.equal(installHint({ userAgent: CHROME_IPHONE, standalone: false }), null);
+  assert.equal(installHint({ userAgent: FIREFOX_IPHONE, standalone: false }), null);
+  assert.equal(installHint({ userAgent: IN_APP_IPHONE, standalone: false }), null);
+  assert.equal(installHint({ userAgent: MAC_SAFARI, standalone: false, touchPoints: 5 }), "ios");
+  assert.equal(installHint({ userAgent: MAC_SAFARI, standalone: false, touchPoints: 0 }), null);
+  assert.equal(installHint({ userAgent: MAC_SAFARI, standalone: true, touchPoints: 5 }), null);
+});
+
+function buildInput() {
+  return {
+    siteFiles: {
+      "index.html": "<!doctype html><title>{{name}}</title><p>{{tagline}}</p>",
+      "app.css": "", "app.mjs": "", "icon.svg": "<svg/>",
+      "sw.js": "const V = /*VERSION*/; const P = /*PRECACHE*/; const E = /*EXTRA*/;",
+      "manifest.webmanifest": JSON.stringify({ name: "Left in the base file", short_name: "Old", start_url: "./" }),
+    },
+    libFiles: Object.fromEntries(BROWSER_LIBS.map((n) => [n, "export {};\n"])),
+    parades: { parades: [] }, routeFeatures: {},
+    siteConfig: { name: "Parade Day", tagline: "t", origin: null, corrections: null, timeZone: "America/Chicago" },
+    builtIso: "2026-11-23T00:00:00.000Z",
+  };
+}
+
+test("build: the site config names the page even if the manifest base file has a name", () => {
+  const m = JSON.parse(planBuild(buildInput()).files.get("manifest.webmanifest"));
+  assert.equal(m.name, "Parade Day");
+  assert.equal(m.short_name, "Parade Day");
+  assert.equal(m.start_url, "./");
+});
+
+test("build: an import written with a backtick is caught", () => {
+  const i = buildInput();
+  i.libFiles["links.mjs"] = `const fs = await import(${BT}node:fs${BT});\n`;
+  assert.throws(() => planBuild(i), /imports node:fs/);
+});
+
+test("build: a missing lib file is named", () => {
+  const i = buildInput();
+  delete i.libFiles["ics.mjs"];
+  assert.throws(() => planBuild(i), /lib\/ics\.mjs is missing/);
+});
+
+test("worker: every saved file is asked for fresh from the network", () => {
+  const sw = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8");
+  assert.match(sw, /new Request\(path, \{ cache: "reload" \}\)/);
+  assert.match(sw, /addAll\(PRECACHE\.map\(fresh\)\)/);
+  assert.match(sw, /cache\.add\(fresh\(path\)\)/);
+});
+
+test("page glue: the first screen failing to draw is caught, and Reload waits for the new copy", () => {
+  const app = readFileSync(new URL("../site/app.mjs", import.meta.url), "utf8");
+  assert.match(app, /load\(\)\.then\([^]*?\)\.catch\(/);
+  assert.match(app, /"reload"\) \{ reloadWhenReady\(\); return; \}/);
+  assert.ok(!app.includes("#/p/${"), "share links come from paradeHash");
+  assert.match(app, /onFilter\(form, e\.target\)/);
+});

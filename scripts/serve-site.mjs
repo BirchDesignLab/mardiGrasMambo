@@ -8,6 +8,10 @@ import { fileURLToPath } from "node:url";
 
 const dist = resolve(fileURLToPath(new URL("../dist", import.meta.url)));
 const port = Number(process.argv[2] ?? 4174);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  console.error(`not a port number: ${process.argv[2]}`);
+  process.exit(1);
+}
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",

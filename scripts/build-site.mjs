@@ -1,24 +1,47 @@
 // Builds the site into dist/. Run: npm run build
-import { readFileSync, readdirSync } from "node:fs";
+// The map file is not in the repo: cut it first with scripts/build-map-extract.mjs. Without it
+// the build still succeeds and says so; the page then shows routes in words only.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BROWSER_LIBS, planBuild, writeBuild } from "../lib/build-site.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (...p) => readFileSync(join(root, ...p), "utf8");
+const MAP_FILE = join(root, ".cache", "map", "band", "band-z15.pmtiles");
 
-const siteFiles = Object.fromEntries(["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg"].map((n) => [n, read("site", n)]));
+const siteFiles = Object.fromEntries(["index.html", "app.css", "app.mjs", "map.mjs", "sw.js", "manifest.webmanifest", "icon.svg"].map((n) => [n, read("site", n)]));
 const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, read("lib", n)]));
 const routeFeatures = {};
 for (const f of readdirSync(join(root, "data", "routes")).filter((f) => f.endsWith(".geojson")).sort()) {
   routeFeatures[f.replace(/\.geojson$/, "")] = JSON.parse(read("data", "routes", f));
 }
+
+// The map: style layers from the repo; the library, font and map file from the local cache
+// (see site/map/README.md for why they are not committed). All copied as they are.
+const VENDOR = join(root, ".cache", "map", "vendor");
+const extraFiles = {};
+const walk = (base, dir) => {
+  for (const e of readdirSync(join(base, dir), { withFileTypes: true })) {
+    const rel = `${dir}/${e.name}`;
+    if (e.isDirectory()) walk(base, rel);
+    else if (!e.name.endsWith(".md")) extraFiles[rel] = readFileSync(join(base, rel));
+  }
+};
+const hasMap = existsSync(MAP_FILE) && existsSync(VENDOR);
+if (hasMap) {
+  walk(join(root, "site"), "map");
+  walk(join(root, ".cache", "map"), "vendor");
+  extraFiles["map/band.pmtiles"] = readFileSync(MAP_FILE);
+}
+
 const plan = planBuild({
-  siteFiles, libFiles, routeFeatures,
+  siteFiles, libFiles, routeFeatures, extraFiles,
   parades: JSON.parse(read("data", "parades.json")),
   siteConfig: JSON.parse(read("data", "site.json")),
   builtIso: new Date().toISOString(),
 });
 writeBuild(plan, join(root, "dist"));
 const bytes = [...plan.files.values()].reduce((n, t) => n + Buffer.byteLength(t), 0);
-console.log(`dist/: ${plan.files.size} files, ${bytes} bytes, version ${plan.version}`);
+console.log(`dist/: ${plan.files.size} files, ${(bytes / 1048576).toFixed(1)} MB, version ${plan.version}`);
+if (!hasMap) console.log("no map file found: built without the map (see scripts/build-map-extract.mjs)");

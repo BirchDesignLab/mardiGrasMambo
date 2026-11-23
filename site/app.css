@@ -56,3 +56,12 @@ h2 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
 .notice { border: 2px solid var(--fg); border-radius: .5rem; padding: .5rem .75rem; margin: .5rem 0; }
 .notice p { margin: 0 0 .5rem; }
 .notice button { font: inherit; min-height: 44px; padding: 0 1rem; border: 2px solid var(--fg); border-radius: .5rem; background: transparent; color: var(--fg); cursor: pointer; }
+
+/* The map on a parade page. */
+.map-block { margin: .5rem 0 1rem; }
+.map { height: min(60vh, 26rem); border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; }
+.map-legend, .map-note { color: var(--muted); margin: .5rem 0; }
+.map-block button { font: inherit; min-height: 44px; padding: 0 1rem; border: 2px solid var(--fg); border-radius: .5rem; background: transparent; color: var(--fg); cursor: pointer; }
+.map-dot { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #111; }
+.map-dot-me { background: #0b6ef6; }
+.map-dot-spot { background: #0b6ef6; border-radius: 3px; } /* a square: the map library owns this element's transform */

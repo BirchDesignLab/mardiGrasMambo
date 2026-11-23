@@ -1,15 +1,18 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { currentSeasonYear, paradeRows, filterRows, cityList, tagList, routeInfo } from "./lib/view-model.mjs";
-import { parseHash, spotHash } from "./lib/links.mjs";
+import { parseHash, paradeHash, spotHash } from "./lib/links.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
-import { listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView } from "./lib/views.mjs";
+import { listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
+import { mapLegend } from "./lib/map-data.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
 const notices = document.getElementById("notices");
 const state = { data: null, routes: null, config: null, build: null, year: 0, today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
 let current = null;
+let mapHandle = null; // the map on the page now, if any
+let renderCount = 0;
 
 const say = (text) => { statusEl.textContent = text; };
 
@@ -35,11 +38,38 @@ function listHtml() {
   return listView({ rows, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.year, config: state.config });
 }
 
+// The map is an extra: any failure leaves one sentence in its place and the route in words.
+function startMap(feature, spot, turn) {
+  const block = app.querySelector("[data-map-block]");
+  const box = block?.querySelector("[data-map]");
+  const note = block?.querySelector("[data-map-note]");
+  if (!box) return;
+  const failed = () => {
+    if (turn !== renderCount || !block.isConnected) return;
+    const p = document.createElement("p");
+    p.className = "map-note";
+    p.textContent = MAP_FAILED;
+    block.replaceChildren(p);
+  };
+  import("./map.mjs")
+    .then((m) => m.showMap(box, { feature, spot, say: (text) => { if (note.isConnected) note.textContent = text; } }))
+    .then((handle) => {
+      if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
+      mapHandle = handle;
+      note.textContent = "";
+    })
+    .catch(failed);
+}
+
 function render() {
   const route = parseHash(location.hash);
+  const turn = ++renderCount;
+  mapHandle?.destroy();
+  mapHandle = null;
   current = null;
   let html;
   let row = null;
+  let feature = null;
   if (route.view === "about") {
     const counts = { total: state.rows.length };
     for (const k of ["confirmed", "reported", "expected"]) counts[k] = state.rows.filter((r) => r.status === k).length;
@@ -48,7 +78,11 @@ function render() {
     row = state.rows.find((r) => r.id === route.id) ?? null;
     if (row) {
       current = row;
-      html = paradeView({ row, routeInfo: routeInfo(row, state.routes[row.routeGroup] ?? null, state.year), config: state.config, spot: route.spot });
+      feature = state.routes[row.routeGroup] ?? null;
+      html = paradeView({
+        row, routeInfo: routeInfo(row, feature, state.year), config: state.config, spot: route.spot,
+        mapLegend: feature ? mapLegend(feature) : null,
+      });
     } else {
       html = notFoundView();
     }
@@ -61,13 +95,16 @@ function render() {
   heading.setAttribute("tabindex", "-1");
   heading.focus();
   window.scrollTo(0, 0);
+  if (feature) startMap(feature, route.spot ?? null, turn);
 }
 
-function onFilter(form) {
+// `changed` is the control the person used. Safari does not focus a clicked checkbox, so the
+// focused element cannot be trusted to say which one it was.
+function onFilter(form, changed) {
   const f = new FormData(form);
   state.filters = { city: f.get("city") || null, tags: f.getAll("tag"), showPast: f.get("past") === "1" };
-  const name = document.activeElement?.name;
-  const value = document.activeElement?.value;
+  const name = changed?.name;
+  const value = changed?.value;
   app.innerHTML = listHtml();
   const again = [...app.querySelectorAll(`[name="${name}"]`)].find((el) => el.value === value) ?? app.querySelector(`[name="${name}"]`);
   if (again) again.focus();
@@ -117,7 +154,7 @@ function showInstallHint() {
   try {
     if (localStorage.getItem(HINT_KEY)) return;
   } catch { /* storage blocked: show the hint, it just may repeat */ }
-  const kind = installHint({ userAgent: navigator.userAgent, standalone: navigator.standalone === true });
+  const kind = installHint({ userAgent: navigator.userAgent, standalone: navigator.standalone === true, touchPoints: navigator.maxTouchPoints ?? 0 });
   if (!kind) return;
   addNotice(installHintView(kind));
   try { localStorage.setItem(HINT_KEY, "1"); } catch { /* ignored */ }
@@ -132,6 +169,23 @@ async function checkForUpdate() {
   } catch { /* no signal: stay quiet */ }
 }
 
+// Reload only once the newer copy is in place; reloading while it is still being saved would
+// show the old page again with the bar gone.
+async function reloadWhenReady() {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    await reg?.update();
+    const sw = reg?.installing ?? reg?.waiting;
+    if (sw && sw.state !== "activated") {
+      await new Promise((done) => {
+        sw.addEventListener("statechange", () => { if (sw.state === "activated" || sw.state === "redundant") done(); });
+        setTimeout(done, 8000);
+      });
+    }
+  } catch { /* no worker or no signal: a plain reload is all there is */ }
+  location.reload();
+}
+
 function setUpOffline() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   try { navigator.storage?.persist?.()?.catch?.(() => {}); } catch { /* ignored */ }
@@ -140,26 +194,29 @@ function setUpOffline() {
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
   if (el && el.dataset.action === "dismiss-hint") { el.closest(".notice")?.remove(); return; }
-  if (el && el.dataset.action === "reload") { location.reload(); return; }
+  if (el && el.dataset.action === "reload") { reloadWhenReady(); return; }
   if (!el || !current) return;
   e.preventDefault();
   say("");
   const action = el.dataset.action;
   if (action === "calendar") download(current);
-  else if (action === "share") share(new URL(`#/p/${current.id}`, location.href).href, current.name);
+  else if (action === "share") share(new URL(paradeHash(current.id), location.href).href, current.name);
   else if (action === "share-spot") shareSpot(current);
+  else if (action === "locate") mapHandle?.locate();
 });
 
 document.addEventListener("change", (e) => {
   const form = e.target.closest("[data-form='filters']");
-  if (form) onFilter(form);
+  if (form) onFilter(form, e.target);
 });
 
 window.addEventListener("hashchange", () => { say(""); if (state.data) render(); });
 
 setUpOffline();
 
-load().then(() => { render(); showInstallHint(); checkForUpdate(); }, () => {
+// One message whether the data could not be fetched or the first screen could not be drawn:
+// either way there is no list to show.
+load().then(() => { render(); showInstallHint(); checkForUpdate(); }).catch(() => {
   const p = document.createElement("p");
   p.textContent = "Could not load the parade list. Check your connection and reload.";
   app.replaceChildren(p);
