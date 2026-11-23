@@ -54,10 +54,12 @@ function problems(mutate) {
   return checkData(d);
 }
 
-function assertProblem(mutate, where) {
+function assertProblem(mutate, where, expected) {
   const found = problems(mutate);
-  assert.ok(found.length > 0, "expected a problem");
-  if (where) assert.ok(found.some((p) => p.where.includes(where)), JSON.stringify(found));
+  assert.ok(
+    found.some((p) => p.where.includes(where) && p.problem.includes(expected)),
+    `expected "${expected}" at ${where}, got ${JSON.stringify(found)}`,
+  );
 }
 
 test("fixture is clean", () => {
@@ -76,68 +78,68 @@ test("never throws on junk", () => {
 });
 
 test("rule 1: version, regions, sources, parades", () => {
-  assertProblem((d) => { d.version = 2; }, "version");
-  assertProblem((d) => { delete d.regions; }, "regions");
-  assertProblem((d) => { d.sources = []; }, "sources");
-  assertProblem((d) => { d.parades = {}; }, "parades");
+  assertProblem((d) => { d.version = 2; }, "version", "must be 1");
+  assertProblem((d) => { delete d.regions; }, "regions", "must be an object");
+  assertProblem((d) => { d.sources = []; }, "sources", "must be an object");
+  assertProblem((d) => { d.parades = {}; }, "parades", "must be a list");
 });
 
 test("rule 2: sources", () => {
-  assertProblem((d) => { delete d.sources.org.name; }, "sources.org");
-  assertProblem((d) => { d.sources.org.kind = "blog"; }, "sources.org");
-  assertProblem((d) => { d.sources.org.url = "http://example.org/"; }, "sources.org");
+  assertProblem((d) => { delete d.sources.org.name; }, "sources.org", "needs a name");
+  assertProblem((d) => { d.sources.org.kind = "blog"; }, "sources.org", "kind is not allowed");
+  assertProblem((d) => { d.sources.org.url = "http://example.org/"; }, "sources.org", "url must start with https://");
 });
 
 test("rule 3: ids unique and well formed", () => {
-  assertProblem((d) => { d.parades[1].id = "p1"; }, "p1");
-  assertProblem((d) => { d.parades[1].id = "Bad_Id"; });
+  assertProblem((d) => { d.parades[1].id = "p1"; d.parades[1].follows = null; }, "p1", "duplicate id");
+  assertProblem((d) => { d.parades[1].id = "Bad_Id"; d.parades[1].follows = null; }, "Bad_Id", "id must be lowercase");
 });
 
 test("rule 4: region and counties", () => {
-  assertProblem((d) => { d.parades[0].region = "nope"; }, "p1");
-  assertProblem((d) => { d.parades[0].counties = ["Z"]; }, "p1");
-  assertProblem((d) => { d.parades[0].counties = []; }, "p1");
+  assertProblem((d) => { d.parades[0].region = "nope"; }, "p1", "unknown region");
+  assertProblem((d) => { d.parades[0].counties = ["Z"]; }, "p1", "county not in region");
+  assertProblem((d) => { d.parades[0].counties = []; }, "p1", "counties must be a non-empty list");
 });
 
 test("rule 5: tags", () => {
-  assertProblem((d) => { d.parades[0].tags = ["day", "bogus"]; }, "p1");
-  assertProblem((d) => { d.parades[0].tags = ["day", "night"]; }, "p1");
-  assertProblem((d) => { d.parades[0].tags = ["kids"]; }, "p1");
+  assertProblem((d) => { d.parades[0].tags = ["day", "bogus"]; }, "p1", "unknown tag");
+  assertProblem((d) => { d.parades[0].tags = ["day", "night"]; }, "p1", "exactly one of day or night");
+  assertProblem((d) => { d.parades[0].tags = ["kids"]; }, "p1", "exactly one of day or night");
 });
 
 test("rule 6: slot resolves", () => {
-  assertProblem((d) => { d.parades[0].slot = { type: "bogus" }; }, "p1");
-  assertProblem((d) => { d.parades[0].slot = { type: "nth-weekday", month: 1, n: 9, weekday: "sat" }; }, "p1");
+  assertProblem((d) => { d.parades[0].slot = { type: "bogus" }; }, "p1", "slot does not resolve");
+  assertProblem((d) => { d.parades[0].slot = { type: "nth-weekday", month: 1, n: 9, weekday: "sat" }; }, "p1", "slot does not resolve");
 });
 
 test("rule 7: times", () => {
-  assertProblem((d) => { d.parades[0].usualTime = "24:00"; }, "p1");
-  assertProblem((d) => { d.parades[0].usualTime = "9:00"; }, "p1");
-  assertProblem((d) => { d.parades[0].years["2027"].time = "12:60"; }, "p1");
+  assertProblem((d) => { d.parades[0].usualTime = "24:00"; }, "p1", "usualTime is not HH:MM");
+  assertProblem((d) => { d.parades[0].usualTime = "9:00"; }, "p1", "usualTime is not HH:MM");
+  assertProblem((d) => { d.parades[0].years["2027"].time = "12:60"; }, "p1", "time is not HH:MM");
 });
 
 test("rule 8: follows", () => {
-  assertProblem((d) => { d.parades[1].follows = "ghost"; }, "p2");
-  assertProblem((d) => { d.parades[1].follows = "p2"; }, "p2");
+  assertProblem((d) => { d.parades[1].follows = "ghost"; }, "p2", "follows unknown parade");
+  assertProblem((d) => { d.parades[1].follows = "p2"; }, "p2", "follows itself");
 });
 
 test("rule 9: route", () => {
-  assertProblem((d) => { d.parades[0].route.status = "bogus"; }, "p1");
-  assertProblem((d) => { d.parades[0].route.group = "g"; }, "p1");
-  assertProblem((d) => { d.parades[1].route.group = null; }, "p2");
+  assertProblem((d) => { d.parades[0].route.status = "bogus"; }, "p1", "route.status is not allowed");
+  assertProblem((d) => { d.parades[0].route.group = "g"; }, "p1", "route.group must be null");
+  assertProblem((d) => { d.parades[1].route.group = null; }, "p2", "route.group must be null");
 });
 
 test("rule 10: year entries", () => {
-  assertProblem((d) => { d.parades[0].years.abc = d.parades[0].years["2027"]; delete d.parades[0].years["2027"]; }, "p1");
-  assertProblem((d) => { d.parades[0].years["2027"].date = "2027-13-40"; }, "p1");
-  assertProblem((d) => { d.parades[0].years["2027"].status = "maybe"; }, "p1");
-  assertProblem((d) => { d.parades[0].years["2027"].sources = []; }, "p1");
-  assertProblem((d) => { d.parades[0].years["2027"].sources = ["ghost"]; }, "p1");
-  assertProblem((d) => { d.parades[0].years["2027"].checked = "yesterday"; }, "p1");
+  assertProblem((d) => { d.parades[0].years.abc = d.parades[0].years["2027"]; delete d.parades[0].years["2027"]; }, "p1", "year key is not four digits");
+  assertProblem((d) => { d.parades[0].years["2027"].date = "2027-13-40"; }, "p1", "date is not a valid ISO date");
+  assertProblem((d) => { d.parades[0].years["2027"].status = "maybe"; }, "p1", "status is not confirmed or reported");
+  assertProblem((d) => { d.parades[0].years["2027"].sources = []; }, "p1", "needs at least one source");
+  assertProblem((d) => { d.parades[0].years["2027"].sources = ["ghost"]; }, "p1", "unknown source");
+  assertProblem((d) => { d.parades[0].years["2027"].checked = "yesterday"; }, "p1", "checked is not a valid ISO date");
 });
 
 test("rule 11: confirmed needs a primary source", () => {
-  assertProblem((d) => { d.parades[0].years["2027"].sources = ["news"]; }, "p1");
+  assertProblem((d) => { d.parades[0].years["2027"].sources = ["news"]; }, "p1", "confirmed needs");
   assert.deepEqual(problems((d) => {
     d.parades[0].years["2027"].sources = ["news"];
     d.parades[0].years["2027"].status = "reported";
@@ -145,7 +147,7 @@ test("rule 11: confirmed needs a primary source", () => {
 });
 
 test("rule 12: slot agreement and exception", () => {
-  assertProblem((d) => { d.parades[0].years["2027"].date = "2027-02-07"; }, "p1");
+  assertProblem((d) => { d.parades[0].years["2027"].date = "2027-02-07"; }, "p1", "does not match slot");
   assert.deepEqual(problems((d) => {
     d.parades[0].years["2027"].date = "2027-02-07";
     d.parades[0].years["2027"].slotException = "moved for weather";
@@ -153,8 +155,8 @@ test("rule 12: slot agreement and exception", () => {
 });
 
 test("rule 13: stray text", () => {
-  assertProblem((d) => { d.parades[0].name = "Parade \u2014 one"; });
-  assertProblem((d) => { d.parades[0].route.note = "mail me@example.org"; });
-  assertProblem((d) => { d.parades[0].years["2027"].note = "call 12345678901"; }, "note");
+  assertProblem((d) => { d.parades[0].name = "Parade — one"; }, "name", "em dash");
+  assertProblem((d) => { d.parades[0].route.note = "mail me@example.org"; }, "note", "@ sign");
+  assertProblem((d) => { d.parades[0].years["2027"].note = "call 12345678901"; }, "note", "ten or more digits");
   assert.deepEqual(problems((d) => { d.parades[0].route.note = "year 2027 and 123456789"; }), []);
 });
