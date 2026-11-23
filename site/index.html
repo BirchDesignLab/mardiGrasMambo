@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{tagline}}">
+<title>{{name}}</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="site-header">
+<a class="site-name" href="#/">{{name}}</a>
+<span class="not-official">Not official</span>
+</header>
+<p id="status" role="status" aria-live="polite"></p>
+<main id="app" tabindex="-1"></main>
+<noscript><p class="noscript">This page needs JavaScript to show the parade list.</p></noscript>
+<footer class="site-footer">
+<a href="#/">All parades</a>
+<a href="#/about">About</a>
+</footer>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
