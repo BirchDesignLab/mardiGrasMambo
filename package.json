@@ -1,0 +1,13 @@
+{
+  "name": "parade-day",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Every Mardi Gras parade on the Mississippi Gulf Coast on one phone page. Not official.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "check": "node scripts/check-data.mjs",
+    "season": "node scripts/season.mjs"
+  }
+}
