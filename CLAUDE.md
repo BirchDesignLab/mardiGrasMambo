@@ -12,6 +12,7 @@ Research is done. The data layer and route tracing are built; there are no scree
 - `data/route-defs.json`: each route written as a start corner and "along this street to that one". `data/routes/*.geojson`: the traced lines. Every route is `unreviewed` until the developer has checked it.
 - Tracing uses no network. Once a year: download the state street file (see the top of `scripts/build-street-extract.mjs`), run that script, then `node scripts/trace-routes.mjs`. When a route fails, `node scripts/find-streets.mjs` shows how the open data spells a street and what it meets.
 - To look at the lines: `node scripts/preview-routes.mjs`, then `node scripts/serve-preview.mjs`, then open `http://localhost:4173/`.
+- The screens are built plain: no framework, no bundler. `docs/plans/step-1-screens.md` is the plan; `npm run build` writes `dist/`, `npm run serve` serves it on this machine.
 - `docs/plans/`: the plans the build has followed so far.
 
 Start from:

@@ -40,7 +40,11 @@ The developer's rulings, in their own words, with the date. Under each, the sess
 - **Name and address.** Asked where the app lives, the developer chose "Decide later".
   - Session's reading: the screens are planned with the name and address as placeholders held in one place, so the answer is a one-line change.
 - **Built how.** "i'm not sure. make some suggestions and arguments"
-  - Session's reading: still open. See `05-questions.md`.
+  - Session's reading: still open at that point. The session laid out three options (plain, the Lab's framework in this repo, inside the Lab's site repo) and leaned plain.
+- **Built how, ruled.** "Plain, no framework"
+  - Session's reading: hand-written HTML, CSS and JavaScript modules, a small build script, a hand-written service worker. The map library is the only outside code, copied into the repo at a fixed version. No bundler, no install step.
+- **How the build is run.** "let's build this sdd-style if at all possible"
+  - Session's reading: the screens plan is written as tasks and run through the developer's task workflow, as the data and route plans were.
 
 ## Standing rules
 

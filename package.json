@@ -8,6 +8,8 @@
   "scripts": {
     "test": "node --test",
     "check": "node scripts/check-data.mjs",
-    "season": "node scripts/season.mjs"
+    "season": "node scripts/season.mjs",
+    "build": "node scripts/build-site.mjs",
+    "serve": "node scripts/serve-site.mjs"
   }
 }
