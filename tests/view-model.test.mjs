@@ -1,0 +1,188 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  currentSeasonYear, formatDate, formatTime, STATUS, paradeRows, filterRows,
+  cityList, tagList, TAG_LABELS, routeInfo,
+} from "../lib/view-model.mjs";
+
+const real = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+const EM = String.fromCharCode(0x2014);
+
+function parade(id, over = {}) {
+  return {
+    id, name: `P ${id}`, region: "r", city: "Biloxi", counties: ["Harrison"], organiser: "Krewe X",
+    tags: ["day"], slot: { type: "offset", days: -10 }, usualTime: "13:00", follows: null,
+    route: { status: "text", group: "g1", note: "A note." }, years: {}, ...over,
+  };
+}
+const synth = {
+  sources: { s1: { name: "Source One", url: "https://example.org/1" }, s2: { name: "Source Two", url: "https://example.org/2" } },
+  parades: [
+    parade("a", {
+      years: {
+        "2026": { date: "2026-01-31", time: "12:00", status: "confirmed", sources: ["s2", "s1"], checked: "2026-11-01" },
+        "2027": { date: "2027-01-30", time: null, status: "reported", sources: ["s1"], checked: "2026-11-02" },
+      },
+    }),
+    parade("b", { follows: "a", city: "Gulfport", tags: ["night", "kids"], usualTime: null }),
+    parade("c", { city: "Ocean Springs", tags: ["day", "pets"], years: { "2024": { date: "2024-02-03", time: "00:15", status: "confirmed", sources: ["s1"], checked: "2024-01-01" } } }),
+  ],
+};
+
+test("currentSeasonYear on real data", () => {
+  assert.equal(currentSeasonYear(real, "2026-11-23"), 2027);
+  assert.equal(currentSeasonYear(real, "2027-02-14"), 2027);
+  assert.equal(currentSeasonYear(real, "2027-02-15"), 2028);
+});
+
+test("formatDate and formatTime", () => {
+  assert.equal(formatDate("2027-02-06"), "Sat, Feb 6, 2027");
+  assert.equal(formatTime("17:30"), "5:30 pm");
+  assert.equal(formatTime("12:00"), "12:00 pm");
+  assert.equal(formatTime("00:15"), "12:15 am");
+  assert.equal(formatTime(null), "Time not published");
+});
+
+test("STATUS labels and meanings", () => {
+  assert.deepEqual(STATUS.confirmed, { label: "Confirmed", meaning: "Read on the organiser's or the city's page." });
+  assert.deepEqual(STATUS.reported, { label: "Reported", meaning: "Listed by a news or tourism source. Not yet read on the organiser's or the city's page." });
+  assert.deepEqual(STATUS.expected, { label: "Expected", meaning: "Worked out from this parade's usual slot. Not yet published." });
+});
+
+test("TAG_LABELS", () => {
+  assert.deepEqual(TAG_LABELS, { day: "Day", night: "Night", kids: "Kids", pets: "Pets", walking: "Walking", "golf-carts": "Golf carts", jeeps: "Jeeps" });
+});
+
+test("real rows: confirmed, reported, expected", () => {
+  const rows = paradeRows(real, 2027, "2026-11-23");
+  const by = (s) => rows.find((r) => r.status === s);
+  const c = by("confirmed"), r = by("reported"), e = by("expected");
+  assert.ok(c && r && e);
+  assert.equal(c.statusLabel, "Confirmed");
+  assert.equal(c.timeIsUsual, false);
+  assert.ok(c.sourceLinks.length > 0 && c.sourceLinks.every((l) => l.name && l.url));
+  assert.equal(c.checkedText, formatDate(c.checked));
+  assert.equal(r.statusLabel, "Reported");
+  assert.equal(r.timeIsUsual, false);
+  assert.equal(e.statusLabel, "Expected");
+  assert.equal(e.timeIsUsual, true);
+  assert.deepEqual(e.sourceLinks, []);
+  assert.equal(e.checkedText, null);
+  assert.equal(e.statusMeaning, STATUS.expected.meaning);
+});
+
+test("synthetic rows: fields, sources order, follows, lastSeason", () => {
+  const rows = paradeRows(synth, 2027, "2027-01-20");
+  const a = rows.find((r) => r.id === "a");
+  const b = rows.find((r) => r.id === "b");
+  const c = rows.find((r) => r.id === "c");
+  assert.equal(a.dateText, "Sat, Jan 30, 2027");
+  assert.equal(a.daysAway, 10);
+  assert.equal(a.whenText, "In 10 days");
+  assert.equal(a.timeText, "Time not published");
+  assert.equal(a.timeIsUsual, false);
+  assert.deepEqual(a.sourceLinks, [{ name: "Source One", url: "https://example.org/1" }]);
+  assert.equal(a.lastSeason, null);
+  assert.deepEqual(a.followedBy, [{ id: "b", name: "P b" }]);
+  assert.equal(a.rollsBehind, null);
+  assert.deepEqual(b.rollsBehind, { id: "a", name: "P a" });
+  assert.deepEqual(b.followedBy, []);
+  assert.deepEqual(b.tags, ["night", "kids"]);
+  assert.deepEqual(b.counties, ["Harrison"]);
+  assert.equal(b.organiser, "Krewe X");
+  assert.equal(b.region, "r");
+  assert.equal(b.routeGroup, "g1");
+  assert.equal(b.routeStatus, "text");
+  assert.equal(b.routeNote, "A note.");
+  assert.equal(b.timeText, "Time not published");
+  assert.deepEqual(c.lastSeason, {
+    year: 2024, dateText: "Sat, Feb 3, 2024", timeText: "12:15 am", statusLabel: "Confirmed",
+    sourceLinks: [{ name: "Source One", url: "https://example.org/1" }], checkedText: "Mon, Jan 1, 2024",
+  });
+  assert.equal(b.lastSeason, null);
+});
+
+test("sourceLinks keep the entry's order", () => {
+  const rows = paradeRows(synth, 2026, "2026-01-01");
+  const a = rows.find((r) => r.id === "a");
+  assert.deepEqual(a.sourceLinks.map((l) => l.name), ["Source Two", "Source One"]);
+});
+
+test("lastSeason picks the most recent earlier year", () => {
+  const rows = paradeRows(synth, 2028, "2027-06-01");
+  const a = rows.find((r) => r.id === "a");
+  assert.equal(a.status, "expected");
+  assert.equal(a.lastSeason.year, 2027);
+  assert.equal(a.lastSeason.statusLabel, "Reported");
+  assert.equal(a.lastSeason.timeText, "Time not published");
+});
+
+test("whenText: Today, Tomorrow, Past", () => {
+  const w = (today) => paradeRows(synth, 2027, today).find((r) => r.id === "a");
+  assert.equal(w("2027-01-30").whenText, "Today");
+  assert.equal(w("2027-01-29").whenText, "Tomorrow");
+  assert.equal(w("2027-01-31").whenText, "Past");
+  assert.equal(w("2027-01-31").daysAway, -1);
+});
+
+test("filterRows", () => {
+  const rows = paradeRows(synth, 2027, "2027-01-20");
+  const ids = (x) => x.map((r) => r.id);
+  assert.equal(rows.length, 3);
+  assert.deepEqual(ids(filterRows(rows, { city: null, tags: [], showPast: false })), ids(rows));
+  assert.deepEqual(ids(filterRows(rows, { city: "Gulfport", tags: [], showPast: false })), ["b"]);
+  assert.deepEqual(ids(filterRows(rows, { city: null, tags: ["night", "kids"], showPast: false })), ["b"]);
+  assert.deepEqual(ids(filterRows(rows, { city: null, tags: ["night", "pets"], showPast: false })), []);
+  const later = paradeRows(synth, 2027, "2027-01-31");
+  assert.ok(!ids(filterRows(later, { city: null, tags: [], showPast: false })).includes("a"));
+  assert.ok(ids(filterRows(later, { city: null, tags: [], showPast: true })).includes("a"));
+});
+
+test("cityList and tagList", () => {
+  const rows = paradeRows(synth, 2027, "2027-01-20");
+  assert.deepEqual(cityList(rows), ["Biloxi", "Gulfport", "Ocean Springs"]);
+  assert.deepEqual(tagList(rows), ["day", "night", "kids", "pets"]);
+});
+
+const feature = (over = {}) => ({
+  type: "Feature",
+  properties: {
+    group: "g1", year: 2026, review: "developer-reviewed", directionKnown: true, lengthMiles: 2.05,
+    legs: [{ along: "Howard Avenue", to: "Lameuse Street", lengthMiles: 1 }, { along: "Lameuse Street", to: "Jackson Street", lengthMiles: 1.05 }],
+    ...over,
+  },
+});
+
+test("routeInfo: none", () => {
+  const info = routeInfo({ routeNote: "A note." }, undefined, 2027);
+  assert.equal(info.kind, "none");
+  assert.deepEqual(info.lines, ["No route line yet. This parade shows as schedule only.", "A note."]);
+  const noNote = routeInfo({ routeNote: "" }, undefined, 2027);
+  assert.deepEqual(noNote.lines, ["No route line yet. This parade shows as schedule only."]);
+});
+
+test("routeInfo: line, reviewed, same year", () => {
+  const info = routeInfo({}, feature({ year: 2027 }), 2027);
+  assert.equal(info.kind, "line");
+  assert.deepEqual(info.legs, [{ text: "Along Howard Avenue to Lameuse Street" }, { text: "Along Lameuse Street to Jackson Street" }]);
+  assert.equal(info.lengthText, "2.05 miles");
+  assert.deepEqual(info.lines, ["Traced from the 2027 published map."]);
+});
+
+test("routeInfo: older year, unreviewed, unknown direction", () => {
+  const info = routeInfo({}, feature({ review: "unreviewed", directionKnown: false }), 2027);
+  assert.deepEqual(info.lines, [
+    "Traced from the 2026 published map.",
+    "Not yet confirmed for 2027.",
+    "Not yet checked by someone who knows the route.",
+    "The published map shows a loop but not which way round it runs.",
+  ]);
+});
+
+test("no em dash in generated text", () => {
+  const rows = paradeRows(real, 2027, "2026-11-23");
+  const odd = feature({ review: "unreviewed", directionKnown: false });
+  const text = JSON.stringify([rows, STATUS, TAG_LABELS, routeInfo(rows[0], undefined, 2027), routeInfo({}, odd, 2027)]);
+  assert.ok(!text.includes(EM));
+});
