@@ -1,0 +1,98 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { season, summary } from "../lib/season.mjs";
+import { weekdayOf } from "../lib/carnival.mjs";
+
+const data = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+const byId = (rows, id) => rows.find((r) => r.id === id);
+
+test("2027 counts, first and last", () => {
+  const rows = season(data, 2027);
+  assert.equal(rows.length, 26);
+  const s = summary(rows);
+  assert.deepEqual(
+    { total: s.total, confirmed: s.confirmed, reported: s.reported, expected: s.expected },
+    { total: 26, confirmed: 3, reported: 3, expected: 20 },
+  );
+  assert.equal(rows[0].date, "2027-01-02");
+  assert.equal(rows[0].id, "moss-point-kings");
+  assert.equal(rows.at(-1).date, "2027-02-14");
+  assert.equal(rows.at(-1).id, "pawseidon");
+  assert.equal(s.first, "2027-01-02");
+  assert.equal(s.last, "2027-02-14");
+});
+
+test("2027 shared dates", () => {
+  const rows = season(data, 2027);
+  assert.equal(byId(rows, "os-elks").date, "2027-01-23");
+  assert.equal(byId(rows, "krewe-unique").date, "2027-01-23");
+  assert.equal(byId(rows, "gcca").date, "2027-02-09");
+  assert.equal(byId(rows, "real-people").date, "2027-02-09");
+});
+
+test("2026 keeps entry dates; krewe-of-kids expected", () => {
+  const rows = season(data, 2026);
+  for (const p of data.parades) {
+    const e = p.years["2026"];
+    if (e) assert.equal(byId(rows, p.id).date, e.date, p.id);
+  }
+  const k = byId(rows, "krewe-of-kids");
+  assert.equal(k.status, "expected");
+  assert.equal(k.date, "2026-02-07");
+  assert.deepEqual(k.sources, []);
+  assert.equal(k.checked, null);
+  assert.equal(k.note, "Expected from this parade's usual slot. Not yet published.");
+});
+
+test("2028 all expected, weekdays match 2026", () => {
+  const r28 = season(data, 2028);
+  const r26 = season(data, 2026);
+  assert.equal(r28.length, 26);
+  for (const r of r28) {
+    assert.equal(r.status, "expected", r.id);
+    assert.equal(weekdayOf(r.date), weekdayOf(byId(r26, r.id).date), r.id);
+  }
+});
+
+test("sorted by date then time, null times last, then id", () => {
+  for (const year of [2026, 2027, 2028]) {
+    const rows = season(data, year);
+    for (let i = 1; i < rows.length; i++) {
+      const a = rows[i - 1];
+      const b = rows[i];
+      if (a.date !== b.date) {
+        assert.ok(a.date < b.date);
+        continue;
+      }
+      if (a.time === null && b.time !== null) assert.fail(`${a.id} null time before ${b.id}`);
+      if (a.time !== null && b.time !== null && a.time !== b.time) assert.ok(a.time < b.time);
+      if (a.time === b.time) assert.ok(a.id < b.id);
+    }
+  }
+});
+
+test("fatTuesdayOffset", () => {
+  const rows = season(data, 2027);
+  assert.equal(byId(rows, "pawseidon").fatTuesdayOffset, 5);
+  assert.ok(byId(rows, "moss-point-kings").fatTuesdayOffset < 0);
+});
+
+test("reported neptune 2027 row keeps null time", () => {
+  const n = season(data, 2027).find((r) => r.id.includes("neptune"));
+  assert.ok(n);
+  assert.equal(n.time, null);
+});
+
+test("confirmed null time falls back to usualTime; reported does not", () => {
+  const d = {
+    parades: [
+      { id: "a", name: "A", city: "X", usualTime: "12:00", slot: { type: "offset", days: -1 }, years: { 2027: { date: "2027-02-08", time: null, status: "confirmed", sources: ["s"], checked: "2026-01-01", note: "n" } } },
+      { id: "b", name: "B", city: "X", usualTime: "12:00", slot: { type: "offset", days: -1 }, years: { 2027: { date: "2027-02-08", time: null, status: "reported", sources: ["s"], checked: "2026-01-01", note: "n" } } },
+    ],
+  };
+  const rows = season(d, 2027);
+  assert.equal(rows[0].id, "a");
+  assert.equal(rows[0].time, "12:00");
+  assert.equal(rows[1].time, null);
+});
