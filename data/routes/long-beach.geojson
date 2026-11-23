@@ -4,7 +4,7 @@
     "group": "long-beach",
     "town": "Long Beach",
     "year": 2026,
-    "review": "unreviewed",
+    "review": "developer-reviewed",
     "directionKnown": true,
     "lengthMiles": 1.17,
     "legs": [
@@ -24,7 +24,7 @@
         "lengthMiles": 0.41
       }
     ],
-    "defHash": "b76448da44cdd818",
+    "defHash": "23e55ef07967a5d0",
     "attribution": "© OpenStreetMap contributors"
   },
   "geometry": {

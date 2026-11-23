@@ -4,7 +4,7 @@
     "group": "seahorse",
     "town": "Bay St. Louis",
     "year": 2026,
-    "review": "unreviewed",
+    "review": "developer-reviewed",
     "directionKnown": true,
     "lengthMiles": 1.8,
     "legs": [
@@ -44,7 +44,7 @@
         "lengthMiles": 0.19
       }
     ],
-    "defHash": "1a28a15b50f562b6",
+    "defHash": "3085b8c8d0442622",
     "attribution": "© OpenStreetMap contributors"
   },
   "geometry": {

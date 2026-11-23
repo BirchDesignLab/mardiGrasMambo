@@ -6,6 +6,7 @@ Updated 11-23-26. Answered questions moved to `decisions.md`. Each has the sessi
 
 1. **The name and the address.** "Parade Day" is a working name. What is it called, and where does it live: a path or subdomain under the Lab's address, or an address of its own?
    - Session's lean: its own subdomain, so a later move is one change.
+   - 11-23-26: the developer chose to decide later. Screens are planned with placeholders. Still needed before go-live.
 2. **Built how.** On its own (plain static page plus a small worker), or on the Lab's site framework?
    - Session's lean: on its own. It is an offline app more than a site, and it keeps the repo free of anything the Lab's rules restrict.
 3. **Is Step 1 right?** `04-recommendation.md`: the full list, offline routes, first-cut parking, calendar and share, no backend yet. Add, drop or swap?
@@ -13,7 +14,8 @@ Updated 11-23-26. Answered questions moved to `decisions.md`. Each has the sessi
 
 ## Only you can supply these
 
-5. **Routes.** You know most of them. Would you rather review lines the session traces from the published maps, or sketch the ones with no map yourself? Fourteen parades have no map the session has seen.
+5. **The six weak routes.** Gemini, Diamondhead, Biloxi Children's, Nereids, North Bay and St. Paul's are traced but not signed off (the other 11 are, 11-23-26). Each needs a look in the preview page. Six loops also need their direction.
+   - Routes with no map: You know most of them. Would you rather review lines the session traces from the published maps, or sketch the ones with no map yourself? Fourteen parades have no map the session has seen.
 6. **Parking notes.** A sentence or two per parade on where people park and what to avoid. Will you write them, and are you comfortable with them shown as local advice, not official?
 7. **Parades the lists miss.** Neighborhood, school, base or boat parades you know of.
 8. **Picayune.** One inland parade exists (Krewe of the Pearl). Stay with three counties, or add it?

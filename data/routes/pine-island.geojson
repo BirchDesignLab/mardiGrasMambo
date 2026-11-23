@@ -4,7 +4,7 @@
     "group": "pine-island",
     "town": "Vancleave",
     "year": 2026,
-    "review": "unreviewed",
+    "review": "developer-reviewed",
     "directionKnown": true,
     "lengthMiles": 4,
     "legs": [
@@ -24,7 +24,7 @@
         "lengthMiles": 1.29
       }
     ],
-    "defHash": "be401a0299366dfb",
+    "defHash": "3f05628aea340ef9",
     "attribution": "© OpenStreetMap contributors"
   },
   "geometry": {

@@ -31,6 +31,17 @@ The developer's rulings, in their own words, with the date. Under each, the sess
 - **Public from the start.** "let's scrub and setup gitignores since we're planning this to be a public facing repo from the jump"
   - Session's reading: no individual named anywhere in the repo, no private paths or planning notes, raw fetched reviews kept out. Git history rewritten once so the earlier unscrubbed commits are not in it.
 
+## 11-23-26, on the traced routes
+
+- **Routes look right.** "these look pretty good."
+  - Session's reading: general approval, not a route-by-route sign-off.
+- **Sign-off.** Asked how to sign off the 17 traced routes, the developer chose "All but the weak six".
+  - Session's reading: 11 routes are `developer-reviewed`. Gemini, Diamondhead, Biloxi Children's, Nereids, North Bay and St. Paul's stay `unreviewed` until the developer checks each one. Six loops still have no known direction; the sign-off does not settle that.
+- **Name and address.** Asked where the app lives, the developer chose "Decide later".
+  - Session's reading: the screens are planned with the name and address as placeholders held in one place, so the answer is a one-line change.
+- **Built how.** "i'm not sure. make some suggestions and arguments"
+  - Session's reading: still open. See `05-questions.md`.
+
 ## Standing rules
 
 - Free to run. No purchases, no paid services, no paid model calls.

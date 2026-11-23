@@ -4,7 +4,7 @@
     "group": "little-rascals",
     "town": "Pascagoula",
     "year": 2026,
-    "review": "unreviewed",
+    "review": "developer-reviewed",
     "directionKnown": false,
     "lengthMiles": 0.29,
     "legs": [
@@ -29,7 +29,7 @@
         "lengthMiles": 0.08
       }
     ],
-    "defHash": "b46b01b70c6eb22e",
+    "defHash": "9b9d7fb7e351f405",
     "attribution": "© OpenStreetMap contributors"
   },
   "geometry": {

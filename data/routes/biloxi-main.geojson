@@ -4,7 +4,7 @@
     "group": "biloxi-main",
     "town": "Biloxi",
     "year": 2026,
-    "review": "unreviewed",
+    "review": "developer-reviewed",
     "directionKnown": true,
     "lengthMiles": 2.05,
     "legs": [
@@ -44,7 +44,7 @@
         "lengthMiles": 0.28
       }
     ],
-    "defHash": "e454c380a15f3215",
+    "defHash": "9a19beae407d0b81",
     "attribution": "© OpenStreetMap contributors"
   },
   "geometry": {

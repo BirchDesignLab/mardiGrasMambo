@@ -4,7 +4,7 @@
     "group": "os-downtown",
     "town": "Ocean Springs",
     "year": 2026,
-    "review": "unreviewed",
+    "review": "developer-reviewed",
     "directionKnown": true,
     "lengthMiles": 2.07,
     "legs": [
@@ -24,7 +24,7 @@
         "lengthMiles": 1.05
       }
     ],
-    "defHash": "9fda6c41702a2fb2",
+    "defHash": "8ce28dba12368b75",
     "attribution": "© OpenStreetMap contributors"
   },
   "geometry": {

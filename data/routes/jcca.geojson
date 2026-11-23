@@ -4,7 +4,7 @@
     "group": "jcca",
     "town": "Pascagoula",
     "year": 2026,
-    "review": "unreviewed",
+    "review": "developer-reviewed",
     "directionKnown": false,
     "lengthMiles": 2.32,
     "legs": [
@@ -29,7 +29,7 @@
         "lengthMiles": 0.8
       }
     ],
-    "defHash": "224ac42d9449892d",
+    "defHash": "88015e13274f61dc",
     "attribution": "© OpenStreetMap contributors"
   },
   "geometry": {

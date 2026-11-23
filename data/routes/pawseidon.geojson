@@ -4,7 +4,7 @@
     "group": "pawseidon",
     "town": "Bay St. Louis",
     "year": 2026,
-    "review": "unreviewed",
+    "review": "developer-reviewed",
     "directionKnown": false,
     "lengthMiles": 0.37,
     "legs": [
@@ -24,7 +24,7 @@
         "lengthMiles": 0.05
       }
     ],
-    "defHash": "3f345fc17d9963dd",
+    "defHash": "0d1ece1c1d0bfd9f",
     "attribution": "© OpenStreetMap contributors"
   },
   "geometry": {

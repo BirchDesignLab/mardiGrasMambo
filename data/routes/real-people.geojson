@@ -4,7 +4,7 @@
     "group": "real-people",
     "town": "Bay St. Louis",
     "year": 2026,
-    "review": "unreviewed",
+    "review": "developer-reviewed",
     "directionKnown": false,
     "lengthMiles": 2.77,
     "legs": [
@@ -49,7 +49,7 @@
         "lengthMiles": 0.39
       }
     ],
-    "defHash": "cfdb292fe67d5990",
+    "defHash": "01e97c651fa0b1f4",
     "attribution": "© OpenStreetMap contributors"
   },
   "geometry": {
