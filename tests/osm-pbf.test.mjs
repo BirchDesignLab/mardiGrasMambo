@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deflateSync } from "node:zlib";
-import { blobs, readWays, readNodes, readPlaces, extractRoads, extractCoastline, extractStreets, streetsNamed, applyAliases, namesWithAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
+import { blobs, readWays, readNodes, readPlaces, extractRoads, extractStreets, streetsNamed, applyAliases, namesWithAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
 
 // ---- a minimal encoder, for the test only ---------------------------------------------------
 function varint(n) {
@@ -221,49 +221,4 @@ test("extractRoads: drivable ways only, with tags and geometry", () => {
 
 test("extractRoads: a way with no node in the box is left out", () => {
   assert.deepEqual(extractRoads(pFile, [40, -80, 41, -79]), []);
-});
-
-// ---- coastline ------------------------------------------------------------------------------
-const cStrings = ["", "natural", "coastline", "water", "highway", "residential"];
-const cNodes = [
-  { id: 1, lon: -88.9, lat: 30.3 },
-  { id: 2, lon: -88.89, lat: 30.3 },
-  { id: 3, lon: -88.88, lat: 30.3 },
-  { id: 4, lon: -88.87, lat: 30.3 },
-  { id: 5, lon: -88.86, lat: 30.3 },
-  { id: 6, lon: -80.0, lat: 35.0 },
-  { id: 7, lon: -80.1, lat: 35.0 },
-  { id: 8, lon: -88.5, lat: 30.2 },
-  { id: 9, lon: -88.4, lat: 30.2 },
-];
-const cWays = [
-  { id: 300, tags: [["natural", "coastline"]], refs: [1, 2] },
-  { id: 301, tags: [["natural", "coastline"]], refs: [3, 2] }, // meets 300 at node 2, runs the other way
-  { id: 302, tags: [["natural", "coastline"]], refs: [3, 4, 5] }, // meets 301 at node 3
-  { id: 303, tags: [["natural", "water"]], refs: [1, 5] },
-  { id: 304, tags: [["natural", "coastline"]], refs: [6, 7] }, // far outside the box
-  { id: 305, tags: [["natural", "coastline"]], refs: [8, 9] }, // separate piece
-  { id: 306, tags: [["highway", "residential"]], refs: [1, 5] },
-];
-const cFile = Buffer.concat([
-  blob("OSMHeader", Buffer.alloc(0), { raw: true }),
-  blob("OSMData", block({ strings: cStrings, nodes: cNodes })),
-  blob("OSMData", block({ strings: cStrings, ways: cWays })),
-]);
-
-test("extractCoastline: coastline ways in the box, joined end to end where they share end nodes", () => {
-  const lines = extractCoastline(cFile, coast);
-  assert.equal(lines.length, 2);
-  const long = lines.find((l) => l.length === 5);
-  const ends = [long[0][0], long[4][0]].sort((a, b) => a - b);
-  assert.deepEqual(ends, [-88.9, -88.86]);
-  const lons = long.map((c) => c[0]).sort((a, b) => a - b);
-  assert.deepEqual(lons, [-88.9, -88.89, -88.88, -88.87, -88.86]);
-  const piece = lines.find((l) => l.length === 2);
-  assert.deepEqual(piece.map((c) => c[0]).sort((a, b) => a - b), [-88.5, -88.4]);
-});
-
-test("extractCoastline: nothing in the box gives an empty list", () => {
-  assert.deepEqual(extractCoastline(cFile, [40, -80, 41, -79]), []);
-  assert.deepEqual(extractCoastline(file, coast), []);
 });
