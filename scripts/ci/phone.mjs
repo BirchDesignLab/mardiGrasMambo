@@ -5,8 +5,10 @@
 // 2. Phones and a desk: for each device, load the list, check it fits the screen, says
 //    "Not official", logs no errors and passes a few basic accessibility checks; then tap the
 //    first parade like a thumb would and check its page opens with its sources.
-// 3. No signal: stop the web server outright, reload, and walk the list, a parade page, a day
-//    page and the About page from what the phone saved on the first visit.
+// 3. Tools: tick a bingo line and reload; save a parked spot, fake a walk away with an emulated
+//    position and expect it to point back; turn night mode on and off.
+// 4. No signal: stop the web server outright, reload, and walk the list, a parade page, a day
+//    page, throw bingo and the About page from what the phone saved on the first visit.
 //
 // Screenshots go to ci-out/ for the workflow to upload. Build first: npm run build
 //   node scripts/ci/phone.mjs            (CHROME=path to pick the browser)
@@ -116,7 +118,7 @@ function screenProblems(f) {
   ].filter(Boolean);
 }
 
-const results = { slow: null, devices: [], offline: null };
+const results = { slow: null, devices: [], tools: null, offline: null };
 let server = await startServer();
 const chrome = await launch();
 try {
@@ -173,6 +175,55 @@ try {
     else await tab.close();
   }
 
+  // 2b. The tools for the wait and the walk back, on a phone with a faked position.
+  {
+    const tab = await chrome.newTab();
+    await emulate(tab, DEVICES[0]);
+    const problems = [];
+    // Throw bingo: tap the top row, expect a bingo, and expect it kept after a reload.
+    await tab.send("Page.navigate", { url: `${BASE}#/bingo` });
+    await tab.waitFor(`document.querySelector('.bingo-card')`, 10000);
+    for (const i of [0, 1, 2]) {
+      await tap(tab, `.bingo-cell:nth-child(${i + 1})`, true);
+      await sleep(150);
+    }
+    const bingo = await tab.waitFor(`/Bingo! 1 line/.test(document.querySelector('.bingo-status')?.textContent ?? '') && document.querySelector('.bingo-status').textContent`, 4000);
+    await save(tab, "tools-bingo");
+    await tab.send("Page.reload", {});
+    const kept = await tab.waitFor(`document.querySelectorAll('.bingo-cell input:checked').length === 3`, 8000);
+    if (!bingo) problems.push("three in a row did not make a bingo");
+    if (!kept) problems.push("the bingo card was not kept after a reload");
+
+    // Where I parked: save the spot, walk 550 m south, expect "north" and a distance.
+    const car = { latitude: 30.396, longitude: -88.8853, accuracy: 8 };
+    await tab.send("Browser.grantPermissions", { permissions: ["geolocation"], origin: BASE.slice(0, -1) }).catch(() => {});
+    await tab.send("Emulation.setGeolocationOverride", car);
+    await tab.send("Page.navigate", { url: `${BASE}#/parked` });
+    await tab.waitFor(`document.querySelector('[data-action="park-here"]')`, 8000);
+    await tap(tab, `[data-action="park-here"]`, true);
+    const savedSpot = await tab.waitFor(`document.querySelector('.parked p')?.textContent.startsWith('Spot saved') && document.querySelector('[data-action="park-clear"]')`, 8000);
+    await tab.send("Emulation.setGeolocationOverride", { ...car, latitude: car.latitude - 0.005 });
+    const back = await tab.waitFor(`(() => { const t = document.querySelector('.parked-far')?.textContent ?? ''; return /north/.test(t) && /mile|feet/.test(t) && t; })()`, 8000);
+    await save(tab, "tools-parked");
+    if (!savedSpot) problems.push("saving the spot did not work");
+    if (!back) problems.push("walking away did not point back north with a distance");
+
+    // Night mode: tap it, expect a black screen and bigger type, then turn it off again.
+    await tab.send("Page.navigate", { url: BASE });
+    await tab.waitFor(LIST_READY, 10000);
+    await tap(tab, `[data-action="night"]`, true);
+    const night = await tab.waitFor(`(() => { const r = document.documentElement; return r.classList.contains('night') && getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' && parseFloat(getComputedStyle(r).fontSize) >= 19 && getComputedStyle(r).fontSize; })()`, 4000);
+    await tab.eval(`scrollTo(0, 0)`);
+    await save(tab, "tools-night");
+    await tap(tab, `[data-action="night"]`, true);
+    const off = await tab.waitFor(`!document.documentElement.classList.contains('night')`, 4000);
+    if (!night) problems.push("night mode did not turn the screen black with bigger type");
+    if (!off) problems.push("night mode did not turn off");
+    problems.push(...tab.errors.map((e) => `console: ${e}`));
+    results.tools = { bingo, back, night, problems };
+    await tab.close();
+  }
+
   // 3. No signal. Wait until the phone has saved the site, then pull the plug on the server.
   {
     const tab = keep;
@@ -201,6 +252,7 @@ try {
     await step("Parade list", () => tab.send("Page.reload", { ignoreCache: true }), LIST_READY, "offline-list");
     await step("A parade page", () => tab.eval(`location.hash = ${JSON.stringify(listed ?? `#/p/${parades[0].id}`)}`), `document.querySelector('article.parade h1')`, "offline-parade");
     await step("A day page", () => tab.eval(`location.hash = ${JSON.stringify(dayHash(busiestDay))}`), `document.querySelector('section.day h1')`, "offline-day");
+    await step("Throw bingo", () => tab.eval(`location.hash = '#/bingo'`), `document.querySelector('.bingo-card')`, null);
     await step("About", () => tab.eval(`location.hash = '#/about'`), `document.querySelector('section.about h1')`, null);
     const errors = tab.errors.filter((e) => !/Failed to load resource|ERR_INTERNET_DISCONNECTED|ERR_CONNECTION_REFUSED/.test(e));
     results.offline = { saved: saved || 0, gone, steps, errors, problems: [!saved && "site was never saved for offline use", !gone && "the network was still reachable", ...steps.flatMap((s) => s.problems.map((p) => `${s.label}: ${p}`)), ...errors.map((e) => `console: ${e}`)].filter(Boolean) };
@@ -213,7 +265,8 @@ try {
 
 // ---- report ----
 const s = results.slow, o = results.offline;
-const failed = [s.problems, ...results.devices.map((d) => d.problems), o.problems].filter((p) => p.length).length;
+const t = results.tools;
+const failed = [s.problems, ...results.devices.map((d) => d.problems), t.problems, o.problems].filter((p) => p.length).length;
 const verdict = (p) => (p.length ? `FAIL: ${p.join("; ")}` : "pass");
 const md = [
   "## Real phone, real Chrome",
@@ -237,6 +290,15 @@ const md = [
   ...results.devices.map((d) => `| ${d.label} | ${d.w} x ${d.h} @${d.dpr}x${d.touch ? ", touch" : ""} | ${d.rows} | ${d.opened ?? "nothing"} | ${d.sources} | ${verdict(d.problems)} |`),
   "",
   "Each screen is also checked for: no sideways scrolling, \"Not official\" in view, page language set, one main heading, every control named, every image described, no bright controls in dark mode, no console errors.",
+  "",
+  "### Tools for the wait and the walk back",
+  "",
+  "| Tool | What happened | Result |",
+  "|---|---|---|",
+  `| Throw bingo | tapped the top row: ${t.bingo || "no bingo"}; still ticked after a reload | ${verdict(t.problems.filter((p) => /bingo/.test(p)))} |`,
+  `| Where I parked | saved the spot, then a faked walk 550 m south: ${t.back || "no direction"} | ${verdict(t.problems.filter((p) => /spot|walking/.test(p)))} |`,
+  `| Night mode | black screen, type at ${t.night || "?"} | ${verdict(t.problems.filter((p) => /night/.test(p)))} |`,
+  ...(t.problems.some((p) => p.startsWith("console")) ? ["", `Console errors: ${t.problems.filter((p) => p.startsWith("console")).join("; ")}`] : []),
   "",
   "### No signal",
   "",
