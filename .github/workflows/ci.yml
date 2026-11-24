@@ -1,0 +1,52 @@
+# Runs on every pull request and every push to main. No dependencies to install.
+# The map files are not in the repo, so the build here shows routes in words only.
+#
+# The private word list is optional: store it as the repository secret WORD_LIST (one regular
+# expression per line). Without it, the copy checks still catch em dashes, broken characters,
+# email addresses, phone numbers and local paths.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Tests
+        run: npm test
+
+      - name: Parade data
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+
+      - name: Word list
+        env:
+          WORD_LIST: ${{ secrets.WORD_LIST }}
+        run: |
+          printf '%s\n' "$WORD_LIST" > "$RUNNER_TEMP/words.txt"
+          if [ -z "$WORD_LIST" ]; then echo "::notice::WORD_LIST secret not set; word-list matches are not checked."; fi
+
+      - name: Public copy (every tracked file)
+        run: node scripts/check-public-copy.mjs "$RUNNER_TEMP/words.txt" 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+
+      - name: Built site
+        run: node scripts/check-dist.mjs "$RUNNER_TEMP/words.txt" --allow-unset-origin
