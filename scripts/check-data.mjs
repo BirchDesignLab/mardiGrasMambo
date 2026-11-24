@@ -29,6 +29,17 @@ if (existsSync(defsUrl)) {
     process.exit(1);
   }
 }
+// Drive times are checked once the file exists.
+const driveUrl = new URL("../data/drive-times.json", import.meta.url);
+if (existsSync(driveUrl)) {
+  try {
+    extra = { ...extra, driveTimes: JSON.parse(readFileSync(driveUrl, "utf8")) };
+  } catch (e) {
+    console.log(`drive times: ${e.message}`);
+    console.log("0 parades, 1 problems");
+    process.exit(1);
+  }
+}
 const problems = checkData(data, extra);
 for (const p of problems) console.log(`${p.where}: ${p.problem}`);
 const count = Array.isArray(data?.parades) ? data.parades.length : 0;

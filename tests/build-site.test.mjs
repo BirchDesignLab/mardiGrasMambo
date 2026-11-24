@@ -201,3 +201,11 @@ test("the report rules ship to the browser, and the report service stays off unt
   assert.equal(site.corrections, null);
   assert.equal(site.turnstileSiteKey, null);
 });
+
+test("drive-times.json is copied when given, left out when not, and kept with the core files", () => {
+  assert.equal(planBuild(input()).files.has("data/drive-times.json"), false);
+  const dt = { built: "2026-11-24", pairs: { "A|B": { miles: 1, minutes: 2 } } };
+  const { files } = planBuild(input({ driveTimes: dt }));
+  assert.deepEqual(JSON.parse(files.get("data/drive-times.json")), dt);
+  assert.ok(files.get("sw.js").includes("data/drive-times.json"));
+});

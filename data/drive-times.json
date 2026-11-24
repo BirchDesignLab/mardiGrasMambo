@@ -1,0 +1,429 @@
+{
+  "built": "2026-11-24",
+  "method": "Shortest road route at typical speeds, no traffic.",
+  "attribution": "(c) OpenStreetMap contributors",
+  "towns": {
+    "Bay St. Louis": [
+      -89.32726,
+      30.31089
+    ],
+    "Biloxi": [
+      -88.88938,
+      30.40076
+    ],
+    "D'Iberville": [
+      -88.89086,
+      30.42631
+    ],
+    "Diamondhead": [
+      -89.36394,
+      30.39464
+    ],
+    "Gautier": [
+      -88.61169,
+      30.38576
+    ],
+    "Gulfport": [
+      -89.09282,
+      30.36742
+    ],
+    "Lizana": [
+      -89.25227,
+      30.53769
+    ],
+    "Long Beach": [
+      -89.15282,
+      30.35048
+    ],
+    "Moss Point": [
+      -88.53446,
+      30.41159
+    ],
+    "Ocean Springs": [
+      -88.82792,
+      30.41129
+    ],
+    "Pascagoula": [
+      -88.5586,
+      30.36468
+    ],
+    "Pass Christian": [
+      -89.24754,
+      30.31575
+    ],
+    "Vancleave": [
+      -88.68752,
+      30.54047
+    ],
+    "Waveland": [
+      -89.37207,
+      30.28536
+    ]
+  },
+  "pairs": {
+    "Bay St. Louis|Biloxi": {
+      "miles": 28.8,
+      "minutes": 40
+    },
+    "Bay St. Louis|D'Iberville": {
+      "miles": 35.6,
+      "minutes": 45
+    },
+    "Bay St. Louis|Diamondhead": {
+      "miles": 14,
+      "minutes": 20
+    },
+    "Bay St. Louis|Gautier": {
+      "miles": 53.8,
+      "minutes": 60
+    },
+    "Bay St. Louis|Gulfport": {
+      "miles": 16.1,
+      "minutes": 25
+    },
+    "Bay St. Louis|Lizana": {
+      "miles": 22.5,
+      "minutes": 40
+    },
+    "Bay St. Louis|Long Beach": {
+      "miles": 12.5,
+      "minutes": 20
+    },
+    "Bay St. Louis|Moss Point": {
+      "miles": 56.9,
+      "minutes": 60
+    },
+    "Bay St. Louis|Ocean Springs": {
+      "miles": 33.1,
+      "minutes": 45
+    },
+    "Bay St. Louis|Pascagoula": {
+      "miles": 57.8,
+      "minutes": 65
+    },
+    "Bay St. Louis|Pass Christian": {
+      "miles": 6.2,
+      "minutes": 10
+    },
+    "Bay St. Louis|Vancleave": {
+      "miles": 51.7,
+      "minutes": 60
+    },
+    "Bay St. Louis|Waveland": {
+      "miles": 3.7,
+      "minutes": 10
+    },
+    "Biloxi|D'Iberville": {
+      "miles": 3.2,
+      "minutes": 5
+    },
+    "Biloxi|Diamondhead": {
+      "miles": 36.8,
+      "minutes": 40
+    },
+    "Biloxi|Gautier": {
+      "miles": 18.1,
+      "minutes": 25
+    },
+    "Biloxi|Gulfport": {
+      "miles": 13.1,
+      "minutes": 20
+    },
+    "Biloxi|Lizana": {
+      "miles": 30.9,
+      "minutes": 35
+    },
+    "Biloxi|Long Beach": {
+      "miles": 17,
+      "minutes": 25
+    },
+    "Biloxi|Moss Point": {
+      "miles": 28.2,
+      "minutes": 30
+    },
+    "Biloxi|Ocean Springs": {
+      "miles": 5.3,
+      "minutes": 10
+    },
+    "Biloxi|Pascagoula": {
+      "miles": 22.1,
+      "minutes": 30
+    },
+    "Biloxi|Pass Christian": {
+      "miles": 22.9,
+      "minutes": 35
+    },
+    "Biloxi|Vancleave": {
+      "miles": 23,
+      "minutes": 30
+    },
+    "Biloxi|Waveland": {
+      "miles": 32.3,
+      "minutes": 45
+    },
+    "D'Iberville|Diamondhead": {
+      "miles": 32.5,
+      "minutes": 35
+    },
+    "D'Iberville|Gautier": {
+      "miles": 22.9,
+      "minutes": 25
+    },
+    "D'Iberville|Gulfport": {
+      "miles": 19.7,
+      "minutes": 25
+    },
+    "D'Iberville|Lizana": {
+      "miles": 28.8,
+      "minutes": 35
+    },
+    "D'Iberville|Long Beach": {
+      "miles": 23.6,
+      "minutes": 30
+    },
+    "D'Iberville|Moss Point": {
+      "miles": 26.1,
+      "minutes": 25
+    },
+    "D'Iberville|Ocean Springs": {
+      "miles": 6.3,
+      "minutes": 10
+    },
+    "D'Iberville|Pascagoula": {
+      "miles": 26.9,
+      "minutes": 30
+    },
+    "D'Iberville|Pass Christian": {
+      "miles": 29.8,
+      "minutes": 35
+    },
+    "D'Iberville|Vancleave": {
+      "miles": 20.9,
+      "minutes": 25
+    },
+    "D'Iberville|Waveland": {
+      "miles": 42.5,
+      "minutes": 45
+    },
+    "Diamondhead|Gautier": {
+      "miles": 51,
+      "minutes": 55
+    },
+    "Diamondhead|Gulfport": {
+      "miles": 22.7,
+      "minutes": 30
+    },
+    "Diamondhead|Lizana": {
+      "miles": 14.9,
+      "minutes": 30
+    },
+    "Diamondhead|Long Beach": {
+      "miles": 18.5,
+      "minutes": 25
+    },
+    "Diamondhead|Moss Point": {
+      "miles": 54.1,
+      "minutes": 55
+    },
+    "Diamondhead|Ocean Springs": {
+      "miles": 36.9,
+      "minutes": 40
+    },
+    "Diamondhead|Pascagoula": {
+      "miles": 54.9,
+      "minutes": 60
+    },
+    "Diamondhead|Pass Christian": {
+      "miles": 13.3,
+      "minutes": 25
+    },
+    "Diamondhead|Vancleave": {
+      "miles": 49.1,
+      "minutes": 55
+    },
+    "Diamondhead|Waveland": {
+      "miles": 12.4,
+      "minutes": 20
+    },
+    "Gautier|Gulfport": {
+      "miles": 37.8,
+      "minutes": 40
+    },
+    "Gautier|Lizana": {
+      "miles": 47.2,
+      "minutes": 50
+    },
+    "Gautier|Long Beach": {
+      "miles": 41.8,
+      "minutes": 45
+    },
+    "Gautier|Moss Point": {
+      "miles": 7.4,
+      "minutes": 10
+    },
+    "Gautier|Ocean Springs": {
+      "miles": 13.5,
+      "minutes": 20
+    },
+    "Gautier|Pascagoula": {
+      "miles": 4.2,
+      "minutes": 10
+    },
+    "Gautier|Pass Christian": {
+      "miles": 47.9,
+      "minutes": 55
+    },
+    "Gautier|Vancleave": {
+      "miles": 14.7,
+      "minutes": 20
+    },
+    "Gautier|Waveland": {
+      "miles": 60.7,
+      "minutes": 60
+    },
+    "Gulfport|Lizana": {
+      "miles": 18.6,
+      "minutes": 25
+    },
+    "Gulfport|Long Beach": {
+      "miles": 4.4,
+      "minutes": 10
+    },
+    "Gulfport|Moss Point": {
+      "miles": 41,
+      "minutes": 40
+    },
+    "Gulfport|Ocean Springs": {
+      "miles": 17.4,
+      "minutes": 25
+    },
+    "Gulfport|Pascagoula": {
+      "miles": 41.8,
+      "minutes": 45
+    },
+    "Gulfport|Pass Christian": {
+      "miles": 10.3,
+      "minutes": 15
+    },
+    "Gulfport|Vancleave": {
+      "miles": 35.7,
+      "minutes": 40
+    },
+    "Gulfport|Waveland": {
+      "miles": 19.6,
+      "minutes": 30
+    },
+    "Lizana|Long Beach": {
+      "miles": 18.9,
+      "minutes": 30
+    },
+    "Lizana|Moss Point": {
+      "miles": 50.3,
+      "minutes": 55
+    },
+    "Lizana|Ocean Springs": {
+      "miles": 33.1,
+      "minutes": 40
+    },
+    "Lizana|Pascagoula": {
+      "miles": 51.1,
+      "minutes": 55
+    },
+    "Lizana|Pass Christian": {
+      "miles": 18.5,
+      "minutes": 35
+    },
+    "Lizana|Vancleave": {
+      "miles": 45.3,
+      "minutes": 50
+    },
+    "Lizana|Waveland": {
+      "miles": 30,
+      "minutes": 45
+    },
+    "Long Beach|Moss Point": {
+      "miles": 44.9,
+      "minutes": 45
+    },
+    "Long Beach|Ocean Springs": {
+      "miles": 21.3,
+      "minutes": 30
+    },
+    "Long Beach|Pascagoula": {
+      "miles": 45.7,
+      "minutes": 50
+    },
+    "Long Beach|Pass Christian": {
+      "miles": 6.6,
+      "minutes": 10
+    },
+    "Long Beach|Vancleave": {
+      "miles": 39.7,
+      "minutes": 45
+    },
+    "Long Beach|Waveland": {
+      "miles": 16,
+      "minutes": 25
+    },
+    "Moss Point|Ocean Springs": {
+      "miles": 20.7,
+      "minutes": 25
+    },
+    "Moss Point|Pascagoula": {
+      "miles": 4.3,
+      "minutes": 10
+    },
+    "Moss Point|Pass Christian": {
+      "miles": 51,
+      "minutes": 55
+    },
+    "Moss Point|Vancleave": {
+      "miles": 17.8,
+      "minutes": 25
+    },
+    "Moss Point|Waveland": {
+      "miles": 63.8,
+      "minutes": 60
+    },
+    "Ocean Springs|Pascagoula": {
+      "miles": 17.5,
+      "minutes": 25
+    },
+    "Ocean Springs|Pass Christian": {
+      "miles": 27.2,
+      "minutes": 40
+    },
+    "Ocean Springs|Vancleave": {
+      "miles": 15.5,
+      "minutes": 25
+    },
+    "Ocean Springs|Waveland": {
+      "miles": 46.6,
+      "minutes": 50
+    },
+    "Pascagoula|Pass Christian": {
+      "miles": 51.9,
+      "minutes": 60
+    },
+    "Pascagoula|Vancleave": {
+      "miles": 18.7,
+      "minutes": 25
+    },
+    "Pascagoula|Waveland": {
+      "miles": 64.7,
+      "minutes": 65
+    },
+    "Pass Christian|Vancleave": {
+      "miles": 45.8,
+      "minutes": 55
+    },
+    "Pass Christian|Waveland": {
+      "miles": 9.7,
+      "minutes": 15
+    },
+    "Vancleave|Waveland": {
+      "miles": 58.6,
+      "minutes": 60
+    }
+  }
+}
