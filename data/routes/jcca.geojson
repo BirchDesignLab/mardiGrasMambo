@@ -5,7 +5,7 @@
     "town": "Pascagoula",
     "year": 2026,
     "review": "developer-reviewed",
-    "directionKnown": false,
+    "directionKnown": true,
     "lengthMiles": 2.32,
     "legs": [
       {
@@ -29,7 +29,7 @@
         "lengthMiles": 0.8
       }
     ],
-    "defHash": "88015e13274f61dc",
+    "defHash": "fde3504ceac991b0",
     "attribution": "© OpenStreetMap contributors",
     "boxedIn": {
       "streets": [

@@ -84,7 +84,7 @@
       ],
       "year": 2026,
       "review": "developer-reviewed",
-      "directionKnown": false,
+      "directionKnown": true,
       "start": {
         "street": "Ingalls Avenue",
         "cross": "Pascagoula Street"
@@ -108,9 +108,10 @@
         }
       ],
       "read from": [
-        "wlox-2026"
+        "wlox-2026",
+        "wlox-2024"
       ],
-      "note": ""
+      "note": "WLOX 2024: east on Ingalls Avenue, north on Market Street, west on Jackson Avenue, south on Pascagoula Street."
     },
     "st-pauls": {
       "town": "Pass Christian",
@@ -122,7 +123,7 @@
       ],
       "year": 2026,
       "review": "unreviewed",
-      "directionKnown": false,
+      "directionKnown": true,
       "aliases": {
         "Scenic Drive": [
           "East Scenic Drive",
@@ -165,9 +166,10 @@
         }
       ],
       "read from": [
-        "wlox-2026"
+        "wlox-2026",
+        "st-pauls-route"
       ],
-      "note": "The map shows a jog between Henderson Avenue and 2nd Street without naming it; Saint Louis Street and Church Avenue are from the open data. Scenic Drive joins Beach Boulevard before Henderson Avenue."
+      "note": "The krewe's route page: from Davis Avenue to Scenic Drive, west to Henderson Avenue, north to St. Louis Street, east to Church (the page says Church Street; the open data says Church Avenue), south to 2nd Street, east to Davis. Scenic Drive joins Beach Boulevard before Henderson Avenue."
     },
     "real-people": {
       "town": "Bay St. Louis",
@@ -306,8 +308,8 @@
         -88.86
       ],
       "year": 2026,
-      "review": "developer-reviewed",
-      "directionKnown": false,
+      "review": "unreviewed",
+      "directionKnown": true,
       "aliases": {
         "Howard Avenue": [
           "West Howard Avenue",
@@ -326,14 +328,14 @@
       "legs": [
         {
           "along": "Howard Avenue",
-          "to": "Reynoir Street"
-        },
-        {
-          "along": "Reynoir Street",
           "to": "Washington Loop"
         },
         {
           "along": "Washington Loop",
+          "to": "Reynoir Street"
+        },
+        {
+          "along": "Reynoir Street",
           "to": "Howard Avenue"
         },
         {
@@ -343,9 +345,10 @@
       ],
       "read from": [
         "wlox-2026",
-        "biloxi-2026"
+        "biloxi-2026",
+        "second-liners-site"
       ],
-      "note": "The city says it begins and ends on Bellman Street. Which way round is not shown. The open data names Dr. Martin Luther King Jr. Boulevard \"Washington Loop\"."
+      "note": "The club's map, with arrows: a short way west on Howard Avenue, west along Dr. Martin Luther King Jr. Boulevard, south on Reynoir Street, then east on Howard Avenue back to the start. The open data names the boulevard \"Washington Loop\"."
     },
     "gemini": {
       "town": "Gulfport",
@@ -435,7 +438,7 @@
       },
       "start": {
         "street": "Howard Avenue",
-        "cross": "Caillavet Street"
+        "cross": "Bohn Street"
       },
       "legs": [
         {
@@ -449,9 +452,10 @@
       ],
       "read from": [
         "biloxi-2026",
-        "cta-maps-2026"
+        "cta-maps-2026",
+        "cta-maps-2025"
       ],
-      "note": "Low confidence on the start corner. Ends at the Town Green."
+      "note": "Starts on Howard Avenue under the I-110 overpass, by Bohn Street (transit authority 2025 map, city 2023 page). Ends at the Town Green."
     },
     "seahorse": {
       "town": "Bay St. Louis",
@@ -684,10 +688,22 @@
       "review": "unreviewed",
       "directionKnown": true,
       "start": {
-        "street": "Diamondhead Drive East",
+        "street": "Gex Drive",
         "cross": "Diamondhead Circle"
       },
       "legs": [
+        {
+          "along": "Gex Drive",
+          "to": "Aloha Circle"
+        },
+        {
+          "along": "Aloha Circle",
+          "to": "Kalani Drive"
+        },
+        {
+          "along": "Kalani Drive",
+          "to": "Diamondhead Drive East"
+        },
         {
           "along": "Diamondhead Drive East",
           "to": "Golf Club Drive"
@@ -699,9 +715,16 @@
       ],
       "read from": [
         "wlox-2026",
-        "diamondhead-city"
+        "diamondhead-city",
+        "diamondhead-route-map"
       ],
-      "note": "Low confidence. City Hall to the country club. The map labels the first stretch Gex Drive, but in the open data the road from the circle by City Hall to Golf Club Drive is Diamondhead Drive East; the line follows that."
+      "note": "The city's route map, with arrows: south on Gex Drive from the circle by City Hall, east on West Aloha Drive, north on Kalani Drive, east on Diamondhead Drive East, then Golf Club Drive to the country club. The open data calls the short link between West Aloha and Kalani Aloha Circle, and leaves a small gap where Gex meets West Aloha; the tool bridges it.",
+      "aliases": {
+        "Gex Drive": [
+          "West Aloha Drive"
+        ]
+      },
+      "bridgeGapsMetres": 20
     },
     "north-bay": {
       "town": "D'Iberville and St. Martin",
