@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deflateSync } from "node:zlib";
-import { blobs, readWays, readNodes, readPlaces, extractRoads, extractStreets, streetsNamed, applyAliases, namesWithAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
+import { blobs, readWays, readNodes, readPlaces, extractRoads, extractStreets, streetsNamed, applyAliases, namesWithAliases, bridgeGaps, onewayOf } from "../lib/osm-pbf.mjs";
 
 // ---- a minimal encoder, for the test only ---------------------------------------------------
 function varint(n) {
@@ -221,4 +221,14 @@ test("extractRoads: drivable ways only, with tags and geometry", () => {
 
 test("extractRoads: a way with no node in the box is left out", () => {
   assert.deepEqual(extractRoads(pFile, [40, -80, 41, -79]), []);
+});
+
+test("onewayOf: roundabouts are one-way unless tagged otherwise", () => {
+  assert.equal(onewayOf({ oneway: "yes" }), "yes");
+  assert.equal(onewayOf({ oneway: "-1" }), "-1");
+  assert.equal(onewayOf({}), "");
+  assert.equal(onewayOf({ junction: "roundabout" }), "yes");
+  assert.equal(onewayOf({ junction: "circular" }), "yes");
+  assert.equal(onewayOf({ junction: "roundabout", oneway: "no" }), "");
+  assert.equal(onewayOf({ junction: "roundabout", oneway: "-1" }), "-1");
 });

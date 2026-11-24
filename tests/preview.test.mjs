@@ -71,8 +71,10 @@ test("boxed-in streets are listed with their count and review, and drawn as thic
     parades,
   });
   assert.ok(html.includes("Boxed in: 2 streets, unreviewed"));
-  assert.ok(html.includes("boxedIn"));
-  assert.ok(html.includes("L.polyline"));
+  // The data the map draws from: the boxed-in route carries both streets, the plain one none.
+  const drawn = JSON.parse(html.match(/const routes = (.*);$/m)[1]);
+  assert.deepEqual(drawn[0].properties.boxedIn.streets, streets);
+  assert.equal(drawn[1].properties.boxedIn, undefined);
   assert.equal(previewHtml({ routes: [route()], parades }).includes("Boxed in:"), false);
   assert.ok(previewHtml({ routes: [route({ boxedIn: { streets: [streets[0]], metres: 9, review: "unreviewed" } })], parades }).includes("Boxed in: 1 street, "));
 });
