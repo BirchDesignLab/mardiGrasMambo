@@ -1,0 +1,136 @@
+// A tiny headless Chrome driver over the DevTools protocol, using Node's built-in WebSocket.
+// Nothing to install: GitHub's Ubuntu runners come with Chrome, and so do most desks.
+// Set CHROME to a browser path to override the search.
+import { spawn, execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const CANDIDATES = [
+  "google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+];
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export function findChrome() {
+  if (process.env.CHROME) return process.env.CHROME;
+  return CANDIDATES.find((c) => {
+    if (c.includes("/")) return existsSync(c);
+    try {
+      execFileSync(process.platform === "win32" ? "where" : "which", [c], { stdio: "pipe" });
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+export async function launch() {
+  const path = findChrome();
+  if (!path) throw new Error("No Chrome found; set CHROME to its path.");
+  const profile = mkdtempSync(join(tmpdir(), "parade-day-chrome-"));
+  const args = [
+    "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
+    "--no-first-run", "--no-default-browser-check", "--hide-scrollbars",
+    "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist",
+    ...(process.platform === "linux" ? ["--no-sandbox"] : []),
+    "about:blank",
+  ];
+  const proc = spawn(path, args, { stdio: ["ignore", "ignore", "pipe"] });
+  const wsUrl = await new Promise((resolve, reject) => {
+    let err = "";
+    proc.stderr.on("data", (d) => {
+      err += d;
+      const m = err.match(/DevTools listening on (ws:\/\/\S+)/);
+      if (m) resolve(m[1]);
+    });
+    setTimeout(() => reject(new Error(`Chrome did not start: ${err}`)), 15000);
+  });
+  const ws = new WebSocket(wsUrl);
+  await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+
+  let seq = 0;
+  const pending = new Map();
+  const listeners = new Set();
+  ws.addEventListener("message", (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.id && pending.has(m.id)) {
+      const { resolve, reject } = pending.get(m.id);
+      pending.delete(m.id);
+      if (m.error) reject(new Error(m.error.message));
+      else resolve(m.result);
+    } else {
+      for (const f of listeners) f(m);
+    }
+  });
+  const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+    const id = ++seq;
+    pending.set(id, { resolve, reject });
+    ws.send(JSON.stringify({ id, method, params, sessionId }));
+  });
+
+  // A fresh tab, with console errors and uncaught exceptions collected into `errors`.
+  async function newTab() {
+    const { targetId } = await send("Target.createTarget", { url: "about:blank" });
+    const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+    const errors = [];
+    const onMessage = (m) => {
+      if (m.sessionId !== sessionId) return;
+      if (m.method === "Runtime.exceptionThrown") {
+        const d = m.params.exceptionDetails;
+        errors.push(d.exception?.description?.split("\n")[0] ?? d.text);
+      }
+      if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") {
+        errors.push(m.params.args.map((a) => a.value ?? a.description).join(" "));
+      }
+      if (m.method === "Log.entryAdded" && m.params.entry.level === "error") {
+        errors.push(`${m.params.entry.text} ${m.params.entry.url ?? ""}`.trim());
+      }
+    };
+    listeners.add(onMessage);
+    const tab = {
+      errors,
+      send: (method, params) => send(method, params, sessionId),
+      async eval(expression) {
+        const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId);
+        if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+        return r.result.value;
+      },
+      // Polls `expression` until it is truthy; returns its value, or null after `ms`.
+      async waitFor(expression, ms = 10000) {
+        const until = Date.now() + ms;
+        while (Date.now() < until) {
+          const v = await tab.eval(expression).catch(() => null);
+          if (v) return v;
+          await sleep(100);
+        }
+        return null;
+      },
+      async screenshot() {
+        const { data } = await send("Page.captureScreenshot", { format: "png" }, sessionId);
+        return Buffer.from(data, "base64");
+      },
+      async close() {
+        listeners.delete(onMessage);
+        await send("Target.closeTarget", { targetId }).catch(() => {});
+      },
+    };
+    await tab.send("Runtime.enable");
+    await tab.send("Log.enable");
+    await tab.send("Page.enable");
+    await tab.send("Network.enable");
+    return tab;
+  }
+
+  async function close() {
+    try { await send("Browser.close"); } catch { /* already gone */ }
+    proc.kill();
+    await sleep(300);
+    try { rmSync(profile, { recursive: true, force: true }); } catch { /* Windows can hold it a moment; it is in the temp folder */ }
+  }
+
+  return { newTab, close };
+}

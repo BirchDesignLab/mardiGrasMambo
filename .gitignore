@@ -27,6 +27,7 @@ out/
 .astro/
 .cache/
 coverage/
+ci-out/
 
 # Large generated map files (rebuilt by a script, not committed)
 *.pmtiles
