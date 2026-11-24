@@ -429,12 +429,22 @@ test("dayView: hour scale labels, no pair block by default, escaping, no em dash
   const day = dayInfo(dayRows, "2027-02-06");
   const h = dayView({ day, config });
   assert.match(h, /data-scale/);
-  for (const t of ["11 am", "12 pm", "3 pm", "4 pm"]) assert.ok(h.includes(t), t);
+  for (const t of ["11 am", "5 pm"]) assert.ok(h.includes(t), t);
   assert.ok(!h.includes('<b>"x"</b>'));
   assert.match(h, /Evil &lt;b&gt;&quot;x&quot;&lt;\/b&gt;/);
   assert.match(h, /Bay &lt;i&gt;&quot;St&quot;&lt;\/i&gt;/);
   assert.ok(!h.includes(EM));
   assert.doesNotMatch(h, /undefined/);
+});
+
+test("dayView: a wide span labels few hours, keeping first and last", () => {
+  const day = { dateIso: "2027-01-30", axis: { startHour: 10, endHour: 20 }, rows: [], untimed: [], strip: [] };
+  const h = dayView({ day: { ...dayInfo(dayRows, "2027-02-06"), axis: day.axis }, config });
+  const scale = h.match(/<div class="scale"[^>]*>(.*?)<\/div>/s)[1];
+  const labels = scale.match(/<span /g) ?? [];
+  assert.ok(labels.length <= 6, String(labels.length));
+  assert.ok(scale.includes("10 am"));
+  assert.ok(scale.includes("8 pm"));
 });
 
 test("dayView: a day with no parades, a day with no times", () => {
