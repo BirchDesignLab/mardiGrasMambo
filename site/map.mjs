@@ -61,7 +61,7 @@ function dot(className, label) {
 export async function showMap(container, { feature, spot, say, noRings, noBoxed }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const { maplibre } = shared;
-  const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
+  const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true || document.documentElement.classList.contains("night");
   const coords = feature.geometry.coordinates;
   const bounds = routeBox(coords); // the same box the map file is cut to
   const style = mapStyle({
