@@ -1,4 +1,4 @@
-// Tests for the smaller findings from the review of the screens (docs/plans/step-1-screens.md).
+// Tests for the smaller findings from the review of the Step 1 screens.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

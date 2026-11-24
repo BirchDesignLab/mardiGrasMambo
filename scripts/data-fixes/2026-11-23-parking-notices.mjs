@@ -1,6 +1,6 @@
 // One-off, 11-23-26. Enters the first published closure, bus and tow notices (Task 7, Part B).
 // Every line was read on the source page twice, by two separate readers; what was found and
-// what was not is in docs/research/parking-facts.md. Nothing for the 2027 season is published yet,
+// what was not is in the project's research notes (kept out of the repo). Nothing for the 2027 season is published yet,
 // so these are 2026 and 2024 notices and show on the page marked with their season.
 // Safe to run again: a source or notice whose id is already there is replaced, not doubled.
 // Run: node scripts/data-fixes/2026-11-23-parking-notices.mjs
