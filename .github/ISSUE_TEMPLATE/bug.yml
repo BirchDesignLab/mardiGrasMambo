@@ -1,0 +1,29 @@
+name: The page is not working
+description: Something on the page breaks, looks wrong, or does not load.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Which page?
+      description: The address in the bar, or "the list", "a parade page", "the day page".
+  - type: input
+    id: device
+    attributes:
+      label: Phone and browser
+      placeholder: "iPhone 15, Safari"
+  - type: dropdown
+    id: signal
+    attributes:
+      label: Did you have a signal?
+      options:
+        - "Yes"
+        - "No, or weak"
+        - Not sure
