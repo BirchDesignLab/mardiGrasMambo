@@ -2,7 +2,8 @@
 // data/routes/<group>.geojson as properties.boxedIn { streets, metres, review }, or removes
 // boxedIn when a route boxes nothing in. Estimates from open map data, labeled as such.
 //
-// Rerun this after scripts/trace-routes.mjs, which rewrites the route files without boxedIn.
+// Rerun this after scripts/trace-routes.mjs: that script carries the old boxedIn forward, so a
+// route whose line changed keeps stale streets until this runs.
 // A "developer-reviewed" mark is kept when the streets did not change.
 //
 // Usage: node scripts/build-boxed-in.mjs [state file]
