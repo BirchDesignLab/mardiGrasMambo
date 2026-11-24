@@ -4,7 +4,7 @@
     "group": "biloxi-childrens",
     "town": "Biloxi",
     "year": 2026,
-    "review": "unreviewed",
+    "review": "developer-reviewed",
     "directionKnown": true,
     "lengthMiles": 0.46,
     "legs": [
@@ -19,7 +19,7 @@
         "lengthMiles": 0.05
       }
     ],
-    "defHash": "5235f42875e4f123",
+    "defHash": "e217d7f10ffcb738",
     "attribution": "© OpenStreetMap contributors"
   },
   "geometry": {
