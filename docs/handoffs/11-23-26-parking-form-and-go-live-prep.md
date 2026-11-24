@@ -3,14 +3,14 @@
 Follows `docs/handoffs/11-23-26-parking-and-corrections.md`. Its open question on the corrections form was answered before this session began (`docs/decisions.md`, "Corrections form in Step 1").
 
 - Working from: `docs/plans/step-1-screens.md` (Tasks 7, 8 and 9), `docs/decisions.md`.
-- Branch and head: `main` at the commit that adds this file, on top of `50aac49` (pushed: no; remote: none)
+- Branch and head: `main` at the commit that adds this file, on top of `7a5a6a0` (pushed: no; remote: none)
 - Done:
-  - Task 7, parking: written in full in the plan (`87a446c`), built (`0845014`), filled and adjusted (`1560d01`). 23 notices from 9 source pages for 13 parades, all from the 2026 or 2024 season. What was read and what was not found: `docs/research/parking-facts.md` (`f3453b1`, added to in `50aac49`).
-  - Task 8, the corrections form: written in full (`1365858`), built (`bbcb8fb`), review findings folded in and a local stand-in for the report service added (`ec92749`). `corrections` is still `null`, so the public page shows no link and no form.
-  - The update path (`50aac49`): a new version waits beside the old one until the visitor taps Reload; a page never runs a mix of versions. The plan's "What changed while building" has the detail.
-  - Go-live prep (`50aac49`): `scripts/check-dist.mjs`, and Task 9 in the plan as a nine-step checklist.
-  - Data (`50aac49`): the Long Beach 2027 date from the organiser's page; a reported 2026 closure for Pascagoula.
-  - `CLAUDE.md` "Where things stand" brought up to date (`50aac49`).
+  - Task 7, parking: written in full in the plan (`077844e`), built (`626bed7`), filled and adjusted (`d9607fa`). 23 notices from 9 source pages for 13 parades, all from the 2026 or 2024 season. What was read and what was not found: `docs/research/parking-facts.md` (`74ee579`, added to in `7a5a6a0`).
+  - Task 8, the corrections form: written in full (`1d13e99`), built (`288948e`), review findings folded in and a local stand-in for the report service added (`e0d1f3c`). `corrections` is still `null`, so the public page shows no link and no form.
+  - The update path (`7a5a6a0`): a new version waits beside the old one until the visitor taps Reload; a page never runs a mix of versions. The plan's "What changed while building" has the detail.
+  - Go-live prep (`7a5a6a0`): `scripts/check-dist.mjs`, and Task 9 in the plan as a nine-step checklist.
+  - Data (`7a5a6a0`): the Long Beach 2027 date from the organiser's page; a reported 2026 closure for Pascagoula.
+  - `CLAUDE.md` "Where things stand" brought up to date (`7a5a6a0`).
 - In progress: nothing.
 - Decided by the developer (11-23-26), each picked from choices the session offered:
   - "Be parked by" line: "Leave it out".

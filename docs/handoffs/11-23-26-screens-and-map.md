@@ -1,11 +1,11 @@
 # Handoff: screens-and-map, 11-23-26
 
 - Working from: `docs/plans/step-1-screens.md` (read "What changed while building" first), `docs/04-recommendation.md` (Step 1). `CLAUDE.md` has the direction, the limits and how to run everything. The earlier handoff is `docs/handoffs/11-23-26-data-and-routes.md`.
-- Branch and head: `main` at the commit that adds this file; the work it describes ends at `70db08603b277696c33fd43b5afd1b4f12dcf33c` (pushed: no; remote: none)
+- Branch and head: `main` at the commit that adds this file; the work it describes ends at `ec2c295e86c329182698853ad472f6c410cd0d00` (pushed: no; remote: none)
 - Done:
-  - Routes: 11 of 17 marked `developer-reviewed` (`scripts/data-fixes/2026-11-23-mark-routes-reviewed.mjs`, commit `4b9cd27`).
+  - Routes: 11 of 17 marked `developer-reviewed` (`scripts/data-fixes/2026-11-23-mark-routes-reviewed.mjs`, commit `2792939`).
   - Screens, wave 1 (Tasks 1 to 5 of the plan): the list with filters, a page per parade, calendar files, sharing, works with no signal. `lib/view-model.mjs`, `lib/links.mjs`, `lib/ics.mjs`, `lib/views.mjs`, `lib/offline.mjs`, `lib/build-site.mjs`, `site/`. `npm run build` writes `dist/`; `npm run serve` serves it.
-  - The offline map (Task 6): `lib/map-data.mjs`, `site/map.mjs`, `site/map/`, `scripts/build-map-extract.mjs`, `scripts/build-map-assets.mjs` (commit `70db086`).
+  - The offline map (Task 6): `lib/map-data.mjs`, `site/map.mjs`, `site/map/`, `scripts/build-map-extract.mjs`, `scripts/build-map-assets.mjs` (commit `ec2c295`).
   - The review's smaller findings, all fixed, with tests in `tests/screens-hardening.test.mjs`.
   - `scripts/check-public-copy.mjs`: the em dash and word-list check as one command.
   - 189 tests pass (`npm test`); `npm run check` reports 0 problems.
