@@ -1,6 +1,7 @@
 // The map on a parade page. Thin glue over the map library; what gets drawn is decided in
 // lib/map-data.mjs. Loaded only when a parade with a route line is opened.
-import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
+import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, boxedInLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
+import { whereNote } from "./lib/boxed-in.mjs";
 import { walkRings, RING_MINUTES } from "./lib/walk-rings.mjs";
 
 const FONT = "noto";
@@ -57,7 +58,7 @@ function dot(className, label) {
 }
 
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { feature, spot, say, noRings }) {
+export async function showMap(container, { feature, spot, say, noRings, noBoxed }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const { maplibre } = shared;
   const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
@@ -94,6 +95,15 @@ export async function showMap(container, { feature, spot, say, noRings }) {
     map.once("load", resolve);
     map.once("error", (e) => reject(e?.error ?? new Error("map error")));
   });
+  // The boxed-in streets go in first of all, so the rings and the route sit over them. An extra too.
+  const boxed = feature.properties?.boxedIn?.streets;
+  if (Array.isArray(boxed) && boxed.length > 0) {
+    try {
+      const lines = boxed.map((c) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: c } }));
+      map.addSource("boxed", { type: "geojson", data: { type: "FeatureCollection", features: lines } });
+      for (const layer of boxedInLayers({ source: "boxed", dark })) map.addLayer(layer);
+    } catch { noBoxed?.(); } // the route is still drawn
+  }
   // The walk rings are worked out here, when the map opens, and go in first so they sit under the route.
   // They are an extra: if they cannot be worked out, the route is still drawn.
   try {
@@ -123,7 +133,11 @@ export async function showMap(container, { feature, spot, say, noRings }) {
     watch = navigator.geolocation.watchPosition((pos) => {
       const { longitude: lon, latitude: lat, accuracy } = pos.coords;
       const inside = inBounds(bounds, lon, lat);
-      say(positionNote({ inside, accuracy }));
+      let where = "";
+      if (inside) {
+        try { where = whereNote(boxed, coords, [lon, lat]); } catch { where = ""; }
+      }
+      say(positionNote({ inside, accuracy, where }));
       if (!inside) {
         me?.remove();
         me = null;
