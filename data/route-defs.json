@@ -122,7 +122,7 @@
         -89.19
       ],
       "year": 2026,
-      "review": "unreviewed",
+      "review": "developer-reviewed",
       "directionKnown": true,
       "aliases": {
         "Scenic Drive": [
@@ -308,7 +308,7 @@
         -88.86
       ],
       "year": 2026,
-      "review": "unreviewed",
+      "review": "developer-reviewed",
       "directionKnown": true,
       "aliases": {
         "Howard Avenue": [
@@ -426,7 +426,7 @@
         -88.86
       ],
       "year": 2026,
-      "review": "unreviewed",
+      "review": "developer-reviewed",
       "directionKnown": true,
       "aliases": {
         "Howard Avenue": [
@@ -685,7 +685,7 @@
         -89.33
       ],
       "year": 2026,
-      "review": "unreviewed",
+      "review": "developer-reviewed",
       "directionKnown": true,
       "start": {
         "street": "Gex Drive",

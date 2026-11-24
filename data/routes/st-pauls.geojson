@@ -4,7 +4,7 @@
     "group": "st-pauls",
     "town": "Pass Christian",
     "year": 2026,
-    "review": "unreviewed",
+    "review": "developer-reviewed",
     "directionKnown": true,
     "lengthMiles": 2.14,
     "legs": [
@@ -39,7 +39,7 @@
         "lengthMiles": 0.78
       }
     ],
-    "defHash": "95cfac0e83c054b1",
+    "defHash": "e27873948186d8c3",
     "attribution": "© OpenStreetMap contributors",
     "boxedIn": {
       "streets": [
