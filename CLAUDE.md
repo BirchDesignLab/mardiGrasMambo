@@ -19,6 +19,7 @@ Research is done. The data layer, route tracing and the Step 1 screens are built
 - Before a commit: `node scripts/check-public-copy.mjs <word list file>`.
 - Before publishing: `npm run build`, then `node scripts/check-dist.mjs <word list file>`. The go-live steps are Task 9 in `docs/plans/step-1-screens.md`.
 - `docs/plans/`: the plans the build has followed so far.
+- Remote (11-24-26): `BirchDesignLab/mardiGrasMambo` on GitHub, private. Open work and open questions are issues on its project board (`scripts/github/seed-issues.mjs` made them). Close an issue when its work lands.
 
 Start from:
 
