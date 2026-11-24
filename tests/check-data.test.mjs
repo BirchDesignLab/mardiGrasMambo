@@ -376,6 +376,8 @@ test("rule 17: boxed-in streets shape, when present", () => {
   assertRouteProblem(set({ streets: [[[-88.8, 30.4], [-88.8, "x"]]] }), "g", "boxedIn streets");
   assertRouteProblem(set({ metres: 0 }), "g", "boxedIn metres");
   assertRouteProblem(set({ metres: "5" }), "g", "boxedIn metres");
+  assertRouteProblem(set({ metres: Infinity }), "g", "boxedIn metres");
+  assertRouteProblem(set({ metres: NaN }), "g", "boxedIn metres");
   assertRouteProblem((f) => { f.routeFiles.g.properties.boxedIn = "yes"; }, "g", "boxedIn must be an object");
 });
 
