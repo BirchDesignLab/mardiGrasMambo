@@ -13,6 +13,8 @@
 @media (prefers-color-scheme: dark) {
   :root { --bg: #121212; --fg: #f0f0f0; --muted: #c8c8c8; --line: #9a9a9a; --link: #9cc3ff; --focus: #ffb259; }
 }
+/* Night mode: true black (an OLED screen spends least on it), bigger type, set by the visitor. */
+:root.night { color-scheme: dark; --bg: #000; --fg: #fff; --muted: #e0e0e0; --line: #8a8a8a; --link: #ffd75e; --focus: #ffb259; font-size: 125%; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-size: 1rem; }
 a { color: var(--link); }
@@ -27,6 +29,8 @@ h2 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
 .site-name { font-weight: 700; color: var(--fg); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .not-official { border: 2px solid var(--fg); border-radius: .25rem; padding: 0 .5rem; font-weight: 700; }
 .site-footer a, .actions a, .actions button, main p > a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-footer button { font: inherit; min-height: 44px; padding: 0 .75rem; border: 2px solid var(--fg); border-radius: .5rem; background: transparent; color: var(--fg); cursor: pointer; }
+.site-footer button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 #status { margin: 0; padding: 0 1rem; max-width: 40rem; margin-inline: auto; min-height: 0; font-weight: 700; }
 #status:empty { display: none; }
 .noscript { padding: 1rem; }
@@ -101,3 +105,16 @@ h2 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
 .pair-result { list-style: none; margin: 0; padding: 0; }
 .pair-result li { padding: .5rem 0; border-top: 1px solid var(--line); }
 .pair-result .city { color: var(--muted); }
+
+/* Throw bingo. */
+.bingo-card { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: 1rem 0; }
+.bingo-cell { display: grid; place-items: center; gap: .25rem; min-height: 5.5rem; padding: .5rem; border: 2px solid var(--line); border-radius: .5rem; text-align: center; font-weight: 700; cursor: pointer; }
+.bingo-cell input { width: 1.5rem; height: 1.5rem; margin: 0; }
+.bingo-cell:has(input:checked) { border: 4px solid var(--fg); background: color-mix(in srgb, var(--fg) 12%, var(--bg)); }
+.bingo-status { font-size: 1.25rem; font-weight: 700; }
+
+/* Where I parked. */
+.parked-far { font-size: 1.5rem; font-weight: 700; }
+.parked-arrow { display: grid; place-items: center; height: 8rem; font-size: 6rem; line-height: 1; }
+.parked-arrow span { display: inline-block; transition: transform .2s; }
+@media (prefers-reduced-motion: reduce) { .parked-arrow span { transition: none; } }
