@@ -122,3 +122,19 @@ test("boxed-in modules read no clock and touch no node module", async () => {
     assert.equal(src.includes(String.fromCharCode(0x2014)), false);
   }
 });
+
+test("carryBoxedIn keeps boxedIn (with its review) across a re-trace of an unchanged route", async () => {
+  const { carryBoxedIn } = await import("../lib/boxed-in-build.mjs");
+  const boxedIn = { streets: [[[1, 2], [3, 4]]], metres: 5, review: "developer-reviewed" };
+  const before = { group: "g", defHash: "a", boxedIn };
+  assert.deepEqual(carryBoxedIn(before, { group: "g", defHash: "a" }), { group: "g", defHash: "a", boxedIn });
+  assert.deepEqual(carryBoxedIn(before, { group: "g", defHash: "b" }), { group: "g", defHash: "b" });
+  assert.deepEqual(carryBoxedIn(undefined, { group: "g", defHash: "a" }), { group: "g", defHash: "a" });
+  assert.deepEqual(carryBoxedIn({ defHash: "a" }, { defHash: "a" }), { defHash: "a" });
+});
+
+test("trace-routes carries boxedIn forward through carryBoxedIn", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../scripts/trace-routes.mjs", import.meta.url), "utf8");
+  assert.match(src, /carryBoxedIn\(/);
+});
