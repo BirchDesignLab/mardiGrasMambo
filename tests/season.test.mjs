@@ -13,7 +13,7 @@ test("2027 counts, first and last", () => {
   const s = summary(rows);
   assert.deepEqual(
     { total: s.total, confirmed: s.confirmed, reported: s.reported, expected: s.expected },
-    { total: 26, confirmed: 4, reported: 3, expected: 19 },
+    { total: 26, confirmed: 5, reported: 3, expected: 18 },
   );
   assert.equal(rows[0].date, "2027-01-02");
   assert.equal(rows[0].id, "moss-point-kings");
@@ -102,8 +102,9 @@ test("paradesWithoutNotice: the parades with no notice for that year", async () 
   const data = {
     parades: [{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }],
     notices: [
-      { id: "n1", year: 2027, parades: ["a"] },
-      { id: "n2", year: 2026, parades: ["b", "c"] },
+      { id: "n1", year: 2027, kind: "closure", parades: ["a"] },
+      { id: "n2", year: 2026, kind: "tow", parades: ["b", "c"] },
+      { id: "n3", year: 2027, kind: "rule", parades: ["b"] }, // a posted rule is not a closure
     ],
   };
   assert.deepEqual(paradesWithoutNotice(data, 2027).map((p) => p.id), ["b", "c"]);
