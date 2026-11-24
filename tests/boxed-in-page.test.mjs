@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { routeInfo } from "../lib/view-model.mjs";
 import { paradeView } from "../lib/views.mjs";
-import { mapLegend, boxedInLayers, positionNote } from "../lib/map-data.mjs";
+import { mapLegend, dropBoxedLegend, boxedInLayers, positionNote } from "../lib/map-data.mjs";
 import { whereNote } from "../lib/boxed-in.mjs";
 
 const EM = String.fromCharCode(0x2014);
@@ -43,6 +43,26 @@ test("routeInfo: closure time starts the text, only this season's", () => {
   assert.equal(old.text, MAPPED);
   const none = routeInfo({}, feature(), 2027, { hasMap: true, parking: parking([closure({ timeText: null })]) }).boxedIn;
   assert.equal(none.text, MAPPED);
+});
+
+test("routeInfo: a reported closure time is labeled; a primary one wins", () => {
+  const rep = routeInfo({}, feature(), 2027, { hasMap: true, parking: parking([closure({ reported: true })]) }).boxedIn;
+  assert.equal(rep.text, `Reported: streets close at 3:00 pm. ${MAPPED}`);
+  const both = routeInfo({}, feature(), 2027, { hasMap: true, parking: parking([closure({ reported: true, timeText: "1:00 pm" }), closure({ timeText: "4:00 pm" })]) }).boxedIn;
+  assert.equal(both.text, `Streets close at 4:00 pm. ${MAPPED}`);
+});
+
+test("legend: the orange-streets sentence can be dropped", () => {
+  const withIt = mapLegend(feature());
+  const without = dropBoxedLegend(withIt);
+  assert.ok(withIt.includes("Orange streets"));
+  assert.ok(!without.includes("Orange"));
+  assert.equal(without, mapLegend(feature({ boxedIn: undefined })));
+});
+
+test("views: the legend paragraph can be found to rewrite", () => {
+  const info = routeInfo(row, feature(), 2027, { hasMap: true });
+  assert.ok(paradeView({ row, routeInfo: info, config: cfg, spot: null, mapLegend: 'L"<' }).includes('<p class="map-legend" data-map-legend>L&quot;&lt;</p>'));
 });
 
 const row = { id: "a", name: "N", city: "C", organiser: null, tags: [], dateText: "d", timeText: "t", status: "confirmed", statusLabel: "Confirmed", statusMeaning: "m", date: "2027-01-30", sourceLinks: [], rollsBehind: null, followedBy: [] };

@@ -5,7 +5,7 @@ import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } 
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
 import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
-import { mapLegend } from "./lib/map-data.mjs";
+import { mapLegend, dropBoxedLegend } from "./lib/map-data.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
@@ -46,6 +46,10 @@ function listHtml() {
 
 // The map is an extra: any failure leaves one sentence in its place and the route in words.
 // Every sentence that speaks of the walk rings goes when the rings are not on the map.
+const dropBoxedNotes = () => {
+  app.querySelectorAll("[data-boxed-text]").forEach((el) => { el.textContent = el.dataset.noMap; }); // no streets marked on the map
+  app.querySelectorAll("[data-map-legend]").forEach((el) => { el.textContent = dropBoxedLegend(el.textContent); });
+};
 const dropRingsNotes = () => app.querySelectorAll("[data-rings-note]").forEach((el) => el.remove());
 
 function startMap(feature, spot, turn) {
@@ -60,7 +64,7 @@ function startMap(feature, spot, turn) {
     p.textContent = MAP_FAILED;
     block.replaceChildren(p);
     dropRingsNotes(); // no map, so no rings to explain
-    app.querySelectorAll("[data-boxed-text]").forEach((el) => { el.textContent = el.dataset.noMap; }); // no map to mark the streets on
+    dropBoxedNotes(); // no map to mark the streets on
   };
   sameVersionServed()
     .then((same) => {
@@ -68,7 +72,7 @@ function startMap(feature, spot, turn) {
       showUpdateBar();
       throw new Error("newer version");
     })
-    .then((m) => m.showMap(box, { feature, spot, noRings: dropRingsNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
+    .then((m) => m.showMap(box, { feature, spot, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
     .then((handle) => {
       if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
       mapHandle = handle;

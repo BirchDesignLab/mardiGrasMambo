@@ -58,7 +58,7 @@ function dot(className, label) {
 }
 
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { feature, spot, say, noRings }) {
+export async function showMap(container, { feature, spot, say, noRings, noBoxed }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const { maplibre } = shared;
   const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
@@ -102,7 +102,7 @@ export async function showMap(container, { feature, spot, say, noRings }) {
       const lines = boxed.map((c) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: c } }));
       map.addSource("boxed", { type: "geojson", data: { type: "FeatureCollection", features: lines } });
       for (const layer of boxedInLayers({ source: "boxed", dark })) map.addLayer(layer);
-    } catch { /* the route is still drawn */ }
+    } catch { noBoxed?.(); } // the route is still drawn
   }
   // The walk rings are worked out here, when the map opens, and go in first so they sit under the route.
   // They are an extra: if they cannot be worked out, the route is still drawn.
