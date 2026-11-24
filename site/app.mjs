@@ -60,6 +60,7 @@ function startMap(feature, spot, turn) {
     p.textContent = MAP_FAILED;
     block.replaceChildren(p);
     dropRingsNotes(); // no map, so no rings to explain
+    app.querySelectorAll("[data-boxed-text]").forEach((el) => { el.textContent = el.dataset.noMap; }); // no map to mark the streets on
   };
   sameVersionServed()
     .then((same) => {
@@ -106,10 +107,11 @@ function render() {
     if (row) {
       current = row;
       feature = state.routes[row.routeGroup] ?? null;
+      const parking = parkingInfo(state.data, row, state.year);
       html = paradeView({
-        row, routeInfo: routeInfo(row, feature, state.year), config: state.config, spot: route.spot,
+        row, routeInfo: routeInfo(row, feature, state.year, { hasMap: feature !== null, parking }), config: state.config, spot: route.spot,
         mapLegend: feature ? mapLegend(feature) : null,
-        parking: parkingInfo(state.data, row, state.year), hasRings: feature !== null,
+        parking, hasRings: feature !== null,
         dayOthers: (dayCounts(state.rows)[row.date] ?? 1) - 1,
       });
     } else {
