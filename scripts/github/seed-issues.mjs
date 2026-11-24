@@ -1,5 +1,7 @@
 // One-off: seed the GitHub repo's issues and project board from the plans, handoffs and open
 // questions as they stood on 11-24-26. Safe to run again: existing titles are reused.
+// Later on 11-24-26 the notes left the repo: the `docs/` paths below now live in the developer's
+// private notes, and the live issues were edited to match.
 //
 // Usage: node scripts/github/seed-issues.mjs <owner/repo> <project owner> <project number>
 // Needs the gh CLI signed in with repo and project scopes (GH_TOKEN works).
