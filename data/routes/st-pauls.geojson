@@ -5,7 +5,7 @@
     "town": "Pass Christian",
     "year": 2026,
     "review": "unreviewed",
-    "directionKnown": false,
+    "directionKnown": true,
     "lengthMiles": 2.14,
     "legs": [
       {
@@ -39,7 +39,7 @@
         "lengthMiles": 0.78
       }
     ],
-    "defHash": "9e89950f35401f6c",
+    "defHash": "95cfac0e83c054b1",
     "attribution": "© OpenStreetMap contributors",
     "boxedIn": {
       "streets": [
