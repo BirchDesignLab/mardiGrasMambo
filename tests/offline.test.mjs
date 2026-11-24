@@ -202,6 +202,10 @@ test("sw first install: saves the core, then the extras", async () => {
   const sw = await startWorker(world, a.files.get("sw.js"));
   await sw.install();
   await sw.activate();
+  // The extras are saved in the background after activation, hashing off the main thread, so a
+  // fixed number of ticks is not enough on a slow machine: wait for them, up to two seconds.
+  const store = world.stores.get(`parade-day-${a.version}`);
+  for (let i = 0; i < 200 && !store.has(`${ORIGIN}/vendor/lib.mjs`); i++) await new Promise((r) => setTimeout(r, 10));
   for (const p of ["index.html", "map.mjs", "map/band.pmtiles", "vendor/lib.mjs"]) {
     assert.ok(world.stores.get(`parade-day-${a.version}`).has(`${ORIGIN}/${p}`), p);
   }
