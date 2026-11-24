@@ -63,3 +63,24 @@ test("no em dash in the output", () => {
 test("an empty route list still renders", () => {
   assert.ok(previewHtml({ routes: [], parades }).includes("<html"));
 });
+
+test("boxed-in streets are listed with their count and review, and drawn as thick lines", () => {
+  const streets = [[[-88.8, 30.4], [-88.8, 30.41]], [[-88.79, 30.4], [-88.79, 30.41]]];
+  const html = previewHtml({
+    routes: [route({ boxedIn: { streets, metres: 400, review: "unreviewed" } }), route({ group: "plain" })],
+    parades,
+  });
+  assert.ok(html.includes("Boxed in: 2 streets, unreviewed"));
+  assert.ok(html.includes("boxedIn"));
+  assert.ok(html.includes("L.polyline"));
+  assert.equal(previewHtml({ routes: [route()], parades }).includes("Boxed in:"), false);
+  assert.ok(previewHtml({ routes: [route({ boxedIn: { streets: [streets[0]], metres: 9, review: "unreviewed" } })], parades }).includes("Boxed in: 1 street, "));
+});
+
+test("boxed-in values are HTML-escaped", () => {
+  const html = previewHtml({
+    routes: [route({ boxedIn: { streets: [], metres: 1, review: '<i>"x"' } })],
+    parades,
+  });
+  assert.equal(html.includes("<i>"), false);
+});
