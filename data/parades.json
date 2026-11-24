@@ -99,7 +99,7 @@
     "os-city-2024": {
       "name": "City of Ocean Springs 2024 night parade notice",
       "kind": "city",
-      "url": "https://oceansprings-ms.gov/m/newsflash?cat=7"
+      "url": "https://oceansprings-ms.gov/m/NewsFlash/Home/Detail/104"
     },
     "wxxv-os-night-2026": {
       "name": "WXXV 2026 Ocean Springs night parade report",
@@ -150,6 +150,11 @@
       "name": "Coast Transit Authority 2025 parade maps",
       "kind": "transit",
       "url": "https://coasttransit.com/wp-content/uploads/2025/02/CTA_2025-MardiGrasRouteMaps.pdf"
+    },
+    "nereids-site": {
+      "name": "Krewe of Nereids parade page",
+      "kind": "organiser",
+      "url": "https://www.kreweofnereids.com/parade"
     }
   },
   "parades": [
@@ -606,6 +611,15 @@
             "cm-2026"
           ],
           "checked": "2026-11-23"
+        },
+        "2027": {
+          "date": "2027-01-31",
+          "time": null,
+          "status": "confirmed",
+          "sources": [
+            "nereids-site"
+          ],
+          "checked": "2026-11-24"
         }
       }
     },
@@ -1496,6 +1510,124 @@
         "wxxv-jcca-2026"
       ],
       "checked": "2026-11-23"
+    },
+    {
+      "id": "biloxi-rule-glass-2026",
+      "kind": "rule",
+      "year": 2026,
+      "parades": [
+        "second-liners",
+        "neptune",
+        "gcca"
+      ],
+      "text": "No glass containers. Use plastic instead.",
+      "sources": [
+        "biloxi-safety-2026"
+      ],
+      "checked": "2026-11-24"
+    },
+    {
+      "id": "biloxi-rule-animals-2026",
+      "kind": "rule",
+      "year": 2026,
+      "parades": [
+        "second-liners",
+        "neptune",
+        "gcca"
+      ],
+      "text": "Leave animals at home unless they are registered entrants in the parade.",
+      "sources": [
+        "biloxi-safety-2026"
+      ],
+      "checked": "2026-11-24"
+    },
+    {
+      "id": "biloxi-rule-barricades-2026",
+      "kind": "rule",
+      "year": 2026,
+      "parades": [
+        "second-liners",
+        "neptune",
+        "gcca"
+      ],
+      "text": "It is against the law to cross police barricades, which line most of the route. Follow what officers tell you.",
+      "sources": [
+        "biloxi-safety-2026"
+      ],
+      "checked": "2026-11-24"
+    },
+    {
+      "id": "biloxi-rule-under-21-2026",
+      "kind": "rule",
+      "year": 2026,
+      "parades": [
+        "second-liners",
+        "neptune",
+        "gcca"
+      ],
+      "text": "No one under 21 may drink alcohol.",
+      "sources": [
+        "biloxi-safety-2026"
+      ],
+      "checked": "2026-11-24"
+    },
+    {
+      "id": "biloxi-help-restrooms-2026",
+      "kind": "help",
+      "year": 2026,
+      "parades": [
+        "second-liners",
+        "neptune",
+        "gcca"
+      ],
+      "text": "Portable restrooms are placed along the route; the city asks people to use them rather than the ones in businesses. It does not say where they are.",
+      "sources": [
+        "biloxi-safety-2026"
+      ],
+      "checked": "2026-11-24"
+    },
+    {
+      "id": "biloxi-help-medical-2026",
+      "kind": "help",
+      "year": 2026,
+      "parades": [
+        "second-liners",
+        "neptune",
+        "gcca"
+      ],
+      "text": "Medical help is at places along the route. The city does not say where.",
+      "sources": [
+        "biloxi-safety-2026"
+      ],
+      "checked": "2026-11-24"
+    },
+    {
+      "id": "biloxi-help-lost-child-2026",
+      "kind": "help",
+      "year": 2026,
+      "parades": [
+        "second-liners",
+        "neptune",
+        "gcca"
+      ],
+      "text": "If a child is lost, go to the nearest police officer.",
+      "sources": [
+        "biloxi-safety-2026"
+      ],
+      "checked": "2026-11-24"
+    },
+    {
+      "id": "os-rule-barricades-2024",
+      "kind": "rule",
+      "year": 2024,
+      "parades": [
+        "os-night"
+      ],
+      "text": "Police said anyone who crosses the barricades will be stopped and held.",
+      "sources": [
+        "os-city-2024"
+      ],
+      "checked": "2026-11-24"
     }
   ]
 }
