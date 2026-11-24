@@ -14,6 +14,7 @@ Step 1, the smallest useful version, is built and **not yet live**. The target i
 - A page for each busy day: every parade's roll time on one scale, and a two-parade check that shows both roll times, the gap and an estimated drive time between the towns (no traffic). It does not guess how long a parade lasts.
 - Boxed-in streets: the streets a route cuts off from the rest of town, marked on the map and labeled as an estimate. With your location, whether you look to be on one, or which side of the route you are on.
 - Add to calendar, share a parade, share your spot.
+- For the wait and the walk back: throw bingo for kids, "Where I parked" (save your spot, then a distance, a direction and, with the compass, an arrow back; your position stays on the phone), and a night mode with a black screen and bigger type.
 - After the first visit it works with no signal. A new version waits until the visitor taps Reload.
 - A "Something wrong?" form and the small worker behind it. Built, not deployed; the form stays hidden until the worker has an address.
 
@@ -61,7 +62,7 @@ CI runs four checks side by side on every pull request and every push to `main`,
 - **Code and data**: the tests, the data check, the build, a copy check over every tracked file (no em dashes or broken characters), and a check of the built site (no email addresses, phone numbers or local paths, "Not official" on the page).
 - **Season dashboard**: a calendar of every parade, a timeline by county, how many dates are confirmed, reported or expected, how much of the yearly hand work is done (dates, route reviews, notices), how fresh the sources are, and what the change does to the data.
 - **Phone budget**: what a phone saves on its first visit to work with no signal, gzipped, against a budget, and what the change adds or saves.
-- **Real phone, then no signal**: headless Chrome loads the built site on throttled 4G with a slower CPU and times the list; then on two phone sizes, dark mode and a desktop it checks the page fits, says "Not official", passes basic accessibility checks and opens a parade on a tap. Then it switches the web server off and walks the list, a parade, a day and the About page from what the phone saved. Screenshots are kept with the run.
+- **Real phone, then no signal**: headless Chrome loads the built site on throttled 4G with a slower CPU and times the list; then on two phone sizes, dark mode and a desktop it checks the page fits, says "Not official", passes basic accessibility checks and opens a parade on a tap. It ticks a bingo line, saves a parked spot and fakes a walk away to check the page points back, and turns night mode on and off. Then it switches the web server off and walks the list, a parade, a day and the About page from what the phone saved. Screenshots are kept with the run.
 
 Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-report.mjs`, `node scripts/ci/budget.mjs` and `node scripts/ci/phone.mjs` (the last two after `npm run build`).
 

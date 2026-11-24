@@ -6,6 +6,7 @@ import { paradeIcs, icsFileName } from "./lib/ics.mjs";
 import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend } from "./lib/map-data.mjs";
+import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
@@ -95,6 +96,7 @@ function render() {
   const turn = ++renderCount;
   mapHandle?.destroy();
   mapHandle = null;
+  stopParked();
   current = null;
   let html;
   let row = null;
@@ -103,6 +105,10 @@ function render() {
     const counts = { total: state.rows.length };
     for (const k of ["confirmed", "reported", "expected"]) counts[k] = state.rows.filter((r) => r.status === k).length;
     html = aboutView({ config: state.config, build: state.build, counts });
+  } else if (route.view === "bingo") {
+    html = bingoView({ card: readCard(readSaved(BINGO_KEY)) });
+  } else if (route.view === "parked") {
+    html = parkedHtml();
   } else if (route.view === "day") {
     const day = dayInfo(state.rows, route.date);
     html = dayView({ day, config: state.config, pairBlock: dayPairBlock(day, route.pair) });
@@ -141,7 +147,112 @@ function render() {
   window.scrollTo(0, 0);
   if (feature) startMap(feature, route.spot ?? null, turn);
   if (row && route.view === "fix") mountCheck();
+  if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();
 }
+
+// Small things kept on this phone: the bingo card, the parked spot, night mode.
+const BINGO_KEY = "parade-day-bingo";
+const PARKED_KEY = "parade-day-parked";
+const NIGHT_KEY = "parade-day-night";
+function readSaved(key) {
+  try { return JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; }
+}
+function save(key, value) {
+  try {
+    if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch { return false; }
+}
+
+function onBingo(form, changed) {
+  const card = readCard(null);
+  for (const box of form.querySelectorAll("input[name='throw']")) card[Number(box.value)] = box.checked;
+  if (!save(BINGO_KEY, card)) say("This phone would not save the card; it lasts until the page closes.");
+  app.innerHTML = bingoView({ card });
+  app.querySelector(`input[name='throw'][value='${changed?.value}']`)?.focus();
+}
+
+// Where I parked: the position is watched only while this page is open, and never sent anywhere.
+const parked = { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0 };
+const canCompass = () => typeof window.DeviceOrientationEvent === "function" && (navigator.maxTouchPoints ?? 0) > 0;
+const problemOf = (err) => (err?.code === 1 ? "denied" : "unavailable");
+const toHere = (pos) => ({ lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy });
+
+function parkedHtml() {
+  const spot = readSpot(readSaved(PARKED_KEY));
+  const savedText = spot?.at ? `at ${new Date(spot.at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}` : "";
+  return parkedView({ spot, savedText, here: parked.here, problem: parked.problem, heading: parked.heading, canCompass: canCompass() });
+}
+
+function redrawParked() {
+  if (parseHash(location.hash).view !== "parked") return;
+  const action = document.activeElement?.dataset?.action;
+  app.innerHTML = parkedHtml();
+  if (action) app.querySelector(`[data-action='${action}']`)?.focus();
+}
+
+function startParked() {
+  if (parked.watch !== null) return;
+  if (!navigator.geolocation) { parked.problem = "unavailable"; redrawParked(); return; }
+  parked.watch = navigator.geolocation.watchPosition(
+    (pos) => { parked.here = toHere(pos); parked.problem = null; redrawParked(); },
+    (err) => { parked.problem = problemOf(err); redrawParked(); },
+    { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 },
+  );
+}
+
+function stopParked() {
+  if (parked.watch !== null) navigator.geolocation?.clearWatch(parked.watch);
+  if (parked.onTurn) {
+    window.removeEventListener("deviceorientationabsolute", parked.onTurn);
+    window.removeEventListener("deviceorientation", parked.onTurn);
+  }
+  Object.assign(parked, { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0 });
+}
+
+function parkHere() {
+  if (!navigator.geolocation) { parked.problem = "unavailable"; redrawParked(); return; }
+  say("Finding your position.");
+  navigator.geolocation.getCurrentPosition((pos) => {
+    const here = toHere(pos);
+    if (!save(PARKED_KEY, { lat: here.lat, lon: here.lon, at: new Date().toISOString() })) { say("This phone would not save the spot."); return; }
+    say("Spot saved.");
+    parked.here = here;
+    parked.problem = null;
+    redrawParked();
+    startParked();
+  }, (err) => { say(""); parked.problem = problemOf(err); redrawParked(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+}
+
+// The compass: an iPhone asks first and gives webkitCompassHeading; Android gives an absolute alpha.
+async function startCompass() {
+  try {
+    if (typeof DeviceOrientationEvent.requestPermission === "function" && (await DeviceOrientationEvent.requestPermission()) !== "granted") {
+      say("The compass was not allowed, so there is no arrow. The direction in words still works.");
+      return;
+    }
+  } catch { say("The compass could not be started."); return; }
+  if (parked.onTurn) return;
+  parked.onTurn = (e) => {
+    const heading = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (e.absolute && typeof e.alpha === "number" ? 360 - e.alpha : null);
+    if (heading === null) return;
+    parked.heading = heading;
+    // A few redraws a second: every reading would flicker.
+    const now = Date.now();
+    if (now - parked.drawn < 200) return;
+    parked.drawn = now;
+    redrawParked();
+  };
+  window.addEventListener("ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation", parked.onTurn);
+}
+
+// Night mode: black screen, bigger type. Kept on this phone.
+function setNight(on) {
+  document.documentElement.classList.toggle("night", on);
+  document.querySelector("[data-action='night']")?.setAttribute("aria-pressed", on ? "true" : "false");
+  document.querySelector("meta[name='theme-color']")?.setAttribute("content", on ? "#000000" : "#4b2a7b");
+}
+
 
 // Something wrong? The form, the unsent queue (one key in localStorage) and the optional bot check.
 const QUEUE_KEY = "parade-day-unsent";
@@ -411,6 +522,17 @@ document.addEventListener("click", (e) => {
   if (el && el.dataset.action === "reload") { reloadWhenReady(); return; }
   if (el && el.dataset.action === "send-queued") { sendQueued(); return; }
   if (el && el.dataset.action === "discard-queued") { writeQueue([]); say("Unsent reports discarded."); showUnsent(); return; }
+  if (el && el.dataset.action === "night") {
+    const on = !document.documentElement.classList.contains("night");
+    setNight(on);
+    save(NIGHT_KEY, on ? true : null);
+    if (mapHandle) render(); // the map redraws in its dark colours
+    return;
+  }
+  if (el && el.dataset.action === "bingo-reset") { save(BINGO_KEY, null); render(); say("New card."); return; }
+  if (el && el.dataset.action === "park-here") { parkHere(); return; }
+  if (el && el.dataset.action === "park-clear") { save(PARKED_KEY, null); stopParked(); render(); say("Spot forgotten."); return; }
+  if (el && el.dataset.action === "compass") { startCompass(); return; }
   if (!el || !current) return;
   e.preventDefault();
   say("");
@@ -424,6 +546,8 @@ document.addEventListener("click", (e) => {
 document.addEventListener("change", (e) => {
   const form = e.target.closest("[data-form='filters']");
   if (form) onFilter(form, e.target);
+  const card = e.target.closest?.("[data-form='bingo']");
+  if (card) onBingo(card, e.target);
 });
 
 document.addEventListener("change", (e) => {
@@ -443,6 +567,7 @@ document.addEventListener("submit", (e) => {
 window.addEventListener("hashchange", () => { say(""); if (state.data) render(); });
 
 setUpOffline();
+setNight(readSaved(NIGHT_KEY) === true);
 
 // One message whether the data could not be fetched or the first screen could not be drawn:
 // either way there is no list to show.
