@@ -67,3 +67,100 @@ test("dayInfo: no parades, no times", () => {
 test("dayCounts", () => {
   assert.deepEqual(dayCounts(rows), { "2027-01-30": 5, "2027-01-31": 1 });
 });
+
+// ---- Double-header check ----
+import { doubleHeader, defaultPair } from "../lib/view-model.mjs";
+import { pairBlock } from "../lib/views.mjs";
+
+const EM = String.fromCharCode(0x2014);
+const drive = { pairs: { "Biloxi|Gulfport": { miles: 23.1, minutes: 35 }, "Bay St. Louis|Biloxi": { miles: 28.8, minutes: 40 } } };
+const row = (id) => rows.find((r) => r.id === id);
+
+test("doubleHeader: earlier first in either order, gap, drive line", () => {
+  const a = doubleHeader(row("late"), row("early"), drive);
+  const b = doubleHeader(row("early"), row("late"), drive);
+  assert.deepEqual(a, b);
+  assert.equal(a.first.name, "P early");
+  assert.equal(a.first.town, "Biloxi");
+  assert.equal(a.first.timeText, "11:00 am");
+  assert.equal(a.first.statusLabel, "Confirmed");
+  assert.equal(a.second.town, "Gulfport");
+  assert.equal(a.gapText, "7 hours 30 minutes between roll times");
+  assert.equal(a.sameTown, false);
+  assert.equal(a.driveText, "About 23.1 miles, about 35 minutes by car with no traffic. An estimate: parade-day traffic, closed streets and parking take longer.");
+  assert.deepEqual(Object.keys(a).sort(), ["driveText", "first", "gapText", "sameTown", "second"]);
+});
+
+test("doubleHeader: gap wording", () => {
+  const at = (t) => ({ ...row("early"), id: "t", time: t, city: "Biloxi" });
+  const gap = (t1, t2) => doubleHeader(at(t1), at(t2), drive).gapText;
+  assert.equal(gap("11:00", "13:00"), "2 hours between roll times");
+  assert.equal(gap("11:00", "12:00"), "1 hour between roll times");
+  assert.equal(gap("11:00", "11:45"), "45 minutes between roll times");
+  assert.equal(gap("11:00", "12:05"), "1 hour 5 minutes between roll times");
+  assert.equal(gap("11:00", "11:01"), "1 minute between roll times");
+});
+
+test("doubleHeader: no time, same town, no table entry", () => {
+  const n = doubleHeader(row("zed"), row("early"), drive);
+  assert.equal(n.first.name, "P early");
+  assert.equal(n.gapText, null);
+  assert.equal(n.driveText, null); // Biloxi to Pascagoula is not in the table
+  const same = doubleHeader(row("early"), row("mid"), drive);
+  assert.equal(same.sameTown, true);
+  assert.equal(same.driveText, null);
+  assert.equal(same.gapText, "3 hours between roll times");
+  assert.equal(doubleHeader(row("early"), row("late"), null).driveText, null);
+  assert.equal(doubleHeader(row("early"), row("late"), undefined).gapText, "7 hours 30 minutes between roll times");
+});
+
+test("doubleHeader: a city written 'A and B' uses A; no judging words", () => {
+  const both = { ...row("late"), city: "Biloxi and Ocean Springs" };
+  const r = doubleHeader(row("early"), both, drive);
+  assert.equal(r.sameTown, true);
+  const text = JSON.stringify(doubleHeader(row("early"), row("late"), drive));
+  assert.doesNotMatch(text, /\b(can|cannot|enough|possible|impossible|tight|easy|make it|both)\b/i);
+});
+
+test("defaultPair", () => {
+  const d = dayInfo(rows, "2027-01-30");
+  assert.deepEqual(defaultPair(d).map((r) => r.id), ["early", "late"]); // mid is in early's town
+  const sameTowns = dayInfo(rows.filter((r) => r.city === "Biloxi"), "2027-01-30");
+  assert.deepEqual(defaultPair(sameTowns).map((r) => r.id), ["early", "mid"]);
+  assert.equal(defaultPair(dayInfo(rows, "2027-01-31")), null);
+  assert.equal(defaultPair(dayInfo(rows, "2027-03-01")), null);
+  const oneTimed = dayInfo(rows.filter((r) => ["early", "zed", "abe"].includes(r.id)), "2027-01-30");
+  assert.equal(defaultPair(oneTimed), null);
+});
+
+test("pairBlock: heading, selects, result, notes, escaping", () => {
+  const d = dayInfo(rows, "2027-01-30");
+  const result = doubleHeader(row("early"), row("late"), drive);
+  const h = pairBlock({ day: d, pair: ["early", "late"], result });
+  assert.match(h, /<h2>Two parades in one day<\/h2>/);
+  assert.equal((h.match(/<select/g) ?? []).length, 2);
+  assert.match(h, /<option value="early" selected>/);
+  assert.match(h, /<option value="late" selected>/);
+  assert.match(h, /data-form="pair"/);
+  assert.match(h, /11:00 am/);
+  assert.match(h, /Gulfport/);
+  assert.match(h, /7 hours 30 minutes between roll times/);
+  assert.match(h, /An estimate: parade-day traffic/);
+  assert.match(h, /Only the roll times are known\. How long each parade takes to pass is not\./);
+  assert.match(h, /Confirmed/);
+  assert.ok(!h.includes(EM));
+  const same = pairBlock({ day: d, pair: ["early", "mid"], result: doubleHeader(row("early"), row("mid"), drive) });
+  assert.match(same, /Both are in Biloxi\./);
+  assert.doesNotMatch(same, /by car/);
+});
+
+test("pairBlock: not busy or no result gives nothing; values are escaped", () => {
+  assert.equal(pairBlock({ day: dayInfo(rows, "2027-01-31"), pair: null, result: null }), "");
+  const evil = { ...parade("ev", 'X <b>"q"</b>', "2027-01-30", "12:00"), name: 'N <i>"q"</i>' };
+  const r2 = paradeRows({ ...data, parades: [...data.parades, evil] }, 2027, "2026-11-23");
+  const d = dayInfo(r2, "2027-01-30");
+  const ev = r2.find((r) => r.id === "ev");
+  const h = pairBlock({ day: d, pair: ["early", "ev"], result: doubleHeader(r2.find((r) => r.id === "early"), ev, drive) });
+  assert.ok(!h.includes("<i>") && !h.includes("<b>"));
+  assert.match(h, /&lt;i&gt;&quot;q&quot;&lt;\/i&gt;/);
+});
