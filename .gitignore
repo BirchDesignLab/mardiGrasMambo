@@ -43,3 +43,10 @@ Desktop.ini
 # Logs and temp
 *.log
 tmp/
+
+# Planning, research, handoff notes and agent instructions stay on this PC (private/docs/).
+# Only the code READMEs are tracked.
+*.md
+!worker/README.md
+!site/map/README.md
+!scripts/README.md
