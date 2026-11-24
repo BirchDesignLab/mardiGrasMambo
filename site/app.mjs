@@ -1,9 +1,9 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
-import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo } from "./lib/view-model.mjs";
+import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity } from "./lib/view-model.mjs";
 import { parseHash, dayHash, paradeHash, spotHash, fixHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
-import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, MAP_FAILED } from "./lib/views.mjs";
+import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
@@ -105,6 +105,8 @@ function render() {
     const counts = { total: state.rows.length };
     for (const k of ["confirmed", "reported", "expected"]) counts[k] = state.rows.filter((r) => r.status === k).length;
     html = aboutView({ config: state.config, build: state.build, counts });
+  } else if (route.view === "first-time") {
+    html = firstTimerView({ posted: postedByCity(state.data, state.year), year: state.year });
   } else if (route.view === "bingo") {
     html = bingoView({ card: readCard(readSaved(BINGO_KEY)) });
   } else if (route.view === "parked") {
@@ -121,7 +123,7 @@ function render() {
       html = paradeView({
         row, routeInfo: routeInfo(row, feature, state.year, { hasMap: feature !== null, parking }), config: state.config, spot: route.spot,
         mapLegend: feature ? mapLegend(feature) : null,
-        parking, hasRings: feature !== null,
+        parking, rules: rulesInfo(state.data, row, state.year), hasRings: feature !== null,
         dayOthers: (dayCounts(state.rows)[row.date] ?? 1) - 1,
       });
     } else {

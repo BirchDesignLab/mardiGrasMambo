@@ -118,3 +118,10 @@ h2 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
 .parked-arrow { display: grid; place-items: center; height: 8rem; font-size: 6rem; line-height: 1; }
 .parked-arrow span { display: inline-block; transition: transform .2s; }
 @media (prefers-reduced-motion: reduce) { .parked-arrow span { transition: none; } }
+
+/* First-timer card. */
+.first-time a { font-weight: 700; }
+.words dt { font-weight: 700; margin-top: .75rem; }
+.words dd { margin: 0; }
+.bring { padding-left: 1.5rem; }
+.posted-city { border-top: 1px solid var(--line); margin-top: 1rem; }
