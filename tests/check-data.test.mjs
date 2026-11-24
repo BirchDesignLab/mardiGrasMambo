@@ -363,3 +363,16 @@ test("drive times: a malformed table is reported, not thrown", () => {
   assert.ok(checkData(driveFixture().d, { driveTimes: [] }).length > 0);
   assert.ok(driveProblems((dt) => (dt.pairs = null)).length > 0);
 });
+
+test("rule 17: boxed-in area shape, when present", () => {
+  const ring = [[-88.8, 30.4], [-88.8, 30.41], [-88.79, 30.41], [-88.8, 30.4]];
+  const set = (over) => (f) => { f.routeFiles.g.properties.boxedIn = { kind: "loop", ring, review: "unreviewed", ...over }; };
+  assert.deepEqual(routeProblems(set({})), []);
+  assert.deepEqual(routeProblems(set({ kind: "shore", review: "developer-reviewed" })), []);
+  assertRouteProblem(set({ kind: "island" }), "g", "boxedIn kind");
+  assertRouteProblem(set({ review: "maybe" }), "g", "boxedIn review");
+  assertRouteProblem(set({ ring: ring.slice(0, 3) }), "g", "boxedIn ring");
+  assertRouteProblem(set({ ring: [[-88.8, 30.4], [-88.8, 30.41], [-88.79, 30.41], [-88.79, 30.4]] }), "g", "boxedIn ring must be closed");
+  assertRouteProblem(set({ ring: [[-88.8, 30.4], [-88.8, "x"], [-88.79, 30.41], [-88.8, 30.4]] }), "g", "boxedIn ring");
+  assertRouteProblem((f) => { f.routeFiles.g.properties.boxedIn = "yes"; }, "g", "boxedIn must be an object");
+});

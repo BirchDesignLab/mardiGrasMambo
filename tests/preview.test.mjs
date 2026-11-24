@@ -63,3 +63,24 @@ test("no em dash in the output", () => {
 test("an empty route list still renders", () => {
   assert.ok(previewHtml({ routes: [], parades }).includes("<html"));
 });
+
+test("a boxed-in area is listed with its kind and review, and drawn as a shaded polygon", () => {
+  const ring = [[-88.8, 30.4], [-88.8, 30.41], [-88.79, 30.41], [-88.8, 30.4]];
+  const html = previewHtml({
+    routes: [route({ boxedIn: { kind: "shore", ring, review: "unreviewed" } }), route({ group: "plain" })],
+    parades,
+  });
+  assert.ok(html.includes("Boxed in: shore"));
+  assert.ok(html.includes("L.polygon"));
+  assert.ok(html.includes("boxedIn"));
+  assert.equal(previewHtml({ routes: [route()], parades }).includes("Boxed in:"), false);
+});
+
+test("boxed-in values are HTML-escaped", () => {
+  const html = previewHtml({
+    routes: [route({ boxedIn: { kind: '<b>"x"</b>', ring: [], review: "<i>" } })],
+    parades,
+  });
+  assert.equal(html.includes("<b>"), false);
+  assert.equal(html.includes("<i>"), false);
+});
