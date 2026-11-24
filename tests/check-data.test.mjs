@@ -322,3 +322,44 @@ test("rule 22: time only on a closure, HH:MM or null, and not after the start", 
   // no year entry: the usual time (p1 is 12:00)
   assert.ok(hasProblem(noticeProblems({ year: 2030, time: "13:00" }), "later than the parade start"));
 });
+
+// ---- drive times ----------------------------------------------------------------------------
+function driveFixture() {
+  const d = fixture();
+  d.parades[1].city = "Other and Third";
+  const dt = {
+    built: "2026-11-24",
+    method: "Shortest road route at typical speeds, no traffic.",
+    attribution: "(c) OpenStreetMap contributors",
+    towns: { Town: [-89, 30], Other: [-88.9, 30.1] },
+    pairs: { "Other|Town": { miles: 12.3, minutes: 25 } },
+  };
+  return { d, dt };
+}
+const driveProblems = (mutate) => {
+  const { d, dt } = driveFixture();
+  mutate(dt, d);
+  return checkData(d, { driveTimes: dt });
+};
+
+test("drive times: absent file is fine, a full table is clean (a city written A and B uses A)", () => {
+  assert.deepEqual(checkData(driveFixture().d), []);
+  assert.deepEqual(driveProblems(() => {}), []);
+});
+
+test("drive times: a missing pair is reported by name", () => {
+  const found = driveProblems((dt) => delete dt.pairs["Other|Town"]);
+  assert.ok(found.some((p) => p.where === "drive-times.pairs" && p.problem.includes("Other|Town")), JSON.stringify(found));
+});
+
+test("drive times: entries need positive numbers", () => {
+  for (const bad of [{ miles: 0, minutes: 25 }, { miles: 3, minutes: -5 }, { miles: "3", minutes: 5 }, { miles: 3 }, null, { miles: NaN, minutes: 5 }]) {
+    const found = driveProblems((dt) => (dt.pairs["Other|Town"] = bad));
+    assert.ok(found.some((p) => p.where.includes("Other|Town")), JSON.stringify(bad));
+  }
+});
+
+test("drive times: a malformed table is reported, not thrown", () => {
+  assert.ok(checkData(driveFixture().d, { driveTimes: [] }).length > 0);
+  assert.ok(driveProblems((dt) => (dt.pairs = null)).length > 0);
+});

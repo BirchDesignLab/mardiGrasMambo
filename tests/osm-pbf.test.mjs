@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deflateSync } from "node:zlib";
-import { blobs, readWays, readNodes, extractStreets, streetsNamed, applyAliases, namesWithAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
+import { blobs, readWays, readNodes, readPlaces, extractRoads, extractStreets, streetsNamed, applyAliases, namesWithAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
 
 // ---- a minimal encoder, for the test only ---------------------------------------------------
 function varint(n) {
@@ -29,7 +29,7 @@ function blob(type, data, { raw = false } = {}) {
   return Buffer.concat([len, header, body]);
 }
 
-function block({ strings, nodes = [], ways = [] }) {
+function block({ strings, nodes = [], ways = [], plainNodes = [] }) {
   const table = Buffer.concat(strings.map((s) => bfield(1, Buffer.from(s))));
   const groups = [];
   if (nodes.length) {
@@ -38,8 +38,21 @@ function block({ strings, nodes = [], ways = [] }) {
       packedField(1, delta(nodes.map((n) => n.id))),
       packedField(8, delta(nodes.map((n) => unit(n.lat)))),
       packedField(9, delta(nodes.map((n) => unit(n.lon)))),
+      ...(nodes.some((n) => n.tags)
+        ? [packedField(10, nodes.flatMap((n) => [...(n.tags ?? []).flatMap(([k, v]) => [strings.indexOf(k), strings.indexOf(v)]), 0]))]
+        : []),
     ]);
     groups.push(bfield(2, bfield(2, dense)));
+  }
+  for (const n of plainNodes) {
+    const node = Buffer.concat([
+      vfield(1, zig(n.id)),
+      packedField(2, n.tags.map(([k]) => strings.indexOf(k))),
+      packedField(3, n.tags.map(([, v]) => strings.indexOf(v))),
+      vfield(8, zig(Math.round(n.lat * 1e7))),
+      vfield(9, zig(Math.round(n.lon * 1e7))),
+    ]);
+    groups.push(bfield(2, bfield(1, node)));
   }
   for (const w of ways) {
     const way = Buffer.concat([
@@ -149,4 +162,63 @@ test("bridgeGaps: joins two pieces of one street that end close together, and no
 
 test("a truncated file is refused", () => {
   assert.throws(() => [...blobs(file.subarray(0, 3))], /truncated/);
+});
+
+// ---- places and roads -----------------------------------------------------------------------
+const pStrings = ["", "place", "city", "town", "name", "Biloxi", "Gulfport", "Ocean Springs", "highway", "residential", "motorway", "footway", "maxspeed", "45 mph", "oneway", "yes", "-1", "building"];
+const pNodes = [
+  { id: 10, lon: -88.88, lat: 30.39, tags: [["place", "city"], ["name", "Biloxi"]] },
+  { id: 11, lon: -89.09, lat: 30.37, tags: [["place", "town"]] }, // no name
+  { id: 12, lon: -89.1, lat: 30.38, tags: [["name", "Gulfport"]] }, // no place
+  { id: 13, lon: -88.9, lat: 30.4, tags: [["highway", "residential"]] },
+  { id: 14, lon: -88.89, lat: 30.4 }, // no tags at all
+];
+const pPlain = [{ id: 15, lon: -88.83, lat: 30.41, tags: [["place", "town"], ["name", "Ocean Springs"]] }];
+const roadWays = [
+  { id: 200, tags: [["highway", "residential"], ["maxspeed", "45 mph"], ["oneway", "yes"]], refs: [10, 13] },
+  { id: 201, tags: [["highway", "motorway"], ["oneway", "-1"]], refs: [13, 14] },
+  { id: 202, tags: [["highway", "footway"]], refs: [10, 14] },
+  { id: 203, tags: [["building", "yes"]], refs: [10, 14] },
+  { id: 204, tags: [["highway", "residential"]], refs: [14, 15] },
+];
+const pFile = Buffer.concat([
+  blob("OSMHeader", Buffer.alloc(0), { raw: true }),
+  blob("OSMData", block({ strings: pStrings, nodes: pNodes, plainNodes: pPlain })),
+  blob("OSMData", block({ strings: pStrings, ways: roadWays })),
+]);
+
+test("readPlaces: dense and plain nodes with both a place and a name", () => {
+  const seen = [];
+  readPlaces(pFile, (p) => seen.push(p));
+  assert.deepEqual(seen.map((p) => [p.id, p.name, p.place]), [
+    [10, "Biloxi", "city"],
+    [15, "Ocean Springs", "town"],
+  ]);
+  assert.ok(Math.abs(seen[0].lon - -88.88) < 1e-6 && Math.abs(seen[0].lat - 30.39) < 1e-6);
+  assert.ok(Math.abs(seen[1].lon - -88.83) < 1e-6 && Math.abs(seen[1].lat - 30.41) < 1e-6);
+});
+
+test("readPlaces: a file with no tagged nodes yields nothing", () => {
+  const seen = [];
+  readPlaces(file, (p) => seen.push(p));
+  assert.deepEqual(seen, []);
+});
+
+test("extractRoads: drivable ways only, with tags and geometry", () => {
+  const roads = extractRoads(pFile, coast);
+  assert.deepEqual(roads.map((r) => r.id), [200, 201, 204]);
+  const [a, b, c] = roads;
+  assert.equal(a.highway, "residential");
+  assert.equal(a.maxspeed, "45 mph");
+  assert.equal(a.oneway, "yes");
+  assert.deepEqual(a.nodes, [10, 13]);
+  assert.equal(a.geometry.length, 2);
+  assert.ok(Math.abs(a.geometry[0][0] - -88.88) < 1e-6);
+  assert.equal(b.oneway, "-1");
+  assert.equal(b.maxspeed, "");
+  assert.equal(c.oneway, "");
+});
+
+test("extractRoads: a way with no node in the box is left out", () => {
+  assert.deepEqual(extractRoads(pFile, [40, -80, 41, -79]), []);
 });
