@@ -1,5 +1,7 @@
 # Parade Day (working name)
 
+[![CI](https://github.com/BirchDesignLab/mardiGrasMambo/actions/workflows/ci.yml/badge.svg)](https://github.com/BirchDesignLab/mardiGrasMambo/actions/workflows/ci.yml)
+
 Every Mardi Gras parade on the Mississippi Gulf Coast (Hancock, Harrison and Jackson counties) on one phone page. It works with no signal. **Not official**: parades get moved and rained out, so check each parade's own source on the day.
 
 ## Where it stands
@@ -54,7 +56,14 @@ Routes are traced from OpenStreetMap street data with no network calls. Once a y
 
 ## Checks
 
-CI runs on every pull request and every push to `main`: the tests, the data check, the build, a copy check over every tracked file (no em dashes or broken characters), and a check of the built site (no email addresses, phone numbers or local paths, "Not official" on the page).
+CI runs four checks side by side on every pull request and every push to `main`, each with its own section on the run's summary page. On a pull request one comment gathers them all and is edited in place on each push. Nothing is installed: Node and Chrome come with the runner.
+
+- **Code and data**: the tests, the data check, the build, a copy check over every tracked file (no em dashes or broken characters), and a check of the built site (no email addresses, phone numbers or local paths, "Not official" on the page).
+- **Season dashboard**: a calendar of every parade, a timeline by county, how many dates are confirmed, reported or expected, how much of the yearly hand work is done (dates, route reviews, notices), how fresh the sources are, and what the change does to the data.
+- **Phone budget**: what a phone saves on its first visit to work with no signal, gzipped, against a budget, and what the change adds or saves.
+- **Real phone, then no signal**: headless Chrome loads the built site on throttled 4G with a slower CPU and times the list; then on two phone sizes, dark mode and a desktop it checks the page fits, says "Not official", passes basic accessibility checks and opens a parade on a tap. Then it switches the web server off and walks the list, a parade, a day and the About page from what the phone saved. Screenshots are kept with the run.
+
+Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-report.mjs`, `node scripts/ci/budget.mjs` and `node scripts/ci/phone.mjs` (the last two after `npm run build`).
 
 Before publishing, by hand: `npm run build`, then `node scripts/check-dist.mjs <word list file>`.
 
