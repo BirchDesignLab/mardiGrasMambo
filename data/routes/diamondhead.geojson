@@ -4,7 +4,7 @@
     "group": "diamondhead",
     "town": "Diamondhead",
     "year": 2026,
-    "review": "unreviewed",
+    "review": "developer-reviewed",
     "directionKnown": true,
     "lengthMiles": 1.88,
     "legs": [
@@ -34,7 +34,7 @@
         "lengthMiles": 0.69
       }
     ],
-    "defHash": "019be520437edc12",
+    "defHash": "70c02e647d0c2712",
     "attribution": "© OpenStreetMap contributors",
     "boxedIn": {
       "streets": [
