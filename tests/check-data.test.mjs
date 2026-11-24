@@ -363,3 +363,23 @@ test("drive times: a malformed table is reported, not thrown", () => {
   assert.ok(checkData(driveFixture().d, { driveTimes: [] }).length > 0);
   assert.ok(driveProblems((dt) => (dt.pairs = null)).length > 0);
 });
+
+test("rule 17: boxed-in streets shape, when present", () => {
+  const streets = [[[-88.8, 30.4], [-88.8, 30.41]], [[-88.79, 30.4], [-88.79, 30.41], [-88.78, 30.41]]];
+  const set = (over) => (f) => { f.routeFiles.g.properties.boxedIn = { streets, metres: 250, review: "unreviewed", ...over }; };
+  assert.deepEqual(routeProblems(set({})), []);
+  assert.deepEqual(routeProblems(set({ review: "developer-reviewed" })), []);
+  assertRouteProblem(set({ review: "maybe" }), "g", "boxedIn review");
+  assertRouteProblem(set({ streets: [] }), "g", "boxedIn streets");
+  assertRouteProblem(set({ streets: "x" }), "g", "boxedIn streets");
+  assertRouteProblem(set({ streets: [[[-88.8, 30.4]]] }), "g", "boxedIn streets");
+  assertRouteProblem(set({ streets: [[[-88.8, 30.4], [-88.8, "x"]]] }), "g", "boxedIn streets");
+  assertRouteProblem(set({ metres: 0 }), "g", "boxedIn metres");
+  assertRouteProblem(set({ metres: "5" }), "g", "boxedIn metres");
+  assertRouteProblem((f) => { f.routeFiles.g.properties.boxedIn = "yes"; }, "g", "boxedIn must be an object");
+});
+
+test("rule 17: a route file with no properties is reported, not thrown", () => {
+  assert.ok(routeProblems((f) => { delete f.routeFiles.g.properties; }).length > 0);
+  assert.ok(routeProblems((f) => { f.routeFiles.g = {}; }).length > 0);
+});

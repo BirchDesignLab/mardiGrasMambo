@@ -6,6 +6,7 @@
 // it asks the public street-data service instead (cached in .cache/street-data/).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { buildLine } from "../lib/route-line.mjs";
+import { carryBoxedIn } from "../lib/boxed-in-build.mjs";
 import { fetchStreets, routeStreetNames, defHash } from "../lib/street-data.mjs";
 import { streetsNamed, applyAliases, namesWithAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
 
@@ -45,9 +46,16 @@ for (const group of groups) {
     if (!def) throw new Error("no such route in data/route-defs.json");
     const ways = await streetsFor(def);
     const line = buildLine(def, ways);
+    const outFile = new URL(`${group}.geojson`, outDir);
+    let earlier;
+    try {
+      earlier = JSON.parse(readFileSync(outFile, "utf8")).properties;
+    } catch {
+      earlier = undefined;
+    }
     const feature = {
       type: "Feature",
-      properties: {
+      properties: carryBoxedIn(earlier, {
         group,
         town: def.town,
         year: def.year,
@@ -57,10 +65,10 @@ for (const group of groups) {
         legs: line.legs.map((l) => ({ ...l, lengthMiles: round2(l.lengthMiles) })),
         defHash: defHash(def),
         attribution: "\u00a9 OpenStreetMap contributors",
-      },
+      }),
       geometry: { type: "LineString", coordinates: line.coordinates },
     };
-    writeFileSync(new URL(`${group}.geojson`, outDir), JSON.stringify(feature, null, 2) + "\n");
+    writeFileSync(outFile, JSON.stringify(feature, null, 2) + "\n");
     console.log(`${group}: ${feature.properties.lengthMiles} miles`);
     traced++;
   } catch (e) {

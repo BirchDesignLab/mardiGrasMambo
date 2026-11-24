@@ -9,6 +9,8 @@ Step 1, the smallest useful version, is built and **not yet live**. The target i
 - A list of the season's 26 parades, and a page for each one: date and start time with its source and the date it was checked, the route in words, and the route on an offline map.
 - Every date is labeled: confirmed (read on the organiser's or city's page), expected (worked out from the parade's usual slot), or last year's.
 - Published street closures, bus changes and tow rules, each with its season and source, plus walking-distance rings around the route.
+- A page for each busy day: every parade's roll time on one scale, and a two-parade check that shows both roll times, the gap and an estimated drive time between the towns (no traffic). It does not guess how long a parade lasts.
+- Boxed-in streets: the streets a route cuts off from the rest of town, marked on the map and labeled as an estimate. With your location, whether you look to be on one, or which side of the route you are on.
 - Add to calendar, share a parade, share your spot.
 - After the first visit it works with no signal. A new version waits until the visitor taps Reload.
 - A "Something wrong?" form and the small worker behind it. Built, not deployed; the form stays hidden until the worker has an address.
@@ -39,6 +41,7 @@ To try the "Something wrong?" form on this machine with nothing sent anywhere: `
 | `data/route-defs.json` | Each route written as a start corner and "along this street to that one". |
 | `data/routes/` | The traced route lines (GeoJSON). Each is `unreviewed` until checked by hand. |
 | `data/site.json` | Name, tagline, the page's address and the report form's settings. |
+| `data/drive-times.json` | Road distance and driving time between parade towns, worked out by `scripts/build-drive-times.mjs`. |
 | `lib/` | The code: dates and seasons, the view model, the screens as HTML text, calendar files, links, offline caching, map data, route tracing, the report rules, the checkers. |
 | `site/` | The page shell, styles, service worker and map glue that the build copies. |
 | `worker/` | The report service, its own small project. `worker/README.md` has its go-live steps. |
