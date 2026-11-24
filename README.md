@@ -1,0 +1,72 @@
+# Parade Day (working name)
+
+Every Mardi Gras parade on the Mississippi Gulf Coast (Hancock, Harrison and Jackson counties) on one phone page. It works with no signal. **Not official**: parades get moved and rained out, so check each parade's own source on the day.
+
+## Where it stands
+
+Step 1, the smallest useful version, is built and **not yet live**. The target is to be live before the first parade of the 2027 season.
+
+- A list of the season's 26 parades, and a page for each one: date and start time with its source and the date it was checked, the route in words, and the route on an offline map.
+- Every date is labeled: confirmed (read on the organiser's or city's page), expected (worked out from the parade's usual slot), or last year's.
+- Published street closures, bus changes and tow rules, each with its season and source, plus walking-distance rings around the route.
+- Add to calendar, share a parade, share your spot.
+- After the first visit it works with no signal. A new version waits until the visitor taps Reload.
+- A "Something wrong?" form and the small worker behind it. Built, not deployed; the form stays hidden until the worker has an address.
+
+Not built yet: sightings, estimated times, parking reports, and the rest of the backend (Step 2). Open work is tracked as issues on the project board.
+
+## Run it
+
+Needs Node 22 or later. There are no dependencies to install.
+
+```sh
+npm test          # all tests
+npm run check     # validate data/parades.json
+npm run season    # print a season (node scripts/season.mjs 2027)
+npm run build     # write dist/
+npm run serve     # serve dist/ on this machine, http://localhost:4174/
+```
+
+The map needs files that are not in this repo. Without them the build still works and each parade page shows its route in words only. `site/map/README.md` says what they are and how to fetch them.
+
+To try the "Something wrong?" form on this machine with nothing sent anywhere: `node scripts/serve-fake-reports.mjs`.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `data/parades.json` | The parades, one entry each, with sources, checked dates and notices. |
+| `data/route-defs.json` | Each route written as a start corner and "along this street to that one". |
+| `data/routes/` | The traced route lines (GeoJSON). Each is `unreviewed` until checked by hand. |
+| `data/site.json` | Name, tagline, the page's address and the report form's settings. |
+| `lib/` | The code: dates and seasons, the view model, the screens as HTML text, calendar files, links, offline caching, map data, route tracing, the report rules, the checkers. |
+| `site/` | The page shell, styles, service worker and map glue that the build copies. |
+| `worker/` | The report service, its own small project. `worker/README.md` has its go-live steps. |
+| `scripts/` | Build, check, trace and serve tools, plus dated one-off scripts. See `scripts/README.md`. |
+| `tests/` | Tests for all of the above, run with `npm test`. |
+
+## Routes
+
+Routes are traced from OpenStreetMap street data with no network calls. Once a year: download the state street file (see the top of `scripts/build-street-extract.mjs`), run that script, then `node scripts/trace-routes.mjs`. When a route fails, `node scripts/find-streets.mjs` shows how the open data spells a street and what it meets. To look at the lines: `node scripts/preview-routes.mjs`, then `node scripts/serve-preview.mjs`, then open `http://localhost:4173/`.
+
+## Checks
+
+CI runs on every pull request and every push to `main`: the tests, the data check, the build, a copy check over every tracked file (no em dashes or broken characters), and a check of the built site (no email addresses, phone numbers or local paths, "Not official" on the page).
+
+Before publishing, by hand: `npm run build`, then `node scripts/check-dist.mjs <word list file>`.
+
+## Rules for anything a visitor sees
+
+- It is not official, and it says so.
+- Every date shows its source and the date it was checked.
+- Anything estimated is labeled as an estimate every time it appears.
+- No claim of live tracking unless a real position is on the screen, with its age.
+- First aid and lost-child stations appear only where an official source posts them.
+
+## Free to run
+
+No paid services. The page is static files; the report worker fits a free tier.
+
+## Data credits
+
+Map and street data: (c) OpenStreetMap contributors, Open Database License. Map styles from Protomaps basemaps (BSD-3-Clause). Parade dates, routes and notices come from each organiser's, city's and transit authority's own pages, linked from each entry.
