@@ -1,5 +1,8 @@
-# Runs on every pull request and every push to main. No dependencies to install.
-# The map files are not in the repo, so the build here shows routes in words only.
+# Four checks run side by side on every pull request and every push to main. Each writes its own
+# section to the run's summary page; on a pull request, one comment gathers them all and is edited
+# in place on each push. Nothing to install: Node and Chrome come with the runner.
+#
+# The map files are not in the repo, so the builds here show routes in words only.
 #
 # The private word list is optional: store it as the repository secret WORD_LIST (one regular
 # expression per line). Without it, the copy checks still catch em dashes, broken characters,
@@ -10,6 +13,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,34 +23,140 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  code:
+    name: Code and data
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-
-      - name: Tests
-        run: npm test
-
-      - name: Parade data
-        run: npm run check
-
-      - name: Build
-        run: npm run build
-
       - name: Word list
         env:
           WORD_LIST: ${{ secrets.WORD_LIST }}
         run: |
-          printf '%s\n' "$WORD_LIST" > "$RUNNER_TEMP/words.txt"
-          if [ -z "$WORD_LIST" ]; then echo "::notice::WORD_LIST secret not set; word-list matches are not checked."; fi
+          if [ -n "$WORD_LIST" ]; then
+            printf '%s\n' "$WORD_LIST" > "$RUNNER_TEMP/words.txt"
+            echo "WORD_LIST_FILE=$RUNNER_TEMP/words.txt" >> "$GITHUB_ENV"
+          else
+            echo "::notice::WORD_LIST secret not set; word-list matches are not checked."
+          fi
+      - name: Tests, parade data, build, public copy, built site
+        run: node scripts/ci/code.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: report-code
+          path: ci-out/report-code.md
+          if-no-files-found: ignore
 
-      - name: Public copy (every tracked file)
-        run: node scripts/check-public-copy.mjs "$RUNNER_TEMP/words.txt" 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+  season:
+    name: Season dashboard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the parent is main's tip, to show what this change does to the data
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Calendar, readiness, sources, data changes
+        env:
+          BASE_REF: HEAD^1
+        run: node scripts/ci/season-report.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: report-season
+          path: ci-out/report-season.md
+          if-no-files-found: ignore
 
-      - name: Built site
-        run: node scripts/check-dist.mjs "$RUNNER_TEMP/words.txt" --allow-unset-origin
+  budget:
+    name: Phone budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build this change and main
+        run: |
+          npm run build
+          git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+          (cd "$RUNNER_TEMP/base" && node scripts/build-site.mjs) || echo "::notice::main did not build; no comparison."
+      - name: What a phone saves to work offline, gzipped
+        env:
+          BASE_DIST: ${{ runner.temp }}/base/dist
+        run: node scripts/ci/budget.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: report-budget
+          path: ci-out/report-budget.md
+          if-no-files-found: ignore
+
+  phone:
+    name: Real phone, then no signal
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build
+        run: npm run build
+      - name: Slow 4G, four devices, then the server switched off
+        run: node scripts/ci/phone.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: phone-screenshots
+          path: ci-out/*.png
+          retention-days: 14
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: report-phone
+          path: ci-out/report-phone.md
+          if-no-files-found: ignore
+
+  comment:
+    name: Pull request comment
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: [code, season, budget, phone]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/ci
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: report-*
+          path: ci-out
+          merge-multiple: true
+      - name: Post or update the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULT_CODE: ${{ needs.code.result }}
+          RESULT_SEASON: ${{ needs.season.result }}
+          RESULT_BUDGET: ${{ needs.budget.result }}
+          RESULT_PHONE: ${{ needs.phone.result }}
+        run: node scripts/ci/pr-comment.mjs
