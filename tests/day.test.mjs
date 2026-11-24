@@ -164,3 +164,27 @@ test("pairBlock: not busy or no result gives nothing; values are escaped", () =>
   assert.ok(!h.includes("<i>") && !h.includes("<b>"));
   assert.match(h, /&lt;i&gt;&quot;q&quot;&lt;\/i&gt;/);
 });
+
+import { hourLabel, scaleRow } from "../lib/views.mjs";
+
+test("hourLabel: hours past midnight read am", () => {
+  assert.equal(hourLabel(12), "12 pm");
+  assert.equal(hourLabel(23), "11 pm");
+  assert.equal(hourLabel(24), "12 am");
+  assert.equal(hourLabel(25), "1 am");
+  assert.equal(hourLabel(0), "12 am");
+});
+
+test("scaleRow: a late parade's scale runs past midnight with the right labels", () => {
+  const html = scaleRow({ startHour: 21, endHour: 25 });
+  assert.ok(html.includes(">9 pm<"));
+  assert.ok(html.includes(">12 am<"));
+  assert.ok(html.includes(">1 am<"));
+  assert.ok(!html.includes(">1 pm<"));
+});
+
+test("scaleRow: a scale with no width shows one label and no NaN", () => {
+  const html = scaleRow({ startHour: 13, endHour: 13 });
+  assert.ok(!html.includes("NaN"));
+  assert.ok(html.includes(">1 pm<"));
+});
