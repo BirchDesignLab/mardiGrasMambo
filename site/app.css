@@ -78,3 +78,19 @@ h2 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
 .fix-sent, .check-note { color: var(--muted); }
 /* The trap: off screen, not display:none, and skipped by keyboards and screen readers. */
 .trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* The list's date headings and the day page. The strip is a list first; the bars only add to it. */
+.date-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-top: 1.25rem; }
+.date-row h2 { margin: 0; font-size: 1.125rem; }
+.see-day, .also-day a { display: inline-block; min-height: 44px; line-height: 44px; }
+.day-strip { list-style: none; margin: 0; padding: 0; }
+.day-strip li { display: grid; gap: .125rem; padding: .75rem 0; border-top: 1px solid var(--line); }
+.day-strip .roll { font-weight: 700; }
+.day-strip .city { color: var(--muted); }
+.track { display: block; height: .75rem; border: 1px solid var(--fg); border-radius: .25rem; }
+.marker { display: block; height: 100%; background: var(--fg); }
+.scale { position: relative; height: 1.5rem; margin-bottom: 1rem; font-size: .875rem; color: var(--muted); }
+.scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.scale span:first-child { transform: none; }
+.scale span:last-child { transform: translateX(-100%); }
+.day-untimed { padding-left: 1.25rem; }

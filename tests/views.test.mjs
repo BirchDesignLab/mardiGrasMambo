@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { paradeRows, cityList, tagList, routeInfo } from "../lib/view-model.mjs";
+import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView,
+  esc, listView, paradeView, dayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView,
 } from "../lib/views.mjs";
 
 const EM = String.fromCharCode(0x2014);
@@ -391,4 +391,87 @@ test("fixView and unsentBarView: no em dash, no claim of live tracking", () => {
     assert.ok(!o.includes(EM));
     assert.doesNotMatch(o, /\blive\b/i);
   }
+});
+
+const dayData = {
+  sources: { s1: { name: "Src", url: "https://example.org/1" } },
+  parades: [
+    parade("x1", { name: 'Evil <b>"x"</b>', city: 'Bay <i>"St"</i>', years: { "2027": { date: "2027-02-06", time: "11:00", status: "confirmed", sources: ["s1"], checked: "2026-11-02" } } }),
+    parade("x2", { name: "Second", city: "Gulfport", years: { "2027": { date: "2027-02-06", time: "16:00", status: "reported", sources: ["s1"], checked: "2026-11-02" } } }),
+    parade("x3", { name: "Third", city: "Biloxi", usualTime: null, years: { "2027": { date: "2027-02-06", time: null, status: "expected", sources: [], checked: null } } }),
+    parade("x4", { name: "Lonely", city: "Biloxi", years: { "2027": { date: "2027-02-07", time: "10:00", status: "confirmed", sources: ["s1"], checked: "2026-11-02" } } }),
+  ],
+};
+const dayRows = paradeRows(dayData, 2027, "2026-11-23");
+
+test("dayView: heading, summary, strip as a list, untimed, closing lines", () => {
+  const day = dayInfo(dayRows, "2027-02-06");
+  const h = dayView({ day, config, pairBlock: "<p>PAIR</p>" });
+  assert.match(h, /<h1>Sat, Feb 6, 2027<\/h1>/);
+  assert.match(h, /3 parades in 3 towns/);
+  assert.match(h, /<ol class="day-strip">/);
+  assert.equal((h.match(/<li/g) ?? []).length, 3); // two timed, one untimed
+  assert.match(h, /11:00 am/);
+  assert.match(h, /4:00 pm/);
+  assert.match(h, /href="#\/p\/x1"/);
+  assert.match(h, /Confirmed/);
+  assert.match(h, /Reported/);
+  assert.match(h, /width:0%/);
+  assert.match(h, /width:83.3%/);
+  assert.match(h, /Time not published:/);
+  assert.match(h, /href="#\/p\/x3"/);
+  assert.ok(h.indexOf("Time not published:") < h.indexOf("PAIR"));
+  assert.ok(h.indexOf("PAIR") < h.indexOf("Times are roll times, when the first float leaves. Parades get moved and rained out. Check each parade&#39;s source on the day."));
+  assert.match(h, /<a href="#\/">Back to all parades<\/a>/);
+});
+
+test("dayView: hour scale labels, no pair block by default, escaping, no em dash", () => {
+  const day = dayInfo(dayRows, "2027-02-06");
+  const h = dayView({ day, config });
+  assert.match(h, /data-scale/);
+  for (const t of ["11 am", "12 pm", "3 pm", "4 pm"]) assert.ok(h.includes(t), t);
+  assert.ok(!h.includes('<b>"x"</b>'));
+  assert.match(h, /Evil &lt;b&gt;&quot;x&quot;&lt;\/b&gt;/);
+  assert.match(h, /Bay &lt;i&gt;&quot;St&quot;&lt;\/i&gt;/);
+  assert.ok(!h.includes(EM));
+  assert.doesNotMatch(h, /undefined/);
+});
+
+test("dayView: a day with no parades, a day with no times", () => {
+  const none = dayView({ day: dayInfo(dayRows, "2027-03-03"), config });
+  assert.match(none, /No parades on this day\./);
+  assert.match(none, /Back to all parades/);
+  const untimedOnly = dayView({ day: dayInfo(dayRows.filter((r) => r.id === "x3"), "2027-02-06"), config });
+  assert.match(untimedOnly, /Time not published:/);
+  assert.doesNotMatch(untimedOnly, /day-strip/);
+});
+
+test("listView: date headings and See the day links", () => {
+  const h = listView({ rows: dayRows, cities: [], tags: [], filters, year: 2027, config });
+  assert.match(h, /<h2>Sat, Feb 6, 2027<\/h2>/);
+  assert.match(h, /<h2>Sun, Feb 7, 2027<\/h2>/);
+  assert.equal((h.match(/See the day/g) ?? []).length, 1);
+  assert.match(h, /href="#\/day\/2027-02-06"/);
+  assert.doesNotMatch(h, /href="#\/day\/2027-02-07"/);
+  assert.equal((h.match(/<li/g) ?? []).length, 4);
+  // filtered down to one parade that day: no link
+  const one = listView({ rows: dayRows.filter((r) => r.id !== "x2" && r.id !== "x3"), cities: [], tags: [], filters, year: 2027, config });
+  assert.doesNotMatch(one, /See the day/);
+  assert.ok(!h.includes(EM));
+});
+
+test("paradeView: also this day", () => {
+  const row = dayRows.find((r) => r.id === "x1");
+  const info = routeInfo(row, null, 2027);
+  const h = paradeView({ row, routeInfo: info, config, spot: null, dayOthers: 2 });
+  assert.match(h, /Also this day: 2 other parades\. <a href="#\/day\/2027-02-06">See the day<\/a>\./);
+  const one = paradeView({ row, routeInfo: info, config, spot: null, dayOthers: 1 });
+  assert.match(one, /Also this day: 1 other parade\./);
+  for (const n of [0, undefined]) {
+    assert.doesNotMatch(paradeView({ row, routeInfo: info, config, spot: null, dayOthers: n }), /Also this day/);
+  }
+});
+
+test("pageTitle: day view", () => {
+  assert.equal(pageTitle({ view: "day", date: "2027-02-06" }, null, config), `Sat, Feb 6, 2027 | ${config.name}`);
 });

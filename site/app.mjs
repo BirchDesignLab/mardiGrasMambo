@@ -1,9 +1,9 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
-import { currentSeasonYear, paradeRows, filterRows, cityList, tagList, routeInfo, parkingInfo } from "./lib/view-model.mjs";
+import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, cityList, tagList, routeInfo, parkingInfo } from "./lib/view-model.mjs";
 import { parseHash, paradeHash, spotHash, fixHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
-import { listView, paradeView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, MAP_FAILED } from "./lib/views.mjs";
+import { listView, paradeView, dayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend } from "./lib/map-data.mjs";
 
@@ -87,6 +87,8 @@ function render() {
     const counts = { total: state.rows.length };
     for (const k of ["confirmed", "reported", "expected"]) counts[k] = state.rows.filter((r) => r.status === k).length;
     html = aboutView({ config: state.config, build: state.build, counts });
+  } else if (route.view === "day") {
+    html = dayView({ day: dayInfo(state.rows, route.date), config: state.config, pairBlock: "" });
   } else if (route.view === "parade") {
     row = state.rows.find((r) => r.id === route.id) ?? null;
     if (row) {
@@ -96,6 +98,7 @@ function render() {
         row, routeInfo: routeInfo(row, feature, state.year), config: state.config, spot: route.spot,
         mapLegend: feature ? mapLegend(feature) : null,
         parking: parkingInfo(state.data, row, state.year), hasRings: feature !== null,
+        dayOthers: (dayCounts(state.rows)[row.date] ?? 1) - 1,
       });
     } else {
       html = notFoundView();
