@@ -1,16 +1,16 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
-import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, cityList, tagList, routeInfo, parkingInfo } from "./lib/view-model.mjs";
-import { parseHash, paradeHash, spotHash, fixHash, reportAddress } from "./lib/links.mjs";
+import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo } from "./lib/view-model.mjs";
+import { parseHash, dayHash, paradeHash, spotHash, fixHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
-import { listView, paradeView, dayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, MAP_FAILED } from "./lib/views.mjs";
+import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend } from "./lib/map-data.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
 const notices = document.getElementById("notices");
-const state = { data: null, routes: null, config: null, build: null, year: 0, today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
+const state = { drive: null, data: null, routes: null, config: null, build: null, year: 0, today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
 let current = null;
 let mapHandle = null; // the map on the page now, if any
 let renderCount = 0;
@@ -32,6 +32,8 @@ async function load() {
   };
   [state.data, state.routes, state.config, state.build] = await Promise.all(
     ["data/parades.json", "data/routes.json", "data/site.json", "build.json"].map(get));
+  // Drive times are optional: without the file the drive line is left out.
+  state.drive = await fetch("data/drive-times.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   state.today = todayIn(state.config.timeZone);
   state.year = currentSeasonYear(state.data, state.today);
   state.rows = paradeRows(state.data, state.year, state.today);
@@ -74,6 +76,15 @@ function startMap(feature, spot, turn) {
     .catch(failed);
 }
 
+// The pair named in the address when both are on this day and differ, else the default pair.
+function dayPairBlock(day, ids) {
+  const all = [...day.timed, ...day.untimed];
+  const named = ids ? ids.map((id) => all.find((r) => r.id === id)) : [];
+  const chosen = named.length === 2 && named[0] && named[1] && named[0] !== named[1] ? named : defaultPair(day);
+  if (!chosen) return "";
+  return pairBlock({ day, pair: chosen.map((r) => r.id), result: doubleHeader(chosen[0], chosen[1], state.drive) });
+}
+
 function render() {
   const route = parseHash(location.hash);
   const turn = ++renderCount;
@@ -88,7 +99,8 @@ function render() {
     for (const k of ["confirmed", "reported", "expected"]) counts[k] = state.rows.filter((r) => r.status === k).length;
     html = aboutView({ config: state.config, build: state.build, counts });
   } else if (route.view === "day") {
-    html = dayView({ day: dayInfo(state.rows, route.date), config: state.config, pairBlock: "" });
+    const day = dayInfo(state.rows, route.date);
+    html = dayView({ day, config: state.config, pairBlock: dayPairBlock(day, route.pair) });
   } else if (route.view === "parade") {
     row = state.rows.find((r) => r.id === route.id) ?? null;
     if (row) {
@@ -406,6 +418,13 @@ document.addEventListener("click", (e) => {
 document.addEventListener("change", (e) => {
   const form = e.target.closest("[data-form='filters']");
   if (form) onFilter(form, e.target);
+});
+
+document.addEventListener("change", (e) => {
+  const form = e.target.closest?.("[data-form='pair']");
+  if (!form || parseHash(location.hash).view !== "day") return;
+  const f = new FormData(form);
+  location.hash = dayHash(parseHash(location.hash).date, [f.get("a"), f.get("b")]);
 });
 
 document.addEventListener("submit", (e) => {

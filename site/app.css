@@ -94,3 +94,8 @@ h2 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
 .scale span:first-child { transform: none; }
 .scale span:last-child { transform: translateX(-100%); }
 .day-untimed { padding-left: 1.25rem; }
+.pair select { font: inherit; min-height: 44px; max-width: 100%; }
+.pair label { display: block; margin: .5rem 0; }
+.pair-result { list-style: none; margin: 0; padding: 0; }
+.pair-result li { padding: .5rem 0; border-top: 1px solid var(--line); }
+.pair-result .city { color: var(--muted); }
