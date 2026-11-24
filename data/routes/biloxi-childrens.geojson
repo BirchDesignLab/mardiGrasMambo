@@ -6,12 +6,12 @@
     "year": 2026,
     "review": "unreviewed",
     "directionKnown": true,
-    "lengthMiles": 0.35,
+    "lengthMiles": 0.46,
     "legs": [
       {
         "along": "Howard Avenue",
         "to": "Lameuse Street",
-        "lengthMiles": 0.3
+        "lengthMiles": 0.41
       },
       {
         "along": "Lameuse Street",
@@ -19,12 +19,32 @@
         "lengthMiles": 0.05
       }
     ],
-    "defHash": "a0450d680244665d",
+    "defHash": "5235f42875e4f123",
     "attribution": "© OpenStreetMap contributors"
   },
   "geometry": {
     "type": "LineString",
     "coordinates": [
+      [
+        -88.893985,
+        30.397313
+      ],
+      [
+        -88.8932629,
+        30.3972047
+      ],
+      [
+        -88.892852,
+        30.397143
+      ],
+      [
+        -88.892815,
+        30.397137
+      ],
+      [
+        -88.8926039,
+        30.3971043
+      ],
       [
         -88.8922008,
         30.3970418
