@@ -1,0 +1,40 @@
+name: Something wrong with a parade
+description: A date, time, route, closure or other fact on the page is wrong or out of date.
+title: "Wrong info: "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. Someone reads every report before anything changes. Please do not put your name, phone number or email here.
+  - type: input
+    id: parade
+    attributes:
+      label: Which parade?
+      placeholder: "Krewe of Gemini, Gulfport"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about?
+      options:
+        - The date or time
+        - The route
+        - Closures, bus or parking
+        - It is cancelled or moved
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong, and what is right?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: A link that shows the right answer
+      description: The organiser's, city's or transit authority's own page is best.
+      placeholder: "https://"

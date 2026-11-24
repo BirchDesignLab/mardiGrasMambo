@@ -1,0 +1,16 @@
+name: An idea
+description: Something that would make parade day easier.
+title: "Idea: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: feed
+    attributes:
+      label: What would it need each year?
+      description: Many ideas need someone to type facts in every season. If you know where the facts would come from, say so.
