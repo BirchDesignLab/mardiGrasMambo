@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseHash, paradeHash, spotHash, fixHash, absolute, correctionsLink, reportAddress } from "../lib/links.mjs";
+import { parseHash, dayHash, paradeHash, spotHash, fixHash, absolute, correctionsLink, reportAddress } from "../lib/links.mjs";
 
 test("parseHash: list cases", () => {
   for (const h of ["", "#", "#/", "#/nope", "#/p/", "#/p/Bad_Id", undefined]) {
@@ -61,4 +61,20 @@ test("reportAddress: https anywhere, plain http on this machine only", () => {
   assert.equal(reportAddress({ corrections: null }), null);
   assert.equal(reportAddress({}), null);
   assert.equal(correctionsLink({ corrections: "http://localhost:8787/" }, { id: "a" }), "#/p/a/fix");
+});
+
+test("parseHash: day view and pair", () => {
+  assert.deepEqual(parseHash("#/day/2027-01-30"), { view: "day", date: "2027-01-30" });
+  assert.deepEqual(parseHash("#/day/2027-01-30/jcca+gemini"), { view: "day", date: "2027-01-30", pair: ["jcca", "gemini"] });
+  assert.deepEqual(parseHash("#/day/2027-01-30/jcca+Bad_Id"), { view: "day", date: "2027-01-30" });
+  assert.deepEqual(parseHash("#/day/2027-01-30/jcca"), { view: "day", date: "2027-01-30" });
+  assert.deepEqual(parseHash("#/day/2027-01-30/a+b+c"), { view: "day", date: "2027-01-30" });
+  for (const h of ["#/day/", "#/day/2027-1-30", "#/day/2027-02-30", "#/day/2027-13-01", "#/day/nope", "#/day/2027-01-30x"]) {
+    assert.deepEqual(parseHash(h), { view: "list" }, h);
+  }
+});
+
+test("dayHash", () => {
+  assert.equal(dayHash("2027-01-30"), "#/day/2027-01-30");
+  assert.equal(dayHash("2027-01-30", ["a", "b"]), "#/day/2027-01-30/a+b");
 });
