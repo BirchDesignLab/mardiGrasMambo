@@ -416,8 +416,8 @@ test("dayView: heading, summary, strip as a list, untimed, closing lines", () =>
   assert.match(h, /href="#\/p\/x1"/);
   assert.match(h, /Confirmed/);
   assert.match(h, /Reported/);
-  assert.match(h, /width:0%/);
-  assert.match(h, /width:83.3%/);
+  assert.match(h, /left:0%/);
+  assert.match(h, /left:83.3%/);
   assert.match(h, /Time not published:/);
   assert.match(h, /href="#\/p\/x3"/);
   assert.ok(h.indexOf("Time not published:") < h.indexOf("PAIR"));
