@@ -125,6 +125,31 @@
       "name": "Carnival Association of Long Beach parade page",
       "kind": "organiser",
       "url": "https://www.longbeachcarnival.com/parade"
+    },
+    "diamondhead-route-map": {
+      "name": "City of Diamondhead parade route map (2022 file on the 2025 event page, archived copy)",
+      "kind": "city",
+      "url": "https://web.archive.org/web/2025/https://diamondhead.ms.gov/sites/default/files/fileattachments/events/page/40148/mardi_gras_parade_2-25-22.pdf"
+    },
+    "second-liners-site": {
+      "name": "Biloxi Second Liners parade page and route map",
+      "kind": "organiser",
+      "url": "https://www.biloxisecondliners.com/parade"
+    },
+    "st-pauls-route": {
+      "name": "St. Paul's Carnival Association parade route page",
+      "kind": "organiser",
+      "url": "https://www.stpaulcarnival.com/parade-route"
+    },
+    "wlox-2024": {
+      "name": "WLOX 2024 parade schedule list",
+      "kind": "news",
+      "url": "https://www.wlox.com/2023/12/29/list-2024-mardi-gras-parades-events-schedule/"
+    },
+    "cta-maps-2025": {
+      "name": "Coast Transit Authority 2025 parade maps",
+      "kind": "transit",
+      "url": "https://coasttransit.com/wp-content/uploads/2025/02/CTA_2025-MardiGrasRouteMaps.pdf"
     }
   },
   "parades": [
