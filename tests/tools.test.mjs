@@ -115,3 +115,51 @@ test("no em dash in tool copy", () => {
   const all = bingoView({ card: card() }) + parkedView({ spot: null, problem: "unavailable" }) + parkedView({ spot: a, here: { ...a, accuracy: 3 }, canCompass: true });
   assert.ok(!all.includes(String.fromCharCode(0x2014)));
 });
+
+import { readFileSync } from "node:fs";
+import { rulesInfo, postedByCity, paradeRows } from "../lib/view-model.mjs";
+import { firstTimerView, listView } from "../lib/views.mjs";
+
+const realData = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+
+test("rulesInfo: Biloxi's posted rules and help lines on its parades, none elsewhere", () => {
+  const row = { id: "gcca" };
+  const r = rulesInfo(realData, row, 2027);
+  assert.deepEqual(r.groups.map((g) => g.kind), ["rule", "help"]);
+  assert.ok(r.groups[0].items.some((it) => /No glass/.test(it.text)));
+  assert.ok(r.groups[0].items.every((it) => it.lastSeasonYear === 2026));
+  assert.ok(r.groups[1].items.some((it) => /lost/.test(it.text)));
+  assert.equal(rulesInfo(realData, { id: "gemini" }, 2027).empty, true);
+});
+
+test("postedByCity: cities with posted lines, and the ones with none", () => {
+  const p = postedByCity(realData, 2027);
+  assert.deepEqual(p.cities.map((c) => c.city), ["Biloxi", "Ocean Springs"]);
+  const biloxi = p.cities[0];
+  assert.deepEqual([...new Set(biloxi.items.map((i) => i.kind))], ["rule", "help"]); // rules first
+  assert.ok(p.without.includes("Gulfport"));
+  assert.ok(!p.without.includes("Biloxi"));
+  // A season before any posting shows nothing.
+  assert.equal(postedByCity(realData, 2020).cities.length, 0);
+});
+
+test("firstTimerView: not official, bring list, words, each city's lines with sources, the rest named", () => {
+  const html = firstTimerView({ posted: postedByCity(realData, 2027), year: 2027 });
+  assert.ok(html.includes("<h1>First time at a parade?</h1>"));
+  assert.ok(html.includes("not official"));
+  assert.ok(html.includes("<dt>Krewe</dt>"));
+  assert.ok(html.includes("<h3>Biloxi</h3>"));
+  assert.ok(html.includes("From the 2026 season, not yet published for 2027:"));
+  assert.equal((html.match(/biloxi\.ms\.us/g) ?? []).length, 1); // Biloxi's lines share one source line
+  assert.ok(html.includes("biloxi.ms.us"));
+  assert.ok(/Nothing posted for parade-goers that this page has found: [^<]*Gulfport/.test(html));
+  assert.ok(html.includes('href="#/bingo"'));
+  assert.ok(!html.includes(String.fromCharCode(0x2014)));
+});
+
+test("the list links the first-timer card; the address and title work", () => {
+  const rows = paradeRows(realData, 2027, "2026-11-24");
+  assert.ok(listView({ rows, cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: { name: "P" } }).includes('href="#/first-time"'));
+  assert.deepEqual(parseHash("#/first-time"), { view: "first-time" });
+  assert.equal(pageTitle({ view: "first-time" }, null, { name: "P" }), "First time at a parade | P");
+});

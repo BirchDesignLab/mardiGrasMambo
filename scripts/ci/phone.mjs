@@ -8,7 +8,7 @@
 // 3. Tools: tick a bingo line and reload; save a parked spot, fake a walk away with an emulated
 //    position and expect it to point back; turn night mode on and off.
 // 4. No signal: stop the web server outright, reload, and walk the list, a parade page, a day
-//    page, throw bingo and the About page from what the phone saved on the first visit.
+//    page, throw bingo, the first-timer card and the About page from what the phone saved on the first visit.
 //
 // Screenshots go to ci-out/ for the workflow to upload. Build first: npm run build
 //   node scripts/ci/phone.mjs            (CHROME=path to pick the browser)
@@ -253,6 +253,7 @@ try {
     await step("A parade page", () => tab.eval(`location.hash = ${JSON.stringify(listed ?? `#/p/${parades[0].id}`)}`), `document.querySelector('article.parade h1')`, "offline-parade");
     await step("A day page", () => tab.eval(`location.hash = ${JSON.stringify(dayHash(busiestDay))}`), `document.querySelector('section.day h1')`, "offline-day");
     await step("Throw bingo", () => tab.eval(`location.hash = '#/bingo'`), `document.querySelector('.bingo-card')`, null);
+    await step("First-timer card", () => tab.eval(`location.hash = '#/first-time'`), `document.querySelector('section.first-timer h1')`, "offline-first-time");
     await step("About", () => tab.eval(`location.hash = '#/about'`), `document.querySelector('section.about h1')`, null);
     const errors = tab.errors.filter((e) => !/Failed to load resource|ERR_INTERNET_DISCONNECTED|ERR_CONNECTION_REFUSED/.test(e));
     results.offline = { saved: saved || 0, gone, steps, errors, problems: [!saved && "site was never saved for offline use", !gone && "the network was still reachable", ...steps.flatMap((s) => s.problems.map((p) => `${s.label}: ${p}`)), ...errors.map((e) => `console: ${e}`)].filter(Boolean) };
