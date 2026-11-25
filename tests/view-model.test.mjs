@@ -167,7 +167,11 @@ test("routeInfo: none", () => {
 test("routeInfo: line, reviewed, same year", () => {
   const info = routeInfo({}, feature({ year: 2027 }), 2027);
   assert.equal(info.kind, "line");
-  assert.deepEqual(info.legs, [{ text: "Along Howard Avenue to Lameuse Street" }, { text: "Along Lameuse Street to Jackson Street" }]);
+  assert.deepEqual(info.legs, [
+    { text: "Along Howard Avenue to Lameuse Street", span: "from the start to 1.0 miles" },
+    { text: "Along Lameuse Street to Jackson Street", span: "1.0 to 2.0 miles from the start" },
+  ]);
+  assert.match(info.along.first, /^The front reaches each stretch in this order..*no times.$/);
   assert.equal(info.lengthText, "2.05 miles");
   assert.deepEqual(info.lines, ["Traced from the 2027 published map."]);
 });

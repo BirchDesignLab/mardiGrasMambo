@@ -7,6 +7,7 @@ import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, page
 import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
+import { alongRoute, alongText } from "./lib/along.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
@@ -441,6 +442,25 @@ async function copyCardCode() {
   }
 }
 
+// Where you are along the route, from one position reading. It never leaves the phone.
+function howFar(row) {
+  const note = app.querySelector("[data-along-note]");
+  const feature = state.routes[row.routeGroup];
+  if (!note || !feature) return;
+  if (!navigator.geolocation) { note.textContent = "This phone cannot give a position."; return; }
+  note.textContent = "Finding your position.";
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      if (!note.isConnected) return;
+      const p = feature.properties;
+      const at = alongRoute(feature.geometry.coordinates, p.legs, { lat: pos.coords.latitude, lon: pos.coords.longitude });
+      note.textContent = `${alongText(at, p.legs, p.directionKnown)} From your phone's position, which never leaves your phone.`;
+    },
+    (err) => { if (note.isConnected) note.textContent = err?.code === 1 ? "Location is turned off for this page." : "Your position could not be found."; },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
+  );
+}
+
 function download(row) {
   const text = paradeIcs(row, state.config, { stamp: new Date().toISOString() });
   const url = URL.createObjectURL(new Blob([text], { type: "text/calendar" }));
@@ -562,6 +582,7 @@ document.addEventListener("click", (e) => {
   else if (action === "share") share(new URL(paradeHash(current.id), location.href).href, current.name);
   else if (action === "share-spot") shareSpot(current);
   else if (action === "locate") mapHandle?.locate();
+  else if (action === "how-far") howFar(current);
 });
 
 document.addEventListener("change", (e) => {
