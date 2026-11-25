@@ -105,7 +105,7 @@ function render() {
   let feature = null;
   if (route.view === "about") {
     const counts = { total: state.rows.length };
-    for (const k of ["confirmed", "reported", "expected"]) counts[k] = state.rows.filter((r) => r.status === k).length;
+    for (const k of ["confirmed", "expected"]) counts[k] = state.rows.filter((r) => r.status === k).length;
     html = aboutView({ config: state.config, build: state.build, counts });
   } else if (route.view === "first-time") {
     html = firstTimerView({ posted: postedByCity(state.data, state.year), year: state.year });
