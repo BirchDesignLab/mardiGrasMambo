@@ -13,6 +13,7 @@ Step 1, the smallest useful version, is built and **not yet live**. The target i
 - Published street closures, bus changes and tow rules, each with its season and source, plus walking-distance rings around the route.
 - A page for each busy day: every parade's roll time on one scale, and a two-parade check that shows both roll times, the gap and an estimated drive time between the towns (no traffic). It does not guess how long a parade lasts.
 - Boxed-in streets: the streets a route cuts off from the rest of town, marked on the map and labeled as an estimate. With your location, whether you look to be on one, or which side of the route you are on.
+- Sun at your back: for a daytime parade, which side of each street on the route has the sun behind you as you face the floats, worked out from the street's direction and the sun's position and labeled as an estimate.
 - Add to calendar, share a parade, share your spot.
 - A first-timer card: what to bring and what the words mean (labeled as common sense), and the rules each city posts for parade-goers with its source. Parade pages show their city's posted rules and where it says restrooms, medical help and lost-child help are. Only what a city posts; nothing guessed.
 - For the wait and the walk back: throw bingo for kids, "Where I parked" (save your spot, then a distance, a direction and, with the compass, an arrow back; your position stays on the phone), and a night mode with a black screen and bigger type.
