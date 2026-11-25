@@ -455,6 +455,21 @@
       ],
       "metres": 1271,
       "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "DH Country Club Recreation Park & Walking Trail",
+          "at": [
+            -89.36133,
+            30.38909
+          ],
+          "metres": 20,
+          "leg": 4
+        }
+      ]
     }
   },
   "geometry": {

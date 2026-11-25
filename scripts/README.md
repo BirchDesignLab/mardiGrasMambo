@@ -15,6 +15,7 @@ Each script says at the top what it is for and how to run it.
 | `serve-fake-reports.mjs` | Runs the report worker locally with everything outside it faked. |
 | `build-street-extract.mjs` | Once a year: cuts the coast's streets out of the state OpenStreetMap file. |
 | `trace-routes.mjs` | Traces every route in `data/route-defs.json` into `data/routes/`. |
+| `build-sit-down.mjs` | Once a year, after tracing: the named parks, squares, plazas and benches beside each route, from the state file. |
 | `find-streets.mjs` | Shows how the open data spells a street and what it meets. |
 | `preview-routes.mjs`, `serve-preview.mjs` | A local page for looking at the traced lines. |
 | `ci/code.mjs` | CI: tests, data check, build and both copy checks, with a results table. |

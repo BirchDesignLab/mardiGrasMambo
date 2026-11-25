@@ -211,6 +211,21 @@
       ],
       "metres": 3262,
       "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Harper McCaughan Town Green Park",
+          "at": [
+            -89.14877,
+            30.34844
+          ],
+          "metres": 10,
+          "leg": 2
+        }
+      ]
     }
   },
   "geometry": {

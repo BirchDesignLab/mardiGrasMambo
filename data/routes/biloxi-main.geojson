@@ -213,6 +213,31 @@
       ],
       "metres": 929,
       "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Biloxi Town Green",
+          "at": [
+            -88.8864,
+            30.39313
+          ],
+          "metres": 10,
+          "leg": 2
+        },
+        {
+          "kind": "park",
+          "name": "Lighthouse Park",
+          "at": [
+            -88.90259,
+            30.39543
+          ],
+          "metres": 10,
+          "leg": 6
+        }
+      ]
     }
   },
   "geometry": {
