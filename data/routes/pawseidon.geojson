@@ -25,7 +25,22 @@
       }
     ],
     "defHash": "0d1ece1c1d0bfd9f",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Carol Vegas Park",
+          "at": [
+            -89.3306,
+            30.30909
+          ],
+          "metres": 100,
+          "leg": 1
+        }
+      ]
+    }
   },
   "geometry": {
     "type": "LineString",

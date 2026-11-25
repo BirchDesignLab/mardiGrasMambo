@@ -51,6 +51,7 @@ const dropBoxedNotes = () => {
   app.querySelectorAll("[data-boxed-text]").forEach((el) => { el.textContent = el.dataset.noMap; }); // no streets marked on the map
   app.querySelectorAll("[data-map-legend]").forEach((el) => { el.textContent = dropBoxedLegend(el.textContent); });
 };
+const dropSitNotes = () => app.querySelectorAll("[data-sit-text]").forEach((el) => { el.textContent = el.dataset.noMap; });
 const dropRingsNotes = () => app.querySelectorAll("[data-rings-note]").forEach((el) => el.remove());
 
 function startMap(feature, spot, turn) {
@@ -66,6 +67,7 @@ function startMap(feature, spot, turn) {
     block.replaceChildren(p);
     dropRingsNotes(); // no map, so no rings to explain
     dropBoxedNotes(); // no map to mark the streets on
+    dropSitNotes(); // no dots to point at
   };
   sameVersionServed()
     .then((same) => {
@@ -73,7 +75,7 @@ function startMap(feature, spot, turn) {
       showUpdateBar();
       throw new Error("newer version");
     })
-    .then((m) => m.showMap(box, { feature, spot, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
+    .then((m) => m.showMap(box, { feature, spot, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
     .then((handle) => {
       if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
       mapHandle = handle;

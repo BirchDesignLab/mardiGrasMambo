@@ -1,6 +1,6 @@
 // The map on a parade page. Thin glue over the map library; what gets drawn is decided in
 // lib/map-data.mjs. Loaded only when a parade with a route line is opened.
-import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, boxedInLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
+import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, boxedInLayers, sitDownMarks, sitDownLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
 import { whereNote } from "./lib/boxed-in.mjs";
 import { walkRings, RING_MINUTES } from "./lib/walk-rings.mjs";
 
@@ -58,7 +58,7 @@ function dot(className, label) {
 }
 
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { feature, spot, say, noRings, noBoxed }) {
+export async function showMap(container, { feature, spot, say, noRings, noBoxed, noSit }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const { maplibre } = shared;
   const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true || document.documentElement.classList.contains("night");
@@ -114,6 +114,14 @@ export async function showMap(container, { feature, spot, say, noRings, noBoxed 
   map.addSource("route", { type: "geojson", data: routeMarks(feature) });
   for (const layer of routeLayers({ source: "route", font: FONT, directionKnown: feature.properties?.directionKnown, dark })) {
     map.addLayer(layer);
+  }
+  // The places to sit, over the route. An extra: the list in words stays either way.
+  const sit = sitDownMarks(feature);
+  if (sit) {
+    try {
+      map.addSource("sit", { type: "geojson", data: sit });
+      for (const layer of sitDownLayers({ source: "sit", font: FONT, dark })) map.addLayer(layer);
+    } catch { noSit?.(); }
   }
   if (spot && inBounds(bounds, spot.lon, spot.lat)) {
     new maplibre.Marker({ element: dot("map-dot map-dot-spot", "The spot someone shared with you") }).setLngLat([spot.lon, spot.lat]).addTo(map);
