@@ -445,6 +445,21 @@
       ],
       "metres": 2075,
       "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Commagere Park",
+          "at": [
+            -89.3381,
+            30.31023
+          ],
+          "metres": 5,
+          "leg": 1
+        }
+      ]
     }
   },
   "geometry": {

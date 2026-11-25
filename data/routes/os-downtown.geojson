@@ -655,6 +655,31 @@
       ],
       "metres": 1920,
       "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Keys Park",
+          "at": [
+            -88.82614,
+            30.41434
+          ],
+          "metres": 40,
+          "leg": 2
+        },
+        {
+          "kind": "park",
+          "name": "MartinLuther King Jr. Park",
+          "at": [
+            -88.81921,
+            30.41446
+          ],
+          "metres": 65,
+          "leg": 2
+        }
+      ]
     }
   },
   "geometry": {

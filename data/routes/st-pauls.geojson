@@ -112,6 +112,21 @@
       ],
       "metres": 500,
       "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Henderson Park",
+          "at": [
+            -89.25676,
+            30.31185
+          ],
+          "metres": 5,
+          "leg": 2
+        }
+      ]
     }
   },
   "geometry": {

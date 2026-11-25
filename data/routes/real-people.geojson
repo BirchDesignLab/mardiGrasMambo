@@ -926,6 +926,41 @@
       ],
       "metres": 7239,
       "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Commagere Park",
+          "at": [
+            -89.3381,
+            30.31023
+          ],
+          "metres": 0,
+          "leg": 7
+        },
+        {
+          "kind": "park",
+          "name": "Carol Vegas Park",
+          "at": [
+            -89.3306,
+            30.30909
+          ],
+          "metres": 85,
+          "leg": 3
+        },
+        {
+          "kind": "park",
+          "name": "Martin Luther King Jr. Park",
+          "at": [
+            -89.34385,
+            30.30728
+          ],
+          "metres": 85,
+          "leg": 5
+        }
+      ]
     }
   },
   "geometry": {
