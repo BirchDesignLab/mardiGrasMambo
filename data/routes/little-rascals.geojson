@@ -30,7 +30,22 @@
       }
     ],
     "defHash": "9b9d7fb7e351f405",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Downtown Plaza Park",
+          "at": [
+            -88.55884,
+            30.36677
+          ],
+          "metres": 5,
+          "leg": 0
+        }
+      ]
+    }
   },
   "geometry": {
     "type": "LineString",

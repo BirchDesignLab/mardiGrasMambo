@@ -125,3 +125,6 @@ h2 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
 .words dd { margin: 0; }
 .bring { padding-left: 1.5rem; }
 .posted-city { border-top: 1px solid var(--line); margin-top: 1rem; }
+.route-card { display: block; max-width: 100%; height: auto; border-radius: .6rem; }
+.card-code { font: .85rem/1.4 ui-monospace, monospace; width: 100%; padding: .5rem; border: 2px solid var(--fg); border-radius: .5rem; background: var(--bg); color: var(--fg); }
+.card-link { color: var(--muted); }
