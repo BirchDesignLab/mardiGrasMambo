@@ -809,9 +809,179 @@
         "cta-maps-2026"
       ],
       "note": "The map does not name the east end; the line runs to the end of 2nd Street at Oak Avenue."
+    },
+    "lizana": {
+      "town": "Lizana",
+      "bbox": [
+        30.47,
+        -89.29,
+        30.56,
+        -89.17
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Cable Bridge Road",
+        "cross": "Lizana School Road"
+      },
+      "legs": [
+        {
+          "along": "Cable Bridge Road",
+          "to": "Northrup Cuevas Road"
+        },
+        {
+          "along": "Northrup Cuevas Road",
+          "to": "Moran Road"
+        },
+        {
+          "along": "Moran Road",
+          "to": "Cable Bridge Road"
+        },
+        {
+          "along": "Cable Bridge Road",
+          "to": "Lizana School Road"
+        }
+      ],
+      "aliases": {
+        "Northrup Cuevas Road": [
+          "Cemetery Road"
+        ]
+      },
+      "read from": [
+        "wlox-2026",
+        "wlox-2023"
+      ],
+      "note": "Written routes, 2023 and 2026: from Lizana Elementary up Cable Bridge Road, right on Northrop Cuevas Road (spelled Northrup in the open data), right on Moran Road, left back onto Cable Bridge Road to the school. No published map. In the open data Northrup Cuevas meets Cable Bridge through a few metres of Cemetery Road."
+    },
+    "krewe-of-kids": {
+      "town": "Bay St. Louis",
+      "bbox": [
+        30.3,
+        -89.36,
+        30.35,
+        -89.31
+      ],
+      "year": 2022,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Dunbar Avenue",
+        "cross": "Leonard Avenue"
+      },
+      "legs": [
+        {
+          "along": "Dunbar Avenue",
+          "to": "Boardman Avenue"
+        },
+        {
+          "along": "Boardman Avenue",
+          "to": "B Street"
+        },
+        {
+          "along": "B Street",
+          "to": "Leonard Avenue"
+        },
+        {
+          "along": "Leonard Avenue",
+          "to": "Dunbar Avenue"
+        }
+      ],
+      "read from": [
+        "wlox-kids-2022"
+      ],
+      "note": "Written route, 2022: from Dunbar Village south on Dunbar Avenue, right on Boardman Avenue, B Street, left on Leonhard Avenue (Leonard in the open data), back north on Dunbar. The line starts where the loop closes; the walkers gather a little north on Dunbar."
+    },
+    "moss-point-main": {
+      "town": "Moss Point",
+      "bbox": [
+        30.37,
+        -88.57,
+        30.44,
+        -88.51
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Main Street",
+        "cross": "Jefferson Avenue"
+      },
+      "legs": [
+        {
+          "along": "Main Street",
+          "to": "Mc Innis Avenue"
+        }
+      ],
+      "read from": [
+        "wlox-2026",
+        "gcw-2024"
+      ],
+      "note": "Written routes: from Southgate Shopping Center (Main Street at Jefferson) north to McInnis past City Hall, then to the riverfront (2024); along Main Street to the Downtown Riverfront (2026). Traced to McInnis only: no source names where it ends at the riverfront."
+    },
+    "jeep-a-gras": {
+      "town": "Long Beach",
+      "bbox": [
+        30.33,
+        -89.18,
+        30.37,
+        -89.13
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Jeff Davis Avenue",
+        "cross": "East Railroad Street"
+      },
+      "legs": [
+        {
+          "along": "Jeff Davis Avenue",
+          "to": "East 5th Street"
+        }
+      ],
+      "read from": [
+        "wxxv-jeep-2026",
+        "wxxv-jeep-2022"
+      ],
+      "note": "Written routes, 2022 and 2026: from the Long Beach High School lot to Jeff Davis Avenue, ending at Fifth Street. No street between is named, so the line covers Jeff Davis Avenue only, from the railroad south to Fifth Street."
+    },
+    "gautier": {
+      "town": "Gautier",
+      "bbox": [
+        30.35,
+        -88.7,
+        30.42,
+        -88.62
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": false,
+      "start": {
+        "street": "Dolphin Drive",
+        "cross": "Gautier Vancleave Road"
+      },
+      "legs": [
+        {
+          "along": "Gautier Vancleave Road",
+          "to": "US 90"
+        },
+        {
+          "along": "US 90",
+          "to": "Dolphin Drive"
+        },
+        {
+          "along": "Dolphin Drive",
+          "to": "Gautier Vancleave Road"
+        }
+      ],
+      "bridgeGapsMetres": 30,
+      "read from": [
+        "wxxv-gautier-2026",
+        "gcw-2024"
+      ],
+      "note": "Starts at the Dolphin Drive roundabout. The 2026 closures name Dolphin Drive, Gautier-Vancleave Road and US 90, plus William Payn Adam Boulevard and Beasley Road for the new extended route, which this line does not include. The loop order comes from an undated listing; which way round is not known."
     }
   },
-  "pending": {
-    "gautier": "William Paynes Boulevard is not named in the open street data; needs the developer or a fix to the open data."
-  }
+  "pending": {}
 }
