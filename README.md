@@ -15,6 +15,7 @@ Step 1, the smallest useful version, is built and **not yet live**. The target i
 - Boxed-in streets: the streets a route cuts off from the rest of town, marked on the map and labeled as an estimate. With your location, whether you look to be on one, or which side of the route you are on.
 - Sun at your back: for a daytime parade, which side of each street on the route has the sun behind you as you face the floats, worked out from the street's direction and the sun's position and labeled as an estimate.
 - How far along: each stretch of the route with its distance from the start, and a button that says how far along the route you are. No clock times: nobody publishes how fast a parade moves.
+- A window sign for a business on the route: a printable page with the parade, its date and source, how far along the route the door is, and a code that opens the page at that spot (once the page has its address). No guessed time.
 - Places to sit nearby: named parks, squares and plazas beside each route, and any benches, from open map data, labeled so and shown on the map.
 - Add to calendar, share a parade, share your spot.
 - A route card for each traced parade: a small picture of the route, with no date on it, that a krewe, city or business can put on its own site, linking back. The code to copy appears once the page has its public address.
