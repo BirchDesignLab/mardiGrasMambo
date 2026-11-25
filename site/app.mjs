@@ -3,7 +3,7 @@ import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, doubleHe
 import { parseHash, dayHash, paradeHash, spotHash, fixHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
-import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, MAP_FAILED } from "./lib/views.mjs";
+import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
@@ -129,6 +129,9 @@ function render() {
     } else {
       html = notFoundView();
     }
+  } else if (route.view === "card") {
+    row = state.rows.find((r) => r.id === route.id) ?? null;
+    html = row && state.routes[row.routeGroup] ? cardView({ row, config: state.config }) : notFoundView();
   } else if (route.view === "fix") {
     row = reportAddress(state.config) ? state.rows.find((r) => r.id === route.id) ?? null : null;
     if (row) {
@@ -423,6 +426,19 @@ async function share(url, title) {
   }
 }
 
+async function copyCardCode() {
+  const box = app.querySelector(".card-code");
+  if (!box) return;
+  try {
+    await navigator.clipboard.writeText(box.value);
+    say("Code copied");
+  } catch {
+    box.focus();
+    box.select();
+    say("Code selected: copy it from the box.");
+  }
+}
+
 function download(row) {
   const text = paradeIcs(row, state.config, { stamp: new Date().toISOString() });
   const url = URL.createObjectURL(new Blob([text], { type: "text/calendar" }));
@@ -535,6 +551,7 @@ document.addEventListener("click", (e) => {
   if (el && el.dataset.action === "park-here") { parkHere(); return; }
   if (el && el.dataset.action === "park-clear") { save(PARKED_KEY, null); stopParked(); render(); say("Spot forgotten."); return; }
   if (el && el.dataset.action === "compass") { startCompass(); return; }
+  if (el && el.dataset.action === "copy-card") { copyCardCode(); return; }
   if (!el || !current) return;
   e.preventDefault();
   say("");
