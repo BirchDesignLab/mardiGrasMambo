@@ -36,7 +36,9 @@ test("output paths", () => {
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
-  assert.deepEqual(b, { version, built: "2026-11-23T12:00:00.000Z" });
+  assert.deepEqual(b, { version, built: "2026-11-23T12:00:00.000Z", map: false });
+  const withMap = JSON.parse(planBuild(input({ extraFiles: { "map/band.pmtiles": Buffer.from([1, 2, 3]) } })).files.get("build.json"));
+  assert.equal(withMap.map, true);
 });
 
 test("placeholders filled and escaped", () => {
