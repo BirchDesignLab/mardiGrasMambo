@@ -77,7 +77,7 @@ function lotImage(dark) {
 }
 
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { feature, spot, say, noRings, noBoxed, noSit, noLots, closures, noClosures }) {
+export async function showMap(container, { feature, spot, sightings, say, noRings, noBoxed, noSit, noLots, closures, noClosures }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const { maplibre } = shared;
   const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true || document.documentElement.classList.contains("night");
@@ -164,6 +164,18 @@ export async function showMap(container, { feature, spot, say, noRings, noBoxed,
     new maplibre.Marker({ element: dot("map-dot map-dot-spot", "The spot someone shared with you") }).setLngLat([spot.lon, spot.lat]).addTo(map);
   }
 
+  // Sightings of the front and the end, small markers on the line with their age. Redrawn as they age.
+  let sightMarks = [];
+  function setSightings(list) {
+    for (const m of sightMarks) m.remove();
+    sightMarks = (Array.isArray(list) ? list : []).map((s) => {
+      const el = dot("map-sight", s.label);
+      el.textContent = s.text;
+      return new maplibre.Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(map);
+    });
+  }
+  setSightings(sightings);
+
   let watch = null;
   let me = null;
   const stopWatching = () => {
@@ -198,6 +210,7 @@ export async function showMap(container, { feature, spot, say, noRings, noBoxed,
 
   return {
     locate,
+    setSightings,
     destroy() {
       seen?.disconnect();
       stopWatching();
