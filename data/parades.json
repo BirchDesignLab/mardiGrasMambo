@@ -155,6 +155,31 @@
       "name": "Krewe of Nereids parade page",
       "kind": "organiser",
       "url": "https://www.kreweofnereids.com/parade"
+    },
+    "wlox-2023": {
+      "name": "WLOX 2023 parade schedule list",
+      "kind": "news",
+      "url": "https://www.wlox.com/2023/01/04/list-2023-mardi-gras-parade-schedule/"
+    },
+    "wlox-kids-2022": {
+      "name": "WLOX report on the 2022 Krewe of Kids parade",
+      "kind": "news",
+      "url": "https://www.wlox.com/2022/02/13/krewe-kids-hit-streets-bay-st-louis/"
+    },
+    "gcw-2024": {
+      "name": "Gulf Coast Weekend copy of the 2024 parade schedule",
+      "kind": "news",
+      "url": "https://www.gulfcoastweekend.com/2023/12/29/list-2024-mardi-gras-parades-events-schedule/"
+    },
+    "wxxv-jeep-2022": {
+      "name": "WXXV report on the first Jeep-A-Gras parade, 2022",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/?p=593391"
+    },
+    "wxxv-jeep-2026": {
+      "name": "WXXV 2026 Jeep-A-Gras report",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/?p=2953007"
     }
   },
   "parades": [
@@ -219,8 +244,8 @@
       "usualTime": "18:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
+        "status": "text",
+        "group": "jeep-a-gras",
         "note": ""
       },
       "years": {
@@ -367,8 +392,8 @@
       "usualTime": "13:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
+        "status": "text",
+        "group": "lizana",
         "note": ""
       },
       "years": {

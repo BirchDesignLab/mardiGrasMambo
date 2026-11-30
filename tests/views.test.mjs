@@ -63,13 +63,13 @@ test("listView: filter form, rows, statuses", () => {
   assert.match(h, /<select name="city">\s*<option value="">All cities<\/option>/);
   assert.match(h, /<input type="checkbox" name="tag" value="night"[^>]*> Night/);
   assert.match(h, /name="past"[^>]*> Show past parades/);
-  assert.match(h, /2027 season\. Dates marked Expected are worked out from each parade&#39;s usual slot and are not yet published\./);
+  assert.match(h, /2027 season\. Dates marked Expected are not yet confirmed on the organiser&#39;s or the city&#39;s page\./);
   assert.match(h, /<ol class="parades">/);
   assert.equal((h.match(/<li/g) ?? []).length, rows.length);
   assert.match(h, /href="#\/p\/b"/);
   assert.match(h, /Rolls behind Bad &lt;i&gt;&quot;name&quot;&lt;\/i&gt;/);
   assert.match(h, /status status-confirmed/);
-  assert.match(h, /status status-reported/);
+  assert.doesNotMatch(h, /status-reported|Reported/);
   assert.match(h, /status status-expected/);
   assert.match(h, /\(usual time\)/);
   assert.match(h, /Gulfport/);
@@ -127,10 +127,12 @@ test("paradeView: escaping of names and source names", () => {
   assert.doesNotMatch(h, /Map data/);
 });
 
-test("paradeView: reported row and rolls behind", () => {
+test("paradeView: a reported date shows as Expected, its source named, and rolls behind", () => {
   const row = byId("b");
   const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
-  assert.match(h, /Reported/);
+  assert.match(h, /status status-expected">Expected</);
+  assert.match(h, /A news or tourism source gives this date\. Not yet confirmed/);
+  assert.doesNotMatch(h, /Reported|No source has published/);
   assert.match(h, /Time not published/);
   assert.match(h, /Rolls behind <a href="#\/p\/a">/);
   assert.doesNotMatch(h, /Followed by/);
@@ -160,16 +162,16 @@ test("paradeView: spot, and corrections link", () => {
 });
 
 test("aboutView and notFoundView", () => {
-  const h = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 26, confirmed: 3, reported: 4, expected: 19 } });
+  const h = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 26, confirmed: 7, expected: 19 } });
   assert.match(h, /Parade Day/);
   assert.match(h, /Not official\./);
   assert.match(h, /This page is not official\. It is not run by any krewe, city or carnival association\./);
   assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
-  assert.match(h, /A source gives this date/);
-  assert.match(h, /Worked out from this parade&#39;s usual slot/);
+  assert.match(h, /Either another source gives the date, or it is worked out from the parade&#39;s usual slot\./);
+  assert.doesNotMatch(h, /Reported/);
   assert.match(h, /Your position never leaves your phone\./);
   assert.match(h, /Data built Mon, Nov 23, 2026/);
-  assert.match(h, /26 parades: 3 confirmed, 4 reported, 19 expected/);
+  assert.match(h, /26 parades: 7 confirmed, 19 expected/);
   assert.match(h, /&copy; <a href="https:\/\/www\.openstreetmap\.org\/copyright"/);
   assert.match(h, /Works with no signal once it has loaded once\./);
   const nf = notFoundView();
@@ -190,7 +192,7 @@ test("no em dash and no claim of live tracking in any output", () => {
     list(), list({ rows: [] }),
     paradeView({ row, routeInfo: routeInfo(row, feature, 2027), config: cfg, spot: { lat: 1, lon: 2 } }),
     paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config, spot: null }),
-    aboutView({ config, build: { built: "x" }, counts: { total: 1, confirmed: 1, reported: 0, expected: 0 } }),
+    aboutView({ config, build: { built: "x" }, counts: { total: 1, confirmed: 1, expected: 0 } }),
     notFoundView(),
   ];
   for (const o of outs) {
@@ -417,7 +419,7 @@ test("dayView: heading, summary, strip as a list, untimed, closing lines", () =>
   assert.match(h, /4:00 pm/);
   assert.match(h, /href="#\/p\/x1"/);
   assert.match(h, /Confirmed/);
-  assert.match(h, /Reported/);
+  assert.match(h, /Expected/);
   assert.match(h, /left:0%/);
   assert.match(h, /left:83.3%/);
   assert.match(h, /Time not published:/);
