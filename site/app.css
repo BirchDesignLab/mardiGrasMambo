@@ -183,9 +183,22 @@ h3 { font-size: var(--fs-3); margin: var(--s5) 0 var(--s2); }
 .ribbon .ends { display: flex; justify-content: space-between; gap: var(--s2); margin-top: var(--s1); font-size: var(--fs-1); color: var(--on-brand-muted); }
 .ribbon .ends strong { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); }
 .ribbon .ends strong::before { content: ""; width: 6px; height: 14px; border-radius: 3px 3px 0 0; background: var(--gold); }
+/* On a phone the next-parade card and the season strip stay, smaller, so two rows of the list
+   show on the first screen. */
+@media (max-width: 479px) {
+  .hero { padding-bottom: var(--s5); }
+  .hero h1 { font-size: 1.625rem; }
+  .band .next { margin-top: var(--s4); padding: var(--s3); gap: var(--s3); }
+  .count { min-width: 4.5rem; min-height: 4.5rem; padding: var(--s1); }
+  .count strong { font-size: 2.75rem; }
+  .ribbon { margin-top: var(--s4); }
+  .ribbon .bars { height: 24px; }
+}
 
 /* Filters, folded behind one control that says how many are on. */
-.filter-box { margin-top: var(--s5); }
+.list-tools { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s2); margin-top: var(--s5); }
+.filter-box[open] { flex-basis: 100%; }
+.filter-box { margin: 0; }
 .filter-box summary { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4); border: 1.5px solid var(--edge); border-radius: var(--r-pill); background: var(--surface); font-weight: 700; cursor: pointer; list-style: none; --ic: var(--i-filter); }
 .filter-box summary::-webkit-details-marker { display: none; }
 .filter-box[open] summary { background: var(--link); border-color: var(--link); color: var(--on-link); }
@@ -202,10 +215,9 @@ h3 { font-size: var(--fs-3); margin: var(--s5) 0 var(--s2); }
 .chip.city::after { content: ""; position: absolute; right: 15px; top: 50%; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .chip.city option { background: var(--surface); color: var(--ink); }
 
-.tile-link { display: flex; align-items: center; gap: var(--s3); min-height: 56px; margin-top: var(--s3); padding: var(--s2) var(--s4); line-height: 1.3; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-2); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); --ic: var(--i-star); }
-.tile-link::before { background: var(--link); width: 1.5em; height: 1.5em; }
-.tile-link strong { display: block; }
-.tile-link > span > span { color: var(--muted); font-size: var(--fs-1); }
+.tile-link { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s3) 0 var(--s4); line-height: 1.2; background: var(--surface); border: 1.5px solid var(--edge); border-radius: var(--r-pill); color: var(--ink); text-decoration: none; --ic: var(--i-star); }
+.tile-link::before { background: var(--link); }
+.tile-link::after { margin-left: 0; }
 
 .day-group { margin-top: var(--s6); }
 .date-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s3); padding: 0 var(--s1) var(--s2); }
@@ -282,6 +294,13 @@ h3 { font-size: var(--fs-3); margin: var(--s5) 0 var(--s2); }
 .map-block { margin-top: var(--s4); }
 .map-frame { position: relative; border: 1px solid var(--line); border-radius: var(--r-3); overflow: hidden; background: var(--line); }
 .map { height: min(60vh, 22rem); }
+/* The map library's own controls take the page's colours (its stylesheet loads later, hence #app). */
+#app .map-frame .maplibregl-ctrl-group { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--lift); }
+#app .map-frame .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
+#app .map-frame .maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--muted); }
+#app .map-frame .maplibregl-ctrl-attrib a { color: var(--muted); }
+@media (prefers-color-scheme: dark) { #app .map-frame .maplibregl-ctrl-icon { filter: invert(1); } }
+:root.night #app .map-frame .maplibregl-ctrl-icon { filter: invert(1); }
 #app .map-frame [data-action=locate] { position: absolute; left: var(--s3); bottom: var(--s3); z-index: 2; min-height: 44px; padding: 0 var(--s3); font-size: var(--fs-1); box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
 .key { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: var(--s3) 0 0; padding: 0; list-style: none; font-size: var(--fs-1); }
 .key li { display: inline-flex; align-items: center; gap: 6px; }
@@ -363,6 +382,7 @@ details.more.sit { --ic: var(--i-bench); }
 .pair h2 { margin-top: 0; }
 .pair label { display: grid; gap: var(--s1); margin: var(--s2) 0; font-weight: 700; }
 .pair select, .fix select, .fix textarea, .fix input { width: 100%; min-height: 44px; padding: var(--s2) var(--s3); border: 1.5px solid var(--edge); border-radius: var(--r-1); background: var(--surface); color: var(--ink); font: inherit; }
+.pair select { text-align: start; text-overflow: ellipsis; font-weight: 400; }
 .pair-result { list-style: none; margin: var(--s3) 0; padding: 0; }
 .pair-result li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--s2); padding: var(--s2) 0; border-top: 1px solid var(--line); }
 .pair-result .roll { display: inline; font-weight: 800; }

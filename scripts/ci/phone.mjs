@@ -3,8 +3,9 @@
 // 1. Slow signal: a cold first visit on a phone over throttled 4G with a 4x slower CPU.
 //    Times how long until the parade list is on screen, and counts the bytes.
 // 2. Phones and a desk: for each device, load the list, check it fits the screen, says
-//    "Not official", logs no errors and passes a few basic accessibility checks; then tap the
-//    first parade like a thumb would and check its page opens with its sources.
+//    "Not official", logs no errors and passes a few basic accessibility checks (text contrast
+//    among them); then tap the first parade like a thumb would and check its page opens with
+//    its sources.
 // 3. Tools: tick a bingo line and reload; save a parked spot, fake a walk away with an emulated
 //    position and expect it to point back; turn night mode on and off.
 // 4. No signal: stop the web server outright, reload, and walk the list, a parade page, a day
@@ -16,6 +17,7 @@ import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { launch, sleep } from "./chrome.mjs";
+import { CONTRAST } from "./contrast.mjs";
 import { outDir, publish, kb } from "./publish.mjs";
 import { season } from "../../lib/season.mjs";
 import { currentSeasonYear } from "../../lib/view-model.mjs";
@@ -102,6 +104,7 @@ const SCREEN_FACTS = `(() => {
       if (page === null || page > 0.3) return 0;
       return controls.filter((el) => /^(SELECT|TEXTAREA|INPUT)$/.test(el.tagName) && el.type !== 'checkbox' && el.type !== 'radio' && (lum(getComputedStyle(el).backgroundColor) ?? 0) > 0.7).length;
     })(),
+    lowContrast: ${CONTRAST},
     title: document.title,
   };
 })()`;
@@ -115,6 +118,7 @@ function screenProblems(f) {
     f.unnamed.length > 0 && `${f.unnamed.length} control(s) with no name: ${f.unnamed[0]}`,
     f.noAlt > 0 && `${f.noAlt} image(s) without alt text`,
     f.glaring > 0 && `${f.glaring} form control(s) stay bright white in dark mode`,
+    f.lowContrast?.length > 0 && `${f.lowContrast.length} text(s) below contrast AA, first "${f.lowContrast[0].text}" at ${f.lowContrast[0].ratio}:1 (needs ${f.lowContrast[0].need})`,
   ].filter(Boolean);
 }
 
@@ -215,6 +219,8 @@ try {
     const night = await tab.waitFor(`(() => { const r = document.documentElement; return r.classList.contains('night') && getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' && parseFloat(getComputedStyle(r).fontSize) >= 19 && getComputedStyle(r).fontSize; })()`, 4000);
     await tab.eval(`scrollTo(0, 0)`);
     await save(tab, "tools-night");
+    const nightLow = night ? await tab.eval(CONTRAST) : [];
+    if (nightLow?.length) problems.push(`night mode: ${nightLow.length} text(s) below contrast AA, first "${nightLow[0].text}" at ${nightLow[0].ratio}:1`);
     await tap(tab, `[data-action="night"]`, true);
     const off = await tab.waitFor(`!document.documentElement.classList.contains('night')`, 4000);
     if (!night) problems.push("night mode did not turn the screen black with bigger type");
@@ -290,7 +296,7 @@ const md = [
   "|---|---|---:|---|---:|---|",
   ...results.devices.map((d) => `| ${d.label} | ${d.w} x ${d.h} @${d.dpr}x${d.touch ? ", touch" : ""} | ${d.rows} | ${d.opened ?? "nothing"} | ${d.sources} | ${verdict(d.problems)} |`),
   "",
-  "Each screen is also checked for: no sideways scrolling, \"Not official\" in view, page language set, one main heading, every control named, every image described, no bright controls in dark mode, no console errors.",
+  "Each screen is also checked for: no sideways scrolling, \"Not official\" in view, page language set, one main heading, every control named, every image described, no bright controls in dark mode, text contrast at WCAG AA or better, no console errors.",
   "",
   "### Tools for the wait and the walk back",
   "",
