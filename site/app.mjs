@@ -122,11 +122,12 @@ function render() {
     if (row) {
       current = row;
       feature = state.routes[row.routeGroup] ?? null;
+      const withMap = feature !== null && state.build?.map === true; // a build without the map file shows routes in words
       const parking = parkingInfo(state.data, row, state.year);
       html = paradeView({
-        row, routeInfo: routeInfo(row, feature, state.year, { hasMap: feature !== null, parking }), config: state.config, spot: route.spot,
-        mapLegend: feature ? mapLegend(feature) : null,
-        parking, rules: rulesInfo(state.data, row, state.year), hasRings: feature !== null,
+        row, routeInfo: routeInfo(row, feature, state.year, { hasMap: withMap, parking }), config: state.config, spot: route.spot,
+        mapLegend: withMap ? mapLegend(feature) : null,
+        parking, rules: rulesInfo(state.data, row, state.year), hasRings: withMap,
         dayOthers: (dayCounts(state.rows)[row.date] ?? 1) - 1,
       });
     } else {
@@ -153,7 +154,7 @@ function render() {
   heading.setAttribute("tabindex", "-1");
   heading.focus();
   window.scrollTo(0, 0);
-  if (feature) startMap(feature, route.spot ?? null, turn);
+  if (feature && state.build?.map === true) startMap(feature, route.spot ?? null, turn);
   if (row && route.view === "fix") mountCheck();
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();
 }
