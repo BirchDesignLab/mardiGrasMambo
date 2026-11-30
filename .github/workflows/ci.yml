@@ -1,4 +1,4 @@
-# Four checks run side by side on every pull request and every push to main. Each writes its own
+# Five checks run side by side on every pull request and every push to main. Each writes its own
 # section to the run's summary page; on a pull request, one comment gathers them all and is edited
 # in place on each push. Nothing to install: Node and Chrome come with the runner.
 #
@@ -130,7 +130,7 @@ jobs:
   comment:
     name: Pull request comment
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    needs: [code, season, budget, phone]
+    needs: [code, season, budget, phone, record]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

@@ -15,7 +15,7 @@ const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"; // diff against n
 mkdirSync(outDir, { recursive: true });
 let words = process.env.WORD_LIST_FILE;
 if (!words || !existsSync(words)) {
-  words = join(tmpdir(), "parade-day-empty-word-list.txt");
+  words = join(tmpdir(), "mambo-empty-word-list.txt");
   writeFileSync(words, "");
 }
 const tap = join(outDir, "tests.tap");

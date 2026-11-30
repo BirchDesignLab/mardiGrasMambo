@@ -31,7 +31,7 @@ export function findChrome() {
 export async function launch() {
   const path = findChrome();
   if (!path) throw new Error("No Chrome found; set CHROME to its path.");
-  const profile = mkdtempSync(join(tmpdir(), "parade-day-chrome-"));
+  const profile = mkdtempSync(join(tmpdir(), "mambo-chrome-"));
   const args = [
     "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
     "--no-first-run", "--no-default-browser-check", "--hide-scrollbars",

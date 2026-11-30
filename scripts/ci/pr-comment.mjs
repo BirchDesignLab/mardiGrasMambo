@@ -7,12 +7,13 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { outDir } from "./publish.mjs";
 
-const MARKER = "<!-- parade-day-ci -->";
+const MARKER = "<!-- mambo-ci -->";
 const JOBS = [
   { key: "CODE", report: "code", title: "Code and data" },
   { key: "SEASON", report: "season", title: "Season dashboard" },
   { key: "BUDGET", report: "budget", title: "Phone budget" },
   { key: "PHONE", report: "phone", title: "Real phone, real Chrome, then no signal" },
+  { key: "RECORD", report: "record", title: "Public record" },
 ];
 const ICON = { success: "🟢", failure: "🔴", cancelled: "⚪", skipped: "⚪" };
 const WORD = { success: "pass", failure: "**fail**", cancelled: "cancelled", skipped: "skipped" };

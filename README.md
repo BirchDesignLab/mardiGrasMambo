@@ -121,7 +121,7 @@ To try the "Something wrong?" form on your machine with nothing sent anywhere: `
 | `data/route-defs.json` | Each route written as a start corner and "along this street to that one". |
 | `data/routes/` | The traced route lines (GeoJSON), with boxed-in streets and places to sit. |
 | `data/drive-times.json` | Road distance and driving time between parade towns. |
-| `data/site.json` | Name, tagline, the page's address and the report form's settings. |
+| `data/site.json` | Name, the short name under a home-screen icon, tagline, the page's address and the report form's settings. |
 | `lib/` | The code: dates and seasons, the view model, the screens as HTML text, calendar files, links, offline caching, map data, route tracing, sun, distances, the report rules, the checkers. |
 | `site/` | The page shell, styles, service worker and map glue that the build copies. |
 | `worker/` | The report service, its own small project. See [`worker/README.md`](worker/README.md). |
@@ -142,14 +142,15 @@ CI prints how much of this is done on every pull request.
 
 ## Checks
 
-CI runs four checks side by side on every pull request and every push to `main`. On a pull request, one comment gathers them all and is edited in place on each push. Nothing is installed: Node and Chrome come with the runner.
+CI runs five checks side by side on every pull request and every push to `main`. On a pull request, one comment gathers them all and is edited in place on each push. Nothing is installed: Node and Chrome come with the runner.
 
 - **Code and data**: the tests, the data check, the build, a copy check over every tracked file (no em dashes or broken characters), and a check of the built site (no email addresses, phone numbers or local paths, "Not official" on the page).
 - **Season dashboard**: a calendar of every parade, a timeline by county, how many dates are confirmed or expected, how much of the yearly hand work is done, how fresh the sources are, and what the change does to the data.
 - **Phone budget**: what a phone saves on its first visit, gzipped, against the budget, and what the change adds or saves.
 - **Real phone, then no signal**: headless Chrome loads the built site on throttled 4G with a slower CPU and times the list. On two phone sizes, dark mode and a desktop it checks that the page fits, says "Not official", passes basic accessibility checks and opens a parade on a tap. It ticks a bingo line, saves a parked spot, fakes a walk away and checks the page points back. Then it switches the web server off and walks the list, a parade, a day and the About page from what the phone saved.
+- **Public record**: what a public repo shows besides its files. Every commit the change adds must carry a no-reply address and no email address or local path; the whole history and every issue, pull request and comment are read the same way and reported.
 
-Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-report.mjs`, `node scripts/ci/budget.mjs` and `node scripts/ci/phone.mjs` (the last two after `npm run build`).
+Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-report.mjs`, `node scripts/ci/budget.mjs`, `node scripts/ci/phone.mjs` (those two after `npm run build`) and `node scripts/ci/record.mjs`.
 
 ## Spot a mistake?
 

@@ -170,9 +170,9 @@ function render() {
 }
 
 // Small things kept on this phone: the bingo card, the parked spot, night mode.
-const BINGO_KEY = "parade-day-bingo";
-const PARKED_KEY = "parade-day-parked";
-const NIGHT_KEY = "parade-day-night";
+const BINGO_KEY = "mambo-bingo";
+const PARKED_KEY = "mambo-parked";
+const NIGHT_KEY = "mambo-night";
 function readSaved(key) {
   try { return JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; }
 }
@@ -274,7 +274,7 @@ function setNight(on) {
 
 
 // Something wrong? The form, the unsent queue (one key in localStorage) and the optional bot check.
-const QUEUE_KEY = "parade-day-unsent";
+const QUEUE_KEY = "mambo-unsent";
 const CHECK_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js";
 const SEND_LIMIT_MS = 10000;
 
@@ -504,7 +504,7 @@ function makeSign(row) {
   );
 }
 
-const HINT_KEY = "parade-day-hint-seen";
+const HINT_KEY = "mambo-hint-seen";
 
 function addNotice(html) {
   notices.insertAdjacentHTML("beforeend", html);

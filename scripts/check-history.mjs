@@ -4,12 +4,16 @@
 // local file paths, em dashes in messages, and anything matching a private word list
 // (one regular expression per line; lines starting with # are skipped).
 //
-// Usage: node scripts/check-history.mjs [word list file]
+// Usage: node scripts/check-history.mjs [word list file] [--range <revisions>]
+// --range checks only those commits (for example main..HEAD, or HEAD) instead of every branch.
 // Exits 1 when anything is found.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-const [listFile] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const at = args.indexOf("--range");
+const range = at >= 0 ? args.splice(at, 2)[1] : "--all";
+const [listFile] = args;
 const patterns = listFile
   ? readFileSync(listFile, "utf8").split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("#")).map((p) => new RegExp(p, "i"))
   : [];
@@ -31,7 +35,7 @@ const badEmails = (text) => (text.match(EMAIL) ?? []).filter((e) => !SAFE_EMAIL.
 
 // 1. Who is on each commit.
 const SEP = "\x1f";
-const people = git("log", "--all", `--format=%h${SEP}%an${SEP}%ae${SEP}%cn${SEP}%ce`).split("\n").filter(Boolean);
+const people = git("log", range, `--format=%h${SEP}%an${SEP}%ae${SEP}%cn${SEP}%ce`).split("\n").filter(Boolean);
 for (const line of people) {
   const [sha, an, ae, cn, ce] = line.split(SEP);
   for (const [role, name, email] of [["author", an, ae], ["committer", cn, ce]]) {
@@ -41,7 +45,7 @@ for (const line of people) {
 }
 
 // 2. Messages.
-for (const block of git("log", "--all", `--format=%h${SEP}%B%x1e`).split("\x1e")) {
+for (const block of git("log", range, `--format=%h${SEP}%B%x1e`).split("\x1e")) {
   const [sha, body = ""] = block.trim().split(SEP);
   if (!sha) continue;
   if (body.includes(EM_DASH)) hit(`${sha}: em dash in the message`);
@@ -53,7 +57,7 @@ for (const block of git("log", "--all", `--format=%h${SEP}%B%x1e`).split("\x1e")
 // 3. Every line a commit added.
 let sha = "";
 let file = "";
-for (const line of git("log", "--all", "-p", "--no-color", "--format=\x1e%h").split("\n")) {
+for (const line of git("log", range, "-p", "--no-color", "--format=\x1e%h").split("\n")) {
   if (line.startsWith("\x1e")) { sha = line.slice(1); continue; }
   if (line.startsWith("+++ ")) { file = line.slice(6); continue; }
   if (!line.startsWith("+") || SKIP_FILE.test(file)) continue;

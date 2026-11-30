@@ -171,9 +171,9 @@ test("sw update: a page loaded under one version keeps getting that version unti
   assert.equal(await swA.get("lib/walk-rings.mjs"), "export {};\n");
   assert.equal(await swA.get("map/layers-light.json"), "layers");
   // An extra missing from A's copy is not filled with B's bytes from the network.
-  world.stores.get(`parade-day-${a.version}`).delete(`${ORIGIN}/map/layers-light.json`);
+  world.stores.get(`mambo-${a.version}`).delete(`${ORIGIN}/map/layers-light.json`);
   assert.equal(await swA.get("map/layers-light.json"), null);
-  world.stores.get(`parade-day-${a.version}`).delete(`${ORIGIN}/vendor/lib.mjs`);
+  world.stores.get(`mambo-${a.version}`).delete(`${ORIGIN}/vendor/lib.mjs`);
   assert.equal(await swA.get("vendor/lib.mjs"), "library", "an unchanged extra is still fine from the network");
 
   // Reload: the page asks the waiting worker to take over, then reloads under B.
@@ -181,7 +181,7 @@ test("sw update: a page loaded under one version keeps getting that version unti
   assert.equal(swB.skipped(), 1);
   world.asked.length = 0;
   await swB.activate();
-  assert.deepEqual([...world.stores.keys()], [`parade-day-${b.version}`]);
+  assert.deepEqual([...world.stores.keys()], [`mambo-${b.version}`]);
   assert.ok(!world.asked.includes("map/band.pmtiles"), "the map file is carried over, not fetched");
   assert.equal(await swB.get("map.mjs"), "map B");
   assert.equal(await swB.get("lib/walk-rings.mjs"), "export const changed = 1;\n");
@@ -204,10 +204,10 @@ test("sw first install: saves the core, then the extras", async () => {
   await sw.activate();
   // The extras are saved in the background after activation, hashing off the main thread, so a
   // fixed number of ticks is not enough on a slow machine: wait for them, up to two seconds.
-  const store = world.stores.get(`parade-day-${a.version}`);
+  const store = world.stores.get(`mambo-${a.version}`);
   for (let i = 0; i < 200 && !store.has(`${ORIGIN}/vendor/lib.mjs`); i++) await new Promise((r) => setTimeout(r, 10));
   for (const p of ["index.html", "map.mjs", "map/band.pmtiles", "vendor/lib.mjs"]) {
-    assert.ok(world.stores.get(`parade-day-${a.version}`).has(`${ORIGIN}/${p}`), p);
+    assert.ok(world.stores.get(`mambo-${a.version}`).has(`${ORIGIN}/${p}`), p);
   }
 });
 

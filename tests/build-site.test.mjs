@@ -211,3 +211,11 @@ test("drive-times.json is copied when given, left out when not, and kept with th
   assert.deepEqual(JSON.parse(files.get("data/drive-times.json")), dt);
   assert.ok(files.get("sw.js").includes("data/drive-times.json"));
 });
+
+test("the manifest's short name is the site's shortName when it has one", () => {
+  const i = input();
+  i.siteConfig.shortName = "Short";
+  const m = JSON.parse(planBuild(i).files.get("manifest.webmanifest"));
+  assert.equal(m.short_name, "Short");
+  assert.equal(m.name, "Parade Day");
+});
