@@ -220,7 +220,8 @@ After changing a definition, run `node scripts/trace-routes.mjs`, then `node scr
 | `name` | The page's name. |
 | `shortName` | The name under the home screen icon. |
 | `tagline` | One line, shown on the page and in its description. |
-| `origin` | The page's public address. `null` until one is chosen; the go-live check (`scripts/check-dist.mjs`) fails while it is `null`. |
+| `origin` | The page's public address, `https://` with no path. Share links, calendar files, the window sign's code and route cards use it. The go-live check (`scripts/check-dist.mjs`) fails while it is `null`. |
+| `live` | The backend's address (sightings and parking reports), `https://` with no path. `null` hides the send buttons and sends and fetches nothing; your own sightings and text links still work. |
 | `corrections` | The report worker's address. `null` hides the "Something wrong?" form. |
 | `turnstileSiteKey` | The bot check's site key, or `null` for no bot check. |
 | `timeZone` | An IANA zone name. Calendar files need its rules in `lib/ics.mjs`; the sun side assumes US Central time (see [how-it-works.md](how-it-works.md#use-it-for-another-region)). |

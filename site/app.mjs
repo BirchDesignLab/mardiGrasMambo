@@ -8,7 +8,7 @@ import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
-import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, fetchCrowd, postCrowd, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
+import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, fetchCrowd, postCrowd, withoutYours, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
 import { fetchParking, reportParking, ageParking } from "./lib/parking-reports.mjs";
 
 const app = document.getElementById("app");
@@ -588,7 +588,7 @@ function sightingItems(row, feature) {
   const now = Date.now();
   const route = routeOf(feature);
   const spot = parkedOn(feature);
-  return freshSightings([...readSightings(row.id), ...crowdFor(row).list], now).map((s) => ({ kind: s.kind, send: s.from === "you", label: s.from === "crowd" ? "" : sightingLabel(s), text: sightingText(s, route, now, spot, feature.properties.directionKnown) }));
+  return freshSightings([...readSightings(row.id), ...withoutYours(crowdFor(row).list, readSightings(row.id))], now).map((s) => ({ kind: s.kind, send: s.from === "you", label: s.from === "crowd" ? "" : sightingLabel(s), text: sightingText(s, route, now, spot, feature.properties.directionKnown) }));
 }
 
 function sightingsBlock(row, feature, seen) {
@@ -604,7 +604,7 @@ function sightingsBlock(row, feature, seen) {
 function mapSightings(row, feature) {
   const now = Date.now();
   const route = routeOf(feature);
-  return freshSightings([...readSightings(row.id), ...crowdFor(row).list], now).map((s) => {
+  return freshSightings([...readSightings(row.id), ...withoutYours(crowdFor(row).list, readSightings(row.id))], now).map((s) => {
     const [lon, lat] = pointAlong(feature.geometry.coordinates, feature.properties.legs, s.miles);
     return { lon, lat, kind: s.kind, text: markerText(s, now), label: sightingText(s, route, now, null) };
   });
@@ -671,7 +671,10 @@ async function shareWithCrowd(row, sighting) {
   if (!crowdOn(row) || navigator.onLine === false) return;
   const got = await postCrowd(state.config.live, sighting);
   if (got.problem) say(got.problem);
-  else if (got.sent) say("Saved on this phone and sent to the sightings service.");
+  else if (got.sent) {
+    keepSightingFor(row.id, { ...sighting, sent: true });
+    say("Saved on this phone and sent to the sightings service.");
+  }
 }
 
 function seeParade(row, kind) {

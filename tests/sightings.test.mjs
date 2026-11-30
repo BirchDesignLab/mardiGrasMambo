@@ -246,3 +246,17 @@ test("page wiring: the live address gates the crowd; the page asks only the para
   assert.match(app, /state\.config\.live/);
   assert.match(app, /visibilityState/);
 });
+
+test("withoutYours: your own sent sighting is taken out of the crowd's count", async () => {
+  const { withoutYours, sightingLabel, liveBase } = await import("../lib/sightings.mjs");
+  const at = Date.UTC(2027, 1, 9, 19, 0);
+  const crowd = [{ kind: "front", miles: 0.8, at, from: "crowd", count: 3 }, { kind: "end", miles: 0.2, at, from: "crowd", count: 1 }];
+  const own = [{ kind: "front", miles: 0.85, at: at - 60000, from: "you", sent: true }, { kind: "end", miles: 0.2, at, from: "you", sent: true }];
+  const out = withoutYours(crowd, own);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].count, 2);
+  assert.equal(sightingLabel(out[0]), "2 other people saw");
+  assert.equal(withoutYours(crowd, [{ ...own[0], sent: false }]).length, 2, "not sent: the crowd does not include it");
+  assert.equal(withoutYours(crowd, [{ ...own[0], miles: 2 }])[0].count, 3, "far off: someone else's");
+  assert.equal(liveBase("https://x.example/"), "https://x.example");
+});

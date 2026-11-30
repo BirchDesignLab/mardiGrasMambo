@@ -197,7 +197,8 @@ test("aboutView and notFoundView", () => {
   assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
   assert.match(h, /Either another source gives the date, or it is worked out from the parade&#39;s usual slot\./);
   assert.doesNotMatch(h, /Reported/);
-  assert.match(h, /Your position never leaves your phone\./);
+  assert.match(h, /Your position never leaves your phone unless you tap to send a sighting or a parking report\./);
+  assert.match(h, /both are deleted within a day\./);
   assert.match(h, /Data built Mon, Nov 23, 2026/);
   assert.match(h, /26 parades: 7 confirmed, 19 expected/);
   assert.match(h, /&copy; <a href="https:\/\/www\.openstreetmap\.org\/copyright"/);
