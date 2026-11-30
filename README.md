@@ -1,16 +1,12 @@
 # Mardi Gras Mambo
 
-**Every Mardi Gras parade on the Mississippi Gulf Coast, on one phone page that works with no signal.**
+**Every Mardi Gras parade on the Mississippi Gulf Coast, on one phone page that keeps working when the signal dies.**
+
+Not official. Not run by any krewe, city or carnival association. Parades get moved and rained out, so every parade links its own source: check it on the day.
 
 [![CI](https://github.com/BirchDesignLab/mardiGrasMambo/actions/workflows/ci.yml/badge.svg)](https://github.com/BirchDesignLab/mardiGrasMambo/actions/workflows/ci.yml)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-2ea44f)
-![Offline core: under 120 KB](https://img.shields.io/badge/offline%20core-under%20120%20KB-2ea44f)
-![Cost to run: $0](https://img.shields.io/badge/cost%20to%20run-%240-2ea44f)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-2ea44f)](LICENSE)
-
-26 parades, 14 towns, 3 counties (Hancock, Harrison and Jackson), from the first Saturday of January to the weekend after Fat Tuesday. One page tells you when each one rolls, where it goes, which streets it cuts off, and where the date came from.
-
-**Not official.** Parades get moved and rained out. The page links each parade's own source and tells you to check it on the day. "Mardi Gras Mambo" is a working title.
 
 <p align="center">
   <img src=".github/readme/list.png" width="24%" alt="The list of parades, each with its town, date, time and a Confirmed or Expected label">
@@ -19,142 +15,148 @@
   <img src=".github/readme/parade-dark.png" width="24%" alt="A parade page in dark mode, showing the date, its label, sources and checked date">
 </p>
 
-## Why
+**Status: built and tested, not live.** There is no public address yet. The aim is to go live before the first parade of the 2027 season, expected Sat, Jan 2, 2027.
 
-Parade information on the Coast is scattered across krewe pages, city notices, news lists and transit alerts, and they disagree. On the route, the phone network sags under the crowd right when you need it. So this is one page that:
+## The problem
 
-- **loads once, then needs no signal.** Everything, the map included, is saved on the phone after the first visit.
-- **never bluffs.** Every date is labeled Confirmed (read on the organiser's or city's page) or Expected (worked out from the parade's usual slot), with its source and the date it was checked. Every estimate says it is one, every time.
-- **costs nothing.** No accounts, no ads, no tracking, no paid services. Static files and one small optional worker.
+Parade facts on the Coast are scattered: krewe pages, city notices, news lists, transit alerts. They disagree with each other. Then, on the route, the phone network sags under the crowd at the exact moment you need it.
 
-## What it does
+So this is one page. It loads once. After that it needs no signal at all, the map included.
 
-**Planning the day**
+## Words in, a line on the map out
 
-- The season's list, filtered by city, day or night, kids, pets, walking, golf carts, jeeps.
-- A page for each busy day with every roll time on one scale, and a two-parade check: both roll times, the gap, and an estimated drive between the towns (no traffic). It does not guess how long a parade lasts.
-- Add to calendar. Share a parade.
-- A first-timer card: what to bring, what the words mean (labeled as common sense), and the rules each city posts for parade-goers, with the source.
+Nobody publishes parade routes as map data. They publish a picture, or a sentence. So each route here is written the way a person reads it: a start corner, then "along this street to that one". This is the Biloxi route that the map picture above shows:
 
-**Getting there**
+```json
+"start": { "street": "Main Street", "cross": "Esters Boulevard" },
+"legs": [
+  { "along": "Main Street",     "to": "Beach Boulevard" },
+  { "along": "Beach Boulevard", "to": "Lameuse Street" },
+  { "along": "Lameuse Street",  "to": "Washington Loop" },
+  { "along": "Washington Loop", "to": "Reynoir Street" },
+  { "along": "Reynoir Street",  "to": "Howard Avenue" },
+  { "along": "Howard Avenue",   "to": "Porter Avenue" },
+  { "along": "Porter Avenue",   "to": "Beach Boulevard" }
+]
+```
 
-- The route in words and on an offline map, with the way it rolls.
-- Published street closures, bus changes and tow rules, each with its season and source.
-- Walking rings at about 5, 10 and 15 minutes from the route.
-- Boxed-in streets: the streets a route cuts off from the rest of town while it runs, labeled as an estimate. With your location, whether you look to be on one, and which side of the route you are on.
+A script finds each corner in OpenStreetMap street data and walks the street between them. No network, no hand-drawn lines. From that one line the build works out the rest:
 
-**Picking a spot**
+- **Boxed-in streets.** The streets that cannot reach the rest of town without crossing the route while it runs. Labeled as an estimate.
+- **Walking rings** at about 5, 10 and 15 minutes from the route, in a straight line. Also labeled as an estimate.
+- **Sun at your back.** For a parade that rolls while the sun is up, which side of each street puts the sun behind you as you face the floats.
+- **Places to sit.** Named parks, squares and plazas beside the route, and mapped benches, from open map data.
+- **How far along.** Each stretch with its distance from the start, and a button that tells you how far along the route you are standing. No clock times: nobody publishes how fast a parade moves.
 
-- Sun at your back: for a daytime parade, which side of each street has the sun behind you as you face the floats.
-- Places to sit: named parks, squares and plazas beside the route, and any benches, from open map data.
-- How far along: each stretch with its distance from the start, and a button that says how far along the route you are standing. No clock times, because nobody publishes how fast a parade moves.
-- Share your spot, so the people meeting you open the page at that point on the route.
-- Where a city posts them: restrooms, medical help and lost-child help. Only what is posted; nothing guessed.
+How the tracing works, and what it gets wrong: [docs/how-it-works.md](docs/how-it-works.md).
 
-**The wait and the walk back**
+## Every date says where it came from
 
-- Throw bingo for kids.
-- Where I parked: save the spot, then get a distance, a direction and, with the compass, an arrow back. The position stays on the phone.
-- Night mode: a black screen and bigger type.
+A date on this page is one of two things, and it always says which:
 
-**For krewes, cities and businesses**
+| Label | Means |
+|---|---|
+| **Confirmed** | Read on the organiser's, city's or transit authority's own page. |
+| **Expected** | Not confirmed there yet. Either another source, such as a news list, gives the date, or it is worked out from the parade's usual slot ("the Saturday before Fat Tuesday"). |
 
-- A route card: a small picture of the route, with no date on it to go stale, to put on your own site.
-- A window sign for a business on the route: a printable page with the parade, its date and source, how far along the route the door is, and a code that opens the page at that spot. No guessed time.
+Each date also shows its source and the day it was checked. A date worked out from the slot has no source of its own yet, so the page shows last season's date and sources instead, and says so. The data checker refuses a Confirmed date without an organiser, city or transit source, a date that does not fall on the parade's usual slot (unless a written reason says why), and any entry with no source or no checked date.
 
-**When something is wrong**
+## What else it does
 
-- A "Something wrong?" form on every parade page, with a small worker behind it that asks for no name and stores nothing about the sender.
+**Planning the day.** The season's list, filtered by town, day or night, kids, pets, walking, golf carts and jeeps. A page for each busy day with every roll time on one scale. A two-parade check: both roll times, the gap, and an estimated drive between the towns (no traffic). Add to calendar. Share a parade.
+
+**Getting there.** Published street closures, bus changes and tow rules, each with its season and source. Restrooms, medical help and lost-child help only where a city posts them. Nothing guessed.
+
+**On the route.** Share your spot, so the people meeting you open the page at that point on the route. Throw bingo for the kids. Night mode: a black screen and bigger type.
+
+**The walk back.** Where I parked: save the spot, then get a distance, a direction and, with the compass, an arrow back. The position never leaves the phone.
+
+<details>
+<summary><b>For krewes, cities and businesses</b></summary>
+
+- **Route card.** A small picture of a parade's route, with no date on it to go stale, to put on your own site.
+- **Window sign.** A printable page for a business on the route: the parade, its date and source, how far along the route the door is, and a code that opens the page at that spot. No guessed time.
+
+</details>
+
+<details>
+<summary><b>First time at a parade?</b></summary>
+
+A first-timer card covers what to bring and what the words mean (labeled as common sense), plus the rules each city posts for parade-goers, with the source.
+
+</details>
+
+## What it will not do
+
+- Claim to be official.
+- Show a parade's position unless a real position is on the screen, with its age. There is none today.
+- Show an estimate without the word "estimate" beside it.
+- Put a first aid or lost-child station on the map that no official source posted.
+- Ask for an account, show ads, or track you. There is no analytics code in it.
+
+## Spot a mistake?
+
+A wrong date, a moved route, a missing closure: [open an issue](https://github.com/BirchDesignLab/mardiGrasMambo/issues/new/choose) and link the page where you read the right answer. A link to the organiser's, city's or transit authority's own page is what turns Expected into Confirmed.
+
+No GitHub account? Once the page and its report service are live, every parade page has a "Something wrong?" form that needs no account and asks for no name. Until then, an issue here is the only way in.
+
+Want to fix it yourself? [CONTRIBUTING.md](CONTRIBUTING.md) walks through changing a date, start to finish.
 
 ## How it is built
 
 | | |
 |---|---|
-| **No framework, no bundler, no dependencies** | Plain HTML, CSS and JavaScript modules. `package.json` has no `dependencies` and nothing to install. |
-| **Small** | A phone saves about 85 KB gzipped to work offline, against a budget of 120 KB that CI enforces. The map (about 8 MB, one file for the whole coast) is saved after the first visit. |
-| **Offline first** | A service worker saves the page, the data and the map. A new version waits until the visitor taps Reload, so the page never changes under a thumb. |
-| **Routes traced from words** | Each route is written down as a start corner and "along this street to that one", then traced over OpenStreetMap street data by a script, with no network calls. About 46 route miles so far. |
-| **One data file** | `data/parades.json` holds every parade, source and notice. A checker refuses a date whose weekday is wrong or whose source or checked date is missing. |
-| **Tested where it runs** | More than 400 tests, plus headless Chrome on throttled 4G, four screen sizes, and then with the web server switched off. |
+| **Nothing to install** | Plain HTML, CSS and JavaScript modules. No framework, no bundler, and `package.json` lists no dependencies. Node's standard library does the rest, down to the OpenStreetMap file reader and the QR code encoder. |
+| **Small** | What a phone must save to work offline is about 85 KB gzipped today, against a 120 KB budget that CI fails a change for breaking. The map, about 7 MB in one file covering a band around every route, is saved after that, so a weak signal cannot stop the core from installing. |
+| **Never changes under your thumb** | A new version waits until you tap Reload. |
+| **One data file** | `data/parades.json` holds every parade, source and notice. [docs/data-format.md](docs/data-format.md) describes every field. |
+| **Tested where it runs** | More than 400 unit tests. Then CI loads the built page in headless Chrome on throttled 4G, at phone and desktop sizes, switches the web server off, and walks the page again from what the phone saved. |
+| **Free to run** | Static files, plus one optional small worker for the report form, on a free tier. |
 
-## The rules it keeps
-
-- It is not official, and it says so on every screen.
-- Every date shows its source and the date it was checked.
-- Anything estimated is labeled as an estimate every time it appears.
-- No claim of live tracking unless a real position is on the screen, with its age.
-- First aid and lost-child stations appear only where an official source posts them.
-- No individual is named anywhere in this repository. Krewes, cities and stations are.
-
-## Where it stands
-
-Everything above is built and tested. **It is not live yet.** The target is to be live before the first parade of the 2027 season (expected Sat, Jan 2, 2027).
-
-- Dates: most 2027 dates are still Expected, because most organisers have not published yet. They get rechecked as the season's pages go up.
-- Routes: 25 of the 26 parades have a route in words or on the map. Each traced line is marked `unreviewed` until it has been checked by hand; the ones traced from earlier years' maps still are.
-- The report form stays hidden until its worker has an address.
-- Not built: sightings from the route, estimated times shown as a window, and parking reports.
-
-Open work is tracked in the [issues](https://github.com/BirchDesignLab/mardiGrasMambo/issues).
+The parts and how they fit: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Run it
 
 Needs Node 22 or later. There is nothing to install.
 
 ```sh
-npm test          # all tests
-npm run check     # validate data/parades.json
-npm run season    # print a season (node scripts/season.mjs 2027)
+npm test          # every test
+npm run check     # validate the data
+npm run season    # print the season (or: node scripts/season.mjs 2027)
 npm run build     # write dist/
 npm run serve     # serve dist/ at http://localhost:4174/
 ```
 
-The map needs files that are not in this repo. Without them the build still works and each parade page shows its route in words only. [`site/map/README.md`](site/map/README.md) says what they are and how to fetch them.
+The map needs files that are not in this repo, for licence reasons. Without them the build still works and each parade shows its route in words. [site/map/README.md](site/map/README.md) says how to fetch them.
 
 To try the "Something wrong?" form on your machine with nothing sent anywhere: `node scripts/serve-fake-reports.mjs`.
 
-## Layout
-
-| Path | What |
-|---|---|
-| `data/parades.json` | The parades, one entry each, with sources, checked dates and notices. |
-| `data/route-defs.json` | Each route written as a start corner and "along this street to that one". |
-| `data/routes/` | The traced route lines (GeoJSON), with boxed-in streets and places to sit. |
-| `data/drive-times.json` | Road distance and driving time between parade towns. |
-| `data/site.json` | Name, the short name under a home-screen icon, tagline, the page's address and the report form's settings. |
-| `lib/` | The code: dates and seasons, the view model, the screens as HTML text, calendar files, links, offline caching, map data, route tracing, sun, distances, the report rules, the checkers. |
-| `site/` | The page shell, styles, service worker and map glue that the build copies. |
-| `worker/` | The report service, its own small project. See [`worker/README.md`](worker/README.md). |
-| `scripts/` | Build, check, trace and serve tools, plus dated one-off scripts. See [`scripts/README.md`](scripts/README.md). |
-| `tests/` | Tests for all of the above. |
-
-## Yearly upkeep
-
-Routes barely change, so they are stored once with their year and carried forward. Each season needs:
-
-1. **Dates.** Reread each organiser's or city's page and mark the date Confirmed, with the day it was checked.
-2. **Notices.** Reread the closure, bus and tow pages.
-3. **Streets, once.** Download the state street file (see the top of `scripts/build-street-extract.mjs`), then run that script, `node scripts/trace-routes.mjs`, `node scripts/build-boxed-in.mjs` and `node scripts/build-sit-down.mjs`.
-
-When a route fails to trace, `node scripts/find-streets.mjs` shows how the open data spells a street and what it meets. To look at the lines: `node scripts/preview-routes.mjs`, then `node scripts/serve-preview.mjs`, then open `http://localhost:4173/`.
-
-CI prints how much of this is done on every pull request.
-
 ## Checks
 
-CI runs five checks side by side on every pull request and every push to `main`. On a pull request, one comment gathers them all and is edited in place on each push. Nothing is installed: Node and Chrome come with the runner.
+CI runs five checks side by side on every pull request and every push to `main`. On a pull request from a branch in this repository, one comment gathers them all and is edited in place on each push. Nothing is installed: Node and Chrome come with the runner.
 
 - **Code and data**: the tests, the data check, the build, a copy check over every tracked file (no em dashes or broken characters), and a check of the built site (no email addresses, phone numbers or local paths, "Not official" on the page).
 - **Season dashboard**: a calendar of every parade, a timeline by county, how many dates are confirmed or expected, how much of the yearly hand work is done, how fresh the sources are, and what the change does to the data.
 - **Phone budget**: what a phone saves on its first visit, gzipped, against the budget, and what the change adds or saves.
 - **Real phone, then no signal**: headless Chrome loads the built site on throttled 4G with a slower CPU and times the list. On two phone sizes, dark mode and a desktop it checks that the page fits, says "Not official", passes basic accessibility checks and opens a parade on a tap. It ticks a bingo line, saves a parked spot, fakes a walk away and checks the page points back. Then it switches the web server off and walks the list, a parade, a day and the About page from what the phone saved.
-- **Public record**: what a public repo shows besides its files. Every commit the change adds must carry a no-reply address and no email address or local path; the whole history and every issue, pull request and comment are read the same way and reported.
+- **Public record**: what a public repo shows besides its files. Every commit the change adds must carry a no-reply address and no email address or local path; the whole history and every issue, pull request and comment are read the same way and reported.
 
 Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-report.mjs`, `node scripts/ci/budget.mjs`, `node scripts/ci/phone.mjs` (those two after `npm run build`) and `node scripts/ci/record.mjs`.
 
-## Spot a mistake?
+## Use it for another region
 
-A wrong date, a moved route, a closure that is missing: [open an issue](https://github.com/BirchDesignLab/mardiGrasMambo/issues/new/choose) and link the page you read it on. A source is what turns Expected into Confirmed.
+The page code names no place. Regions, counties, towns and the tagline live in the data files. Moving to another place means new data, a different OpenStreetMap state file, two map boxes and a few file names in the scripts, and, outside US Central time, the time zone rules in two files. [docs/how-it-works.md](docs/how-it-works.md#use-it-for-another-region) lists every place to change.
+
+## Where it stands
+
+Everything above is built and tested. **It is not live yet.**
+
+- **Dates.** Most 2027 dates are still Expected, because most organisers have not published yet. `npm run season` shows the count today. They get rechecked as the season's pages go up.
+- **Routes.** Every parade but one has a traced route. A traced line is marked unreviewed until someone who knows the route has checked it, and until then the page says so.
+- **Report form.** Built and tested; hidden until its worker has an address.
+- **Not built yet.** Sightings from the route, estimated times shown as a window, and parking reports.
+
+Open work is in the [issues](https://github.com/BirchDesignLab/mardiGrasMambo/issues).
 
 ## Licence
 
@@ -162,4 +164,6 @@ The code is under the [MIT License](LICENSE). The traced routes, boxed-in street
 
 ## Credits
 
-Map and street data: (c) OpenStreetMap contributors, Open Database License. Map styles from Protomaps basemaps (BSD-3-Clause). Map drawing by MapLibre GL JS and PMTiles (both BSD-3-Clause). Parade dates, routes and notices come from each organiser's, city's and transit authority's own pages, linked from each entry.
+Map and street data: (c) OpenStreetMap contributors, Open Database License. Map styles from Protomaps basemaps (BSD-3-Clause). Map drawing by MapLibre GL JS and PMTiles (both BSD-3-Clause). Parade dates, routes and notices come from each organiser's, city's and transit authority's own pages, and from news lists where those are all there is, linked from each entry.
+
+"Mardi Gras Mambo" (short name "Mambo", the name under the home-screen icon) is a working title.

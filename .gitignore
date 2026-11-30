@@ -46,9 +46,13 @@ Desktop.ini
 tmp/
 
 # Planning, research, handoff notes and agent instructions stay on this PC (private/docs/).
-# Only the root README and the code READMEs are tracked.
+# Only the public documents below are tracked: the root README, CONTRIBUTING and SECURITY, the
+# docs/ folder, the code READMEs and the pull request template.
 *.md
 !/README.md
+!/CONTRIBUTING.md
+!/SECURITY.md
+!/docs/*.md
 !worker/README.md
 !site/map/README.md
 !scripts/README.md

@@ -1,0 +1,232 @@
+# Data format
+
+Every fact the page shows lives in three hand-edited JSON files in `data/`. Two more are generated. `npm run check` validates the parades against the route definitions, the traced lines and the drive times; it ends with `0 problems` when they agree, and lists every problem otherwise, with where it is. `data/site.json` is not part of that check.
+
+| File | Edited by | Holds |
+|---|---|---|
+| `data/parades.json` | Hand | Regions, sources, parades, their dates, and published notices. |
+| `data/route-defs.json` | Hand | Each route in words. |
+| `data/site.json` | Hand | The page's name, tagline, time zone and service addresses. |
+| `data/routes/*.geojson` | `scripts/trace-routes.mjs`, `build-boxed-in.mjs`, `build-sit-down.mjs` | The traced lines. Do not edit by hand. |
+| `data/drive-times.json` | `scripts/build-drive-times.mjs` | Drive times between towns. Do not edit by hand. |
+
+Dates are ISO (`2027-02-09`). Times are 24-hour local time (`13:00`), or `null` when not known. Coordinates are `[longitude, latitude]`, except a `bbox`, which is `[south, west, north, east]`.
+
+Anywhere in `data/parades.json`, the checker refuses an em dash, an `@` sign and a run of ten or more digits. That keeps email addresses and phone numbers out by accident.
+
+## Quick recipes
+
+**A date got confirmed.** Find the parade by its `id`. Add or edit its entry under `years`:
+
+```json
+"2027": {
+  "date": "2027-02-09",
+  "time": "13:00",
+  "status": "confirmed",
+  "sources": ["msgcca"],
+  "checked": "2027-01-05"
+}
+```
+
+`checked` is the day you read the page. If the page you read is not yet in `sources`, add it there first (see [Sources](#sources)). Run `npm run check`.
+
+**The date breaks the usual pattern.** The checker refuses a date that does not fall on the parade's `slot`. If the organiser really moved it, add a written reason to that year's entry, such as `"slotException": "Moved a week earlier, per the organiser's page."`.
+
+**A closure or tow rule was posted.** Add an entry to `notices` (see [Notices](#notices)). `npm run season` lists the parades still without a closure, bus or tow notice for the season.
+
+**A new parade.** Add an entry to `parades` with every field below. Give it a slot even if this year's date is known, so next year's Expected date can be worked out.
+
+## `data/parades.json`
+
+```json
+{
+  "version": 1,
+  "regions": { ... },
+  "sources": { ... },
+  "parades": [ ... ],
+  "notices": [ ... ]
+}
+```
+
+`version` must be `1`.
+
+### Regions
+
+```json
+"ms-coast": { "name": "Mississippi Gulf Coast", "counties": ["Hancock", "Harrison", "Jackson"] }
+```
+
+| Field | Rule |
+|---|---|
+| key | The region id that parades point to. |
+| `name` | Required. |
+| `counties` | A non-empty list of names. A parade's counties must all be in its region's list. |
+
+### Sources
+
+```json
+"msgcca": { "name": "Gulf Coast Carnival Association", "kind": "organiser", "url": "https://www.msgcca.org/" }
+```
+
+| Field | Rule |
+|---|---|
+| key | The source id that dates, notices and routes point to. Convention: who it is, plus the season when the page is season-specific (`biloxi-2026`). |
+| `name` | Required. Shown as the link text. |
+| `kind` | One of `organiser`, `city`, `transit`, `tourism`, `news`. Only the first three can make a date Confirmed. |
+| `url` | Must start with `https://`. |
+
+### Parades
+
+```json
+{
+  "id": "gcca",
+  "name": "Gulf Coast Carnival Association parade",
+  "region": "ms-coast",
+  "city": "Biloxi",
+  "counties": ["Harrison"],
+  "organiser": "Gulf Coast Carnival Association",
+  "tags": ["day"],
+  "slot": { "type": "offset", "days": 0 },
+  "usualTime": "13:00",
+  "follows": null,
+  "route": { "status": "map-seen", "group": "biloxi-main", "note": "" },
+  "years": { "2027": { ... } }
+}
+```
+
+| Field | Rule |
+|---|---|
+| `id` | Lowercase letters, digits and hyphens. Unique. It appears in the page address (`#/p/gcca`), so do not change it once live. |
+| `name` | Shown as the parade's title. |
+| `region` | A key of `regions`. |
+| `city` | The town, as shown. Also the town used for drive times. |
+| `counties` | A non-empty list, each in the region's counties. |
+| `organiser` | A name, or `null` when not known. |
+| `tags` | Exactly one of `day` or `night`, plus any of `kids`, `pets`, `walking`, `golf-carts`, `jeeps`. They drive the list's filters. |
+| `slot` | When it usually rolls. See below. |
+| `usualTime` | `HH:MM` or `null`. Shown, labeled as the usual time, for a date worked out from the slot and for a Confirmed date whose source gives no time. |
+| `follows` | The `id` of the parade this one rolls right behind on the same day, or `null`. Both pages then say so. |
+| `route.status` | `map-seen`: a published route map was seen. `text`: the route is known from written descriptions only. `none`: no route known. `image-reported` is also allowed; no parade uses it today. |
+| `route.group` | The route group in `data/route-defs.json`, shared when parades share a route. `null` exactly when the status is `none`. A `map-seen` group must have a definition there (or be listed under `pending`). |
+| `route.note` | Shown on the parade page when it has no traced line. Empty string when there is nothing to say. |
+| `years` | One entry per season, keyed by the four-digit year. See below. |
+
+#### Slots
+
+A slot says when a parade usually rolls, so a season with no published date still gets an Expected one.
+
+| Type | Fields | Example |
+|---|---|---|
+| `nth-weekday` | `month` 1 to 12, `n` 1 to 5, `weekday` (`sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`) | `{ "type": "nth-weekday", "month": 1, "n": 1, "weekday": "sat" }`: the first Saturday of January. |
+| `offset` | `days`, a whole number counted from Fat Tuesday | `{ "type": "offset", "days": 0 }` is Fat Tuesday. `-3` is the Saturday before. `5` is the Sunday after. |
+
+Fat Tuesday is worked out from Easter, so offsets follow the carnival calendar every year without edits.
+
+#### Years
+
+| Field | Rule |
+|---|---|
+| `date` | A real ISO date that matches the slot, unless `slotException` gives a reason. |
+| `time` | `HH:MM` or `null`. A Confirmed date with no time shows the usual time and says it is the usual one. |
+| `status` | `confirmed`: read on an organiser, city or transit page, and at least one of `sources` must be of those kinds. `reported`: another source, such as news or tourism, gives it. The page shows `reported` as Expected and says a news or tourism source gives the date. |
+| `sources` | At least one source id. |
+| `checked` | The ISO date the sources were last read. |
+| `note` | Optional. Shown with that season's date. |
+| `slotException` | Optional. A written reason the date does not match the slot. Must not be empty. |
+
+A season with no entry is shown as Expected, worked out from the slot. The parade page then shows last season's date and sources.
+
+### Notices
+
+Published closures, bus changes, tow rules, posted rules for parade-goers, and help points.
+
+```json
+{
+  "id": "biloxi-closure-second-liners-2026",
+  "kind": "closure",
+  "year": 2026,
+  "parades": ["second-liners"],
+  "time": "11:30",
+  "text": "Howard Ave at Bellman St closes earlier, at 9:00 am, for staging. The route stays closed until the parade ends.",
+  "sources": ["biloxi-2026"],
+  "checked": "2026-11-23"
+}
+```
+
+| Field | Rule |
+|---|---|
+| `id` | Lowercase letters, digits and hyphens. Unique. |
+| `kind` | `closure`, `bus`, `tow`, `rule` or `help`. |
+| `year` | The season it was published for, four digits. A notice from an earlier season is shown with its year, as not yet published for this one. |
+| `parades` | A non-empty list of parade ids, no repeats. |
+| `time` | Closures only, and optional. When the streets close, `HH:MM` or `null`. Must not be later than the parade's start. |
+| `text` | At most 240 characters. Summarise in your own words; do not paste the city's text. |
+| `sources` | At least one source id. |
+| `checked` | The ISO date the source was last read. |
+
+`npm run season` counts only `closure`, `bus` and `tow` when it lists the parades without a notice.
+
+## `data/route-defs.json`
+
+```json
+{
+  "version": 1,
+  "routes": { "biloxi-main": { ... } },
+  "pending": {}
+}
+```
+
+`routes` holds one definition per route group. `pending` holds groups known to need a definition that is not written yet.
+
+```json
+"biloxi-main": {
+  "town": "Biloxi",
+  "bbox": [30.38, -88.93, 30.42, -88.86],
+  "year": 2026,
+  "review": "developer-reviewed",
+  "directionKnown": true,
+  "aliases": { "Howard Avenue": ["West Howard Avenue", "East Howard Avenue"] },
+  "start": { "street": "Main Street", "cross": "Esters Boulevard" },
+  "legs": [
+    { "along": "Main Street", "to": "Beach Boulevard" },
+    { "along": "Beach Boulevard", "to": "Lameuse Street" }
+  ],
+  "read from": ["wlox-2026", "biloxi-2026", "cta-maps-2026"],
+  "note": "Shared by two parades; the city map says they follow the same route."
+}
+```
+
+| Field | Rule |
+|---|---|
+| key | The group id parades point to. Every group must be used by at least one parade. |
+| `town` | The route's town, shown in the route preview and the season dashboard. |
+| `bbox` | Required. `[south, west, north, east]`, south below north and west below east. Every traced point must fall inside. |
+| `year` | The season of the map or text it was read from. The page says "Not yet confirmed" for a later season. |
+| `review` | `unreviewed` or `developer-reviewed`. Only a person who has checked the traced line against the route's sources sets the second. |
+| `directionKnown` | `false` when the sources show a loop but not which way round it runs. The page then draws no arrows and says so. |
+| `aliases` | Optional. Other names the open data uses for a street on the route. |
+| `start` | Required. `street` plus `cross` (the corner), or `street` plus `point` `[lon, lat]` (the street's nearest point to it). |
+| `legs` | At least one. Each is `along` plus `to` (walk this street to where it meets that one), or `along` plus `point`. |
+| `bridgeGapsMetres` | Optional, a number. Joins pieces of one street whose ends are closer than this but share no point. Say so in `note`. |
+| `read from` | Required. A list of the source ids the route was read from. |
+| `note` | For whoever edits the route; not shown on the page. Explain any alias, point or bridged gap. |
+
+After changing a definition, run `node scripts/trace-routes.mjs`, then `node scripts/build-boxed-in.mjs` and `node scripts/build-sit-down.mjs` (those two need the state street file). `npm run check` reports a traced file as stale when its definition changed and it was not traced again. A traced line must be between 0.1 and 10 miles long.
+
+## `data/site.json`
+
+| Field | Rule |
+|---|---|
+| `name` | The page's name. |
+| `shortName` | The name under the home screen icon. |
+| `tagline` | One line, shown on the page and in its description. |
+| `origin` | The page's public address. `null` until one is chosen; the go-live check (`scripts/check-dist.mjs`) fails while it is `null`. |
+| `corrections` | The report worker's address. `null` hides the "Something wrong?" form. |
+| `turnstileSiteKey` | The bot check's site key, or `null` for no bot check. |
+| `timeZone` | An IANA zone name. Calendar files need its rules in `lib/ics.mjs`; the sun side assumes US Central time (see [how-it-works.md](how-it-works.md#use-it-for-another-region)). |
+
+## Generated files
+
+**`data/routes/<group>.geojson`.** One GeoJSON line per route group. Its properties carry the group, town, year, review state, direction, each leg with its length, the total length, a hash of the definition it came from, and the OpenStreetMap attribution. `scripts/build-boxed-in.mjs` adds `boxedIn` (the boxed-in streets, their total length and their own review state). `scripts/build-sit-down.mjs` adds `sitDown` (benches and named places). Rerun the scripts instead of editing.
+
+**`data/drive-times.json`.** Road miles and minutes for every pair of parade towns, under `pairs`, keyed `"Town A|Town B"` in alphabetical order. The checker requires a pair for every two towns in the parades, so adding a parade in a new town means running `scripts/build-drive-times.mjs` again.

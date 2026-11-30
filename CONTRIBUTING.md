@@ -1,0 +1,82 @@
+# Contributing
+
+Most useful contributions here are not code. They are a link to the page where a krewe or a city posted this year's date, route or closures. One good link turns an Expected date into a Confirmed one for everyone who opens the page.
+
+## Report a wrong fact
+
+[Open an issue](https://github.com/BirchDesignLab/mardiGrasMambo/issues/new/choose) with the "Something wrong with a parade" form. Name the parade, say what is wrong, and link the page that shows the right answer. The organiser's, city's or transit authority's own page is best; a news story is good; "my cousin is in the krewe" is not something we can show anyone.
+
+Please put no names, phone numbers or email addresses in an issue. This repository names krewes, cities and stations, never people.
+
+Once the page and its report service are live, every parade page will have a "Something wrong?" form that needs no GitHub account.
+
+## Fix a date yourself, in the browser
+
+You do not need to install anything.
+
+1. Open [`data/parades.json`](data/parades.json) on GitHub and click the pencil to edit. GitHub makes you a copy.
+2. Find the parade: search the file for its name.
+3. Add or change the season's entry under `years`. [docs/data-format.md](docs/data-format.md#quick-recipes) has the exact shape. Set `status` to `confirmed` only if you read it on the organiser's, city's or transit authority's page, and set `checked` to the day you read it.
+4. If that page is not already in `sources` at the top of the file, add it there.
+5. Click "Propose changes", then "Create pull request". CI checks the file and shows the result at the bottom of the pull request (on a first pull request, a maintainer may have to start the checks). A maintainer reads it before anything changes.
+
+## Work on the code
+
+You need Node 22 or later and nothing else. There are no packages to install.
+
+```sh
+npm test          # every test
+npm run check     # validate the data
+npm run build     # write dist/
+npm run serve     # serve dist/ at http://localhost:4174/
+```
+
+The map needs files that are not in the repo. Without them the page shows routes in words, which is enough for most changes. [site/map/README.md](site/map/README.md) says how to get them. To try the "Something wrong?" form with nothing sent anywhere: `node scripts/serve-fake-reports.mjs`.
+
+[docs/how-it-works.md](docs/how-it-works.md) explains how the parts fit, including route tracing and the offline cache.
+
+### Before you start
+
+- For a small fix, open a pull request.
+- For a new feature, open an issue first. Say who it helps and what it needs every year: many good ideas need someone to type facts in each season, and that hand work is the real cost here.
+- One change per pull request.
+
+### What gets closed
+
+These conflict with what the project is, so they are closed even when the code is good:
+
+- A runtime dependency, a framework or a bundler.
+- Analytics, tracking, ads or accounts.
+- A paid service, or anything that costs money to run.
+- A fact with no source, or a guessed time, position or station.
+- An estimate shown without the word "estimate".
+- A person's name anywhere: in data, code, comments or commit messages.
+
+### House style
+
+- **Plain JavaScript modules.** Logic goes in `lib/` as pure functions with tests in `tests/`. The page shell in `site/` stays thin.
+- **Tests for logic.** Add a test that fails without your change. Use `node:test`, like the tests beside it.
+- **No em dashes** in any file, comment or commit message. CI refuses them in tracked files. Use a comma, colon, full stop or parentheses.
+- **Short, plain sentences** in anything a visitor reads, and in docs. Say what it does, not how good it is.
+- **Honest labels.** Every date shows its source and the day it was checked. Every estimate says it is one, every time it appears. If your change shows something new, say where it comes from on the screen.
+- **Say the upkeep.** The pull request template asks what yearly hand work your change adds. "None" is a fine answer when true.
+
+### Checks
+
+CI runs five checks on every pull request: code and data, a season dashboard, the phone budget, a real-phone run with the server switched off, and the public record. For branches in this repository, one comment on the pull request gathers them. The [README](README.md#checks) says what each does and how to run it locally.
+
+The maintainers also run a copy check against a private list of words that must not appear in public. You do not need it; CI still catches em dashes, broken characters, email addresses, phone numbers and local paths without it.
+
+### Commits
+
+Commit with GitHub's no-reply address (Settings, Emails, "Keep my email addresses private"). The public record check fails a pull request whose new commits carry any other address.
+
+Pull requests written with a coding agent are welcome. You are still the author: read the whole diff, run the checks, and make sure the description says what the code does.
+
+## Security
+
+See [SECURITY.md](SECURITY.md). Do not put the details of a security problem in a public issue.
+
+## Licence
+
+Code you contribute is released under the [MIT License](LICENSE), like the rest of the code. Data you add is published with the rest of the data, with its sources linked.
