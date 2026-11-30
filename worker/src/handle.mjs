@@ -91,7 +91,7 @@ export async function handleReport(request, env, { fetch: fetchFn, now = Date.no
       method: "POST",
       headers: {
         authorization: `Bearer ${env.GITHUB_TOKEN}`,
-        "user-agent": "parade-day-reports",
+        "user-agent": "mardi-gras-mambo-reports",
         accept: "application/vnd.github+json",
         "content-type": "application/json",
       },

@@ -1,4 +1,4 @@
-# Parade Day
+# Mardi Gras Mambo
 
 **Every Mardi Gras parade on the Mississippi Gulf Coast, on one phone page that works with no signal.**
 
@@ -9,7 +9,7 @@
 
 26 parades, 14 towns, 3 counties (Hancock, Harrison and Jackson), from the first Saturday of January to the weekend after Fat Tuesday. One page tells you when each one rolls, where it goes, which streets it cuts off, and where the date came from.
 
-**Not official.** Parades get moved and rained out. The page links each parade's own source and tells you to check it on the day. "Parade Day" is a working name.
+**Not official.** Parades get moved and rained out. The page links each parade's own source and tells you to check it on the day. "Mardi Gras Mambo" is a working title.
 
 <p align="center">
   <img src=".github/readme/list.png" width="24%" alt="The list of parades, each with its town, date, time and a Confirmed or Expected label">

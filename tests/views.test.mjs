@@ -163,7 +163,7 @@ test("paradeView: spot, and corrections link", () => {
 
 test("aboutView and notFoundView", () => {
   const h = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 26, confirmed: 7, expected: 19 } });
-  assert.match(h, /Parade Day/);
+  assert.match(h, /Mardi Gras Mambo/);
   assert.match(h, /Not official\./);
   assert.match(h, /This page is not official\. It is not run by any krewe, city or carnival association\./);
   assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
@@ -180,9 +180,9 @@ test("aboutView and notFoundView", () => {
 });
 
 test("pageTitle", () => {
-  assert.equal(pageTitle({ view: "parade", id: "a" }, byId("a"), config), `${byId("a").name} | Parade Day`);
-  assert.equal(pageTitle({ view: "list" }, null, config), "Parade Day");
-  assert.equal(pageTitle({ view: "parade", id: "zz" }, null, config), "Parade Day");
+  assert.equal(pageTitle({ view: "parade", id: "a" }, byId("a"), config), `${byId("a").name} | Mardi Gras Mambo`);
+  assert.equal(pageTitle({ view: "list" }, null, config), "Mardi Gras Mambo");
+  assert.equal(pageTitle({ view: "parade", id: "zz" }, null, config), "Mardi Gras Mambo");
 });
 
 test("no em dash and no claim of live tracking in any output", () => {
