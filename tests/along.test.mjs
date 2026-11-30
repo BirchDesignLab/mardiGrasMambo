@@ -35,7 +35,8 @@ test("alongText: along, at the ends, too far, unknown direction; never a clock t
   assert.match(alongText({ miles: 0.5, offMetres: 2000, leg: 0, totalMiles: 1.2 }, legs), /about 1\.2 miles from the route/);
   const loop = alongText({ miles: 0.3, offMetres: 10, leg: 0, totalMiles: 1.2 }, legs, false);
   assert.match(loop, /0\.3 miles along the route from the start one way round, or 0\.9 miles the other/);
-  assert.match(loop, /does not show which way it runs/);
+  assert.match(loop, /Which way it runs is not published\./);
+  assert.doesNotMatch(loop, /map/, "the source may be words, not a map");
   for (const s of [t, loop, ALONG_FIRST]) {
     assert.doesNotMatch(s, /\d:\d\d|\b(am|pm)\b/);
     assert.ok(!s.includes(EM));
