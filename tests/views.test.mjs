@@ -518,3 +518,15 @@ test("paradeView: also this day", () => {
 test("pageTitle: day view", () => {
   assert.equal(pageTitle({ view: "day", date: "2027-02-06" }, null, config), `Sat, Feb 6, 2027 | ${config.name}`);
 });
+
+test("parking section: lots come after the posted notices, with their note, with or without the map", () => {
+  const lots = { rows: [{ name: "Harbor Lot", distanceText: "about 300 m from the route", feeText: "Free", boxedText: "Boxed in while it runs" }, { name: "Parking lot", distanceText: "about 50 m from the route", feeText: null, boxedText: null }], note: "NOTE TEXT." };
+  for (const hasRings of [false, true]) {
+    const h = paradeView({ row: byId("a"), routeInfo: { ...routeInfo(byId("a"), null, 2027), lots }, config: { name: "N", corrections: null }, spot: null, parking: group([item()]), hasRings });
+    assert.ok(h.includes("<h3>Parking lots near the route</h3>"));
+    assert.ok(h.includes("Harbor Lot, about 300 m from the route. Free. Boxed in while it runs."));
+    assert.ok(h.includes("NOTE TEXT."));
+    assert.ok(h.indexOf("Parking lots near the route") > h.indexOf("The route closes."));
+  }
+  assert.ok(!parkingView(group([item()])).includes("Parking lots near the route"));
+});

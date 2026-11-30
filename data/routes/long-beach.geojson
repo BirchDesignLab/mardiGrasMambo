@@ -226,6 +226,108 @@
           "leg": 2
         }
       ]
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 321812057,
+          "at": [
+            -89.141899,
+            30.3468314
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 110
+        },
+        {
+          "id": 666059582,
+          "at": [
+            -89.1482347,
+            30.3535421
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 200
+        },
+        {
+          "id": 666059573,
+          "at": [
+            -89.1491082,
+            30.3520438
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 250,
+          "boxedIn": true
+        },
+        {
+          "id": 666018815,
+          "at": [
+            -89.1539045,
+            30.3508408
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 260
+        },
+        {
+          "id": 666042865,
+          "at": [
+            -89.1485339,
+            30.3570806
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 550
+        },
+        {
+          "id": 666035929,
+          "at": [
+            -89.1384032,
+            30.351325
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 630
+        },
+        {
+          "id": 666042851,
+          "at": [
+            -89.1471353,
+            30.3583661
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 660
+        },
+        {
+          "id": 321991381,
+          "at": [
+            -89.1378531,
+            30.353318
+          ],
+          "name": "Tennis Court Parking Lot",
+          "fee": "",
+          "capacity": null,
+          "access": "staff",
+          "metres": 780
+        }
+      ],
+      "review": "unreviewed"
     }
   },
   "geometry": {

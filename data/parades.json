@@ -1230,6 +1230,9 @@
         "second-liners"
       ],
       "time": "11:30",
+      "draw": [
+        { "on": "Howard Avenue", "at": "Bellman Street" }
+      ],
       "text": "Howard Ave at Bellman St closes earlier, at 9:00 am, for staging. The route stays closed until the parade ends.",
       "sources": [
         "biloxi-2026"
@@ -1244,6 +1247,9 @@
         "neptune"
       ],
       "time": "16:30",
+      "draw": [
+        { "along": "Beach Boulevard", "from": "Porter Avenue", "to": "Caillavet Street" }
+      ],
       "text": "Southbound I-110 is diverted to Division St from 6:30 pm until about 8:30 pm. Eastbound Beach Blvd is down to one lane from 6:30 pm between Porter Ave and Caillavet St.",
       "sources": [
         "biloxi-2026"
@@ -1258,6 +1264,9 @@
         "gcca"
       ],
       "time": "12:00",
+      "draw": [
+        { "along": "Beach Boulevard", "from": "Porter Avenue", "to": "Lee Street" }
+      ],
       "text": "Southbound I-110 is diverted to Division St from 2:00 pm. Eastbound Beach Blvd is down to one lane from 2:30 pm between Porter Ave and Lee St.",
       "sources": [
         "biloxi-2026"

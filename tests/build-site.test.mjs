@@ -219,3 +219,13 @@ test("the manifest's short name is the site's shortName when it has one", () => 
   assert.equal(m.short_name, "Short");
   assert.equal(m.name, "Parade Day");
 });
+
+test("closures.json is copied without its build key, left out when not given, and kept with the core files", () => {
+  assert.equal(planBuild(input()).files.has("data/closures.json"), false);
+  const c = { closures: { n1: { lines: [[[-88.9, 30.39], [-88.89, 30.39]]], points: [], defHash: "abc", review: "unreviewed" } } };
+  const { files } = planBuild(input({ closures: c }));
+  const out = JSON.parse(files.get("data/closures.json"));
+  assert.equal(out.closures.n1.defHash, undefined);
+  assert.deepEqual(out.closures.n1.lines, c.closures.n1.lines);
+  assert.ok(files.get("sw.js").includes("data/closures.json"));
+});

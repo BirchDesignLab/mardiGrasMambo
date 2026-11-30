@@ -460,6 +460,108 @@
           "leg": 1
         }
       ]
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 1308008899,
+          "at": [
+            -89.3278081,
+            30.3115462
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 90,
+          "boxedIn": true
+        },
+        {
+          "id": 1306159374,
+          "at": [
+            -89.327173,
+            30.3091193
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 90
+        },
+        {
+          "id": 1307263185,
+          "at": [
+            -89.3276973,
+            30.3086867
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 150
+        },
+        {
+          "id": 1023099564,
+          "at": [
+            -89.3283507,
+            30.3076531
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 280
+        },
+        {
+          "id": 1307263177,
+          "at": [
+            -89.3298497,
+            30.306566
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 450
+        },
+        {
+          "id": 32529238,
+          "at": [
+            -89.3292702,
+            30.3059093
+          ],
+          "name": "Saint Stanislaus Student Parking",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 500
+        },
+        {
+          "id": 1308479642,
+          "at": [
+            -89.3420142,
+            30.3103964
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 560
+        },
+        {
+          "id": 1307071303,
+          "at": [
+            -89.3304083,
+            30.3032772
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 700
+        }
+      ],
+      "review": "unreviewed"
     }
   },
   "geometry": {

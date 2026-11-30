@@ -961,6 +961,84 @@
           "leg": 5
         }
       ]
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 1249371838,
+          "at": [
+            -89.3287134,
+            30.31242
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 110
+        },
+        {
+          "id": 1307263177,
+          "at": [
+            -89.3298497,
+            30.306566
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 130
+        },
+        {
+          "id": 32529238,
+          "at": [
+            -89.3292702,
+            30.3059093
+          ],
+          "name": "Saint Stanislaus Student Parking",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 180
+        },
+        {
+          "id": 1086239171,
+          "at": [
+            -89.3244997,
+            30.3120549
+          ],
+          "name": "",
+          "fee": "no",
+          "capacity": null,
+          "access": "yes",
+          "metres": 220,
+          "boxedIn": true
+        },
+        {
+          "id": 1307071303,
+          "at": [
+            -89.3304083,
+            30.3032772
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 490
+        },
+        {
+          "id": 32550679,
+          "at": [
+            -89.327646,
+            30.3024659
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 520
+        }
+      ],
+      "review": "unreviewed"
     }
   },
   "geometry": {

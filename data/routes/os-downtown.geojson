@@ -680,6 +680,108 @@
           "leg": 2
         }
       ]
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 480233875,
+          "at": [
+            -88.8271682,
+            30.4152179
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 180
+        },
+        {
+          "id": 1021764577,
+          "at": [
+            -88.8286444,
+            30.4096758
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 220
+        },
+        {
+          "id": 481325106,
+          "at": [
+            -88.8209364,
+            30.4157984
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 240,
+          "boxedIn": true
+        },
+        {
+          "id": 490816711,
+          "at": [
+            -88.8078073,
+            30.4156446
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 320
+        },
+        {
+          "id": 31805065,
+          "at": [
+            -88.8177118,
+            30.4168396
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 360
+        },
+        {
+          "id": 31884182,
+          "at": [
+            -88.8339834,
+            30.4163782
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 370
+        },
+        {
+          "id": 126788442,
+          "at": [
+            -88.8054171,
+            30.4157223
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 510
+        },
+        {
+          "id": 126788002,
+          "at": [
+            -88.8050276,
+            30.4153132
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 530
+        }
+      ],
+      "review": "unreviewed"
     }
   },
   "geometry": {

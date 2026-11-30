@@ -5,7 +5,7 @@ import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } 
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
 import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
-import { mapLegend, dropBoxedLegend } from "./lib/map-data.mjs";
+import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 
@@ -14,6 +14,7 @@ const statusEl = document.getElementById("status");
 const notices = document.getElementById("notices");
 const state = { drive: null, data: null, routes: null, config: null, build: null, year: 0, today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
 let current = null;
+let shownParking = null; // the parking info of the parade page on show
 let mapHandle = null; // the map on the page now, if any
 let renderCount = 0;
 let fixUi = null; // the open form: its parade, what was typed, the sentences beside fields, the status line
@@ -43,6 +44,8 @@ async function load() {
     ["data/parades.json", "data/routes.json", "data/site.json", "build.json"].map(get));
   // Drive times are optional: without the file the drive line is left out.
   state.drive = await fetch("data/drive-times.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // Drawn closures are optional too: without the file the closures stay in words.
+  state.closures = await fetch("data/closures.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   state.today = todayIn(state.config.timeZone);
   state.year = currentSeasonYear(state.data, state.today);
   state.rows = paradeRows(state.data, state.year, state.today);
@@ -69,10 +72,15 @@ const dropBoxedNotes = () => {
   app.querySelectorAll("[data-map-legend]").forEach((el) => { el.textContent = dropBoxedLegend(el.textContent); });
   app.querySelectorAll("[data-boxed-key]").forEach((el) => el.remove());
 };
+const dropClosureNotes = () => {
+  app.querySelectorAll("[data-closure-drawn]").forEach((el) => el.remove());
+  app.querySelectorAll("[data-map-legend]").forEach((el) => { el.textContent = dropClosureLegend(el.textContent); });
+};
+const dropLotsNotes = () => app.querySelectorAll("[data-map-legend]").forEach((el) => { el.textContent = dropLotsLegend(el.textContent); });
 const dropSitNotes = () => app.querySelectorAll("[data-sit-text]").forEach((el) => { el.textContent = el.dataset.noMap; });
 const dropRingsNotes = () => app.querySelectorAll("[data-rings-note]").forEach((el) => el.remove());
 
-function startMap(feature, spot, turn) {
+function startMap(feature, spot, turn, closures) {
   const block = app.querySelector("[data-map-block]");
   const box = block?.querySelector("[data-map]");
   const note = block?.querySelector("[data-map-note]");
@@ -86,6 +94,8 @@ function startMap(feature, spot, turn) {
     dropRingsNotes(); // no map, so no rings to explain
     dropBoxedNotes(); // no map to mark the streets on
     dropSitNotes(); // no dots to point at
+    dropClosureNotes(); // no red lines to point at
+    dropLotsNotes(); // no squares to point at
   };
   sameVersionServed()
     .then((same) => {
@@ -93,7 +103,7 @@ function startMap(feature, spot, turn) {
       showUpdateBar();
       throw new Error("newer version");
     })
-    .then((m) => m.showMap(box, { feature, spot, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
+    .then((m) => m.showMap(box, { feature, spot, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
     .then((handle) => {
       if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
       mapHandle = handle;
@@ -118,6 +128,7 @@ function render() {
   mapHandle = null;
   stopParked();
   current = null;
+  shownParking = null;
   let html;
   let row = null;
   let feature = null;
@@ -140,10 +151,11 @@ function render() {
       current = row;
       feature = state.routes[row.routeGroup] ?? null;
       const withMap = feature !== null && state.build?.map === true; // a build without the map file shows routes in words
-      const parking = parkingInfo(state.data, row, state.year);
+      const parking = parkingInfo(state.data, row, state.year, state.closures);
+      shownParking = parking;
       html = paradeView({
         row, routeInfo: routeInfo(row, feature, state.year, { hasMap: withMap, parking }), config: state.config, spot: route.spot,
-        mapLegend: withMap ? mapLegend(feature) : null,
+        mapLegend: withMap ? mapLegend(feature, { closures: parking.closures != null }) : null,
         parking, rules: rulesInfo(state.data, row, state.year), hasRings: withMap,
         dayOthers: (dayCounts(state.rows)[row.date] ?? 1) - 1,
       });
@@ -182,7 +194,7 @@ function render() {
   heading.setAttribute("tabindex", "-1");
   heading.focus();
   window.scrollTo(0, 0);
-  if (feature && state.build?.map === true) startMap(feature, route.spot ?? null, turn);
+  if (feature && state.build?.map === true) startMap(feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null);
   if (row && route.view === "fix") mountCheck();
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();
 }

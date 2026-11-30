@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deflateSync } from "node:zlib";
-import { blobs, readWays, readNodes, readPlaces, extractRoads, extractStreets, streetsNamed, applyAliases, namesWithAliases, bridgeGaps, onewayOf } from "../lib/osm-pbf.mjs";
+import { extractLots, blobs, readWays, readNodes, readPlaces, extractRoads, extractStreets, streetsNamed, applyAliases, namesWithAliases, bridgeGaps, onewayOf } from "../lib/osm-pbf.mjs";
 
 // ---- a minimal encoder, for the test only ---------------------------------------------------
 function varint(n) {
@@ -231,4 +231,44 @@ test("onewayOf: roundabouts are one-way unless tagged otherwise", () => {
   assert.equal(onewayOf({ junction: "circular" }), "yes");
   assert.equal(onewayOf({ junction: "roundabout", oneway: "no" }), "");
   assert.equal(onewayOf({ junction: "roundabout", oneway: "-1" }), "-1");
+});
+
+// ---- parking lots ---------------------------------------------------------------------------
+const lotStrings = ["", "amenity", "parking", "name", "City Lot", "access", "private", "customers", "fee", "yes", "no", "capacity", "120", "many", "parking", "underground", "highway", "Far Lot", "surface", "Point Lot", "residential"];
+const lotNodes = [
+  { id: 10, lon: -88.80, lat: 30.40 },
+  { id: 11, lon: -88.79, lat: 30.40 },
+  { id: 12, lon: -88.79, lat: 30.41 },
+  { id: 13, lon: -88.80, lat: 30.41 },
+  { id: 20, lon: -88.70, lat: 30.40 },
+  { id: 21, lon: -88.69, lat: 30.40 },
+  { id: 22, lon: -88.69, lat: 30.41 },
+  { id: 30, lon: -80.0, lat: 35.0 },
+  { id: 31, lon: -80.01, lat: 35.0 },
+  { id: 32, lon: -80.01, lat: 35.01 },
+  { id: 40, lon: -88.60, lat: 30.40, tags: [["amenity", "parking"], ["name", "Point Lot"]] },
+  { id: 41, lon: -88.61, lat: 30.40, tags: [["amenity", "parking"], ["access", "private"]] },
+];
+const lotWays = [
+  { id: 200, tags: [["amenity", "parking"], ["name", "City Lot"], ["fee", "yes"], ["capacity", "120"]], refs: [10, 11, 12, 13, 10] },
+  { id: 201, tags: [["amenity", "parking"], ["access", "private"]], refs: [20, 21, 22, 20] },
+  { id: 202, tags: [["amenity", "parking"], ["parking", "underground"]], refs: [20, 21, 22, 20] },
+  { id: 203, tags: [["amenity", "parking"], ["name", "Far Lot"]], refs: [30, 31, 32, 30] },
+  { id: 204, tags: [["amenity", "parking"], ["capacity", "many"]], refs: [10, 11] },
+  { id: 205, tags: [["highway", "residential"]], refs: [10, 11, 12, 10] },
+];
+const lotFile = Buffer.concat([
+  blob("OSMHeader", Buffer.alloc(0), { raw: true }),
+  blob("OSMData", block({ strings: lotStrings, nodes: lotNodes })),
+  blob("OSMData", block({ strings: lotStrings, ways: lotWays })),
+]);
+
+test("extractLots: parking outlines and points in the box; private, underground, far and too-short ones left out", () => {
+  const lots = extractLots(lotFile, coast);
+  assert.deepEqual(lots.map((l) => l.id).sort((a, b) => a - b), [40, 200]);
+  const way = lots.find((l) => l.id === 200);
+  assert.ok(way.area > 0);
+  assert.deepEqual({ ...way, area: undefined }, { id: 200, at: [-88.795, 30.405], area: undefined, name: "City Lot", fee: "yes", capacity: 120, access: "" });
+  const point = lots.find((l) => l.id === 40);
+  assert.deepEqual(point, { id: 40, at: [-88.6, 30.4], area: 0, name: "Point Lot", fee: "", capacity: null, access: "" });
 });

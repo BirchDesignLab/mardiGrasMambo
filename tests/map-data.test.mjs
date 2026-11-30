@@ -147,3 +147,29 @@ test("ringLayers: a thin dashed line and a label along it, both from the ring so
   assert.notEqual(dark[0].paint["line-color"], lines.paint["line-color"]);
   assert.ok(!JSON.stringify(layers).includes(EM));
 });
+
+import { lotMarks, lotLayers, mapLegend as legendOf, dropLotsLegend } from "../lib/map-data.mjs";
+
+test("lotMarks: a point per lot with its name; null when none", () => {
+  const f = { geometry: { type: "LineString", coordinates: [[0, 0], [1, 1]] }, properties: { lots: { list: [{ id: 1, at: [1, 2], name: "A", metres: 40 }, { id: 2, at: [3, 4], name: "", metres: 90 }] } } };
+  const m = lotMarks(f);
+  assert.equal(m.features.length, 2);
+  assert.deepEqual(m.features[1].geometry.coordinates, [3, 4]);
+  assert.equal(m.features[0].properties.label, "A");
+  assert.equal(lotMarks({ properties: {} }), null);
+});
+
+test("lotLayers: icon layer plus labels from zoom 15; dark differs", () => {
+  const light = lotLayers({ source: "lots", font: "F", dark: false });
+  const dark = lotLayers({ source: "lots", font: "F", dark: true });
+  assert.equal(light.find((l) => l.id === "lot-labels").minzoom, 15);
+  assert.equal(light[0].layout["icon-image"], "lot-square");
+  assert.notDeepEqual(light, dark);
+});
+
+test("mapLegend names the lots, and the page can take that sentence away", () => {
+  const f = { geometry: { type: "LineString", coordinates: [[0, 0], [1, 1]] }, properties: { directionKnown: true, lots: { list: [{ id: 1, at: [1, 1], name: "", metres: 40 }] } } };
+  const text = legendOf(f);
+  assert.ok(text.includes("P: parking lots in open map data (not checked)"));
+  assert.ok(!dropLotsLegend(text).includes("parking lots"));
+});

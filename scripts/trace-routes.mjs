@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { buildLine } from "../lib/route-line.mjs";
 import { carryBoxedIn } from "../lib/boxed-in-build.mjs";
 import { carrySitDown } from "../lib/sit-down.mjs";
+import { carryLots } from "../lib/lots.mjs";
 import { fetchStreets, routeStreetNames, defHash } from "../lib/street-data.mjs";
 import { streetsNamed, applyAliases, namesWithAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
 
@@ -56,7 +57,7 @@ for (const group of groups) {
     }
     const feature = {
       type: "Feature",
-      properties: carrySitDown(earlier, carryBoxedIn(earlier, {
+      properties: carryLots(earlier, carrySitDown(earlier, carryBoxedIn(earlier, {
         group,
         town: def.town,
         year: def.year,
@@ -66,7 +67,7 @@ for (const group of groups) {
         legs: line.legs.map((l) => ({ ...l, lengthMiles: round2(l.lengthMiles) })),
         defHash: defHash(def),
         attribution: "\u00a9 OpenStreetMap contributors",
-      })),
+      }))),
       geometry: { type: "LineString", coordinates: line.coordinates },
     };
     writeFileSync(outFile, JSON.stringify(feature, null, 2) + "\n");

@@ -470,6 +470,35 @@
           "leg": 4
         }
       ]
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 398709836,
+          "at": [
+            -89.3771239,
+            30.3702689
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 580
+        },
+        {
+          "id": 398709839,
+          "at": [
+            -89.3761444,
+            30.3697974
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 640
+        }
+      ],
+      "review": "unreviewed"
     }
   },
   "geometry": {
