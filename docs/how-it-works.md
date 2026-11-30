@@ -128,7 +128,7 @@ The worker refuses other origins and oversized bodies, drops reports that filled
 
 `npm run check` validates `data/parades.json` against the route definitions, the traced files and the drive times. [data-format.md](data-format.md) lists what it refuses.
 
-CI runs five checks side by side on every pull request: code and data, the season dashboard, the phone budget, a real-phone run with the server switched off, and the public record. The root [README](../README.md#checks) says what each does and how to run it locally.
+CI runs six checks side by side on every pull request: code and data, the season dashboard, the phone budget, a real-phone run with the server switched off, the live features on a faked parade day, and the public record. The root [README](../README.md#checks) says what each does and how to run it locally.
 
 ## Yearly upkeep
 

@@ -46,6 +46,7 @@ Each runs locally too. The root `README.md` says what each check covers.
 | `ci/season-report.mjs` | The season dashboard: calendar, timeline, readiness, and data changes against `BASE_REF`. |
 | `ci/budget.mjs` | What a phone saves to work offline, gzipped, against the budget (and against `BASE_DIST`). Build first. |
 | `ci/phone.mjs` | The built site in headless Chrome: slow 4G, four devices, then the server switched off. Build first. Screenshots in `ci-out/`. |
+| `ci/live.mjs` | Sightings and parking on a parade page in headless Chrome, on a faked parade day against the fake backend: backend down, no signal, fading, and the map when the build has it. Build first. |
 | `ci/record.mjs` | The public record: the address on each commit, and what issues and comments hold. |
 | `ci/pr-comment.mjs` | Gathers every report into one pull request comment, edited in place. |
 | `ci/chrome.mjs`, `ci/publish.mjs`, `ci/season-lib.mjs` | Helpers the checks share. |

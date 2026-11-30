@@ -134,3 +134,19 @@ export async function launch() {
 
   return { newTab, close };
 }
+
+// Tap (or click) the middle of the element `selector` matches, after scrolling it into view.
+export async function tap(tab, selector, touch) {
+  const box = await tab.eval(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null;
+    el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + Math.min(r.height / 2, 20), text: el.textContent }; })()`);
+  if (!box) return null;
+  await sleep(150);
+  if (touch) {
+    await tab.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x, y: box.y }] });
+    await tab.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } else {
+    await tab.send("Input.dispatchMouseEvent", { type: "mousePressed", x: box.x, y: box.y, button: "left", clickCount: 1 });
+    await tab.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: box.x, y: box.y, button: "left", clickCount: 1 });
+  }
+  return box;
+}

@@ -63,7 +63,7 @@ These conflict with what the project is, so they are closed even when the code i
 
 ### Checks
 
-CI runs five checks on every pull request: code and data, a season dashboard, the phone budget, a real-phone run with the server switched off, and the public record. For branches in this repository, one comment on the pull request gathers them. The [README](README.md#checks) says what each does and how to run it locally.
+CI runs six checks on every pull request: code and data, a season dashboard, the phone budget, a real-phone run with the server switched off, the live features on a faked parade day, and the public record. For branches in this repository, one comment on the pull request gathers them. The [README](README.md#checks) says what each does and how to run it locally.
 
 The maintainers also run a copy check against a private list of words that must not appear in public. You do not need it; CI still catches em dashes, broken characters, email addresses, phone numbers and local paths without it.
 

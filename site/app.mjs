@@ -681,6 +681,9 @@ async function shareWithCrowd(row, sighting) {
   else if (got.sent) {
     keepSightingFor(row.id, { ...sighting, sent: true });
     say("Saved on this phone and sent to the sightings service.");
+    // Ask for the count again now: the one on show was taken before yours went, so until the next
+    // poll it would neither include yours nor be safe to take yours out of.
+    if (current === row) pollCrowd(row);
   }
 }
 

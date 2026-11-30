@@ -15,7 +15,7 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { launch, sleep } from "./chrome.mjs";
+import { launch, sleep, tap } from "./chrome.mjs";
 import { CONTRAST } from "./contrast.mjs";
 import { outDir, publish, kb } from "./publish.mjs";
 import { season } from "../../lib/season.mjs";
@@ -67,22 +67,6 @@ async function emulate(tab, d) {
 }
 
 const LIST_READY = `document.querySelectorAll('ol.parades li').length`;
-
-// Tap (or click) the middle of the element `selector` matches, after scrolling it into view.
-async function tap(tab, selector, touch) {
-  const box = await tab.eval(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null;
-    el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + Math.min(r.height / 2, 20), text: el.textContent }; })()`);
-  if (!box) return null;
-  await sleep(150);
-  if (touch) {
-    await tab.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x, y: box.y }] });
-    await tab.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  } else {
-    await tab.send("Input.dispatchMouseEvent", { type: "mousePressed", x: box.x, y: box.y, button: "left", clickCount: 1 });
-    await tab.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: box.x, y: box.y, button: "left", clickCount: 1 });
-  }
-  return box;
-}
 
 // What every screen should hold up to, whatever the device.
 const SCREEN_FACTS = `(() => {
