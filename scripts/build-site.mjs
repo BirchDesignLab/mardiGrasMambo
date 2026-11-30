@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BROWSER_LIBS, planBuild, writeBuild } from "../lib/build-site.mjs";
+import { tintDark } from "../lib/map-tint.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (...p) => readFileSync(join(root, ...p), "utf8");
@@ -18,7 +19,8 @@ for (const f of readdirSync(join(root, "data", "routes")).filter((f) => f.endsWi
 }
 
 // The map: style layers from the repo; the library, font and map file from the local cache
-// (see site/map/README.md for why they are not committed). All copied as they are.
+// (see site/map/README.md for why they are not committed). All copied as they are, except the
+// dark style, whose greys are tinted to the page's palette (lib/map-tint.mjs).
 const VENDOR = join(root, ".cache", "map", "vendor");
 const extraFiles = {};
 const walk = (base, dir) => {
@@ -33,6 +35,7 @@ if (hasMap) {
   walk(join(root, "site"), "map");
   walk(join(root, ".cache", "map"), "vendor");
   extraFiles["map/band.pmtiles"] = readFileSync(MAP_FILE);
+  extraFiles["map/layers-dark.json"] = JSON.stringify(tintDark(JSON.parse(extraFiles["map/layers-dark.json"]))) + "\n";
 }
 
 const plan = planBuild({

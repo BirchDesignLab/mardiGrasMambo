@@ -2,12 +2,9 @@
 
 ## Report a problem
 
-This repository has no private reporting channel switched on, and it publishes no email address. So:
+Report it privately: [open a private security report](https://github.com/BirchDesignLab/mardiGrasMambo/security/advisories/new) (the repository's Security tab, then "Report a vulnerability"). Only the maintainers see it. Say what you found, how to reproduce it, and what someone could do with it.
 
-1. [Open an issue](https://github.com/BirchDesignLab/mardiGrasMambo/issues/new) that says only that you have found a security problem, and which part it is in (the report worker, the page, the service worker, or the build and CI scripts). Put no details, steps or proof in it.
-2. Wait to be contacted on that issue.
-
-When the details are asked for, say what you found, how to reproduce it, and what someone could do with it.
+Please do not put security details in a public issue or pull request. The repository publishes no email address.
 
 ## What is in scope
 
