@@ -1,5 +1,5 @@
 // The whole report service. Nothing here logs: not the body, not the sender's address.
-import { LIMITS, REPORT_KINDS, validateReport } from "../../lib/report.mjs";
+import { LIMITS, kindLabel, isSubmitKind, validateReport } from "../../lib/report.mjs";
 
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const OUTSIDE_LIMIT_MS = 10_000;
@@ -23,13 +23,14 @@ function reply(env, status, body) {
 const breakTildes = (s) => s.replace(/~{3,}/g, (run) => run.split("").join(" "));
 
 function issueFor(report) {
-  const kind = REPORT_KINDS.find((k) => k.id === report.kind);
+  const label = kindLabel(report.kind);
   const inside = [breakTildes(report.text)];
   if (report.source) inside.push("", `Link: ${breakTildes(report.source)}`);
   return {
-    title: `${report.parade}: ${kind.label}`,
-    body: [`Parade: ${report.parade}`, `Kind: ${kind.label}`, "", "~~~~", ...inside, "~~~~"].join("\n"),
-    labels: ["report"],
+    title: `${report.parade}: ${label}`,
+    body: [`Parade: ${report.parade}`, `Kind: ${label}`, "", "~~~~", ...inside, "~~~~"].join("\n"),
+    // Something sent to be added is read and approved by hand, apart from reports of mistakes.
+    labels: isSubmitKind(report.kind) ? ["submission", report.kind] : ["report"],
   };
 }
 

@@ -1,6 +1,8 @@
 // The map on a parade page. Thin glue over the map library; what gets drawn is decided in
 // lib/map-data.mjs. Loaded only when a parade with a route line is opened.
-import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, boxedInLayers, closureMarks, closureLayers, lotMarks, lotLayers, sitDownMarks, sitDownLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
+import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, boxedInLayers, closureMarks, closureLayers, lotMarks, lotLayers, sitDownMarks, sitDownLayers, waitLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
+import { waitStretches } from "./lib/view-model.mjs";
+import { sliceAlong } from "./lib/along.mjs";
 import { whereNote } from "./lib/boxed-in.mjs";
 import { walkRings, RING_MINUTES } from "./lib/walk-rings.mjs";
 
@@ -77,7 +79,7 @@ function lotImage(dark) {
 }
 
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { feature, spot, sightings, parking, say, noRings, noBoxed, noSit, noLots, closures, noClosures }) {
+export async function showMap(container, { feature, spot, sightings, parking, say, noRings, noBoxed, noSit, noLots, closures, noClosures, noWait }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const { maplibre } = shared;
   const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true || document.documentElement.classList.contains("night");
@@ -147,6 +149,15 @@ export async function showMap(container, { feature, spot, sightings, parking, sa
       map.addSource("lots", { type: "geojson", data: lots });
       for (const layer of lotLayers({ source: "lots", font: FONT, dark })) map.addLayer(layer);
     } catch { noLots?.(); }
+  }
+  // The shortest-wait and most-time bands, under the route. An extra: the words stay either way.
+  const wait = waitStretches(feature);
+  if (wait) {
+    try {
+      const band = (kind, [a, b]) => ({ type: "Feature", properties: { kind }, geometry: { type: "LineString", coordinates: sliceAlong(coords, feature.properties.legs, a, b) } });
+      map.addSource("wait", { type: "geojson", data: { type: "FeatureCollection", features: [band("first", wait.first), band("last", wait.last)] } });
+      for (const layer of waitLayers({ source: "wait", dark })) map.addLayer(layer);
+    } catch { noWait?.(); }
   }
   map.addSource("route", { type: "geojson", data: routeMarks(feature) });
   for (const layer of routeLayers({ source: "route", font: FONT, directionKnown: feature.properties?.directionKnown, dark })) {

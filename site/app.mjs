@@ -1,7 +1,7 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
-import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity } from "./lib/view-model.mjs";
+import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo } from "./lib/view-model.mjs";
 import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, seenHash, reportAddress } from "./lib/links.mjs";
-import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } from "./lib/report.mjs";
+import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, SUBMIT_FIELDS } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
 import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
@@ -84,6 +84,7 @@ const dropClosureNotes = () => {
 };
 const dropLotsNotes = () => app.querySelectorAll("[data-map-legend]").forEach((el) => { el.textContent = dropLotsLegend(el.textContent); });
 const dropSitNotes = () => app.querySelectorAll("[data-sit-text]").forEach((el) => { el.textContent = el.dataset.noMap; });
+const dropWaitNotes = () => app.querySelectorAll("[data-wait-map]").forEach((el) => el.remove());
 const dropRingsNotes = () => app.querySelectorAll("[data-rings-note]").forEach((el) => el.remove());
 
 function startMap(feature, spot, turn, closures, sightings, parking) {
@@ -102,6 +103,7 @@ function startMap(feature, spot, turn, closures, sightings, parking) {
     dropSitNotes(); // no dots to point at
     dropClosureNotes(); // no red lines to point at
     dropLotsNotes(); // no squares to point at
+    dropWaitNotes(); // no bands to point at
   };
   sameVersionServed()
     .then((same) => {
@@ -109,7 +111,7 @@ function startMap(feature, spot, turn, closures, sightings, parking) {
       showUpdateBar();
       throw new Error("newer version");
     })
-    .then((m) => m.showMap(box, { feature, spot, sightings, parking, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
+    .then((m) => m.showMap(box, { feature, spot, sightings, parking, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, noWait: dropWaitNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
     .then((handle) => {
       if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
       mapHandle = handle;
@@ -174,6 +176,7 @@ function render() {
         row, routeInfo: routeInfo(row, feature, state.year, { hasMap: withMap, parking }), config: state.config, spot: route.spot,
         mapLegend: withMap ? mapLegend(feature, { closures: parking.closures != null }) : null,
         parking, rules: rulesInfo(state.data, row, state.year), hasRings: withMap,
+        krewe: kreweCardInfo(state.data, row, state.year), places: placesInfo(state.data, row, state.year),
         dayOthers: (dayCounts(state.rows)[row.date] ?? 1) - 1, sightings: sightingsHtml,
         parkLive: feature && crowdOn(row) ? parkingLive({ canReport: true, spots: parkFor(row).list, note: parkFor(row).note }) : "",
       });
@@ -196,7 +199,7 @@ function render() {
   } else if (route.view === "fix") {
     row = reportAddress(state.config) ? state.rows.find((r) => r.id === route.id) ?? null : null;
     if (row) {
-      fixUi = { row, draft: nextDraft ?? {}, errors: {}, status: null, busy: false, checkFailed: false };
+      fixUi = { row, form: route.form ?? "fix", draft: nextDraft ?? {}, errors: {}, status: null, busy: false, checkFailed: false };
       html = fixHtml();
     } else {
       html = notFoundView();
@@ -378,7 +381,7 @@ async function postReport(r) {
 }
 
 function fixHtml() {
-  return fixView({ row: fixUi.row, config: state.config, draft: fixUi.draft, errors: fixUi.errors, status: fixUi.status });
+  return fixView({ row: fixUi.row, config: state.config, draft: fixUi.draft, errors: fixUi.errors, status: fixUi.status, form: fixUi.form });
 }
 
 function redrawFix() {
@@ -422,9 +425,25 @@ function mountCheck() {
 async function submitFix(form) {
   if (!fixUi || fixUi.busy) return;
   const f = new FormData(form);
-  const draft = { kind: f.get("kind"), text: f.get("text"), source: f.get("source") };
+  let draft;
+  let send;
+  let fieldErrors = {};
+  if (fixUi.form === "fix") {
+    draft = { kind: f.get("kind"), text: f.get("text"), source: f.get("source") };
+    send = draft;
+  } else { // a krewe card or a business: the fields become the report's text
+    draft = { source: f.get("source"), offers: f.getAll("offers") };
+    for (const fl of SUBMIT_FIELDS[fixUi.form]) draft[fl.name] = f.get(fl.name) ?? "";
+    const composed = composeSubmission(fixUi.form, draft, draft.offers);
+    fieldErrors = composed.errors;
+    send = { kind: fixUi.form, text: composed.text, source: draft.source };
+  }
   const token = checkWidget !== null ? window.turnstile?.getResponse(checkWidget) : undefined;
-  const { ok, errors, report } = validateReport({ parade: fixUi.row.id, ...draft, trap: f.get("website"), token: token || undefined });
+  const checked = validateReport({ parade: fixUi.row.id, ...send, trap: f.get("website"), token: token || undefined });
+  const errors = { ...checked.errors, ...fieldErrors };
+  if (Object.keys(fieldErrors).length > 0) delete errors.text; // the fields say what is missing
+  const ok = Object.keys(errors).length === 0;
+  const report = checked.report;
   fixUi.draft = draft;
   fixUi.errors = errors;
   fixUi.status = null;
