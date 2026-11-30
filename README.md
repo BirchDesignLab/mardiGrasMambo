@@ -129,7 +129,7 @@ npm run serve     # serve dist/ at http://localhost:4174/
 
 The map needs files that are not in this repo, for licence reasons. Without them the build still works and each parade shows its route in words. [site/map/README.md](site/map/README.md) says how to fetch them.
 
-To try the "Something wrong?" form on your machine with nothing sent anywhere: `node scripts/serve-fake-reports.mjs`.
+To try the "Something wrong?" form on your machine with nothing sent anywhere: `node scripts/serve-fake-backend.mjs`.
 
 ## Checks
 
