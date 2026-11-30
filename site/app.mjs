@@ -3,12 +3,13 @@ import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, doubleHe
 import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, seenHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
-import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, MAP_FAILED } from "./lib/views.mjs";
+import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, fetchCrowd, postCrowd, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
+import { fetchParking, reportParking } from "./lib/parking-reports.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
@@ -21,6 +22,7 @@ let renderCount = 0;
 let sightTimer = 0; // refreshes the ages on a parade page every 30 seconds
 let crowdTimer = 0; // asks the backend for the crowd's sightings every 60 seconds, when there is one
 let crowd = { parade: null, list: [], note: "" }; // what the backend last said: kept in memory only
+let parkReports = { parade: null, list: [], note: "" }; // the parking reports the backend last gave: memory only
 let fixUi = null; // the open form: its parade, what was typed, the sentences beside fields, the status line
 let nextDraft = null; // a queued report to put back in the form when it opens
 let checkWidget = null; // the bot check on the open form, if any
@@ -84,7 +86,7 @@ const dropLotsNotes = () => app.querySelectorAll("[data-map-legend]").forEach((e
 const dropSitNotes = () => app.querySelectorAll("[data-sit-text]").forEach((el) => { el.textContent = el.dataset.noMap; });
 const dropRingsNotes = () => app.querySelectorAll("[data-rings-note]").forEach((el) => el.remove());
 
-function startMap(feature, spot, turn, closures, sightings) {
+function startMap(feature, spot, turn, closures, sightings, parking) {
   const block = app.querySelector("[data-map-block]");
   const box = block?.querySelector("[data-map]");
   const note = block?.querySelector("[data-map-note]");
@@ -107,7 +109,7 @@ function startMap(feature, spot, turn, closures, sightings) {
       showUpdateBar();
       throw new Error("newer version");
     })
-    .then((m) => m.showMap(box, { feature, spot, sightings, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
+    .then((m) => m.showMap(box, { feature, spot, sightings, parking, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
     .then((handle) => {
       if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
       mapHandle = handle;
@@ -166,6 +168,7 @@ function render() {
         mapLegend: withMap ? mapLegend(feature, { closures: parking.closures != null }) : null,
         parking, rules: rulesInfo(state.data, row, state.year), hasRings: withMap,
         dayOthers: (dayCounts(state.rows)[row.date] ?? 1) - 1, sightings: sightingsHtml,
+        parkLive: feature && crowdOn(row) ? parkingLive({ canReport: true, spots: parkFor(row).list, note: parkFor(row).note }) : "",
       });
     } else {
       html = notFoundView();
@@ -202,7 +205,7 @@ function render() {
   heading.setAttribute("tabindex", "-1");
   heading.focus();
   window.scrollTo(0, 0);
-  if (feature && state.build?.map === true) startMap(feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, mapSightings(row, feature));
+  if (feature && state.build?.map === true) startMap(feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, mapSightings(row, feature), mapParking(row));
   if (row && route.view === "parade" && feature) {
     sightTimer = setInterval(refreshSightings, 30000);
     if (crowdOn(row)) { crowdTimer = setInterval(() => pollCrowd(row), 60000); pollCrowd(row); }
@@ -565,6 +568,9 @@ function keepSightingFor(id, s) {
 
 const routeOf = (feature) => ({ legs: feature.properties.legs, totalMiles: feature.properties.legs.reduce((n, l) => n + (Number(l.lengthMiles) || 0), 0) });
 
+const parkFor = (row) => (parkReports.parade === row.id ? parkReports : { list: [], note: "" });
+const mapParking = (row) => (crowdOn(row) ? parkFor(row).list.map((p) => ({ lon: p.lon, lat: p.lat, state: p.state, opacity: p.opacity, label: p.text })) : []);
+
 // The saved parking spot, when it lies on this route: { miles }.
 function parkedOn(feature) {
   const spot = readSpot(readSaved(PARKED_KEY));
@@ -613,14 +619,51 @@ function refreshSightings() {
   mapHandle?.setSightings?.(mapSightings(current, feature));
 }
 
+function refreshParking() {
+  const list = app.querySelector("[data-park-list]");
+  if (!current || !list) return;
+  list.innerHTML = parkingList({ spots: parkFor(current).list, note: parkFor(current).note });
+  mapHandle?.setParking?.(mapParking(current));
+}
+
 // Asks the backend for the pooled sightings. Quiet: no signal, a hidden page or a failure changes
 // nothing but a line of words; the phone's own sightings stay.
 async function pollCrowd(row) {
   if (document.visibilityState === "hidden" || navigator.onLine === false) return;
+  pollParking(row);
   const got = await fetchCrowd(state.config.live, row.id, Date.now());
   if (current !== row) return;
   crowd = { parade: row.id, list: got.sightings ?? crowdFor(row).list, note: got.problem ?? "" };
   refreshSightings();
+}
+
+// The same call rhythm and timeout as the sightings: one more quiet ask on the parade page.
+async function pollParking(row) {
+  const feature = state.routes[row.routeGroup];
+  if (!feature) return;
+  const got = await fetchParking(state.config.live, feature.geometry.coordinates, Date.now());
+  if (current !== row) return;
+  parkReports = { parade: row.id, list: got.spots ?? parkFor(row).list, note: got.problem ?? "" };
+  refreshParking();
+}
+
+// Sends one parking report from where the phone is. Asked for only on the tap; rounded before it goes.
+function reportParkingHere(row, which) {
+  const feature = state.routes[row.routeGroup];
+  if (!feature || !crowdOn(row)) return;
+  if (navigator.onLine === false) return say("No signal, so the report was not sent.");
+  if (!navigator.geolocation) return say("Your phone did not give a position.");
+  say("Asking your phone for its position.");
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      if (current !== row) return;
+      const got = await reportParking(state.config.live, feature.geometry.coordinates, { lat: pos.coords.latitude, lon: pos.coords.longitude }, which);
+      if (got.problem) say(got.problem);
+      else if (got.sent) { say(got.sent); pollParking(row); }
+    },
+    (err) => say(err?.code === 1 ? "Location is turned off for this page." : "Your position could not be found."),
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+  );
 }
 
 // Sends your own sighting to the backend, once. A failure is one quiet line; nothing retries.
@@ -754,6 +797,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (el && el.dataset.action === "bingo-reset") { save(BINGO_KEY, null); render(); say("New card."); return; }
+  if (el && el.dataset.action === "park-report") { if (current) reportParkingHere(current, el.dataset.state); return; }
   if (el && el.dataset.action === "park-here") { parkHere(); return; }
   if (el && el.dataset.action === "park-clear") { save(PARKED_KEY, null); stopParked(); render(); say("Spot forgotten."); return; }
   if (el && el.dataset.action === "compass") { startCompass(); return; }
