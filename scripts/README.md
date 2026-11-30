@@ -26,6 +26,7 @@ Each script says at the top what it is for and how to run it.
 | `ci/season-report.mjs` | CI: the season dashboard (calendar, timeline, readiness, data changes against `BASE_REF`). |
 | `ci/budget.mjs` | CI: what a phone saves to work offline, gzipped, against a budget (and against `BASE_DIST`). |
 | `ci/phone.mjs` | CI: the built site in headless Chrome: slow 4G, four devices, then the server switched off. Screenshots in `ci-out/`. |
+| `ci/record.mjs` | CI: the public record: who is on each commit, and what issues and comments hold. |
 | `ci/pr-comment.mjs` | CI: gathers the reports into one pull request comment, edited in place. |
 | `readme-shots.mjs` | Retakes the pictures in the root README from the built site, into `.github/readme/`. |
 | `build-map-extract.mjs`, `build-map-assets.mjs` | Authoring time: cut the offline map file and prepare the map library and styles. |

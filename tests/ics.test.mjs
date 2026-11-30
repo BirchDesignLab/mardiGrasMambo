@@ -17,7 +17,7 @@ test("timed event", () => {
   const t = paradeIcs(base, config, { stamp });
   assert.ok(t.startsWith("BEGIN:VCALENDAR\r\n"));
   assert.ok(t.endsWith("END:VCALENDAR\r\n"));
-  for (const l of ["VERSION:2.0", "PRODID:-//parade-day//EN", "CALSCALE:GREGORIAN", "UID:os-night-2027@parade-day",
+  for (const l of ["VERSION:2.0", "PRODID:-//mambo//EN", "CALSCALE:GREGORIAN", "UID:os-night-2027@mambo",
     "DTSTAMP:20270105T123045Z", "DTSTART;TZID=America/Chicago:20270206T183000", "SUMMARY:Night Parade",
     "LOCATION:Ocean Springs"]) assert.ok(t.split("\r\n").includes(l), l);
   assert.ok(!t.includes("DTEND"));
@@ -62,7 +62,7 @@ test("season: order kept, none skipped, file name", () => {
   assert.equal(t.match(/BEGIN:VEVENT/g).length, 3);
   assert.equal(t.match(/BEGIN:VCALENDAR/g).length, 1);
   const uids = t.split("\r\n").filter((l) => l.startsWith("UID:"));
-  assert.deepEqual(uids, ["UID:os-night-2027@parade-day", "UID:b-day-2027@parade-day", "UID:c-2027@parade-day"]);
+  assert.deepEqual(uids, ["UID:os-night-2027@mambo", "UID:b-day-2027@mambo", "UID:c-2027@mambo"]);
   assert.equal(icsFileName(base), "os-night-2027.ics");
 });
 

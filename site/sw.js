@@ -11,7 +11,7 @@ const PRECACHE = /*PRECACHE*/;
 // working with no signal. The hash lets an unchanged file (the map is about 7 MB) be carried over
 // from the older cache, and keeps a newer build's copy out of this version.
 const EXTRA = /*EXTRA*/;
-const PREFIX = "parade-day-";
+const PREFIX = "mambo-";
 const CACHE = PREFIX + VERSION;
 const extraHash = new Map(EXTRA.map(([path, hash]) => [new URL(path, self.location.href).href, hash]));
 

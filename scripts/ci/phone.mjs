@@ -229,7 +229,7 @@ try {
     const tab = keep;
     const saved = await tab.waitFor(`navigator.serviceWorker.ready.then(async () => {
       if (!navigator.serviceWorker.controller) return false;
-      const names = (await caches.keys()).filter((k) => k.startsWith('parade-day-'));
+      const names = (await caches.keys()).filter((k) => k.startsWith('mambo-'));
       if (!names.length) return false;
       return (await (await caches.open(names[0])).keys()).length;
     })`, 15000);
