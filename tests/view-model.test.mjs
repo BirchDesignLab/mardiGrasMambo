@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  currentSeasonYear, formatDate, formatTime, STATUS, paradeRows, filterRows,
+  currentSeasonYear, formatDate, formatTime, STATUS, shownStatus, paradeRows, filterRows,
   cityList, tagList, TAG_LABELS, routeInfo,
 } from "../lib/view-model.mjs";
 
@@ -46,8 +46,10 @@ test("formatDate and formatTime", () => {
 
 test("STATUS labels and meanings", () => {
   assert.deepEqual(STATUS.confirmed, { label: "Confirmed", meaning: "Read on the organiser's or the city's page." });
-  assert.deepEqual(STATUS.reported, { label: "Reported", meaning: "A source gives this date, but it is not yet confirmed on the organiser's or the city's page." });
-  assert.deepEqual(STATUS.expected, { label: "Expected", meaning: "Worked out from this parade's usual slot. Not yet published." });
+  assert.deepEqual(STATUS.expected, { label: "Expected", meaning: "Not yet confirmed on the organiser's or the city's page. Either another source gives the date, or it is worked out from the parade's usual slot." });
+  assert.deepEqual(Object.keys(STATUS), ["confirmed", "expected"]);
+  assert.equal(shownStatus("reported"), "expected");
+  assert.equal(shownStatus("confirmed"), "confirmed");
 });
 
 test("TAG_LABELS", () => {
@@ -58,20 +60,27 @@ test("real rows: confirmed, reported, expected", () => {
   const rows = paradeRows(real, 2027, "2026-11-23");
   const by = (s) => rows.find((r) => r.status === s);
   // A confirmed date with a published time: one confirmed with no time shows the usual time instead.
-  const c = rows.find((x) => x.id === "os-night"), r = by("reported"), e = by("expected");
+  const c = rows.find((x) => x.id === "os-night"), r = rows.find((x) => x.reported), e = rows.find((x) => x.status === "expected" && !x.reported);
   assert.equal(c.status, "confirmed");
   assert.ok(c && r && e);
   assert.equal(c.statusLabel, "Confirmed");
   assert.equal(c.timeIsUsual, false);
   assert.ok(c.sourceLinks.length > 0 && c.sourceLinks.every((l) => l.name && l.url));
   assert.equal(c.checkedText, formatDate(c.checked));
-  assert.equal(r.statusLabel, "Reported");
+  assert.equal(r.status, "expected");
+  assert.equal(r.statusLabel, "Expected");
+  assert.equal(r.statusMeaning, "A news or tourism source gives this date. Not yet confirmed on the organiser's or the city's page.");
+  assert.ok(r.sourceLinks.length > 0);
+  assert.equal(r.lastSeason, null);
+  assert.equal(e.statusMeaning, "Worked out from this parade's usual slot. Not yet published.");
+  assert.equal(c.reported, false);
+  assert.ok(!rows.some((x) => x.status === "reported"));
   assert.equal(r.timeIsUsual, false);
   assert.equal(e.statusLabel, "Expected");
   assert.equal(e.timeIsUsual, true);
   assert.deepEqual(e.sourceLinks, []);
   assert.equal(e.checkedText, null);
-  assert.equal(e.statusMeaning, STATUS.expected.meaning);
+  assert.equal(e.statusLabel, STATUS.expected.label);
 });
 
 test("synthetic rows: fields, sources order, follows, lastSeason", () => {
@@ -116,7 +125,7 @@ test("lastSeason picks the most recent earlier year", () => {
   const a = rows.find((r) => r.id === "a");
   assert.equal(a.status, "expected");
   assert.equal(a.lastSeason.year, 2027);
-  assert.equal(a.lastSeason.statusLabel, "Reported");
+  assert.equal(a.lastSeason.statusLabel, "Expected");
   assert.equal(a.lastSeason.timeText, "Time not published");
 });
 
