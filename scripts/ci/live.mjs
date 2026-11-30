@@ -1,0 +1,239 @@
+// CI: the live parade-day features on real (headless) Chrome, on a faked parade day.
+//
+// The built site is served with the backend address set (only in what this script serves; dist/
+// is not changed), next to the real worker code with in-memory storage (scripts/serve-fake-backend.mjs).
+// Both clocks are moved to the Gulf Coast Carnival Association parade's date in Biloxi, and the phone
+// is placed on its route. Then, on that parade's page, it checks what a person would see:
+//
+// 1. With no backend set: the buttons, and the note that the sighting stays on the phone.
+// 2. A day early: no buttons.
+// 3. Sightings: two other people's front sightings, then your own tap. The crowd line leaves you
+//    out, yours shows as yours, the status line says it was sent, and the note says what is sent.
+// 4. Parking: "Full here" posts and shows; with no signal it is not sent; 31 minutes on, it fades.
+// 5. Backend down: both lists say they could not reach it, and the page still works.
+// 6. With the map in the build: sightings and parking reach the map at once. Skipped without it.
+//
+// Build first: npm run build
+//   node scripts/ci/live.mjs            (CHROME=path to pick the browser)
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
+import { extname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { launch, sleep, tap } from "./chrome.mjs";
+import { publish } from "./publish.mjs";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const dist = resolve(root, "dist");
+const PARADE = "gcca";
+const DATE = "2027-02-09";
+const ON_ROUTE = { latitude: 30.39716, longitude: -88.88715, accuracy: 8 };
+const PHONE = { w: 390, h: 844, dpr: 3 };
+const build = JSON.parse(readFileSync(join(dist, "build.json"), "utf8"));
+const siteConfig = JSON.parse(readFileSync(join(dist, "data", "site.json"), "utf8"));
+const hasMap = build.map === true;
+
+// ---- the page server: dist/ as built, with "live" set to whatever this run needs ----
+let liveAddress = null;
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json; charset=utf-8", ".svg": "image/svg+xml" };
+const page = createServer((req, res) => {
+  let rel;
+  try { rel = decodeURIComponent(new URL(req.url, "http://localhost").pathname); } catch { res.writeHead(400).end(); return; }
+  if (rel.endsWith("/")) rel += "index.html";
+  const headers = (file) => ({ "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
+  if (rel === "/data/site.json") {
+    res.writeHead(200, headers(rel)).end(JSON.stringify({ ...siteConfig, live: liveAddress }));
+    return;
+  }
+  const file = resolve(join(dist, rel));
+  if (!file.startsWith(dist + sep)) { res.writeHead(404).end(); return; }
+  try { const body = readFileSync(file); res.writeHead(200, headers(file)).end(body); } catch { res.writeHead(404).end(); }
+});
+const listen = (srv) => new Promise((r) => srv.listen(0, "127.0.0.1", () => r(srv.address().port)));
+const freePort = async () => { const s = createServer(); const p = await listen(s); await new Promise((r) => s.close(r)); return p; };
+
+const checks = []; // { area, what, ok, note }
+const check = (area, what, ok, note = "") => { checks.push({ area, what, ok: Boolean(ok), note }); return Boolean(ok); };
+const skip = (area, what, note) => checks.push({ area, what, ok: null, note });
+
+let backend = null;
+let chrome = null;
+try {
+  const pagePort = await listen(page);
+  const BASE = `http://localhost:${pagePort}/`;
+  const ORIGIN = BASE.slice(0, -1);
+  const backPort = await freePort();
+  const LIVE = `http://127.0.0.1:${backPort}`;
+  backend = spawn(process.execPath, ["scripts/serve-fake-backend.mjs", String(backPort), ORIGIN], { cwd: root, stdio: ["ignore", "pipe", "inherit"] });
+  await new Promise((ok, no) => {
+    backend.stdout.on("data", (d) => { if (String(d).includes("fake backend on")) ok(); });
+    backend.on("exit", (code) => no(new Error(`backend exited (${code})`)));
+    setTimeout(() => no(new Error("backend did not start")), 8000);
+  });
+  const back = async (path, body) => {
+    const res = await fetch(`${LIVE}${path}`, body ? { method: "POST", headers: { "content-type": "application/json", origin: ORIGIN }, body: JSON.stringify(body) } : {});
+    return { status: res.status, text: await res.text() };
+  };
+
+  chrome = await launch();
+  const tab = await chrome.newTab();
+  await tab.send("Emulation.setDeviceMetricsOverride", { width: PHONE.w, height: PHONE.h, deviceScaleFactor: PHONE.dpr, mobile: true });
+  await tab.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  await tab.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  // Every load fetches the files this script serves: no saved copy to answer with an older config.
+  await tab.send("Network.setBypassServiceWorker", { bypass: true });
+  await tab.send("Browser.grantPermissions", { permissions: ["geolocation"], origin: ORIGIN }).catch(() => {});
+  await tab.send("Emulation.setGeolocationOverride", ON_ROUTE);
+
+  // The page's clock: Date and Date.now moved to `local` (Central time) before the app runs, still ticking.
+  let clockScript = null;
+  const setClock = async (local) => {
+    const offset = Date.parse(`${local}:00-06:00`) - Date.now();
+    if (clockScript) await tab.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: clockScript });
+    ({ identifier: clockScript } = await tab.send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `(() => { const R = Date, off = ${offset};
+        class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); } static now() { return R.now() + off; } }
+        globalThis.Date = D; })();`,
+    }));
+  };
+  const both = async (local) => { await setClock(local); await back(`/day/${local}`); };
+  let loads = 0;
+  const open = async () => {
+    // A new query each time makes a fresh document, so the clock script runs again; a hash change would not.
+    await tab.send("Page.navigate", { url: `${BASE}?load=${++loads}#/p/${PARADE}` });
+    return tab.waitFor(`document.querySelector('article.parade h1')?.textContent`, 15000);
+  };
+  const text = (sel) => tab.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent.replace(/\\s+/g, ' ').trim() ?? ''`);
+  const waitText = (sel, re, ms = 10000) => tab.waitFor(`(() => { const t = document.querySelector(${JSON.stringify(sel)})?.textContent.replace(/\\s+/g, ' ') ?? ''; return ${re}.test(t) && t.trim(); })()`, ms);
+  const buttons = () => tab.eval(`({ sight: document.querySelectorAll('[data-action="see-front"], [data-action="see-end"]').length, park: document.querySelectorAll('[data-action="park-report"]').length })`);
+  const status = (re, ms = 10000) => waitText("#status", re, ms);
+
+  // 1. No backend set: the buttons, and the sighting stays on this phone.
+  liveAddress = null;
+  await both(`${DATE}T13:30`);
+  {
+    const A = "No backend set";
+    const h1 = await open();
+    check(A, "parade page opens", h1, h1 || "no heading");
+    const b = await buttons();
+    check(A, "sighting buttons show on the parade's date", b.sight === 2, `${b.sight} found`);
+    check(A, "no parking report buttons without a backend", b.park === 0, `${b.park} found`);
+    const note = await text("section.sightings .note");
+    check(A, "note says the sighting stays on this phone", /stays on this phone unless you send it by text/.test(note), note);
+  }
+
+  // 2. A day early, backend set: no buttons.
+  liveAddress = LIVE;
+  await both("2027-02-08T13:30");
+  {
+    const A = "A day early";
+    await open();
+    await sleep(1500);
+    const b = await buttons();
+    check(A, "no sighting buttons the day before", b.sight === 0, `${b.sight} found`);
+    check(A, "no parking report buttons the day before", b.park === 0, `${b.park} found`);
+  }
+
+  // 3. The parade's date with the backend: two other people's sightings, then your own.
+  await both(`${DATE}T13:30`);
+  {
+    const A = "Sightings";
+    for (const miles of [0.9, 1.0]) {
+      const r = await back("/sighting", { parade: PARADE, kind: "front", miles });
+      check(A, `seeded a crowd sighting at ${miles} miles`, r.status < 300, `${r.status} ${r.text}`);
+    }
+    await open();
+    const b = await buttons();
+    check(A, "sighting and parking buttons show", b.sight === 2 && b.park === 2, `${b.sight} sighting, ${b.park} parking`);
+    const note = await text("section.sightings .note");
+    check(A, "note says what is sent", /Only how far along the route you are goes to the sightings service/.test(note), note);
+    const crowd = await waitText("[data-sightings-list]", /2 people saw the front/);
+    check(A, "the crowd's two sightings show before your tap", crowd, crowd || await text("[data-sightings-list]"));
+    if (hasMap) {
+      const marks = await tab.waitFor(`document.querySelectorAll('.map-sight').length >= 1 && document.querySelectorAll('.map-sight').length`, 15000);
+      check("Map", "the crowd's sighting is on the map once it loads", marks, marks ? `${marks} mark(s)` : await text("[data-map-block]") || "no marks");
+    }
+    await tap(tab, '[data-action="see-front"]', true);
+    const sent = await status(/sent to the sightings service/);
+    check(A, "status line says it was sent to the sightings service", sent, sent || await text("#status"));
+    // Without waiting for the minute's poll: the count is asked again once yours is sent.
+    const others = await waitText("[data-sightings-list]", /2 other people saw the front/, 8000);
+    check(A, "crowd line leaves your own out: 2 other people saw the front", others, others || await text("[data-sightings-list]"));
+    const yours = await waitText("[data-sightings-list]", /You saw/, 2000);
+    check(A, "your own shows as You saw", yours, yours || await text("[data-sightings-list]"));
+    if (hasMap) {
+      const marks = await tab.waitFor(`document.querySelectorAll('.map-sight').length >= 2 && document.querySelectorAll('.map-sight').length`, 3000);
+      check("Map", "your sighting reaches the map at once, not at the 30 s tick", marks, marks ? `${marks} marks` : `${await tab.eval(`document.querySelectorAll('.map-sight').length`)} mark(s)`);
+    }
+  }
+
+  // 4. Parking: a report, then no signal, then 31 minutes on.
+  {
+    const A = "Parking";
+    await tap(tab, '[data-action="park-report"][data-state="full"]', true);
+    const shown = await tab.waitFor(`document.querySelectorAll('[data-park-list] .park-list li').length && document.querySelector('[data-park-list] .park-list li').textContent`, 10000);
+    check(A, "Full here posts and the list shows a report", shown, shown || await text("[data-park-list]"));
+    const foot = await text("[data-park-list] .note");
+    check(A, "footer: Not checked, and your own reports show here too.", foot.includes("Not checked, and your own reports show here too."), foot);
+    if (hasMap) {
+      const dot = await tab.waitFor(`document.querySelectorAll('.map-park-full').length`, 3000);
+      check("Map", "the parking report reaches the map at once", dot, `${dot || 0} dot(s)`);
+    }
+
+    await tab.send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await tab.waitFor(`navigator.onLine === false`, 3000);
+    await tap(tab, '[data-action="park-report"][data-state="full"]', true);
+    const nosignal = await status(/No signal, so the report was not sent\./, 4000);
+    check(A, "with no signal: No signal, so the report was not sent.", nosignal, nosignal || await text("#status"));
+    await tab.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+
+    await both(`${DATE}T14:05`);
+    await open();
+    const gone = await waitText("[data-park-list]", /None yet\./);
+    check(A, "31+ minutes on, after a reload: None yet.", gone, gone || await text("[data-park-list]"));
+  }
+
+  // 5. The backend's store fails: both lists say so, the page still works.
+  {
+    const A = "Backend down";
+    await back("/mode/down");
+    tab.errors.length = 0;
+    const h1 = await open();
+    const sight = await waitText("[data-sightings-list]", /Could not reach the sightings service/);
+    check(A, "sightings: Could not reach the sightings service", sight, sight || await text("[data-sightings-list]"));
+    const park = await waitText("[data-park-list]", /Could not reach the parking reports service/);
+    check(A, "parking: Could not reach the parking reports service", park, park || await text("[data-park-list]"));
+    const yours = await text("[data-sightings-list]");
+    check(A, "page still works: heading, route and your own sighting", h1 && /You saw/.test(yours) && await tab.eval(`!!document.querySelector('.sources a[href^="http"]')`), h1 || "no heading");
+    await back("/mode/ok");
+  }
+
+  if (!hasMap) skip("Map", "sightings and parking reach the map at once", "the map is not in this build (dist/build.json map is not true); see site/map/README.md");
+  const errors = tab.errors.filter((e) => !/Failed to load resource|ERR_INTERNET_DISCONNECTED|ERR_CONNECTION_REFUSED|status of 5\d\d/.test(e));
+  check("Console", "no console errors", errors.length === 0, errors.slice(0, 3).join("; "));
+} catch (err) {
+  check("Run", "the check ran to the end", false, String(err?.message ?? err));
+} finally {
+  backend?.kill();
+  await chrome?.close();
+  page.close();
+}
+
+// ---- report ----
+const failed = checks.filter((c) => c.ok === false);
+const mark = (c) => (c.ok === null ? "skipped" : c.ok ? "pass" : "**FAIL**");
+const cell = (s) => String(s ?? "").replace(/\|/g, "/").replace(/\s+/g, " ").slice(0, 160);
+publish("live", [
+  "## Live features on a faked parade day",
+  "",
+  failed.length
+    ? `**${failed.length} of ${checks.length} live check(s) failed.**`
+    : `Sightings and parking reports worked on a faked parade day against the real worker code, with the backend down and with no signal${hasMap ? ", and on the map" : " (map not in this build, so its checks were skipped)"}.`,
+  "",
+  `The Gulf Coast Carnival Association parade's page on ${DATE}, a phone placed on its route, both clocks moved to that day.`,
+  "",
+  "| Area | Check | Result | Seen |",
+  "|---|---|---|---|",
+  ...checks.map((c) => `| ${c.area} | ${cell(c.what)} | ${mark(c)} | ${cell(c.note)} |`),
+].join("\n"));
+process.exitCode = failed.length ? 1 : 0;

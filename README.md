@@ -133,15 +133,16 @@ To try the "Something wrong?" form on your machine with nothing sent anywhere: `
 
 ## Checks
 
-CI runs five checks side by side on every pull request and every push to `main`. On a pull request from a branch in this repository, one comment gathers them all and is edited in place on each push. Nothing is installed: Node and Chrome come with the runner.
+CI runs six checks side by side on every pull request and every push to `main`. On a pull request from a branch in this repository, one comment gathers them all and is edited in place on each push. Nothing is installed: Node and Chrome come with the runner.
 
 - **Code and data**: the tests, the data check, the build, a copy check over every tracked file (no em dashes or broken characters), and a check of the built site (no email addresses, phone numbers or local paths).
 - **Season dashboard**: a calendar of every parade, a timeline by county, how many dates are confirmed or expected, how much of the yearly hand work is done, how fresh the sources are, and what the change does to the data.
 - **Phone budget**: what a phone saves on its first visit, gzipped, against the budget, and what the change adds or saves.
 - **Real phone, then no signal**: headless Chrome loads the built site on throttled 4G with a slower CPU and times the list. On two phone sizes, dark mode and a desktop it checks that the page fits, passes basic accessibility checks (text contrast among them) and opens a parade on a tap. It ticks a bingo line, saves a parked spot, fakes a walk away and checks the page points back. Then it switches the web server off and walks the list, a parade, a day and the About page from what the phone saved.
+- **Live features on a faked parade day**: headless Chrome opens a parade page on that parade's date, with the phone placed on its route, next to the real backend code with storage in memory. It checks the sighting and parking buttons show only on the day, that your own sighting is taken out of the crowd's count, what the page says is sent, that a parking report shows and then fades after 30 minutes, and what the page says with the backend down and with no signal. With the map in the build, it also checks the marks reach the map.
 - **Public record**: what a public repo shows besides its files. Every commit the change adds must carry a no-reply address and no email address or local path; the whole history and every issue, pull request and comment are read the same way and reported.
 
-Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-report.mjs`, `node scripts/ci/budget.mjs`, `node scripts/ci/phone.mjs` (those two after `npm run build`) and `node scripts/ci/record.mjs`.
+Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-report.mjs`, `node scripts/ci/budget.mjs`, `node scripts/ci/phone.mjs`, `node scripts/ci/live.mjs` (those three after `npm run build`) and `node scripts/ci/record.mjs`.
 
 ## Use it for another region
 

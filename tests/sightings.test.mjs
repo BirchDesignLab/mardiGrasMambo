@@ -238,13 +238,12 @@ test("sightingsList: a crowd line has no separate label; a note shows with or wi
   assert.equal(sightingsList({ items: [], canSee: false }), "");
 });
 
-test("page wiring: the live address gates the crowd; the page asks only the parade page", async () => {
+// The page's wiring (the live address and the date gate, posting, the crowd line) is checked in
+// real Chrome by scripts/ci/live.mjs. A hidden page is not driven there, so that stays here.
+test("a hidden page does not ask the backend", async () => {
   const { readFileSync } = await import("node:fs");
   const app = readFileSync(new URL("../site/app.mjs", import.meta.url), "utf8");
-  assert.match(app, /fetchCrowd/);
-  assert.match(app, /postCrowd/);
-  assert.match(app, /state\.config\.live/);
-  assert.match(app, /visibilityState/);
+  assert.match(app, /visibilityState === "hidden"/);
 });
 
 test("withoutYours: your own sent sighting is taken out of the crowd's count", async () => {

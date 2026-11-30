@@ -1,4 +1,4 @@
-# Five checks run side by side on every pull request and every push to main. Each writes its own
+# Six checks run side by side on every pull request and every push to main. Each writes its own
 # section to the run's summary page; on a pull request, one comment gathers them all and is edited
 # in place on each push. Nothing to install: Node and Chrome come with the runner.
 #
@@ -127,6 +127,26 @@ jobs:
           path: ci-out/report-phone.md
           if-no-files-found: ignore
 
+  live:
+    name: Live features on a faked parade day
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build
+        run: npm run build
+      - name: Sightings and parking against the real worker code, backend down, no signal
+        run: node scripts/ci/live.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: report-live
+          path: ci-out/report-live.md
+          if-no-files-found: ignore
+
   record:
     name: Public record
     runs-on: ubuntu-latest
@@ -159,7 +179,7 @@ jobs:
   comment:
     name: Pull request comment
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    needs: [code, season, budget, phone, record]
+    needs: [code, season, budget, phone, live, record]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -188,5 +208,6 @@ jobs:
           RESULT_SEASON: ${{ needs.season.result }}
           RESULT_BUDGET: ${{ needs.budget.result }}
           RESULT_PHONE: ${{ needs.phone.result }}
+          RESULT_LIVE: ${{ needs.live.result }}
           RESULT_RECORD: ${{ needs.record.result }}
         run: node scripts/ci/pr-comment.mjs

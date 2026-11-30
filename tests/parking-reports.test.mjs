@@ -91,9 +91,9 @@ test("parkingLive: buttons only when reporting is on; list, label and note", () 
   assert.match(parkingLive({ canReport: true, spots: [], note: "words here" }), /words here/);
 });
 
-test("page wiring: gated by live and the parade's date, same rhythm, map dots fade", () => {
-  const app = readFileSync(new URL("../site/app.mjs", import.meta.url), "utf8");
-  for (const word of [/fetchParking/, /reportParking/, /park-report/, /setParking/]) assert.match(app, word);
+// The page's wiring (gating, posting, the list, the map call) is checked in real Chrome by
+// scripts/ci/live.mjs. The map is not in CI builds, so its side stays checked here.
+test("map side: parking dots fade, with a colour each", () => {
   const map = readFileSync(new URL("../site/map.mjs", import.meta.url), "utf8");
   assert.match(map, /setParking/);
   assert.match(map, /opacity/);
