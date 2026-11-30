@@ -1,7 +1,7 @@
 {
   // Placeholders only. No secret belongs in this file: GITHUB_TOKEN and TURNSTILE_SECRET are set
   // as secrets on the account. Nothing here has been deployed.
-  "name": "parade-day-reports",
+  "name": "mardi-gras-mambo-reports",
   "main": "src/index.mjs",
   "compatibility_date": "2026-11-01",
   "vars": {

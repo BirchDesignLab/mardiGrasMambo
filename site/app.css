@@ -128,3 +128,16 @@ h2 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
 .route-card { display: block; max-width: 100%; height: auto; border-radius: .6rem; }
 .card-code { font: .85rem/1.4 ui-monospace, monospace; width: 100%; padding: .5rem; border: 2px solid var(--fg); border-radius: .5rem; background: var(--bg); color: var(--fg); }
 .card-link { color: var(--muted); }
+.sign h1 { font-size: 2.2rem; margin: .2rem 0 .6rem; }
+.sign-kicker { text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin: 0; }
+.sign-when { font-size: 1.4rem; font-weight: 700; }
+.sign-door { font-size: 1.25rem; border-left: 4px solid currentColor; padding-left: .75rem; }
+.sign-source, .sign-foot { color: var(--muted); }
+.sign-code { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
+.sign-code svg { flex: none; }
+@media print {
+  .site-header, .site-footer, .no-print, #notices { display: none !important; }
+  body { background: #fff; color: #000; }
+  .sign { font-size: 1.3em; }
+  .sign .status { border-color: #000; color: #000; }
+}

@@ -1,13 +1,13 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity } from "./lib/view-model.mjs";
-import { parseHash, dayHash, paradeHash, spotHash, fixHash, reportAddress } from "./lib/links.mjs";
+import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
-import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, MAP_FAILED } from "./lib/views.mjs";
+import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
-import { alongRoute, alongText } from "./lib/along.mjs";
+import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
@@ -130,6 +130,16 @@ function render() {
         parking, rules: rulesInfo(state.data, row, state.year), hasRings: withMap,
         dayOthers: (dayCounts(state.rows)[row.date] ?? 1) - 1,
       });
+    } else {
+      html = notFoundView();
+    }
+  } else if (route.view === "sign") {
+    row = state.rows.find((r) => r.id === route.id) ?? null;
+    const f = row ? state.routes[row.routeGroup] : null;
+    if (row && f) {
+      const p = f.properties;
+      const door = doorText(alongRoute(f.geometry.coordinates, p.legs, route.spot), p.legs, p.directionKnown);
+      html = signView({ row, config: state.config, spot: route.spot, door });
     } else {
       html = notFoundView();
     }
@@ -483,6 +493,17 @@ function shareSpot(row) {
   );
 }
 
+// A window sign for where the phone is now: the position goes into this page's address only.
+function makeSign(row) {
+  const refused = () => say("Your phone did not give a position.");
+  if (!navigator.geolocation) return refused();
+  navigator.geolocation.getCurrentPosition(
+    (pos) => { location.hash = signHash(row.id, pos.coords.latitude, pos.coords.longitude); },
+    refused,
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
+  );
+}
+
 const HINT_KEY = "parade-day-hint-seen";
 
 function addNotice(html) {
@@ -575,6 +596,7 @@ document.addEventListener("click", (e) => {
   if (el && el.dataset.action === "park-clear") { save(PARKED_KEY, null); stopParked(); render(); say("Spot forgotten."); return; }
   if (el && el.dataset.action === "compass") { startCompass(); return; }
   if (el && el.dataset.action === "copy-card") { copyCardCode(); return; }
+  if (el && el.dataset.action === "print") { window.print(); return; }
   if (!el || !current) return;
   e.preventDefault();
   say("");
@@ -582,6 +604,7 @@ document.addEventListener("click", (e) => {
   if (action === "calendar") download(current);
   else if (action === "share") share(new URL(paradeHash(current.id), location.href).href, current.name);
   else if (action === "share-spot") shareSpot(current);
+  else if (action === "make-sign") makeSign(current);
   else if (action === "locate") mapHandle?.locate();
   else if (action === "how-far") howFar(current);
 });
