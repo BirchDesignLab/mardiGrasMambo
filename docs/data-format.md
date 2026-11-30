@@ -44,7 +44,9 @@ Anywhere in `data/parades.json`, the checker refuses an em dash, an `@` sign and
   "regions": { ... },
   "sources": { ... },
   "parades": [ ... ],
-  "notices": [ ... ]
+  "notices": [ ... ],
+  "kreweCards": [ ... ],
+  "places": [ ... ]
 }
 ```
 
@@ -72,7 +74,7 @@ Anywhere in `data/parades.json`, the checker refuses an em dash, an `@` sign and
 |---|---|
 | key | The source id that dates, notices and routes point to. Convention: who it is, plus the season when the page is season-specific (`biloxi-2026`). |
 | `name` | Required. Shown as the link text. |
-| `kind` | One of `organiser`, `city`, `transit`, `tourism`, `news`. Only the first three can make a date Confirmed. |
+| `kind` | One of `organiser`, `city`, `transit`, `tourism`, `news`, `krewe`, `business`. Only the first three can make a date Confirmed. `krewe` and `business` are for what a krewe or a business sent in. |
 | `url` | Must start with `https://`. |
 
 ### Parades
@@ -165,6 +167,33 @@ Published closures, bus changes, tow rules, posted rules for parade-goers, and h
 | `checked` | The ISO date the source was last read. |
 
 `npm run season` counts only `closure`, `bus` and `tow` when it lists the parades without a notice.
+
+### Krewe cards and places open during the parade
+
+Both come in through the page's forms ("Is this your krewe? Send its card", "Open on the route? Add your business"). They arrive in the reports inbox labeled `submission`. Nothing shows until someone checks the link and copies the entry in by hand. Give each its own source of kind `krewe` or `business`, pointing at the link that was checked. Both lists are optional.
+
+```json
+"kreweCards": [
+  { "parade": "gcca", "year": 2027, "theme": "Under the sea", "signatureThrow": "Light-up beads", "floats": 24, "join": "Ask at the den in March.", "sources": ["gcca-card-2027"], "checked": "2026-12-01" }
+],
+"places": [
+  { "id": "corner-cafe-2027", "name": "Corner Cafe", "year": 2027, "parades": ["gcca"], "where": "Howard Avenue at Lameuse Street", "offers": ["open", "restroom"], "hours": "10 am to 6 pm", "sources": ["corner-cafe"], "checked": "2026-12-01" }
+]
+```
+
+| Field | Rule |
+|---|---|
+| card `parade` | A parade id. One card per parade and season. |
+| card `theme`, `signatureThrow`, `join` | Optional, at most 80, 80 and 200 characters. At least one of these or `floats`. |
+| card `floats` | Optional whole number, 1 to 999. |
+| place `id` | Lowercase letters, digits and hyphens. Unique. Convention: the name plus the season. |
+| place `name`, `where` | Required, at most 80 and 120 characters. |
+| place `parades` | A non-empty list of parade ids. |
+| place `offers` | Any of `open`, `restroom`, `food`, `drinks`, `king-cake`. |
+| place `hours` | Optional, at most 80 characters. |
+| `year`, `sources`, `checked` | As for notices. |
+
+A card shows on the parade page from its season on, marked with its season once it is older. A place shows only in its own season, because it goes stale. Hand work: about five minutes per entry, and places are sent again each season.
 
 ## `data/route-defs.json`
 
