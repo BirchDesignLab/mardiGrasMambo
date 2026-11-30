@@ -8,7 +8,7 @@ import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
-import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
+import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, fetchCrowd, postCrowd, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
@@ -19,6 +19,8 @@ let shownParking = null; // the parking info of the parade page on show
 let mapHandle = null; // the map on the page now, if any
 let renderCount = 0;
 let sightTimer = 0; // refreshes the ages on a parade page every 30 seconds
+let crowdTimer = 0; // asks the backend for the crowd's sightings every 60 seconds, when there is one
+let crowd = { parade: null, list: [], note: "" }; // what the backend last said: kept in memory only
 let fixUi = null; // the open form: its parade, what was typed, the sentences beside fields, the status line
 let nextDraft = null; // a queued report to put back in the form when it opens
 let checkWidget = null; // the bot check on the open form, if any
@@ -130,6 +132,7 @@ function render() {
   mapHandle = null;
   stopParked();
   clearInterval(sightTimer);
+  clearInterval(crowdTimer);
   current = null;
   shownParking = null;
   let html;
@@ -200,7 +203,10 @@ function render() {
   heading.focus();
   window.scrollTo(0, 0);
   if (feature && state.build?.map === true) startMap(feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, mapSightings(row, feature));
-  if (row && route.view === "parade" && feature) sightTimer = setInterval(refreshSightings, 30000);
+  if (row && route.view === "parade" && feature) {
+    sightTimer = setInterval(refreshSightings, 30000);
+    if (crowdOn(row)) { crowdTimer = setInterval(() => pollCrowd(row), 60000); pollCrowd(row); }
+  }
   if (row && route.view === "fix") mountCheck();
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();
 }
@@ -567,11 +573,16 @@ function parkedOn(feature) {
   return at.offMetres <= SIGHT_MAX_OFF ? { miles: at.miles } : null;
 }
 
+// The crowd's sightings for this parade (never kept on the phone), and the words for a failed ask.
+const crowdFor = (row) => (crowd.parade === row.id ? crowd : { list: [], note: "" });
+// The backend is asked only when one is set, on the parade's date.
+const crowdOn = (row) => Boolean(state.config.live) && row.date === state.today;
+
 function sightingItems(row, feature) {
   const now = Date.now();
   const route = routeOf(feature);
   const spot = parkedOn(feature);
-  return readSightings(row.id).map((s) => ({ kind: s.kind, send: s.from === "you", label: sightingLabel(s), text: sightingText(s, route, now, spot, feature.properties.directionKnown) }));
+  return freshSightings([...readSightings(row.id), ...crowdFor(row).list], now).map((s) => ({ kind: s.kind, send: s.from === "you", label: s.from === "crowd" ? "" : sightingLabel(s), text: sightingText(s, route, now, spot, feature.properties.directionKnown) }));
 }
 
 function sightingsBlock(row, feature, seen) {
@@ -581,13 +592,13 @@ function sightingsBlock(row, feature, seen) {
     if (got.old) note = "That text link is more than 6 hours old, so it is not shown or kept.";
     else if (got.sighting) keepSightingFor(row.id, got.sighting);
   }
-  return sightingsView({ items: sightingItems(row, feature), canSee: row.date === state.today, note });
+  return sightingsView({ items: sightingItems(row, feature), canSee: row.date === state.today, note, crowdNote: crowdFor(row).note });
 }
 
 function mapSightings(row, feature) {
   const now = Date.now();
   const route = routeOf(feature);
-  return readSightings(row.id).map((s) => {
+  return freshSightings([...readSightings(row.id), ...crowdFor(row).list], now).map((s) => {
     const [lon, lat] = pointAlong(feature.geometry.coordinates, feature.properties.legs, s.miles);
     return { lon, lat, kind: s.kind, text: markerText(s, now), label: sightingText(s, route, now, null) };
   });
@@ -598,8 +609,26 @@ function refreshSightings() {
   if (!current || !list) return;
   const feature = state.routes[current.routeGroup];
   if (!feature) return;
-  list.innerHTML = sightingsList({ items: sightingItems(current, feature), canSee: current.date === state.today });
+  list.innerHTML = sightingsList({ items: sightingItems(current, feature), canSee: current.date === state.today, crowdNote: crowdFor(current).note });
   mapHandle?.setSightings?.(mapSightings(current, feature));
+}
+
+// Asks the backend for the pooled sightings. Quiet: no signal, a hidden page or a failure changes
+// nothing but a line of words; the phone's own sightings stay.
+async function pollCrowd(row) {
+  if (document.visibilityState === "hidden" || navigator.onLine === false) return;
+  const got = await fetchCrowd(state.config.live, row.id, Date.now());
+  if (current !== row) return;
+  crowd = { parade: row.id, list: got.sightings ?? crowdFor(row).list, note: got.problem ?? "" };
+  refreshSightings();
+}
+
+// Sends your own sighting to the backend, once. A failure is one quiet line; nothing retries.
+async function shareWithCrowd(row, sighting) {
+  if (!crowdOn(row) || navigator.onLine === false) return;
+  const got = await postCrowd(state.config.live, sighting);
+  if (got.problem) say(got.problem);
+  else if (got.sent) say("Saved on this phone and sent to the sightings service.");
 }
 
 function seeParade(row, kind) {
@@ -616,6 +645,7 @@ function seeParade(row, kind) {
       if (!keepSightingFor(row.id, got.sighting)) { say("This phone would not save the sighting."); return; }
       say("Saved on this phone.");
       refreshSightings();
+      shareWithCrowd(row, got.sighting);
     },
     (err) => say(err?.code === 1 ? "Location is turned off for this page." : "Your position could not be found."),
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
@@ -777,6 +807,8 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   submitFix(form);
 });
+
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && current && crowdTimer && crowdOn(current)) pollCrowd(current); });
 
 window.addEventListener("hashchange", () => { say(""); if (state.data) render(); });
 

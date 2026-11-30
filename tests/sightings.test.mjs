@@ -152,3 +152,92 @@ test("browser wiring: the module ships, the page asks for sightings, the map tak
   assert.match(css, /:root\.night \.map-sight/);
   assert.match(css, /prefers-color-scheme: dark\)[^}]*\{[^]*?\.map-sight/);
 });
+
+// ---- Task 5: the crowd's sightings from the backend (the fetch is faked) ----
+import { fetchCrowd, postCrowd, CROWD_WORDS } from "../lib/sightings.mjs";
+import { sightingsList } from "../lib/views.mjs";
+
+const LIVE = "https://live.example.test";
+const body = (o) => ({ ok: true, status: 200, json: async () => o });
+const good = { ok: true, front: { miles: 0.8, at: NOW - min(6), count: 3 }, end: null, count: 3 };
+
+test("crowd sentence: count, kind, miles, street, age", () => {
+  const c = { parade: "p1", kind: "front", miles: 0.8, at: NOW - min(6), from: "crowd", count: 3 };
+  assert.equal(sightingText(c, route, NOW, null), "3 people saw the front about 0.8 miles along, on Howard Avenue, 6 minutes ago.");
+  assert.equal(sightingText({ ...c, count: 1, kind: "end" }, route, NOW, null), "1 person saw the end about 0.8 miles along, on Howard Avenue, 6 minutes ago.");
+  assert.match(sightingText(c, route, NOW, { miles: 0.5 }), / It had passed your spot\.$/);
+});
+
+test("fetchCrowd: asks for the parade, turns the pool into crowd sightings", async () => {
+  const seen = [];
+  const got = await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async (url, init) => { seen.push([url, init.signal instanceof AbortSignal]); return body(good); } });
+  assert.deepEqual(seen, [[`${LIVE}/sightings?parade=p1`, true]]);
+  assert.deepEqual(got, { sightings: [{ parade: "p1", kind: "front", miles: 0.8, at: NOW - min(6), from: "crowd", count: 3 }] });
+  const empty = await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async () => body({ ok: true, front: null, end: null, count: 0 }) });
+  assert.deepEqual(empty, { sightings: [] });
+});
+
+test("fetchCrowd: live null asks nothing", async () => {
+  let called = 0;
+  const got = await fetchCrowd(null, "p1", NOW, { fetchFn: async () => { called++; return body(good); } });
+  assert.deepEqual(got, { sightings: [] });
+  assert.equal(called, 0);
+});
+
+test("fetchCrowd: a timeout, a 5xx, a throw and a malformed body each say the words", async () => {
+  const slow = (url, init) => new Promise((_, no) => init.signal.addEventListener("abort", () => no(new Error("aborted"))));
+  assert.deepEqual(await fetchCrowd(LIVE, "p1", NOW, { fetchFn: slow, limitMs: 20 }), { problem: CROWD_WORDS.unreachable });
+  assert.deepEqual(await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async () => ({ ok: false, status: 503, json: async () => ({}) }) }), { problem: CROWD_WORDS.unreachable });
+  assert.deepEqual(await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async () => { throw new TypeError("offline"); } }), { problem: CROWD_WORDS.unreachable });
+  for (const bad of [null, "x", [], { ok: false }, { ok: true, front: { miles: "far", at: NOW, count: 2 } }, { ok: true, front: { miles: 1, at: NOW, count: 0 } }]) {
+    assert.deepEqual(await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async () => body(bad) }), { problem: CROWD_WORDS.odd }, JSON.stringify(bad));
+  }
+  const notJson = { ok: true, status: 200, json: async () => { throw new SyntaxError("x"); } };
+  assert.deepEqual(await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async () => notJson }), { problem: CROWD_WORDS.odd });
+  assert.match(CROWD_WORDS.unreachable, /Your own sightings still work\.$/);
+  assert.ok(!CROWD_WORDS.unreachable.includes("\u2014"));
+});
+
+test("fetchCrowd: a stale or future reading is dropped, never shown without count and age", async () => {
+  const got = await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async () => body({ ok: true, front: { miles: 1, at: NOW - min(400), count: 4 }, end: { miles: 1, at: NOW + min(60), count: 2 } }) });
+  assert.deepEqual(got, { sightings: [] });
+});
+
+test("postCrowd: one POST with parade, kind, miles; no retry; failures say so", async () => {
+  const s = front({ miles: 0.83 });
+  const calls = [];
+  const ok = await postCrowd(LIVE, s, { fetchFn: async (url, init) => { calls.push([url, init.method, JSON.parse(init.body)]); return { ok: true, status: 201 }; } });
+  assert.deepEqual(ok, { sent: true });
+  assert.deepEqual(calls, [[`${LIVE}/sighting`, "POST", { parade: "p1", kind: "front", miles: 0.83 }]]);
+  let n = 0;
+  const fail = await postCrowd(LIVE, s, { fetchFn: async () => { n++; return { ok: false, status: 500 }; } });
+  assert.deepEqual(fail, { problem: CROWD_WORDS.notSent });
+  assert.equal(n, 1);
+  assert.deepEqual(await postCrowd(LIVE, s, { fetchFn: async () => { throw new Error("x"); } }), { problem: CROWD_WORDS.notSent });
+  const slow = (url, init) => new Promise((_, no) => init.signal.addEventListener("abort", () => no(new Error("aborted"))));
+  assert.deepEqual(await postCrowd(LIVE, s, { fetchFn: slow, limitMs: 20 }), { problem: CROWD_WORDS.notSent });
+  assert.deepEqual(await postCrowd(LIVE, s, { fetchFn: async () => ({ ok: false, status: 429 }) }), { problem: CROWD_WORDS.slowDown });
+  assert.deepEqual(await postCrowd(LIVE, s, { fetchFn: async () => ({ ok: false, status: 409 }) }), { problem: CROWD_WORDS.notToday });
+  let called = 0;
+  assert.deepEqual(await postCrowd(null, s, { fetchFn: async () => { called++; } }), { skipped: true });
+  assert.equal(called, 0);
+});
+
+test("sightingsList: a crowd line has no separate label; a note shows with or without items", () => {
+  const crowd = { kind: "front", label: "", text: "3 people saw the front about 0.8 miles along, 6 minutes ago." };
+  const html = sightingsList({ items: [crowd], canSee: false, crowdNote: CROWD_WORDS.unreachable });
+  assert.ok(!html.includes("<strong></strong>"));
+  assert.match(html, /3 people saw the front/);
+  assert.match(html, /Could not reach the sightings service/);
+  assert.match(sightingsList({ items: [], canSee: true, crowdNote: "x y" }), /No sightings yet[^]*x y/);
+  assert.equal(sightingsList({ items: [], canSee: false }), "");
+});
+
+test("page wiring: the live address gates the crowd; the page asks only the parade page", async () => {
+  const { readFileSync } = await import("node:fs");
+  const app = readFileSync(new URL("../site/app.mjs", import.meta.url), "utf8");
+  assert.match(app, /fetchCrowd/);
+  assert.match(app, /postCrowd/);
+  assert.match(app, /state\.config\.live/);
+  assert.match(app, /visibilityState/);
+});
