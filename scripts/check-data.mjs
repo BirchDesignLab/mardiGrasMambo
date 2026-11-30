@@ -40,6 +40,15 @@ if (existsSync(driveUrl)) {
     process.exit(1);
   }
 }
+// Traced closure shapes: a missing file counts as no entries, so a draw without one is flagged.
+const closuresUrl = new URL("../data/closures.json", import.meta.url);
+try {
+  extra = { ...extra, closures: existsSync(closuresUrl) ? JSON.parse(readFileSync(closuresUrl, "utf8")) : { closures: {} } };
+} catch (e) {
+  console.log(`closures: ${e.message}`);
+  console.log("0 parades, 1 problems");
+  process.exit(1);
+}
 const problems = checkData(data, extra);
 for (const p of problems) console.log(`${p.where}: ${p.problem}`);
 const count = Array.isArray(data?.parades) ? data.parades.length : 0;

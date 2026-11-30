@@ -385,3 +385,42 @@ test("rule 17: a route file with no properties is reported, not thrown", () => {
   assert.ok(routeProblems((f) => { delete f.routeFiles.g.properties; }).length > 0);
   assert.ok(routeProblems((f) => { f.routeFiles.g = {}; }).length > 0);
 });
+
+// Closure shapes (draw) and their traced file.
+const drawNotice = (draw) => withNotice({ draw });
+const hasDraw = (found, expected) => found.some((p) => p.where.includes("notices") && p.problem.includes(expected));
+const goodDraw = [{ along: "Beach Boulevard", from: "Porter Avenue", to: "Caillavet Street" }, { on: "Howard Avenue", at: "Bellman Street" }];
+function tracedFor(draw, over = {}) {
+  return { closures: { n1: { lines: [], points: [], defHash: defHash(draw), review: "unreviewed", ...over } } };
+}
+
+test("draw: a good draw with a matching traced entry is clean", () => {
+  assert.deepEqual(checkData(drawNotice(goodDraw), { closures: tracedFor(goodDraw) }), []);
+});
+
+test("draw: only on a closure notice, a non-empty list of well-shaped items", () => {
+  assert.ok(hasDraw(checkData(withNotice({ kind: "tow", time: undefined, draw: goodDraw })), "draw is allowed only on a closure"));
+  assert.ok(hasDraw(checkData(drawNotice([])), "draw must be a non-empty list"));
+  assert.ok(hasDraw(checkData(drawNotice("x")), "draw must be a non-empty list"));
+  assert.ok(hasDraw(checkData(drawNotice([5])), "draw[0]"));
+  assert.ok(hasDraw(checkData(drawNotice([{ along: "A", from: "B" }])), "draw[0]"));
+  assert.ok(hasDraw(checkData(drawNotice([{ on: "A", at: "" }])), "draw[0]"));
+  assert.ok(hasDraw(checkData(drawNotice([{ on: "A", at: "B", to: "C" }])), "draw[0]"));
+  assert.ok(hasDraw(checkData(drawNotice([{ along: "A", from: "B", to: "C", on: "D", at: "E" }])), "draw[0]"));
+});
+
+test("draw: needs a traced entry whose hash matches", () => {
+  const missing = checkData(drawNotice(goodDraw), { closures: { closures: {} } });
+  assert.ok(missing.some((p) => p.where === "notices.n1" && p.problem.includes("scripts/trace-closures.mjs")));
+  const stale = checkData(drawNotice(goodDraw), { closures: tracedFor(goodDraw, { defHash: "0000" }) });
+  assert.ok(stale.some((p) => p.problem.includes("scripts/trace-closures.mjs")));
+  const noFile = checkData(drawNotice(goodDraw), { closures: { closures: {} } });
+  assert.ok(noFile.length > 0);
+});
+
+test("the real notices that carry draw all have traced entries", () => {
+  const closures = JSON.parse(readFileSync(new URL("../data/closures.json", import.meta.url), "utf8"));
+  const found = checkData(real, { closures });
+  assert.deepEqual(found.filter((p) => p.where.startsWith("notices")), []);
+  assert.ok(real.notices.some((n) => n.draw));
+});
