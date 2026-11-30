@@ -267,7 +267,8 @@ test("extractLots: parking outlines and points in the box; private, underground,
   const lots = extractLots(lotFile, coast);
   assert.deepEqual(lots.map((l) => l.id).sort((a, b) => a - b), [40, 200]);
   const way = lots.find((l) => l.id === 200);
-  assert.deepEqual(way, { id: 200, at: [-88.795, 30.405], name: "City Lot", fee: "yes", capacity: 120, access: "" });
+  assert.ok(way.area > 0);
+  assert.deepEqual({ ...way, area: undefined }, { id: 200, at: [-88.795, 30.405], area: undefined, name: "City Lot", fee: "yes", capacity: 120, access: "" });
   const point = lots.find((l) => l.id === 40);
-  assert.deepEqual(point, { id: 40, at: [-88.6, 30.4], name: "Point Lot", fee: "", capacity: null, access: "" });
+  assert.deepEqual(point, { id: 40, at: [-88.6, 30.4], area: 0, name: "Point Lot", fee: "", capacity: null, access: "" });
 });

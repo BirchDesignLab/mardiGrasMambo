@@ -464,82 +464,6 @@
     "lots": {
       "list": [
         {
-          "id": 1249371838,
-          "at": [
-            -89.3287134,
-            30.31242
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 30
-        },
-        {
-          "id": 1308008901,
-          "at": [
-            -89.3284425,
-            30.3115142
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 30,
-          "boxedIn": true
-        },
-        {
-          "id": 1307762287,
-          "at": [
-            -89.3295558,
-            30.3109141
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 50,
-          "boxedIn": true
-        },
-        {
-          "id": 470313052,
-          "at": [
-            -89.3249859,
-            30.3101567
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 60,
-          "boxedIn": true
-        },
-        {
-          "id": 1308008902,
-          "at": [
-            -89.3281185,
-            30.311415
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 60,
-          "boxedIn": true
-        },
-        {
-          "id": 1308062595,
-          "at": [
-            -89.3263771,
-            30.3089112
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 90
-        },
-        {
           "id": 1308008899,
           "at": [
             -89.3278081,
@@ -589,18 +513,6 @@
           "metres": 280
         },
         {
-          "id": 1307263180,
-          "at": [
-            -89.3288628,
-            30.3071201
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 360
-        },
-        {
           "id": 1307263177,
           "at": [
             -89.3298497,
@@ -611,6 +523,42 @@
           "capacity": null,
           "access": "",
           "metres": 450
+        },
+        {
+          "id": 32529238,
+          "at": [
+            -89.3292702,
+            30.3059093
+          ],
+          "name": "Saint Stanislaus Student Parking",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 500
+        },
+        {
+          "id": 1308479642,
+          "at": [
+            -89.3420142,
+            30.3103964
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 560
+        },
+        {
+          "id": 1307071303,
+          "at": [
+            -89.3304083,
+            30.3032772
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 700
         }
       ],
       "review": "unreviewed"

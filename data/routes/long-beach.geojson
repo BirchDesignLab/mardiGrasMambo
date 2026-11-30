@@ -230,30 +230,6 @@
     "lots": {
       "list": [
         {
-          "id": 321812055,
-          "at": [
-            -89.1464793,
-            30.3451869
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 40
-        },
-        {
-          "id": 558339189,
-          "at": [
-            -89.1507014,
-            30.3478815
-          ],
-          "name": "",
-          "fee": "no",
-          "capacity": null,
-          "access": "yes",
-          "metres": 80
-        },
-        {
           "id": 321812057,
           "at": [
             -89.141899,
@@ -291,18 +267,6 @@
           "boxedIn": true
         },
         {
-          "id": 666018800,
-          "at": [
-            -89.1529673,
-            30.3521227
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 260
-        },
-        {
           "id": 666018815,
           "at": [
             -89.1539045,
@@ -313,30 +277,6 @@
           "capacity": null,
           "access": "",
           "metres": 260
-        },
-        {
-          "id": 666018814,
-          "at": [
-            -89.1535343,
-            30.35165
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 270
-        },
-        {
-          "id": 666042847,
-          "at": [
-            -89.1470488,
-            30.357295
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 540
         },
         {
           "id": 666042865,
@@ -351,18 +291,6 @@
           "metres": 550
         },
         {
-          "id": 666042892,
-          "at": [
-            -89.1378087,
-            30.3499044
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 610
-        },
-        {
           "id": 666035929,
           "at": [
             -89.1384032,
@@ -373,6 +301,30 @@
           "capacity": null,
           "access": "",
           "metres": 630
+        },
+        {
+          "id": 666042851,
+          "at": [
+            -89.1471353,
+            30.3583661
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 660
+        },
+        {
+          "id": 321991381,
+          "at": [
+            -89.1378531,
+            30.353318
+          ],
+          "name": "Tennis Court Parking Lot",
+          "fee": "",
+          "capacity": null,
+          "access": "staff",
+          "metres": 780
         }
       ],
       "review": "unreviewed"

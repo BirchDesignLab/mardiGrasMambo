@@ -246,15 +246,30 @@ test("routeInfo lots: rows with name, distance, fee and boxed-in, and the note",
   const { lots } = routeInfo(lotRow, f, 2026);
   assert.equal(lots.rows[0].name, "Harbor Lot");
   assert.equal(lots.rows[0].distanceText, "about 300 m from the route");
-  assert.equal(lots.rows[0].feeText, "Fee");
+  assert.equal(lots.rows[0].feeText, "Marked as charging a fee");
   assert.equal(lots.rows[0].boxedText, "Boxed in while it runs");
   assert.equal(lots.rows[1].name, "Parking lot");
   assert.equal(lots.rows[1].distanceText, "about 50 m from the route");
-  assert.equal(lots.rows[1].feeText, "Free");
+  assert.equal(lots.rows[1].feeText, "Marked as free");
   assert.equal(lots.rows[1].boxedText, null);
   assert.equal(lots.rows[2].distanceText, "about 1.1 miles from the route");
   assert.equal(lots.rows[2].feeText, null);
   assert.equal(lots.note, "From open map data, not checked. A lot may be private, full, or closed for the parade. Distances are in a straight line. Not yet checked by someone who knows the area.");
+});
+
+test("routeInfo lots: with a map, unnamed lots are counted and left to the P marks", () => {
+  const f = lotFeature([
+    { id: 1, at: [-88.9, 30.4], name: "Harbor Lot", fee: "", metres: 310 },
+    { id: 2, at: [-88.9, 30.4], name: "", fee: "", metres: 200 },
+    { id: 3, at: [-88.9, 30.4], name: "", fee: "", metres: 400 },
+  ]);
+  const { lots } = routeInfo(lotRow, f, 2026, { hasMap: true });
+  assert.deepEqual(lots.rows.map((r) => r.name), ["Harbor Lot"]);
+  assert.equal(lots.moreText, "2 more lots with no name are marked P on the map.");
+  const none = routeInfo(lotRow, lotFeature([{ id: 2, at: [0, 0], name: "", fee: "", metres: 200 }]), 2026, { hasMap: true }).lots;
+  assert.deepEqual(none.rows, []);
+  assert.equal(none.moreText, "1 lot near the route is marked P on the map.");
+  assert.equal(routeInfo(lotRow, f, 2026).lots.moreText, null);
 });
 
 test("routeInfo lots: reviewed drops the last sentence; none gives null", () => {

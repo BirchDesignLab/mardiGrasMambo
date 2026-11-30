@@ -42,3 +42,10 @@ test("sameLots: compares by id", () => {
   assert.equal(sameLots([{ id: 1 }], [{ id: 2 }]), false);
   assert.equal(sameLots(undefined, [{ id: 2 }]), false);
 });
+
+test("lotsNear: frontage lots under 75 m and small unnamed lots left out; named, then biggest, chosen", () => {
+  const unnamed = (id, lat, area) => lot(id, lat, -88.795, { name: "", area });
+  const out = lotsNear([unnamed(1, 30.4005, 5000), unnamed(2, 30.402, 200), unnamed(3, 30.403, 4000), unnamed(4, 30.404, 900), lot(5, 30.405)], route, { limit: 2 });
+  assert.deepEqual(out.map((l) => l.id), [3, 5]);
+  assert.equal(out[0].area, undefined);
+});

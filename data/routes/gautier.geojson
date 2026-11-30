@@ -252,19 +252,6 @@
           "boxedIn": true
         },
         {
-          "id": 31292871,
-          "at": [
-            -88.6499769,
-            30.393479
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 160,
-          "boxedIn": true
-        },
-        {
           "id": 291477888,
           "at": [
             -88.6612208,
@@ -287,42 +274,6 @@
           "capacity": null,
           "access": "",
           "metres": 190
-        },
-        {
-          "id": 31292868,
-          "at": [
-            -88.6477779,
-            30.3936982
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 370
-        },
-        {
-          "id": 31291274,
-          "at": [
-            -88.6463001,
-            30.3959851
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 520
-        },
-        {
-          "id": 31292874,
-          "at": [
-            -88.6459822,
-            30.3923143
-          ],
-          "name": "",
-          "fee": "",
-          "capacity": null,
-          "access": "",
-          "metres": 550
         },
         {
           "id": 31291276,
@@ -349,16 +300,16 @@
           "metres": 690
         },
         {
-          "id": 77521510,
+          "id": 31291271,
           "at": [
-            -88.6456707,
-            30.3997146
+            -88.64411,
+            30.394518
           ],
           "name": "",
-          "fee": "no",
+          "fee": "",
           "capacity": null,
           "access": "",
-          "metres": 700
+          "metres": 720
         }
       ],
       "review": "unreviewed"
