@@ -1,0 +1,33 @@
+# The source watcher, once a week: reads every source page in data/parades.json and keeps one issue
+# (label source-watch) up to date with what changed, which dates and times differ from the data,
+# and which pages could not be read. The last run's reading rides in a hidden comment in the issue
+# body, so nothing is cached or committed. Uses the built-in token only.
+name: Source watch
+
+on:
+  schedule:
+    - cron: "17 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: source-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Read the source pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Read the pages and update the issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/watch-sources.mjs --github
