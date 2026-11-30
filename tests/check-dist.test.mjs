@@ -96,3 +96,13 @@ test("rule 6: index.html must be there", () => {
   const r2 = checkDist({ files: new Map(), patterns: [], config: goodConfig });
   assert.equal(r2.length, 1);
 });
+
+test("rule 5: live is null or an https address with no path", () => {
+  assert.deepEqual(withConfig({ live: null }), []);
+  assert.deepEqual(withConfig({ live: "https://live.example.test" }), []);
+  for (const live of ["http://live.example.test", "https://live.example.test/api", "live.example.test", 5]) {
+    const r = withConfig({ live });
+    assert.equal(r.length, 1, String(live));
+    assert.match(r[0].problem, /live/);
+  }
+});

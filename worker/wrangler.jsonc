@@ -5,10 +5,10 @@
   "main": "src/index.mjs",
   "compatibility_date": "2026-11-01",
   "vars": {
-    "ALLOWED_ORIGIN": "https://REPLACE-WITH-THE-PAGE-ORIGIN",
+    "ALLOWED_ORIGIN": "https://mardigrasmambo.birchdesignlab.com",
     "INBOX_REPO": "REPLACE-OWNER/REPLACE-PRIVATE-INBOX-REPO",
     "DAILY_CAP": "50",
-    "TURNSTILE_HOSTNAMES": "REPLACE-WITH-THE-PAGE-HOSTNAME"
+    "TURNSTILE_HOSTNAMES": "mardigrasmambo.birchdesignlab.com"
   },
   "kv_namespaces": [
     { "binding": "COUNTS", "id": "REPLACE-WITH-THE-NAMESPACE-ID" }

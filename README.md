@@ -15,7 +15,7 @@ Parades get moved and rained out, so every parade links its own source: check it
   <img src=".github/readme/parade-dark.png" width="24%" alt="A parade page in dark mode, showing the date, its label, sources and checked date">
 </p>
 
-**Status: built and tested, not live.** There is no public address yet. The aim is to go live before the first parade of the 2027 season, expected Sat, Jan 2, 2027.
+**Status: built and tested, not live.** It will live at mardigrasmambo.birchdesignlab.com once it is deployed. The aim is to go live before the first parade of the 2027 season, expected Sat, Jan 2, 2027.
 
 ## The problem
 
