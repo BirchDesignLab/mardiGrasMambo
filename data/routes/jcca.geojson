@@ -804,6 +804,155 @@
       ],
       "metres": 7777,
       "review": "unreviewed"
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 725705287,
+          "at": [
+            -88.5479556,
+            30.3618929
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 60
+        },
+        {
+          "id": 611712637,
+          "at": [
+            -88.5456058,
+            30.3599768
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 280
+        },
+        {
+          "id": 1514092499,
+          "at": [
+            -88.559148,
+            30.3675727
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 300
+        },
+        {
+          "id": 591417117,
+          "at": [
+            -88.5530463,
+            30.3518133
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 330
+        },
+        {
+          "id": 591417120,
+          "at": [
+            -88.5526179,
+            30.3515771
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 350
+        },
+        {
+          "id": 591417122,
+          "at": [
+            -88.5530186,
+            30.3513066
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 380
+        },
+        {
+          "id": 1514092498,
+          "at": [
+            -88.5602107,
+            30.3677774
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 400
+        },
+        {
+          "id": 583837637,
+          "at": [
+            -88.5575677,
+            30.3699236
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 440
+        },
+        {
+          "id": 583837636,
+          "at": [
+            -88.5578665,
+            30.3699798
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 450
+        },
+        {
+          "id": 93274873,
+          "at": [
+            -88.5436739,
+            30.3573729
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 470
+        },
+        {
+          "id": 583837638,
+          "at": [
+            -88.5579331,
+            30.3703543
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 500
+        },
+        {
+          "id": 591922167,
+          "at": [
+            -88.5482699,
+            30.3503066
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 500
+        }
+      ],
+      "review": "unreviewed"
     }
   },
   "geometry": {

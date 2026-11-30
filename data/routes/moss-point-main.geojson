@@ -107,6 +107,35 @@
       ],
       "metres": 323,
       "review": "unreviewed"
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 238332334,
+          "at": [
+            -88.5354029,
+            30.3921
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 70
+        },
+        {
+          "id": 238332331,
+          "at": [
+            -88.5348924,
+            30.3890547
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 90
+        }
+      ],
+      "review": "unreviewed"
     }
   },
   "geometry": {

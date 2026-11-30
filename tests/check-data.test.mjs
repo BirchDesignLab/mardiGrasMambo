@@ -381,6 +381,20 @@ test("rule 17: boxed-in streets shape, when present", () => {
   assertRouteProblem((f) => { f.routeFiles.g.properties.boxedIn = "yes"; }, "g", "boxedIn must be an object");
 });
 
+test("rule 17: parking lots shape, when present", () => {
+  const list = [{ id: 1, at: [-88.8, 30.4], name: "City Lot", fee: "yes", capacity: 40, metres: 220 }];
+  const set = (over) => (f) => { f.routeFiles.g.properties.lots = { list, review: "unreviewed", ...over }; };
+  assert.deepEqual(routeProblems(set({})), []);
+  assert.deepEqual(routeProblems(set({ review: "developer-reviewed" })), []);
+  assertRouteProblem(set({ review: "maybe" }), "g", "lots review");
+  assertRouteProblem(set({ list: [] }), "g", "lots list");
+  assertRouteProblem(set({ list: "x" }), "g", "lots list");
+  assertRouteProblem(set({ list: [{ ...list[0], at: [-88.8] }] }), "g", "lots list");
+  assertRouteProblem(set({ list: [{ ...list[0], metres: 0 }] }), "g", "lots list");
+  assertRouteProblem(set({ list: [null] }), "g", "lots list");
+  assertRouteProblem((f) => { f.routeFiles.g.properties.lots = "yes"; }, "g", "lots must be an object");
+});
+
 test("rule 17: a route file with no properties is reported, not thrown", () => {
   assert.ok(routeProblems((f) => { delete f.routeFiles.g.properties; }).length > 0);
   assert.ok(routeProblems((f) => { f.routeFiles.g = {}; }).length > 0);

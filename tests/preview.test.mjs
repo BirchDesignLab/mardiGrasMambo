@@ -86,3 +86,12 @@ test("boxed-in values are HTML-escaped", () => {
   });
   assert.equal(html.includes("<i>"), false);
 });
+
+test("parking lots are counted with their review and carried for the map", () => {
+  const list = [{ id: 1, at: [-88.8, 30.4], name: "City Lot", fee: "", capacity: null, metres: 220 }];
+  const html = previewHtml({ routes: [route({ lots: { list, review: "unreviewed" } }), route({ group: "plain" })], parades });
+  assert.ok(html.includes("Lots: 1, unreviewed"));
+  const drawn = JSON.parse(html.match(/const routes = (.*);$/m)[1]);
+  assert.deepEqual(drawn[0].properties.lots.list, list);
+  assert.equal(previewHtml({ routes: [route()], parades }).includes("Lots:"), false);
+});

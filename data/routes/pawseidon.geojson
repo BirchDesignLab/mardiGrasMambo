@@ -40,6 +40,155 @@
           "leg": 1
         }
       ]
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 1307263177,
+          "at": [
+            -89.3298497,
+            30.306566
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 310
+        },
+        {
+          "id": 1307263180,
+          "at": [
+            -89.3288628,
+            30.3071201
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 350
+        },
+        {
+          "id": 1307762287,
+          "at": [
+            -89.3295558,
+            30.3109141
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 370
+        },
+        {
+          "id": 1023099564,
+          "at": [
+            -89.3283507,
+            30.3076531
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 380
+        },
+        {
+          "id": 32529238,
+          "at": [
+            -89.3292702,
+            30.3059093
+          ],
+          "name": "Saint Stanislaus Student Parking",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 400
+        },
+        {
+          "id": 1307263185,
+          "at": [
+            -89.3276973,
+            30.3086867
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 430
+        },
+        {
+          "id": 1306159374,
+          "at": [
+            -89.327173,
+            30.3091193
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 490
+        },
+        {
+          "id": 1308008901,
+          "at": [
+            -89.3284425,
+            30.3115142
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 490
+        },
+        {
+          "id": 1308008902,
+          "at": [
+            -89.3281185,
+            30.311415
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 510
+        },
+        {
+          "id": 1308008899,
+          "at": [
+            -89.3278081,
+            30.3115462
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 540
+        },
+        {
+          "id": 1249371838,
+          "at": [
+            -89.3287134,
+            30.31242
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 550
+        },
+        {
+          "id": 1308062595,
+          "at": [
+            -89.3263771,
+            30.3089112
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 560
+        }
+      ],
+      "review": "unreviewed"
     }
   },
   "geometry": {

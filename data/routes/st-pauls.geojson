@@ -127,6 +127,83 @@
           "leg": 2
         }
       ]
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 1211137154,
+          "at": [
+            -89.2430668,
+            30.3179595
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 50
+        },
+        {
+          "id": 32529360,
+          "at": [
+            -89.2478674,
+            30.3132807
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 80
+        },
+        {
+          "id": 666018875,
+          "at": [
+            -89.2549577,
+            30.3150328
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 80
+        },
+        {
+          "id": 666018848,
+          "at": [
+            -89.2442877,
+            30.3137271
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 180
+        },
+        {
+          "id": 335026654,
+          "at": [
+            -89.249838,
+            30.3111608
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 230
+        },
+        {
+          "id": 1023100607,
+          "at": [
+            -89.2447335,
+            30.3195035
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 270
+        }
+      ],
+      "review": "unreviewed"
     }
   },
   "geometry": {

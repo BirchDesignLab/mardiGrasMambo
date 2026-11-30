@@ -20,7 +20,156 @@
       }
     ],
     "defHash": "e217d7f10ffcb738",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 1362585013,
+          "at": [
+            -88.8904173,
+            30.3970625
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 30
+        },
+        {
+          "id": 1442720131,
+          "at": [
+            -88.8930895,
+            30.396862
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 30
+        },
+        {
+          "id": 1362585012,
+          "at": [
+            -88.890561,
+            30.3972102
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 40
+        },
+        {
+          "id": 1021761043,
+          "at": [
+            -88.8915351,
+            30.3974261
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 50
+        },
+        {
+          "id": 666818424,
+          "at": [
+            -88.8901679,
+            30.3962143
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 60
+        },
+        {
+          "id": 1021761042,
+          "at": [
+            -88.8906802,
+            30.3973996
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 60
+        },
+        {
+          "id": 795253030,
+          "at": [
+            -88.886399,
+            30.3953542
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 80
+        },
+        {
+          "id": 1362585014,
+          "at": [
+            -88.890291,
+            30.3974752
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 80
+        },
+        {
+          "id": 30198877,
+          "at": [
+            -88.8894174,
+            30.3976027
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 110
+        },
+        {
+          "id": 1362640242,
+          "at": [
+            -88.8875162,
+            30.3973563
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": 7,
+          "access": "",
+          "metres": 110
+        },
+        {
+          "id": 1362585011,
+          "at": [
+            -88.8863944,
+            30.3972263
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 120
+        },
+        {
+          "id": 666818425,
+          "at": [
+            -88.8901723,
+            30.3956159
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 120
+        }
+      ],
+      "review": "unreviewed"
+    }
   },
   "geometry": {
     "type": "LineString",
