@@ -1,41 +1,61 @@
 # Scripts
 
-Each script says at the top what it is for and how to run it.
+Each script says at the top what it is for and how to run it. They need only Node 22, except where the top says otherwise: the map cutter needs the go-pmtiles tool, and the browser checks use the Chrome already on the machine.
 
-## Standing tools
+## Every change
 
 | Script | What |
 |---|---|
 | `build-site.mjs` | `npm run build`: writes `dist/`. Copies the map files from the local cache when present. |
-| `serve-site.mjs` | `npm run serve`: serves `dist/` on this machine. |
-| `check-data.mjs` | `npm run check`: validates `data/parades.json`. |
-| `season.mjs` | `npm run season`: prints a season, and lists parades with no notices for it. |
-| `check-public-copy.mjs` | Copy check over changed (or all) tracked files: em dashes, broken characters, a private word list. |
-| `check-dist.mjs` | Go-live check over `dist/`. |
-| `check-history.mjs` | Before a repo goes public: every commit on every branch, for addresses, local paths and the word list. |
-| `github/check-public-threads.mjs` | Before a repo goes public: every issue, pull request and comment, for the same. |
-| `serve-fake-reports.mjs` | Runs the report worker locally with everything outside it faked. |
-| `build-street-extract.mjs` | Once a year: cuts the coast's streets out of the state OpenStreetMap file. |
-| `trace-routes.mjs` | Traces every route in `data/route-defs.json` into `data/routes/`. |
-| `build-sit-down.mjs` | Once a year, after tracing: the named parks, squares, plazas and benches beside each route, from the state file. |
-| `build-boxed-in.mjs` | After tracing: the streets each route cuts off, written into the route files. |
-| `build-drive-times.mjs` | Road distance and drive time between parade towns, from the state file. |
-| `find-streets.mjs` | Shows how the open data spells a street and what it meets. |
-| `preview-routes.mjs`, `serve-preview.mjs` | A local page for looking at the traced lines. |
-| `ci/code.mjs` | CI: tests, data check, build and both copy checks, with a results table. |
-| `ci/season-report.mjs` | CI: the season dashboard (calendar, timeline, readiness, data changes against `BASE_REF`). |
-| `ci/budget.mjs` | CI: what a phone saves to work offline, gzipped, against a budget (and against `BASE_DIST`). |
-| `ci/phone.mjs` | CI: the built site in headless Chrome: slow 4G, four devices, then the server switched off. Screenshots in `ci-out/`. |
-| `ci/record.mjs` | CI: the public record: who is on each commit, and what issues and comments hold. |
-| `ci/pr-comment.mjs` | CI: gathers the reports into one pull request comment, edited in place. |
-| `readme-shots.mjs` | Retakes the pictures in the root README from the built site, into `.github/readme/`. |
-| `build-map-extract.mjs`, `build-map-assets.mjs` | Authoring time: cut the offline map file and prepare the map library and styles. |
+| `serve-site.mjs` | `npm run serve`: serves `dist/` on this machine only. |
+| `check-data.mjs` | `npm run check`: validates `data/parades.json` against the route definitions, traced lines and drive times. See `docs/data-format.md`. |
+| `season.mjs` | `npm run season`: prints a season, and lists parades with no closure, bus or tow notice for it. |
+| `check-public-copy.mjs` | Checks the files changed since a commit, new files, and `dist/` for em dashes, broken characters and, given the maintainers' private word list, words that must not appear in public. |
+| `serve-fake-reports.mjs` | Runs the real report worker on this machine with everything outside it faked, for trying the "Something wrong?" form. |
+
+## Once a year, for routes
+
+Run in this order after downloading the state street file (the top of `build-street-extract.mjs` says where from). `docs/how-it-works.md` explains the tracing.
+
+| Script | What |
+|---|---|
+| `build-street-extract.mjs` | Cuts the coast's named streets out of the state OpenStreetMap file. |
+| `trace-routes.mjs` | Traces every route in `data/route-defs.json` into `data/routes/`. `--online` asks the public street-data service instead of the local extract. |
+| `build-boxed-in.mjs` | The streets each route cuts off, written into the route files. Rerun after tracing. |
+| `build-sit-down.mjs` | Named parks, squares, plazas and benches beside each route, from the state file. |
+| `build-drive-times.mjs` | Road distance and drive time between parade towns, from the state file. Rerun when a parade moves to a new town. |
+| `find-streets.mjs` | When a route fails: how the open data spells a street, and what is near a point. |
+| `preview-routes.mjs`, `serve-preview.mjs` | A local page with every traced line, for review. The preview loads its map library and tiles from the network. |
+
+## The offline map
+
+| Script | What |
+|---|---|
+| `build-map-assets.mjs` | Prepares the map library, tile reader, font and styles. See `site/map/README.md`. |
+| `build-map-extract.mjs` | Cuts the offline map file for a band around every route. Uses the network. |
+| `readme-shots.mjs` | Retakes the pictures in the root README from the built site, in headless Chrome, into `.github/readme/`. |
+
+## CI
+
+Each runs locally too. The root `README.md` says what each check covers.
+
+| Script | What |
+|---|---|
+| `ci/code.mjs` | Tests, data check, build and both copy checks, with a results table. |
+| `ci/season-report.mjs` | The season dashboard: calendar, timeline, readiness, and data changes against `BASE_REF`. |
+| `ci/budget.mjs` | What a phone saves to work offline, gzipped, against the budget (and against `BASE_DIST`). Build first. |
+| `ci/phone.mjs` | The built site in headless Chrome: slow 4G, four devices, then the server switched off. Build first. Screenshots in `ci-out/`. |
+| `ci/record.mjs` | The public record: the address on each commit, and what issues and comments hold. |
+| `ci/pr-comment.mjs` | Gathers every report into one pull request comment, edited in place. |
+| `ci/chrome.mjs`, `ci/publish.mjs`, `ci/season-lib.mjs` | Helpers the checks share. |
+| `check-dist.mjs` | The go-live check over `dist/`. |
+| `check-history.mjs`, `github/check-public-threads.mjs` | Every commit on every branch, and every issue, pull request and comment, read for addresses, local paths and the word list. |
 
 ## One-off scripts
 
-Kept as a record of what was run and why, each dated, in a folder by kind:
+Kept as a record of what was run and why, in a folder by kind, most of them dated. They are not meant to be run again as they are.
 
 - `data-fixes/`: changes made to the data files.
 - `research/`: probes and pulls made while researching.
-- `github/`: setting up and adjusting the issue board, and rewording issues when the repo went public.
+- `github/`: setting up and adjusting the issue board, and rewording issues when the repository went public.
 - `git/`: repository housekeeping, including the rewrite that put a no-reply address on every commit.

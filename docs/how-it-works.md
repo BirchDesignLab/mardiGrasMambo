@@ -1,0 +1,175 @@
+# How it works
+
+The whole project in one page: what runs where, how a route goes from a sentence to a line, how the page survives with no signal, and what to change to use it somewhere else.
+
+## Three places, three times
+
+Some work happens once a year on a computer. Some happens at every build. Some happens on the phone. Nothing on the phone reaches out to a street database, a routing service or a model.
+
+```mermaid
+flowchart LR
+  subgraph yearly["Once a year, on a computer"]
+    osm[("OpenStreetMap<br/>state file")]
+    defs["data/route-defs.json<br/>routes in words"]
+    extract["build-street-extract"]
+    trace["trace-routes"]
+    extras["build-boxed-in<br/>build-sit-down<br/>build-drive-times"]
+    routes["data/routes/*.geojson<br/>data/drive-times.json"]
+    osm --> extract --> trace
+    defs --> trace --> routes
+    osm --> extras --> routes
+  end
+
+  subgraph everybuild["Every build"]
+    parades["data/parades.json<br/>dates, sources, notices"]
+    code["site/ and lib/"]
+    runbuild["npm run build"]
+    dist[("dist/<br/>static files")]
+    parades --> runbuild
+    code --> runbuild
+    runbuild --> dist
+  end
+
+  subgraph onphone["On the phone"]
+    sw["service worker<br/>saves core, then map"]
+    page["the page<br/>works with no signal"]
+    sw --> page
+  end
+
+  subgraph reports["Report path, optional"]
+    form["Something wrong? form"]
+    worker["report worker"]
+    inbox[("private inbox")]
+    form --> worker --> inbox
+  end
+
+  routes --> runbuild
+  dist --> sw
+  page --> form
+  inbox -.->|"a person reads it, then fixes the data"| parades
+```
+
+| When | What | Where |
+|---|---|---|
+| Once a year | Cut the coast's streets out of the state file, trace every route, work out boxed-in streets, places to sit and drive times. Commit the results. | `scripts/`, writing into `data/` |
+| Every build | Copy the page and the browser modules, write the data as JSON, stamp a version, fill the service worker's file lists. | `npm run build`, into `dist/` |
+| On the phone | Read the saved data and draw the screens. Location, compass, parked spot and bingo card stay on the phone. | `site/`, `lib/` |
+| When a report is sent | Check it, rate-limit it, file it in a private inbox for a person to read. | `worker/` |
+
+## The page
+
+There is no framework. `site/index.html` is a shell. `site/app.mjs` reads the address after `#` (`#/p/<parade id>`, `#/day/<date>`, `#/about` and a few more), asks the view model for what the screen shows, and puts the HTML in place.
+
+The logic lives in `lib/`, split so it can be tested without a browser:
+
+- **View model** (`lib/view-model.mjs`, `lib/season.mjs`): data in, what the screen should say out. No HTML. This is where "Expected" and "Confirmed" are decided, and where every estimate gets its label.
+- **Views** (`lib/views.mjs`): what the screen should say in, HTML text out. Text goes through one escaping function, `esc`.
+- **Tools** (`lib/tools.mjs`, `lib/sun.mjs`, `lib/along.mjs`, `lib/walk-rings.mjs`, `lib/boxed-in.mjs`, `lib/qr.mjs`, `lib/ics.mjs`): pure functions for bingo, the parked spot, the sun, distances along the route, rings, how near you are to the route and to a boxed-in street, QR codes and calendar files.
+
+The build copies only the modules the browser needs, and refuses to build if one of them imports a file the browser would not get.
+
+## Working with no signal
+
+The first visit installs a service worker. It saves two groups of files:
+
+1. **The core**: the page, the styles, the browser modules and the data. Small, with a 120 KB gzipped budget that CI enforces. Saved in one go, so the page works offline as soon as this finishes.
+2. **The extras**: the map file (about 7 MB) and the code that draws it. Saved one by one after the core, so a signal that drops part way through a large file cannot stop the core install. Each extra is listed with a SHA-256 hash, so a map that did not change between versions is carried over instead of downloaded again.
+
+A new version installs beside the old one and waits. It takes over only when you tap Reload, or when every tab of the old version has closed. The page never changes under your thumb.
+
+If a build has no map file, the page knows (the build says so in `build.json`) and shows routes in words only. It does not ask for a map it does not have.
+
+## How a route gets traced
+
+Organisers publish routes as a picture or a paragraph. A route here starts as words in `data/route-defs.json`:
+
+```json
+"start": { "street": "Main Street", "cross": "Esters Boulevard" },
+"legs": [
+  { "along": "Main Street", "to": "Beach Boulevard" },
+  { "along": "Beach Boulevard", "to": "Lameuse Street" }
+]
+```
+
+`scripts/trace-routes.mjs` turns that into a line, using only the local street extract:
+
+1. **Find the corner.** In OpenStreetMap a street is a chain of points, and two streets meet where they share a point. The start is the point that Main Street and Esters Boulevard share.
+2. **Walk the street.** For each leg, find where the street meets the next one, then take the shortest path from here to there using only pieces named for that street (Dijkstra's shortest path over that street's points).
+3. **Choose between crossings.** A divided road meets a cross street twice, once per side, and a loop can meet the same street twice. The tracer takes the crossing with the shortest walk along the street, which keeps the line on one side of the road.
+4. **Write the line**, with each leg's length, into `data/routes/<group>.geojson`. The file carries a hash of its definition, so `npm run check` can tell when a definition changed and the line was not traced again.
+
+Open data does not always match how people name streets. A definition has three ways to cope, and its `note` should say which it used:
+
+- `aliases`: "Howard Avenue" may be "West Howard Avenue" for part of its length.
+- `point`: where a route starts or a leg ends somewhere other than a corner (a marina, a parking lot), give a position and the tracer uses the street's nearest point to it.
+- `bridgeGapsMetres`: where one street is two pieces that nearly touch but share no point, join ends closer than this.
+
+**What it can get wrong.** The tracer does not read one-way rules. It trusts the street names in the open data. It cannot know a route changed this year. That is why every traced line starts as `unreviewed`, and the page says "Not yet checked by someone who knows the route" until a person has compared it with the route's sources.
+
+When a route fails to trace, `node scripts/find-streets.mjs "Howard"` shows how the open data spells a street, and `node scripts/find-streets.mjs --near <lon>,<lat>` shows what is close to a point. `node scripts/preview-routes.mjs`, then `node scripts/serve-preview.mjs`, draws every traced line on a local page at `http://localhost:4173/` (the preview loads its map library and tiles from the network).
+
+## What the build works out from a line
+
+All of these are estimates and the page labels them that way.
+
+- **Boxed-in streets** (`lib/boxed-in-build.mjs`). Take every road within 2 km of the route. Remove the points the route runs over. Group what is left into connected pieces. A piece that touches the route, cannot reach the edge of that area, and adds up to at least 60 m of street is boxed in while the parade runs.
+- **Walking rings** (`lib/walk-rings.mjs`). The lines 5, 10 and 15 minutes from the route at 80 m a minute (about 3 miles an hour), in a straight line, not along streets.
+- **Sun at your back** (`lib/sun.mjs`). The sun's position for the parade's date, time and place from a short almanac formula, then, for each stretch, which side of the street has it behind you. It ignores clouds, buildings and trees, and says nothing when the sun is low or down.
+- **Places to sit** (`lib/sit-down.mjs`). Named parks, squares and plazas within about 100 m of the route, and benches mapped beside it, from the open data. Nobody checks these by hand, and the page says they come from open map data.
+- **Drive times** (`lib/drive-graph.mjs`). The quickest road route between two parade towns, each road driven at a typical speed for its kind (or its posted speed, where the open data has one), with no traffic.
+
+## The report path
+
+The "Something wrong?" form and the worker both import `lib/report.mjs`, so what the form accepts and what the worker accepts cannot drift apart. A report that cannot be sent (no signal, or the service is busy) waits on the phone, up to five, and the page offers to send them later.
+
+The worker refuses other origins and oversized bodies, drops reports that filled a hidden trap field, limits each sender to 3 reports a minute, caps the day's total, and files each report as an issue in a private inbox repository, with the sender's words fenced so they cannot mention anyone or disguise a link. A person reads the inbox and moves real reports into the data. Details: [worker/README.md](../worker/README.md).
+
+## The checks
+
+`npm run check` validates `data/parades.json` against the route definitions, the traced files and the drive times. [data-format.md](data-format.md) lists what it refuses.
+
+CI runs five checks side by side on every pull request: code and data, the season dashboard, the phone budget, a real-phone run with the server switched off, and the public record. The root [README](../README.md#checks) says what each does and how to run it locally.
+
+## Yearly upkeep
+
+Routes barely change, so they are stored once with their year and carried forward. Each season needs:
+
+1. **Dates.** Reread each organiser's or city's page. Add the season's entry, mark it Confirmed when it was read there, and record the day it was checked.
+2. **Notices.** Reread the closure, bus and tow pages. `npm run season` lists the parades with no closure, bus or tow notice for the season.
+3. **Streets, once.** Download the state street file (the top of `scripts/build-street-extract.mjs` says where from), then run `node scripts/build-street-extract.mjs`, `node scripts/trace-routes.mjs`, `node scripts/build-boxed-in.mjs` and `node scripts/build-sit-down.mjs`, in that order. Run `node scripts/build-drive-times.mjs` too when a parade moves to a new town.
+4. **Review.** Look at every changed line in the preview before marking it reviewed.
+
+The season dashboard on every pull request shows how much of this is done.
+
+## Use it for another region
+
+The page code names no place. To run it for another carnival region:
+
+| Change | Where |
+|---|---|
+| The region, its counties, its parades, sources and notices | `data/parades.json` (see [data-format.md](data-format.md)) |
+| The routes in words | `data/route-defs.json` |
+| The name, short name, tagline and time zone | `data/site.json` |
+| The state street file's download address and name | The top of `scripts/build-street-extract.mjs`, and the default input path in `build-boxed-in.mjs`, `build-sit-down.mjs` and `build-drive-times.mjs` |
+| The area to cut streets from, as `[south, west, north, east]` | `REGION` in `scripts/build-street-extract.mjs` and `BBOX` in `scripts/build-drive-times.mjs` |
+| The street extract's file name, which carries the region id (`streets-ms-coast.json`) | `scripts/trace-routes.mjs` and `scripts/find-streets.mjs` |
+| Calendar time zone rules, if not US Central | `ZONES` in `lib/ics.mjs` (the build fails with a clear message if the zone is missing) |
+| Sun position time zone, if not US Central | `centralMoment` in `lib/sun.mjs`, which assumes US Central time today |
+| The offline map | Run `scripts/build-map-extract.mjs` after tracing; it cuts a band around whatever routes exist |
+
+Boxed-in streets and places to sit need no change: they read the area around the traced routes themselves.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `data/parades.json` | The parades, one entry each, with sources, checked dates and notices. |
+| `data/route-defs.json` | Each route written as a start corner and "along this street to that one". |
+| `data/routes/` | The traced lines, with boxed-in streets and places to sit. Generated; do not edit by hand. |
+| `data/drive-times.json` | Road distance and driving time between parade towns. Generated. |
+| `data/site.json` | Name, short name, tagline, time zone, the page's address and the report form's settings. |
+| `lib/` | The logic, as pure modules: dates, the view model, the screens as HTML text, offline helpers, map data, tracing, sun, distances, the report rules, the checkers. |
+| `site/` | The page shell, styles, service worker and map glue. |
+| `worker/` | The report service, its own small project. |
+| `scripts/` | Build, check, trace and serve tools, plus dated one-off scripts kept as a record. See [scripts/README.md](../scripts/README.md). |
+| `tests/` | Tests for all of the above, run with `npm test`. |
