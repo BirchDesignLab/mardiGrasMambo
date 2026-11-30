@@ -11,6 +11,7 @@ function reply(env, status, body) {
     "access-control-allow-origin": env.ALLOWED_ORIGIN ?? "",
     "access-control-allow-methods": "POST",
     "access-control-allow-headers": "content-type",
+    "cache-control": "no-store",
     vary: "Origin",
   };
   if (status === 204) return new Response(null, { status, headers });

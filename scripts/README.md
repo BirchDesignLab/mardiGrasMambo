@@ -11,7 +11,7 @@ Each script says at the top what it is for and how to run it. They need only Nod
 | `check-data.mjs` | `npm run check`: validates `data/parades.json` against the route definitions, traced lines and drive times. See `docs/data-format.md`. |
 | `season.mjs` | `npm run season`: prints a season, and lists parades with no closure, bus or tow notice for it. |
 | `check-public-copy.mjs` | Checks the files changed since a commit, new files, and `dist/` for em dashes, broken characters and, given the maintainers' private word list, words that must not appear in public. |
-| `serve-fake-reports.mjs` | Runs the real report worker on this machine with everything outside it faked, for trying the "Something wrong?" form. |
+| `serve-fake-backend.mjs` | Runs the real backend worker (reports, sightings, parking) on this machine with everything outside it faked. |
 
 ## Once a year, for routes
 

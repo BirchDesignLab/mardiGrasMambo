@@ -2,8 +2,9 @@
   "name": "Mardi Gras Mambo",
   "shortName": "Mambo",
   "tagline": "Every Mardi Gras parade on the Mississippi Gulf Coast, on one phone page. Works with no signal.",
-  "origin": null,
+  "origin": "https://mardigrasmambo.birchdesignlab.com",
   "corrections": null,
+  "live": null,
   "turnstileSiteKey": null,
   "timeZone": "America/Chicago"
 }

@@ -1,0 +1,14 @@
+{
+  // The page itself, as static files from dist/ (npm run build). Nothing here has been deployed.
+  // No account id: wrangler asks the signed-in account, or reads CLOUDFLARE_ACCOUNT_ID.
+  // The report and sightings backend is its own project in worker/ with its own wrangler.jsonc.
+  "name": "mardi-gras-mambo",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // The page uses hash addresses (#/p/...), so a missing file is a real 404, not the front page.
+    "not_found_handling": "none"
+  }
+  // The maintainer turns this on once the address is theirs to point (domain on the same account):
+  // , "routes": [{ "pattern": "REPLACE-WITH-THE-ADDRESS-HOST", "custom_domain": true }]
+}

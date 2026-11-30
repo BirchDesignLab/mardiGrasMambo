@@ -31,7 +31,7 @@ npm run build     # write dist/
 npm run serve     # serve dist/ at http://localhost:4174/
 ```
 
-The map needs files that are not in the repo. Without them the page shows routes in words, which is enough for most changes. [site/map/README.md](site/map/README.md) says how to get them. To try the "Something wrong?" form with nothing sent anywhere: `node scripts/serve-fake-reports.mjs`.
+The map needs files that are not in the repo. Without them the page shows routes in words, which is enough for most changes. [site/map/README.md](site/map/README.md) says how to get them. To try the "Something wrong?" form with nothing sent anywhere: `node scripts/serve-fake-backend.mjs`.
 
 [docs/how-it-works.md](docs/how-it-works.md) explains how the parts fit, including route tracing and the offline cache.
 

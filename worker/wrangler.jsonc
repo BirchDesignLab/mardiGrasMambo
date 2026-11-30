@@ -1,23 +1,26 @@
 {
   // Placeholders only. No secret belongs in this file: GITHUB_TOKEN and TURNSTILE_SECRET are set
   // as secrets on the account. Nothing here has been deployed.
-  "name": "mardi-gras-mambo-reports",
+  "name": "mardi-gras-mambo-backend",
   "main": "src/index.mjs",
   "compatibility_date": "2026-11-01",
   "vars": {
-    "ALLOWED_ORIGIN": "https://REPLACE-WITH-THE-PAGE-ORIGIN",
+    "ALLOWED_ORIGIN": "https://mardigrasmambo.birchdesignlab.com",
     "INBOX_REPO": "REPLACE-OWNER/REPLACE-PRIVATE-INBOX-REPO",
     "DAILY_CAP": "50",
-    "TURNSTILE_HOSTNAMES": "REPLACE-WITH-THE-PAGE-HOSTNAME"
+    "LIVE_DAILY_CAP": "5000",
+    "TURNSTILE_HOSTNAMES": "mardigrasmambo.birchdesignlab.com"
   },
   "kv_namespaces": [
     { "binding": "COUNTS", "id": "REPLACE-WITH-THE-NAMESPACE-ID" }
   ],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "REPLACE-WITH-THE-DATABASE-NAME", "database_id": "REPLACE-WITH-THE-DATABASE-ID" }
+  ],
   "ratelimits": [
-    {
-      "name": "SENDER_LIMIT",
-      "namespace_id": "1001",
-      "simple": { "limit": 3, "period": 60 }
-    }
-  ]
+    { "name": "SENDER_LIMIT", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } },
+    { "name": "SIGHTING_LIMIT", "namespace_id": "1002", "simple": { "limit": 6, "period": 60 } },
+    { "name": "PARKING_LIMIT", "namespace_id": "1003", "simple": { "limit": 4, "period": 60 } }
+  ],
+  "triggers": { "crons": ["17 * * * *"] }
 }

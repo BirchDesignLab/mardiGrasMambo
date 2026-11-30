@@ -313,6 +313,15 @@ h3 { font-size: var(--fs-3); margin: var(--s5) 0 var(--s2); }
 .k-ring::before { width: 18px; border-top: 2px dashed var(--m-ring); }
 .est { color: var(--exp); }
 .map-dot { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #111; background: var(--m-me); }
+.map-sight { padding: 2px 7px; border-radius: 10px; border: 2px solid var(--ink); background: var(--surface); color: var(--ink); font: 700 12px/1.3 var(--font); white-space: nowrap; box-shadow: 0 1px 4px rgb(0 0 0 / .35); }
+:root.night .map-sight { background: #000; color: var(--gold); border-color: var(--gold); }
+.map-park { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #111; }
+.map-park-full { background: #c62828; }
+.map-park-spaces { background: #2e7d32; }
+.park-live .actions button { min-height: 44px; }
+.park-list li { margin: var(--s2) 0; }
+.sight-list li { margin: var(--s2) 0; }
+.sight-list button { margin-left: var(--s2); min-height: 44px; }
 .map-dot-spot { border-radius: 3px; } /* a square: the map library owns this element's transform */
 .legs { list-style: none; margin: var(--s5) 0 0; padding: 0; }
 .legs li { position: relative; padding: 0 0 var(--s4) var(--s6); }

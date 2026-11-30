@@ -77,7 +77,7 @@ function lotImage(dark) {
 }
 
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { feature, spot, say, noRings, noBoxed, noSit, noLots, closures, noClosures }) {
+export async function showMap(container, { feature, spot, sightings, parking, say, noRings, noBoxed, noSit, noLots, closures, noClosures }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const { maplibre } = shared;
   const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true || document.documentElement.classList.contains("night");
@@ -164,6 +164,30 @@ export async function showMap(container, { feature, spot, say, noRings, noBoxed,
     new maplibre.Marker({ element: dot("map-dot map-dot-spot", "The spot someone shared with you") }).setLngLat([spot.lon, spot.lat]).addTo(map);
   }
 
+  // Sightings of the front and the end, small markers on the line with their age. Redrawn as they age.
+  let sightMarks = [];
+  function setSightings(list) {
+    for (const m of sightMarks) m.remove();
+    sightMarks = (Array.isArray(list) ? list : []).map((s) => {
+      const el = dot("map-sight", s.label);
+      el.textContent = s.text;
+      return new maplibre.Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(map);
+    });
+  }
+  setSightings(sightings);
+
+  // Parking reports from other people: red for full, green for spaces, fainter as they age.
+  let parkMarks = [];
+  function setParking(list) {
+    for (const m of parkMarks) m.remove();
+    parkMarks = (Array.isArray(list) ? list : []).map((p) => {
+      const el = dot(`map-park map-park-${p.state === "full" ? "full" : "spaces"}`, p.label);
+      el.style.opacity = String(p.opacity);
+      return new maplibre.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(map);
+    });
+  }
+  setParking(parking);
+
   let watch = null;
   let me = null;
   const stopWatching = () => {
@@ -198,6 +222,8 @@ export async function showMap(container, { feature, spot, say, noRings, noBoxed,
 
   return {
     locate,
+    setSightings,
+    setParking,
     destroy() {
       seen?.disconnect();
       stopWatching();

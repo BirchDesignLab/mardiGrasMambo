@@ -1,6 +1,7 @@
 // Usage: node scripts/check-data.mjs [path-to-parades.json]
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { checkData } from "../lib/check-data.mjs";
+import { buildWorkerData, workerDataProblems } from "../lib/worker-data.mjs";
 
 const path = process.argv[2] ?? new URL("../data/parades.json", import.meta.url);
 let data;
@@ -50,6 +51,13 @@ try {
   process.exit(1);
 }
 const problems = checkData(data, extra);
+// The slice of the data the backend worker bundles must match the data.
+if (extra?.routeFiles) {
+  const site = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
+  const haveUrl = new URL("../worker/src/parades.json", import.meta.url);
+  const have = existsSync(haveUrl) ? readFileSync(haveUrl, "utf8") : "";
+  problems.push(...workerDataProblems(buildWorkerData(data, extra.routeFiles, site), have));
+}
 for (const p of problems) console.log(`${p.where}: ${p.problem}`);
 const count = Array.isArray(data?.parades) ? data.parades.length : 0;
 console.log(`${count} parades, ${problems.length} problems`);
