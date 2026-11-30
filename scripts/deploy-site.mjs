@@ -9,11 +9,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const DEPLOY_COMMAND = "npx wrangler deploy";
 
+// Each step runs node directly (what the npm scripts run), with no shell, so a word-list path with
+// spaces or shell characters reaches check-dist as one argument.
 export function deploySteps(wordList) {
   return [
-    ["tests", ["npm", "test"]],
-    ["data check", ["npm", "run", "check"]],
-    ["build", ["npm", "run", "build"]],
+    ["tests", ["node", "--test"]],
+    ["data check", ["node", "scripts/check-data.mjs"]],
+    ["build", ["node", "scripts/build-site.mjs"]],
     ["go-live check", ["node", "scripts/check-dist.mjs", wordList]],
   ];
 }
@@ -34,9 +36,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   const root = fileURLToPath(new URL("..", import.meta.url));
-  for (const [label, [cmd, ...args]] of deploySteps(wordList)) {
+  for (const [label, [, ...args]] of deploySteps(wordList)) {
     console.log(`== ${label}`);
-    const r = spawnSync(cmd, args, { cwd: root, stdio: "inherit", shell: process.platform === "win32" });
+    const r = spawnSync(process.execPath, args, { cwd: root, stdio: "inherit" });
     if (r.status !== 0) {
       console.error(`${label} failed. Fix it and run this again. Nothing was deployed.`);
       process.exit(1);

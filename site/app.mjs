@@ -114,6 +114,11 @@ function startMap(feature, spot, turn, closures, sightings, parking) {
       if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
       mapHandle = handle;
       note.textContent = "";
+      // Sightings and parking reports that came in while the map loaded go on it now, not at the next tick.
+      if (current) {
+        handle.setSightings?.(mapSightings(current, feature));
+        handle.setParking?.(mapParking(current));
+      }
     })
     .catch(failed);
 }
@@ -135,6 +140,8 @@ function render() {
   stopParked();
   clearInterval(sightTimer);
   clearInterval(crowdTimer);
+  sightTimer = 0;
+  crowdTimer = 0; // the visibility check reads it as "polling now"
   current = null;
   shownParking = null;
   let html;
@@ -598,7 +605,7 @@ function sightingsBlock(row, feature, seen) {
     if (got.old) note = "That text link is more than 6 hours old, so it is not shown or kept.";
     else if (got.sighting) keepSightingFor(row.id, got.sighting);
   }
-  return sightingsView({ items: sightingItems(row, feature), canSee: row.date === state.today, note, crowdNote: crowdFor(row).note });
+  return sightingsView({ items: sightingItems(row, feature), canSee: row.date === state.today, note, crowdNote: crowdFor(row).note, shared: crowdOn(row) });
 }
 
 function mapSightings(row, feature) {
