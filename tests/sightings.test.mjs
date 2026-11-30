@@ -34,6 +34,7 @@ test("sightingText: against a saved spot", () => {
   assert.match(sightingText(front({ miles: 1.2 }), route, NOW, { miles: 1.0 }), / It had passed your spot\.$/);
   assert.match(sightingText(front({ miles: 0.8 }), route, NOW, { miles: 1.0 }), / It had not reached your spot yet\.$/);
   assert.ok(!/spot/.test(sightingText(front(), route, NOW, null)));
+  assert.ok(!/spot/.test(sightingText(front({ miles: 1.2 }), route, NOW, { miles: 1.0 }, false)));
 });
 
 test("sightingLabel by source", () => {

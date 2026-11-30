@@ -571,7 +571,7 @@ function sightingItems(row, feature) {
   const now = Date.now();
   const route = routeOf(feature);
   const spot = parkedOn(feature);
-  return readSightings(row.id).map((s) => ({ kind: s.kind, send: s.from === "you", label: sightingLabel(s), text: sightingText(s, route, now, spot) }));
+  return readSightings(row.id).map((s) => ({ kind: s.kind, send: s.from === "you", label: sightingLabel(s), text: sightingText(s, route, now, spot, feature.properties.directionKnown) }));
 }
 
 function sightingsBlock(row, feature, seen) {
