@@ -127,6 +127,35 @@ jobs:
           path: ci-out/report-phone.md
           if-no-files-found: ignore
 
+  record:
+    name: Public record
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # every commit, to read who wrote each one
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Commits, issues and comments a public reader can reach
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NEW_RANGE: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || '' }}
+          WHOLE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || 'HEAD' }}
+        run: node scripts/ci/record.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: report-record
+          path: ci-out/report-record.md
+          if-no-files-found: ignore
+
   comment:
     name: Pull request comment
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
@@ -159,4 +188,5 @@ jobs:
           RESULT_SEASON: ${{ needs.season.result }}
           RESULT_BUDGET: ${{ needs.budget.result }}
           RESULT_PHONE: ${{ needs.phone.result }}
+          RESULT_RECORD: ${{ needs.record.result }}
         run: node scripts/ci/pr-comment.mjs
