@@ -37,12 +37,27 @@ test("routeCardSvg: loops say start and end; unknown direction draws no arrows; 
   assert.doesNotMatch(svg, />End</);
   assert.doesNotMatch(svg, /rotate\(/);
   assert.match(svg, /Not yet checked by someone who knows the route\./);
-  assert.deepEqual(cardLines(feature()), ["Route traced from the 2026 published map. Not official."]);
+  assert.deepEqual(cardLines(feature(), "map-seen"), ["Traced from the 2026 published map. Not official."]);
+});
+
+test("cardLines: a route written in words never claims a published map", () => {
+  assert.deepEqual(cardLines(feature(), "text"), ["Traced from the route as written in 2026, not from a published map. Not official."]);
+  for (const status of ["text", "image-reported", undefined]) {
+    assert.doesNotMatch(cardLines(feature(), status)[0], /from the 2026 published map/, String(status));
+  }
 });
 
 test("cardFiles: one card per parade with a traced route", () => {
   const parades = { parades: [{ id: "a", name: "A", city: "Biloxi", route: { group: "g" } }, { id: "b", name: "B", city: "Gulfport", route: { group: "none" } }, { id: "c", name: "C", city: "Biloxi" }] };
   assert.deepEqual(Object.keys(cardFiles({ parades, routeFeatures: { g: feature() }, siteName: "Parade Day" })), ["card/a.svg"]);
+});
+
+test("cardFiles: each card says what its parade's route was traced from", () => {
+  const parades = { parades: [{ id: "m", name: "M", city: "Biloxi", route: { status: "map-seen", group: "g" } }, { id: "t", name: "T", city: "Biloxi", route: { status: "text", group: "g" } }] };
+  const files = cardFiles({ parades, routeFeatures: { g: feature() }, siteName: "Parade Day" });
+  assert.match(files["card/m.svg"], /Traced from the 2026 published map\./);
+  assert.match(files["card/t.svg"], /as written in 2026, not from a published map\./);
+  assert.doesNotMatch(files["card/t.svg"], /2026 published map/);
 });
 
 test("planBuild: cards are written but never saved by the phone", () => {

@@ -103,7 +103,11 @@ test("paradeView: confirmed row", () => {
   assert.match(h, /Parades get moved and rained out\. Check the source on the day\./);
   assert.match(h, /Followed by <a href="#\/p\/b">/);
   assert.match(h, /<h2>Route<\/h2>/);
-  assert.match(h, /<p>Traced from the 2027 published map\.<\/p>/);
+  // this fixture's route.status is "text": the page must not claim a published map
+  assert.match(h, /<p>Traced from the route as written in 2027, not from a published map\.<\/p>/);
+  assert.doesNotMatch(h, /Traced from the 2027 published map/);
+  const mapped = paradeView({ row: { ...row, routeStatus: "map-seen" }, routeInfo: routeInfo({ ...row, routeStatus: "map-seen" }, feature, 2027), config, spot: null });
+  assert.match(mapped, /<p>Traced from the 2027 published map\.<\/p>/);
   assert.match(h, /<ol class="legs">\s*<li>Along Main St to Oak St <span class="leg-span">\(from the start to [\d.]+ miles\)<\/span><\/li>/);
   assert.match(h, /data-action="how-far"/);
   assert.match(h, /data-along-note role="status"/);

@@ -549,7 +549,7 @@
       "usualTime": "19:00",
       "follows": null,
       "route": {
-        "status": "map-seen",
+        "status": "text",
         "group": "gautier",
         "note": ""
       },

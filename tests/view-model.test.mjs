@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   currentSeasonYear, formatDate, formatTime, STATUS, shownStatus, paradeRows, filterRows,
-  cityList, tagList, TAG_LABELS, routeInfo,
+  cityList, tagList, TAG_LABELS, routeInfo, tracedFrom,
 } from "../lib/view-model.mjs";
 
 const real = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
@@ -174,7 +174,7 @@ test("routeInfo: none", () => {
 });
 
 test("routeInfo: line, reviewed, same year", () => {
-  const info = routeInfo({}, feature({ year: 2027 }), 2027);
+  const info = routeInfo({ routeStatus: "map-seen" }, feature({ year: 2027 }), 2027);
   assert.equal(info.kind, "line");
   assert.deepEqual(info.legs, [
     { text: "Along Howard Avenue to Lameuse Street", span: "from the start to 1.0 miles" },
@@ -186,13 +186,29 @@ test("routeInfo: line, reviewed, same year", () => {
 });
 
 test("routeInfo: older year, unreviewed, unknown direction", () => {
-  const info = routeInfo({}, feature({ review: "unreviewed", directionKnown: false }), 2027);
+  const info = routeInfo({ routeStatus: "map-seen" }, feature({ review: "unreviewed", directionKnown: false }), 2027);
   assert.deepEqual(info.lines, [
     "Traced from the 2026 published map.",
     "Not yet confirmed for 2027.",
     "Not yet checked by someone who knows the route.",
-    "The published map shows a loop but not which way round it runs.",
+    "It runs as a loop, but which way round is not published.",
   ]);
+});
+
+test("routeInfo: a route written in words says so, never a published map", () => {
+  const info = routeInfo({ routeStatus: "text" }, feature({ directionKnown: false }), 2027);
+  assert.equal(info.lines[0], "Traced from the route as written in 2026, not from a published map.");
+  assert.doesNotMatch(JSON.stringify(info), /the published map|2026 published map/);
+  assert.equal(tracedFrom("image-reported", 2025), "Traced from the route as described in 2025. The published map was not seen.");
+  assert.equal(tracedFrom(undefined, 2025), "Traced from the route as written in 2025, not from a published map.");
+});
+
+test("routeInfo: every real parade's line matches its route status", () => {
+  for (const r of paradeRows(real, 2027, "2026-11-23")) {
+    const info = routeInfo(r, feature(), 2027);
+    if (r.routeStatus === "map-seen") assert.match(info.lines[0], /^Traced from the 2026 published map\.$/, r.id);
+    else assert.match(info.lines[0], /not from a published map/, r.id);
+  }
 });
 
 test("no em dash in generated text", () => {
