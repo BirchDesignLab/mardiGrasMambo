@@ -104,7 +104,9 @@ test("paradeView: confirmed row", () => {
   assert.match(h, /Followed by <a href="#\/p\/b">/);
   assert.match(h, /<h2>Route<\/h2>/);
   assert.match(h, /<p>Traced from the 2027 published map\.<\/p>/);
-  assert.match(h, /<ol class="legs">\s*<li>Along Main St to Oak St<\/li>/);
+  assert.match(h, /<ol class="legs">\s*<li>Along Main St to Oak St <span class="leg-span">\(from the start to [\d.]+ miles\)<\/span><\/li>/);
+  assert.match(h, /data-action="how-far"/);
+  assert.match(h, /data-along-note role="status"/);
   assert.match(h, /End &lt;x&gt;/);
   assert.match(h, /1\.23 miles/);
   assert.match(h, /Map data: &copy; <a href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>OpenStreetMap<\/a> contributors/);
