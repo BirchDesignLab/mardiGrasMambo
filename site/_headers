@@ -1,0 +1,40 @@
+# Read by Cloudflare Workers static assets (the build copies this file into dist/ and fills in the
+# policy line from data/site.json). Not part of the page: the phone never saves it.
+# A header named under two matching rules is joined, so each header is set under one rule only.
+
+/*
+  Content-Security-Policy: {{csp}}
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: geolocation=(self)
+
+# The page's own files are not named by version, so nothing here is kept long: a visitor with a
+# signal always asks again, and the service worker (not the browser cache) is what works offline.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/build.json
+  Cache-Control: no-cache
+/app.css
+  Cache-Control: public, max-age=300
+/app.mjs
+  Cache-Control: public, max-age=300
+/map.mjs
+  Cache-Control: public, max-age=300
+/manifest.webmanifest
+  Cache-Control: public, max-age=300
+/icon.svg
+  Cache-Control: public, max-age=300
+/lib/*
+  Cache-Control: public, max-age=300
+/data/*
+  Cache-Control: public, max-age=300
+/card/*
+  Cache-Control: public, max-age=300
+/map/*
+  Cache-Control: public, max-age=300
+/vendor/*
+  Cache-Control: public, max-age=300
