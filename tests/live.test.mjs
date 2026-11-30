@@ -119,7 +119,8 @@ test("GET /sightings needs a known parade", async () => {
 test("parking: stored, read back fresh with age, outside the box refused", async () => {
   let now = NOW;
   const store = memoryStore();
-  const a = await handleLive(req("/parking", SPOT), { ALLOWED_ORIGIN: ORIGIN }, { store, data: DATA, now: () => now });
+  const env = { ALLOWED_ORIGIN: ORIGIN, PARKING_LIMIT: { limit: async () => ({ success: true }) } };
+  const a = await handleLive(req("/parking", SPOT), env, { store, data: DATA, now: () => now });
   assert.equal(a.status, 201);
   now = NOW + 4 * MIN;
   const g = await handleLive(req("/parking", null, { method: "GET" }), { ALLOWED_ORIGIN: ORIGIN }, { store, data: DATA, now: () => now });
@@ -154,6 +155,14 @@ test("each job has its own sender limiter, keyed on the sender's address", async
   const busy = rig({ env: { limited: true } });
   assert.equal((await busy.run(req("/sighting", SIGHT))).status, 429);
   assert.equal(await busy.store.count("sighting", 0), 0);
+});
+
+test("a missing sender limiter binding fails closed with 503, storing nothing", async () => {
+  for (const [path, body, what, key] of [["/sighting", SIGHT, "sighting", "SIGHTING_LIMIT"], ["/parking", SPOT, "parking", "PARKING_LIMIT"]]) {
+    const r = rig({ env: { [key]: undefined } });
+    assert.equal((await r.run(req(path, body))).status, 503);
+    assert.equal(await r.store.count(what, 0), 0);
+  }
 });
 
 test("the daily cap is counted in the store; 0 pauses intake; default 5000", async () => {

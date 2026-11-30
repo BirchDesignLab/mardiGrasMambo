@@ -43,10 +43,10 @@ async function intake(request, env, { what, limiter, validate, store, now, befor
   if (!ok) return reply(env, 400, { ok: false, error: "invalid", errors });
   const early = before?.(value);
   if (early) return early;
-  if (limiter) {
-    const sender = await limiter.limit({ key: request.headers.get("cf-connecting-ip") ?? "" });
-    if (!sender.success) return reply(env, 429, { ok: false, error: "busy" });
-  }
+  // No limiter binding: fail closed, or one sender could use up the day's cap for everyone.
+  if (!limiter) return reply(env, 503, { ok: false, error: "limiter" });
+  const sender = await limiter.limit({ key: request.headers.get("cf-connecting-ip") ?? "" });
+  if (!sender.success) return reply(env, 429, { ok: false, error: "busy" });
   const asked = Number.parseInt(env.LIVE_DAILY_CAP, 10);
   const cap = Number.isInteger(asked) && asked >= 0 ? asked : DEFAULT_DAILY_CAP; // 0 pauses intake
   if ((await store.count(what, now - RETAIN_MS)) >= cap) return reply(env, 429, { ok: false, error: "busy" });
