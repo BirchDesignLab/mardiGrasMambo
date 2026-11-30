@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { reportParking, fetchParking, parkingOpacity, parkingLine, PARK_WORDS, PARK_MAX_M, PARK_LABEL } from "../lib/parking-reports.mjs";
+import { reportParking, fetchParking, ageParking, parkingOpacity, parkingLine, PARK_WORDS, PARK_MAX_M, PARK_LABEL } from "../lib/parking-reports.mjs";
 import { parkingLive } from "../lib/views.mjs";
 
 const LIVE = "https://live.example.test";
@@ -100,4 +100,17 @@ test("page wiring: gated by live and the parade's date, same rhythm, map dots fa
   const css = readFileSync(new URL("../site/app.css", import.meta.url), "utf8");
   assert.match(css, /\.map-park-full/);
   assert.match(css, /\.map-park-spaces/);
+});
+
+test("ageParking: ages, text and opacity follow the clock; reports past 30 minutes drop", async () => {
+  const got = await fetchParking(LIVE, coords, NOW, { fetchFn: async () => body({ ok: true, spots: [spot()] }) });
+  const now0 = ageParking(got.spots, NOW);
+  assert.equal(now0.length, 1);
+  assert.equal(now0[0].ageMinutes, 12);
+  const later = ageParking(got.spots, NOW + min(10));
+  assert.equal(later[0].ageMinutes, 22);
+  assert.match(later[0].text, /22 minutes ago/);
+  assert.ok(later[0].opacity < now0[0].opacity);
+  assert.deepEqual(ageParking(got.spots, NOW + min(19)), []);
+  assert.deepEqual(ageParking([], NOW), []);
 });

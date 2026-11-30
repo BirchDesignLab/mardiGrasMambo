@@ -9,7 +9,7 @@ import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from ".
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, fetchCrowd, postCrowd, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
-import { fetchParking, reportParking } from "./lib/parking-reports.mjs";
+import { fetchParking, reportParking, ageParking } from "./lib/parking-reports.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
@@ -207,7 +207,7 @@ function render() {
   window.scrollTo(0, 0);
   if (feature && state.build?.map === true) startMap(feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, mapSightings(row, feature), mapParking(row));
   if (row && route.view === "parade" && feature) {
-    sightTimer = setInterval(refreshSightings, 30000);
+    sightTimer = setInterval(() => { refreshSightings(); refreshParking(); }, 30000);
     if (crowdOn(row)) { crowdTimer = setInterval(() => pollCrowd(row), 60000); pollCrowd(row); }
   }
   if (row && route.view === "fix") mountCheck();
@@ -568,7 +568,7 @@ function keepSightingFor(id, s) {
 
 const routeOf = (feature) => ({ legs: feature.properties.legs, totalMiles: feature.properties.legs.reduce((n, l) => n + (Number(l.lengthMiles) || 0), 0) });
 
-const parkFor = (row) => (parkReports.parade === row.id ? parkReports : { list: [], note: "" });
+const parkFor = (row) => (parkReports.parade === row.id ? { list: ageParking(parkReports.list, Date.now()), note: parkReports.note } : { list: [], note: "" });
 const mapParking = (row) => (crowdOn(row) ? parkFor(row).list.map((p) => ({ lon: p.lon, lat: p.lat, state: p.state, opacity: p.opacity, label: p.text })) : []);
 
 // The saved parking spot, when it lies on this route: { miles }.
@@ -643,7 +643,7 @@ async function pollParking(row) {
   if (!feature) return;
   const got = await fetchParking(state.config.live, feature.geometry.coordinates, Date.now());
   if (current !== row) return;
-  parkReports = { parade: row.id, list: got.spots ?? parkFor(row).list, note: got.problem ?? "" };
+  parkReports = { parade: row.id, list: got.spots ?? (parkReports.parade === row.id ? parkReports.list : []), note: got.problem ?? "" };
   refreshParking();
 }
 
