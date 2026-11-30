@@ -6,6 +6,7 @@
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-2ea44f)
 ![Offline core: under 120 KB](https://img.shields.io/badge/offline%20core-under%20120%20KB-2ea44f)
 ![Cost to run: $0](https://img.shields.io/badge/cost%20to%20run-%240-2ea44f)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-2ea44f)](LICENSE)
 
 26 parades, 14 towns, 3 counties (Hancock, Harrison and Jackson), from the first Saturday of January to the weekend after Fat Tuesday. One page tells you when each one rolls, where it goes, which streets it cuts off, and where the date came from.
 
@@ -153,6 +154,10 @@ Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-re
 ## Spot a mistake?
 
 A wrong date, a moved route, a closure that is missing: [open an issue](https://github.com/BirchDesignLab/mardiGrasMambo/issues/new/choose) and link the page you read it on. A source is what turns Expected into Confirmed.
+
+## Licence
+
+The code is under the [MIT License](LICENSE). The traced routes, boxed-in streets and places to sit in `data/routes/`, and the drive times, are worked out from OpenStreetMap data and carry its Open Database License. Parade dates and notices are facts read from the pages each entry links; check them there before relying on them.
 
 ## Credits
 

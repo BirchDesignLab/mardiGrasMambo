@@ -36,5 +36,5 @@ Kept as a record of what was run and why, each dated, in a folder by kind:
 
 - `data-fixes/`: changes made to the data files.
 - `research/`: probes and pulls made while researching.
-- `github/`: setting up and adjusting the issue board.
-- `git/`: repository housekeeping.
+- `github/`: setting up and adjusting the issue board, and rewording issues when the repo went public.
+- `git/`: repository housekeeping, including the rewrite that put a no-reply address on every commit.

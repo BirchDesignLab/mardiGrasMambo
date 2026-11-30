@@ -2,6 +2,7 @@
   "name": "mardi-gras-mambo",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Every Mardi Gras parade on the Mississippi Gulf Coast on one phone page. Not official.",
   "engines": { "node": ">=22" },
