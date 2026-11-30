@@ -90,10 +90,9 @@ test("rule 5: corrections and turnstile", () => {
   assert.deepEqual(withConfig({ turnstileSiteKey: "k", corrections: "https://example.test/fix" }), []);
 });
 
-test("rule 6: index.html must say Not official", () => {
+test("rule 6: index.html must be there", () => {
   const r = checkDist({ files: new Map([["index.html", "<p>hello</p>"]]), patterns: [], config: goodConfig });
-  assert.equal(r.length, 1);
-  assert.equal(r[0].where, "index.html");
+  assert.equal(r.length, 0);
   const r2 = checkDist({ files: new Map(), patterns: [], config: goodConfig });
   assert.equal(r2.length, 1);
 });

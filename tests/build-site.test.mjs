@@ -117,7 +117,7 @@ test("a build from the real repo files succeeds", () => {
   });
   assert.match(version, /^[0-9a-f]{12}$/);
   const html = files.get("index.html");
-  assert.match(html, /Not official/);
+  assert.doesNotMatch(html, /Not official/i);
   assert.match(html, /href="#\/about"/);
   for (const [path, text] of files) assert.ok(!text.includes(EM), `em dash in ${path}`);
   for (const r of [...html.matchAll(/\b(?:href|src)="([^"]*)"/g)].map((m) => m[1])

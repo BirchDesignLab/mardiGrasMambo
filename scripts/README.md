@@ -34,6 +34,7 @@ Run in this order after downloading the state street file (the top of `build-str
 | `build-map-assets.mjs` | Prepares the map library, tile reader, font and styles. See `site/map/README.md`. |
 | `build-map-extract.mjs` | Cuts the offline map file for a band around every route. Uses the network. |
 | `readme-shots.mjs` | Retakes the pictures in the root README from the built site, in headless Chrome, into `.github/readme/`. |
+| `build-social-preview.mjs` | Draws the repository's social preview into `.github/readme/social-preview.png` (and `.svg`). Upload the PNG by hand: Settings, General, Social preview. |
 
 ## CI
 

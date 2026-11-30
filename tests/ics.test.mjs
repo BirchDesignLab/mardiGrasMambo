@@ -24,7 +24,7 @@ test("timed event", () => {
   assert.ok(!t.replace(/\r\n/g, "").includes("\n"));
   const u = unfold(t);
   assert.ok(u.includes("City page: https://example.test/city"));
-  assert.ok(u.includes("Not official. Parades get moved and rained out: check the source on the day.".replace(/[,;]/g, `${BS}$&`)));
+  assert.ok(u.includes("Parades get moved and rained out: check the source on the day.".replace(/[,;]/g, `${BS}$&`)));
   assert.ok(u.includes(`Mon${BS}, Jan 4${BS}, 2027`));
   assert.ok(u.includes("https://example.test/#/p/os-night"));
   assert.ok(u.includes("Confirmed"));

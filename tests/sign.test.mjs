@@ -62,7 +62,7 @@ test("signView: date with label and source, the door, no guessed time, a code on
   assert.match(before, /Source: City of Pascagoula\. Checked Mon, Nov 23, 2026\./);
   assert.match(before, /0\.8 miles along the route/);
   assert.match(before, /Check on the day/);
-  assert.match(before, /Not official\./);
+  assert.doesNotMatch(before, /Not official/i);
   assert.match(before, /once this page has its public address/);
   assert.doesNotMatch(before, /<svg/);
   assert.match(before, /data-action="print"/);

@@ -143,10 +143,10 @@ test("postedByCity: cities with posted lines, and the ones with none", () => {
   assert.equal(postedByCity(realData, 2020).cities.length, 0);
 });
 
-test("firstTimerView: not official, bring list, words, each city's lines with sources, the rest named", () => {
+test("firstTimerView: bring list, words, each city's lines with sources, the rest named", () => {
   const html = firstTimerView({ posted: postedByCity(realData, 2027), year: 2027 });
   assert.ok(html.includes("<h1>First time at a parade?</h1>"));
-  assert.ok(html.includes("not official"));
+  assert.ok(!/not official/i.test(html));
   assert.ok(html.includes("<dt>Krewe</dt>"));
   assert.ok(html.includes("<h3>Biloxi</h3>"));
   assert.ok(html.includes("From the 2026 season, not yet published for 2027:"));

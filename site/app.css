@@ -128,14 +128,14 @@ h3 { font-size: var(--fs-3); margin: var(--s5) 0 var(--s2); }
 [data-to=rules] { --ic: var(--i-rules); }
 [data-to=spot] { --ic: var(--i-pin); }
 
-/* ---------- The band: the name, "Not official", and each screen's heading ---------- */
+/* ---------- The band: the name and each screen's heading ---------- */
 .site-header, .band, #notices { background: var(--brand); color: var(--on-brand); padding-inline: max(var(--s4), calc((100% - var(--col)) / 2)); }
 .site-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); min-height: 60px; padding-block: var(--s1); }
 .site-name { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; color: var(--on-brand); font-size: var(--fs-3); font-weight: 800; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
 .site-name::before { width: 34px; height: 14px; -webkit-mask: none; mask: none;
   background: radial-gradient(circle at 5px 7px, var(--bead) 4.6px, transparent 5px), radial-gradient(circle at 17px 7px, var(--green) 4.6px, transparent 5px), radial-gradient(circle at 29px 7px, var(--gold) 4.6px, transparent 5px); }
-.about-link { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; text-decoration: none; }
-.not-official { border: 2px solid var(--gold); color: var(--gold); border-radius: var(--r-pill); padding: 1px 10px; font-weight: 700; font-size: var(--fs-1); white-space: nowrap; }
+.about-link { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; padding: 0 var(--s1); color: var(--on-brand-muted); font-size: var(--fs-1); font-weight: 700; text-decoration: none; }
+.about-link:hover { color: var(--on-brand); text-decoration: underline; }
 :root.night .site-name { font-size: 1rem; }
 :root.night .site-name::before { display: none; }
 @media (max-width: 359px) { .site-name { font-size: 1rem; } .site-name::before { display: none; } }

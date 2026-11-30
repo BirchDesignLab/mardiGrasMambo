@@ -184,7 +184,7 @@ const PULL_KIND = { 40: "Chore", 41: "Chore", 42: "Chore", 43: "Build", 44: "Bui
 
 const README = `# Parade Day: the board
 
-Every Mardi Gras parade on the Mississippi Gulf Coast on one phone page, working with no signal. Not official.
+Every Mardi Gras parade on the Mississippi Gulf Coast on one phone page, working with no signal.
 
 ## How to read it
 
@@ -201,7 +201,7 @@ Backlog (not started, maybe waiting), Ready (nothing blocks it), In progress, In
 
 ## Rules that hold everywhere
 
-It is not official. Every date shows its source and the date it was checked. Anything estimated says so every time it appears. No claim of live tracking without a real position and its age. Free to run.
+Every date shows its source and the date it was checked. Anything estimated says so every time it appears. No claim of live tracking without a real position and its age. Free to run.
 
 ## Suggested views
 
@@ -366,6 +366,6 @@ log("items ok", itemOf.size);
 // Project: description and readme
 gql(`mutation($p:ID!,$r:String!,$d:String!){updateProjectV2(input:{projectId:$p,readme:$r,shortDescription:$d}){clientMutationId}}`, {
   p: proj.id, r: README,
-  d: "Every Mardi Gras parade on the Mississippi Gulf Coast on one phone page. Works with no signal. Not official.",
+  d: "Every Mardi Gras parade on the Mississippi Gulf Coast on one phone page. Works with no signal.",
 });
 log("readme ok");

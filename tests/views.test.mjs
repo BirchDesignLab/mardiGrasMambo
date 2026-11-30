@@ -192,8 +192,8 @@ test("aboutView and notFoundView", () => {
   // moved here from the list (developer, 11-29-26)
   assert.match(h, /2027 season\. Dates marked Expected are not yet confirmed on the organiser&#39;s or the city&#39;s page\./);
   assert.match(h, /status status-confirmed">Confirmed<\/span> <span>Read on the organiser/);
-  assert.match(h, /Not official\./);
-  assert.match(h, /This page is not official\. It is not run by any krewe, city or carnival association\./);
+  assert.doesNotMatch(h, /not official/i);
+  assert.match(h, /This page is not run by any krewe, city or carnival association\./);
   assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
   assert.match(h, /Either another source gives the date, or it is worked out from the parade&#39;s usual slot\./);
   assert.doesNotMatch(h, /Reported/);
