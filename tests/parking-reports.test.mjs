@@ -76,7 +76,7 @@ test("parkingLine and opacity: words, distance rounding, fading with age", () =>
   assert.equal(parkingOpacity(30), 0.3);
   assert.equal(parkingOpacity(90), 0.3);
   for (const w of Object.values(PARK_WORDS)) assert.ok(!w.includes(String.fromCharCode(0x2014)));
-  assert.equal(PARK_LABEL, "Reports from other people, not checked. They fade after 30 minutes.");
+  assert.equal(PARK_LABEL, "Not checked, and your own reports show here too. They fade after 30 minutes.");
 });
 
 test("parkingLive: buttons only when reporting is on; list, label and note", () => {
@@ -86,7 +86,7 @@ test("parkingLive: buttons only when reporting is on; list, label and note", () 
   assert.match(on, /data-action="park-report" data-state="spaces">Spaces here/);
   assert.match(on, /Reports from people here in the last 30 minutes:/);
   assert.match(on, /Full, about 300 m from the route, 12 minutes ago\./);
-  assert.match(on, /Reports from other people, not checked\. They fade after 30 minutes\./);
+  assert.match(on, /Not checked, and your own reports show here too. They fade after 30 minutes./);
   assert.ok(!parkingLive({ canReport: false, spots: [], note: "" }).includes("park-report"));
   assert.match(parkingLive({ canReport: true, spots: [], note: "words here" }), /words here/);
 });

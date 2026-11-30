@@ -252,7 +252,9 @@ test("the committed worker/src/parades.json is current; a stale one is flagged",
     if (g && !routes[g]) routes[g] = JSON.parse(read(`data/routes/${g}.geojson`));
   }
   const expected = buildWorkerData(parades, routes, site);
-  const file = read("worker/src/parades.json");
+  const found = read("worker/src/parades.json");
+  assert.deepEqual(workerDataProblems(expected, found), [], "as checked out");
+  const file = found.replaceAll("\r\n", "\n"); // LF, so the CRLF case below starts from LF on any checkout
   assert.deepEqual(workerDataProblems(expected, file), []);
   assert.deepEqual(workerDataProblems(expected, file.split("\n").join("\r\n")), []);
   assert.equal(workerDataProblems(expected, file.replace("2026", "2025")).length, 1);

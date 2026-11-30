@@ -260,3 +260,33 @@ test("withoutYours: your own sent sighting is taken out of the crowd's count", a
   assert.equal(withoutYours(crowd, [{ ...own[0], miles: 2 }])[0].count, 3, "far off: someone else's");
   assert.equal(liveBase("https://x.example/"), "https://x.example");
 });
+
+test("keepSighting remembers a replaced sent sighting, so the crowd's count still leaves it out", async () => {
+  const { withoutYours } = await import("../lib/sightings.mjs");
+  const at = Date.UTC(2027, 1, 9, 19, 0);
+  const sent = { parade: "p1", kind: "front", miles: 0.85, at: at - 60000, from: "you", sent: true };
+  const later = { parade: "p1", kind: "front", miles: 0.8, at, from: "you" }; // tapped again, not sent (no signal)
+  let list = keepSighting([], sent, at);
+  list = keepSighting(list, later, at);
+  assert.equal(list.length, 1);
+  assert.equal(list[0].sent, undefined);
+  assert.deepEqual(list[0].sentBefore, [{ miles: 0.85, at: at - 60000 }]);
+  const crowd = [{ kind: "front", miles: 0.8, at, from: "crowd", count: 3 }];
+  assert.equal(withoutYours(crowd, list)[0].count, 2, "the earlier sent tap is still yours");
+  // The same sighting marked sent after it was kept is not remembered twice.
+  const again = keepSighting(list, { ...later, sent: true }, at);
+  assert.deepEqual(again[0].sentBefore, [{ miles: 0.85, at: at - 60000 }]);
+  assert.equal(withoutYours(crowd, again)[0].count, 1, "two of the three are yours");
+  assert.equal(withoutYours([{ ...crowd[0], count: 2 }], again).length, 0, "all of it was you");
+  // Older than the window: forgotten.
+  const stale = keepSighting([{ ...sent, at: at - min(SIGHT_WINDOW_MIN + 1) }], later, at);
+  assert.equal(stale[0].sentBefore, undefined);
+});
+
+test("sightingsView: the note says what is sent when taps go to the sightings service", () => {
+  const items = [];
+  assert.match(sightingsView({ items, canSee: true }), /stays on this phone unless you send it by text/);
+  const shared = sightingsView({ items, canSee: true, shared: true });
+  assert.match(shared, /Only how far along the route you are goes to the sightings service, with no name/);
+  assert.ok(!shared.includes("stays on this phone"));
+});

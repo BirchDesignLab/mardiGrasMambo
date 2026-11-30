@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkDist } from "../lib/check-dist.mjs";
+import { checkDist, isTextFile } from "../lib/check-dist.mjs";
 
 const DASH = String.fromCharCode(0x2014);
 const goodConfig = { name: "Parade Day", origin: "https://example.test", corrections: null, turnstileSiteKey: null };
-const goodIndex = "<p>Not official. Check the source.</p>";
+const goodIndex = "<p>Check the source.</p>";
 const mk = (extra = {}, over = {}) =>
   checkDist({
     files: new Map([["index.html", goodIndex], ...Object.entries(extra)]),
@@ -105,4 +105,9 @@ test("rule 5: live is null or an https address with no path", () => {
     assert.equal(r.length, 1, String(live));
     assert.match(r[0].problem, /live/);
   }
+});
+
+test("isTextFile: reads _headers, which has no extension, and skips binaries", () => {
+  for (const f of ["_headers", "index.html", "app.mjs", "data/site.json", "card/x.svg"]) assert.ok(isTextFile(f), f);
+  for (const f of ["map/band.pmtiles", "vendor/fonts/a.pbf", "x_headers.png", "my_headers"]) assert.ok(!isTextFile(f), f);
 });

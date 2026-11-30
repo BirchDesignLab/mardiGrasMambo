@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 import { BROWSER_LIBS, planBuild, contentSecurityPolicy } from "../lib/build-site.mjs";
 import { deploySteps, finalMessage, DEPLOY_COMMAND } from "../scripts/deploy-site.mjs";
 
-const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+// LF line endings, as on a checkout that does not turn them into CRLF (a Windows checkout does).
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const site = JSON.parse(read("data/site.json"));
 const IMPORTMAP = `{"imports":{"fflate":"./map/no-fflate.mjs"}}`;
 
@@ -92,6 +93,9 @@ test("wrangler.jsonc for the page: assets only, no account, no live route", () =
 test("deploy-site runs the checks in order and only prints the command", () => {
   assert.deepEqual(deploySteps("words.txt").map(([label]) => label), ["tests", "data check", "build", "go-live check"]);
   assert.ok(deploySteps("w.txt").every(([, argv]) => !argv.includes("deploy")), "no step deploys");
+  assert.ok(deploySteps("w.txt").every(([, argv]) => argv[0] === "node"), "every step is node, so no shell is needed");
+  const odd = "C:/some dir/a&b words.txt";
+  assert.deepEqual(deploySteps(odd).at(-1)[1], ["node", "scripts/check-dist.mjs", odd], "the word list stays one argument");
   assert.match(finalMessage({ hasMap: true }), new RegExp(`Nothing was deployed[\\s\\S]*${DEPLOY_COMMAND}`));
   assert.match(finalMessage({ hasMap: false }), /no map file/);
 });

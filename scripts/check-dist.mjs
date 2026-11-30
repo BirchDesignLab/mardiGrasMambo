@@ -9,7 +9,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkDist } from "../lib/check-dist.mjs";
+import { checkDist, isTextFile } from "../lib/check-dist.mjs";
 
 const args = process.argv.slice(2);
 const allowUnsetOrigin = args.includes("--allow-unset-origin");
@@ -30,11 +30,10 @@ const patterns = readFileSync(listFile, "utf8")
   .filter((l) => l.trim() && !l.startsWith("#"))
   .map((p) => new RegExp(p, "i"));
 
-const TEXT = /\.(html|css|mjs|js|json|webmanifest|svg|ics|txt)$/;
 const files = new Map();
 for (const f of readdirSync(dist, { recursive: true })) {
   const rel = String(f).replaceAll("\\", "/");
-  if (!TEXT.test(rel) || !statSync(join(dist, rel)).isFile()) continue;
+  if (!isTextFile(rel) || !statSync(join(dist, rel)).isFile()) continue;
   files.set(rel, readFileSync(join(dist, rel), "utf8"));
 }
 

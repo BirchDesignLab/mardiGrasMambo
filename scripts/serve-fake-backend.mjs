@@ -8,8 +8,9 @@
 // Then set "corrections" to http://127.0.0.1:8787/report and "live" to http://127.0.0.1:8787 in
 // dist/data/site.json (not in data/site.json) and open a parade page.
 // To act broken: GET /mode/down (the inbox fails), /mode/busy (the sender limits trip), /mode/ok.
-// Sightings are only taken on a parade's own date; GET /day/<YYYY-MM-DD> pretends it is that date
-// (GET /day/off goes back to the real clock), so the sighting form can be tried on any day.
+// Sightings are only taken on a parade's own date; GET /day/<YYYY-MM-DD> pretends it is noon that day
+// in Central time, GET /day/<YYYY-MM-DD>T<HH:MM> a given local time. The pretend clock keeps ticking,
+// so fading can be watched. GET /day/off goes back to the real clock.
 import { createServer } from "node:http";
 import { handleReport } from "../worker/src/handle.mjs";
 import { handleLive } from "../worker/src/live.mjs";
@@ -22,7 +23,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("bad po
 
 const MODES = ["ok", "down", "busy"];
 let mode = "ok";
-let pretend = null; // a date, or null for the real clock
+let pretend = null; // { label, offset } while pretending, or null for the real clock
 const counts = new Map();
 const store = memoryStore();
 const limiter = { limit: async () => ({ success: mode !== "busy" }) };
@@ -38,8 +39,8 @@ const fakeFetch = async (url, init) => {
   console.log(["--- would file ---", issue.title, issue.body, "---"].join("\n"));
   return new Response("{}", { status: 201 });
 };
-// A pretend day is noon in the page's time zone, close enough for a date check.
-const clock = () => (pretend ? Date.parse(`${pretend}T18:00:00Z`) : Date.now());
+// The pretend time is read as Central standard time (UTC-6), which is what carnival season is in.
+const clock = () => Date.now() + (pretend?.offset ?? 0);
 
 createServer(async (req, res) => {
   const parts = (req.url ?? "").split("/");
@@ -48,9 +49,11 @@ createServer(async (req, res) => {
     res.end(`mode ${mode}\n`);
     return;
   }
-  if (req.method === "GET" && parts[1] === "day" && (parts[2] === "off" || /^\d{4}-\d{2}-\d{2}$/.test(parts[2] ?? ""))) {
-    pretend = parts[2] === "off" ? null : parts[2];
-    res.end(`day ${pretend ?? "real clock"}\n`);
+  const day = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?$/.exec(parts[2] ?? "");
+  if (req.method === "GET" && parts[1] === "day" && (parts[2] === "off" || day)) {
+    const at = day ? Date.parse(`${day[1]}T${day[2] ?? "12:00"}:00-06:00`) : NaN;
+    pretend = Number.isFinite(at) ? { label: `${day[1]} ${day[2] ?? "12:00"}`, offset: at - Date.now() } : null;
+    res.end(`day ${pretend?.label ?? "real clock"}\n`);
     return;
   }
   const chunks = [];
