@@ -78,7 +78,9 @@ test("listView shows each row's date and how far off it is", () => {
   const rows = paradeRows(real, 2027, "2026-11-23").slice(0, 3);
   const h = listView({ rows, cities: [], tags: [], filters: {}, year: 2027, config: { name: "N" } });
   for (const r of rows) {
-    assert.ok(h.includes(r.dateText), r.dateText);
+    // each day's heading gives the date; the year is in the list's h1
+    assert.ok(h.includes(`<h2>${r.shortDateText}</h2>`), r.dateText);
+    assert.ok(r.dateText.startsWith(r.shortDateText) && h.includes("2027</h1>"), r.dateText);
     assert.ok(h.includes(r.whenText), r.whenText);
   }
 });

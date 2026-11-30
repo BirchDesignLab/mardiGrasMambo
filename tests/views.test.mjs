@@ -63,7 +63,9 @@ test("listView: filter form, rows, statuses", () => {
   assert.match(h, /<select name="city">\s*<option value="">All cities<\/option>/);
   assert.match(h, /<input type="checkbox" name="tag" value="night"[^>]*> Night/);
   assert.match(h, /name="past"[^>]*> Show past parades/);
-  assert.match(h, /2027 season\. Dates marked Expected are not yet confirmed on the organiser&#39;s or the city&#39;s page\./);
+  // the labels' meaning moved to the About page (developer, 11-29-26); the list links to it
+  assert.match(h, /<a href="#\/about">About, and what Confirmed and Expected mean<\/a>/);
+  assert.match(h, /<details class="filter-box">\s*<summary>Filter<\/summary>/);
   assert.match(h, /<ol class="parades">/);
   assert.equal((h.match(/<li/g) ?? []).length, rows.length);
   assert.match(h, /href="#\/p\/b"/);
@@ -71,8 +73,27 @@ test("listView: filter form, rows, statuses", () => {
   assert.match(h, /status status-confirmed/);
   assert.doesNotMatch(h, /status-reported|Reported/);
   assert.match(h, /status status-expected/);
-  assert.match(h, /\(usual time\)/);
+  assert.match(h, /<small>usual time<\/small>/);
+  assert.match(h, /<strong>Time<\/strong><small>not published<\/small>/);
   assert.match(h, /Gulfport/);
+});
+
+test("listView: the next parade, counted down beside its date and label, and the season at a glance", () => {
+  const h = list();
+  assert.match(h, /<h1>Every parade on the Coast, 2027<\/h1>/);
+  assert.match(h, /3 parades in 3 towns, Sat, Jan 30 to Sun, Jan 31\./);
+  const next = h.match(/<a class="next"[\s\S]*?<\/a>/)[0];
+  assert.match(next, /href="#\/p\/a"/);
+  assert.match(next, /<strong>68<\/strong><span>days<\/span>/);
+  assert.match(next, /Sat, Jan 30, 12:00 pm/);
+  assert.match(next, /status status-confirmed">Confirmed</);
+  assert.match(h, /<div class="ribbon" aria-hidden="true">/);
+});
+
+test("listView: filters on are counted, and the panel stays open while choosing", () => {
+  const h = list({ filters: { city: "Gulfport", tags: ["night"], showPast: true }, filtersOpen: true });
+  assert.match(h, /<details class="filter-box" open>\s*<summary>Filter <span class="on">3 on<\/span><\/summary>/);
+  assert.match(list({ rows: [] }), /data-action="clear-filters"/);
 });
 
 test("listView: filters reflected, empty state", () => {
@@ -93,7 +114,7 @@ test("paradeView: confirmed row", () => {
   assert.match(h, /Day/);
   assert.match(h, /Sat, Jan 30, 2027/);
   assert.match(h, /12:00 pm/);
-  assert.doesNotMatch(h, /\(usual time\)/);
+  assert.doesNotMatch(h, /usual time/);
   assert.match(h, /Confirmed/);
   assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
   assert.match(h, /Rain date applies\./);
@@ -112,7 +133,7 @@ test("paradeView: confirmed row", () => {
   assert.match(h, /Map data: &copy; <a href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>OpenStreetMap<\/a> contributors/);
   assert.match(h, /data-action="calendar"/);
   assert.match(h, /<button[^>]*data-action="share"[^>]*>Share this parade<\/button>/);
-  assert.match(h, /<button[^>]*data-action="share-spot"[^>]*>Share my spot<\/button>/);
+  assert.match(h, /<button[^>]*data-action="share-spot"[^>]*>Share my spot<small>/);
   assert.match(h, /<a href="#\/"[^>]*>Back to all parades<\/a>/);
   assert.doesNotMatch(h, /Someone shared a spot/);
 });
@@ -142,7 +163,7 @@ test("paradeView: expected row shows last season", () => {
   const row = byId("c");
   assert.equal(row.status, "expected");
   const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
-  assert.match(h, /\(usual time\)/);
+  assert.match(h, /<strong class="time">[^<]+<\/strong><span class="usual">usual time<\/span>/);
   assert.match(h, /No source has published this date yet\./);
   assert.match(h, /Last season \(2026\): Sat, Feb 7, 2026, 11:00 am, Confirmed\./);
   assert.match(h, /href="https:\/\/example\.org\/2"/);
@@ -162,8 +183,11 @@ test("paradeView: spot, and corrections link", () => {
 });
 
 test("aboutView and notFoundView", () => {
-  const h = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 26, confirmed: 7, expected: 19 } });
+  const h = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 26, confirmed: 7, expected: 19 }, year: 2027 });
   assert.match(h, /Mardi Gras Mambo/);
+  // moved here from the list (developer, 11-29-26)
+  assert.match(h, /2027 season\. Dates marked Expected are not yet confirmed on the organiser&#39;s or the city&#39;s page\./);
+  assert.match(h, /status status-confirmed">Confirmed<\/span> <span>Read on the organiser/);
   assert.match(h, /Not official\./);
   assert.match(h, /This page is not official\. It is not run by any krewe, city or carnival association\./);
   assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
@@ -174,6 +198,9 @@ test("aboutView and notFoundView", () => {
   assert.match(h, /26 parades: 7 confirmed, 19 expected/);
   assert.match(h, /&copy; <a href="https:\/\/www\.openstreetmap\.org\/copyright"/);
   assert.match(h, /Works with no signal once it has loaded once\./);
+  // a build stamp in UTC reads as the date where the parades are, not tomorrow
+  const late = aboutView({ config, build: { built: "2026-11-30T02:00:00.000Z" }, counts: { total: 1, confirmed: 1, expected: 0 } });
+  assert.match(late, /Data built Sun, Nov 29, 2026/);
   const nf = notFoundView();
   assert.match(nf, /That parade is not on the list\./);
   assert.match(nf, /href="#\/"/);
@@ -420,8 +447,9 @@ test("dayView: heading, summary, strip as a list, untimed, closing lines", () =>
   assert.match(h, /href="#\/p\/x1"/);
   assert.match(h, /Confirmed/);
   assert.match(h, /Expected/);
-  assert.match(h, /left:0%/);
-  assert.match(h, /left:83.3%/);
+  // a timeline of points: 11 am first, 4 pm after a gap that grows with the time between (capped)
+  assert.ok(h.indexOf("11:00 am") < h.indexOf("4:00 pm"));
+  assert.match(h, /<li style="margin-top:64px">\s*<span class="roll"><strong>4:00 pm<\/strong>/);
   assert.match(h, /Time not published:/);
   assert.match(h, /href="#\/p\/x3"/);
   assert.ok(h.indexOf("Time not published:") < h.indexOf("PAIR"));
@@ -429,11 +457,10 @@ test("dayView: heading, summary, strip as a list, untimed, closing lines", () =>
   assert.match(h, /<a href="#\/">Back to all parades<\/a>/);
 });
 
-test("dayView: hour scale labels, no pair block by default, escaping, no em dash", () => {
+test("dayView: no pair block by default, escaping, no em dash", () => {
   const day = dayInfo(dayRows, "2027-02-06");
   const h = dayView({ day, config });
-  assert.match(h, /data-scale/);
-  for (const t of ["11 am", "5 pm"]) assert.ok(h.includes(t), t);
+  assert.doesNotMatch(h, /Two parades in one day/);
   assert.ok(!h.includes('<b>"x"</b>'));
   assert.match(h, /Evil &lt;b&gt;&quot;x&quot;&lt;\/b&gt;/);
   assert.match(h, /Bay &lt;i&gt;&quot;St&quot;&lt;\/i&gt;/);
@@ -441,14 +468,11 @@ test("dayView: hour scale labels, no pair block by default, escaping, no em dash
   assert.doesNotMatch(h, /undefined/);
 });
 
-test("dayView: a wide span labels few hours, keeping first and last", () => {
-  const day = { dateIso: "2027-01-30", axis: { startHour: 10, endHour: 20 }, rows: [], untimed: [], strip: [] };
-  const h = dayView({ day: { ...dayInfo(dayRows, "2027-02-06"), axis: day.axis }, config });
-  const scale = h.match(/<div class="scale"[^>]*>(.*?)<\/div>/s)[1];
-  const labels = scale.match(/<span /g) ?? [];
-  assert.ok(labels.length <= 6, String(labels.length));
-  assert.ok(scale.includes("10 am"));
-  assert.ok(scale.includes("8 pm"));
+test("dayView: parades at the same roll time sit together, with no gap and no bar", () => {
+  const same = paradeRows({ ...dayData, parades: [...dayData.parades, parade("x5", { name: "Twin", city: "Gulfport", years: { "2027": { date: "2027-02-06", time: "11:00", status: "confirmed", sources: ["s1"], checked: "2026-11-02" } } })] }, 2027, "2026-11-23");
+  const h = dayView({ day: dayInfo(same, "2027-02-06"), config });
+  assert.equal((h.match(/margin-top:/g) ?? []).length, 1);
+  assert.doesNotMatch(h, /width:|track/);
 });
 
 test("dayView: a day with no parades, a day with no times", () => {
@@ -462,8 +486,9 @@ test("dayView: a day with no parades, a day with no times", () => {
 
 test("listView: date headings and See the day links", () => {
   const h = listView({ rows: dayRows, cities: [], tags: [], filters, year: 2027, config });
-  assert.match(h, /<h2>Sat, Feb 6, 2027<\/h2>/);
-  assert.match(h, /<h2>Sun, Feb 7, 2027<\/h2>/);
+  // the h1 carries the year, so day headings leave it off
+  assert.match(h, /<h2>Sat, Feb 6<\/h2><span class="away">In 75 days<\/span>/);
+  assert.match(h, /<h2>Sun, Feb 7<\/h2>/);
   assert.equal((h.match(/See the day/g) ?? []).length, 1);
   assert.match(h, /href="#\/day\/2027-02-06"/);
   assert.doesNotMatch(h, /href="#\/day\/2027-02-07"/);
