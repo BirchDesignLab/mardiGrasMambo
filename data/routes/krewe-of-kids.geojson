@@ -1,0 +1,84 @@
+{
+  "type": "Feature",
+  "properties": {
+    "group": "krewe-of-kids",
+    "town": "Bay St. Louis",
+    "year": 2022,
+    "review": "unreviewed",
+    "directionKnown": true,
+    "lengthMiles": 0.69,
+    "legs": [
+      {
+        "along": "Dunbar Avenue",
+        "to": "Boardman Avenue",
+        "lengthMiles": 0.06
+      },
+      {
+        "along": "Boardman Avenue",
+        "to": "B Street",
+        "lengthMiles": 0.28
+      },
+      {
+        "along": "B Street",
+        "to": "Leonard Avenue",
+        "lengthMiles": 0.06
+      },
+      {
+        "along": "Leonard Avenue",
+        "to": "Dunbar Avenue",
+        "lengthMiles": 0.28
+      }
+    ],
+    "defHash": "7ff1051916dbf17e",
+    "attribution": "© OpenStreetMap contributors",
+    "boxedIn": {
+      "streets": [
+        [
+          [
+            -89.33445,
+            30.33013
+          ],
+          [
+            -89.33464,
+            30.32952
+          ]
+        ]
+      ],
+      "metres": 69,
+      "review": "unreviewed"
+    }
+  },
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        -89.338551,
+        30.332356
+      ],
+      [
+        -89.338875,
+        30.331521
+      ],
+      [
+        -89.33683,
+        30.330854
+      ],
+      [
+        -89.334453,
+        30.330126
+      ],
+      [
+        -89.334085,
+        30.330958
+      ],
+      [
+        -89.336446,
+        30.331703
+      ],
+      [
+        -89.338551,
+        30.332356
+      ]
+    ]
+  }
+}
