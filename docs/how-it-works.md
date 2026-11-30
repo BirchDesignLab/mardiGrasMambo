@@ -134,7 +134,7 @@ CI runs five checks side by side on every pull request: code and data, the seaso
 
 Routes barely change, so they are stored once with their year and carried forward. Each season needs:
 
-1. **Dates.** Reread each organiser's or city's page. Add the season's entry, mark it Confirmed when it was read there, and record the day it was checked.
+1. **Dates.** Reread each organiser's or city's page. Add the season's entry, mark it Confirmed when it was read there, and record the day it was checked. The weekly source watcher (`scripts/watch-sources.mjs`, run by the Source watch workflow) keeps one issue saying which source pages changed, which dates and times on them differ from the data, and which pages it could not read; start from that issue, and open by hand only the pages it flags or could not read.
 2. **Notices.** Reread the closure, bus and tow pages. `npm run season` lists the parades with no closure, bus or tow notice for the season.
 3. **Streets, once.** Download the state street file (the top of `scripts/build-street-extract.mjs` says where from), then run `node scripts/build-street-extract.mjs`, `node scripts/trace-routes.mjs`, `node scripts/build-boxed-in.mjs` and `node scripts/build-sit-down.mjs`, in that order. Run `node scripts/build-drive-times.mjs` too when a parade moves to a new town.
 4. **Review.** Look at every changed line in the preview before marking it reviewed.
