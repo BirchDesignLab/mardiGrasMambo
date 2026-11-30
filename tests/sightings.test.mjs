@@ -134,6 +134,11 @@ test("sightingsView: buttons only on the day, list newest first, escaped", () =>
   assert.match(note, /more than 6 hours old/);
 });
 
+test("markerText: crowd readings carry their count", () => {
+  assert.equal(markerText(front({ from: "crowd", count: 3, at: NOW - min(6) }), NOW), "F 6m x3");
+  assert.equal(markerText(front({ from: "crowd", count: 1, at: NOW }), NOW), "F now x1");
+});
+
 test("markerText: letter and short age", () => {
   assert.equal(markerText(front({ at: NOW }), NOW), "F now");
   assert.equal(markerText(front({ kind: "end", at: NOW - min(12) }), NOW), "E 12m");
