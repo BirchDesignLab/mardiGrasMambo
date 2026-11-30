@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Every Mardi Gras parade on the Mississippi Gulf Coast on one phone page. Not official.",
+  "description": "Every Mardi Gras parade on the Mississippi Gulf Coast on one phone page. Works with no signal.",
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "node --test",

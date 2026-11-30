@@ -1,6 +1,6 @@
 // Go-live check over the built site in dist/ (made by `npm run build`): no em dash, nothing from the
 // private word list, no email address, phone number or local path, config ready to publish, and
-// index.html says "Not official". The word list is one regular expression per line (lines starting
+// an index.html. The word list is one regular expression per line (lines starting
 // with # are skipped) and lives outside this repo; pass its path.
 //
 // Usage: node scripts/check-dist.mjs <word list file> [--allow-unset-origin]

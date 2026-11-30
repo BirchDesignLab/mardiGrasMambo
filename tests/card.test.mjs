@@ -22,7 +22,7 @@ test("routeCardSvg: names, start and end, arrows, labels, honesty lines, no date
   assert.equal((svg.match(/rotate\(/g) ?? []).length, 3);
   assert.match(svg, />Main Street</);
   assert.match(svg, />Oak Street</, "a leg of 20 percent is labeled");
-  assert.match(svg, /Not official\./);
+  assert.doesNotMatch(svg, /Not official/i);
   assert.match(svg, /Dates, closures and parking: Parade Day/);
   assert.match(svg, /OpenStreetMap contributors/);
   assert.doesNotMatch(svg, /20\d\d-\d\d-\d\d|Confirmed|Expected/);
@@ -37,11 +37,11 @@ test("routeCardSvg: loops say start and end; unknown direction draws no arrows; 
   assert.doesNotMatch(svg, />End</);
   assert.doesNotMatch(svg, /rotate\(/);
   assert.match(svg, /Not yet checked by someone who knows the route\./);
-  assert.deepEqual(cardLines(feature(), "map-seen"), ["Traced from the 2026 published map. Not official."]);
+  assert.deepEqual(cardLines(feature(), "map-seen"), ["Traced from the 2026 published map."]);
 });
 
 test("cardLines: a route written in words never claims a published map", () => {
-  assert.deepEqual(cardLines(feature(), "text"), ["Traced from the route as written in 2026, not from a published map. Not official."]);
+  assert.deepEqual(cardLines(feature(), "text"), ["Traced from the route as written in 2026, not from a published map."]);
   for (const status of ["text", "image-reported", undefined]) {
     assert.doesNotMatch(cardLines(feature(), status)[0], /from the 2026 published map/, String(status));
   }

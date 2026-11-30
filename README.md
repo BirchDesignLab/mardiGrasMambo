@@ -2,7 +2,7 @@
 
 **Every Mardi Gras parade on the Mississippi Gulf Coast, on one phone page that keeps working when the signal dies.**
 
-Not official. Not run by any krewe, city or carnival association. Parades get moved and rained out, so every parade links its own source: check it on the day.
+Parades get moved and rained out, so every parade links its own source: check it on the day.
 
 [![CI](https://github.com/BirchDesignLab/mardiGrasMambo/actions/workflows/ci.yml/badge.svg)](https://github.com/BirchDesignLab/mardiGrasMambo/actions/workflows/ci.yml)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-2ea44f)
@@ -11,7 +11,7 @@ Not official. Not run by any krewe, city or carnival association. Parades get mo
 <p align="center">
   <img src=".github/readme/list.png" width="24%" alt="The list of parades, each with its town, date, time and a Confirmed or Expected label">
   <img src=".github/readme/map.png" width="24%" alt="A parade's route on the offline map, with start and end dots, direction arrows, boxed-in streets and walking-time rings">
-  <img src=".github/readme/day.png" width="24%" alt="A day page: six parades in six towns on one time scale">
+  <img src=".github/readme/day.png" width="24%" alt="A day page: six parades in six towns on one timeline, spaced by the time between them">
   <img src=".github/readme/parade-dark.png" width="24%" alt="A parade page in dark mode, showing the date, its label, sources and checked date">
 </p>
 
@@ -135,10 +135,10 @@ To try the "Something wrong?" form on your machine with nothing sent anywhere: `
 
 CI runs five checks side by side on every pull request and every push to `main`. On a pull request from a branch in this repository, one comment gathers them all and is edited in place on each push. Nothing is installed: Node and Chrome come with the runner.
 
-- **Code and data**: the tests, the data check, the build, a copy check over every tracked file (no em dashes or broken characters), and a check of the built site (no email addresses, phone numbers or local paths, "Not official" on the page).
+- **Code and data**: the tests, the data check, the build, a copy check over every tracked file (no em dashes or broken characters), and a check of the built site (no email addresses, phone numbers or local paths).
 - **Season dashboard**: a calendar of every parade, a timeline by county, how many dates are confirmed or expected, how much of the yearly hand work is done, how fresh the sources are, and what the change does to the data.
 - **Phone budget**: what a phone saves on its first visit, gzipped, against the budget, and what the change adds or saves.
-- **Real phone, then no signal**: headless Chrome loads the built site on throttled 4G with a slower CPU and times the list. On two phone sizes, dark mode and a desktop it checks that the page fits, says "Not official", passes basic accessibility checks and opens a parade on a tap. It ticks a bingo line, saves a parked spot, fakes a walk away and checks the page points back. Then it switches the web server off and walks the list, a parade, a day and the About page from what the phone saved.
+- **Real phone, then no signal**: headless Chrome loads the built site on throttled 4G with a slower CPU and times the list. On two phone sizes, dark mode and a desktop it checks that the page fits, passes basic accessibility checks (text contrast among them) and opens a parade on a tap. It ticks a bingo line, saves a parked spot, fakes a walk away and checks the page points back. Then it switches the web server off and walks the list, a parade, a day and the About page from what the phone saved.
 - **Public record**: what a public repo shows besides its files. Every commit the change adds must carry a no-reply address and no email address or local path; the whole history and every issue, pull request and comment are read the same way and reported.
 
 Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-report.mjs`, `node scripts/ci/budget.mjs`, `node scripts/ci/phone.mjs` (those two after `npm run build`) and `node scripts/ci/record.mjs`.

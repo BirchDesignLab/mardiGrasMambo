@@ -2,10 +2,9 @@
 //
 // 1. Slow signal: a cold first visit on a phone over throttled 4G with a 4x slower CPU.
 //    Times how long until the parade list is on screen, and counts the bytes.
-// 2. Phones and a desk: for each device, load the list, check it fits the screen, says
-//    "Not official", logs no errors and passes a few basic accessibility checks (text contrast
-//    among them); then tap the first parade like a thumb would and check its page opens with
-//    its sources.
+// 2. Phones and a desk: for each device, load the list, check it fits the screen, logs no
+//    errors and passes a few basic accessibility checks (text contrast among them); then tap
+//    the first parade like a thumb would and check its page opens with its sources.
 // 3. Tools: tick a bingo line and reload; save a parked spot, fake a walk away with an emulated
 //    position and expect it to point back; turn night mode on and off.
 // 4. No signal: stop the web server outright, reload, and walk the list, a parade page, a day
@@ -91,7 +90,6 @@ const SCREEN_FACTS = `(() => {
   const controls = [...document.querySelectorAll('a[href], button, select, input:not([type=hidden]), textarea')].filter((el) => el.offsetParent !== null);
   return {
     overflow: document.documentElement.scrollWidth - innerWidth,
-    notOfficial: [...document.querySelectorAll('.not-official')].some((el) => el.offsetParent !== null && /not official/i.test(el.textContent)),
     lang: document.documentElement.lang,
     h1s: document.querySelectorAll('main h1').length,
     unnamed: controls.filter((el) => el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA'
@@ -112,7 +110,6 @@ const SCREEN_FACTS = `(() => {
 function screenProblems(f) {
   return [
     f.overflow > 0 && `runs ${f.overflow}px off the side of the screen`,
-    !f.notOfficial && `"Not official" not showing`,
     !f.lang && "page language not set",
     f.h1s !== 1 && `${f.h1s} main headings (want 1)`,
     f.unnamed.length > 0 && `${f.unnamed.length} control(s) with no name: ${f.unnamed[0]}`,
@@ -296,7 +293,7 @@ const md = [
   "|---|---|---:|---|---:|---|",
   ...results.devices.map((d) => `| ${d.label} | ${d.w} x ${d.h} @${d.dpr}x${d.touch ? ", touch" : ""} | ${d.rows} | ${d.opened ?? "nothing"} | ${d.sources} | ${verdict(d.problems)} |`),
   "",
-  "Each screen is also checked for: no sideways scrolling, \"Not official\" in view, page language set, one main heading, every control named, every image described, no bright controls in dark mode, text contrast at WCAG AA or better, no console errors.",
+  "Each screen is also checked for: no sideways scrolling, page language set, one main heading, every control named, every image described, no bright controls in dark mode, text contrast at WCAG AA or better, no console errors.",
   "",
   "### Tools for the wait and the walk back",
   "",
