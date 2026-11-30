@@ -47,7 +47,7 @@ export async function launch() {
       const m = err.match(/DevTools listening on (ws:\/\/\S+)/);
       if (m) resolve(m[1]);
     });
-    setTimeout(() => reject(new Error(`Chrome did not start: ${err}`)), 15000);
+    setTimeout(() => reject(new Error(`Chrome did not start: ${err}`)), 45000);
   });
   const ws = new WebSocket(wsUrl);
   await new Promise((r) => ws.addEventListener("open", r, { once: true }));

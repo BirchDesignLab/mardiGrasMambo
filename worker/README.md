@@ -1,4 +1,4 @@
-# Parade Day report service
+# Mardi Gras Mambo report service
 
 A small Cloudflare Worker. The "Something wrong?" form on each parade page posts here. The worker
 checks the report and files it as an issue in a private inbox repository. A person reads the inbox
