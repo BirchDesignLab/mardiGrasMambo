@@ -1,6 +1,6 @@
 // The map on a parade page. Thin glue over the map library; what gets drawn is decided in
 // lib/map-data.mjs. Loaded only when a parade with a route line is opened.
-import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, boxedInLayers, sitDownMarks, sitDownLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
+import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, boxedInLayers, closureMarks, closureLayers, sitDownMarks, sitDownLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
 import { whereNote } from "./lib/boxed-in.mjs";
 import { walkRings, RING_MINUTES } from "./lib/walk-rings.mjs";
 
@@ -58,7 +58,7 @@ function dot(className, label) {
 }
 
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { feature, spot, say, noRings, noBoxed, noSit }) {
+export async function showMap(container, { feature, spot, say, noRings, noBoxed, noSit, closures, noClosures }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const { maplibre } = shared;
   const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true || document.documentElement.classList.contains("night");
@@ -112,6 +112,14 @@ export async function showMap(container, { feature, spot, say, noRings, noBoxed,
     map.addSource("rings", { type: "geojson", data: rings });
     for (const layer of ringLayers({ source: "rings", font: FONT, dark })) map.addLayer(layer);
   } catch { noRings?.(); }
+  // Closed or narrowed streets the city posted, under the route. An extra: the words stay either way.
+  const closed = closureMarks(closures);
+  if (closed) {
+    try {
+      map.addSource("closed", { type: "geojson", data: closed });
+      for (const layer of closureLayers({ source: "closed", dark })) map.addLayer(layer);
+    } catch { noClosures?.(); }
+  }
   map.addSource("route", { type: "geojson", data: routeMarks(feature) });
   for (const layer of routeLayers({ source: "route", font: FONT, directionKnown: feature.properties?.directionKnown, dark })) {
     map.addLayer(layer);

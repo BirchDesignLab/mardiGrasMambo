@@ -41,6 +41,7 @@ if (hasMap) {
 const plan = planBuild({
   siteFiles, libFiles, routeFeatures, extraFiles,
   driveTimes: existsSync(join(root, "data", "drive-times.json")) ? JSON.parse(read("data", "drive-times.json")) : undefined,
+  closures: existsSync(join(root, "data", "closures.json")) ? JSON.parse(read("data", "closures.json")) : undefined,
   parades: JSON.parse(read("data", "parades.json")),
   siteConfig: JSON.parse(read("data", "site.json")),
   builtIso: new Date().toISOString(),
