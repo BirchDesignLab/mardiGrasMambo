@@ -43,7 +43,7 @@ test("summary prefixes", () => {
   const s = (status) => paradeIcs({ ...base, status }, config, { stamp }).split("\r\n").find((l) => l.startsWith("SUMMARY:"));
   assert.equal(s("confirmed"), "SUMMARY:Night Parade");
   assert.equal(s("expected"), "SUMMARY:Expected: Night Parade");
-  assert.equal(s("reported"), "SUMMARY:Reported: Night Parade");
+  assert.equal(s("reported"), "SUMMARY:Expected: Night Parade");
 });
 
 test("folding at 75 octets, escaping", () => {

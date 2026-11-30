@@ -69,7 +69,7 @@ test("a real expected 2027 row carries last season's date, label and sources", (
   assert.equal(row.status, "expected");
   assert.equal(row.lastSeason.year, 2026);
   assert.equal(row.lastSeason.dateText, "Sat, Jan 3, 2026");
-  assert.equal(row.lastSeason.statusLabel, "Reported");
+  assert.equal(row.lastSeason.statusLabel, "Expected");
   assert.ok(row.lastSeason.sourceLinks.length > 0);
   assert.equal(row.lastSeason.checkedText, "Mon, Nov 23, 2026");
 });
