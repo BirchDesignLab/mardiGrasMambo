@@ -20,7 +20,14 @@ let fixUi = null; // the open form: its parade, what was typed, the sentences be
 let nextDraft = null; // a queued report to put back in the form when it opens
 let checkWidget = null; // the bot check on the open form, if any
 
-const say = (text) => { statusEl.textContent = text; };
+// The status line floats above the tab bar, so it is seen wherever the page is scrolled. It clears
+// itself after a while; a newer message restarts the wait.
+let sayTimer = 0;
+const say = (text) => {
+  statusEl.textContent = text;
+  clearTimeout(sayTimer);
+  if (text) sayTimer = setTimeout(() => { statusEl.textContent = ""; }, 8000);
+};
 
 function todayIn(timeZone) {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -41,9 +48,18 @@ async function load() {
   state.rows = paradeRows(state.data, state.year, state.today);
 }
 
-function listHtml() {
+// `filtersOpen`: keep the filter panel open while the person is choosing.
+function listHtml(filtersOpen = false) {
   const rows = filterRows(state.rows, state.filters);
-  return listView({ rows, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.year, config: state.config });
+  return listView({ rows, all: state.rows, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.year, config: state.config, filtersOpen });
+}
+
+// The tab for the screen on show is marked as the current page.
+function markTab(view) {
+  const tab = { list: "tab-list", bingo: "tab-bingo", parked: "tab-parked" }[view];
+  document.querySelectorAll(".tabs a").forEach((a) => {
+    if (a.classList.contains(tab)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
 }
 
 // The map is an extra: any failure leaves one sentence in its place and the route in words.
@@ -51,6 +67,7 @@ function listHtml() {
 const dropBoxedNotes = () => {
   app.querySelectorAll("[data-boxed-text]").forEach((el) => { el.textContent = el.dataset.noMap; }); // no streets marked on the map
   app.querySelectorAll("[data-map-legend]").forEach((el) => { el.textContent = dropBoxedLegend(el.textContent); });
+  app.querySelectorAll("[data-boxed-key]").forEach((el) => el.remove());
 };
 const dropSitNotes = () => app.querySelectorAll("[data-sit-text]").forEach((el) => { el.textContent = el.dataset.noMap; });
 const dropRingsNotes = () => app.querySelectorAll("[data-rings-note]").forEach((el) => el.remove());
@@ -107,7 +124,7 @@ function render() {
   if (route.view === "about") {
     const counts = { total: state.rows.length };
     for (const k of ["confirmed", "expected"]) counts[k] = state.rows.filter((r) => r.status === k).length;
-    html = aboutView({ config: state.config, build: state.build, counts });
+    html = aboutView({ config: state.config, build: state.build, counts, year: state.year });
   } else if (route.view === "first-time") {
     html = firstTimerView({ posted: postedByCity(state.data, state.year), year: state.year });
   } else if (route.view === "bingo") {
@@ -159,6 +176,7 @@ function render() {
     html = listHtml();
   }
   app.innerHTML = html;
+  markTab(route.view);
   document.title = pageTitle(route, row, state.config);
   const heading = app.querySelector("h1") ?? app;
   heading.setAttribute("tabindex", "-1");
@@ -422,7 +440,7 @@ function onFilter(form, changed) {
   state.filters = { city: f.get("city") || null, tags: f.getAll("tag"), showPast: f.get("past") === "1" };
   const name = changed?.name;
   const value = changed?.value;
-  app.innerHTML = listHtml();
+  app.innerHTML = listHtml(true);
   const again = [...app.querySelectorAll(`[name="${name}"]`)].find((el) => el.value === value) ?? app.querySelector(`[name="${name}"]`);
   if (again) again.focus();
 }
@@ -597,6 +615,20 @@ document.addEventListener("click", (e) => {
   if (el && el.dataset.action === "compass") { startCompass(); return; }
   if (el && el.dataset.action === "copy-card") { copyCardCode(); return; }
   if (el && el.dataset.action === "print") { window.print(); return; }
+  if (el && el.dataset.action === "clear-filters") {
+    state.filters = { city: null, tags: [], showPast: false };
+    app.innerHTML = listHtml();
+    app.querySelector("h1")?.focus();
+    return;
+  }
+  if (el && el.dataset.action === "jump") {
+    const to = app.querySelector(`section.${el.dataset.to === "spot" ? "spot-tools" : el.dataset.to}`);
+    const heading = to?.querySelector("h2") ?? to;
+    heading?.scrollIntoView({ block: "start" });
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    return;
+  }
   if (!el || !current) return;
   e.preventDefault();
   say("");

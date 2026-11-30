@@ -165,26 +165,12 @@ test("pairBlock: not busy or no result gives nothing; values are escaped", () =>
   assert.match(h, /&lt;i&gt;&quot;q&quot;&lt;\/i&gt;/);
 });
 
-import { hourLabel, scaleRow } from "../lib/views.mjs";
+import { dayView } from "../lib/views.mjs";
 
-test("hourLabel: hours past midnight read am", () => {
-  assert.equal(hourLabel(12), "12 pm");
-  assert.equal(hourLabel(23), "11 pm");
-  assert.equal(hourLabel(24), "12 am");
-  assert.equal(hourLabel(25), "1 am");
-  assert.equal(hourLabel(0), "12 am");
-});
-
-test("scaleRow: a late parade's scale runs past midnight with the right labels", () => {
-  const html = scaleRow({ startHour: 21, endHour: 25 });
-  assert.ok(html.includes(">9 pm<"));
-  assert.ok(html.includes(">12 am<"));
-  assert.ok(html.includes(">1 am<"));
-  assert.ok(!html.includes(">1 pm<"));
-});
-
-test("scaleRow: a scale with no width shows one label and no NaN", () => {
-  const html = scaleRow({ startHour: 13, endHour: 13 });
-  assert.ok(!html.includes("NaN"));
-  assert.ok(html.includes(">1 pm<"));
+test("dayView: a late parade's timeline shows its own times, and one roll time gives no NaN", () => {
+  const late = paradeRows({ ...data, parades: [parade("l1", "Biloxi", "2027-02-06", "21:00"), parade("l2", "Gulfport", "2027-02-06", "23:30")] }, 2027, "2026-11-23");
+  const html = dayView({ day: dayInfo(late, "2027-02-06"), config: { name: "N" } });
+  assert.ok(html.includes("9:00 pm") && html.includes("11:30 pm"));
+  const one = dayView({ day: dayInfo(late.slice(0, 1), "2027-02-06"), config: { name: "N" } });
+  assert.ok(!html.includes("NaN") && !one.includes("NaN"));
 });
