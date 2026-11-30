@@ -40,3 +40,19 @@ test("a missing street or crossing throws an error naming the item", () => {
   assert.throws(() => traceClosure([{ on: "Porter", at: "Lee" }], ways), /Porter.*Lee|never meet/);
   assert.throws(() => traceClosure([{ along: "Beach", from: "Porter", to: "Porter" }], ways), /Beach/);
 });
+
+test("readEarlierClosures: missing file is empty, corrupt file throws", async () => {
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { pathToFileURL } = await import("node:url");
+  const { readEarlierClosures } = await import("../lib/closure-line.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "closures-"));
+  assert.deepEqual(readEarlierClosures(pathToFileURL(join(dir, "none.json"))), {});
+  const good = join(dir, "good.json");
+  writeFileSync(good, JSON.stringify({ closures: { a: { review: "developer-reviewed" } } }));
+  assert.equal(readEarlierClosures(pathToFileURL(good)).a.review, "developer-reviewed");
+  const bad = join(dir, "bad.json");
+  writeFileSync(bad, "<<<<<<< HEAD\n{");
+  assert.throws(() => readEarlierClosures(pathToFileURL(bad)), SyntaxError);
+});

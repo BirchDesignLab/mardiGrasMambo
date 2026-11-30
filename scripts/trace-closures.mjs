@@ -7,7 +7,7 @@
 // parades (data/route-defs.json). A review mark of developer-reviewed is kept while the draw is
 // unchanged. A notice that fails is reported and left out; the data check then flags it.
 import { readFileSync, writeFileSync } from "node:fs";
-import { traceClosure } from "../lib/closure-line.mjs";
+import { traceClosure, readEarlierClosures } from "../lib/closure-line.mjs";
 import { defHash } from "../lib/street-data.mjs";
 import { applyAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
 
@@ -16,12 +16,7 @@ const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, root), "utf8"));
 const data = readJson("data/parades.json");
 const defs = readJson("data/route-defs.json");
 const extract = JSON.parse(readFileSync(new URL(".cache/osm/streets-ms-coast.json", root), "utf8"));
-let earlier = {};
-try {
-  earlier = readJson("data/closures.json").closures ?? {};
-} catch {
-  earlier = {};
-}
+const earlier = readEarlierClosures(new URL("data/closures.json", root));
 
 const norm = (s) => s.trim().toLowerCase();
 
