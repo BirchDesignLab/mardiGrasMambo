@@ -1,6 +1,6 @@
 // The map on a parade page. Thin glue over the map library; what gets drawn is decided in
 // lib/map-data.mjs. Loaded only when a parade with a route line is opened.
-import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, boxedInLayers, closureMarks, closureLayers, sitDownMarks, sitDownLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
+import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, boxedInLayers, closureMarks, closureLayers, lotMarks, lotLayers, sitDownMarks, sitDownLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
 import { whereNote } from "./lib/boxed-in.mjs";
 import { walkRings, RING_MINUTES } from "./lib/walk-rings.mjs";
 
@@ -57,8 +57,27 @@ function dot(className, label) {
   return el;
 }
 
+// The lot icon: a blue square with a white P; in night mode the same blue also rings it.
+function lotImage(dark) {
+  const size = 40;
+  const c = document.createElement("canvas");
+  c.width = size; c.height = size;
+  const g = c.getContext("2d");
+  g.fillStyle = "#0b5c8a";
+  g.fillRect(3, 3, size - 6, size - 6);
+  g.lineWidth = 3;
+  g.strokeStyle = dark ? "#8ecbff" : "#ffffff";
+  g.strokeRect(2, 2, size - 4, size - 4);
+  g.fillStyle = "#ffffff";
+  g.font = "bold 24px sans-serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText("P", size / 2, size / 2 + 1);
+  return g.getImageData(0, 0, size, size);
+}
+
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { feature, spot, say, noRings, noBoxed, noSit, closures, noClosures }) {
+export async function showMap(container, { feature, spot, say, noRings, noBoxed, noSit, noLots, closures, noClosures }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const { maplibre } = shared;
   const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true || document.documentElement.classList.contains("night");
@@ -119,6 +138,15 @@ export async function showMap(container, { feature, spot, say, noRings, noBoxed,
       map.addSource("closed", { type: "geojson", data: closed });
       for (const layer of closureLayers({ source: "closed", dark })) map.addLayer(layer);
     } catch { noClosures?.(); }
+  }
+  // Parking lots from open map data, under the route. An extra: the list in words stays either way.
+  const lots = lotMarks(feature);
+  if (lots) {
+    try {
+      map.addImage("lot-square", lotImage(dark), { pixelRatio: 2 });
+      map.addSource("lots", { type: "geojson", data: lots });
+      for (const layer of lotLayers({ source: "lots", font: FONT, dark })) map.addLayer(layer);
+    } catch { noLots?.(); }
   }
   map.addSource("route", { type: "geojson", data: routeMarks(feature) });
   for (const layer of routeLayers({ source: "route", font: FONT, directionKnown: feature.properties?.directionKnown, dark })) {

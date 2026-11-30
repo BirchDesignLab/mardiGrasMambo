@@ -339,8 +339,8 @@ details.more .body { padding: 0 var(--s4) var(--s3); }
 details.more.boxed { --ic: var(--i-box); }
 details.more.sun { --ic: var(--i-sun); }
 details.more.sit { --ic: var(--i-bench); }
-.sun-legs, .sit-down { margin: 0; padding-left: 1.2rem; }
-.sun-legs li, .sit-down li { margin: var(--s1) 0; }
+.sun-legs, .sit-down, .lots { margin: 0; padding-left: 1.2rem; }
+.sun-legs li, .sit-down li, .lots li { margin: var(--s1) 0; }
 
 /* Notice cards: closures, bus, towing, rules, help */
 .ncard { margin-top: var(--s3); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-2); box-shadow: var(--shadow); }

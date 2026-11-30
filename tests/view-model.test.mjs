@@ -229,3 +229,37 @@ test("an expected row with no usual time does not call the missing time usual", 
   assert.equal(row.timeText, "Time not published");
   assert.equal(row.timeIsUsual, false);
 });
+
+// Lots near the route (task 4).
+const lotFeature = (list, review = "unreviewed") => ({
+  type: "Feature", geometry: { type: "LineString", coordinates: [[-88.9, 30.4], [-88.89, 30.4]] },
+  properties: { year: 2026, review: "developer-reviewed", legs: [{ along: "A St", to: "B St", lengthMiles: 1 }], lengthMiles: 1, lots: { list, review } },
+});
+const lotRow = { id: "x", routeStatus: "text" };
+
+test("routeInfo lots: rows with name, distance, fee and boxed-in, and the note", () => {
+  const f = lotFeature([
+    { id: 1, at: [-88.9, 30.4], name: "Harbor Lot", fee: "yes", metres: 310, boxedIn: true },
+    { id: 2, at: [-88.9, 30.4], name: "", fee: "no", metres: 30 },
+    { id: 3, at: [-88.9, 30.4], name: "Far Lot", fee: "", metres: 1700 },
+  ]);
+  const { lots } = routeInfo(lotRow, f, 2026);
+  assert.equal(lots.rows[0].name, "Harbor Lot");
+  assert.equal(lots.rows[0].distanceText, "about 300 m from the route");
+  assert.equal(lots.rows[0].feeText, "Fee");
+  assert.equal(lots.rows[0].boxedText, "Boxed in while it runs");
+  assert.equal(lots.rows[1].name, "Parking lot");
+  assert.equal(lots.rows[1].distanceText, "about 50 m from the route");
+  assert.equal(lots.rows[1].feeText, "Free");
+  assert.equal(lots.rows[1].boxedText, null);
+  assert.equal(lots.rows[2].distanceText, "about 1.1 miles from the route");
+  assert.equal(lots.rows[2].feeText, null);
+  assert.equal(lots.note, "From open map data, not checked. A lot may be private, full, or closed for the parade. Distances are in a straight line. Not yet checked by someone who knows the area.");
+});
+
+test("routeInfo lots: reviewed drops the last sentence; none gives null", () => {
+  const one = [{ id: 1, at: [0, 0], name: "L", fee: "", metres: 100 }];
+  assert.ok(!routeInfo(lotRow, lotFeature(one, "developer-reviewed"), 2026).lots.note.includes("Not yet checked by someone"));
+  assert.equal(routeInfo(lotRow, lotFeature([]), 2026).lots, null);
+  assert.equal(routeInfo(lotRow, null, 2026).lots, null);
+});

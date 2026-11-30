@@ -5,7 +5,7 @@ import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } 
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
 import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
-import { mapLegend, dropBoxedLegend, dropClosureLegend } from "./lib/map-data.mjs";
+import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 
@@ -76,6 +76,7 @@ const dropClosureNotes = () => {
   app.querySelectorAll("[data-closure-drawn]").forEach((el) => el.remove());
   app.querySelectorAll("[data-map-legend]").forEach((el) => { el.textContent = dropClosureLegend(el.textContent); });
 };
+const dropLotsNotes = () => app.querySelectorAll("[data-map-legend]").forEach((el) => { el.textContent = dropLotsLegend(el.textContent); });
 const dropSitNotes = () => app.querySelectorAll("[data-sit-text]").forEach((el) => { el.textContent = el.dataset.noMap; });
 const dropRingsNotes = () => app.querySelectorAll("[data-rings-note]").forEach((el) => el.remove());
 
@@ -94,6 +95,7 @@ function startMap(feature, spot, turn, closures) {
     dropBoxedNotes(); // no map to mark the streets on
     dropSitNotes(); // no dots to point at
     dropClosureNotes(); // no red lines to point at
+    dropLotsNotes(); // no squares to point at
   };
   sameVersionServed()
     .then((same) => {
@@ -101,7 +103,7 @@ function startMap(feature, spot, turn, closures) {
       showUpdateBar();
       throw new Error("newer version");
     })
-    .then((m) => m.showMap(box, { feature, spot, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
+    .then((m) => m.showMap(box, { feature, spot, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
     .then((handle) => {
       if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
       mapHandle = handle;
