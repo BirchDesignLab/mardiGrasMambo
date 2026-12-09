@@ -1,7 +1,7 @@
 // Usage: node scripts/trace-closures.mjs
 // Run it after typing or changing a notice's "draw" in data/parades.json (a closure's streets,
 // each { along, from, to } or { on, at }), and again after a new street extract.
-// Traces every notice that has a draw from the local street extract (.cache/osm/streets-ms-coast.json,
+// Traces every notice that has a draw from the local street extract of its region (.cache/osm/streets-<region>.json,
 // made by scripts/build-street-extract.mjs; no network) and writes data/closures.json.
 // Street spellings, aliases and the search box come from the route definitions of the notice's
 // parades (data/route-defs.json). A review mark of developer-reviewed is kept while the draw is
@@ -10,12 +10,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { traceClosure, readEarlierClosures } from "../lib/closure-line.mjs";
 import { defHash } from "../lib/street-data.mjs";
 import { applyAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
+import { regionOfBox, extractReader } from "../lib/region-files.mjs";
 
 const root = new URL("../", import.meta.url);
 const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, root), "utf8"));
 const data = readJson("data/parades.json");
 const defs = readJson("data/route-defs.json");
-const extract = JSON.parse(readFileSync(new URL(".cache/osm/streets-ms-coast.json", root), "utf8"));
+const extractOf = extractReader(root);
 const earlier = readEarlierClosures(new URL("data/closures.json", root));
 
 const norm = (s) => s.trim().toLowerCase();
@@ -39,6 +40,8 @@ function waysFor(notice) {
   for (const [name, others] of Object.entries(aliases)) {
     if (wanted.has(norm(name))) for (const o of others) wanted.add(norm(o));
   }
+  const extract = extractOf(regionOfBox([south, west, north, east], data.regions));
+  if (!extract) throw new Error("no street extract for this region; run scripts/build-street-extract.mjs");
   const inBox = extract.streets.filter(
     (w) =>
       wanted.has(norm(w.name)) &&

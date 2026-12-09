@@ -7,9 +7,12 @@
 //      https://github.com/protomaps/go-pmtiles/releases (1.31.2 was used), unzipped to .cache/map/tool/
 //   2. A network connection: the tool reads only the tiles it needs from the daily world build.
 //
-// Usage: node scripts/build-map-extract.mjs <build> [maxzoom] [padKm]
+// Usage: node scripts/build-map-extract.mjs <build> [maxzoom] [padKm] [--region <id>] [--box s,w,n,e]
 //   <build> is a daily build name such as 20261123 (list: https://build-metadata.protomaps.dev/builds.json)
-// Writes .cache/map/band/band.geojson and .cache/map/band/band-z<maxzoom>.pmtiles and prints the size.
+//   --region: one region's routes (data/parades.json regions); the Coast when none is given.
+//   --box: cut this box as well, for a region with no traced routes yet.
+// Writes .cache/map/band/region-<id>.geojson and .cache/map/band/region-<id>-z<maxzoom>.pmtiles and
+// prints the size. The build (scripts/build-site.mjs) ships each as map/region-<id>.pmtiles.
 // Measured 11-23-26, 17 routes, 1.5 km pad, boxes grown to fit upright and wide screens:
 // 7.1 MB at zoom 15. (Tight boxes were 6.1 MB, but a long route could not be seen whole.)
 // Map data: (c) OpenStreetMap contributors, through the Protomaps basemap build.
@@ -17,9 +20,14 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { routeBox, MAP_PAD_KM } from "../lib/map-data.mjs";
+import { regionOfLine } from "../lib/region-files.mjs";
 
 const root = new URL("../", import.meta.url);
-const [build, maxzoom = "15", padKm = String(MAP_PAD_KM)] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const flag = (name) => { const i = argv.indexOf(name); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
+const region = flag("--region") ?? "ms-coast";
+const box = flag("--box")?.split(",").map(Number) ?? null;
+const [build, maxzoom = "15", padKm = String(MAP_PAD_KM)] = argv;
 if (!/^\d{8}$/.test(build ?? "")) {
   console.error("usage: node scripts/build-map-extract.mjs <build, e.g. 20261123> [maxzoom] [padKm]");
   process.exit(1);
@@ -34,23 +42,35 @@ function bandFor(features, pad) {
   return { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: boxes } };
 }
 
+const { regions } = JSON.parse(readFileSync(new URL("data/parades.json", root), "utf8"));
+if (!regions[region]) { console.error(`no region ${region} in data/parades.json`); process.exit(1); }
 const routesDir = new URL("data/routes/", root);
 const features = readdirSync(routesDir)
   .filter((f) => f.endsWith(".geojson"))
-  .map((f) => JSON.parse(readFileSync(new URL(f, routesDir), "utf8")));
+  .map((f) => JSON.parse(readFileSync(new URL(f, routesDir), "utf8")))
+  .filter((f) => regionOfLine(f.geometry.coordinates, regions) === region);
+if (features.length === 0 && !box) {
+  console.error(`no traced routes in ${region}; give --box s,w,n,e to cut an area anyway`);
+  process.exit(1);
+}
 
 const outDir = new URL(".cache/map/band/", root);
 mkdirSync(outDir, { recursive: true });
-const bandFile = new URL("band.geojson", outDir);
-writeFileSync(bandFile, JSON.stringify(bandFor(features, Number(padKm))));
+const bandFile = new URL(`region-${region}.geojson`, outDir);
+const band = bandFor(features, Number(padKm));
+if (box) {
+  const [s, w, n, e] = box;
+  band.geometry.coordinates.push([[[w, s], [e, s], [e, n], [w, n], [w, s]]]);
+}
+writeFileSync(bandFile, JSON.stringify(band));
 
 const tool = fileURLToPath(new URL(`.cache/map/tool/pmtiles${process.platform === "win32" ? ".exe" : ""}`, root));
-const outFile = fileURLToPath(new URL(`band-z${maxzoom}.pmtiles`, outDir));
+const outFile = fileURLToPath(new URL(`region-${region}-z${maxzoom}.pmtiles`, outDir));
 execFileSync(tool, [
   "extract", `https://build.protomaps.com/${build}.pmtiles`, outFile,
   `--region=${fileURLToPath(bandFile)}`, `--maxzoom=${maxzoom}`,
 ], { stdio: ["ignore", "ignore", "inherit"] });
 
 const mb = statSync(outFile).size / 1048576;
-console.log(`${features.length} routes, pad ${padKm} km, zoom ${maxzoom}: ${mb.toFixed(1)} MB`);
+console.log(`${region}: ${features.length} routes${box ? " and a box" : ""}, pad ${padKm} km, zoom ${maxzoom}: ${mb.toFixed(1)} MB`);
 if (mb > 25) console.log("over 25 MiB: too big for one file on the free host; lower the zoom or the pad");

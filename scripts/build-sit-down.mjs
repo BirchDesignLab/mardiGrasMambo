@@ -10,10 +10,13 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { extractSeats } from "../lib/osm-pbf.mjs";
+import { readPerRegion } from "../lib/region-files.mjs";
 import { sitDownSpots } from "../lib/sit-down.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const input = process.argv[2] ?? `${root}.cache/osm/mississippi-latest.osm.pbf`;
+// A state file given on the command line is used for every region; otherwise each region's own.
+const input = process.argv[2] ?? null;
+const { regions } = JSON.parse(readFileSync(`${root}data/parades.json`, "utf8"));
 const dir = `${root}data/routes/`;
 
 const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".geojson")).sort() : [];
@@ -23,24 +26,14 @@ if (routes.length === 0) {
   process.exit(0);
 }
 
-let state;
+let found;
 try {
-  state = readFileSync(input);
-} catch {
-  console.error("state file not found; see the top of scripts/build-street-extract.mjs for where to get it");
+  found = readPerRegion(root, routes, regions, 1, (state, bbox) => extractSeats(state, bbox), input);
+} catch (e) {
+  console.error(e.message);
   process.exit(1);
 }
-
-// The routes' own extent with a 1 km margin, so a new region needs no edit here.
-const all = routes.flatMap((r) => r.feature.geometry.coordinates);
-const pad = 1000 / 111320;
-const bbox = [
-  Math.min(...all.map((c) => c[1])) - pad,
-  Math.min(...all.map((c) => c[0])) - pad * 1.2,
-  Math.max(...all.map((c) => c[1])) + pad,
-  Math.max(...all.map((c) => c[0])) + pad * 1.2,
-];
-const seats = extractSeats(state, bbox);
+const seats = { benches: found.flatMap((s) => s.benches), places: found.flatMap((s) => s.places) };
 console.log(`${seats.benches.length} benches and ${seats.places.length} parks, squares and plazas read`);
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

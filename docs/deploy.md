@@ -7,7 +7,7 @@ Nothing here has been deployed. Every step that touches Cloudflare needs the mai
 The page is plain files in `dist/`, served by Cloudflare Workers static assets (`wrangler.jsonc` at the root, project name `mardi-gras-mambo`).
 
 1. `node scripts/deploy-site.mjs <word list file>` runs the tests, the data check, the build and the go-live check over `dist/`, then prints the one command to run and stops. It never deploys. The word list is a private file with one regular expression per line.
-2. Make sure `dist/map/band.pmtiles` exists. The map files are not in the repo (`site/map/README.md` says how to fetch them). Without them the page still works and shows routes in words only, but deploying that replaces a site that has the map.
+2. Make sure each region's map, `dist/map/region-<id>.pmtiles`, exists. The map files are not in the repo (`site/map/README.md` says how to fetch them). Without them the page still works and shows routes in words only, but deploying that replaces a site that has the map.
 3. Signed in to the account that owns the site, run `npx wrangler deploy` from the repo root.
 4. Point the address at it: in `wrangler.jsonc`, turn on the commented `routes` entry with the address host, then deploy again. The domain has to be on the same account.
 

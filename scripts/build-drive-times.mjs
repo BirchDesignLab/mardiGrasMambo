@@ -4,13 +4,12 @@
 //
 // The state file is the one scripts/build-street-extract.mjs describes (see the top of that
 // script). Run once a year, after data/parades.json changes: node scripts/build-drive-times.mjs [state file]
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readPlaces, extractRoads } from "../lib/osm-pbf.mjs";
 import { buildGraph, driveTable, townOf } from "../lib/drive-graph.mjs";
+import { stateFileUrl } from "../lib/region-files.mjs";
 
-// The three coastal counties, with a margin. [south, west, north, east]
-const BBOX = [30.1, -89.75, 30.75, -88.35];
 // Kinds of place a town name may be, largest first.
 const KINDS = ["city", "town", "village", "hamlet", "census_designated_place"];
 
@@ -18,46 +17,52 @@ const KINDS = ["city", "town", "village", "hamlet", "census_designated_place"];
 const spell = (name) => name.replace(/\bSt\.? /g, "Saint ").toLowerCase();
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const input = process.argv[2] ?? `${root}.cache/osm/mississippi-latest.osm.pbf`;
+// A state file given on the command line is used for every region; otherwise each region's own.
+const input = process.argv[2] ?? null;
 const output = `${root}data/drive-times.json`;
 
 const parades = JSON.parse(readFileSync(`${root}data/parades.json`, "utf8"));
-const names = [...new Set(parades.parades.map((p) => townOf(p.city)))].sort();
-
-let file;
-try {
-  file = readFileSync(input);
-} catch {
-  console.error("state file not found; see the top of scripts/build-street-extract.mjs for where to get it");
-  process.exit(1);
-}
-
-// The place node for each town: of those with that name inside the box, the largest kind.
-const wanted = new Map(names.map((n) => [spell(n), n]));
-const found = new Map();
-readPlaces(file, ({ name, place, lon, lat }) => {
-  const rank = KINDS.indexOf(place);
-  const town = wanted.get(spell(name));
-  if (rank < 0 || !town) return;
-  if (lat < BBOX[0] || lat > BBOX[2] || lon < BBOX[1] || lon > BBOX[3]) return;
-  const have = found.get(town);
-  if (!have || rank < have.rank) found.set(town, { rank, point: [Math.round(lon * 1e5) / 1e5, Math.round(lat * 1e5) / 1e5] });
-});
-for (const name of names) {
-  if (!found.has(name)) {
-    console.error(`no place node found for ${name}`);
+const towns = {};
+const pairs = {};
+// Each region with parades: its towns, read from its state file inside its box. Pairs are between
+// towns of the same region.
+for (const [id, region] of Object.entries(parades.regions)) {
+  const names = [...new Set(parades.parades.filter((p) => p.region === id).map((p) => townOf(p.city)))].sort();
+  if (names.length === 0) continue;
+  const BBOX = region.bbox;
+  const path = input ?? (region.osm ? stateFileUrl(root, region) : null);
+  if (!BBOX || !path || !existsSync(path)) {
+    console.error(`${id}: state file or box not found; see the top of scripts/build-street-extract.mjs`);
     process.exit(1);
   }
-}
-const towns = Object.fromEntries(names.map((n) => [n, found.get(n).point]));
-
-const graph = buildGraph(extractRoads(file, BBOX));
-let pairs;
-try {
-  pairs = driveTable(graph, towns);
-} catch (e) {
-  console.error(e.message);
-  process.exit(1);
+  const file = readFileSync(path);
+  // The place node for each town: of those with that name inside the box, the largest kind.
+  const wanted = new Map(names.map((n) => [spell(n), n]));
+  const found = new Map();
+  readPlaces(file, ({ name, place, lon, lat }) => {
+    const rank = KINDS.indexOf(place);
+    const town = wanted.get(spell(name));
+    if (rank < 0 || !town) return;
+    if (lat < BBOX[0] || lat > BBOX[2] || lon < BBOX[1] || lon > BBOX[3]) return;
+    const have = found.get(town);
+    if (!have || rank < have.rank) found.set(town, { rank, point: [Math.round(lon * 1e5) / 1e5, Math.round(lat * 1e5) / 1e5] });
+  });
+  for (const name of names) {
+    if (!found.has(name)) {
+      console.error(`${id}: no place node found for ${name}`);
+      process.exit(1);
+    }
+  }
+  const mine = Object.fromEntries(names.map((n) => [n, found.get(n).point]));
+  const graph = buildGraph(extractRoads(file, BBOX));
+  try {
+    Object.assign(pairs, driveTable(graph, mine));
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
+  Object.assign(towns, mine);
+  console.log(`${id}: ${names.length} towns`);
 }
 writeFileSync(output, JSON.stringify({
   built: new Date().toISOString().slice(0, 10),
@@ -66,4 +71,4 @@ writeFileSync(output, JSON.stringify({
   towns,
   pairs,
 }, null, 2) + "\n");
-console.log(`${names.length} towns, ${Object.keys(pairs).length} pairs written to data/drive-times.json`);
+console.log(`${Object.keys(towns).length} towns, ${Object.keys(pairs).length} pairs written to data/drive-times.json`);

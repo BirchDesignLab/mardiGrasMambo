@@ -3,7 +3,8 @@ import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, doubleHe
 import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, seenHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, SUBMIT_FIELDS } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
-import { listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
+import { chooseRegion, regionById, pickable, REGION_KEY } from "./lib/regions.mjs";
+import { regionsView, listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
@@ -14,7 +15,7 @@ import { fetchParking, reportParking, ageParking } from "./lib/parking-reports.m
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
 const notices = document.getElementById("notices");
-const state = { drive: null, data: null, routes: null, config: null, build: null, year: 0, today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
+const state = { region: null, regions: [], index: {}, drive: null, data: null, routes: null, config: null, build: null, year: 0, today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
 let current = null;
 let shownParking = null; // the parking info of the parade page on show
 let mapHandle = null; // the map on the page now, if any
@@ -40,27 +41,51 @@ function todayIn(timeZone) {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
 
+const getJson = async (p) => {
+  const res = await fetch(p);
+  if (!res.ok) throw new Error(p);
+  return res.json();
+};
+
+// What every region shares: the list of regions, the site config, the build.
 async function load() {
-  const get = async (p) => {
-    const res = await fetch(p);
-    if (!res.ok) throw new Error(p);
-    return res.json();
-  };
-  [state.data, state.routes, state.config, state.build] = await Promise.all(
-    ["data/parades.json", "data/routes.json", "data/site.json", "build.json"].map(get));
-  // Drive times are optional: without the file the drive line is left out.
-  state.drive = await fetch("data/drive-times.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  // Drawn closures are optional too: without the file the closures stay in words.
-  state.closures = await fetch("data/closures.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  let list;
+  [list, state.config, state.build] = await Promise.all(["data/regions.json", "data/site.json", "build.json"].map(getJson));
+  state.regions = list.regions;
+  state.index = list.index;
   state.today = todayIn(state.config.timeZone);
+}
+
+// One region's data: its parades, routes, drive times and drawn closures (lib/region-split.mjs).
+// The worker is told to keep this region's files on the phone (sw.js).
+async function loadRegion(id) {
+  const dir = `data/r/${id}/`;
+  const [data, routes] = await Promise.all([getJson(dir + "parades.json"), getJson(dir + "routes.json")]);
+  // Drive times are optional: without the file the drive line is left out.
+  const drive = await fetch(dir + "drive-times.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // Drawn closures are optional too: without the file the closures stay in words.
+  const closures = await fetch(dir + "closures.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  Object.assign(state, { region: id, data, routes, drive, closures });
   state.year = currentSeasonYear(state.data, state.today);
   state.rows = paradeRows(state.data, state.year, state.today);
+  state.filters = { city: null, tags: [], showPast: false };
+  save(REGION_KEY, id);
+  keepRegion(id);
 }
+
+function keepRegion(id) {
+  try {
+    navigator.serviceWorker?.ready?.then((reg) => reg.active?.postMessage({ type: "region", id })).catch(() => {});
+  } catch { /* no worker: nothing is kept for offline */ }
+}
+
+const regionHasMap = () => regionById(state.regions, state.region)?.map === true;
 
 // `filtersOpen`: keep the filter panel open while the person is choosing.
 function listHtml(filtersOpen = false) {
   const rows = filterRows(state.rows, state.filters);
-  return listView({ rows, all: state.rows, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.year, config: state.config, filtersOpen });
+  const region = regionById(state.regions, state.region);
+  return listView({ rows, all: state.rows, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.year, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1 });
 }
 
 // The tab for the screen on show is marked as the current page.
@@ -111,7 +136,7 @@ function startMap(feature, spot, turn, closures, sightings, parking) {
       showUpdateBar();
       throw new Error("newer version");
     })
-    .then((m) => m.showMap(box, { feature, spot, sightings, parking, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, noWait: dropWaitNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
+    .then((m) => m.showMap(box, { region: state.region, feature, spot, sightings, parking, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, noWait: dropWaitNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
     .then((handle) => {
       if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
       mapHandle = handle;
@@ -136,6 +161,29 @@ function dayPairBlock(day, ids) {
 
 function render() {
   const route = parseHash(location.hash);
+  // The region first: from the address, a parade's id, the last pick, or the only one there is.
+  // Without one, the picker. A different region's data is loaded, then this runs again.
+  const wanted = route.view === "regions" ? null : chooseRegion({ route, index: state.index, regions: state.regions, saved: readSaved(REGION_KEY) });
+  if (wanted && wanted !== state.region) {
+    const asked = location.hash;
+    loadRegion(wanted).then(() => { if (location.hash === asked) render(); }).catch(() => {
+      app.innerHTML = `<p>${"Could not load this region's parades. Check your connection and reload."}</p>`;
+    });
+    return;
+  }
+  if (!wanted || route.view === "regions") {
+    renderCount++;
+    mapHandle?.destroy();
+    mapHandle = null;
+    current = null;
+    app.innerHTML = regionsView({ regions: pickable(state.regions), current: state.region, config: state.config });
+    markTab(null);
+    document.title = state.config.name;
+    const h = app.querySelector("h1") ?? app;
+    h.setAttribute("tabindex", "-1");
+    h.focus();
+    return;
+  }
   const turn = ++renderCount;
   mapHandle?.destroy();
   mapHandle = null;
@@ -168,7 +216,7 @@ function render() {
     if (row) {
       current = row;
       feature = state.routes[row.routeGroup] ?? null;
-      const withMap = feature !== null && state.build?.map === true; // a build without the map file shows routes in words
+      const withMap = feature !== null && regionHasMap(); // a build without the map file shows routes in words
       const parking = parkingInfo(state.data, row, state.year, state.closures);
       shownParking = parking;
       sightingsHtml = feature ? sightingsBlock(row, feature, route.seen) : "";
@@ -215,7 +263,7 @@ function render() {
   heading.setAttribute("tabindex", "-1");
   heading.focus();
   window.scrollTo(0, 0);
-  if (feature && state.build?.map === true) startMap(feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, mapSightings(row, feature), mapParking(row));
+  if (feature && regionHasMap()) startMap(feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, mapSightings(row, feature), mapParking(row));
   if (row && route.view === "parade" && feature) {
     sightTimer = setInterval(() => { refreshSightings(); refreshParking(); }, 30000);
     if (crowdOn(row)) { crowdTimer = setInterval(() => pollCrowd(row), 60000); pollCrowd(row); }
@@ -886,7 +934,7 @@ document.addEventListener("submit", (e) => {
 
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && current && crowdTimer && crowdOn(current)) pollCrowd(current); });
 
-window.addEventListener("hashchange", () => { say(""); if (state.data) render(); });
+window.addEventListener("hashchange", () => { say(""); if (state.config) render(); });
 
 setUpOffline();
 setNight(readSaved(NIGHT_KEY) === true);

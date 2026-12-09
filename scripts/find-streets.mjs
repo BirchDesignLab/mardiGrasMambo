@@ -1,11 +1,15 @@
 // Looks street names up in the local extract, to find how the open data spells a street
 // when a route fails to trace. No network.
-// Run: node scripts/find-streets.mjs "<text or regular expression>" [south,west,north,east]
+// Run: node scripts/find-streets.mjs [--region <id>] "<text or regular expression>" [south,west,north,east]
+//      (the region's extract, .cache/osm/streets-<id>.json; the Coast when none is given)
 //      node scripts/find-streets.mjs --near <lon>,<lat> [radius in metres]
 import { readFileSync } from "node:fs";
 
-const extract = JSON.parse(readFileSync(new URL("../.cache/osm/streets-ms-coast.json", import.meta.url), "utf8"));
-const args = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const at = argv.indexOf("--region");
+const region = at >= 0 ? argv[at + 1] : "ms-coast";
+const args = at >= 0 ? [...argv.slice(0, at), ...argv.slice(at + 2)] : argv;
+const extract = JSON.parse(readFileSync(new URL(`../.cache/osm/streets-${region}.json`, import.meta.url), "utf8"));
 
 function metres([lon1, lat1], [lon2, lat2]) {
   const k = Math.PI / 180;

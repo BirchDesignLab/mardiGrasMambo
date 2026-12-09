@@ -1,7 +1,7 @@
 // Usage: node scripts/trace-routes.mjs [--online] [group...]
 // Looks each route in data/route-defs.json up in open street data, builds the line
 // and writes data/routes/<group>.geojson.
-// Street data comes from the local extract (.cache/osm/streets-ms-coast.json, made by
+// Street data comes from the local extract of the route's region (.cache/osm/streets-<region>.json, made by
 // scripts/build-street-extract.mjs; no network). With --online, or when there is no extract,
 // it asks the public street-data service instead (cached in .cache/street-data/).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
@@ -11,6 +11,7 @@ import { carrySitDown } from "../lib/sit-down.mjs";
 import { carryLots } from "../lib/lots.mjs";
 import { fetchStreets, routeStreetNames, defHash } from "../lib/street-data.mjs";
 import { streetsNamed, applyAliases, namesWithAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
+import { regionOfBox, extractReader } from "../lib/region-files.mjs";
 
 const root = new URL("../", import.meta.url);
 let defs;
@@ -27,11 +28,14 @@ mkdirSync(outDir, { recursive: true });
 const args = process.argv.slice(2);
 const online = args.includes("--online");
 const wanted = args.filter((a) => a !== "--online");
-const extractUrl = new URL(".cache/osm/streets-ms-coast.json", root);
-const extract = !online && existsSync(extractUrl) ? JSON.parse(readFileSync(extractUrl, "utf8")) : null;
-console.log(extract ? "street data: local extract" : "street data: public service");
+// Each route reads the extract of the region its box sits in (data/parades.json regions).
+const regions = JSON.parse(readFileSync(new URL("data/parades.json", root), "utf8")).regions;
+const extractOf = extractReader(root);
+console.log(online ? "street data: public service" : "street data: local extract per region, public service where none");
 const streetsFor = async (def) => {
   const names = namesWithAliases(routeStreetNames(def), def.aliases);
+  const region = regionOfBox(def.bbox, regions);
+  const extract = !online && region ? extractOf(region) : null;
   const ways = extract
     ? streetsNamed(extract.streets, names, def.bbox)
     : await fetchStreets(names, def.bbox, { fetchFn: fetch, cacheDir, now: Date.now });
