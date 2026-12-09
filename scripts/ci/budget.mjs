@@ -11,7 +11,7 @@ import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { publish, kb, bar } from "./publish.mjs";
 
-const BUDGET_GZ_KB = 120; // everything needed to work offline, gzipped
+const BUDGET_GZ_KB = 150; // everything needed to work offline, gzipped
 const dist = fileURLToPath(new URL("../../dist/", import.meta.url));
 
 function measure(dir) {

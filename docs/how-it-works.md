@@ -72,7 +72,7 @@ The build copies only the modules the browser needs, and refuses to build if one
 
 The first visit installs a service worker. It saves two groups of files:
 
-1. **The core**: the page, the styles, the browser modules and the data. Small, with a 120 KB gzipped budget that CI enforces. Saved in one go, so the page works offline as soon as this finishes.
+1. **The core**: the page, the styles, the browser modules and the data. Small, with a 150 KB gzipped budget that CI enforces. The build drops comment-only lines from the browser code and thins the route lines to within a metre; the files in the repo keep both. Saved in one go, so the page works offline as soon as this finishes.
 2. **The extras**: the map file (about 7 MB) and the code that draws it. Saved one by one after the core, so a signal that drops part way through a large file cannot stop the core install. Each extra is listed with a SHA-256 hash, so a map that did not change between versions is carried over instead of downloaded again.
 
 A new version installs beside the old one and waits. It takes over only when you tap Reload, or when every tab of the old version has closed. The page never changes under your thumb.
