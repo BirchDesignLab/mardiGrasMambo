@@ -246,6 +246,11 @@
       "name": "New Orleans City Council, Carnival parade order (2026)",
       "kind": "city",
       "url": "https://council.nola.gov/news/january-2026/city-council-shares-important-information-regardin/"
+    },
+    "mobile-city-2027": {
+      "name": "City of Mobile, Mardi Gras parade schedule (2027)",
+      "kind": "city",
+      "url": "https://storymaps.arcgis.com/stories/aa1969cf3b68462a8676acdfb4839ad4"
     }
   },
   "parades": [
@@ -4052,14 +4057,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-22",
           "time": "18:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4087,14 +4093,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-23",
           "time": "14:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4122,14 +4129,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-23",
           "time": "14:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4157,14 +4165,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-23",
           "time": "18:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4192,14 +4201,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-23",
           "time": "19:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4227,14 +4237,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-28",
           "time": "18:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4262,14 +4273,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-29",
           "time": "18:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4297,14 +4309,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-30",
           "time": "13:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4332,14 +4345,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-30",
           "time": "13:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4367,14 +4381,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-30",
           "time": "14:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4402,14 +4417,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route G on the published schedule. Not drawn here yet."
+        "note": "Route G on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-30",
           "time": "18:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4432,22 +4448,24 @@
         "type": "offset",
         "days": -10
       },
-      "usualTime": "19:00",
+      "usualTime": "18:30",
       "follows": null,
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-30",
-          "time": "19:00",
-          "status": "reported",
+          "time": "18:30",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "note": "A tourism list gives 7:00 pm."
         }
       }
     },
@@ -4472,14 +4490,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-30",
           "time": "19:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4507,14 +4526,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-31",
           "time": "18:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4542,14 +4562,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-01-31",
           "time": "19:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4577,14 +4598,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-01",
           "time": "18:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4607,22 +4629,24 @@
         "type": "offset",
         "days": -8
       },
-      "usualTime": "19:00",
+      "usualTime": "19:30",
       "follows": null,
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-01",
-          "time": "19:00",
-          "status": "reported",
+          "time": "19:30",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "note": "A tourism list gives 7:00 pm."
         }
       }
     },
@@ -4647,14 +4671,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-02",
           "time": "18:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4682,14 +4707,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-02",
           "time": "19:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4717,14 +4743,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-04",
           "time": "18:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4752,14 +4779,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-05",
           "time": "18:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4787,14 +4815,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route I on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-06",
           "time": "12:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4822,14 +4851,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-06",
           "time": "12:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4857,14 +4887,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-06",
           "time": "13:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4892,14 +4923,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-06",
           "time": "13:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4937,7 +4969,8 @@
           "sources": [
             "visit-mobile-2027"
           ],
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "note": "The City of Mobile's schedule lists Joy of Life at this time instead."
         }
       }
     },
@@ -4962,14 +4995,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route H on the published schedule. Not drawn here yet."
+        "note": "Route H on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-06",
           "time": "17:45",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -4997,14 +5031,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route E on the published schedule. Not drawn here yet."
+        "note": "Route E on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-07",
           "time": "14:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5032,14 +5067,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-07",
           "time": "14:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5067,14 +5103,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-07",
           "time": "15:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5097,22 +5134,24 @@
         "type": "offset",
         "days": -2
       },
-      "usualTime": "17:00",
+      "usualTime": "16:00",
       "follows": null,
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-07",
-          "time": "17:00",
-          "status": "reported",
+          "time": "16:00",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "note": "A tourism list gives 5:00 pm."
         }
       }
     },
@@ -5132,22 +5171,24 @@
         "type": "offset",
         "days": -2
       },
-      "usualTime": "17:30",
+      "usualTime": "17:00",
       "follows": null,
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-07",
-          "time": "17:30",
-          "status": "reported",
+          "time": "17:00",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
-          "checked": "2026-12-09"
+          "checked": "2026-12-09",
+          "note": "A tourism list gives 5:30 pm."
         }
       }
     },
@@ -5172,14 +5213,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-07",
           "time": "18:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5207,14 +5249,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route I on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-08",
           "time": "11:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5242,14 +5285,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route D on the published schedule. Not drawn here yet."
+        "note": "Route D on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-08",
           "time": "14:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5277,14 +5321,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route D on the published schedule. Not drawn here yet."
+        "note": "Route D on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-08",
           "time": "14:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5312,14 +5357,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route D on the published schedule. Not drawn here yet."
+        "note": "Route D on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-08",
           "time": "15:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5347,14 +5393,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route F on the published schedule. Not drawn here yet."
+        "note": "Route F on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-08",
           "time": "18:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5382,14 +5429,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route F on the published schedule. Not drawn here yet."
+        "note": "Route F on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-08",
           "time": "19:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5417,14 +5465,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-09",
           "time": "10:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5452,14 +5501,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-09",
           "time": "12:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5487,14 +5537,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-09",
           "time": "13:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5522,14 +5573,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-09",
           "time": "13:30",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5557,14 +5609,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route B on the published schedule. Not drawn here yet."
+        "note": "Route B on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-09",
           "time": "14:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5592,14 +5645,15 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "Route C on the published schedule. Not drawn here yet."
+        "note": "Route C on the City of Mobile's schedule. Not drawn here yet."
       },
       "years": {
         "2027": {
           "date": "2027-02-09",
           "time": "18:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "mobile-city-2027",
             "visit-mobile-2027"
           ],
           "checked": "2026-12-09"
@@ -5636,6 +5690,41 @@
           "status": "confirmed",
           "sources": [
             "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "joy-of-life",
+      "name": "Joy of Life parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-06",
+          "time": "14:00",
+          "status": "confirmed",
+          "sources": [
+            "mobile-city-2027"
           ],
           "checked": "2026-12-09"
         }
