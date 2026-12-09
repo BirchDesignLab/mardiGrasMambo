@@ -91,7 +91,9 @@ test("synthetic rows: fields, sources order, follows, lastSeason", () => {
   assert.equal(a.dateText, "Sat, Jan 30, 2027");
   assert.equal(a.daysAway, 10);
   assert.equal(a.whenText, "In 10 days");
-  assert.equal(a.timeText, "Time not published");
+  assert.equal(a.timeText, "Time not published (historically 1:00 pm)");
+  assert.equal(a.historicTimeText, "1:00 pm");
+  assert.equal(b.historicTimeText, null);
   assert.equal(a.timeIsUsual, false);
   assert.deepEqual(a.sourceLinks, [{ name: "Source One", url: "https://example.org/1" }]);
   assert.equal(a.lastSeason, null);
