@@ -30,6 +30,8 @@ Anywhere in `data/parades.json`, the checker refuses an em dash, an `@` sign and
 
 `checked` is the day you read the page. If the page you read is not yet in `sources`, add it there first (see [Sources](#sources)). Run `npm run check`.
 
+**A schedule was posted.** `node scripts/agree-sources.mjs` reads the schedule sources and prints what the [agreement rules](#agreement-rules) would change; `--write` makes those changes. Read what it held for a person.
+
 **The date breaks the usual pattern.** The checker refuses a date that does not fall on the parade's `slot`. If the organiser really moved it, add a written reason to that year's entry, such as `"slotException": "Moved a week earlier, per the organiser's page."`.
 
 **A closure or tow rule was posted.** Add an entry to `notices` (see [Notices](#notices)). `npm run season` lists the parades still without a closure, bus or tow notice for the season.
@@ -282,6 +284,18 @@ Other names the schedule sources use for a parade, for `scripts/parse-sources.mj
 | value | A non-empty list of names as a source writes them. |
 
 Most names need no alias: before comparing, the parser takes out case, accents, apostrophes, numbers and filler words ("Krewe of", "Mardi Gras", "Parade"), and a name matches when all its words are in a parade's name, or the other way round, within the same region. Add an alias only when the report lists a known parade as a possible new one. A name that matches nothing is reported, never added.
+
+## Agreement rules
+
+`scripts/agree-sources.mjs` turns the parsed schedules into `years` entries by rule (`lib/agree.mjs`), so a posted schedule needs no hand copying:
+
+- An organiser, city or transit source makes a date Confirmed; tourism or news makes it Reported. A list that lays dates out from each parade's usual day (marked `projected` in `lib/parsers/index.mjs`) never writes a date.
+- Sources that disagree: the stronger one is kept and the other goes in the season's `note` ("A news list gives Saturday, February 6, 2027."). Two sources of the same weight that disagree are held for a person; the data is left as it is.
+- A source the season already cites, read again with a new date or time, means the parade moved: the new reading replaces the old one.
+- A time is taken only from a source that gave the date, at the date's weight, and never when it was written without am or pm. Different times from sources of the same weight leave the time out, and the note says so.
+- A date off the parade's slot is written only from a Confirmed source or when two sources give it, with a `slotException` saying which. Otherwise it is held.
+- Nothing is removed. A parade a list leaves out is reported; a name that matches no parade is reported as a possible new parade.
+- `checked` moves to the day of the reading when a source the season already cites still gives the same date. A new page gets its own entry in `sources`, named after the source and the season.
 
 ## Generated files
 

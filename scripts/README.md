@@ -32,6 +32,8 @@ Run in this order after downloading the state street file (the top of `build-str
 | Script | What |
 |---|---|
 | `watch-sources.mjs` | Reads every source page in `data/parades.json`, one at a time, and reports which changed since the last run, which dates and times near a parade's name differ from the data for the coming season, and which could not be read (some city sites refuse scripts; those stay manual). Facts only: it never copies a page's text. Locally it prints Markdown and keeps its last reading in `.cache/source-watch/` (`--no-save` to leave it, `--year` for another season). The Source watch workflow runs it weekly with `--github`, which keeps one issue (label `source-watch`) up to date, with the last reading in a hidden comment in its body. It changes no data. |
+| `parse-sources.mjs` | Reads the published schedules (`lib/parsers/`), turns each into candidate entries and matches them to parades. Report only; `--json` saves the reading. |
+| `agree-sources.mjs` | The agreement rules (`lib/agree.mjs`) over the same reading: prints which dates would be added, confirmed or moved, which times and notes change, and what is held for a person. `--write` makes the changes after the data checker passes on the result. Never removes anything. |
 
 ## The offline map
 
