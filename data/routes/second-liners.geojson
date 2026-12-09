@@ -3,7 +3,7 @@
   "properties": {
     "group": "second-liners",
     "town": "Biloxi",
-    "year": 2026,
+    "year": 2027,
     "review": "developer-reviewed",
     "directionKnown": true,
     "lengthMiles": 1.17,
@@ -29,7 +29,7 @@
         "lengthMiles": 0.53
       }
     ],
-    "defHash": "b271bfe3c98de0bd",
+    "defHash": "269d0ceac4b76dce",
     "attribution": "© OpenStreetMap contributors",
     "boxedIn": {
       "streets": [
