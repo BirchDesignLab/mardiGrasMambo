@@ -67,6 +67,7 @@ for (const group of groups) {
         year: def.year,
         review: def.review,
         directionKnown: def.directionKnown,
+        ...(def["checked by script"] ? { scriptChecked: def["checked by script"].read } : {}),
         lengthMiles: round2(line.lengthMiles),
         legs: line.legs.map((l) => ({ ...l, lengthMiles: round2(l.lengthMiles) })),
         defHash: defHash(def),

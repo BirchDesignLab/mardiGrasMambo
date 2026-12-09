@@ -252,6 +252,9 @@ A card shows on the parade page from its season on, marked with its season once 
 | `bridgeGapsMetres` | Optional, a number. Joins pieces of one street whose ends are closer than this but share no point. Say so in `note`. |
 | `read from` | Required. A list of the source ids the route was read from. |
 | `note` | For whoever edits the route; not shown on the page. Explain any alias, point or bridged gap. |
+| `checked by script` | Optional: `{ "read", "detail" }`. Written by `scripts/routes-from-blocks.mjs` when the traced line passed the automated checks (below). The page then adds that a script checked the line against the blocks the source names. |
+
+**Routes written from block ranges.** The New Orleans City Council writes each route as streets and house-number blocks ("900 block through 1500 block of Napoleon Avenue"). `node scripts/routes-from-blocks.mjs --write` turns those into definitions with no one reading a map (`lib/route-from-blocks.mjs`): street names matched to the open data's spelling, a turn where each street meets the next, and the two ends placed from OpenStreetMap address points where the house numbers enter the first block or leave the last. It traces each one and keeps only those that pass `lib/route-checks.mjs`: one connected line; at least 85% of the addresses in each named block range (leaving out the first and last blocks, where it turns) lie along it; no longer than one and a half times what the named blocks span. A route that fails stays as words. The parades the source puts on a kept route get `route.status` `text` and its group.
 
 After changing a definition, run `node scripts/trace-routes.mjs`, then `node scripts/build-boxed-in.mjs` and `node scripts/build-sit-down.mjs` (those two need the state street file). `npm run check` reports a traced file as stale when its definition changed and it was not traced again. A traced line must be between 0.1 and 10 miles long.
 
