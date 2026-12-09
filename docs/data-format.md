@@ -55,14 +55,24 @@ Anywhere in `data/parades.json`, the checker refuses an em dash, an `@` sign and
 ### Regions
 
 ```json
-"ms-coast": { "name": "Mississippi Gulf Coast", "counties": ["Hancock", "Harrison", "Jackson"] }
+"ms-coast": {
+  "name": "Mississippi Gulf Coast", "shortName": "the Coast", "title": "Every parade on the Coast", "slug": "coast",
+  "counties": ["Hancock", "Harrison", "Jackson"],
+  "bbox": [30.1, -89.75, 30.75, -88.35], "osm": "mississippi-latest.osm.pbf"
+}
 ```
 
 | Field | Rule |
 |---|---|
 | key | The region id that parades point to. |
-| `name` | Required. |
-| `counties` | A non-empty list of names. A parade's counties must all be in its region's list. |
+| `name` | Required. Shown in the region picker. |
+| `counties` | A non-empty list of names (parishes in Louisiana). A parade's counties must all be in its region's list. |
+| `slug` | Optional. The region's short address: `/<slug>` and `#/r/<slug>`. Lowercase letters, digits and dashes; unique. |
+| `shortName`, `title` | Optional. The name in sentences, and the heading of the region's list. |
+| `bbox` | Optional. `[south, west, north, east]`: the box street data is cut from, and how scripts tell which region a route is in. |
+| `osm` | Optional. The Geofabrik state file that holds the region, saved under `.cache/osm/` (see `scripts/build-street-extract.mjs`). |
+
+A region with no parades is not listed on the page. The build writes each listed region's data on its own (`data/r/<region>/`), so a phone saves only the region it picks.
 
 ### Sources
 
@@ -259,4 +269,4 @@ After changing a definition, run `node scripts/trace-routes.mjs`, then `node scr
 
 **`data/routes/<group>.geojson`.** One GeoJSON line per route group. Its properties carry the group, town, year, review state, direction, each leg with its length, the total length, a hash of the definition it came from, and the OpenStreetMap attribution. `scripts/build-boxed-in.mjs` adds `boxedIn` (the boxed-in streets, their total length and their own review state). `scripts/build-sit-down.mjs` adds `sitDown` (benches and named places). Rerun the scripts instead of editing.
 
-**`data/drive-times.json`.** Road miles and minutes for every pair of parade towns, under `pairs`, keyed `"Town A|Town B"` in alphabetical order. The checker requires a pair for every two towns in the parades, so adding a parade in a new town means running `scripts/build-drive-times.mjs` again.
+**`data/drive-times.json`.** Road miles and minutes for every pair of parade towns in the same region, under `pairs`, keyed `"Town A|Town B"` in alphabetical order. The checker requires a pair for every two towns of a region, so adding a parade in a new town means running `scripts/build-drive-times.mjs` again; each region is read from its own state file.

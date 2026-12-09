@@ -3,7 +3,7 @@
 // Runs, in order: the tests, the data check, the build, then the go-live check over dist/.
 // The map file is not in the repo; without it the build has no map (see site/map/README.md).
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -44,5 +44,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       process.exit(1);
     }
   }
-  console.log(`\n${finalMessage({ hasMap: existsSync(join(root, "dist", "map", "band.pmtiles")) })}`);
+  console.log(`\n${finalMessage({ hasMap: existsSync(join(root, "dist", "map")) && readdirSync(join(root, "dist", "map")).some((f) => /^region-.*\.pmtiles$/.test(f)) })}`);
 }

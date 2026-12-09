@@ -147,15 +147,15 @@ The page code names no place. To run it for another carnival region:
 
 | Change | Where |
 |---|---|
-| The region, its counties, its parades, sources and notices | `data/parades.json` (see [data-format.md](data-format.md)) |
+| The region, its counties, address (`slug`), box and state file; its parades, sources and notices | `data/parades.json` (see [data-format.md](data-format.md)) |
 | The routes in words | `data/route-defs.json` |
 | The name, short name, tagline and time zone | `data/site.json` |
-| The state street file's download address and name | The top of `scripts/build-street-extract.mjs`, and the default input path in `build-boxed-in.mjs`, `build-sit-down.mjs` and `build-drive-times.mjs` |
-| The area to cut streets from, as `[south, west, north, east]` | `REGION` in `scripts/build-street-extract.mjs` and `BBOX` in `scripts/build-drive-times.mjs` |
-| The street extract's file name, which carries the region id (`streets-ms-coast.json`) | `scripts/trace-routes.mjs` and `scripts/find-streets.mjs` |
+| The state street file's download address | The top of `scripts/build-street-extract.mjs`; the file name is the region's `osm` |
+| The area to cut streets from, as `[south, west, north, east]` | The region's `bbox`. Scripts tell a route's region by which box holds it (`lib/region-files.mjs`) |
+| The street extract, one per region (`.cache/osm/streets-<region>.json`) | `scripts/build-street-extract.mjs` writes it; tracing and `find-streets --region` read it |
 | Calendar time zone rules, if not US Central | `ZONES` in `lib/ics.mjs` (the build fails with a clear message if the zone is missing) |
 | Sun position time zone, if not US Central | `centralMoment` in `lib/sun.mjs`, which assumes US Central time today |
-| The offline map | Run `scripts/build-map-extract.mjs` after tracing; it cuts a band around whatever routes exist |
+| The offline map | Run `scripts/build-map-extract.mjs <build> --region <id>` after tracing; it cuts a band around that region's routes into `.cache/map/band/region-<id>-z15.pmtiles` |
 
 Boxed-in streets and places to sit need no change: they read the area around the traced routes themselves.
 

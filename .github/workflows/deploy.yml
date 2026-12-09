@@ -64,7 +64,7 @@ jobs:
       - name: Map present?
         id: map
         run: |
-          if [ -f dist/map/band.pmtiles ]; then
+          if ls dist/map/region-*.pmtiles >/dev/null 2>&1; then
             echo "map=true" >> "$GITHUB_OUTPUT"
           else
             echo "map=false" >> "$GITHUB_OUTPUT"

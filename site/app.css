@@ -228,6 +228,12 @@ h3 { font-size: var(--fs-3); margin: var(--s5) 0 var(--s2); }
 .see-day { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; font-weight: 700; font-size: var(--fs-1); }
 .parades, .rows, .day-untimed { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-2); box-shadow: var(--shadow); overflow: hidden; }
 .parades li + li, .rows li + li, .day-untimed li + li { border-top: 1px solid var(--line); }
+/* The region picker: one large row per place. */
+.region-list { list-style: none; margin: var(--s5) 0; padding: 0; display: grid; gap: var(--s3); }
+.region-pick { display: grid; gap: var(--s1); min-height: 44px; padding: var(--s4); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-2); box-shadow: var(--shadow); text-decoration: none; }
+.region-pick strong { font-size: var(--fs-3); }
+.region-pick .sub { color: var(--muted); }
+.region-pick[aria-current] { border-color: var(--edge); border-width: 2px; }
 .parades a { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; gap: var(--s3); align-items: start; min-height: 72px; padding: var(--s3) var(--s3) var(--s3) var(--s4); color: var(--ink); text-decoration: none; }
 .parades a:active, .rows a:active, .rows button:active { background: var(--paper); }
 .parades a::after { align-self: center; }

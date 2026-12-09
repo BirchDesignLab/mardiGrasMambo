@@ -10,25 +10,15 @@ const FONT = "noto";
 const CREDIT = '<a href="https://www.openstreetmap.org/copyright" rel="noopener">&copy; OpenStreetMap contributors</a>';
 const here = (path) => new URL(path, import.meta.url).href;
 
-let shared = null; // the library, the map file and the style layers, loaded once per visit
+let shared = null; // the library and the style layers, loaded once per visit
+const bands = new Map(); // region id -> its map file, added to the library once
 
 async function loadShared() {
-  const [maplibre, pmtiles, bytes] = await Promise.all([
+  const [maplibre, pmtiles] = await Promise.all([
     import("./vendor/maplibre/maplibre-gl.mjs"),
     import("./vendor/pmtiles/pmtiles.mjs"),
-    fetch(here("map/band.pmtiles")).then((r) => {
-      if (!r.ok) throw new Error("no map file");
-      return r.arrayBuffer();
-    }),
   ]);
-  // The whole map file is held in memory (a few megabytes), so no part of it is asked for
-  // again and it reads the same with or without a signal.
-  const source = {
-    getKey: () => "band",
-    getBytes: async (offset, length) => ({ data: bytes.slice(offset, offset + length) }),
-  };
   const protocol = new pmtiles.Protocol();
-  protocol.add(new pmtiles.PMTiles(source));
   maplibre.addProtocol("pmtiles", protocol.tile);
   if (!document.querySelector("link[data-map-css]")) {
     const link = document.createElement("link");
@@ -38,7 +28,23 @@ async function loadShared() {
     document.head.appendChild(link);
   }
   const layers = {};
-  return { maplibre, layers };
+  return { maplibre, pmtiles, protocol, layers };
+}
+
+// Each region has its own map file (map/region-<id>.pmtiles). The whole file is held in memory (a
+// few megabytes), so no part of it is asked for again and it reads the same with or without a signal.
+async function loadBand(region) {
+  if (bands.has(region)) return bands.get(region);
+  const res = await fetch(here(`map/region-${region}.pmtiles`));
+  if (!res.ok) throw new Error("no map file");
+  const bytes = await res.arrayBuffer();
+  const key = `band-${region}`;
+  shared.protocol.add(new shared.pmtiles.PMTiles({
+    getKey: () => key,
+    getBytes: async (offset, length) => ({ data: bytes.slice(offset, offset + length) }),
+  }));
+  bands.set(region, key);
+  return key;
 }
 
 async function baseLayers(dark) {
@@ -79,8 +85,9 @@ function lotImage(dark) {
 }
 
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { feature, spot, sightings, parking, say, noRings, noBoxed, noSit, noLots, closures, noClosures, noWait }) {
+export async function showMap(container, { region, feature, spot, sightings, parking, say, noRings, noBoxed, noSit, noLots, closures, noClosures, noWait }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
+  const band = await loadBand(region);
   const { maplibre } = shared;
   const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true || document.documentElement.classList.contains("night");
   const coords = feature.geometry.coordinates;
@@ -88,7 +95,7 @@ export async function showMap(container, { feature, spot, sightings, parking, sa
   const style = mapStyle({
     baseLayers: await baseLayers(dark),
     glyphs: `${here("vendor/fonts/")}{fontstack}/{range}.pbf`,
-    tilesUrl: "pmtiles://band",
+    tilesUrl: `pmtiles://${band}`,
     attribution: CREDIT,
   });
   const map = new maplibre.Map({

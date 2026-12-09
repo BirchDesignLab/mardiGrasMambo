@@ -9,7 +9,15 @@ import { tintDark } from "../lib/map-tint.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (...p) => readFileSync(join(root, ...p), "utf8");
-const MAP_FILE = join(root, ".cache", "map", "band", "band-z15.pmtiles");
+const BAND = join(root, ".cache", "map", "band");
+// One map file per region: .cache/map/band/region-<id>-z15.pmtiles. The Coast's first cut (11-23-26)
+// is still read under its old name, band-z15.pmtiles.
+const parades = JSON.parse(read("data", "parades.json"));
+// Only regions with parades: a map for a region the page does not list yet is left out.
+const withParades = new Set(parades.parades.map((p) => p.region));
+const mapFiles = Object.keys(parades.regions).filter((id) => withParades.has(id))
+  .map((id) => [id, [join(BAND, `region-${id}-z15.pmtiles`), ...(id === "ms-coast" ? [join(BAND, "band-z15.pmtiles")] : [])].find(existsSync)])
+  .filter(([, file]) => file);
 
 const siteFiles = Object.fromEntries(["index.html", "app.css", "app.mjs", "map.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"].map((n) => [n, read("site", n)]));
 const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, read("lib", n)]));
@@ -30,11 +38,11 @@ const walk = (base, dir) => {
     else if (!e.name.endsWith(".md")) extraFiles[rel] = readFileSync(join(base, rel));
   }
 };
-const hasMap = existsSync(MAP_FILE) && existsSync(VENDOR);
+const hasMap = mapFiles.length > 0 && existsSync(VENDOR);
 if (hasMap) {
   walk(join(root, "site"), "map");
   walk(join(root, ".cache", "map"), "vendor");
-  extraFiles["map/band.pmtiles"] = readFileSync(MAP_FILE);
+  for (const [id, file] of mapFiles) extraFiles[`map/region-${id}.pmtiles`] = readFileSync(file);
   extraFiles["map/layers-dark.json"] = JSON.stringify(tintDark(JSON.parse(extraFiles["map/layers-dark.json"]))) + "\n";
 }
 
@@ -42,7 +50,7 @@ const plan = planBuild({
   siteFiles, libFiles, routeFeatures, extraFiles,
   driveTimes: existsSync(join(root, "data", "drive-times.json")) ? JSON.parse(read("data", "drive-times.json")) : undefined,
   closures: existsSync(join(root, "data", "closures.json")) ? JSON.parse(read("data", "closures.json")) : undefined,
-  parades: JSON.parse(read("data", "parades.json")),
+  parades,
   siteConfig: JSON.parse(read("data", "site.json")),
   builtIso: new Date().toISOString(),
 });

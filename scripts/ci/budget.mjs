@@ -22,7 +22,12 @@ function measure(dir) {
     return { path: path === "./" ? "index.html" : path, raw: b.length, gz: gzipSync(b, { level: 9 }).length };
   };
   const pre = list("PRECACHE"); // "./" is index.html, so it is counted once
-  const core = pre.filter((p) => !(p === "index.html" && pre.includes("./"))).map(size);
+  // A phone saves the shared core and the data of the region it picked: the largest region counts.
+  const regionMatch = sw.match(/const REGIONS = (\{.*?\});\r?\n/s);
+  const regions = regionMatch ? JSON.parse(regionMatch[1]) : {};
+  const regionData = Object.values(regions).map((files) => files.map(([p]) => p).filter((p) => p.startsWith("data/") && existsSync(join(dir, p))).map(size));
+  const largest = regionData.sort((x, y) => y.reduce((s, f) => s + f.gz, 0) - x.reduce((s, f) => s + f.gz, 0))[0] ?? [];
+  const core = [...pre.filter((p) => !(p === "index.html" && pre.includes("./"))).map(size), ...largest];
   const extra = list("EXTRA").map(([p]) => p).filter((p) => existsSync(join(dir, p))).map(size);
   const sum = (files, k) => files.reduce((s, f) => s + f[k], 0);
   return { core, extra, raw: sum(core, "raw"), gz: sum(core, "gz"), extraGz: sum(extra, "gz") };

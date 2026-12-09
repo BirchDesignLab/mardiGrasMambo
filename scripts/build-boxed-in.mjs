@@ -13,11 +13,14 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { extractRoads } from "../lib/osm-pbf.mjs";
+import { readPerRegion } from "../lib/region-files.mjs";
 import { boxedInStreets } from "../lib/boxed-in-build.mjs";
 
 const MARGIN_KM = 2;
 const root = fileURLToPath(new URL("..", import.meta.url));
-const input = process.argv[2] ?? `${root}.cache/osm/mississippi-latest.osm.pbf`;
+// A state file given on the command line is used for every region; otherwise each region's own.
+const input = process.argv[2] ?? null;
+const { regions } = JSON.parse(readFileSync(`${root}data/parades.json`, "utf8"));
 const dir = `${root}data/routes/`;
 
 const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".geojson")).sort() : [];
@@ -27,23 +30,14 @@ if (routes.length === 0) {
   process.exit(0);
 }
 
-let state;
+let found;
 try {
-  state = readFileSync(input);
-} catch {
-  console.error("state file not found; see the top of scripts/build-street-extract.mjs for where to get it");
+  found = readPerRegion(root, routes, regions, MARGIN_KM, (state, bbox) => extractRoads(state, bbox), input);
+} catch (e) {
+  console.error(e.message);
   process.exit(1);
 }
-
-const all = routes.flatMap((r) => r.feature.geometry.coordinates);
-const pad = (MARGIN_KM * 1000) / 111320;
-const bbox = [
-  Math.min(...all.map((c) => c[1])) - pad,
-  Math.min(...all.map((c) => c[0])) - pad * 1.2,
-  Math.max(...all.map((c) => c[1])) + pad,
-  Math.max(...all.map((c) => c[0])) + pad * 1.2,
-];
-const roads = extractRoads(state, bbox);
+const roads = found.flat();
 console.log(`${roads.length} roads read`);
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
