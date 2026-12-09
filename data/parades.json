@@ -180,6 +180,11 @@
       "name": "WXXV 2026 Jeep-A-Gras report",
       "kind": "news",
       "url": "https://www.wxxv25.com/?p=2953007"
+    },
+    "cmt-2027-season": {
+      "name": "Coastal Mississippi Tourism 2027 season list, carried by Breaking Travel News",
+      "kind": "tourism",
+      "url": "https://www.breakingtravelnews.com/news/article/coastal-mississippi-rolls-out-its-2027-mardi-gras-season-with-parades-krewe/"
     }
   },
   "parades": [
@@ -258,6 +263,15 @@
             "wxxv-2026"
           ],
           "checked": "2026-11-23"
+        },
+        "2027": {
+          "date": "2027-01-09",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "cmt-2027-season"
+          ],
+          "checked": "2026-12-09"
         }
       }
     },
@@ -294,6 +308,15 @@
             "cta-maps-2026"
           ],
           "checked": "2026-11-23"
+        },
+        "2027": {
+          "date": "2027-01-23",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "cmt-2027-season"
+          ],
+          "checked": "2026-12-09"
         }
       }
     },
@@ -331,6 +354,15 @@
           ],
           "checked": "2026-11-23",
           "note": "One list gives 1:30 pm."
+        },
+        "2027": {
+          "date": "2027-01-23",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "cmt-2027-season"
+          ],
+          "checked": "2026-12-09"
         }
       }
     },
@@ -488,7 +520,7 @@
           "sources": [
             "calb-parade"
           ],
-          "checked": "2026-11-23",
+          "checked": "2026-12-09",
           "note": "The organiser's page is headed 2027 and gives this date, though one line still calls it the 2026 parade. No time is given."
         }
       }
@@ -644,7 +676,7 @@
           "sources": [
             "nereids-site"
           ],
-          "checked": "2026-11-24"
+          "checked": "2026-12-09"
         }
       }
     },
@@ -766,6 +798,17 @@
           ],
           "checked": "2026-11-23",
           "note": "The city map also prints 1:00 pm."
+        },
+        "2027": {
+          "date": "2027-02-06",
+          "time": "12:00",
+          "status": "confirmed",
+          "sources": [
+            "second-liners-site",
+            "cmt-2027-season"
+          ],
+          "checked": "2026-12-09",
+          "note": "Lineup at 10 am. The krewe announces a new route for 2027, posted only as a map image; the route shown is the earlier one until that map is read."
         }
       }
     },
@@ -809,10 +852,11 @@
           "time": null,
           "status": "reported",
           "sources": [
-            "neptune-site"
+            "neptune-site",
+            "cmt-2027-season"
           ],
-          "checked": "2026-11-23",
-          "note": "The krewe's site marks this date; the parade and its time are not stated."
+          "checked": "2026-12-09",
+          "note": "The krewe's site marks this date and the tourism list calls it a night parade. No time is stated."
         }
       }
     },
@@ -857,7 +901,7 @@
           "sources": [
             "chandygras"
           ],
-          "checked": "2026-11-23",
+          "checked": "2026-12-09",
           "note": "An event page says the parade rolls at 2 pm that day."
         }
       }
@@ -939,7 +983,7 @@
           "sources": [
             "diamondhead-city"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         }
       }
     },
@@ -1011,6 +1055,15 @@
             "wlox-2026"
           ],
           "checked": "2026-11-23"
+        },
+        "2027": {
+          "date": "2027-02-07",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "cmt-2027-season"
+          ],
+          "checked": "2026-12-09"
         }
       }
     },
@@ -1086,6 +1139,15 @@
             "gcw-seahorse-2026"
           ],
           "checked": "2026-11-23"
+        },
+        "2027": {
+          "date": "2027-02-08",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "cmt-2027-season"
+          ],
+          "checked": "2026-12-09"
         }
       }
     },
@@ -1131,7 +1193,7 @@
           "sources": [
             "msgcca"
           ],
-          "checked": "2026-11-23",
+          "checked": "2026-12-09",
           "note": "Downtown Biloxi."
         }
       }
@@ -1169,6 +1231,15 @@
             "gcw-real-people-2026"
           ],
           "checked": "2026-11-23"
+        },
+        "2027": {
+          "date": "2027-02-09",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "cmt-2027-season"
+          ],
+          "checked": "2026-12-09"
         }
       }
     },
@@ -1213,10 +1284,11 @@
           "time": null,
           "status": "reported",
           "sources": [
-            "gcw-pawseidon-2026"
+            "gcw-pawseidon-2026",
+            "cmt-2027-season"
           ],
-          "checked": "2026-11-23",
-          "note": "A news recap gives this date."
+          "checked": "2026-12-09",
+          "note": "A news recap and the tourism list give this date."
         }
       }
     }

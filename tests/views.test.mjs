@@ -489,6 +489,14 @@ test("dayView: a day with no parades, a day with no times", () => {
   assert.doesNotMatch(untimedOnly, /day-strip/);
 });
 
+test("dayView: a reported parade with no time says when it has rolled before", () => {
+  const rows = paradeRows({ ...dayData, parades: [parade("x6", { name: "Sixth", years: { "2027": { date: "2027-02-06", time: null, status: "reported", sources: ["s1"], checked: "2026-11-02" } } })] }, 2027, "2026-11-23");
+  const h = dayView({ day: dayInfo(rows, "2027-02-06"), config });
+  assert.match(h, /Time not published:/);
+  assert.match(h, /<span class="usual">historically 1:00 pm<\/span>/);
+  assert.doesNotMatch(h, /day-strip/);
+});
+
 test("listView: date headings and See the day links", () => {
   const h = listView({ rows: dayRows, cities: [], tags: [], filters, year: 2027, config });
   // the h1 carries the year, so day headings leave it off

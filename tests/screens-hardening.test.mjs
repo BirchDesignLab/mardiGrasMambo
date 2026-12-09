@@ -51,7 +51,8 @@ test("a published time is never marked usual; a reported date with no time stays
   const rows = paradeRows(data, 2027, "2027-01-01");
   assert.equal(rows.find((r) => r.id === "p").timeIsUsual, false);
   const q = rows.find((r) => r.id === "q");
-  assert.equal(q.timeText, "Time not published");
+  assert.equal(q.timeText, "Time not published (historically 1:00 pm)");
+  assert.equal(q.historicTimeText, "1:00 pm");
   assert.equal(q.timeIsUsual, false);
 });
 
