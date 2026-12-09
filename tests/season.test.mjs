@@ -9,11 +9,11 @@ const byId = (rows, id) => rows.find((r) => r.id === id);
 
 test("2027 counts, first and last", () => {
   const rows = season(data, 2027);
-  assert.equal(rows.length, 26);
+  assert.equal(rows.length, 27);
   const s = summary(rows);
   assert.deepEqual(
     { total: s.total, confirmed: s.confirmed, reported: s.reported, expected: s.expected },
-    { total: 26, confirmed: 6, reported: 9, expected: 11 },
+    { total: 27, confirmed: 7, reported: 9, expected: 11 },
   );
   assert.equal(rows[0].date, "2027-01-02");
   assert.equal(rows[0].id, "moss-point-kings");
@@ -48,7 +48,7 @@ test("2026 keeps entry dates; krewe-of-kids expected", () => {
 test("2028 all expected, weekdays match 2026", () => {
   const r28 = season(data, 2028);
   const r26 = season(data, 2026);
-  assert.equal(r28.length, 26);
+  assert.equal(r28.length, 27);
   for (const r of r28) {
     assert.equal(r.status, "expected", r.id);
     assert.equal(weekdayOf(r.date), weekdayOf(byId(r26, r.id).date), r.id);
