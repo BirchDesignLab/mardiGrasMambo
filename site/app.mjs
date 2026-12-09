@@ -171,7 +171,9 @@ function render() {
     });
     return;
   }
-  if (!wanted || route.view === "regions") {
+  // Throw bingo and where I parked need no region; everything else does.
+  const regionFree = route.view === "bingo" || route.view === "parked";
+  if ((!wanted && !regionFree) || route.view === "regions") {
     renderCount++;
     mapHandle?.destroy();
     mapHandle = null;

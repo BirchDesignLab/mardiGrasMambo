@@ -25,6 +25,8 @@ import { dayHash } from "../../lib/links.mjs";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const PORT = 4199;
 const BASE = `http://localhost:${PORT}/`;
+// The Coast by its address: with three regions listed, the bare address shows the picker first.
+const COAST = `${BASE}#/r/coast`;
 const SLOW_BUDGET_MS = 6000; // list on screen, slow 4G, 4x slower CPU
 const data = JSON.parse(readFileSync(`${root}data/parades.json`, "utf8"));
 const parades = data.parades;
@@ -115,7 +117,7 @@ try {
     await tab.send("Network.emulateNetworkConditions", SLOW_4G);
     await tab.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     const start = Date.now();
-    await tab.send("Page.navigate", { url: BASE });
+    await tab.send("Page.navigate", { url: COAST });
     const rows = await tab.waitFor(LIST_READY, 30000);
     const ms = Date.now() - start;
     const bytes = await tab.eval(`[...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
@@ -132,7 +134,7 @@ try {
   for (const d of DEVICES) {
     const tab = await chrome.newTab();
     await emulate(tab, d);
-    await tab.send("Page.navigate", { url: BASE });
+    await tab.send("Page.navigate", { url: COAST });
     const rows = await tab.waitFor(LIST_READY, 15000);
     await sleep(300);
     const list = await tab.eval(SCREEN_FACTS);

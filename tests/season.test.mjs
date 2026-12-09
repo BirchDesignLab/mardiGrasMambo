@@ -4,7 +4,10 @@ import { readFileSync } from "node:fs";
 import { season, summary } from "../lib/season.mjs";
 import { weekdayOf } from "../lib/carnival.mjs";
 
-const data = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+// The Coast's parades: these tests pin its dates and counts. The other regions come from parsed
+// schedules and change with them.
+const all = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+const data = { ...all, parades: all.parades.filter((p) => p.region === "ms-coast") };
 const byId = (rows, id) => rows.find((r) => r.id === id);
 
 test("2027 counts, first and last", () => {

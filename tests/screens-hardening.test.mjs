@@ -72,7 +72,7 @@ test("a real expected 2027 row carries last season's date, label and sources", (
   assert.equal(row.lastSeason.dateText, "Sat, Jan 3, 2026");
   assert.equal(row.lastSeason.statusLabel, "Expected");
   assert.ok(row.lastSeason.sourceLinks.length > 0);
-  assert.equal(row.lastSeason.checkedText, "Mon, Nov 23, 2026");
+  assert.equal(row.lastSeason.checkedText, "Wed, Dec 9, 2026");
 });
 
 test("listView shows each row's date and how far off it is", () => {

@@ -41,7 +41,7 @@ test("names from the Coast lists match the right parades", () => {
 test("a name is only matched inside its own region, and a town's name alone matches nothing", () => {
   const index = buildIndex(data, aliases);
   assert.deepEqual(matchName("Krewe of Neptune", "la-nola", index), { id: null });
-  assert.deepEqual(matchName("Krewe of Little Rascals", "la-nola", index), { id: null });
+  assert.deepEqual(matchName("Krewe of Gemini", "la-nola", index), { id: null });
   assert.deepEqual(matchName("Biloxi Lighted Boat Parade", "ms-coast", index), { id: null });
   assert.deepEqual(matchName("Krewe of the Pearl parade", "ms-coast", index), { id: null });
 });

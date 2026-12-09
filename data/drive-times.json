@@ -1,5 +1,5 @@
 {
-  "built": "2026-11-24",
+  "built": "2026-12-09",
   "method": "Shortest road route at typical speeds, no traffic.",
   "attribution": "(c) OpenStreetMap contributors",
   "towns": {
@@ -58,6 +58,58 @@
     "Waveland": [
       -89.37207,
       30.28536
+    ],
+    "Abita Springs": [
+      -90.03758,
+      30.47853
+    ],
+    "Bush": [
+      -89.90007,
+      30.6088
+    ],
+    "Chalmette": [
+      -89.96294,
+      29.94279
+    ],
+    "Covington": [
+      -90.10105,
+      30.47535
+    ],
+    "Folsom": [
+      -90.1873,
+      30.63019
+    ],
+    "Kenner": [
+      -90.24178,
+      29.99423
+    ],
+    "Madisonville": [
+      -90.15702,
+      30.40436
+    ],
+    "Mandeville": [
+      -90.06575,
+      30.35823
+    ],
+    "Metairie": [
+      -90.15054,
+      29.98999
+    ],
+    "New Orleans": [
+      -90.06295,
+      29.95747
+    ],
+    "Pearl River": [
+      -89.7484,
+      30.37603
+    ],
+    "Slidell": [
+      -89.78117,
+      30.27519
+    ],
+    "Mobile": [
+      -88.04375,
+      30.69135
     ]
   },
   "pairs": {
@@ -424,6 +476,270 @@
     "Vancleave|Waveland": {
       "miles": 58.6,
       "minutes": 60
+    },
+    "Abita Springs|Bush": {
+      "miles": 16.3,
+      "minutes": 25
+    },
+    "Abita Springs|Chalmette": {
+      "miles": 53.9,
+      "minutes": 55
+    },
+    "Abita Springs|Covington": {
+      "miles": 4.2,
+      "minutes": 10
+    },
+    "Abita Springs|Folsom": {
+      "miles": 16.1,
+      "minutes": 25
+    },
+    "Abita Springs|Kenner": {
+      "miles": 43.2,
+      "minutes": 50
+    },
+    "Abita Springs|Madisonville": {
+      "miles": 11.1,
+      "minutes": 20
+    },
+    "Abita Springs|Mandeville": {
+      "miles": 8.9,
+      "minutes": 15
+    },
+    "Abita Springs|Metairie": {
+      "miles": 37.7,
+      "minutes": 45
+    },
+    "Abita Springs|New Orleans": {
+      "miles": 44.6,
+      "minutes": 50
+    },
+    "Abita Springs|Pearl River": {
+      "miles": 19.6,
+      "minutes": 30
+    },
+    "Abita Springs|Slidell": {
+      "miles": 24.1,
+      "minutes": 30
+    },
+    "Bush|Chalmette": {
+      "miles": 55.6,
+      "minutes": 60
+    },
+    "Bush|Covington": {
+      "miles": 20.4,
+      "minutes": 30
+    },
+    "Bush|Folsom": {
+      "miles": 32.3,
+      "minutes": 45
+    },
+    "Bush|Kenner": {
+      "miles": 59.4,
+      "minutes": 70
+    },
+    "Bush|Madisonville": {
+      "miles": 27.4,
+      "minutes": 40
+    },
+    "Bush|Mandeville": {
+      "miles": 25.1,
+      "minutes": 35
+    },
+    "Bush|Metairie": {
+      "miles": 53.9,
+      "minutes": 65
+    },
+    "Bush|New Orleans": {
+      "miles": 58.7,
+      "minutes": 65
+    },
+    "Bush|Pearl River": {
+      "miles": 20.6,
+      "minutes": 25
+    },
+    "Bush|Slidell": {
+      "miles": 28.2,
+      "minutes": 35
+    },
+    "Chalmette|Covington": {
+      "miles": 56.5,
+      "minutes": 55
+    },
+    "Chalmette|Folsom": {
+      "miles": 68.1,
+      "minutes": 70
+    },
+    "Chalmette|Kenner": {
+      "miles": 20.1,
+      "minutes": 30
+    },
+    "Chalmette|Madisonville": {
+      "miles": 45,
+      "minutes": 55
+    },
+    "Chalmette|Mandeville": {
+      "miles": 41.6,
+      "minutes": 50
+    },
+    "Chalmette|Metairie": {
+      "miles": 14.7,
+      "minutes": 25
+    },
+    "Chalmette|New Orleans": {
+      "miles": 7.7,
+      "minutes": 15
+    },
+    "Chalmette|Pearl River": {
+      "miles": 35.6,
+      "minutes": 35
+    },
+    "Chalmette|Slidell": {
+      "miles": 27.8,
+      "minutes": 30
+    },
+    "Covington|Folsom": {
+      "miles": 12.5,
+      "minutes": 20
+    },
+    "Covington|Kenner": {
+      "miles": 40.7,
+      "minutes": 45
+    },
+    "Covington|Madisonville": {
+      "miles": 7.1,
+      "minutes": 15
+    },
+    "Covington|Mandeville": {
+      "miles": 10.1,
+      "minutes": 15
+    },
+    "Covington|Metairie": {
+      "miles": 35.2,
+      "minutes": 40
+    },
+    "Covington|New Orleans": {
+      "miles": 42.1,
+      "minutes": 50
+    },
+    "Covington|Pearl River": {
+      "miles": 23.7,
+      "minutes": 35
+    },
+    "Covington|Slidell": {
+      "miles": 26.6,
+      "minutes": 30
+    },
+    "Folsom|Kenner": {
+      "miles": 52.4,
+      "minutes": 60
+    },
+    "Folsom|Madisonville": {
+      "miles": 18.7,
+      "minutes": 30
+    },
+    "Folsom|Mandeville": {
+      "miles": 21.6,
+      "minutes": 30
+    },
+    "Folsom|Metairie": {
+      "miles": 46.8,
+      "minutes": 55
+    },
+    "Folsom|New Orleans": {
+      "miles": 53.8,
+      "minutes": 65
+    },
+    "Folsom|Pearl River": {
+      "miles": 42.1,
+      "minutes": 50
+    },
+    "Folsom|Slidell": {
+      "miles": 38,
+      "minutes": 45
+    },
+    "Kenner|Madisonville": {
+      "miles": 37.9,
+      "minutes": 45
+    },
+    "Kenner|Mandeville": {
+      "miles": 34.5,
+      "minutes": 40
+    },
+    "Kenner|Metairie": {
+      "miles": 7.9,
+      "minutes": 10
+    },
+    "Kenner|New Orleans": {
+      "miles": 14.3,
+      "minutes": 20
+    },
+    "Kenner|Pearl River": {
+      "miles": 48.6,
+      "minutes": 50
+    },
+    "Kenner|Slidell": {
+      "miles": 40.8,
+      "minutes": 45
+    },
+    "Madisonville|Mandeville": {
+      "miles": 7.6,
+      "minutes": 15
+    },
+    "Madisonville|Metairie": {
+      "miles": 32.4,
+      "minutes": 40
+    },
+    "Madisonville|New Orleans": {
+      "miles": 39.3,
+      "minutes": 45
+    },
+    "Madisonville|Pearl River": {
+      "miles": 32.7,
+      "minutes": 35
+    },
+    "Madisonville|Slidell": {
+      "miles": 29.3,
+      "minutes": 35
+    },
+    "Mandeville|Metairie": {
+      "miles": 28.9,
+      "minutes": 35
+    },
+    "Mandeville|New Orleans": {
+      "miles": 35.9,
+      "minutes": 40
+    },
+    "Mandeville|Pearl River": {
+      "miles": 25.2,
+      "minutes": 30
+    },
+    "Mandeville|Slidell": {
+      "miles": 21.5,
+      "minutes": 25
+    },
+    "Metairie|New Orleans": {
+      "miles": 9,
+      "minutes": 15
+    },
+    "Metairie|Pearl River": {
+      "miles": 43.1,
+      "minutes": 45
+    },
+    "Metairie|Slidell": {
+      "miles": 35.5,
+      "minutes": 40
+    },
+    "New Orleans|Pearl River": {
+      "miles": 38.7,
+      "minutes": 40
+    },
+    "New Orleans|Slidell": {
+      "miles": 30.7,
+      "minutes": 35
+    },
+    "Pearl River|Slidell": {
+      "miles": 7.7,
+      "minutes": 15
     }
   }
 }

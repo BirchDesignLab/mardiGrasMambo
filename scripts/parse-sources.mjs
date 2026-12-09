@@ -1,7 +1,7 @@
 // Reads the schedule sources (lib/parsers/index.mjs), runs each one's parser, matches the names to
 // parade ids, and prints what it found: per source, the candidates, how many matched a parade,
 // and the names that matched none (each a possible new parade, for a person to look at).
-// Changes no data file; the agreement rules and the weekly pull request come later.
+// Changes no data file; scripts/agree-sources.mjs applies the agreement rules.
 //
 // Usage:
 //   node scripts/parse-sources.mjs                    every source, a short report
@@ -11,8 +11,9 @@
 //   node scripts/parse-sources.mjs --json             candidates, matches and routes as JSON
 //   node scripts/parse-sources.mjs --list             the sources, without reading them
 import { readFileSync } from "node:fs";
-import { SOURCES, runParser } from "../lib/parsers/index.mjs";
-import { matchCandidates, checkAliases } from "../lib/parsers/match.mjs";
+import { SOURCES } from "../lib/parsers/index.mjs";
+import { checkAliases } from "../lib/parsers/match.mjs";
+import { readSources } from "../lib/read-sources.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -54,53 +55,8 @@ if (flag("--list")) {
   process.exit(0);
 }
 
-const USER_AGENT = "MardiGrasMambo-parse-sources/1 (+https://github.com/BirchDesignLab/mardiGrasMambo)";
-const TIMEOUT_MS = 30000;
-const MAX_BYTES = 15 * 1024 * 1024;
-
-async function fetchPage(url, format) {
-  const res = await fetch(url, {
-    redirect: "follow",
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-    // A real language: the council's site answers 404 to fetch's default of "*".
-    headers: { "user-agent": USER_AGENT, "accept-language": "en-US,en;q=0.8", accept: format === "pdf" ? "application/pdf,*/*;q=0.8" : "text/html,application/xhtml+xml,*/*;q=0.8" },
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const bytes = Buffer.from(await res.arrayBuffer());
-  if (bytes.length > MAX_BYTES) throw new Error("too large");
-  if (format === "pdf") {
-    if (bytes.subarray(0, 5).toString("latin1") !== "%PDF-") throw new Error("not a PDF");
-    return new Uint8Array(bytes);
-  }
-  const text = bytes.toString("utf8");
-  if (/<title>\s*(attention required|just a moment)/i.test(text)) throw new Error("refused by the site's bot protection");
-  return text;
-}
-
 const today = new Date().toISOString().slice(0, 10);
-const results = [];
-for (const s of sources) {
-  const url = urlArg ?? s.url;
-  const entry = { id: s.id, name: s.name, kind: s.kind, region: s.region, url };
-  if (!s.parse) {
-    entry.state = "not read";
-    entry.why = s.why;
-    results.push(entry);
-    continue;
-  }
-  try {
-    const page = await fetchPage(url, s.format);
-    const { candidates, routes } = runParser(s, page, { read: today, year: yearArg ? Number(yearArg) : null });
-    const m = matchCandidates(candidates, data, aliases);
-    Object.assign(entry, { state: "read", candidates: m.candidates, matched: m.matched, unmatched: m.unmatched, ambiguous: m.ambiguous, routes });
-  } catch (e) {
-    const c = e?.cause?.code;
-    entry.state = "failed";
-    entry.why = e?.name === "TimeoutError" ? "timed out" : c ? `network error (${c})` : e.message;
-  }
-  results.push(entry);
-  console.error(`${s.id}: ${entry.state}`);
-}
+const results = await readSources({ sources, data, aliases, today, url: urlArg ?? null, year: yearArg ? Number(yearArg) : null, log: (l) => console.error(l) });
 
 if (flag("--json")) {
   process.stdout.write(JSON.stringify({ read: today, sources: results }, null, 1) + "\n");
