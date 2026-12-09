@@ -255,6 +255,24 @@ After changing a definition, run `node scripts/trace-routes.mjs`, then `node scr
 | `turnstileSiteKey` | The bot check's site key, or `null` for no bot check. |
 | `timeZone` | An IANA zone name. Calendar files need its rules in `lib/ics.mjs`; the sun side assumes US Central time (see [how-it-works.md](how-it-works.md#use-it-for-another-region)). |
 
+## `data/aliases.json`
+
+Other names the schedule sources use for a parade, for `scripts/parse-sources.mjs`. Hand-edited.
+
+```json
+{
+  "version": 1,
+  "aliases": { "pine-island": ["MKOPI"] }
+}
+```
+
+| Field | Rule |
+|---|---|
+| key | A parade `id`. |
+| value | A non-empty list of names as a source writes them. |
+
+Most names need no alias: before comparing, the parser takes out case, accents, apostrophes, numbers and filler words ("Krewe of", "Mardi Gras", "Parade"), and a name matches when all its words are in a parade's name, or the other way round, within the same region. Add an alias only when the report lists a known parade as a possible new one. A name that matches nothing is reported, never added.
+
 ## Generated files
 
 **`data/routes/<group>.geojson`.** One GeoJSON line per route group. Its properties carry the group, town, year, review state, direction, each leg with its length, the total length, a hash of the definition it came from, and the OpenStreetMap attribution. `scripts/build-boxed-in.mjs` adds `boxedIn` (the boxed-in streets, their total length and their own review state). `scripts/build-sit-down.mjs` adds `sitDown` (benches and named places). Rerun the scripts instead of editing.
