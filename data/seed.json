@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "towns": {
+    "al-mobile": {
+      "Mobile": { "city": "Mobile", "county": "Mobile" }
+    },
+    "la-nola": {
+      "New Orleans": { "city": "New Orleans", "county": "Orleans" },
+      "Uptown New Orleans": { "city": "New Orleans", "county": "Orleans" },
+      "French Quarter": { "city": "New Orleans", "county": "Orleans" },
+      "Marigny": { "city": "New Orleans", "county": "Orleans" },
+      "Mid-City": { "city": "New Orleans", "county": "Orleans" },
+      "New Orleans East": { "city": "New Orleans", "county": "Orleans" },
+      "Metairie": { "city": "Metairie", "county": "Jefferson" },
+      "Kenner": { "city": "Kenner", "county": "Jefferson" },
+      "Chalmette": { "city": "Chalmette", "county": "St. Bernard" },
+      "Slidell": { "city": "Slidell", "county": "St. Tammany" },
+      "Covington": { "city": "Covington", "county": "St. Tammany" },
+      "Mandeville": { "city": "Mandeville", "county": "St. Tammany" },
+      "Madisonville": { "city": "Madisonville", "county": "St. Tammany" },
+      "Abita Springs": { "city": "Abita Springs", "county": "St. Tammany" },
+      "Pearl River": { "city": "Pearl River", "county": "St. Tammany" },
+      "Bush": { "city": "Bush", "county": "St. Tammany" },
+      "Folsom": { "city": "Folsom", "county": "St. Tammany" }
+    }
+  },
+  "skip": ["Mardi Gras Indians"],
+  "names": {
+    "Joe CainSociety": "Joe Cain Society"
+  }
+}

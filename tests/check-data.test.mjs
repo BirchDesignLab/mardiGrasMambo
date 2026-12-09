@@ -66,9 +66,9 @@ test("fixture is clean", () => {
   assert.deepEqual(checkData(fixture()), []);
 });
 
-test("real data is clean and has 27 parades", () => {
+test("real data is clean and has 148 parades", () => {
   assert.deepEqual(checkData(real), []);
-  assert.equal(real.parades.length, 27);
+  assert.equal(real.parades.length, 148);
 });
 
 test("never throws on junk", () => {

@@ -9,10 +9,13 @@
 //   node scripts/agree-sources.mjs --source nola-council --url <this year's page>
 //   node scripts/agree-sources.mjs --year 2027             the season, for lists that give no year
 //   node scripts/agree-sources.mjs --from parsed.json      use a saved `parse-sources.mjs --json`
+//   node scripts/agree-sources.mjs --seed                  first add the parades the data lacks
+//                                                          (lib/seed.mjs, data/seed.json)
 //   node scripts/agree-sources.mjs --write                 make the changes
 import { readFileSync, writeFileSync } from "node:fs";
 import { SOURCES } from "../lib/parsers/index.mjs";
-import { checkAliases } from "../lib/parsers/match.mjs";
+import { checkAliases, matchCandidates } from "../lib/parsers/match.mjs";
+import { seedParades } from "../lib/seed.mjs";
 import { readSources } from "../lib/read-sources.mjs";
 import { agree, agreeReport } from "../lib/agree.mjs";
 import { checkData } from "../lib/check-data.mjs";
@@ -33,11 +36,8 @@ const dataFile = new URL("../data/parades.json", import.meta.url);
 const raw = readFileSync(dataFile, "utf8");
 const crlf = raw.includes("\r\n");
 const text = raw.replace(/\r\n/g, "\n");
-const data = JSON.parse(text);
+let data = JSON.parse(text);
 const aliases = JSON.parse(readFileSync(new URL("../data/aliases.json", import.meta.url), "utf8")).aliases;
-const aliasProblems = checkAliases(aliases, data);
-if (aliasProblems.length) fail(aliasProblems.join("\n"));
-
 const only = value("--source");
 const urlArg = value("--url");
 const yearArg = value("--year");
@@ -52,8 +52,12 @@ if (from) {
   const saved = JSON.parse(readFileSync(from, "utf8"));
   read = saved.read;
   results = saved.sources.filter((s) => !only || s.id === only);
-  // A saved file from before `projected` existed: take the flag from the source list.
-  for (const r of results) r.projected = r.projected ?? !!SOURCES.find((s) => s.id === r.id)?.projected;
+  // A saved file from before `projected` and `seed` existed: take them from the source list.
+  for (const r of results) {
+    const s = SOURCES.find((x) => x.id === r.id);
+    r.projected = r.projected ?? !!s?.projected;
+    r.seed = r.seed ?? s?.seed ?? null;
+  }
 } else {
   const sources = only ? SOURCES.filter((s) => s.id === only) : SOURCES;
   if (!sources.length) fail(`no source "${only}"; known: ${SOURCES.map((s) => s.id).join(", ")}`);
@@ -62,19 +66,46 @@ if (from) {
 }
 for (const r of results) if (r.state !== "read") console.error(`${r.id}: ${r.state}: ${r.why}`);
 
+const table = JSON.parse(readFileSync(new URL("../data/seed.json", import.meta.url), "utf8"));
+let seeded = { added: [], held: [] };
+if (flag("--seed")) {
+  seeded = seedParades({ data, results, seed: table, aliases });
+  data = seeded.data;
+}
+// An alias may name a parade seeding has just added, so the table is checked now.
+const aliasProblems = checkAliases(aliases, data);
+if (aliasProblems.length) fail(aliasProblems.join("\n"));
+
+// Match every candidate again: a saved reading was matched against older data, and seeding adds
+// parades.
+for (const r of results) {
+  if (r.state !== "read") continue;
+  const fixed = r.candidates.map(({ match, ...c }) => ({ ...c, name: table.names?.[c.name] ?? c.name }));
+  Object.assign(r, matchCandidates(fixed, data, aliases));
+}
+
 const outcome = agree({ data, results, read });
+outcome.unmatched = outcome.unmatched.filter((u) => !(table.skip ?? []).includes(u.name));
 console.log(`Agreement rules over ${results.filter((r) => r.state === "read").length} sources, read ${read}.\n`);
+if (flag("--seed")) {
+  console.log(`New parades (${seeded.added.length})`);
+  for (const a of seeded.added) console.log(`  ${a.id}: ${a.name} (${a.source})`);
+  if (seeded.held.length) console.log(`\nNot added, for a person (${seeded.held.length})`);
+  for (const h of seeded.held) console.log(`  ${h.source}: ${h.name}: ${h.why}`);
+  console.log("");
+}
 console.log(agreeReport(outcome));
 
+const newParadeIds = seeded.added.map((a) => a.id);
 if (!flag("--write")) {
-  if (outcome.changes.length) console.log("\nNothing written. Run again with --write to make these changes.");
+  if (outcome.changes.length || newParadeIds.length) console.log("\nNothing written. Run again with --write to make these changes.");
   process.exit(0);
 }
-if (!outcome.changes.length) process.exit(0);
+if (!outcome.changes.length && !newParadeIds.length) process.exit(0);
 
 const problems = checkData(outcome.data);
 if (problems.length) fail(`Not written: the data checker refuses the result:\n${problems.map((p) => `  ${p.where}: ${p.problem}`).join("\n")}`);
 const paradeIds = [...new Set(outcome.changes.map((c) => c.id))];
-const out = editData(text, outcome.data, { paradeIds, sourceIds: outcome.addedSources });
+const out = editData(text, outcome.data, { paradeIds, sourceIds: outcome.addedSources, newParadeIds });
 writeFileSync(dataFile, crlf ? out.replace(/\n/g, "\r\n") : out);
-console.log(`\nWrote data/parades.json: ${outcome.changes.length} changes to ${paradeIds.length} parades.`);
+console.log(`\nWrote data/parades.json: ${newParadeIds.length} new parades, ${outcome.changes.length} changes to ${paradeIds.length} parades.`);

@@ -132,6 +132,7 @@ A slot says when a parade usually rolls, so a season with no published date stil
 | Type | Fields | Example |
 |---|---|---|
 | `nth-weekday` | `month` 1 to 12, `n` 1 to 5, `weekday` (`sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`) | `{ "type": "nth-weekday", "month": 1, "n": 1, "weekday": "sat" }`: the first Saturday of January. |
+| `date` | `month` 1 to 12, `day`. A fixed day; December belongs to the season after it | `{ "type": "date", "month": 1, "day": 6 }`: Twelfth Night, whatever the weekday. |
 | `offset` | `days`, a whole number counted from Fat Tuesday | `{ "type": "offset", "days": 0 }` is Fat Tuesday. `-3` is the Saturday before. `5` is the Sunday after. |
 
 Fat Tuesday is worked out from Easter, so offsets follow the carnival calendar every year without edits.
@@ -296,6 +297,27 @@ Most names need no alias: before comparing, the parser takes out case, accents, 
 - A date off the parade's slot is written only from a Confirmed source or when two sources give it, with a `slotException` saying which. Otherwise it is held.
 - Nothing is removed. A parade a list leaves out is reported; a name that matches no parade is reported as a possible new parade.
 - `checked` moves to the day of the reading when a source the season already cites still gives the same date. A new page gets its own entry in `sources`, named after the source and the season.
+
+### Seeding new parades
+
+`node scripts/agree-sources.mjs --seed` first adds the parades a schedule lists and the data lacks (`lib/seed.mjs`), then applies the rules above, which write their seasons. Only sources marked `seed` in `lib/parsers/index.mjs` seed, lowest number first, so the list with the cleanest names and places sets each entry. A new parade gets:
+
+- an `id` and title from the name ("Order of Inca parade"), with the region's slug added when the id is taken;
+- its town and county from `data/seed.json`;
+- a slot from the date (January 6 keeps its day; everything else counts from Fat Tuesday), so later seasons are Expected without edits;
+- its usual time, route name and the parade it follows, each from the strongest source that gives one;
+- `night` when it starts at 4 pm or later, or when the parade it follows does; else `day`;
+- `organiser: null` and a route of `none` with the route's name in the note, until a route is traced.
+
+## `data/seed.json`
+
+The hand-kept part of seeding.
+
+| Field | Rule |
+|---|---|
+| `towns` | Per region, each place as a source writes it, with the `city` shown and the `county` it is in. A place not listed is held for a person, never guessed. |
+| `skip` | Names a schedule lists that are not parades. |
+| `names` | Spellings to fix before matching ("Joe CainSociety" from a PDF's spacing). |
 
 ## Generated files
 

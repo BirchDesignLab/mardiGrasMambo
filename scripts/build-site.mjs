@@ -13,18 +13,19 @@ const BAND = join(root, ".cache", "map", "band");
 // One map file per region: .cache/map/band/region-<id>-z15.pmtiles. The Coast's first cut (11-23-26)
 // is still read under its old name, band-z15.pmtiles.
 const parades = JSON.parse(read("data", "parades.json"));
-// Only regions with parades: a map for a region the page does not list yet is left out.
-const withParades = new Set(parades.parades.map((p) => p.region));
-const mapFiles = Object.keys(parades.regions).filter((id) => withParades.has(id))
-  .map((id) => [id, [join(BAND, `region-${id}-z15.pmtiles`), ...(id === "ms-coast" ? [join(BAND, "band-z15.pmtiles")] : [])].find(existsSync)])
-  .filter(([, file]) => file);
-
 const siteFiles = Object.fromEntries(["index.html", "app.css", "app.mjs", "map.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"].map((n) => [n, read("site", n)]));
 const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, read("lib", n)]));
 const routeFeatures = {};
 for (const f of readdirSync(join(root, "data", "routes")).filter((f) => f.endsWith(".geojson")).sort()) {
   routeFeatures[f.replace(/\.geojson$/, "")] = JSON.parse(read("data", "routes", f));
 }
+
+// Only regions with a traced route: a phone that picks a region with nothing to draw is spared
+// its map file.
+const drawn = new Set(parades.parades.filter((p) => p.route?.group && routeFeatures[p.route.group]).map((p) => p.region));
+const mapFiles = Object.keys(parades.regions).filter((id) => drawn.has(id))
+  .map((id) => [id, [join(BAND, `region-${id}-z15.pmtiles`), ...(id === "ms-coast" ? [join(BAND, "band-z15.pmtiles")] : [])].find(existsSync)])
+  .filter(([, file]) => file);
 
 // The map: style layers from the repo; the library, font and map file from the local cache
 // (see site/map/README.md for why they are not committed). All copied as they are, except the

@@ -231,6 +231,21 @@
       "name": "WXXV 2026 Shoe-Be-Boozie report",
       "kind": "news",
       "url": "https://www.wxxv25.com/krewe-of-shoe-be-boozie-box-parade-rolling-in-gulfport/"
+    },
+    "visit-mobile-2027": {
+      "name": "Visit Mobile, Mardi Gras schedule (PDF) (2027)",
+      "kind": "tourism",
+      "url": "https://assets.simpleviewinc.com/simpleview/image/upload/v1/clients/mobilebay/Mardi_Gras_Schedule_2027_online_1__91dbe797-fc31-4b45-8195-4ed19008aac4.pdf"
+    },
+    "neworleans-com-2027": {
+      "name": "New Orleans & Company, parade schedule (2027)",
+      "kind": "tourism",
+      "url": "https://www.neworleans.com/events/holidays-seasonal/mardi-gras/mardi-gras-parade-schedule"
+    },
+    "nola-council-2026": {
+      "name": "New Orleans City Council, Carnival parade order (2026)",
+      "kind": "city",
+      "url": "https://council.nola.gov/news/january-2026/city-council-shares-important-information-regardin/"
     }
   },
   "parades": [
@@ -269,7 +284,7 @@
             "wxxv-2026",
             "cm-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         }
       }
     },
@@ -308,7 +323,7 @@
             "wlox-2026",
             "wxxv-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         },
         "2027": {
           "date": "2027-01-09",
@@ -442,7 +457,8 @@
           "time": "15:00",
           "status": "reported",
           "sources": [
-            "wxxv-shoe-2026"
+            "wxxv-shoe-2026",
+            "wxxv-2026"
           ],
           "checked": "2026-12-09",
           "slotException": "Rolled 10 days before Mardi Gras in 2026 and 17 days before in 2027; the slot follows 2027."
@@ -493,7 +509,7 @@
             "wlox-2026",
             "wxxv-2026"
           ],
-          "checked": "2026-11-23",
+          "checked": "2026-12-09",
           "note": "Listed as 11 am to 3 pm."
         }
       }
@@ -529,7 +545,7 @@
           "sources": [
             "wlox-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         }
       }
     },
@@ -604,7 +620,7 @@
             "wlox-2026",
             "wxxv-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         },
         "2027": {
           "date": "2027-01-30",
@@ -651,7 +667,7 @@
             "wlox-2026",
             "wxxv-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         }
       }
     },
@@ -686,7 +702,7 @@
           "sources": [
             "wlox-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         }
       }
     },
@@ -723,7 +739,7 @@
             "wxxv-2026",
             "cm-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         }
       }
     },
@@ -760,7 +776,7 @@
             "wxxv-2026",
             "cm-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         },
         "2027": {
           "date": "2027-01-31",
@@ -1031,7 +1047,7 @@
             "wlox-2026",
             "wxxv-jcca-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         }
       }
     },
@@ -1145,9 +1161,10 @@
           "time": "12:00",
           "status": "reported",
           "sources": [
-            "wlox-2026"
+            "wlox-2026",
+            "wxxv-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         },
         "2027": {
           "date": "2027-02-07",
@@ -1229,9 +1246,10 @@
           "status": "reported",
           "sources": [
             "wlox-2026",
-            "gcw-seahorse-2026"
+            "gcw-seahorse-2026",
+            "wxxv-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         },
         "2027": {
           "date": "2027-02-08",
@@ -1323,7 +1341,7 @@
             "wlox-2026",
             "gcw-real-people-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         },
         "2027": {
           "date": "2027-02-09",
@@ -1368,9 +1386,10 @@
           "status": "reported",
           "sources": [
             "wlox-2026",
-            "gcw-pawseidon-2026"
+            "gcw-pawseidon-2026",
+            "wxxv-2026"
           ],
-          "checked": "2026-11-23"
+          "checked": "2026-12-09"
         },
         "2027": {
           "date": "2027-02-14",
@@ -1382,6 +1401,4243 @@
           ],
           "checked": "2026-12-09",
           "note": "A news recap and the tourism list give this date."
+        }
+      }
+    },
+    {
+      "id": "societe-des-champs-elysee",
+      "name": "Societe Des Champs Elysee parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 6
+      },
+      "usualTime": "19:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-06",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-joan-of-arc",
+      "name": "Krewe of Joan of Arc parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 6
+      },
+      "usualTime": "19:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-06",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "phunny-phorty-phellows",
+      "name": "Phunny Phorty Phellows parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 6
+      },
+      "usualTime": "19:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-06",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "funky-uptown-krewe",
+      "name": "Funky Uptown Krewe parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 6
+      },
+      "usualTime": "19:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-06",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "fools-of-misrule",
+      "name": "Fools of Misrule parade",
+      "region": "la-nola",
+      "city": "Covington",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "usualTime": "16:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "mande-kings-day",
+      "name": "Mande Kings Day parade",
+      "region": "la-nola",
+      "city": "Mandeville",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "usualTime": "15:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-mosaique",
+      "name": "Krewe Mosaique parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "usualTime": "18:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-09",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-chewbacchus",
+      "name": "Krewe of Chewbacchus parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "usualTime": "19:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-16",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-boheme",
+      "name": "Krewe Boheme parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -18
+      },
+      "usualTime": "19:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-22",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-titans",
+      "name": "Krewe of Titans parade",
+      "region": "la-nola",
+      "city": "Slidell",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -18
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-du-vieux",
+      "name": "Krewe du Vieux parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-23",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewedelusion",
+      "name": "Krewedelusion parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": null,
+      "follows": "krewe-du-vieux",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-23",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-poseidon",
+      "name": "Krewe of Poseidon parade",
+      "region": "la-nola",
+      "city": "Slidell",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "18:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-little-rascals",
+      "name": "Krewe of Little Rascals parade",
+      "region": "la-nola",
+      "city": "Metairie",
+      "counties": [
+        "Jefferson"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "12:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-antheia",
+      "name": "Krewe of Antheia parade",
+      "region": "la-nola",
+      "city": "Slidell",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "13:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "tit-rex",
+      "name": "'tit Rəx parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "16:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-24",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "pearl-river-lions",
+      "name": "Pearl River Lions parade",
+      "region": "la-nola",
+      "city": "Pearl River",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "13:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-nefertiti",
+      "name": "Krewe of Nefertiti parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "13:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-24",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-cork",
+      "name": "Krewe of Cork parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "15:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-29",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-excalibur",
+      "name": "Krewe of Excalibur parade",
+      "region": "la-nola",
+      "city": "Metairie",
+      "counties": [
+        "Jefferson"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-oshun",
+      "name": "Krewe of Oshun parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "17:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown A route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-06",
+          "time": "17:00",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-01-29",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-cleopatra",
+      "name": "Krewe of Cleopatra parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:00",
+      "follows": "krewe-of-oshun",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown B route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-06",
+          "time": "18:00",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-01-29",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-eve",
+      "name": "Krewe of Eve parade",
+      "region": "la-nola",
+      "city": "Mandeville",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "19:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "magical-krewe-of-mad-hatters",
+      "name": "Magical Krewe of Mad Hatters parade",
+      "region": "la-nola",
+      "city": "Metairie",
+      "counties": [
+        "Jefferson"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "17:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-pontchartrain",
+      "name": "Krewe of Pontchartrain parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "11:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown B route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-07",
+          "time": "11:30",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-01-30",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "legion-of-mars",
+      "name": "Legion of Mars parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "11:45",
+      "follows": "krewe-of-pontchartrain",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown B route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-07",
+          "time": "11:45",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-01-30",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-choctaw",
+      "name": "Krewe of Choctaw parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:00",
+      "follows": "legion-of-mars",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown B route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-07",
+          "time": "12:00",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-01-30",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-freret",
+      "name": "Krewe of Freret parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown B route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-07",
+          "time": "12:30",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-01-30",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "sparta-society",
+      "name": "The Sparta Society parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "17:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown C route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-07",
+          "time": "17:30",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-01-30",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-pygmalion",
+      "name": "Krewe of Pygmalion parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:15",
+      "follows": "sparta-society",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown A route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-07",
+          "time": null,
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-01-30",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-bilge",
+      "name": "Krewe of Bilge parade",
+      "region": "la-nola",
+      "city": "Slidell",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-mona-lisa-and-moonpie",
+      "name": "The Krewe of Mona Lisa and MoonPie parade",
+      "region": "la-nola",
+      "city": "Slidell",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "19:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-tchefuncte",
+      "name": "Krewe of Tchefuncte parade",
+      "region": "la-nola",
+      "city": "Madisonville",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-olympia",
+      "name": "Krewe of Olympia parade",
+      "region": "la-nola",
+      "city": "Covington",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "knights-of-nemesis",
+      "name": "Knights of Nemesis parade",
+      "region": "la-nola",
+      "city": "Chalmette",
+      "counties": [
+        "St. Bernard"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "13:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-barkus",
+      "name": "Krewe of Barkus parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "13:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-31",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "mystic-krewe-of-femme-fatale",
+      "name": "The Mystic Krewe of Femme Fatale parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "11:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown A route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-08",
+          "time": "11:00",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-01-31",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-carrollton",
+      "name": "Krewe of Carrollton parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "12:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown C route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-08",
+          "time": "12:30",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-01-31",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-king-arthur",
+      "name": "Krewe of King Arthur parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "13:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown C route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-08",
+          "time": "13:30",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-01-31",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-dionysus",
+      "name": "Krewe of Dionysus parade",
+      "region": "la-nola",
+      "city": "Slidell",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "13:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-push-mow",
+      "name": "Krewe of Push Mow parade",
+      "region": "la-nola",
+      "city": "Abita Springs",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "14:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-symphony",
+      "name": "Krewe of Symphony parade",
+      "region": "la-nola",
+      "city": "Metairie",
+      "counties": [
+        "Jefferson"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -7
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-druids",
+      "name": "Krewe of Druids parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -6
+      },
+      "usualTime": "18:15",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown C route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-11",
+          "time": "18:15",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-03",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-alla",
+      "name": "Krewe of Alla parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -6
+      },
+      "usualTime": "18:45",
+      "follows": "krewe-of-druids",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown C route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-11",
+          "time": "18:45",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-03",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "knights-of-chaos",
+      "name": "Knights of Chaos parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "usualTime": "16:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown A route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-12",
+          "time": "16:30",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-04",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "knights-of-babylon",
+      "name": "Knights of Babylon parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "usualTime": "17:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown A route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-12",
+          "time": "17:30",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-04",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-muses",
+      "name": "Krewe of Muses parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "usualTime": "18:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown C route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-12",
+          "time": "18:00",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-04",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-bosom-buddies",
+      "name": "Krewe of Bosom Buddies parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "11:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-05",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-hermes",
+      "name": "Krewe of Hermes parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "17:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown C route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-13",
+          "time": "17:30",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-05",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-detat",
+      "name": "Krewe d'Etat parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown C route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-13",
+          "time": "18:30",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-05",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-morpheus",
+      "name": "Krewe of Morpheus parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "19:00",
+      "follows": "krewe-detat",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown C route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-13",
+          "time": "19:00",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-05",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-selene",
+      "name": "Krewe of Selene parade",
+      "region": "la-nola",
+      "city": "Slidell",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-iris",
+      "name": "Krewe of Iris parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "11:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown D route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-14",
+          "time": "11:00",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-06",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-tucks",
+      "name": "Krewe of Tucks parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown B route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-14",
+          "time": "12:30",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-06",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-endymion",
+      "name": "Krewe of Endymion parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "16:15",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Mid-City route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-14",
+          "time": "16:15",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-06",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-bush",
+      "name": "Krewe of Bush parade",
+      "region": "la-nola",
+      "city": "Bush",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "09:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-isis",
+      "name": "Krewe of Isis parade",
+      "region": "la-nola",
+      "city": "Kenner",
+      "counties": [
+        "Jefferson"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "17:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-athena",
+      "name": "Krewe of Athena parade",
+      "region": "la-nola",
+      "city": "Metairie",
+      "counties": [
+        "Jefferson"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "17:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-okeanos",
+      "name": "Krewe of Okeanos parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "11:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown C route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-15",
+          "time": "11:00",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-07",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-mid-city",
+      "name": "Krewe of Mid-City parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "11:45",
+      "follows": "krewe-of-okeanos",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown C route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-15",
+          "time": "11:45",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-07",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-thoth",
+      "name": "Krewe of Thoth parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "12:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown E route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-15",
+          "time": "12:00",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-07",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-bacchus",
+      "name": "Krewe of Bacchus parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "17:15",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown B route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-15",
+          "time": "17:15",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-07",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-centurions",
+      "name": "Krewe of Centurions parade",
+      "region": "la-nola",
+      "city": "Metairie",
+      "counties": [
+        "Jefferson"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-atlas",
+      "name": "Krewe of Atlas parade",
+      "region": "la-nola",
+      "city": "Metairie",
+      "counties": [
+        "Jefferson"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": null,
+      "follows": "krewe-of-centurions",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-proteus",
+      "name": "Krewe of Proteus parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "17:15",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown A route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-16",
+          "time": "17:15",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-08",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-orpheus",
+      "name": "Krewe of Orpheus parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown B route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-16",
+          "time": "18:00",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-08",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-argus",
+      "name": "Krewe of Argus parade",
+      "region": "la-nola",
+      "city": "Metairie",
+      "counties": [
+        "Jefferson"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "11:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-elks-jeffersonians",
+      "name": "Krewe of Elks Jeffersonians parade",
+      "region": "la-nola",
+      "city": "Metairie",
+      "counties": [
+        "Jefferson"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": null,
+      "follows": "krewe-of-argus",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-zulu",
+      "name": "Krewe of Zulu parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "08:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Central City route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-17",
+          "time": "08:00",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-09",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-rex",
+      "name": "Krewe of Rex parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "10:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown F route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-17",
+          "time": "10:30",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-09",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-elks-orleans",
+      "name": "Krewe of Elks Orleans parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": null,
+      "follows": "krewe-of-rex",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown G route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-17",
+          "time": null,
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-09",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-crescent-city",
+      "name": "Krewe of Crescent City parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": null,
+      "follows": "krewe-of-elks-orleans",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Uptown G route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-17",
+          "time": null,
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
+        },
+        "2027": {
+          "date": "2027-02-09",
+          "time": null,
+          "status": "reported",
+          "sources": [
+            "neworleans-com-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "covington-lions-club",
+      "name": "Covington Lions Club parade",
+      "region": "la-nola",
+      "city": "Covington",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "10:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-bogue-fayala",
+      "name": "Krewe of Bogue Fayala parade",
+      "region": "la-nola",
+      "city": "Covington",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": null,
+      "follows": "covington-lions-club",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "krewe-of-folsom",
+      "name": "Krewe of Folsom parade",
+      "region": "la-nola",
+      "city": "Folsom",
+      "counties": [
+        "St. Tammany"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "14:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "years": {}
+    },
+    {
+      "id": "conde-cavaliers",
+      "name": "Conde Cavaliers parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -18
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-22",
+          "time": "18:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "bayport-parading-society",
+      "name": "Bayport Parading Society parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "14:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-23",
+          "time": "14:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "mystic-dj-riders",
+      "name": "Mystic DJ Riders parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "14:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-23",
+          "time": "14:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "pharaohs",
+      "name": "Pharaohs parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-23",
+          "time": "18:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "conde-explorers",
+      "name": "Conde Explorers parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "19:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-23",
+          "time": "19:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-polka-dots",
+      "name": "Order of Polka Dots parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -12
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-28",
+          "time": "18:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-inca",
+      "name": "Order of Inca parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-29",
+          "time": "18:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "mobile-mystics",
+      "name": "Mobile Mystics parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "13:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-30",
+          "time": "13:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "mobile-mystical-revelers",
+      "name": "Mobile Mystical Revelers parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "13:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-30",
+          "time": "13:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "mobile-mystical-friends",
+      "name": "Mobile Mystical Friends parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "14:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-30",
+          "time": "14:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "maids-of-mirth",
+      "name": "Maids of Mirth parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route G on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-30",
+          "time": "18:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-butterfly-maidens",
+      "name": "Order of Butterfly Maidens parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "19:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-30",
+          "time": "19:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-marry-mates",
+      "name": "Krewe of Marry Mates parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "19:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-30",
+          "time": "19:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "neptunes-daughters",
+      "name": "Neptune's Daughters parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-31",
+          "time": "18:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-isis",
+      "name": "Order of Isis parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "19:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-01-31",
+          "time": "19:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-venus",
+      "name": "Order of Venus parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -8
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-01",
+          "time": "18:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-many-faces",
+      "name": "Order of Many Faces parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -8
+      },
+      "usualTime": "19:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-01",
+          "time": "19:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-lashes",
+      "name": "Order of LaShe's parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -7
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-02",
+          "time": "18:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-olympia",
+      "name": "Order of Olympia parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -7
+      },
+      "usualTime": "19:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-02",
+          "time": "19:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "mystic-stripers-society",
+      "name": "Mystic Stripers Society parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-04",
+          "time": "18:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "crewe-of-columbus",
+      "name": "Crewe of Columbus parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-05",
+          "time": "18:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "floral",
+      "name": "Floral parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-06",
+          "time": "12:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "knights-of-mobile",
+      "name": "Knights of Mobile parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-06",
+          "time": "12:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "mobile-mystical-ladies",
+      "name": "Mobile Mystical Ladies parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "13:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-06",
+          "time": "13:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-angels",
+      "name": "Order of Angels parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "13:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-06",
+          "time": "13:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-saint-jude",
+      "name": "Krewe of Saint Jüdë parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-06",
+          "time": "14:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "mystics-of-time",
+      "name": "Mystics of Time parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "17:45",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route H on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-06",
+          "time": "17:45",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "king-elexis-i-motorcade",
+      "name": "King Elexis I Motorcade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route E on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-07",
+          "time": "14:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "joe-cain-marchers",
+      "name": "Joe Cain Marchers",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-07",
+          "time": "14:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "joe-cain-society",
+      "name": "Joe Cain Society parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "15:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-07",
+          "time": "15:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "le-krewe-de-bienville",
+      "name": "Le Krewe de Bienville parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "17:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-07",
+          "time": "17:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-de-secondline",
+      "name": "Krewe de Secondline parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "17:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-07",
+          "time": "17:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-kahos",
+      "name": "Order of Kahos parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "18:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-07",
+          "time": "18:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "king-felix-iii-and-floral",
+      "name": "King Felix III & Floral parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "11:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-08",
+          "time": "11:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "mlk-business-and-civic-organization",
+      "name": "MLK Business & Civic Organization parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "14:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route D on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-08",
+          "time": "14:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "mlk-monday-mystics",
+      "name": "MLK Monday Mystics parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "14:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route D on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-08",
+          "time": "14:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "northside-merchants",
+      "name": "Northside Merchants parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "15:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route D on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-08",
+          "time": "15:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "infant-mystics",
+      "name": "Infant Mystics parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route F on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-08",
+          "time": "18:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-doves",
+      "name": "Order of Doves parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "19:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route F on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-08",
+          "time": "19:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-athena",
+      "name": "Order of Athena parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "10:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-09",
+          "time": "10:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "knights-of-revelry",
+      "name": "Knights of Revelry parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "12:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-09",
+          "time": "12:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "king-felix-iii",
+      "name": "King Felix III parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-09",
+          "time": "13:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "comic-cowboys",
+      "name": "Comic Cowboys parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-09",
+          "time": "13:30",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "mamga-mammoth",
+      "name": "MAMGA Mammoth parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "14:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route B on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-09",
+          "time": "14:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "order-of-myths",
+      "name": "Order of Myths parade",
+      "region": "al-mobile",
+      "city": "Mobile",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "18:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route C on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-09",
+          "time": "18:00",
+          "status": "reported",
+          "sources": [
+            "visit-mobile-2027"
+          ],
+          "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "nomtoc",
+      "name": "N.O.M.T.O.C. parade",
+      "region": "la-nola",
+      "city": "New Orleans",
+      "counties": [
+        "Orleans"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "10:45",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Westbank route on the published schedule. Not drawn here yet."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-14",
+          "time": "10:45",
+          "status": "confirmed",
+          "sources": [
+            "nola-council-2026"
+          ],
+          "checked": "2026-12-09"
         }
       }
     }

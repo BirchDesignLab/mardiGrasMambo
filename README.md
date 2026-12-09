@@ -152,8 +152,9 @@ The page code names no place. Regions, counties, towns and the tagline live in t
 
 Everything above is built and tested. **It is not live yet.**
 
-- **Dates.** Most 2027 dates are still Expected, because most organisers have not published yet. `npm run season` shows the count today. They get rechecked as the season's pages go up.
-- **Routes.** Every parade but one has a traced route. A traced line is marked unreviewed until someone who knows the route has checked it, and until then the page says so.
+- **Dates.** Most 2027 dates on the Coast are still Expected, because most organisers have not published yet. `npm run season` shows the count today. They get rechecked as the season's pages go up.
+- **New Orleans and Mobile.** Their parades come from the published schedules by script (`scripts/agree-sources.mjs --seed`), with no hand typing: 76 in the New Orleans area and 45 in Mobile. Their routes are not drawn yet, and Baldwin County's towns are still to come.
+- **Routes.** Every Coast parade but one has a traced route. A traced line is marked unreviewed until someone who knows the route has checked it, and until then the page says so.
 - **Report form.** Built and tested; hidden until its worker has an address.
 - **Not built yet.** Sightings from the route, estimated times shown as a window, and parking reports.
 
