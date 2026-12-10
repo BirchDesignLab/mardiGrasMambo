@@ -165,6 +165,19 @@ test("pairBlock: not busy or no result gives nothing; values are escaped", () =>
   assert.match(h, /&lt;i&gt;&quot;q&quot;&lt;\/i&gt;/);
 });
 
+test("pairBlock: usual times are marked, and a gap between two of them says so", () => {
+  const d = dayInfo(rows, "2027-01-30");
+  const usual = (id) => ({ ...row(id), timeIsUsual: true });
+  const both = pairBlock({ day: d, pair: ["early", "late"], result: doubleHeader(usual("early"), usual("late"), drive) });
+  assert.equal((both.match(/<small>usual time<\/small>/g) ?? []).length, 2);
+  assert.match(both, /<p class="note">Both are usual times, not published for 2027\.<\/p>/);
+  const one = pairBlock({ day: d, pair: ["early", "late"], result: doubleHeader(usual("early"), row("late"), drive) });
+  assert.equal((one.match(/<small>usual time<\/small>/g) ?? []).length, 1);
+  assert.doesNotMatch(one, /Both are usual times/);
+  const none = pairBlock({ day: d, pair: ["early", "late"], result: doubleHeader(row("early"), row("late"), drive) });
+  assert.doesNotMatch(none, /usual time/);
+});
+
 import { dayView } from "../lib/views.mjs";
 
 test("dayView: a late parade's timeline shows its own times, and one roll time gives no NaN", () => {

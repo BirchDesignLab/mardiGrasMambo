@@ -55,6 +55,7 @@ tmp/
 !/docs/*.md
 !worker/README.md
 !site/map/README.md
+!site/fonts/README.md
 !scripts/README.md
 !/.github/pull_request_template.md
 

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, dayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView,
+  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView,
 } from "../lib/views.mjs";
 
 const EM = String.fromCharCode(0x2014);
@@ -73,8 +73,9 @@ test("listView: filter form, rows, statuses", () => {
   assert.match(h, /status status-confirmed/);
   assert.doesNotMatch(h, /status-reported|Reported/);
   assert.match(h, /status status-expected/);
-  assert.match(h, /<small>usual time<\/small>/);
-  assert.match(h, /<strong>Time<\/strong><small>not published<\/small>/);
+  // only a published time is set in the heavy type; a usual time is plain, with its words
+  assert.match(h, /<span class="t-plain">[^<]+<\/span><small>usual time<\/small>/);
+  assert.match(h, /<small>Time not published<\/small><span class="t-plain">historically 1:00 pm<\/span>/);
   assert.match(h, /Gulfport/);
 });
 
@@ -84,10 +85,13 @@ test("listView: the next parade, counted down beside its date and label, and the
   assert.match(h, /3 parades in 3 towns, Sat, Jan 30 to Sun, Jan 31\./);
   const next = h.match(/<a class="next"[\s\S]*?<\/a>/)[0];
   assert.match(next, /href="#\/p\/a"/);
-  assert.match(next, /<strong>68<\/strong><span>days<\/span>/);
-  assert.match(next, /Sat, Jan 30, 12:00 pm/);
+  assert.match(h, /<p class="count" aria-hidden="true"><strong>68<\/strong><span>days to the next parade<\/span><\/p>/);
+  assert.match(next, /<span class="sr">Next parade, In 68 days: <\/span><b>Sat, Jan 30<\/b>/);
+  assert.match(next, /<strong>12:00 pm<\/strong>/);
   assert.match(next, /status status-confirmed">Confirmed</);
-  assert.match(h, /<div class="ribbon" aria-hidden="true">/);
+  // the season as a calendar: a day with parades links to its day page, or to its one parade
+  assert.match(h, /<section class="season-cal" aria-labelledby="season-h">/);
+  assert.match(h, /<div class="time-key" role="note">/);
 });
 
 test("listView: filters on are counted, and the panel stays open while choosing", () => {
@@ -167,7 +171,9 @@ test("paradeView: expected row shows last season", () => {
   const row = byId("c");
   assert.equal(row.status, "expected");
   const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
-  assert.match(h, /<strong class="time">[^<]+<\/strong><span class="usual">usual time<\/span>/);
+  // a usual time is not published: plain type, never the large published style
+  assert.match(h, /<span class="t-plain">[^<]+<\/span><span class="usual">usual time<\/span>/);
+  assert.doesNotMatch(h, /<strong class="time">/);
   assert.match(h, /No source has published this date yet\./);
   assert.match(h, /Last season \(2026\): Sat, Feb 7, 2026, 11:00 am, Confirmed\./);
   assert.match(h, /href="https:\/\/example\.org\/2"/);
@@ -449,7 +455,7 @@ const dayRows = paradeRows(dayData, 2027, "2026-11-23");
 test("dayView: heading, summary, strip as a list, untimed, closing lines", () => {
   const day = dayInfo(dayRows, "2027-02-06");
   const h = dayView({ day, config, pairBlock: "<p>PAIR</p>" });
-  assert.match(h, /<h1>Sat, Feb 6, 2027<\/h1>/);
+  assert.match(h, /<h1><span class="sr">Sat, Feb 6, 2027<\/span><span class="big-date" aria-hidden="true"><span class="dow">Saturday<\/span><span class="md">Feb 6<\/span><\/span><\/h1>/);
   assert.match(h, /3 parades in 3 towns/);
   assert.match(h, /<ol class="day-strip">/);
   assert.equal((h.match(/<li/g) ?? []).length, 3); // two timed, one untimed
@@ -499,7 +505,7 @@ test("dayView: a reported parade with no time says when it has rolled before", (
   const rows = paradeRows({ ...dayData, parades: [parade("x6", { name: "Sixth", years: { "2027": { date: "2027-02-06", time: null, status: "reported", sources: ["s1"], checked: "2026-11-02" } } })] }, 2027, "2026-11-23");
   const h = dayView({ day: dayInfo(rows, "2027-02-06"), config });
   assert.match(h, /Time not published:/);
-  assert.match(h, /<span class="usual">historically 1:00 pm<\/span>/);
+  assert.match(h, /<small>Time not published<\/small><span class="t-plain">historically 1:00 pm<\/span>/);
   assert.doesNotMatch(h, /day-strip/);
 });
 
@@ -561,4 +567,31 @@ test("paradeView: the krewe's card and places open during the parade, each with 
   assert.doesNotMatch(plain, /The krewe<\/h2>|Open during the parade<\/h2>|krewe-card|add-place/, "nothing without data, no forms without an inbox");
   const old = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null, krewe: { ...krewe, lastSeasonYear: 2026 } });
   assert.match(old, /From the krewe, for the 2026 season:/);
+});
+
+test("todayView: no parades today names the next one, with its day", () => {
+  const next = dayRows.find((r) => r.date === "2027-02-06");
+  const h = todayView({ day: dayInfo(dayRows, "2027-03-03"), nowMinutes: 600, next });
+  assert.match(h, /<h1>Today<\/h1>/);
+  assert.match(h, /No parades today\./);
+  assert.match(h, /The next is Sat, Feb 6, in 75 days\./);
+  assert.match(h, /href="#\/day\/2027-02-06"/);
+  assert.match(todayView({ day: dayInfo(dayRows, "2027-03-03"), nowMinutes: 600 }), /No more parades this season\./);
+  assert.match(h, /href="#\/bingo"/);
+  assert.match(h, /href="#\/parked"/);
+});
+
+test("todayView: still to roll first, then no time, then earlier; never says rolling now", () => {
+  const h = todayView({ day: dayInfo(dayRows, "2027-02-06"), nowMinutes: 13 * 60 });
+  assert.match(h, /<span class="sr">Today, Sat, Feb 6, 2027<\/span>/);
+  assert.match(h, /3 parades in 3 towns/);
+  const later = h.indexOf("Still to roll today");
+  const untimed = h.indexOf("<h2>Time not published</h2>");
+  const earlier = h.indexOf("Set for earlier today");
+  assert.ok(later > 0 && later < untimed && untimed < earlier);
+  assert.ok(h.indexOf('href="#/p/x2"') < untimed); // 4:00 pm is still to come at 1:00 pm
+  assert.ok(h.indexOf('href="#/p/x1"') > earlier); // 11:00 am was set for earlier
+  assert.doesNotMatch(h, /rolling now|is rolling|live/i);
+  assert.match(h, /Check each parade&#39;s source on the day\./);
+  assert.ok(!h.includes(EM));
 });

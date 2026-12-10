@@ -78,3 +78,7 @@ test("dayHash", () => {
   assert.equal(dayHash("2027-01-30"), "#/day/2027-01-30");
   assert.equal(dayHash("2027-01-30", ["a", "b"]), "#/day/2027-01-30/a+b");
 });
+
+test("parseHash: today", () => {
+  assert.deepEqual(parseHash("#/today"), { view: "today" });
+});

@@ -89,7 +89,9 @@ export async function showMap(container, { region, feature, spot, sightings, par
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const band = await loadBand(region);
   const { maplibre } = shared;
-  const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
+  // The page's own choice when the visitor made one with the header switch, else the phone's.
+  const chosen = document.documentElement.getAttribute("data-theme");
+  const dark = chosen ? chosen === "dark" : window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
   const coords = feature.geometry.coordinates;
   const bounds = routeBox(coords); // the same box the map file is cut to
   const style = mapStyle({

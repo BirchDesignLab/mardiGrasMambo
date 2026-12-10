@@ -1,7 +1,8 @@
 // CI: what a phone downloads on its first visit, against a budget.
 // "First visit" is exactly the list the service worker saves for offline use (PRECACHE in
 // dist/sw.js). The map and its code are saved after that, one by one, and are counted apart:
-// they are not in the repo, so CI builds without them.
+// they are not in the repo, so CI builds without them. The fonts are core files when the build has
+// them (dist/fonts/*.woff2 in PRECACHE); when it does not, a fixed reserve is added to the core total.
 // With BASE_DIST set to another build (main's), shows what this change adds or saves.
 // Build first: npm run build
 //   node scripts/ci/budget.mjs
@@ -12,6 +13,9 @@ import { fileURLToPath } from "node:url";
 import { publish, kb, bar } from "./publish.mjs";
 
 const BUDGET_GZ_KB = 150; // everything needed to work offline, gzipped
+// The two web fonts are not in the repo, so CI builds without them. They belong to the offline core,
+// so a build without them keeps this much of the budget free for them (two woff2 files, already compressed).
+const FONT_RESERVE_KB = 45;
 const dist = fileURLToPath(new URL("../../dist/", import.meta.url));
 
 function measure(dir) {
@@ -28,9 +32,11 @@ function measure(dir) {
   const regionData = Object.values(regions).map((files) => files.map(([p]) => p).filter((p) => p.startsWith("data/") && existsSync(join(dir, p))).map(size));
   const largest = regionData.sort((x, y) => y.reduce((s, f) => s + f.gz, 0) - x.reduce((s, f) => s + f.gz, 0))[0] ?? [];
   const core = [...pre.filter((p) => !(p === "index.html" && pre.includes("./"))).map(size), ...largest];
+  const fonts = pre.some((p) => /^fonts\/.*\.woff2$/.test(p));
+  const reserve = fonts ? 0 : FONT_RESERVE_KB * 1024;
   const extra = list("EXTRA").map(([p]) => p).filter((p) => existsSync(join(dir, p))).map(size);
   const sum = (files, k) => files.reduce((s, f) => s + f[k], 0);
-  return { core, extra, raw: sum(core, "raw"), gz: sum(core, "gz"), extraGz: sum(extra, "gz") };
+  return { core, extra, raw: sum(core, "raw"), gz: sum(core, "gz") + reserve, reserve, extraGz: sum(extra, "gz") };
 }
 
 const now = measure(dist);
@@ -44,9 +50,11 @@ const gone = base ? base.core.filter((f) => !now.core.some((n) => n.path === f.p
 const md = [
   "## Phone budget",
   "",
-  `To work with no signal a phone saves **${kb(now.gz)} KB** gzipped (${kb(now.raw)} KB raw, ${now.core.length} files) of a **${BUDGET_GZ_KB} KB** budget: ${ok ? "within budget" : "**over budget**"}.`,
+  `To work with no signal a phone saves **${kb(now.gz - now.reserve)} KB** gzipped (${kb(now.raw)} KB raw, ${now.core.length} files) of a **${BUDGET_GZ_KB} KB** budget: ${ok ? "within budget" : "**over budget**"}.`,
   "",
-  `\`${bar(now.gz / 1024 / BUDGET_GZ_KB, 30)}\` ${Math.round((now.gz / 1024 / BUDGET_GZ_KB) * 100)}% used`,
+  now.reserve ? `The fonts are not in this build; ${FONT_RESERVE_KB} KB is reserved for them. The budget is checked against ${kb(now.gz)} KB.` : "",
+  "",
+  `\`${bar(now.gz / 1024 / BUDGET_GZ_KB, 30)}\`${Math.round((now.gz / 1024 / BUDGET_GZ_KB) * 100)}% used`,
   "",
   base ? `Against main: **${signed(now.gz - base.gz)}** gzipped (main: ${kb(base.gz)} KB).` : "",
   "",

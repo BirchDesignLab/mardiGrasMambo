@@ -53,7 +53,7 @@ flowchart LR
 |---|---|---|
 | Once a year | Cut the coast's streets out of the state file, trace every route, work out boxed-in streets, places to sit and drive times. Commit the results. | `scripts/`, writing into `data/` |
 | Every build | Copy the page and the browser modules, write the data as JSON, stamp a version, fill the service worker's file lists. | `npm run build`, into `dist/` |
-| On the phone | Read the saved data and draw the screens. Location, compass, parked spot and bingo card stay on the phone. | `site/`, `lib/` |
+| On the phone | Read the saved data and draw the screens. Location, compass, parked spot, bingo card and a light or dark choice stay on the phone. | `site/`, `lib/` |
 | When a report is sent | Check it, rate-limit it, file it in a private inbox for a person to read. | `worker/` |
 
 ## The page
@@ -78,6 +78,8 @@ The first visit installs a service worker. It saves two groups of files:
 A new version installs beside the old one and waits. It takes over only when you tap Reload, or when every tab of the old version has closed. The page never changes under your thumb.
 
 If a build has no map file, the page knows (the build says so in `build.json`) and shows routes in words only. It does not ask for a map it does not have.
+
+The two web fonts (small woff2 files, fetched like the map files and never committed) are part of the core when the build has them. A build without them uses system fonts, and the budget check keeps 45 KB free for them.
 
 ## How a route gets traced
 
@@ -163,6 +165,7 @@ The page code names no place. To run it for another carnival region:
 | Calendar time zone rules, if not US Central | `ZONES` in `lib/ics.mjs` (the build fails with a clear message if the zone is missing) |
 | Sun position time zone, if not US Central | `centralMoment` in `lib/sun.mjs`, which assumes US Central time today |
 | The offline map | Run `scripts/build-map-extract.mjs <build> --region <id>` after tracing; it cuts a band around that region's routes into `.cache/map/band/region-<id>-z15.pmtiles` |
+| The two web fonts | Fetched once by `scripts/fetch-fonts.mjs` into `.cache/fonts/`; the build copies them into `dist/fonts/`. See `site/fonts/README.md` |
 
 Boxed-in streets and places to sit need no change: they read the area around the traced routes themselves.
 

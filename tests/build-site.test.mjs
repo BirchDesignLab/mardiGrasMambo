@@ -137,7 +137,7 @@ test("every relative href and src in index.html names a planned file", () => {
 
 test("a build from the real repo files succeeds", () => {
   const siteFiles = {};
-  for (const n of ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg"]) siteFiles[n] = read(`site/${n}`);
+  for (const n of ["index.html", "theme.js", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg"]) siteFiles[n] = read(`site/${n}`);
   const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, read(`lib/${n}`)]));
   const routeFeatures = {};
   for (const f of readdirSync(new URL("../data/routes/", import.meta.url)).filter((f) => f.endsWith(".geojson"))) {
@@ -153,6 +153,12 @@ test("a build from the real repo files succeeds", () => {
   const html = files.get("index.html");
   assert.doesNotMatch(html, /Not official/i);
   assert.match(html, /href="#\/about"/);
+  // light or dark is set before the stylesheet draws anything, and works with no signal
+  assert.ok(files.has("theme.js"));
+  assert.ok(html.indexOf('src="theme.js"') < html.indexOf('href="app.css"'));
+  assert.match(files.get("sw.js"), /"theme\.js"/);
+  assert.match(html, /data-action="theme" aria-pressed="false"/);
+  assert.match(html, /href="#\/today" class="tab-today"/);
   for (const [path, text] of files) assert.ok(!text.includes(EM), `em dash in ${path}`);
   for (const r of [...html.matchAll(/\b(?:href|src)="([^"]*)"/g)].map((m) => m[1])
     .filter((r) => !r.startsWith("#") && !/^[a-z]+:/.test(r))) assert.ok(files.has(r), r);
