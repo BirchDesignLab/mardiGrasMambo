@@ -406,6 +406,11 @@
       "name": "Covington Police: Carnival in Covington parade route and safety information (2025)",
       "kind": "city",
       "url": "https://www.covla.com/news-from-cpd/carnival-in-covington-mardi-gras-parade-route-and-safety-information/"
+    },
+    "orange-beach-city-2027": {
+      "name": "City of Orange Beach: Mardi Gras parades (2027)",
+      "kind": "city",
+      "url": "https://orangebeachal.gov/427/Mardi-Gras"
     }
   },
   "parades": [
@@ -6598,12 +6603,12 @@
         "type": "offset",
         "days": -3
       },
-      "usualTime": "14:00",
+      "usualTime": "18:00",
       "follows": null,
       "route": {
         "status": "none",
         "group": null,
-        "note": "From Highway 161 and Perdido Beach Boulevard, in front of Publix, to the traffic light east of Phoenix West, per the tourism page."
+        "note": "In 2027 west to east on Perdido Beach Boulevard, from near Phoenix West to Hwy 161 in front of Publix, per the City of Orange Beach. (In 2026 it ran east to west.)"
       },
       "years": {
         "2026": {
@@ -6614,17 +6619,18 @@
             "bhamnow-2026"
           ],
           "checked": "2026-12-10",
-          "note": "Bham Now gives 2 pm; the tourism page calls it a night parade at 6 pm."
+          "note": "Bham Now gives 2 pm; the City of Orange Beach says the parade rolls at 6 pm each year."
         },
         "2027": {
           "date": "2027-02-06",
           "time": "18:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "orange-beach-city-2027",
             "gulf-shores-tourism-2027"
           ],
           "checked": "2026-12-10",
-          "note": "The tourism page's heading says Friday, February 5; its text says February 6, with the Marshals at 5:30 pm."
+          "note": "The city gives Saturday, February 6; the tourism page's heading says Friday, February 5."
         }
       }
     },
@@ -6664,11 +6670,13 @@
         "2027": {
           "date": "2027-02-08",
           "time": "18:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "orange-beach-city-2027",
             "gulf-shores-tourism-2027"
           ],
-          "checked": "2026-12-10"
+          "checked": "2026-12-10",
+          "note": "The float parade is at 6 pm; a kid and pet parade goes first, at 4 pm."
         }
       }
     },
@@ -6693,7 +6701,7 @@
       "route": {
         "status": "none",
         "group": null,
-        "note": "About two miles along Perdido Beach Boulevard (Highway 182), starting in front of Publix, per the tourism page."
+        "note": "East on Perdido Beach Boulevard from the traffic signal at Wolf Bay Lodge, east of Phoenix West, to Hwy 161 just past Publix, per the City of Orange Beach. From the Romar Beach Access median it uses the eastbound lanes."
       },
       "years": {
         "2026": {
@@ -6708,8 +6716,9 @@
         "2027": {
           "date": "2027-02-09",
           "time": "14:00",
-          "status": "reported",
+          "status": "confirmed",
           "sources": [
+            "orange-beach-city-2027",
             "gulf-shores-tourism-2027"
           ],
           "checked": "2026-12-10"
@@ -7928,6 +7937,96 @@
       "text": "Do not park on the route, in a fire lane, or across a driveway, crosswalk or hydrant. Illegally parked cars can be ticketed and towed.",
       "sources": [
         "covington-pd-2024"
+      ],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "covington-tow-window-2025",
+      "kind": "tow",
+      "year": 2025,
+      "parades": [
+        "krewe-of-olympia",
+        "covington-lions-club",
+        "krewe-of-bogue-fayala"
+      ],
+      "text": "No parking on the route from 36 hours before the parade until 24 hours after it; cars parked there can be towed. Cars on private property without the owner's permission can be towed too.",
+      "sources": [
+        "covington-pd-olympia-2025",
+        "covington-pd-mardi-gras-day-2025"
+      ],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "covington-rule-no-parking-streets-2025",
+      "kind": "rule",
+      "year": 2025,
+      "parades": [
+        "krewe-of-olympia",
+        "covington-lions-club",
+        "krewe-of-bogue-fayala"
+      ],
+      "text": "No street parking on N. Columbia St (E. Boston St to W. 30th Ave), E. Boston St (Jefferson Ave to N. Florida St), and stretches of N. Madison, N. and S. Jackson, S. Harrison and N. and S. Taylor streets near the route.",
+      "sources": [
+        "covington-pd-olympia-2025",
+        "covington-pd-mardi-gras-day-2025"
+      ],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "covington-rule-barricades-2025",
+      "kind": "rule",
+      "year": 2025,
+      "parades": [
+        "krewe-of-olympia",
+        "covington-lions-club",
+        "krewe-of-bogue-fayala"
+      ],
+      "text": "No driving on the route once it closes, and not after the parade until police say it is safe. Stay behind the barricades and do not run into the street for throws.",
+      "sources": [
+        "covington-pd-olympia-2025",
+        "covington-pd-mardi-gras-day-2025"
+      ],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "orange-beach-closure-mystics-2027",
+      "kind": "closure",
+      "year": 2027,
+      "parades": [
+        "mystics-of-pleasure"
+      ],
+      "time": null,
+      "text": "Perdido Beach Boulevard (Hwy 182) closes through Orange Beach from as early as 4 pm until as late as 7:30 pm; police keep it open as long as they can. The Hwy 161 intersection closes as the parade nears.",
+      "sources": [
+        "orange-beach-city-2027"
+      ],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "orange-beach-closure-city-parade-2027",
+      "kind": "closure",
+      "year": 2027,
+      "parades": [
+        "orange-beach-mardi-gras"
+      ],
+      "time": null,
+      "text": "Perdido Beach Boulevard (Hwy 182) closes through Orange Beach from as early as 1 pm until as late as 4 pm; police keep it open as long as they can. The Hwy 161 intersection closes as the parade nears.",
+      "sources": [
+        "orange-beach-city-2027"
+      ],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "gulf-shores-closure-2026",
+      "kind": "closure",
+      "year": 2026,
+      "parades": [
+        "gulf-shores-mardi-gras"
+      ],
+      "time": "09:35",
+      "text": "Hwy 59 closes both ways at 9:35 am, from the south end of the W.C. Holmes Bridge (20th Avenue) to Beach Boulevard. Staging streets by Clubhouse Drive and West 1st and 2nd streets close from 7 am.",
+      "sources": [
+        "gulf-shores-city-2026"
       ],
       "checked": "2026-12-10"
     }
