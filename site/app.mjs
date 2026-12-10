@@ -90,7 +90,7 @@ function listHtml(filtersOpen = false) {
 
 // The tab for the screen on show is marked as the current page.
 function markTab(view) {
-  const tab = { list: "tab-list", bingo: "tab-bingo", parked: "tab-parked" }[view];
+  const tab = { list: "tab-list", parked: "tab-parked" }[view];
   document.querySelectorAll(".tabs a").forEach((a) => {
     if (a.classList.contains(tab)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -384,7 +384,7 @@ async function startCompass() {
 // Night mode: black screen, bigger type. Kept on this phone.
 function setNight(on) {
   document.documentElement.classList.toggle("night", on);
-  document.querySelector("[data-action='night']")?.setAttribute("aria-pressed", on ? "true" : "false");
+  document.querySelector("[data-action='night']")?.setAttribute("aria-checked", on ? "true" : "false");
   document.querySelector("meta[name='theme-color']")?.setAttribute("content", on ? "#000000" : "#4b2a7b");
 }
 
