@@ -1,6 +1,6 @@
 # Mardi Gras Mambo
 
-**Every Mardi Gras parade on the Mississippi Gulf Coast, on one phone page that keeps working when the signal dies.**
+**Mardi Gras parades in New Orleans, on the Mississippi Gulf Coast and in Mobile, on one phone page that keeps working when the signal dies.**
 
 Parades get moved and rained out, so every parade links its own source: check it on the day.
 
@@ -19,7 +19,7 @@ Parades get moved and rained out, so every parade links its own source: check it
 
 ## The problem
 
-Parade facts on the Coast are scattered: krewe pages, city notices, news lists, transit alerts. They disagree with each other. Then, on the route, the phone network sags under the crowd at the exact moment you need it.
+Parade facts are scattered: krewe pages, city notices, news lists, transit alerts. They disagree with each other. Then, on the route, the phone network sags under the crowd at the exact moment you need it.
 
 So this is one page. It loads once. After that it needs no signal at all, the map included.
 
@@ -152,7 +152,8 @@ The page code names no place. Regions, counties, towns and the tagline live in t
 
 Everything above is built and tested. **It is not live yet.**
 
-- **Dates.** Most 2027 dates on the Coast are still Expected, because most organisers have not published yet. `npm run season` shows the count today. They get rechecked as the season's pages go up.
+- **Places.** Three regions, picked on the first screen: the Mississippi Gulf Coast, the New Orleans area, and Mobile and Baldwin County. Each region's parades and map download only when it is picked.
+- **Dates.** Most 2027 dates on the Coast are still Expected, because most organisers have not published yet. `npm run season` shows the count today. They get rechecked as the season's pages go up. Mobile's are Confirmed from the City of Mobile's schedule; New Orleans dates are as reported by the tourism lists until the City Council's motion in January.
 - **New Orleans and Mobile.** Their parades come from the published schedules by script (`scripts/agree-sources.mjs --seed`), with no hand typing: 76 in the New Orleans area and 45 in Mobile. Nine New Orleans routes (Uptown A to G, Mid-City, Central City, 32 parades) are written from the City Council's street-by-street text and checked by script against it (`scripts/routes-from-blocks.mjs`). Mobile's nine routes (A to I, 45 parades) are read by script off the City of Mobile's 2027 route maps, placed on the street data by the maps' own street labels, and checked against each map's route line (`scripts/routes-from-maps.mjs`). Baldwin County's towns are still to come.
 - **Routes.** Every Coast parade but one has a traced route. A traced line is marked unreviewed until someone who knows the route has checked it, and until then the page says so.
 - **Report form.** Built and tested; hidden until its worker has an address.
