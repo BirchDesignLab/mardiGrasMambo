@@ -203,7 +203,7 @@ function render() {
   if (route.view === "about") {
     const counts = { total: state.rows.length };
     for (const k of ["confirmed", "expected"]) counts[k] = state.rows.filter((r) => r.status === k).length;
-    html = aboutView({ config: state.config, build: state.build, counts, year: state.year });
+    html = aboutView({ config: state.config, build: state.build, counts, year: state.year, region: regionById(state.regions, state.region), regions: pickable(state.regions) });
   } else if (route.view === "first-time") {
     html = firstTimerView({ posted: postedByCity(state.data, state.year), year: state.year });
   } else if (route.view === "bingo") {
