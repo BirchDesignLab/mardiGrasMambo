@@ -79,6 +79,8 @@
    you can press. Set by the visitor. */
 :root.night {
   color-scheme: dark; font-size: 125%;
+  /* Bigger type, same width: the column and tab bar are in rem, so undo the 125% for them. */
+  --col: 30.4rem;
   --paper: #000; --surface: #141414; --ink: #fff; --muted: #d9d9d9; --line: #3a3a3a; --edge: #8a8a8a;
   --brand: #000; --on-brand: #fff; --on-brand-muted: #d9d9d9; --link: #ffd75e; --on-link: #000; --gold: #ffd75e;
   --green: #7ee2a0; --bead: #b48cff; --ok: #7ee2a0; --on-ok: #000; --exp: #ffd75e; --wash: #1a1608; --focus: #ffb259;
@@ -138,6 +140,17 @@ h3 { font-size: var(--fs-3); margin: var(--s5) 0 var(--s2); }
 .about-link { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; padding: 0 var(--s1); color: var(--on-brand-muted); font-size: var(--fs-1); font-weight: 700; text-decoration: none; }
 .about-link:hover { color: var(--on-brand); text-decoration: underline; }
 :root.night .site-name { font-size: 1rem; }
+/* Night as a switch in the header, kept apart from the screens in the tab bar. */
+.night-toggle { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; min-width: 44px; justify-content: flex-end; padding: 0; border: 0; background: none; color: var(--on-brand-muted); font: 700 var(--fs-1)/1 var(--font); cursor: pointer; }
+.night-track { position: relative; flex: none; width: 2.5rem; height: 1.5rem; border-radius: 1rem; background: rgb(255 255 255 / .22); transition: background .15s; }
+/* The knob is a moon. */
+.night-track::after { content: ""; position: absolute; top: .1875rem; left: .1875rem; width: 1.125rem; height: 1.125rem; background: var(--on-brand); -webkit-mask: var(--i-moon) center / contain no-repeat; mask: var(--i-moon) center / contain no-repeat; transition: transform .15s; }
+.night-toggle[aria-checked=true] { color: var(--gold); }
+.night-toggle[aria-checked=true] .night-track { background: var(--gold); }
+.night-toggle[aria-checked=true] .night-track::after { background: #000; transform: translateX(1rem); }
+.night-toggle:hover { color: var(--on-brand); }
+@media (max-width: 419px) { .night-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (prefers-reduced-motion: reduce) { .night-track, .night-track::after { transition: none; } }
 :root.night .site-name::before { display: none; }
 @media (max-width: 359px) { .site-name { font-size: 1rem; } .site-name::before { display: none; } }
 #notices:empty { display: none; }
@@ -473,14 +486,12 @@ details.more.wait { --ic: var(--i-wait); }
 .notice button { justify-self: start; }
 #status { position: fixed; z-index: 11; left: 50%; bottom: calc(var(--tab-h) + 12px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(36rem, calc(100% - 2rem)); margin: 0; padding: var(--s3) var(--s4); background: var(--ink); color: var(--paper); border-radius: var(--r-2); font-weight: 700; overflow-wrap: anywhere; box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
 #status:empty { display: none; }
-.tabs { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 10rem)); justify-content: center; padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
+.tabs { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 10rem)); justify-content: center; padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
 .tabs a, .tabs button { display: grid; justify-items: center; align-content: center; gap: 2px; height: var(--tab-h); padding: 0; border: 0; background: none; color: var(--muted); font: 600 .8125rem/1.1 var(--font); text-decoration: none; cursor: pointer; }
 .tabs > *::before { width: 24px; height: 24px; }
 .tab-list { --ic: var(--i-list); }
-.tab-bingo { --ic: var(--i-grid); }
 .tab-parked { --ic: var(--i-pin); }
-.tab-night { --ic: var(--i-moon); }
-.tabs [aria-current=page], .tabs [aria-pressed=true] { color: var(--link); font-weight: 800; }
+.tabs [aria-current=page] { color: var(--link); font-weight: 800; }
 
 @media print {
   .site-header, .tabs, #status, #notices, .no-print, .beads { display: none !important; }
