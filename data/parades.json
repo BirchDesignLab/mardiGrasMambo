@@ -376,6 +376,36 @@
       "name": "WAFB: 2026 Mardi Gras parade schedule",
       "kind": "news",
       "url": "https://www.wafb.com/2026/01/06/2026-mardi-gras-parade-schedule-routes-times/"
+    },
+    "mgno-slidell-route-2026": {
+      "name": "MardiGrasNewOrleans.com: Krewe of Titans parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-titans"
+    },
+    "mgno-poseidon-route-2026": {
+      "name": "MardiGrasNewOrleans.com: Krewe of Poseidon parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-poseidon"
+    },
+    "mgno-selene-route-2026": {
+      "name": "MardiGrasNewOrleans.com: Krewe of Selene parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-selene"
+    },
+    "mgno-push-mow-route-2026": {
+      "name": "MardiGrasNewOrleans.com: Krewe of Push Mow parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-push-mow"
+    },
+    "covington-pd-olympia-2025": {
+      "name": "Covington Police: Krewe of Olympia parade route and safety information (2025)",
+      "kind": "city",
+      "url": "https://www.covla.com/?p=14907"
+    },
+    "covington-pd-mardi-gras-day-2025": {
+      "name": "Covington Police: Carnival in Covington parade route and safety information (2025)",
+      "kind": "city",
+      "url": "https://www.covla.com/news-from-cpd/carnival-in-covington-mardi-gras-parade-route-and-safety-information/"
     }
   },
   "parades": [
@@ -1877,9 +1907,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From Spartan Drive and Highway 11, north on Highway 11 to Gause Boulevard (Highway 190), then east to just past Kensington Boulevard, per MardiGrasNewOrleans.com."
+        "status": "text",
+        "group": "slidell-gause",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -1982,9 +2012,9 @@
       "usualTime": "18:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From Berkley Street and Spartan Drive, northwest on Spartan Drive to Highway 11, north to Gause Boulevard, then east to just past Kensington Boulevard, per MardiGrasNewOrleans.com."
+        "status": "text",
+        "group": "slidell-poseidon",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -2042,9 +2072,9 @@
       "usualTime": "13:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From Spartan Drive and Highway 11, north on Highway 11 to Gause Boulevard (Highway 190), then east to just past Kensington Boulevard, per MardiGrasNewOrleans.com."
+        "status": "text",
+        "group": "slidell-gause",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -2759,9 +2789,9 @@
       "usualTime": "18:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From N. Jefferson Ave and N. Columbia St: south on Columbia to E. Boston St, west, then S. Jefferson Ave, E. 15th Ave, S. Taylor St to W. 23rd Ave, and back to N. Jefferson Ave, ending on Boston St and Columbia St across from the Justice Center, per MardiGrasNewOrleans.com."
+        "status": "map-seen",
+        "group": "covington-olympia",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -2794,9 +2824,9 @@
       "usualTime": "13:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From the Sigur Civic Center on W. Judge Perez Drive west to a U-turn at Dr. Meraux, east to a U-turn at Campagna Drive, and back to the Civic Center, per the St. Bernard Sheriff's Office."
+        "status": "text",
+        "group": "chalmette-nemesis",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -2996,9 +3026,9 @@
       "usualTime": "13:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From Spartan Drive and Highway 11, north on Highway 11 to Gause Boulevard (Highway 190), then east to just past Kensington Boulevard, per MardiGrasNewOrleans.com."
+        "status": "text",
+        "group": "slidell-gause",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -3031,9 +3061,9 @@
       "usualTime": "12:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From the Abita Springs Recreation District 11 park: north on Danny Park to Pine St, west on Level St, north on Hickory St, east on Main St and back south on Pine St, per MardiGrasNewOrleans.com, which says it may change."
+        "status": "text",
+        "group": "abita-push-mow",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -3478,9 +3508,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From Spartan Drive and Highway 11, north on Highway 11 to Gause Boulevard (Highway 190), then east to Corporate Square Drive, per MardiGrasNewOrleans.com."
+        "status": "text",
+        "group": "slidell-selene",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -4280,9 +4310,9 @@
       "usualTime": "11:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From N. Jefferson Ave and N. Columbia St: south on Columbia to E. Boston St, west, then S. Jefferson Ave, E. 15th Ave, S. Taylor St to W. 23rd Ave, and back to N. Jefferson Ave, ending at N. Jefferson Ave and W. 25th Ave, per MardiGrasNewOrleans.com."
+        "status": "map-seen",
+        "group": "covington-mardi-gras-day",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -4316,9 +4346,9 @@
       "usualTime": "10:00",
       "follows": "covington-lions-club",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From N. Jefferson Ave and N. Columbia St: south on Columbia to E. Boston St, west, then S. Jefferson Ave, E. 15th Ave, S. Taylor St to W. 23rd Ave, and back to N. Jefferson Ave, ending at N. Jefferson Ave and W. 27th Ave, per MardiGrasNewOrleans.com."
+        "status": "map-seen",
+        "group": "covington-mardi-gras-day",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -6466,9 +6496,9 @@
       "usualTime": "18:45",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Along Main Street from Whispering Pines Road to College Avenue, per Bham Now's 2026 list."
+        "status": "text",
+        "group": "daphne-main",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -6501,9 +6531,9 @@
       "usualTime": "18:45",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Along Main Street from Whispering Pines Road to College Avenue, per Bham Now's 2026 list."
+        "status": "text",
+        "group": "daphne-main",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -6536,9 +6566,9 @@
       "usualTime": "14:29",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Along Main Street from Whispering Pines Road to College Avenue, per Bham Now's 2026 list."
+        "status": "text",
+        "group": "daphne-main",
+        "note": ""
       },
       "years": {
         "2026": {
@@ -6705,9 +6735,9 @@
       "usualTime": "10:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "In 2026, from Clubhouse Drive south on Highway 59 to Highway 182 (Beach Boulevard), per the City of Gulf Shores."
+        "status": "text",
+        "group": "gulf-shores",
+        "note": ""
       },
       "years": {
         "2026": {
