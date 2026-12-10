@@ -114,3 +114,14 @@ test("paradesWithoutNotice: the parades with no notice for that year", async () 
   assert.deepEqual(paradesWithoutNotice(data, 2026).map((p) => p.id), ["a"]);
   assert.deepEqual(paradesWithoutNotice({ parades: data.parades }, 2027).map((p) => p.id), ["a", "b", "c"]);
 });
+
+test("noticeParades: the named parades and every parade in a named city", async () => {
+  const { noticeParades, paradesWithoutNotice } = await import("../lib/season.mjs");
+  const parades = [{ id: "a", city: "Mobile" }, { id: "b", city: "Mobile" }, { id: "c", city: "Fairhope" }];
+  assert.deepEqual(noticeParades({ parades: ["c"] }, parades), ["c"]);
+  assert.deepEqual(noticeParades({ cities: ["Mobile"] }, parades), ["a", "b"]);
+  assert.deepEqual(noticeParades({ parades: ["a"], cities: ["Mobile"] }, parades).sort(), ["a", "b"]);
+  assert.deepEqual(noticeParades({}, parades), []);
+  const data = { parades, notices: [{ id: "t", year: 2027, kind: "tow", cities: ["Mobile"] }] };
+  assert.deepEqual(paradesWithoutNotice(data, 2027).map((p) => p.id), ["c"]);
+});

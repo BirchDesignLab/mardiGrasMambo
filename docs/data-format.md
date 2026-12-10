@@ -173,7 +173,8 @@ Published closures, bus changes, tow rules, posted rules for parade-goers, and h
 | `id` | Lowercase letters, digits and hyphens. Unique. |
 | `kind` | `closure`, `bus`, `tow`, `rule` or `help`. |
 | `year` | The season it was published for, four digits. A notice from an earlier season is shown with its year, as not yet published for this one. |
-| `parades` | A non-empty list of parade ids, no repeats. |
+| `parades` | A non-empty list of parade ids, no repeats. May be left out when `cities` is given. |
+| `cities` | Optional. A non-empty list of city names, each one some parade's `city`. The notice covers every parade in those cities, including ones added later, so a rule a city posts for its whole season needs no edit when a parade is added. The build writes it out as the plain list of parade ids. |
 | `time` | Closures only, and optional. When the streets close, `HH:MM` or `null`. Must not be later than the parade's start. |
 | `text` | At most 240 characters. Summarise in your own words; do not paste the city's text. |
 | `sources` | At least one source id. |
