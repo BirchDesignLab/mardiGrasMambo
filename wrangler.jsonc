@@ -8,7 +8,7 @@
     "directory": "./dist",
     // The page uses hash addresses (#/p/...), so a missing file is a real 404, not the front page.
     "not_found_handling": "none"
-  }
-  // The maintainer turns this on once the address is theirs to point (domain on the same account):
-  // , "routes": [{ "pattern": "REPLACE-WITH-THE-ADDRESS-HOST", "custom_domain": true }]
+  },
+  // The public address. The domain must be on the account that deploys this.
+  "routes": [{ "pattern": "mardigrasmambo.app", "custom_domain": true }]
 }

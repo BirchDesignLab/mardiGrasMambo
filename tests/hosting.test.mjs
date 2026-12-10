@@ -80,13 +80,13 @@ test("with no inline script, scripts are 'self' only", () => {
   assert.equal(directive(contentSecurityPolicy({ html: "<script src=a.mjs></script>", config: {} }), "script-src"), "script-src 'self'");
 });
 
-test("wrangler.jsonc for the page: assets only, no account, no live route", () => {
+test("wrangler.jsonc for the page: assets, the public address, no account", () => {
   const text = read("wrangler.jsonc");
   const json = JSON.parse(text.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"));
   assert.equal(json.name, "mardi-gras-mambo");
   assert.equal(json.assets.directory, "./dist");
   assert.equal(json.assets.not_found_handling, "none");
-  assert.equal(json.routes, undefined);
+  assert.deepEqual(json.routes, [{ pattern: new URL(JSON.parse(read("data/site.json")).origin).host, custom_domain: true }]);
   assert.doesNotMatch(text, /account_id|"id"\s*:/);
 });
 
