@@ -201,6 +201,10 @@ for (const [letter, id] of Object.entries(MAPS.routes)) {
     report.push(`${group}: START or FINISH is not near a corner`);
     continue;
   }
+  // A loop drawn once: the line comes back to its first street and stops at the corner where its
+  // first block turned, because that block is already drawn. The parade goes on to where it began.
+  const closesLoop = streets.length > 2 && lastStreet === streets[0].street && last.cross === streets[1].street;
+  const finishCross = closesLoop ? first.cross : last.cross;
   const used = new Set([...streets.map((x) => x.street), first.cross, last.cross]);
   const defAliases = {};
   for (const b of used) {
@@ -219,9 +223,9 @@ for (const [letter, id] of Object.entries(MAPS.routes)) {
     directionKnown: true,
     ...(Object.keys(defAliases).length ? { aliases: defAliases } : {}),
     start: { street: streets[0].street, cross: first.cross },
-    legs: streets.map((x, i) => ({ along: x.street, to: i < streets.length - 1 ? streets[i + 1].street : last.cross })),
+    legs: streets.map((x, i) => ({ along: x.street, to: i < streets.length - 1 ? streets[i + 1].street : finishCross })),
     "read from": [sourceId],
-    note: `Written by scripts/routes-from-maps.mjs from the ${MAPS.owner}'s Route ${letter} map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks.`,
+    note: `Written by scripts/routes-from-maps.mjs from the ${MAPS.owner}'s Route ${letter} map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks.${closesLoop ? ` The map draws the loop once: its line stops at ${last.cross}, where the first block turned, so the finish is taken as the start corner.` : ""}`,
   };
 
   const trace = (d) => buildLine(d, joinCorners(bridgeGaps(applyAliases(streetsNamed(extract.streets, namesWithAliases(routeStreetNames(d), d.aliases), d.bbox), d.aliases), d.bridgeGapsMetres), d.joinCornersMetres));
@@ -249,7 +253,7 @@ for (const [letter, id] of Object.entries(MAPS.routes)) {
   const detail = `${on.near} of ${on.of} street labels on their street once placed; traced line within ${Math.round(cmp.traceToMap)} m of the map's route line and the map's line within ${Math.round(cmp.mapToTrace)} m of it; ${line.lengthMiles.toFixed(2)} miles`;
   def["checked by script"] = { read, against: "map", detail };
   passed[group] = def;
-  report.push(`${group}: passes, ${line.lengthMiles.toFixed(2)} miles. ${words}. Start ${first.cross} (${Math.round(first.metres)} m), finish ${last.cross} (${Math.round(last.metres)} m). ${detail}`);
+  report.push(`${group}: passes, ${line.lengthMiles.toFixed(2)} miles. ${words}. Start ${first.cross} (${Math.round(first.metres)} m), finish ${finishCross}${closesLoop ? " (back to the start)" : ` (${Math.round(last.metres)} m)`}. ${detail}`);
 }
 
 const linked = [...links].filter(([, l]) => passed[l.group]);

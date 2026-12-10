@@ -1477,19 +1477,19 @@
         },
         {
           "along": "Claiborne Street",
-          "to": "Church Street"
+          "to": "Civic Center Drive"
         }
       ],
       "read from": [
         "mobile-route-a-2027"
       ],
-      "note": "Written by scripts/routes-from-maps.mjs from the City of Mobile's Route A map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks. Pieces of a street that do not touch in the open data, and streets that meet only through an unnamed piece (a roundabout), are joined across 30 m or less.",
+      "note": "Written by scripts/routes-from-maps.mjs from the City of Mobile's Route A map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks. The map draws the loop once: its line stops at Church Street, where the first block turned, so the finish is taken as the start corner. Pieces of a street that do not touch in the open data, and streets that meet only through an unnamed piece (a roundabout), are joined across 30 m or less.",
       "bridgeGapsMetres": 30,
       "joinCornersMetres": 30,
       "checked by script": {
         "read": "2026-12-10",
         "against": "map",
-        "detail": "69 of 69 street labels on their street once placed; traced line within 17 m of the map's route line and the map's line within 25 m of it; 3.19 miles"
+        "detail": "69 of 69 street labels on their street once placed; traced line within 17 m of the map's route line and the map's line within 25 m of it; 3.23 miles"
       }
     },
     "mobile-route-b": {

@@ -8,7 +8,7 @@
     "directionKnown": true,
     "scriptChecked": "2026-12-10",
     "scriptCheckedAgainst": "map",
-    "lengthMiles": 3.19,
+    "lengthMiles": 3.23,
     "legs": [
       {
         "along": "Claiborne Street",
@@ -72,11 +72,11 @@
       },
       {
         "along": "Claiborne Street",
-        "to": "Church Street",
-        "lengthMiles": 0.08
+        "to": "Civic Center Drive",
+        "lengthMiles": 0.13
       }
     ],
-    "defHash": "5faa3125367284e1",
+    "defHash": "6615fc85158ba08d",
     "attribution": "© OpenStreetMap contributors",
     "boxedIn": {
       "streets": [
@@ -2381,6 +2381,22 @@
       [
         -88.0442756,
         30.6878427
+      ],
+      [
+        -88.0442177,
+        30.6877766
+      ],
+      [
+        -88.0441121,
+        30.6876561
+      ],
+      [
+        -88.0438416,
+        30.6874136
+      ],
+      [
+        -88.0437829,
+        30.6873635
       ]
     ]
   }
