@@ -10,7 +10,7 @@ One small Cloudflare Worker does four jobs for the page:
 
 It is its own project, apart from the page, so it can be deployed and moved on its own. It has no dependencies. It imports the shared rules from the page's `lib/` ([`report.mjs`](../lib/report.mjs), [`live.mjs`](../lib/live.mjs)), so the page and the worker cannot drift apart.
 
-**Status: not deployed.** `wrangler.jsonc` holds placeholders only. No account, key, token or database has been made. Every step below that touches an account needs the maintainer.
+**Status: deployed 12-10-26** at `api.mardigrasmambo.app`, with the report form still off (no inbox yet). `wrangler.jsonc` holds placeholders only; the deploy uses an untracked copy, `worker/wrangler.local.jsonc`, with the account and resource ids filled in. Every step below that touches an account needs the maintainer.
 
 ## Privacy
 

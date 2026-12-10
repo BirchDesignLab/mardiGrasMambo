@@ -15,7 +15,7 @@ Parades get moved and rained out, so every parade links its own source: check it
   <img src=".github/readme/parade-dark.png" width="24%" alt="A parade page in dark mode, showing the date, its label, sources and checked date">
 </p>
 
-**Status: built and tested, not live.** It will live at mardigrasmambo.app once it is deployed. The aim is to go live before the first parade of the 2027 season, expected Sat, Jan 2, 2027.
+**Status: live at [mardigrasmambo.app](https://mardigrasmambo.app/) since Thu, Dec 10, 2026, ahead of the first parade of the 2027 season (expected Sat, Jan 2, 2027).** Routes and dates are still being checked on the ground; every one is labeled with its source and how sure it is.
 
 ## The problem
 

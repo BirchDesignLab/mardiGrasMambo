@@ -1,6 +1,6 @@
 # Deploying
 
-Nothing here has been deployed. Every step that touches Cloudflare needs the maintainer's account (the one that holds the mardigrasmambo.app domain); nothing in this repo holds an account id, token or resource id.
+Deployed 12-10-26: the page at mardigrasmambo.app, the backend at api.mardigrasmambo.app. Every step that touches Cloudflare needs the maintainer's account (the one that holds the mardigrasmambo.app domain); nothing in this repo holds an account id, token or resource id.
 
 ## The page
 
