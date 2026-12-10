@@ -67,7 +67,7 @@ Each date also shows its source and the day it was checked. A date worked out fr
 
 **Getting there.** Published street closures, bus changes and tow rules, each with its season and source. Restrooms, medical help and lost-child help only where a city posts them. Nothing guessed.
 
-**On the route.** Share your spot, so the people meeting you open the page at that point on the route. Throw bingo for the kids. Night mode: a black screen and bigger type.
+**On the route.** Share your spot, so the people meeting you open the page at that point on the route. Throw bingo for the kids.
 
 **The walk back.** Where I parked: save the spot, then get a distance, a direction and, with the compass, an arrow back. The position never leaves the phone.
 

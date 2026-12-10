@@ -154,7 +154,6 @@ test("browser wiring: the module ships, the page asks for sightings, the map tak
   assert.match(map, /setSightings/);
   const css = readFileSync(new URL("../site/app.css", import.meta.url), "utf8");
   assert.match(css, /\.map-sight/);
-  assert.match(css, /:root\.night \.map-sight/);
   assert.match(css, /prefers-color-scheme: dark\)[^}]*\{[^]*?\.map-sight/);
 });
 

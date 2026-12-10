@@ -1,5 +1,5 @@
 /* Mardi Gras Mambo. Plain CSS, system fonts, no images: a purple band, a strand of beads, then
-   calm high-contrast paper. Colours are tokens by role; light, dark and night each set them.
+   calm high-contrast paper. Colours are tokens by role; light and dark each set them.
    Text pairs are 6.9:1 or better in every mode (control edges 3:1 or better). */
 :root {
   color-scheme: light dark;
@@ -59,7 +59,6 @@
   --i-pin: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/><circle cx='12' cy='10' r='2.5'/></svg>");
   --i-list: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><path d='M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01' stroke-width='2.4'/></svg>");
   --i-grid: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M9 3v18M15 3v18M3 9h18M3 15h18'/></svg>");
-  --i-moon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'/></svg>");
   --i-filter: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><path d='M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1'/><circle cx='15' cy='6' r='2'/><circle cx='9' cy='12' r='2'/><circle cx='17' cy='18' r='2'/></svg>");
   --i-arrow: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21V3M5 10l7-7 7 7'/></svg>");
   --i-print: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z'/></svg>");
@@ -67,25 +66,13 @@
   --i-redo: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4'/></svg>");
 }
 @media (prefers-color-scheme: dark) {
-  :root:not(.night) {
+  :root {
     --paper: #120e1c; --surface: #1d1729; --ink: #f1edf8; --muted: #c4bbd8; --line: #352c48; --edge: #8e84a8;
     --brand: #2e1a4d; --on-brand: #f1edf8; --on-brand-muted: #d6c9ec; --link: #cdb2ff; --on-link: #120e1c;
     --gold: #ffd75e; --green: #4cc27f; --bead: #a67cf0; --ok: #6fd69a; --on-ok: #0b1f12; --exp: #ffc96b;
     --wash: #2a2214; --focus: #ffb259; --shadow: none; --lift: 0 6px 20px rgb(0 0 0 / .35);
     --m-route: #ffd23f; --m-box: #ff9f43; --m-wait1: #69f0ae; --m-wait2: #64b5f6; --m-ring: #8ecbff; --m-halo: #111;
   }
-}
-/* Night: a true black screen (an OLED phone spends least on it), bigger type, gold for anything
-   you can press. Set by the visitor. */
-:root.night {
-  color-scheme: dark; font-size: 125%;
-  /* Bigger type, same width: the column and tab bar are in rem, so undo the 125% for them. */
-  --col: 30.4rem;
-  --paper: #000; --surface: #141414; --ink: #fff; --muted: #d9d9d9; --line: #3a3a3a; --edge: #8a8a8a;
-  --brand: #000; --on-brand: #fff; --on-brand-muted: #d9d9d9; --link: #ffd75e; --on-link: #000; --gold: #ffd75e;
-  --green: #7ee2a0; --bead: #b48cff; --ok: #7ee2a0; --on-ok: #000; --exp: #ffd75e; --wash: #1a1608; --focus: #ffb259;
-  --shadow: none; --lift: none;
-  --m-route: #ffd23f; --m-box: #ff9f43; --m-wait1: #69f0ae; --m-wait2: #64b5f6; --m-ring: #8ecbff; --m-halo: #111;
 }
 
 * { box-sizing: border-box; }
@@ -139,19 +126,6 @@ h3 { font-size: var(--fs-3); margin: var(--s5) 0 var(--s2); }
   background: radial-gradient(circle at 5px 7px, var(--bead) 4.6px, transparent 5px), radial-gradient(circle at 17px 7px, var(--green) 4.6px, transparent 5px), radial-gradient(circle at 29px 7px, var(--gold) 4.6px, transparent 5px); }
 .about-link { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; padding: 0 var(--s1); color: var(--on-brand-muted); font-size: var(--fs-1); font-weight: 700; text-decoration: none; }
 .about-link:hover { color: var(--on-brand); text-decoration: underline; }
-:root.night .site-name { font-size: 1rem; }
-/* Night as a switch in the header, kept apart from the screens in the tab bar. */
-.night-toggle { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; min-width: 44px; justify-content: flex-end; padding: 0; border: 0; background: none; color: var(--on-brand-muted); font: 700 var(--fs-1)/1 var(--font); cursor: pointer; }
-.night-track { position: relative; flex: none; width: 2.5rem; height: 1.5rem; border-radius: 1rem; background: rgb(255 255 255 / .22); transition: background .15s; }
-/* The knob is a moon. */
-.night-track::after { content: ""; position: absolute; top: .1875rem; left: .1875rem; width: 1.125rem; height: 1.125rem; background: var(--on-brand); -webkit-mask: var(--i-moon) center / contain no-repeat; mask: var(--i-moon) center / contain no-repeat; transition: transform .15s; }
-.night-toggle[aria-checked=true] { color: var(--gold); }
-.night-toggle[aria-checked=true] .night-track { background: var(--gold); }
-.night-toggle[aria-checked=true] .night-track::after { background: #000; transform: translateX(1rem); }
-.night-toggle:hover { color: var(--on-brand); }
-@media (max-width: 419px) { .night-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-@media (prefers-reduced-motion: reduce) { .night-track, .night-track::after { transition: none; } }
-:root.night .site-name::before { display: none; }
 @media (max-width: 359px) { .site-name { font-size: 1rem; } .site-name::before { display: none; } }
 #notices:empty { display: none; }
 #notices { padding-bottom: var(--s2); }
@@ -168,7 +142,6 @@ h3 { font-size: var(--fs-3); margin: var(--s5) 0 var(--s2); }
   radial-gradient(circle at 6px 6px, var(--bead) 4.5px, transparent 5px) 0 0 / 36px 12px repeat-x,
   radial-gradient(circle at 6px 6px, var(--green) 4.5px, transparent 5px) 12px 0 / 36px 12px repeat-x,
   radial-gradient(circle at 6px 6px, var(--gold) 4.5px, transparent 5px) 24px 0 / 36px 12px repeat-x; }
-:root.night .beads { opacity: .55; }
 
 /* Everything under the band keeps to one readable column. */
 #app > * > :not(.band, .beads), #app > p { width: min(100% - 2rem, var(--col)); margin-inline: auto; }
@@ -320,7 +293,6 @@ h3 { font-size: var(--fs-3); margin: var(--s5) 0 var(--s2); }
 #app .map-frame .maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--muted); }
 #app .map-frame .maplibregl-ctrl-attrib a { color: var(--muted); }
 @media (prefers-color-scheme: dark) { #app .map-frame .maplibregl-ctrl-icon { filter: invert(1); } }
-:root.night #app .map-frame .maplibregl-ctrl-icon { filter: invert(1); }
 #app .map-frame [data-action=locate] { position: absolute; left: var(--s3); bottom: var(--s3); z-index: 2; min-height: 44px; padding: 0 var(--s3); font-size: var(--fs-1); box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
 .key { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: var(--s3) 0 0; padding: 0; list-style: none; font-size: var(--fs-1); }
 .key li { display: inline-flex; align-items: center; gap: 6px; }
@@ -336,7 +308,6 @@ h3 { font-size: var(--fs-3); margin: var(--s5) 0 var(--s2); }
 .est { color: var(--exp); }
 .map-dot { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #111; background: var(--m-me); }
 .map-sight { padding: 2px 7px; border-radius: 10px; border: 2px solid var(--ink); background: var(--surface); color: var(--ink); font: 700 12px/1.3 var(--font); white-space: nowrap; box-shadow: 0 1px 4px rgb(0 0 0 / .35); }
-:root.night .map-sight { background: #000; color: var(--gold); border-color: var(--gold); }
 .map-park { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #111; }
 .map-park-full { background: #c62828; }
 .map-park-spaces { background: #2e7d32; }
