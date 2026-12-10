@@ -77,6 +77,12 @@ test("regionData keeps the region's parades, the notices naming them and only th
   assert.deepEqual(Object.keys(regionClosures({ closures: { n1: {}, n2: {} } }, a.notices).closures), ["n1"]);
 });
 
+test("regionData: a notice for a city reaches the phone as that city's parades in the region", () => {
+  const d = { ...data, notices: [{ id: "c1", cities: ["Town"], sources: ["s3"] }, { id: "c2", cities: ["Other"], sources: [] }] };
+  const a = regionData(d, "a");
+  assert.deepEqual(a.notices, [{ id: "c1", parades: ["p1"], sources: ["s3"] }]);
+});
+
 test("regionsIndex: every region with its count and span, and each parade's region", () => {
   const idx = regionsIndex(data, 2027, ["a"]);
   assert.deepEqual(idx.index, { p1: "a", p2: "b" });

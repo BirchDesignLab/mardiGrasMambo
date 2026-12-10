@@ -121,3 +121,12 @@ test("editData appends new parades whole, keeping the rest of the file", () => {
   assert.match(out, /"a": \{ "name": "A", "kind": "news", "url": "https:\/\/a\.example\/" \}/);
   assert.match(out, /\n    \},\n    \{\n      "id": "y",/);
 });
+
+test("editData appends new notices whole", () => {
+  const file = `{\n  "version": 1,\n  "notices": [\n    { "id": "a", "kind": "rule" }\n  ]\n}\n`;
+  const next = JSON.parse(file);
+  next.notices.push({ id: "b", kind: "tow", cities: ["Mobile"] });
+  const out = editData(file, next, { newNoticeIds: ["b"] });
+  assert.deepEqual(JSON.parse(out), next);
+  assert.match(out, /\{ "id": "a", "kind": "rule" \},\n    \{\n      "id": "b",/);
+});

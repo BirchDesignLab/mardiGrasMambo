@@ -293,6 +293,19 @@ test("rule 19: kind, year and parades", () => {
   assert.ok(hasProblem(noticeProblems({ parades: ["__proto__"] }), "unknown parade"));
 });
 
+test("rule 19: cities, in place of or beside parades", () => {
+  const city = fixture().parades.find((p) => p.id === "p1").city;
+  const d = withNotice({ kind: "rule", cities: [city] });
+  delete d.notices[0].parades;
+  delete d.notices[0].time;
+  assert.deepEqual(checkData(d), []);
+  assert.deepEqual(checkData(withNotice({ kind: "rule", time: undefined, cities: [city] })), []);
+  assert.ok(hasProblem(noticeProblems({ cities: [] }), "cities must be a non-empty list"));
+  assert.ok(hasProblem(noticeProblems({ cities: ["Nowhere"] }), "no parade is in the city: Nowhere"));
+  assert.ok(hasProblem(noticeProblems({ cities: [city, city] }), `repeats city: ${city}`));
+  assert.ok(hasProblem(noticeProblems({ cities: [city], parades: [] }), "parades must be a non-empty list when given"));
+});
+
 test("rule 20: text is a non-empty string of at most 240 characters", () => {
   assert.ok(hasProblem(noticeProblems({ text: "" }), "text must be"));
   assert.ok(hasProblem(noticeProblems({ text: 5 }), "text must be"));

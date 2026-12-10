@@ -134,7 +134,9 @@ test("rulesInfo: Biloxi's posted rules and help lines on its parades, none elsew
 
 test("postedByCity: cities with posted lines, and the ones with none", () => {
   const p = postedByCity(realData, 2027);
-  assert.deepEqual(p.cities.map((c) => c.city), ["Biloxi", "Ocean Springs"]);
+  assert.deepEqual(p.cities.map((c) => c.city), ["Biloxi", "Mobile", "New Orleans", "Ocean Springs"]);
+  // a notice for a whole city (`cities`) shows under that city
+  assert.ok(p.cities[1].items.some((i) => i.kind === "help" && /Central Precinct/.test(i.text)));
   const biloxi = p.cities[0];
   assert.deepEqual([...new Set(biloxi.items.map((i) => i.kind))], ["rule", "help"]); // rules first
   assert.ok(p.without.includes("Gulfport"));
