@@ -7,7 +7,7 @@ import { paradeIcs } from "../lib/ics.mjs";
 import { cardSnippet, signView } from "../lib/views.mjs";
 import { checkDist } from "../lib/check-dist.mjs";
 
-const ORIGIN = "https://mardigrasmambo.birchdesignlab.com";
+const ORIGIN = "https://mardigrasmambo.app";
 const site = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
 const wrangler = readFileSync(new URL("../worker/wrangler.jsonc", import.meta.url), "utf8");
 
@@ -34,7 +34,7 @@ test("share links, calendar file, route card text and sign code use the real ori
 
 test("worker config is filled from the origin; ids stay placeholders", () => {
   assert.match(wrangler, new RegExp(`"ALLOWED_ORIGIN": "${ORIGIN}"`));
-  assert.match(wrangler, /"TURNSTILE_HOSTNAMES": "mardigrasmambo\.birchdesignlab\.com"/);
+  assert.match(wrangler, /"TURNSTILE_HOSTNAMES": "mardigrasmambo\.app"/);
   assert.match(wrangler, /REPLACE-WITH-THE-NAMESPACE-ID/);
   assert.match(wrangler, /REPLACE-OWNER/);
 });

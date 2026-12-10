@@ -125,6 +125,10 @@ The "Something wrong?" form and the worker both import `lib/report.mjs`, so what
 
 The worker refuses other origins and oversized bodies, drops reports that filled a hidden trap field, limits each sender to 3 reports a minute, caps the day's total, and files each report as an issue in a private inbox repository, with the sender's words fenced so they cannot mention anyone or disguise a link. A person reads the inbox and moves real reports into the data. Details: [worker/README.md](../worker/README.md).
 
+## The admin screen
+
+`#/admin` is for the maintainers: never linked from the page, its code public, opened only by a device key. Each device has its own key; the worker keeps only the key's hash, a name and a role, and a role is a list of capabilities (`lib/admin.mjs`), so a later admin job is a new capability and a new section, not a new sign-in. Its first job is QA on the ground: notes of what is really there (route right or wrong here, closures, signs, lots, boxed-in streets, timing, restrooms and first aid, anything else), each kind defined once in `lib/admin-notes.mjs` and checked by both the screen and the worker. A note carries the spot and time only when saved, may carry a photo redrawn on the phone so the file holds no location or camera data, and waits on the phone until there is signal. Notes stay in the worker's database as inputs; `scripts/admin/pull-notes.mjs` turns them into a report and the edits it can make, and the data in git stays the source of truth. Nothing about the public is collected.
+
 ## The checks
 
 `npm run check` validates `data/parades.json` against the route definitions, the traced files and the drive times. [data-format.md](data-format.md) lists what it refuses.

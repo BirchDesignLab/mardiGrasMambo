@@ -246,6 +246,8 @@ function render() {
   } else if (route.view === "card") {
     row = state.rows.find((r) => r.id === route.id) ?? null;
     html = row && state.routes[row.routeGroup] ? cardView({ row, config: state.config }) : notFoundView();
+  } else if (route.view === "admin") {
+    html = '<div id="admin-root"><h1>Admin</h1><p>Opening the admin screen...</p></div>';
   } else if (route.view === "fix") {
     row = reportAddress(state.config) ? state.rows.find((r) => r.id === route.id) ?? null : null;
     if (row) {
@@ -272,6 +274,15 @@ function render() {
   }
   if (row && route.view === "fix") mountCheck();
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();
+  if (route.view === "admin") mountAdminScreen(turn);
+}
+
+// The admin screen is its own module (admin/app.mjs), fetched only when #/admin is opened.
+function mountAdminScreen(turn) {
+  const root = document.getElementById("admin-root");
+  import("./admin/app.mjs")
+    .then((m) => { if (turn === renderCount) m.mountAdmin({ root, config: state.config, rows: state.rows, region: regionById(state.regions, state.region), today: state.today }); })
+    .catch(() => { root.innerHTML = "<h1>Admin</h1><p>Could not open the admin screen. Reload with a signal once, and it is kept for next time.</p>"; });
 }
 
 // Small things kept on this phone: the bingo card, the parked spot, night mode.
