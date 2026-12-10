@@ -103,6 +103,7 @@ Open data does not always match how people name streets. A definition has three 
 - `aliases`: "Howard Avenue" may be "West Howard Avenue" for part of its length.
 - `point`: where a route starts or a leg ends somewhere other than a corner (a marina, a parking lot), give a position and the tracer uses the street's nearest point to it.
 - `bridgeGapsMetres`: where one street is two pieces that nearly touch but share no point, join ends closer than this.
+- `joinCornersMetres`: where two streets meet only through a piece the data leaves unnamed (a roundabout), join an end of one to the other when closer than this.
 
 **What it can get wrong.** The tracer does not read one-way rules. It trusts the street names in the open data. It cannot know a route changed this year. That is why every traced line starts as `unreviewed`, and the page says "Not yet checked by someone who knows the route" until a person has compared it with the route's sources.
 
