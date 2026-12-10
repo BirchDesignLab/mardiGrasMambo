@@ -83,6 +83,10 @@
       -90.24178,
       29.99423
     ],
+    "Lacombe": [
+      -89.94313,
+      30.31353
+    ],
     "Madisonville": [
       -90.15702,
       30.40436
@@ -533,6 +537,10 @@
       "miles": 43.2,
       "minutes": 50
     },
+    "Abita Springs|Lacombe": {
+      "miles": 16.6,
+      "minutes": 20
+    },
     "Abita Springs|Madisonville": {
       "miles": 11.1,
       "minutes": 20
@@ -573,6 +581,10 @@
       "miles": 59.4,
       "minutes": 70
     },
+    "Bush|Lacombe": {
+      "miles": 24.9,
+      "minutes": 35
+    },
     "Bush|Madisonville": {
       "miles": 27.4,
       "minutes": 40
@@ -609,6 +621,10 @@
       "miles": 20.1,
       "minutes": 30
     },
+    "Chalmette|Lacombe": {
+      "miles": 39,
+      "minutes": 45
+    },
     "Chalmette|Madisonville": {
       "miles": 45,
       "minutes": 55
@@ -641,6 +657,10 @@
       "miles": 40.7,
       "minutes": 45
     },
+    "Covington|Lacombe": {
+      "miles": 19.1,
+      "minutes": 25
+    },
     "Covington|Madisonville": {
       "miles": 7.1,
       "minutes": 15
@@ -669,6 +689,10 @@
       "miles": 52.4,
       "minutes": 60
     },
+    "Folsom|Lacombe": {
+      "miles": 30.5,
+      "minutes": 40
+    },
     "Folsom|Madisonville": {
       "miles": 18.7,
       "minutes": 30
@@ -693,6 +717,10 @@
       "miles": 38,
       "minutes": 45
     },
+    "Kenner|Lacombe": {
+      "miles": 42.6,
+      "minutes": 50
+    },
     "Kenner|Madisonville": {
       "miles": 37.9,
       "minutes": 45
@@ -716,6 +744,30 @@
     "Kenner|Slidell": {
       "miles": 40.8,
       "minutes": 45
+    },
+    "Lacombe|Madisonville": {
+      "miles": 15,
+      "minutes": 25
+    },
+    "Lacombe|Mandeville": {
+      "miles": 8.3,
+      "minutes": 15
+    },
+    "Lacombe|Metairie": {
+      "miles": 37.1,
+      "minutes": 45
+    },
+    "Lacombe|New Orleans": {
+      "miles": 42.1,
+      "minutes": 50
+    },
+    "Lacombe|Pearl River": {
+      "miles": 18.1,
+      "minutes": 20
+    },
+    "Lacombe|Slidell": {
+      "miles": 11.2,
+      "minutes": 20
     },
     "Madisonville|Mandeville": {
       "miles": 7.6,
