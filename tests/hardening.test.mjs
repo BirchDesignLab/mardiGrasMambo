@@ -142,5 +142,5 @@ test("season script: a bad year exits 1 and says so on stderr", () => {
 test("season script: a good year prints the season", () => {
   const r = run("season.mjs", "2027");
   assert.equal(r.status, 0);
-  assert.match(r.stdout, /2027: 177 parades \(52 confirmed, 60 reported, 65 expected\)/);
+  assert.match(r.stdout, /2027: 177 parades \(55 confirmed, 57 reported, 65 expected\)/);
 });

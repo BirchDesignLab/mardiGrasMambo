@@ -2335,6 +2335,405 @@
         }
       ],
       "note": "Read off the parish's 2025 route map for the Krewe of Isis. The map starts by Esplanade Mall, near Williams Boulevard."
+    },
+    "slidell-gause": {
+      "town": "Slidell",
+      "bbox": [
+        30.23,
+        -89.81,
+        30.3,
+        -89.74
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "mgno-slidell-route-2026"
+      ],
+      "aliases": {
+        "Gause Boulevard": [
+          "Gause Boulevard West",
+          "Gause Boulevard East"
+        ]
+      },
+      "start": {
+        "street": "Spartan Drive",
+        "cross": "Pontchartrain Drive"
+      },
+      "legs": [
+        {
+          "along": "Pontchartrain Drive",
+          "to": "Front Street"
+        },
+        {
+          "along": "Front Street",
+          "to": "Gause Boulevard"
+        },
+        {
+          "along": "Gause Boulevard",
+          "to": "Kensington Boulevard"
+        }
+      ],
+      "note": "Highway 11 is Pontchartrain Drive, then Front Street, in the open data. The text ends just east of Kensington Boulevard; the line ends at the corner."
+    },
+    "slidell-poseidon": {
+      "town": "Slidell",
+      "bbox": [
+        30.23,
+        -89.81,
+        30.3,
+        -89.74
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "mgno-poseidon-route-2026"
+      ],
+      "aliases": {
+        "Gause Boulevard": [
+          "Gause Boulevard West",
+          "Gause Boulevard East"
+        ]
+      },
+      "start": {
+        "street": "Spartan Drive",
+        "cross": "Berkley Street"
+      },
+      "legs": [
+        {
+          "along": "Spartan Drive",
+          "to": "Pontchartrain Drive"
+        },
+        {
+          "along": "Pontchartrain Drive",
+          "to": "Front Street"
+        },
+        {
+          "along": "Front Street",
+          "to": "Gause Boulevard"
+        },
+        {
+          "along": "Gause Boulevard",
+          "to": "Kensington Boulevard"
+        }
+      ],
+      "note": "Highway 11 is Pontchartrain Drive, then Front Street, in the open data. The text ends just east of Kensington Boulevard; the line ends at the corner."
+    },
+    "slidell-selene": {
+      "town": "Slidell",
+      "bbox": [
+        30.23,
+        -89.81,
+        30.3,
+        -89.74
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "mgno-selene-route-2026"
+      ],
+      "aliases": {
+        "Gause Boulevard": [
+          "Gause Boulevard West",
+          "Gause Boulevard East"
+        ]
+      },
+      "start": {
+        "street": "Spartan Drive",
+        "cross": "Pontchartrain Drive"
+      },
+      "legs": [
+        {
+          "along": "Pontchartrain Drive",
+          "to": "Front Street"
+        },
+        {
+          "along": "Front Street",
+          "to": "Gause Boulevard"
+        },
+        {
+          "along": "Gause Boulevard",
+          "to": "Corporate Square Drive"
+        }
+      ],
+      "note": "Highway 11 is Pontchartrain Drive, then Front Street, in the open data."
+    },
+    "covington-mardi-gras-day": {
+      "town": "Covington",
+      "bbox": [
+        30.46,
+        -90.12,
+        30.49,
+        -90.09
+      ],
+      "year": 2025,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "covington-pd-mardi-gras-day-2025"
+      ],
+      "aliases": {
+        "15th Avenue": [
+          "East 15th Avenue",
+          "West 15th Avenue"
+        ],
+        "23rd Avenue": [
+          "East 23rd Avenue",
+          "West 23rd Avenue"
+        ],
+        "East Boston Street": [
+          "East 21st Avenue"
+        ],
+        "Tyler Street": [
+          "South Tyler Street",
+          "North Tyler Street"
+        ]
+      },
+      "joinCornersMetres": 70,
+      "start": {
+        "street": "North Columbia Street",
+        "cross": "North Jefferson Avenue"
+      },
+      "legs": [
+        {
+          "along": "North Columbia Street",
+          "to": "East Boston Street"
+        },
+        {
+          "along": "East Boston Street",
+          "to": "South Jefferson Avenue"
+        },
+        {
+          "along": "South Jefferson Avenue",
+          "to": "15th Avenue"
+        },
+        {
+          "along": "15th Avenue",
+          "to": "Tyler Street"
+        },
+        {
+          "along": "Tyler Street",
+          "to": "23rd Avenue"
+        },
+        {
+          "along": "23rd Avenue",
+          "to": "North Jefferson Avenue"
+        },
+        {
+          "along": "North Jefferson Avenue",
+          "to": "West 26th Avenue"
+        }
+      ],
+      "note": "The two Covington routes share the loop and differ only at the end. West of Theard Street, Boston Street (US 190 Business) is East 21st Avenue in the open data, and the open data has no street through its junction with Jefferson Avenue (about 70 m across), so that corner is joined straight across. The police page has the parades go north on Jefferson to Columbia Street but end at West 26th Avenue, the corner before it; the line ends at 26th."
+    },
+    "covington-olympia": {
+      "town": "Covington",
+      "bbox": [
+        30.46,
+        -90.12,
+        30.49,
+        -90.09
+      ],
+      "year": 2025,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "covington-pd-olympia-2025"
+      ],
+      "aliases": {
+        "15th Avenue": [
+          "East 15th Avenue",
+          "West 15th Avenue"
+        ],
+        "23rd Avenue": [
+          "East 23rd Avenue",
+          "West 23rd Avenue"
+        ],
+        "East Boston Street": [
+          "East 21st Avenue"
+        ],
+        "Tyler Street": [
+          "South Tyler Street",
+          "North Tyler Street"
+        ]
+      },
+      "joinCornersMetres": 70,
+      "start": {
+        "street": "North Columbia Street",
+        "cross": "North Jefferson Avenue"
+      },
+      "legs": [
+        {
+          "along": "North Columbia Street",
+          "to": "East Boston Street"
+        },
+        {
+          "along": "East Boston Street",
+          "to": "South Jefferson Avenue"
+        },
+        {
+          "along": "South Jefferson Avenue",
+          "to": "15th Avenue"
+        },
+        {
+          "along": "15th Avenue",
+          "to": "Tyler Street"
+        },
+        {
+          "along": "Tyler Street",
+          "to": "23rd Avenue"
+        },
+        {
+          "along": "23rd Avenue",
+          "to": "North Jefferson Avenue"
+        },
+        {
+          "along": "North Jefferson Avenue",
+          "to": "East Boston Street"
+        },
+        {
+          "along": "East Boston Street",
+          "to": "North Columbia Street"
+        },
+        {
+          "along": "North Columbia Street",
+          "to": "North Jefferson Avenue"
+        }
+      ],
+      "note": "The two Covington routes share the loop and differ only at the end. West of Theard Street, Boston Street (US 190 Business) is East 21st Avenue in the open data, and the open data has no street through its junction with Jefferson Avenue (about 70 m across), so that corner is joined straight across."
+    },
+    "abita-push-mow": {
+      "town": "Abita Springs",
+      "bbox": [
+        30.47,
+        -90.045,
+        30.49,
+        -90.025
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "mgno-push-mow-route-2026"
+      ],
+      "joinCornersMetres": 60,
+      "start": {
+        "street": "Pine Street",
+        "cross": "Danny Park Drive"
+      },
+      "legs": [
+        {
+          "along": "Pine Street",
+          "to": "Level Street"
+        },
+        {
+          "along": "Level Street",
+          "to": "Hickory Street"
+        },
+        {
+          "along": "Hickory Street",
+          "to": "Main Street"
+        },
+        {
+          "along": "Main Street",
+          "to": "Pine Street"
+        },
+        {
+          "along": "Pine Street",
+          "to": "Danny Park Drive"
+        }
+      ],
+      "note": "The page says the route may change. It starts and ends at the recreation district park on Danny Park; in the open data Danny Park Drive stops about 50 m short of Pine Street, so the corner is joined across that gap and the line starts and ends there."
+    },
+    "chalmette-nemesis": {
+      "town": "Chalmette",
+      "bbox": [
+        29.92,
+        -89.995,
+        29.97,
+        -89.94
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "sbso-2026"
+      ],
+      "aliases": {
+        "Judge Perez Drive": [
+          "West Judge Perez Drive",
+          "East Judge Perez Drive"
+        ]
+      },
+      "start": {
+        "street": "Judge Perez Drive",
+        "cross": "Campagna Drive"
+      },
+      "legs": [
+        {
+          "along": "Judge Perez Drive",
+          "to": "Dr Meraux Boulevard"
+        },
+        {
+          "along": "Judge Perez Drive",
+          "to": "Campagna Drive"
+        }
+      ],
+      "note": "The text starts and ends at the Sigur Civic Center, between the two U-turns; the line runs U-turn to U-turn."
+    },
+    "gulf-shores": {
+      "town": "Gulf Shores",
+      "bbox": [
+        30.24,
+        -87.71,
+        30.29,
+        -87.67
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "gulf-shores-city-2026"
+      ],
+      "start": {
+        "street": "Gulf Shores Parkway",
+        "cross": "Clubhouse Drive"
+      },
+      "legs": [
+        {
+          "along": "Gulf Shores Parkway",
+          "to": "East Beach Boulevard"
+        }
+      ],
+      "note": "Highway 59 is Gulf Shores Parkway in the open data; Highway 182 is Beach Boulevard."
+    },
+    "daphne-main": {
+      "town": "Daphne",
+      "bbox": [
+        30.59,
+        -87.92,
+        30.63,
+        -87.9
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "bhamnow-2026"
+      ],
+      "start": {
+        "street": "Main Street",
+        "cross": "Whispering Pines Road"
+      },
+      "legs": [
+        {
+          "along": "Main Street",
+          "to": "College Avenue"
+        }
+      ],
+      "note": "The list gives it from Whispering Pines Road to College Avenue; the line runs that way."
     }
   },
   "pending": {}
