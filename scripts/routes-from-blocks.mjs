@@ -18,7 +18,7 @@ import { SOURCES } from "../lib/parsers/index.mjs";
 import { readSources } from "../lib/read-sources.mjs";
 import { matchCandidates } from "../lib/parsers/match.mjs";
 import { extractReader, stateFileUrl } from "../lib/region-files.mjs";
-import { extractAddresses, streetsNamed, applyAliases, namesWithAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
+import { extractAddresses, streetsNamed, applyAliases, namesWithAliases, bridgeGaps, joinCorners } from "../lib/osm-pbf.mjs";
 import { routeStreetNames } from "../lib/street-data.mjs";
 import { buildLine } from "../lib/route-line.mjs";
 import { defFromBlocks, streetKey } from "../lib/route-from-blocks.mjs";
@@ -28,6 +28,7 @@ import { editData } from "../lib/data-edit.mjs";
 
 const SOURCE_ID = "nola-council";
 const BRIDGE_METRES = 30;
+const BRIDGE_STEPS = [BRIDGE_METRES, 45];
 const root = new URL("../", import.meta.url);
 const args = process.argv.slice(2);
 const value = (name) => {
@@ -94,23 +95,42 @@ for (const route of result.routes ?? []) {
     report.push(`${group}: not read into streets by the parser`);
     continue;
   }
-  const made = defFromBlocks(route, ctx, { town: "New Orleans", year: Number(season), readFrom: [sourceId] });
+  const opts = { town: "New Orleans", year: Number(season), readFrom: [sourceId] };
+  let made = defFromBlocks(route, ctx, opts);
+  // Two streets that come within a few metres but share no point in the open data (a corner
+  // drawn through an unnamed link): try once with them joined, and say so.
+  if (made.problem && /does not meet/.test(made.problem)) {
+    const names = [...new Set(route.legs.map((l) => l.street))];
+    const joined = defFromBlocks(route, { ...ctx, streets: joinCorners(streetsNamed(extract.streets, names, data.regions[region].bbox), BRIDGE_METRES) }, opts);
+    if (!joined.problem) {
+      made = joined;
+      made.def.joinCornersMetres = BRIDGE_METRES;
+      made.def.note += ` Streets that come within ${BRIDGE_METRES} m of each other without meeting in the open data are joined there.`;
+    }
+  }
   if (made.problem) {
     report.push(`${group}: not written: ${made.problem}`);
     continue;
   }
-  const trace = (def) => buildLine(def, bridgeGaps(applyAliases(streetsNamed(extract.streets, namesWithAliases(routeStreetNames(def), def.aliases), def.bbox), def.aliases), def.bridgeGapsMetres));
+  const trace = (def) => buildLine(def, joinCorners(bridgeGaps(applyAliases(streetsNamed(extract.streets, namesWithAliases(routeStreetNames(def), def.aliases), def.bbox), def.aliases), def.bridgeGapsMetres), def.joinCornersMetres));
   let line;
   try {
     line = trace(made.def);
   } catch (e) {
-    // A street drawn in pieces that do not quite touch: try once with a short bridge, and say so.
-    try {
-      line = trace({ ...made.def, bridgeGapsMetres: BRIDGE_METRES });
-      made.def.bridgeGapsMetres = BRIDGE_METRES;
-      made.def.note += ` Pieces of a street that do not touch in the open data are joined across ${BRIDGE_METRES} m or less.`;
-    } catch {
-      report.push(`${group}: does not trace: ${e.message}`);
+    // A street drawn in pieces that do not quite touch: try a short bridge, then one across a
+    // crossing street (a divided boulevard's carriageways stop either side of it), and say so.
+    // The checks below still hold the line to the named blocks.
+    let last = e;
+    for (const metres of BRIDGE_STEPS) {
+      try {
+        line = trace({ ...made.def, bridgeGapsMetres: metres });
+        made.def.bridgeGapsMetres = metres;
+        made.def.note += ` Pieces of a street that do not touch in the open data are joined across ${metres} m or less.`;
+        break;
+      } catch (err) { last = err; }
+    }
+    if (!line) {
+      report.push(`${group}: does not trace: ${last.message}`);
       continue;
     }
   }

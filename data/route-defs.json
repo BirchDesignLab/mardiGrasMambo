@@ -2243,6 +2243,98 @@
         "against": "map",
         "detail": "63 of 63 street labels on their street once placed; traced line within 22 m of the map's route line and the map's line within 20 m of it; 3.14 miles"
       }
+    },
+    "jefferson-metairie": {
+      "town": "Metairie",
+      "bbox": [
+        29.99,
+        -90.195,
+        30.025,
+        -90.125
+      ],
+      "year": 2025,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "visit-jefferson-routes-2025"
+      ],
+      "start": {
+        "street": "Veterans Memorial Boulevard",
+        "cross": "Clearview Parkway"
+      },
+      "legs": [
+        {
+          "along": "Veterans Memorial Boulevard",
+          "to": "Severn Avenue"
+        },
+        {
+          "along": "Severn Avenue",
+          "to": "18th Street"
+        },
+        {
+          "along": "Severn Avenue",
+          "to": "Veterans Memorial Boulevard"
+        },
+        {
+          "along": "Veterans Memorial Boulevard",
+          "to": "Bonnabel Boulevard"
+        },
+        {
+          "along": "Bonnabel Boulevard",
+          "to": "Nero Street"
+        },
+        {
+          "along": "Bonnabel Boulevard",
+          "to": "Veterans Memorial Boulevard"
+        },
+        {
+          "along": "Veterans Memorial Boulevard",
+          "to": "Martin Behrman Avenue"
+        }
+      ],
+      "note": "Read off the parish's 2025 route map. The map starts a little east of Clearview Parkway and turns back west to it; this line starts at the corner."
+    },
+    "jefferson-kenner": {
+      "town": "Kenner",
+      "bbox": [
+        30,
+        -90.29,
+        30.05,
+        -90.22
+      ],
+      "year": 2025,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "visit-jefferson-routes-2025"
+      ],
+      "start": {
+        "street": "West Esplanade Avenue",
+        "cross": "Williams Boulevard"
+      },
+      "legs": [
+        {
+          "along": "West Esplanade Avenue",
+          "to": "Loyola Drive"
+        },
+        {
+          "along": "Loyola Drive",
+          "to": "Vintage Drive"
+        },
+        {
+          "along": "Vintage Drive",
+          "to": "Chateau Boulevard"
+        },
+        {
+          "along": "Chateau Boulevard",
+          "to": "Joe Yenni Boulevard"
+        },
+        {
+          "along": "Joe Yenni Boulevard",
+          "to": "Williams Boulevard"
+        }
+      ],
+      "note": "Read off the parish's 2025 route map for the Krewe of Isis. The map starts by Esplanade Mall, near Williams Boulevard."
     }
   },
   "pending": {}

@@ -2,7 +2,7 @@
   "timeZone": "America/Chicago",
   "box": {
     "south": 29.817,
-    "west": -90.227,
+    "west": -90.369,
     "north": 30.801,
     "east": -87.939
   },
@@ -286,7 +286,9 @@
     "krewe-of-bush": [
       "2026-02-14"
     ],
-    "krewe-of-isis": [],
+    "krewe-of-isis": [
+      "2026-02-14"
+    ],
     "krewe-of-athena": [],
     "krewe-of-okeanos": [
       "2026-02-15",
@@ -562,6 +564,12 @@
     ],
     "mystic-krewe-of-mardi-paws": [
       "2026-02-22"
+    ],
+    "krewe-of-nandi": [
+      "2026-02-11"
+    ],
+    "mystic-krewe-of-music": [
+      "2026-02-09"
     ]
   }
 }

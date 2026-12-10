@@ -95,6 +95,10 @@
       -90.06575,
       30.35823
     ],
+    "Marrero": [
+      -90.10035,
+      29.89937
+    ],
     "Metairie": [
       -90.15054,
       29.98999
@@ -549,6 +553,10 @@
       "miles": 8.9,
       "minutes": 15
     },
+    "Abita Springs|Marrero": {
+      "miles": 51.3,
+      "minutes": 55
+    },
     "Abita Springs|Metairie": {
       "miles": 37.7,
       "minutes": 45
@@ -593,6 +601,10 @@
       "miles": 25.1,
       "minutes": 35
     },
+    "Bush|Marrero": {
+      "miles": 68,
+      "minutes": 70
+    },
     "Bush|Metairie": {
       "miles": 53.9,
       "minutes": 65
@@ -633,6 +645,10 @@
       "miles": 41.6,
       "minutes": 50
     },
+    "Chalmette|Marrero": {
+      "miles": 17.8,
+      "minutes": 25
+    },
     "Chalmette|Metairie": {
       "miles": 14.7,
       "minutes": 25
@@ -669,6 +685,10 @@
       "miles": 10.1,
       "minutes": 15
     },
+    "Covington|Marrero": {
+      "miles": 48.8,
+      "minutes": 55
+    },
     "Covington|Metairie": {
       "miles": 35.2,
       "minutes": 40
@@ -701,6 +721,10 @@
       "miles": 21.6,
       "minutes": 30
     },
+    "Folsom|Marrero": {
+      "miles": 60.4,
+      "minutes": 70
+    },
     "Folsom|Metairie": {
       "miles": 46.8,
       "minutes": 55
@@ -729,6 +753,10 @@
       "miles": 34.5,
       "minutes": 40
     },
+    "Kenner|Marrero": {
+      "miles": 14.7,
+      "minutes": 20
+    },
     "Kenner|Metairie": {
       "miles": 7.9,
       "minutes": 10
@@ -753,6 +781,10 @@
       "miles": 8.3,
       "minutes": 15
     },
+    "Lacombe|Marrero": {
+      "miles": 50.9,
+      "minutes": 55
+    },
     "Lacombe|Metairie": {
       "miles": 37.1,
       "minutes": 45
@@ -773,6 +805,10 @@
       "miles": 7.6,
       "minutes": 15
     },
+    "Madisonville|Marrero": {
+      "miles": 45.9,
+      "minutes": 50
+    },
     "Madisonville|Metairie": {
       "miles": 32.4,
       "minutes": 40
@@ -789,6 +825,10 @@
       "miles": 29.3,
       "minutes": 35
     },
+    "Mandeville|Marrero": {
+      "miles": 42.5,
+      "minutes": 50
+    },
     "Mandeville|Metairie": {
       "miles": 28.9,
       "minutes": 35
@@ -804,6 +844,22 @@
     "Mandeville|Slidell": {
       "miles": 21.5,
       "minutes": 25
+    },
+    "Marrero|Metairie": {
+      "miles": 15.3,
+      "minutes": 20
+    },
+    "Marrero|New Orleans": {
+      "miles": 9.2,
+      "minutes": 15
+    },
+    "Marrero|Pearl River": {
+      "miles": 48.4,
+      "minutes": 50
+    },
+    "Marrero|Slidell": {
+      "miles": 40.5,
+      "minutes": 45
     },
     "Metairie|New Orleans": {
       "miles": 9,

@@ -22,7 +22,7 @@ Run in this order after downloading the state street file (the top of `build-str
 | `build-street-extract.mjs` | Cuts the coast's named streets out of the state OpenStreetMap file. |
 | `trace-routes.mjs` | Traces every route in `data/route-defs.json` into `data/routes/`. `--online` asks the public street-data service instead of the local extract. |
 | `build-boxed-in.mjs` | The streets each route cuts off, written into the route files. Rerun after tracing. |
-| `build-sit-down.mjs` | Named parks, squares, plazas and benches beside each route, from the state file. |
+| `build-sit-down.mjs` | Named parks, squares, plazas and benches beside each route, from the state file. `--word-list <file>` leaves out a place whose name the copy check would refuse. |
 | `build-drive-times.mjs` | Road distance and drive time between parade towns, from the state file. Rerun when a parade moves to a new town. |
 | `routes-from-maps.mjs` | Writes route definitions from a city's published route maps (vector PDFs; the City of Mobile's routes A to I): places each map on the street data by its own street labels, reads the streets its route line runs along, puts the start and finish at the corners nearest its START and FINISH marks, traces and checks the line against the map's, and with `--write` keeps those that pass and points the parades each map lists at them. `--cached` reuses the copies saved in `.cache/maps/`. |
 | `research/2026-12-10-mobile-routes-vs-museum.mjs` | Compares the Mobile routes read from the City's maps with the routes as the Mobile Carnival Museum writes them (A to F, no year). Prints where they differ. |
