@@ -12,7 +12,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const ROUTE = "diamondhead"; // a reviewed route, about as tall as it is wide, so it fills the circle
 const site = JSON.parse(readFileSync(`${root}data/site.json`, "utf8"));
 const feature = JSON.parse(readFileSync(`${root}data/routes/${ROUTE}.geojson`, "utf8"));
-const pitch = "Every Mardi Gras parade on the Mississippi Gulf Coast, on one phone page. Works with no signal.";
+const pitch = site.tagline;
 const svg = socialPreviewSvg({ name: site.name, pitch, feature });
 writeFileSync(`${root}.github/readme/social-preview.svg`, svg);
 

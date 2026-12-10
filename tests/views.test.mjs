@@ -206,6 +206,12 @@ test("aboutView and notFoundView", () => {
   // a build stamp in UTC reads as the date where the parades are, not tomorrow
   const late = aboutView({ config, build: { built: "2026-11-30T02:00:00.000Z" }, counts: { total: 1, confirmed: 1, expected: 0 } });
   assert.match(late, /Data built Sun, Nov 29, 2026/);
+  // the count names the picked region, and the page says which places it covers
+  assert.doesNotMatch(h, /Places on this page/);
+  const regions = [{ name: "Mississippi Gulf Coast" }, { name: "New Orleans area" }, { name: "Mobile and Baldwin County" }];
+  const three = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 45, confirmed: 44, expected: 1 }, region: regions[2], regions });
+  assert.match(three, /45 parades in Mobile and Baldwin County: 44 confirmed, 1 expected/);
+  assert.match(three, /Places on this page:<\/p>\n<ul><li>Mississippi Gulf Coast<\/li><li>New Orleans area<\/li><li>Mobile and Baldwin County<\/li><\/ul>\n<p><a href="#\/regions">Switch place<\/a>/);
   const nf = notFoundView();
   assert.match(nf, /That parade is not on the list\./);
   assert.match(nf, /href="#\/"/);
