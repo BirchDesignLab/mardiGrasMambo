@@ -1,6 +1,6 @@
 # The fonts
 
-The page's look uses two web fonts, both saved on the phone with the first visit's core files so they work with no signal. Without them, `npm run build` still works and the page uses the phone's own fonts, with no failed requests. Most changes do not need the fonts.
+The page's look uses two web fonts, both saved on the phone right after the first visit's core files (with the map), so they work with no signal. Without them, `npm run build` still works and the page uses the phone's own fonts, with no failed requests. Most changes do not need the fonts.
 
 ## What they are
 
@@ -24,4 +24,4 @@ Everything goes under `.cache/fonts/` at the repository root, which git ignores.
 
 ## Without them
 
-The page falls back to system fonts. Nothing asks for a font file the build does not have. CI builds without the fonts, and the phone budget check keeps 45 KB of the 150 KB offline budget free for them (`scripts/ci/budget.mjs`). A build with the fonts counts their real size instead.
+The page falls back to system fonts. Nothing asks for a font file the build does not have. CI builds without the fonts. The page reads fully without them, so the phone budget check counts them with the map, not in the 150 KB offline core (`scripts/ci/budget.mjs`).

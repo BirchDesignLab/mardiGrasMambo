@@ -96,7 +96,8 @@ test("with both fonts: copied with the licences, listed for offline, rules appen
   assert.equal(FONT_CSS.split("\n").filter(Boolean).length, 2);
   assert.ok(!read("site/app.css").includes("hepta-slab-900.woff2"), "site/app.css must not carry the rules");
   const list = precacheOf(files);
-  for (const p of FONT_FILES) assert.ok(list.includes(p), p);
+  const extra = JSON.parse(files.get("sw.js").match(/const EXTRA = (\[.*?\]);/s)[1]).map(([p]) => p);
+  for (const p of FONT_FILES) assert.ok(!list.includes(p) && extra.includes(p), p); // saved after the core
   for (const p of FONT_LICENCES) assert.ok(!list.includes(p), p); // the licences are not saved on the phone
   assert.notEqual(version, without.version);
   for (const [path, text] of files) if (typeof text === "string") assert.ok(!text.includes(EM), `em dash in ${path}`);

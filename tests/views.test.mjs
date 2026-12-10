@@ -200,6 +200,7 @@ test("aboutView and notFoundView", () => {
   assert.match(h, /status status-confirmed">Confirmed<\/span> <span>Read on the organiser/);
   assert.doesNotMatch(h, /not official/i);
   assert.match(h, /This page is not run by any krewe, city or carnival association\./);
+  assert.match(h, /Type: <a href="https:\/\/fonts\.google\.com\/specimen\/Hepta\+Slab"[^>]*>Hepta Slab<\/a> by the Hepta Slab Project Authors and <a [^>]*>Archivo<\/a> by the Archivo Project Authors, under the <a [^>]*>SIL Open Font License<\/a>/);
   assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
   assert.match(h, /Either another source gives the date, or it is worked out from the parade&#39;s usual slot\./);
   assert.doesNotMatch(h, /Reported/);
