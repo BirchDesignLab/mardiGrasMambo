@@ -6,7 +6,7 @@ Each script says at the top what it is for and how to run it. They need only Nod
 
 | Script | What |
 |---|---|
-| `build-site.mjs` | `npm run build`: writes `dist/`. Copies the map files from the local cache when present. |
+| `build-site.mjs` | `npm run build`: writes `dist/`. Copies the map files and the fonts from the local cache when present. |
 | `serve-site.mjs` | `npm run serve`: serves `dist/` on this machine only. |
 | `check-data.mjs` | `npm run check`: validates `data/parades.json` against the route definitions, traced lines and drive times. See `docs/data-format.md`. |
 | `season.mjs` | `npm run season`: prints a season, and lists parades with no closure, bus or tow notice for it. |
@@ -49,6 +49,7 @@ Run in this order after downloading the state street file (the top of `build-str
 |---|---|
 | `build-map-assets.mjs` | Prepares the map library, tile reader, font and styles. See `site/map/README.md`. |
 | `build-map-extract.mjs` | Cuts the offline map file for a band around every route. Uses the network. |
+| `fetch-fonts.mjs` | Refreshes the two web fonts and their licence texts in `site/fonts/` (committed). Uses the network. See `site/fonts/README.md`. |
 | `readme-shots.mjs` | Retakes the pictures in the root README from the built site, in headless Chrome, into `.github/readme/`. |
 | `build-social-preview.mjs` | Draws the repository's social preview into `.github/readme/social-preview.png` (and `.svg`). Upload the PNG by hand: Settings, General, Social preview. |
 

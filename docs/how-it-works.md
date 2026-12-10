@@ -53,7 +53,7 @@ flowchart LR
 |---|---|---|
 | Once a year | Cut the coast's streets out of the state file, trace every route, work out boxed-in streets, places to sit and drive times. Commit the results. | `scripts/`, writing into `data/` |
 | Every build | Copy the page and the browser modules, write the data as JSON, stamp a version, fill the service worker's file lists. | `npm run build`, into `dist/` |
-| On the phone | Read the saved data and draw the screens. Location, compass, parked spot and bingo card stay on the phone. | `site/`, `lib/` |
+| On the phone | Read the saved data and draw the screens. Location, compass, parked spot, bingo card and a light or dark choice stay on the phone. | `site/`, `lib/` |
 | When a report is sent | Check it, rate-limit it, file it in a private inbox for a person to read. | `worker/` |
 
 ## The page
@@ -78,6 +78,8 @@ The first visit installs a service worker. It saves two groups of files:
 A new version installs beside the old one and waits. It takes over only when you tap Reload, or when every tab of the old version has closed. The page never changes under your thumb.
 
 If a build has no map file, the page knows (the build says so in `build.json`) and shows routes in words only. It does not ask for a map it does not have.
+
+The two web fonts (small woff2 files in `site/fonts/`, with their licences, cut down to the letters the page sets) are part of the core. A build without them uses system fonts.
 
 ## How a route gets traced
 

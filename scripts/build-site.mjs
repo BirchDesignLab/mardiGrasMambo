@@ -1,10 +1,12 @@
 // Builds the site into dist/. Run: npm run build
 // The map file is not in the repo: cut it first with scripts/build-map-extract.mjs. Without it
-// the build still succeeds and says so; the page then shows routes in words only.
+// the build still succeeds and says so; the page then shows routes in words only. The two web
+// fonts are not in the repo either: fetch them with scripts/fetch-fonts.mjs; without them the page
+// uses system fonts.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ADMIN_LIBS, BROWSER_LIBS, planBuild, writeBuild } from "../lib/build-site.mjs";
+import { ADMIN_LIBS, BROWSER_LIBS, FONT_FILES, FONT_LICENCES, planBuild, writeBuild } from "../lib/build-site.mjs";
 import { tintDark } from "../lib/map-tint.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -13,7 +15,7 @@ const BAND = join(root, ".cache", "map", "band");
 // One map file per region: .cache/map/band/region-<id>-z15.pmtiles. The Coast's first cut (11-23-26)
 // is still read under its old name, band-z15.pmtiles.
 const parades = JSON.parse(read("data", "parades.json"));
-const siteFiles = Object.fromEntries(["index.html", "app.css", "app.mjs", "map.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"].map((n) => [n, read("site", n)]));
+const siteFiles = Object.fromEntries(["index.html", "theme.js", "app.css", "app.mjs", "map.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"].map((n) => [n, read("site", n)]));
 const libFiles = Object.fromEntries([...BROWSER_LIBS, ...ADMIN_LIBS].map((n) => [n, read("lib", n)]));
 const routeFeatures = {};
 for (const f of readdirSync(join(root, "data", "routes")).filter((f) => f.endsWith(".geojson")).sort()) {
@@ -47,8 +49,20 @@ if (hasMap) {
   extraFiles["map/layers-dark.json"] = JSON.stringify(tintDark(JSON.parse(extraFiles["map/layers-dark.json"]))) + "\n";
 }
 
+// The two web fonts and their licences, committed under site/fonts/ (see site/fonts/README.md).
+// Both must be there; otherwise the page uses system fonts.
+const FONT_DIR = join(root, "site", "fonts");
+const hasFonts = FONT_FILES.every((p) => existsSync(join(FONT_DIR, p.replace(/^fonts\//, ""))));
+const fontFiles = {};
+if (hasFonts) {
+  for (const p of [...FONT_FILES, ...FONT_LICENCES]) {
+    const file = join(FONT_DIR, p.replace(/^fonts\//, ""));
+    if (existsSync(file)) fontFiles[p] = readFileSync(file);
+  }
+}
+
 const plan = planBuild({
-  siteFiles, libFiles, routeFeatures, extraFiles,
+  siteFiles, libFiles, routeFeatures, extraFiles, fontFiles,
   driveTimes: existsSync(join(root, "data", "drive-times.json")) ? JSON.parse(read("data", "drive-times.json")) : undefined,
   closures: existsSync(join(root, "data", "closures.json")) ? JSON.parse(read("data", "closures.json")) : undefined,
   parades,
@@ -59,3 +73,4 @@ writeBuild(plan, join(root, "dist"));
 const bytes = [...plan.files.values()].reduce((n, t) => n + Buffer.byteLength(t), 0);
 console.log(`dist/: ${plan.files.size} files, ${(bytes / 1048576).toFixed(1)} MB, version ${plan.version}`);
 if (!hasMap) console.log("no map file found: built without the map (see scripts/build-map-extract.mjs)");
+if (!hasFonts) console.log("no fonts found: built without them, the page uses system fonts (see scripts/fetch-fonts.mjs)");

@@ -5,7 +5,8 @@
 // 2. Phones and a desk: for each device, load the list, check it fits the screen, logs no
 //    errors and passes a few basic accessibility checks (text contrast among them); then tap
 //    the first parade like a thumb would and check its page opens with its sources.
-// 3. Tools: tick a bingo line and reload; save a parked spot, fake a walk away with an emulated
+// 3. Tools: tap the light and dark switch, reload, and check the dark page; tick a bingo line
+//    and reload; save a parked spot, fake a walk away with an emulated
 //    position and expect it to point back.
 // 4. No signal: stop the web server outright, reload, and walk the list, a parade page, a day
 //    page, throw bingo, the first-timer card and the About page from what the phone saved on the first visit.
@@ -167,6 +168,25 @@ try {
     const tab = await chrome.newTab();
     await emulate(tab, DEVICES[0]);
     const problems = [];
+    // The light and dark switch: tap it on the list, expect dark, kept after a reload, and every
+    // screen check (contrast among them) still passing; then tap it back to light.
+    await tab.send("Page.navigate", { url: COAST });
+    await tab.waitFor(LIST_READY, 15000);
+    await tap(tab, `[data-action="theme"]`, true);
+    const switched = await tab.waitFor(`document.documentElement.getAttribute('data-theme') === 'dark' && document.querySelector('[data-action="theme"]').getAttribute('aria-pressed') === 'true'`, 4000);
+    await tab.send("Page.reload", {});
+    await tab.waitFor(LIST_READY, 15000);
+    await sleep(300);
+    const stayed = await tab.eval(`document.documentElement.getAttribute('data-theme') === 'dark'`);
+    const dark = await tab.eval(SCREEN_FACTS);
+    await save(tab, "tools-theme");
+    if (!switched) problems.push("the light and dark switch did not turn the page dark");
+    if (!stayed) problems.push("the dark choice was not kept after a reload");
+    problems.push(...screenProblems(dark).map((p) => `switched to dark: ${p}`));
+    await tap(tab, `[data-action="theme"]`, true);
+    const light = await tab.waitFor(`document.documentElement.getAttribute('data-theme') === 'light'`, 4000);
+    if (!light) problems.push("the switch did not turn the page back to light");
+    const theme = switched && stayed && light;
     // Throw bingo: tap the top row, expect a bingo, and expect it kept after a reload.
     await tab.send("Page.navigate", { url: `${BASE}#/bingo` });
     await tab.waitFor(`document.querySelector('.bingo-card')`, 10000);
@@ -196,7 +216,7 @@ try {
     if (!back) problems.push("walking away did not point back north with a distance");
 
     problems.push(...tab.errors.map((e) => `console: ${e}`));
-    results.tools = { bingo, back, problems };
+    results.tools = { theme, bingo, back, problems };
     await tab.close();
   }
 
@@ -272,6 +292,7 @@ const md = [
   "",
   "| Tool | What happened | Result |",
   "|---|---|---|",
+  `| Light and dark switch | tapped it on the list: ${t.theme ? "dark, kept after a reload, then light again" : "did not switch"} | ${verdict(t.problems.filter((p) => /switch|dark/.test(p)))} |`,
   `| Throw bingo | tapped the top row: ${t.bingo || "no bingo"}; still ticked after a reload | ${verdict(t.problems.filter((p) => /bingo/.test(p)))} |`,
   `| Where I parked | saved the spot, then a faked walk 550 m south: ${t.back || "no direction"} | ${verdict(t.problems.filter((p) => /spot|walking/.test(p)))} |`,
   ...(t.problems.some((p) => p.startsWith("console")) ? ["", `Console errors: ${t.problems.filter((p) => p.startsWith("console")).join("; ")}`] : []),

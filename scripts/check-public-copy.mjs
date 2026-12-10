@@ -28,8 +28,8 @@ const built = existsSync("dist")
 const EM_DASH = String.fromCharCode(0x2014);
 const BROKEN = String.fromCharCode(0xfffd);
 const BINARY = /\.(pmtiles|pbf|png|jpg|ico|woff2?)$/;
-// Outside code copied into dist/ as it is; not ours to reword.
-const OUTSIDE = /^dist\/vendor\//;
+// Outside code and fonts (with their licence texts) copied into dist/ as they are; not ours to reword.
+const OUTSIDE = /^dist\/(vendor|fonts)\//;
 let checked = 0;
 let hits = 0;
 const hit = (msg) => { hits++; console.log(msg); };

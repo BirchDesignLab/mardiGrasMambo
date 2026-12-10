@@ -4,7 +4,7 @@ import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, seenHash, 
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, SUBMIT_FIELDS } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
 import { chooseRegion, regionById, pickable, REGION_KEY } from "./lib/regions.mjs";
-import { regionsView, listView, paradeView, dayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
+import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
@@ -36,6 +36,12 @@ const say = (text) => {
   clearTimeout(sayTimer);
   if (text) sayTimer = setTimeout(() => { statusEl.textContent = ""; }, 8000);
 };
+
+// The time of day where the parades are, in minutes after midnight.
+function minutesNow(timeZone) {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()).split(":").map(Number);
+  return h * 60 + m;
+}
 
 function todayIn(timeZone) {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -90,7 +96,7 @@ function listHtml(filtersOpen = false) {
 
 // The tab for the screen on show is marked as the current page.
 function markTab(view) {
-  const tab = { list: "tab-list", parked: "tab-parked" }[view];
+  const tab = { list: "tab-list", today: "tab-today", parked: "tab-parked" }[view];
   document.querySelectorAll(".tabs a").forEach((a) => {
     if (a.classList.contains(tab)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -210,6 +216,8 @@ function render() {
     html = bingoView({ card: readCard(readSaved(BINGO_KEY)) });
   } else if (route.view === "parked") {
     html = parkedHtml();
+  } else if (route.view === "today") {
+    html = todayView({ day: dayInfo(state.rows, state.today), nowMinutes: minutesNow(state.config.timeZone), next: state.rows.find((r) => r.daysAway > 0) ?? null });
   } else if (route.view === "day") {
     const day = dayInfo(state.rows, route.date);
     html = dayView({ day, config: state.config, pairBlock: dayPairBlock(day, route.pair) });
@@ -291,6 +299,20 @@ const PARKED_KEY = "mambo-parked";
 function readSaved(key) {
   try { return JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; }
 }
+// Light or dark: the phone's setting until the visitor taps the switch in the header, then their
+// choice, kept on this phone. theme.js applies a kept choice before the page is drawn.
+const THEME_KEY = "mambo-theme";
+const darkQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
+const isDark = () => {
+  const chosen = document.documentElement.getAttribute("data-theme");
+  return chosen ? chosen === "dark" : darkQuery?.matches === true;
+};
+function showTheme() {
+  const dark = isDark();
+  document.querySelector("[data-action='theme']")?.setAttribute("aria-pressed", dark ? "true" : "false");
+  document.querySelector("meta[name='theme-color']")?.setAttribute("content", dark ? "#110d19" : "#faf7ec");
+}
+
 function save(key, value) {
   try {
     if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value));
@@ -870,6 +892,14 @@ function setUpOffline() {
 
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
+  if (el && el.dataset.action === "theme") {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    save(THEME_KEY, next);
+    showTheme();
+    if (mapHandle) render(); // the map redraws in the matching colours
+    return;
+  }
   if (el && el.dataset.action === "dismiss-hint") { el.closest(".notice")?.remove(); return; }
   if (el && el.dataset.action === "reload") { reloadWhenReady(); return; }
   if (el && el.dataset.action === "send-queued") { sendQueued(); return; }
@@ -936,6 +966,13 @@ window.addEventListener("hashchange", () => { say(""); if (state.config) render(
 
 setUpOffline();
 save("mambo-night", null); // night mode was removed; forget a setting saved before
+showTheme();
+// Following the phone: when its setting changes, the switch and the map follow too.
+darkQuery?.addEventListener?.("change", () => {
+  if (document.documentElement.hasAttribute("data-theme")) return;
+  showTheme();
+  if (mapHandle) render();
+});
 
 // One message whether the data could not be fetched or the first screen could not be drawn:
 // either way there is no list to show.
