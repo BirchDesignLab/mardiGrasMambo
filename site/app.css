@@ -139,7 +139,9 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 .theme-switch[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 .theme-switch::before { width: 1.1em; height: 1.1em; }
 /* On the narrowest phones the switch keeps its icon; its word stays for screen readers. */
-@media (max-width: 359px) { .site-name { font-size: 1rem; } .about-link { padding: 0; } .theme-switch { gap: 0; padding: 0 9px; font-size: 0; } .theme-switch::before { width: 20px; height: 20px; } }
+/* On a phone the switch is a 44px square with its icon only (the word stays for screen readers), so the header keeps to one row. */
+@media (max-width: 429px) { .theme-switch { justify-content: center; width: 44px; gap: 0; padding: 0; font-size: 0; } .theme-switch::before { width: 20px; height: 20px; } }
+@media (max-width: 359px) { .site-name { font-size: 1rem; } .about-link { padding: 0; } }
 #notices:empty { display: none; }
 #notices { display: grid; gap: var(--s2); padding: var(--s3) max(var(--s4), calc((100% - var(--col)) / 2)); }
 
