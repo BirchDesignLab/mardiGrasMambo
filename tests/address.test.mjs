@@ -11,9 +11,10 @@ const ORIGIN = "https://mardigrasmambo.app";
 const site = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
 const wrangler = readFileSync(new URL("../worker/wrangler.jsonc", import.meta.url), "utf8");
 
-test("site.json holds the real origin and an unset live address", () => {
+test("site.json holds the real origin and the backend address", () => {
   assert.equal(site.origin, ORIGIN);
-  assert.equal(site.live, null);
+  assert.equal(site.live, "https://api.mardigrasmambo.app");
+  assert.equal(site.corrections, null, "the report form stays off until the inbox is settled");
   assert.deepEqual(checkDist({ files: new Map([["index.html", "<p>x</p>"]]), patterns: [], config: site }), []);
 });
 
