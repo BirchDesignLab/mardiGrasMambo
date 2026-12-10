@@ -96,7 +96,7 @@ test("checker: stray text in a parade is reported under the parade id", () => {
 test("check-data script: clean data exits 0 with the summary line", () => {
   const r = run("check-data.mjs");
   assert.equal(r.status, 0);
-  assert.match(r.stdout, /^148 parades, 0 problems\s*$/);
+  assert.match(r.stdout, /^149 parades, 0 problems\s*$/);
 });
 
 test("check-data script: bad data exits 1, lists problems, then the summary", () => {
@@ -108,7 +108,7 @@ test("check-data script: bad data exits 1, lists problems, then the summary", ()
   const r = run("check-data.mjs", file);
   assert.equal(r.status, 1);
   assert.match(r.stdout, /unknown tag: bogus/);
-  assert.match(r.stdout, /148 parades, [1-9]\d* problems\s*$/);
+  assert.match(r.stdout, /149 parades, [1-9]\d* problems\s*$/);
 });
 
 test("check-data script: an unreadable or broken file exits 1 with a summary", () => {
@@ -142,5 +142,5 @@ test("season script: a bad year exits 1 and says so on stderr", () => {
 test("season script: a good year prints the season", () => {
   const r = run("season.mjs", "2027");
   assert.equal(r.status, 0);
-  assert.match(r.stdout, /2027: 148 parades \(7 confirmed, 100 reported, 41 expected\)/);
+  assert.match(r.stdout, /2027: 149 parades \(52 confirmed, 56 reported, 41 expected\)/);
 });

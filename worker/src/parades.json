@@ -1,8 +1,8 @@
 {
   "timeZone": "America/Chicago",
   "box": {
-    "south": 30.2,
-    "west": -89.498,
+    "south": 29.817,
+    "west": -90.227,
     "north": 30.64,
     "east": -88.435
   },
@@ -440,6 +440,9 @@
     ],
     "nomtoc": [
       "2026-02-14"
+    ],
+    "joy-of-life": [
+      "2027-02-06"
     ]
   }
 }

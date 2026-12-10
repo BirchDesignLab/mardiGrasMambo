@@ -981,6 +981,413 @@
         "gcw-2024"
       ],
       "note": "Starts at the Dolphin Drive roundabout. The 2026 closures name Dolphin Drive, Gautier-Vancleave Road and US 90, plus William Payn Adam Boulevard and Beasley Road for the new extended route, which this line does not include. The loop order comes from an undated listing; which way round is not known."
+    },
+    "nola-uptown-a": {
+      "town": "New Orleans",
+      "bbox": [
+        29.9168,
+        -90.1065,
+        29.9573,
+        -90.0593
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Napoleon Avenue",
+        "cross": "Magazine Street"
+      },
+      "legs": [
+        {
+          "along": "Napoleon Avenue",
+          "to": "Saint Charles Avenue"
+        },
+        {
+          "along": "Saint Charles Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "Tchoupitoulas Street"
+        },
+        {
+          "along": "Tchoupitoulas Street",
+          "to": "Poydras Street"
+        }
+      ],
+      "read from": [
+        "nola-council-2026"
+      ],
+      "note": "Written by scripts/routes-from-blocks.mjs from the source's block ranges: Napoleon Avenue 900-1500; Saint Charles Avenue 100-4300; Canal Street 400-600; Tchoupitoulas Street 100-400.",
+      "checked by script": {
+        "read": "2026-12-09",
+        "detail": "blocks along the line: Napoleon Avenue 100%, Saint Charles Avenue 100%, Canal Street 100%, Tchoupitoulas Street 100%; 3.75 miles traced, blocks span 3.38"
+      }
+    },
+    "nola-uptown-b": {
+      "town": "New Orleans",
+      "bbox": [
+        29.9131,
+        -90.1065,
+        29.9573,
+        -90.0593
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Napoleon Avenue",
+        "cross": "Tchoupitoulas Street"
+      },
+      "legs": [
+        {
+          "along": "Napoleon Avenue",
+          "to": "Saint Charles Avenue"
+        },
+        {
+          "along": "Saint Charles Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "Tchoupitoulas Street"
+        },
+        {
+          "along": "Tchoupitoulas Street",
+          "to": "Poydras Street"
+        }
+      ],
+      "read from": [
+        "nola-council-2026"
+      ],
+      "note": "Written by scripts/routes-from-blocks.mjs from the source's block ranges: Napoleon Avenue 500-1500; Saint Charles Avenue 100-4300; Canal Street 400-600; Tchoupitoulas Street 100-400.",
+      "checked by script": {
+        "read": "2026-12-09",
+        "detail": "blocks along the line: Napoleon Avenue 100%, Saint Charles Avenue 100%, Canal Street 100%, Tchoupitoulas Street 100%; 4.01 miles traced, blocks span 3.63"
+      }
+    },
+    "nola-uptown-c": {
+      "town": "New Orleans",
+      "bbox": [
+        29.9159,
+        -90.1191,
+        29.9573,
+        -90.0593
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Magazine Street",
+        "cross": "Jefferson Avenue"
+      },
+      "legs": [
+        {
+          "along": "Magazine Street",
+          "to": "Napoleon Avenue"
+        },
+        {
+          "along": "Napoleon Avenue",
+          "to": "Saint Charles Avenue"
+        },
+        {
+          "along": "Saint Charles Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "Tchoupitoulas Street"
+        },
+        {
+          "along": "Tchoupitoulas Street",
+          "to": "Poydras Street"
+        }
+      ],
+      "read from": [
+        "nola-council-2026"
+      ],
+      "note": "Written by scripts/routes-from-blocks.mjs from the source's block ranges: Magazine Street 4400-5300; Napoleon Avenue 900-1500; Saint Charles Avenue 100-4300; Canal Street 400-600; Tchoupitoulas Street 100-400.",
+      "checked by script": {
+        "read": "2026-12-09",
+        "detail": "blocks along the line: Magazine Street 100%, Napoleon Avenue 100%, Saint Charles Avenue 100%, Canal Street 100%, Tchoupitoulas Street 100%; 4.57 miles traced, blocks span 4.15"
+      }
+    },
+    "nola-uptown-d": {
+      "town": "New Orleans",
+      "bbox": [
+        29.9222,
+        -90.1069,
+        29.9573,
+        -90.0593
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Napoleon Avenue",
+        "cross": "South Saratoga Street"
+      },
+      "legs": [
+        {
+          "along": "Napoleon Avenue",
+          "to": "Saint Charles Avenue"
+        },
+        {
+          "along": "Saint Charles Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "Tchoupitoulas Street"
+        },
+        {
+          "along": "Tchoupitoulas Street",
+          "to": "Poydras Street"
+        }
+      ],
+      "read from": [
+        "nola-council-2026"
+      ],
+      "note": "Written by scripts/routes-from-blocks.mjs from the source's block ranges: Napoleon Avenue 1600-2000; Saint Charles Avenue 100-4300; Canal Street 400-600; Tchoupitoulas Street 100-400.",
+      "checked by script": {
+        "read": "2026-12-09",
+        "detail": "blocks along the line: Napoleon Avenue 100%, Saint Charles Avenue 100%, Canal Street 100%, Tchoupitoulas Street 100%; 3.68 miles traced, blocks span 3.31"
+      }
+    },
+    "nola-uptown-e": {
+      "town": "New Orleans",
+      "bbox": [
+        29.9135,
+        -90.1307,
+        29.9573,
+        -90.0593
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Tchoupitoulas Street",
+        "cross": "State Street"
+      },
+      "legs": [
+        {
+          "along": "Tchoupitoulas Street",
+          "to": "Henry Clay Avenue"
+        },
+        {
+          "along": "Henry Clay Avenue",
+          "to": "Magazine Street"
+        },
+        {
+          "along": "Magazine Street",
+          "to": "Napoleon Avenue"
+        },
+        {
+          "along": "Napoleon Avenue",
+          "to": "Saint Charles Avenue"
+        },
+        {
+          "along": "Saint Charles Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "Tchoupitoulas Street"
+        },
+        {
+          "along": "Tchoupitoulas Street",
+          "to": "Poydras Street"
+        }
+      ],
+      "read from": [
+        "nola-council-2026"
+      ],
+      "note": "Written by scripts/routes-from-blocks.mjs from the source's block ranges: Tchoupitoulas Street 6000-6100; Henry Clay Avenue 300-700; Magazine Street 4400-6100; Napoleon Avenue 900-1500; Saint Charles Avenue 100-4300; Canal Street 400-600; Tchoupitoulas Street 100-400.",
+      "checked by script": {
+        "read": "2026-12-09",
+        "detail": "blocks along the line: Henry Clay Avenue 100%, Magazine Street 100%, Napoleon Avenue 100%, Saint Charles Avenue 100%, Canal Street 100%, Tchoupitoulas Street 100%; 5.70 miles traced, blocks span 5.02"
+      }
+    },
+    "nola-uptown-f": {
+      "town": "New Orleans",
+      "bbox": [
+        29.9222,
+        -90.1084,
+        29.9573,
+        -90.0593
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Napoleon Avenue",
+        "cross": "South Claiborne Avenue"
+      },
+      "legs": [
+        {
+          "along": "Napoleon Avenue",
+          "to": "Saint Charles Avenue"
+        },
+        {
+          "along": "Saint Charles Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "North Peters Street"
+        }
+      ],
+      "read from": [
+        "nola-council-2026"
+      ],
+      "note": "Written by scripts/routes-from-blocks.mjs from the source's block ranges: Napoleon Avenue 1600-2900; Saint Charles Avenue 100-4300; Canal Street 300-600. Pieces of a street that do not touch in the open data are joined across 30 m or less.",
+      "bridgeGapsMetres": 30,
+      "checked by script": {
+        "read": "2026-12-09",
+        "detail": "blocks along the line: Napoleon Avenue 100%, Saint Charles Avenue 100%, Canal Street 95%; 4.13 miles traced, blocks span 3.70"
+      }
+    },
+    "nola-uptown-g": {
+      "town": "New Orleans",
+      "bbox": [
+        29.9222,
+        -90.1084,
+        29.9624,
+        -90.0642
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Napoleon Avenue",
+        "cross": "South Claiborne Avenue"
+      },
+      "legs": [
+        {
+          "along": "Napoleon Avenue",
+          "to": "Saint Charles Avenue"
+        },
+        {
+          "along": "Saint Charles Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "South Robertson Street"
+        }
+      ],
+      "read from": [
+        "nola-council-2026"
+      ],
+      "note": "Written by scripts/routes-from-blocks.mjs from the source's block ranges: Napoleon Avenue 1600-2900; Saint Charles Avenue 100-4300; Canal Street 600-1500.",
+      "checked by script": {
+        "read": "2026-12-09",
+        "detail": "blocks along the line: Napoleon Avenue 100%, Saint Charles Avenue 100%, Canal Street 100%; 4.49 miles traced, blocks span 4.08"
+      }
+    },
+    "nola-mid-city": {
+      "town": "New Orleans",
+      "bbox": [
+        29.9395,
+        -90.1383,
+        30.0017,
+        -90.0649
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Orleans Avenue",
+        "cross": "City Park Avenue"
+      },
+      "legs": [
+        {
+          "along": "Orleans Avenue",
+          "to": "North Carrollton Avenue"
+        },
+        {
+          "along": "North Carrollton Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "Saint Charles Avenue"
+        },
+        {
+          "along": "Saint Charles Avenue",
+          "to": "Howard Avenue"
+        },
+        {
+          "along": "Howard Avenue",
+          "to": "Loyola Avenue"
+        },
+        {
+          "along": "Loyola Avenue",
+          "to": "Girod Street"
+        },
+        {
+          "along": "Girod Street",
+          "to": "Dave Dixon Drive"
+        },
+        {
+          "along": "Dave Dixon Drive",
+          "to": "West Stadium Drive"
+        }
+      ],
+      "read from": [
+        "nola-council-2026"
+      ],
+      "note": "Written by scripts/routes-from-blocks.mjs from the source's block ranges: Orleans Avenue 4100-4700; N Carrollton Avenue 100-700; Canal Street 700-4000; Saint Charles Avenue 100-900; Howard Avenue 700-1000; Loyola Avenue 700-800; Girod Street 1200-1400; Dave Dixon Drive 1500-1600. No addresses on Dave Dixon Drive: that end is its farthest corner within the named blocks' reach.",
+      "checked by script": {
+        "read": "2026-12-09",
+        "detail": "blocks along the line: Orleans Avenue 100%, North Carrollton Avenue 100%, Canal Street 99%, Saint Charles Avenue 100%, Howard Avenue 100%; 5.02 miles traced, blocks span 4.17"
+      }
+    },
+    "nola-central-city": {
+      "town": "New Orleans",
+      "bbox": [
+        29.9302,
+        -90.0941,
+        29.9748,
+        -90.0649
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Jackson Avenue",
+        "cross": "South Claiborne Avenue"
+      },
+      "legs": [
+        {
+          "along": "Jackson Avenue",
+          "to": "Saint Charles Avenue"
+        },
+        {
+          "along": "Saint Charles Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "Basin Street"
+        },
+        {
+          "along": "Basin Street",
+          "to": "Orleans Avenue"
+        },
+        {
+          "along": "Orleans Avenue",
+          "to": "North Broad Street"
+        }
+      ],
+      "read from": [
+        "nola-council-2026"
+      ],
+      "note": "Written by scripts/routes-from-blocks.mjs from the source's block ranges: Jackson Avenue 1600-2800; Saint Charles Avenue 100-2100; Canal Street 700-1100; Basin Street 100-600, 1200-1400; Orleans Avenue 1500-2600.",
+      "checked by script": {
+        "read": "2026-12-09",
+        "detail": "blocks along the line: Jackson Avenue 100%, Saint Charles Avenue 99%, Canal Street 100%, Basin Street 100%, Orleans Avenue 100%; 4.24 miles traced, blocks span 3.77"
+      }
     }
   },
   "pending": {}

@@ -168,3 +168,36 @@ test("every source is listed with a kind, region and https address; unread ones 
   assert.equal(r.routes.length, 2);
   assert.deepEqual(runParser(SOURCES.find((s) => !s.parse), ""), { candidates: [], routes: [] });
 });
+
+// ---------------------------------------------------------------- City of Mobile (StoryMap data)
+
+import { parseMobileCity, storyLines } from "../lib/parsers/mobile-city.mjs";
+
+const STORY = {
+  root: "n-root",
+  nodes: {
+    "n-root": { type: "story", children: ["n-1", "n-2", "n-3", "n-4", "n-5", "n-6", "n-7", "n-8"] },
+    "n-1": { type: "text", data: { text: "<h2>2027 Mardi Gras Parade Schedule</h2>" } },
+    "n-2": { type: "text", data: { text: "Click on a parade time to view the route map. All parades run on Route A unless otherwise specified." } },
+    "n-3": { type: "text", data: { text: "<p>Saturday, February 6</p>" } },
+    "n-4": { type: "text", data: { text: "<p>12:00 noon - Floral Parade (Route I)</p>" } },
+    "n-5": { type: "text", data: { text: "<p>2:00 pm - Joy of Life</p>" } },
+    "n-6": { type: "text", data: { text: "<p>Monday, February 8 - LUNDI GRAS</p>" } },
+    "n-7": { type: "text", data: { text: "<p>11:30 am - King Felix III &amp; Floral Parade (Route I)</p>" } },
+    "n-8": { type: "text", data: { text: "Route A" } },
+  },
+};
+
+test("City of Mobile: the StoryMap's schedule, in story order, with the default route and each override", () => {
+  assert.equal(storyLines(STORY)[0], "2027 Mardi Gras Parade Schedule");
+  const out = parseMobileCity(JSON.stringify(STORY), { read: "2026-12-09" });
+  assert.deepEqual(
+    out.map((c) => [c.source, c.date, c.time, c.name, c.route, c.place]),
+    [
+      ["mobile-city", "2027-02-06", "12:00", "Floral Parade", "I", "Mobile"],
+      ["mobile-city", "2027-02-06", "14:00", "Joy of Life", "A", "Mobile"],
+      ["mobile-city", "2027-02-08", "11:30", "King Felix III & Floral Parade", "I", "Mobile"],
+    ],
+  );
+  assert.equal(out[2].note, "LUNDI GRAS");
+});
