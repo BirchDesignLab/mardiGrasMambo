@@ -1,8 +1,7 @@
 // CI: what a phone downloads on its first visit, against a budget.
 // "First visit" is exactly the list the service worker saves for offline use (PRECACHE in
 // dist/sw.js). The map and its code are saved after that, one by one, and are counted apart:
-// they are not in the repo, so CI builds without them. The two web fonts are extras in the same way:
-// the page reads fully in system fonts, so they are saved after the core and counted with the map.
+// they are not in the repo, so CI builds without them. The two web fonts are core files.
 // With BASE_DIST set to another build (main's), shows what this change adds or saves.
 // Build first: npm run build
 //   node scripts/ci/budget.mjs
@@ -53,7 +52,7 @@ const md = [
   base ? `Against main: **${signed(now.gz - base.gz)}** gzipped (main: ${kb(base.gz)} KB).` : "",
   "",
   now.extra.length
-    ? `The map and the fonts add ${kb(now.extraGz)} KB gzipped, saved after the first visit.`
+    ? `The map adds ${kb(now.extraGz)} KB gzipped, saved after the first visit.`
     : "The map files are not in the repo, so this build has none; the map is saved after the first visit and is not counted here.",
   "",
   "<details><summary>Every file</summary>",

@@ -79,7 +79,7 @@ A new version installs beside the old one and waits. It takes over only when you
 
 If a build has no map file, the page knows (the build says so in `build.json`) and shows routes in words only. It does not ask for a map it does not have.
 
-The two web fonts (small woff2 files in `site/fonts/`, with their licences) are saved right after the core, like the map: the page reads fully in system fonts, so they are not counted in the core budget. A build without them uses system fonts.
+The two web fonts (small woff2 files in `site/fonts/`, with their licences, cut down to the letters the page sets) are part of the core. A build without them uses system fonts.
 
 ## How a route gets traced
 
