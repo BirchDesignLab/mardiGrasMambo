@@ -1,10 +1,12 @@
 # Backend worker
 
-One small Cloudflare Worker does three jobs for the page:
+One small Cloudflare Worker does four jobs for the page:
 
 1. **Reports.** The "Something wrong?" form posts to `POST /report` (and `POST /`, kept so an earlier deployed form keeps working). The worker checks the report and files it as an issue in a private inbox repository. A person reads the inbox and moves the real reports to the public issues or straight into the data.
 2. **Sightings.** `POST /sighting` takes "the front of this parade is here" or "the end is here" as miles along the route. `GET /sightings?parade=<id>` gives back the pooled reading for each, with its age, and how many raw reports came in over the last 3 hours. A reading is a reading with its age, never an arrival time.
 3. **Parking.** `POST /parking` takes "this spot is full" or "this spot has spaces". `GET /parking` gives back the reports from the last 30 minutes, each with its age.
+
+4. **Admin.** The routes under `/admin` serve the admin screen (`#/admin` on the page): device keys with roles, and notes from the ground with an optional photo. Every request needs a device key in an `Authorization: Bearer` header. See "Admin" below.
 
 It is its own project, apart from the page, so it can be deployed and moved on its own. It has no dependencies. It imports the shared rules from the page's `lib/` ([`report.mjs`](../lib/report.mjs), [`live.mjs`](../lib/live.mjs)), so the page and the worker cannot drift apart.
 
@@ -17,6 +19,7 @@ It is its own project, apart from the page, so it can be deployed and moved on i
 - A sighting is stored as parade, front or end, miles (to 0.05), and the time. A parking report is stored as a place (to 3 decimals, about a city block), full or spaces, and the time. Nothing in either row says who sent it.
 - The sender's network address is used for one thing, the per-sender rate limit: it is the key the provider's rate limiter counts for 60 seconds. The worker never writes it anywhere.
 - Readings are deleted after 24 hours by an hourly trigger, and are never read after that even before it runs.
+- Admin notes come only from the admin screen, made by someone holding a device key. A note holds what was typed, the spot and time it was saved, and the name of the key that sent it; a photo is redrawn on the phone first, so it carries no location or camera data. Notes are kept until deleted by hand. A device key is stored only as its SHA-256.
 
 ## Try it without deploying
 
@@ -53,8 +56,9 @@ The list of parade dates, the time zone and the box come from `worker/src/parade
 | `SENDER_LIMIT` | rate limit binding | Reports: 3 per 60 seconds per sender. |
 | `SIGHTING_LIMIT` | rate limit binding | Sightings: 6 per 60 seconds per sender. |
 | `PARKING_LIMIT` | rate limit binding | Parking: 4 per 60 seconds per sender. |
+| `ADMIN_LIMIT` | rate limit binding | Admin routes: 120 requests per 60 seconds per sender. |
 | `COUNTS` | KV namespace | One counter key per day for the report cap, kept for two days. |
-| `DB` | D1 database | The `sightings` and `parking` tables in [`schema.sql`](schema.sql). |
+| `DB` | D1 database | The `sightings`, `parking`, `admin_keys`, `notes` and `note_photos` tables in [`schema.sql`](schema.sql). |
 | cron trigger | `triggers.crons` | Hourly; deletes readings older than 24 hours. |
 
 ## Free tier
@@ -80,6 +84,22 @@ Each step needs the maintainer's account and their yes. Nothing here has been do
 5. Fill in `wrangler.jsonc` (the namespace id, the database name and id, the inbox repository), set the secrets, and deploy the worker.
 6. Run `node scripts/build-worker-data.mjs` if the data changed since it was last run.
 7. Set `corrections` (the `/report` address, and `turnstileSiteKey` if used) and `live` (the worker's origin) in `data/site.json`, build, and send one test report.
+8. Make the first admin key: `node scripts/admin/new-key.mjs "<device name>"`, run the database command it prints, and paste the key at `#/admin` on that device. Later keys are made on the screen.
+
+The worker can go live without the inbox: leave `corrections` unset and the form stays hidden, while sightings, parking and admin work.
+
+## Admin
+
+| Route | Needs | What |
+|---|---|---|
+| `GET /admin/me` | any key | The key's name, role and capabilities. |
+| `POST /admin/notes` | `notes:add` | `{ notes: [...] }`, 1 to 20; each checked by `lib/admin-notes.mjs`. A note's id is made on the phone, so a note sent twice is stored once. |
+| `GET /admin/notes?since=&status=&limit=` | `notes:read` | Notes received since a time, oldest first; only this key's own without `notes:read-all`. |
+| `PATCH /admin/notes/<id>` | `notes:update` | `{ status }`: open, used or set-aside. |
+| `PUT` / `GET /admin/notes/<id>/photo` | `notes:add` / `notes:read` | One JPEG or WebP per note, up to 900 KB. |
+| `GET` / `POST /admin/keys`, `POST /admin/keys/<id>/revoke` | `keys:manage` | List, make (the key is shown once) and revoke keys. A key cannot revoke itself. |
+
+A browser must come from `ALLOWED_ORIGIN`; a script sends no origin and relies on the key. Roles: `owner` (everything) and `qa` (add notes, read its own). A new role or capability goes in `lib/admin.mjs`.
 
 ## Yearly upkeep
 

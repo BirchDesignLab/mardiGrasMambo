@@ -11,10 +11,13 @@
 // Sightings are only taken on a parade's own date; GET /day/<YYYY-MM-DD> pretends it is noon that day
 // in Central time, GET /day/<YYYY-MM-DD>T<HH:MM> a given local time. The pretend clock keeps ticking,
 // so fading can be watched. GET /day/off goes back to the real clock.
+// The admin routes run too: an owner key for this run only is printed at start. Paste it at #/admin.
 import { createServer } from "node:http";
 import { handleReport } from "../worker/src/handle.mjs";
 import { handleLive } from "../worker/src/live.mjs";
+import { handleAdmin } from "../worker/src/admin.mjs";
 import { memoryStore } from "../worker/src/store.mjs";
+import { keyHash, newId, newKey } from "../lib/admin.mjs";
 import data from "../worker/src/parades.json" with { type: "json" };
 
 const port = Number(process.argv[2] ?? 8787);
@@ -30,7 +33,7 @@ const limiter = { limit: async () => ({ success: mode !== "busy" }) };
 const env = {
   ALLOWED_ORIGIN: origin, INBOX_REPO: "nobody/nowhere", DAILY_CAP: "50", LIVE_DAILY_CAP: "5000", TURNSTILE_HOSTNAMES: "localhost",
   GITHUB_TOKEN: "not-a-token",
-  SENDER_LIMIT: limiter, SIGHTING_LIMIT: limiter, PARKING_LIMIT: limiter,
+  SENDER_LIMIT: limiter, SIGHTING_LIMIT: limiter, PARKING_LIMIT: limiter, ADMIN_LIMIT: limiter,
   COUNTS: { get: async (k) => counts.get(k) ?? null, put: async (k, v) => { counts.set(k, v); } },
 };
 const fakeFetch = async (url, init) => {
@@ -41,6 +44,8 @@ const fakeFetch = async (url, init) => {
 };
 // The pretend time is read as Central standard time (UTC-6), which is what carnival season is in.
 const clock = () => Date.now() + (pretend?.offset ?? 0);
+const ownerKey = newKey();
+await store.addKey({ id: newId(), hash: await keyHash(ownerKey), name: "this machine", role: "owner", made: Date.now() });
 
 createServer(async (req, res) => {
   const parts = (req.url ?? "").split("/");
@@ -64,9 +69,13 @@ createServer(async (req, res) => {
   const request = new Request(`http://127.0.0.1:${port}${req.url}`, { method: req.method, headers, body: hasBody ? Buffer.concat(chunks) : undefined });
   const path = new URL(request.url).pathname.replace(/\/+$/, "");
   const live = ["/sighting", "/sightings", "/parking"].includes(path);
+  const admin = path === "/admin" || path.startsWith("/admin/");
   const out = live
     ? await handleLive(request, env, { store: mode === "down" ? null : store, data, now: clock })
-    : await handleReport(request, env, { fetch: fakeFetch });
+    : admin
+      ? await handleAdmin(request, env, { store: mode === "down" ? null : store, data, now: clock })
+      : await handleReport(request, env, { fetch: fakeFetch });
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(out.status === 204 ? undefined : await out.text());
-}).listen(port, "127.0.0.1", () => console.log(`fake backend on http://127.0.0.1:${port}/ for ${origin}`));
+}).listen(port, "127.0.0.1", () => console.log(`fake backend on http://127.0.0.1:${port}/ for ${origin}
+admin key for this run: ${ownerKey}`));

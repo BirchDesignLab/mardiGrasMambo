@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BROWSER_LIBS, planBuild, writeBuild } from "../lib/build-site.mjs";
+import { ADMIN_LIBS, BROWSER_LIBS, planBuild, writeBuild } from "../lib/build-site.mjs";
 import { tintDark } from "../lib/map-tint.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -13,8 +13,8 @@ const BAND = join(root, ".cache", "map", "band");
 // One map file per region: .cache/map/band/region-<id>-z15.pmtiles. The Coast's first cut (11-23-26)
 // is still read under its old name, band-z15.pmtiles.
 const parades = JSON.parse(read("data", "parades.json"));
-const siteFiles = Object.fromEntries(["index.html", "app.css", "app.mjs", "map.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"].map((n) => [n, read("site", n)]));
-const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, read("lib", n)]));
+const siteFiles = Object.fromEntries(["index.html", "app.css", "app.mjs", "map.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"].map((n) => [n, read("site", n)]));
+const libFiles = Object.fromEntries([...BROWSER_LIBS, ...ADMIN_LIBS].map((n) => [n, read("lib", n)]));
 const routeFeatures = {};
 for (const f of readdirSync(join(root, "data", "routes")).filter((f) => f.endsWith(".geojson")).sort()) {
   routeFeatures[f.replace(/\.geojson$/, "")] = JSON.parse(read("data", "routes", f));

@@ -491,3 +491,17 @@ details.more.wait { --ic: var(--i-wait); }
   .sign .status-confirmed { background: #000; color: #fff; }
   .warn { background: none; border: 2px solid #000; }
 }
+
+/* The admin screen (#/admin): the same form look as the report form. */
+.admin form.stack { display: grid; gap: var(--s2); margin: var(--s4) 0; }
+.admin form.stack label { font-weight: 600; margin-top: var(--s2); }
+.admin form.stack label.check { display: flex; gap: var(--s2); align-items: center; font-weight: 400; min-height: 44px; }
+.admin select, .admin textarea, .admin input:not([type=checkbox]) { width: 100%; min-height: 44px; padding: var(--s2) var(--s3); border: 1.5px solid var(--edge); border-radius: var(--r-1); background: var(--surface); color: var(--ink); font: inherit; }
+.admin input[type=checkbox] { width: 22px; height: 22px; }
+.admin form.stack button[type=submit] { justify-self: start; margin-top: var(--s2); }
+.admin #adm-status:not(:empty) { margin: var(--s3) 0; padding: var(--s2) var(--s3); border-inline-start: 4px solid var(--link); background: var(--surface); }
+.admin .adm-notes { list-style: none; padding: 0; }
+.admin .adm-notes li { padding: var(--s3) 0; border-bottom: 1px solid var(--edge); }
+.admin .adm-notes p { margin: 0 0 var(--s1); }
+.admin .adm-photo { display: block; max-width: 100%; margin-top: var(--s2); border-radius: var(--r-1); }
+.admin code { word-break: break-all; }
