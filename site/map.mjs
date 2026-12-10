@@ -65,7 +65,7 @@ function dot(className, label) {
   return el;
 }
 
-// The lot icon: a blue square with a white P; in night mode the same blue also rings it.
+// The lot icon: a blue square with a white P; in dark mode the same blue also rings it.
 function lotImage(dark) {
   const size = 40;
   const c = document.createElement("canvas");
@@ -89,7 +89,7 @@ export async function showMap(container, { region, feature, spot, sightings, par
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const band = await loadBand(region);
   const { maplibre } = shared;
-  const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true || document.documentElement.classList.contains("night");
+  const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
   const coords = feature.geometry.coordinates;
   const bounds = routeBox(coords); // the same box the map file is cut to
   const style = mapStyle({

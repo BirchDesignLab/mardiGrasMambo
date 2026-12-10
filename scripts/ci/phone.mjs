@@ -6,7 +6,7 @@
 //    errors and passes a few basic accessibility checks (text contrast among them); then tap
 //    the first parade like a thumb would and check its page opens with its sources.
 // 3. Tools: tick a bingo line and reload; save a parked spot, fake a walk away with an emulated
-//    position and expect it to point back; turn night mode on and off.
+//    position and expect it to point back.
 // 4. No signal: stop the web server outright, reload, and walk the list, a parade page, a day
 //    page, throw bingo, the first-timer card and the About page from what the phone saved on the first visit.
 //
@@ -195,21 +195,8 @@ try {
     if (!savedSpot) problems.push("saving the spot did not work");
     if (!back) problems.push("walking away did not point back north with a distance");
 
-    // Night mode: tap it, expect a black screen and bigger type, then turn it off again.
-    await tab.send("Page.navigate", { url: BASE });
-    await tab.waitFor(LIST_READY, 10000);
-    await tap(tab, `[data-action="night"]`, true);
-    const night = await tab.waitFor(`(() => { const r = document.documentElement; return r.classList.contains('night') && getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' && parseFloat(getComputedStyle(r).fontSize) >= 19 && getComputedStyle(r).fontSize; })()`, 4000);
-    await tab.eval(`scrollTo(0, 0)`);
-    await save(tab, "tools-night");
-    const nightLow = night ? await tab.eval(CONTRAST) : [];
-    if (nightLow?.length) problems.push(`night mode: ${nightLow.length} text(s) below contrast AA, first "${nightLow[0].text}" at ${nightLow[0].ratio}:1`);
-    await tap(tab, `[data-action="night"]`, true);
-    const off = await tab.waitFor(`!document.documentElement.classList.contains('night')`, 4000);
-    if (!night) problems.push("night mode did not turn the screen black with bigger type");
-    if (!off) problems.push("night mode did not turn off");
     problems.push(...tab.errors.map((e) => `console: ${e}`));
-    results.tools = { bingo, back, night, problems };
+    results.tools = { bingo, back, problems };
     await tab.close();
   }
 
@@ -287,7 +274,6 @@ const md = [
   "|---|---|---|",
   `| Throw bingo | tapped the top row: ${t.bingo || "no bingo"}; still ticked after a reload | ${verdict(t.problems.filter((p) => /bingo/.test(p)))} |`,
   `| Where I parked | saved the spot, then a faked walk 550 m south: ${t.back || "no direction"} | ${verdict(t.problems.filter((p) => /spot|walking/.test(p)))} |`,
-  `| Night mode | black screen, type at ${t.night || "?"} | ${verdict(t.problems.filter((p) => /night/.test(p)))} |`,
   ...(t.problems.some((p) => p.startsWith("console")) ? ["", `Console errors: ${t.problems.filter((p) => p.startsWith("console")).join("; ")}`] : []),
   "",
   "### No signal",

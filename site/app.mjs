@@ -285,10 +285,9 @@ function mountAdminScreen(turn) {
     .catch(() => { root.innerHTML = "<h1>Admin</h1><p>Could not open the admin screen. Reload with a signal once, and it is kept for next time.</p>"; });
 }
 
-// Small things kept on this phone: the bingo card, the parked spot, night mode.
+// Small things kept on this phone: the bingo card and the parked spot.
 const BINGO_KEY = "mambo-bingo";
 const PARKED_KEY = "mambo-parked";
-const NIGHT_KEY = "mambo-night";
 function readSaved(key) {
   try { return JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; }
 }
@@ -379,13 +378,6 @@ async function startCompass() {
     redrawParked();
   };
   window.addEventListener("ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation", parked.onTurn);
-}
-
-// Night mode: black screen, bigger type. Kept on this phone.
-function setNight(on) {
-  document.documentElement.classList.toggle("night", on);
-  document.querySelector("[data-action='night']")?.setAttribute("aria-checked", on ? "true" : "false");
-  document.querySelector("meta[name='theme-color']")?.setAttribute("content", on ? "#000000" : "#4b2a7b");
 }
 
 
@@ -882,13 +874,6 @@ document.addEventListener("click", (e) => {
   if (el && el.dataset.action === "reload") { reloadWhenReady(); return; }
   if (el && el.dataset.action === "send-queued") { sendQueued(); return; }
   if (el && el.dataset.action === "discard-queued") { writeQueue([]); say("Unsent reports discarded."); showUnsent(); return; }
-  if (el && el.dataset.action === "night") {
-    const on = !document.documentElement.classList.contains("night");
-    setNight(on);
-    save(NIGHT_KEY, on ? true : null);
-    if (mapHandle) render(); // the map redraws in its dark colours
-    return;
-  }
   if (el && el.dataset.action === "bingo-reset") { save(BINGO_KEY, null); render(); say("New card."); return; }
   if (el && el.dataset.action === "park-report") { if (current) reportParkingHere(current, el.dataset.state); return; }
   if (el && el.dataset.action === "park-here") { parkHere(); return; }
@@ -950,7 +935,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("hashchange", () => { say(""); if (state.config) render(); });
 
 setUpOffline();
-setNight(readSaved(NIGHT_KEY) === true);
+save("mambo-night", null); // night mode was removed; forget a setting saved before
 
 // One message whether the data could not be fetched or the first screen could not be drawn:
 // either way there is no list to show.
