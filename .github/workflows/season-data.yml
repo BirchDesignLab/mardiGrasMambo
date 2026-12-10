@@ -1,0 +1,63 @@
+# The season data run, once a week: reads the published schedules, applies the agreement rules to
+# the season under way (and later ones a source already gives), and when data/ would change, puts
+# the edits on the branch bot/season-data and opens one pull request to main, or updates the body
+# of the one already open. Each change names its source; possible new parades are listed in the
+# body for a yes or no and never added. Never pushes to main, never merges. Runs every week of the
+# year; off-season it finds nothing and opens nothing. Logic: scripts/season-data-pr.mjs.
+#
+# Two things a maintainer should know:
+# - A pull request opened with the built-in token does not start other workflows, so CI does not
+#   run on the bot's pull request by itself. Close and reopen it (or push to it) to run CI.
+# - The repository setting "Allow GitHub Actions to create and approve pull requests" (Settings,
+#   Actions, General) must be on, or the step that opens the pull request fails.
+name: Season data
+
+on:
+  schedule:
+    - cron: "41 13 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: season-data
+  cancel-in-progress: false
+
+jobs:
+  season-data:
+    name: Read the schedules and propose the changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Read, agree, write and check
+        id: run
+        run: node scripts/season-data-pr.mjs --body "$RUNNER_TEMP/season-data-body.md"
+      - name: Tests
+        if: steps.run.outputs.changed == 'true'
+        run: npm test
+      - name: Push the branch and open or update the pull request
+        if: steps.run.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BODY: ${{ runner.temp }}/season-data-body.md
+        run: |
+          set -euo pipefail
+          today=$(date -u +%F)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B bot/season-data
+          git add data worker/src/parades.json
+          git commit -m "Season data, read $today" -m "Made by the Season data workflow from the published schedules. Each change and its source is listed in the pull request."
+          git push --force origin bot/season-data
+          number=$(gh pr list --head bot/season-data --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "Season data, read $today" --body-file "$BODY"
+          else
+            gh pr create --base main --head bot/season-data --title "Season data, read $today" --body-file "$BODY"
+          fi
