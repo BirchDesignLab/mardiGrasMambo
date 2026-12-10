@@ -5,7 +5,7 @@
 // Rerun once a year with the state file, after scripts/trace-routes.mjs (a re-trace keeps the
 // old sitDown only when the route definition did not change).
 //
-// Usage: node scripts/build-sit-down.mjs [state file]
+// Usage: node scripts/build-sit-down.mjs [state file] [--word-list <file>]
 // The state file is the one scripts/build-street-extract.mjs describes. No network.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -14,8 +14,18 @@ import { readPerRegion } from "../lib/region-files.mjs";
 import { sitDownSpots } from "../lib/sit-down.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+// --word-list <file>: the copy check's list (one regular expression per line, # for a comment). A
+// place whose name matches one is left out, so a name the public copy check would refuse never
+// reaches the data.
+const args = process.argv.slice(2);
+const wordListAt = args.indexOf("--word-list");
+const wordList = wordListAt >= 0
+  ? readFileSync(args[wordListAt + 1], "utf8").split(/\r?\n/).filter((l) => l.trim() && !l.startsWith("#")).map((l) => new RegExp(l, "i"))
+  : [];
+const refused = (name) => typeof name === "string" && wordList.some((re) => re.test(name));
+const positional = args.filter((a, i) => a !== "--word-list" && args[i - 1] !== "--word-list");
 // A state file given on the command line is used for every region; otherwise each region's own.
-const input = process.argv[2] ?? null;
+const input = positional[0] ?? null;
 const { regions } = JSON.parse(readFileSync(`${root}data/parades.json`, "utf8"));
 const dir = `${root}data/routes/`;
 
@@ -33,7 +43,7 @@ try {
   console.error(e.message);
   process.exit(1);
 }
-const seats = { benches: found.flatMap((s) => s.benches), places: found.flatMap((s) => s.places) };
+const seats = { benches: found.flatMap((s) => s.benches), places: found.flatMap((s) => s.places).filter((p) => !refused(p.name)) };
 console.log(`${seats.benches.length} benches and ${seats.places.length} parks, squares and plazas read`);
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

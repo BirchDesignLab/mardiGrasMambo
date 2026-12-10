@@ -366,6 +366,16 @@
       "name": "Covington Police: Mardi Gras safety tips",
       "kind": "city",
       "url": "https://www.covla.com/?p=13081"
+    },
+    "visit-jefferson-routes-2025": {
+      "name": "Visit Jefferson Parish: Mardi Gras parade routes",
+      "kind": "tourism",
+      "url": "https://www.visitjeffersonparish.com/events/festivals/mardi-gras/mardi-gras-parade-routes/"
+    },
+    "wafb-2026": {
+      "name": "WAFB: 2026 Mardi Gras parade schedule",
+      "kind": "news",
+      "url": "https://www.wafb.com/2026/01/06/2026-mardi-gras-parade-schedule-routes-times/"
     }
   },
   "parades": [
@@ -2007,9 +2017,9 @@
       "usualTime": "12:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
       },
       "years": {}
     },
@@ -2207,9 +2217,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
       },
       "years": {}
     },
@@ -2355,9 +2365,9 @@
       "usualTime": "17:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
       },
       "years": {}
     },
@@ -3056,9 +3066,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
       },
       "years": {}
     },
@@ -3670,11 +3680,21 @@
       "usualTime": "17:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "jefferson-kenner",
+        "note": ""
       },
-      "years": {}
+      "years": {
+        "2026": {
+          "date": "2026-02-14",
+          "time": null,
+          "status": "confirmed",
+          "sources": [
+            "jp-transit-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
     },
     {
       "id": "krewe-of-athena",
@@ -3695,9 +3715,9 @@
       "usualTime": "17:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
       },
       "years": {}
     },
@@ -3896,9 +3916,9 @@
       "usualTime": "18:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
       },
       "years": {}
     },
@@ -3921,9 +3941,9 @@
       "usualTime": null,
       "follows": "krewe-of-centurions",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
       },
       "years": {}
     },
@@ -4034,9 +4054,9 @@
       "usualTime": "11:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
       },
       "years": {}
     },
@@ -4059,9 +4079,9 @@
       "usualTime": null,
       "follows": "krewe-of-argus",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
       },
       "years": {}
     },
@@ -6980,6 +7000,78 @@
           "status": "reported",
           "sources": [
             "northshore-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-nandi",
+      "name": "Krewe of Nandi parade",
+      "region": "la-nola",
+      "city": "Marrero",
+      "counties": [
+        "Jefferson"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -6
+      },
+      "usualTime": "18:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Through Marrero: Lapalco Boulevard east from Berger Road, north on a street the parish's 2025 map leaves unnamed, then east on the Westbank Expressway to its end past Walkertown Way. Not drawn here, since the map does not name that street."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-11",
+          "time": "18:00",
+          "status": "confirmed",
+          "sources": [
+            "jp-transit-2026",
+            "wafb-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "mystic-krewe-of-music",
+      "name": "Mystic Krewe of Music parade",
+      "region": "la-nola",
+      "city": "Marrero",
+      "counties": [
+        "Jefferson"
+      ],
+      "organiser": null,
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -8
+      },
+      "usualTime": "18:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Through Marrero: Lapalco Boulevard east from Berger Road, north on a street the parish's 2025 map leaves unnamed, then east on the Westbank Expressway to its end past Walkertown Way. Not drawn here, since the map does not name that street."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-09",
+          "time": "18:00",
+          "status": "confirmed",
+          "sources": [
+            "jp-transit-2026",
+            "wafb-2026"
           ],
           "checked": "2026-12-10"
         }
