@@ -296,6 +296,26 @@
       "name": "City of Mobile, Mardi Gras Route I map (2027)",
       "kind": "city",
       "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-i/explore"
+    },
+    "mobile-county-2026": {
+      "name": "Mobile County: Mardi Gras",
+      "kind": "city",
+      "url": "https://www.mobilecountyal.gov/mardi-gras/"
+    },
+    "gulf-shores-city-2026": {
+      "name": "City of Gulf Shores: Mardi Gras Parade",
+      "kind": "city",
+      "url": "https://gulfshoresal.gov/1427/Mardi-Gras-Parade"
+    },
+    "gulf-shores-tourism-2027": {
+      "name": "Gulf Shores & Orange Beach Tourism: Mardi Gras",
+      "kind": "tourism",
+      "url": "https://www.gulfshores.com/attraction/mardi-gras/"
+    },
+    "bhamnow-2026": {
+      "name": "Bham Now: Mardi Gras 2026 in Alabama",
+      "kind": "news",
+      "url": "https://bhamnow.com/2026/01/09/alabama-mardi-gras-2026-parade-schedules-routes/"
     }
   },
   "parades": [
@@ -5772,6 +5792,772 @@
             "mobile-city-2027"
           ],
           "checked": "2026-12-09"
+        }
+      }
+    },
+    {
+      "id": "krewe-de-la-dauphine",
+      "name": "Krewe de la Dauphine parade",
+      "region": "al-mobile",
+      "city": "Dauphin Island",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": "Krewe de la Dauphine",
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "usualTime": "13:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Bienville Boulevard, per Bham Now's 2026 list."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-01-17",
+          "time": "13:00",
+          "status": "confirmed",
+          "sources": [
+            "mobile-county-2026",
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "dauphin-island-peoples-parade",
+      "name": "Dauphin Island People's Parade",
+      "region": "al-mobile",
+      "city": "Dauphin Island",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "usualTime": "13:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Bienville Boulevard, per Bham Now's 2026 list."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-01-24",
+          "time": "13:00",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "massacre-island-secret-society",
+      "name": "Massacre Island Secret Society parade",
+      "region": "al-mobile",
+      "city": "Dauphin Island",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": "Massacre Island Secret Society",
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "18:30",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Bienville Boulevard, per Bham Now's 2026 list."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-01",
+          "time": "18:30",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-sparta-saraland",
+      "name": "Krewe of Sparta parade",
+      "region": "al-mobile",
+      "city": "Saraland",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": "Krewe of Sparta",
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along U.S. Highway 43 from Bayou Avenue to Jacintoport Avenue, per Mobile County's 2026 page."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-07",
+          "time": "12:00",
+          "status": "confirmed",
+          "sources": [
+            "mobile-county-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-goats",
+      "name": "Krewe of Goats parade",
+      "region": "al-mobile",
+      "city": "Prichard",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": "Krewe of Goats",
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-14",
+          "time": "12:00",
+          "status": "confirmed",
+          "sources": [
+            "mobile-county-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "prichard-carnival-association",
+      "name": "Prichard Carnival Association parade",
+      "region": "al-mobile",
+      "city": "Prichard",
+      "counties": [
+        "Mobile"
+      ],
+      "organiser": "Prichard Carnival Association",
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": null,
+      "follows": "krewe-of-goats",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-14",
+          "time": null,
+          "status": "confirmed",
+          "sources": [
+            "mobile-county-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "mystic-mutts-of-revelry",
+      "name": "Mystic Mutts of Revelry parade",
+      "region": "al-mobile",
+      "city": "Fairhope",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "Mystic Mutts of Revelry",
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "15:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In downtown Fairhope, per Bham Now's 2026 list. No route map found."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-07",
+          "time": "15:00",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "knights-of-ecor-rouge",
+      "name": "Knights of Ecor Rouge parade",
+      "region": "al-mobile",
+      "city": "Fairhope",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "Knights of Ecor Rouge",
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:45",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In downtown Fairhope, per Bham Now's 2026 list. No route map found."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-07",
+          "time": "18:45",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "maids-of-jubilee",
+      "name": "Maids of Jubilee parade",
+      "region": "al-mobile",
+      "city": "Fairhope",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "Maids of Jubilee",
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "18:45",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In downtown Fairhope, per Bham Now's 2026 list. No route map found."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-13",
+          "time": "18:45",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "krewe-of-mullet-mates",
+      "name": "Krewe of Mullet Mates parade",
+      "region": "al-mobile",
+      "city": "Fairhope",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "Krewe of Mullet Mates",
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Listed under Fairhope by Bham Now's 2026 list; other lists place it at Mullet Point, south of Fairhope. No route map found."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-14",
+          "time": "14:00",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "order-of-mystic-magnolias",
+      "name": "Order of Mystic Magnolias parade",
+      "region": "al-mobile",
+      "city": "Fairhope",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "Order of Mystic Magnolias",
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:45",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In downtown Fairhope, per Bham Now's 2026 list. No route map found."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-16",
+          "time": "18:45",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "apollos-mystic-ladies",
+      "name": "Apollo's Mystic Ladies parade",
+      "region": "al-mobile",
+      "city": "Daphne",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "Apollo's Mystic Ladies",
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:45",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Main Street from Whispering Pines Road to College Avenue, per Bham Now's 2026 list."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-06",
+          "time": "18:45",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "shadow-barons",
+      "name": "Shadow Barons parade",
+      "region": "al-mobile",
+      "city": "Daphne",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "Shadow Barons",
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "18:45",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Main Street from Whispering Pines Road to College Avenue, per Bham Now's 2026 list."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-14",
+          "time": "18:45",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "loyal-order-of-the-firetruck",
+      "name": "Loyal Order of the Firetruck parade",
+      "region": "al-mobile",
+      "city": "Daphne",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "Loyal Order of the Firetruck",
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:29",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Main Street from Whispering Pines Road to College Avenue, per Bham Now's 2026 list."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-15",
+          "time": "14:29",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "mystics-of-pleasure",
+      "name": "Mystics of Pleasure parade",
+      "region": "al-mobile",
+      "city": "Orange Beach",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "Mystics of Pleasure",
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "From Highway 161 and Perdido Beach Boulevard, in front of Publix, to the traffic light east of Phoenix West, per the tourism page."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-14",
+          "time": "14:00",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10",
+          "note": "Bham Now gives 2 pm; the tourism page calls it a night parade at 6 pm."
+        },
+        "2027": {
+          "date": "2027-02-06",
+          "time": "18:00",
+          "status": "reported",
+          "sources": [
+            "gulf-shores-tourism-2027"
+          ],
+          "checked": "2026-12-10",
+          "note": "The tourism page's heading says Friday, February 5; its text says February 6, with the Marshals at 5:30 pm."
+        }
+      }
+    },
+    {
+      "id": "moonpies-on-main",
+      "name": "MoonPies on Main parade",
+      "region": "al-mobile",
+      "city": "Orange Beach",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "The Wharf",
+      "tags": [
+        "night"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Main Street at The Wharf. A walking kids' and pets' parade goes first, at 4 pm, per the tourism page."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-16",
+          "time": "18:00",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        },
+        "2027": {
+          "date": "2027-02-08",
+          "time": "18:00",
+          "status": "reported",
+          "sources": [
+            "gulf-shores-tourism-2027"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "orange-beach-mardi-gras",
+      "name": "Orange Beach Mardi Gras parade",
+      "region": "al-mobile",
+      "city": "Orange Beach",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "City of Orange Beach",
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "14:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "About two miles along Perdido Beach Boulevard (Highway 182), starting in front of Publix, per the tourism page."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-17",
+          "time": "14:00",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        },
+        "2027": {
+          "date": "2027-02-09",
+          "time": "14:00",
+          "status": "reported",
+          "sources": [
+            "gulf-shores-tourism-2027"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "gulf-shores-mardi-gras",
+      "name": "Gulf Shores Mardi Gras parade",
+      "region": "al-mobile",
+      "city": "Gulf Shores",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "City of Gulf Shores",
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "10:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In 2026, from Clubhouse Drive south on Highway 59 to Highway 182 (Beach Boulevard), per the City of Gulf Shores."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-17",
+          "time": "10:00",
+          "status": "confirmed",
+          "sources": [
+            "gulf-shores-city-2026",
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "lulus-boat-parade",
+      "name": "LuLu's Fat Tuesday boat parade",
+      "region": "al-mobile",
+      "city": "Gulf Shores",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "LuLu's",
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "16:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A boat parade on the water at LuLu's. No route published."
+      },
+      "years": {
+        "2027": {
+          "date": "2027-02-09",
+          "time": "16:00",
+          "status": "reported",
+          "sources": [
+            "gulf-shores-tourism-2027"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "foley-mardi-gras",
+      "name": "Foley Mardi Gras parade",
+      "region": "al-mobile",
+      "city": "Foley",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": null,
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "11:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at Alston Street and W. Roosevelt Avenue, per Bham Now's 2026 list."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-14",
+          "time": "11:00",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "fort-morgan-parading-society",
+      "name": "Fort Morgan Parading Society parade",
+      "region": "al-mobile",
+      "city": "Fort Morgan",
+      "counties": [
+        "Baldwin"
+      ],
+      "organiser": "Fort Morgan Parading Society",
+      "tags": [
+        "day"
+      ],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "13:00",
+      "follows": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Fort Morgan Road from Triple Tail Lane to Bernard Court East, per Bham Now's 2026 list."
+      },
+      "years": {
+        "2026": {
+          "date": "2026-02-15",
+          "time": "13:00",
+          "status": "reported",
+          "sources": [
+            "bhamnow-2026"
+          ],
+          "checked": "2026-12-10"
         }
       }
     }

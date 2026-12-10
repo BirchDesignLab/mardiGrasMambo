@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-09",
+  "built": "2026-12-10",
   "method": "Shortest road route at typical speeds, no traffic.",
   "attribution": "(c) OpenStreetMap contributors",
   "towns": {
@@ -107,9 +107,45 @@
       -89.78117,
       30.27519
     ],
+    "Daphne": [
+      -87.9036,
+      30.60353
+    ],
+    "Dauphin Island": [
+      -88.11248,
+      30.2542
+    ],
+    "Fairhope": [
+      -87.90285,
+      30.52316
+    ],
+    "Foley": [
+      -87.6836,
+      30.40659
+    ],
+    "Fort Morgan": [
+      -88.02291,
+      30.22819
+    ],
+    "Gulf Shores": [
+      -87.68938,
+      30.27112
+    ],
     "Mobile": [
       -88.04375,
       30.69135
+    ],
+    "Orange Beach": [
+      -87.57359,
+      30.29437
+    ],
+    "Prichard": [
+      -88.07889,
+      30.7388
+    ],
+    "Saraland": [
+      -88.07056,
+      30.82074
     ]
   },
   "pairs": {
@@ -740,6 +776,186 @@
     "Pearl River|Slidell": {
       "miles": 7.7,
       "minutes": 15
+    },
+    "Daphne|Dauphin Island": {
+      "miles": 48.5,
+      "minutes": 55
+    },
+    "Daphne|Fairhope": {
+      "miles": 6.7,
+      "minutes": 15
+    },
+    "Daphne|Foley": {
+      "miles": 25.6,
+      "minutes": 35
+    },
+    "Daphne|Fort Morgan": {
+      "miles": 56.1,
+      "minutes": 70
+    },
+    "Daphne|Gulf Shores": {
+      "miles": 35,
+      "minutes": 45
+    },
+    "Daphne|Mobile": {
+      "miles": 12.9,
+      "minutes": 15
+    },
+    "Daphne|Orange Beach": {
+      "miles": 41.1,
+      "minutes": 50
+    },
+    "Daphne|Prichard": {
+      "miles": 17.5,
+      "minutes": 20
+    },
+    "Daphne|Saraland": {
+      "miles": 22.7,
+      "minutes": 30
+    },
+    "Dauphin Island|Fairhope": {
+      "miles": 54.8,
+      "minutes": 65
+    },
+    "Dauphin Island|Foley": {
+      "miles": 72.1,
+      "minutes": 80
+    },
+    "Dauphin Island|Fort Morgan": {
+      "miles": 102.7,
+      "minutes": 115
+    },
+    "Dauphin Island|Gulf Shores": {
+      "miles": 81.6,
+      "minutes": 90
+    },
+    "Dauphin Island|Mobile": {
+      "miles": 36.7,
+      "minutes": 40
+    },
+    "Dauphin Island|Orange Beach": {
+      "miles": 88.7,
+      "minutes": 95
+    },
+    "Dauphin Island|Prichard": {
+      "miles": 40.5,
+      "minutes": 45
+    },
+    "Dauphin Island|Saraland": {
+      "miles": 45.9,
+      "minutes": 50
+    },
+    "Fairhope|Foley": {
+      "miles": 20.5,
+      "minutes": 30
+    },
+    "Fairhope|Fort Morgan": {
+      "miles": 51.1,
+      "minutes": 65
+    },
+    "Fairhope|Gulf Shores": {
+      "miles": 30,
+      "minutes": 40
+    },
+    "Fairhope|Mobile": {
+      "miles": 19.2,
+      "minutes": 25
+    },
+    "Fairhope|Orange Beach": {
+      "miles": 36,
+      "minutes": 45
+    },
+    "Fairhope|Prichard": {
+      "miles": 23.8,
+      "minutes": 30
+    },
+    "Fairhope|Saraland": {
+      "miles": 29,
+      "minutes": 40
+    },
+    "Foley|Fort Morgan": {
+      "miles": 30.6,
+      "minutes": 40
+    },
+    "Foley|Gulf Shores": {
+      "miles": 9.5,
+      "minutes": 15
+    },
+    "Foley|Mobile": {
+      "miles": 36.3,
+      "minutes": 40
+    },
+    "Foley|Orange Beach": {
+      "miles": 15.5,
+      "minutes": 20
+    },
+    "Foley|Prichard": {
+      "miles": 41.1,
+      "minutes": 45
+    },
+    "Foley|Saraland": {
+      "miles": 46.3,
+      "minutes": 55
+    },
+    "Fort Morgan|Gulf Shores": {
+      "miles": 21.3,
+      "minutes": 25
+    },
+    "Fort Morgan|Mobile": {
+      "miles": 67.1,
+      "minutes": 75
+    },
+    "Fort Morgan|Orange Beach": {
+      "miles": 29,
+      "minutes": 35
+    },
+    "Fort Morgan|Prichard": {
+      "miles": 71.7,
+      "minutes": 80
+    },
+    "Fort Morgan|Saraland": {
+      "miles": 76.9,
+      "minutes": 90
+    },
+    "Gulf Shores|Mobile": {
+      "miles": 46,
+      "minutes": 55
+    },
+    "Gulf Shores|Orange Beach": {
+      "miles": 7.9,
+      "minutes": 15
+    },
+    "Gulf Shores|Prichard": {
+      "miles": 50.6,
+      "minutes": 60
+    },
+    "Gulf Shores|Saraland": {
+      "miles": 55.8,
+      "minutes": 65
+    },
+    "Mobile|Orange Beach": {
+      "miles": 54,
+      "minutes": 60
+    },
+    "Mobile|Prichard": {
+      "miles": 4.2,
+      "minutes": 10
+    },
+    "Mobile|Saraland": {
+      "miles": 10.2,
+      "minutes": 15
+    },
+    "Orange Beach|Prichard": {
+      "miles": 58,
+      "minutes": 65
+    },
+    "Orange Beach|Saraland": {
+      "miles": 63.8,
+      "minutes": 70
+    },
+    "Prichard|Saraland": {
+      "miles": 5.9,
+      "minutes": 10
     }
   }
 }

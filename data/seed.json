@@ -2,7 +2,16 @@
   "version": 1,
   "towns": {
     "al-mobile": {
-      "Mobile": { "city": "Mobile", "county": "Mobile" }
+      "Mobile": { "city": "Mobile", "county": "Mobile" },
+      "Dauphin Island": { "city": "Dauphin Island", "county": "Mobile" },
+      "Saraland": { "city": "Saraland", "county": "Mobile" },
+      "Prichard": { "city": "Prichard", "county": "Mobile" },
+      "Fairhope": { "city": "Fairhope", "county": "Baldwin" },
+      "Daphne": { "city": "Daphne", "county": "Baldwin" },
+      "Orange Beach": { "city": "Orange Beach", "county": "Baldwin" },
+      "Gulf Shores": { "city": "Gulf Shores", "county": "Baldwin" },
+      "Foley": { "city": "Foley", "county": "Baldwin" },
+      "Fort Morgan": { "city": "Fort Morgan", "county": "Baldwin" }
     },
     "la-nola": {
       "New Orleans": { "city": "New Orleans", "county": "Orleans" },

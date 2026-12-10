@@ -1,7 +1,7 @@
 // Road graph and drive times, on small made-up roads. No file, no network.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SPEEDS_MPH, speedMph, buildGraph, nearestNode, shortest, driveTable } from "../lib/drive-graph.mjs";
+import { SPEEDS_MPH, speedMph, buildGraph, nearestNode, mainComponent, shortest, driveTable } from "../lib/drive-graph.mjs";
 
 const MPH = 0.44704;
 // A way along a line of longitude: points every 0.01 degree of latitude (about 1112 m).
@@ -45,6 +45,17 @@ test("nearestNode finds the closest graph node", () => {
   const g = buildGraph([road(1, "residential", [1, 2, 3])]);
   assert.equal(nearestNode(g, [-89.0001, 30.0201]), 2);
   assert.equal(nearestNode(buildGraph([]), [-89, 30]), null);
+});
+
+test("driveTable snaps a town to the roads it can be driven to and from, when they are close", () => {
+  // A long road 1-2-3-4-5, and a one-way stretch 8-9 off node 5 right at town B's place node:
+  // B can drive out by it but never back in.
+  const g = buildGraph([road(1, "primary", [1, 2, 3, 4, 5]), { id: 2, highway: "residential", maxspeed: "", oneway: "yes", nodes: [8, 9, 5], geometry: [[-88.999, 30.06], [-88.9995, 30.055], [-89, 30.05]] }]);
+  assert.deepEqual([...mainComponent(g)].sort(), [1, 2, 3, 4, 5]);
+  assert.equal(nearestNode(g, [-88.999, 30.06]), 8);
+  assert.equal(nearestNode(g, [-88.999, 30.06], mainComponent(g)), 5);
+  const t = driveTable(g, { A: [-89, 30.01], B: [-88.999, 30.06] });
+  assert.ok(t["A|B"].miles > 0);
 });
 
 test("shortest: Dijkstra on seconds, returns metres and seconds; null when unreachable", () => {
