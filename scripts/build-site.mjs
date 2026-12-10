@@ -49,9 +49,9 @@ if (hasMap) {
   extraFiles["map/layers-dark.json"] = JSON.stringify(tintDark(JSON.parse(extraFiles["map/layers-dark.json"]))) + "\n";
 }
 
-// The two web fonts: fetched by scripts/fetch-fonts.mjs into .cache/fonts/, never committed
-// (see site/fonts/README.md). Both must be there; otherwise the page uses system fonts.
-const FONT_DIR = join(root, ".cache", "fonts");
+// The two web fonts and their licences, committed under site/fonts/ (see site/fonts/README.md).
+// Both must be there; otherwise the page uses system fonts.
+const FONT_DIR = join(root, "site", "fonts");
 const hasFonts = FONT_FILES.every((p) => existsSync(join(FONT_DIR, p.replace(/^fonts\//, ""))));
 const fontFiles = {};
 if (hasFonts) {

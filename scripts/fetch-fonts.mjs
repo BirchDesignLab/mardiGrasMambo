@@ -1,4 +1,5 @@
-// Fetches the two web fonts of the design into .cache/fonts/ (git ignores it). Authoring time only.
+// Fetches the two web fonts of the design into site/fonts/, where they are committed. Run it only to
+// refresh them; the repository already has them.
 //
 //   Hepta Slab, weight 900                     -> hepta-slab-900.woff2
 //   Archivo, width 62 (condensed), weight 800  -> archivo-condensed-800.woff2
@@ -8,12 +9,10 @@
 // API (fonts.googleapis.com, files on fonts.gstatic.com); the licence texts from the google/fonts
 // repository on GitHub.
 //
-// Why they are not committed: the licence text names individuals, and this repository names no one.
-// `npm run build` copies the files, licence text included, into dist/fonts/ when they are present, so
-// the published site still carries the licence. Without them the build still works and the page uses
-// system fonts.
+// `npm run build` copies the files, licence text included, into dist/fonts/, so the published site
+// carries the licence too. The licence text is kept exactly as published.
 //
-// This downloads from the network: it needs the owner's yes the first time.
+// This downloads from the network.
 //
 // Usage: node scripts/fetch-fonts.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -50,7 +49,7 @@ async function get(url, headers = {}) {
 }
 
 async function main() {
-  const dir = join(fileURLToPath(new URL("..", import.meta.url)), ".cache", "fonts");
+  const dir = join(fileURLToPath(new URL("..", import.meta.url)), "site", "fonts");
   mkdirSync(dir, { recursive: true });
   const report = (file, bytes) => console.log(`${file}  ${(bytes / 1024).toFixed(1)} KB`);
 

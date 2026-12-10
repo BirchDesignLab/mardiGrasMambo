@@ -79,7 +79,7 @@ A new version installs beside the old one and waits. It takes over only when you
 
 If a build has no map file, the page knows (the build says so in `build.json`) and shows routes in words only. It does not ask for a map it does not have.
 
-The two web fonts (small woff2 files, fetched like the map files and never committed) are saved right after the core, like the map: the page reads fully in system fonts, so they are not counted in the core budget. A build without them uses system fonts.
+The two web fonts (small woff2 files in `site/fonts/`, with their licences) are saved right after the core, like the map: the page reads fully in system fonts, so they are not counted in the core budget. A build without them uses system fonts.
 
 ## How a route gets traced
 
@@ -165,7 +165,6 @@ The page code names no place. To run it for another carnival region:
 | Calendar time zone rules, if not US Central | `ZONES` in `lib/ics.mjs` (the build fails with a clear message if the zone is missing) |
 | Sun position time zone, if not US Central | `centralMoment` in `lib/sun.mjs`, which assumes US Central time today |
 | The offline map | Run `scripts/build-map-extract.mjs <build> --region <id>` after tracing; it cuts a band around that region's routes into `.cache/map/band/region-<id>-z15.pmtiles` |
-| The two web fonts | Fetched once by `scripts/fetch-fonts.mjs` into `.cache/fonts/`; the build copies them into `dist/fonts/`. See `site/fonts/README.md` |
 
 Boxed-in streets and places to sit need no change: they read the area around the traced routes themselves.
 

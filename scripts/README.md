@@ -49,7 +49,7 @@ Run in this order after downloading the state street file (the top of `build-str
 |---|---|
 | `build-map-assets.mjs` | Prepares the map library, tile reader, font and styles. See `site/map/README.md`. |
 | `build-map-extract.mjs` | Cuts the offline map file for a band around every route. Uses the network. |
-| `fetch-fonts.mjs` | Fetches the two web fonts and their licence texts into `.cache/fonts/`. Uses the network. See `site/fonts/README.md`. |
+| `fetch-fonts.mjs` | Refreshes the two web fonts and their licence texts in `site/fonts/` (committed). Uses the network. See `site/fonts/README.md`. |
 | `readme-shots.mjs` | Retakes the pictures in the root README from the built site, in headless Chrome, into `.github/readme/`. |
 | `build-social-preview.mjs` | Draws the repository's social preview into `.github/readme/social-preview.png` (and `.svg`). Upload the PNG by hand: Settings, General, Social preview. |
 
