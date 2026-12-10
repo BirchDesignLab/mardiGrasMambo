@@ -251,6 +251,51 @@
       "name": "City of Mobile, Mardi Gras parade schedule (2027)",
       "kind": "city",
       "url": "https://storymaps.arcgis.com/stories/aa1969cf3b68462a8676acdfb4839ad4"
+    },
+    "mobile-route-a-2027": {
+      "name": "City of Mobile, Mardi Gras Route A map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-a/explore"
+    },
+    "mobile-route-b-2027": {
+      "name": "City of Mobile, Mardi Gras Route B map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-b/explore"
+    },
+    "mobile-route-c-2027": {
+      "name": "City of Mobile, Mardi Gras Route C map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-c/explore"
+    },
+    "mobile-route-d-2027": {
+      "name": "City of Mobile, Mardi Gras Route D map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-d/explore"
+    },
+    "mobile-route-e-2027": {
+      "name": "City of Mobile, Mardi Gras Route E map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-e/explore"
+    },
+    "mobile-route-f-2027": {
+      "name": "City of Mobile, Mardi Gras Route F map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-f/explore"
+    },
+    "mobile-route-g-2027": {
+      "name": "City of Mobile, Mardi Gras Route G map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-g/explore"
+    },
+    "mobile-route-h-2027": {
+      "name": "City of Mobile, Mardi Gras Route H map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-h/explore"
+    },
+    "mobile-route-i-2027": {
+      "name": "City of Mobile, Mardi Gras Route I map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-i/explore"
     }
   },
   "parades": [
@@ -4055,9 +4100,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4091,9 +4136,9 @@
       "usualTime": "14:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4127,9 +4172,9 @@
       "usualTime": "14:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4163,9 +4208,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4199,9 +4244,9 @@
       "usualTime": "19:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4235,9 +4280,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4271,9 +4316,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4307,9 +4352,9 @@
       "usualTime": "13:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4343,9 +4388,9 @@
       "usualTime": "13:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4379,9 +4424,9 @@
       "usualTime": "14:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4415,9 +4460,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route G on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-g",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4451,9 +4496,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4488,9 +4533,9 @@
       "usualTime": "19:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4524,9 +4569,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4560,9 +4605,9 @@
       "usualTime": "19:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4596,9 +4641,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4632,9 +4677,9 @@
       "usualTime": "19:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4669,9 +4714,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4705,9 +4750,9 @@
       "usualTime": "19:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4741,9 +4786,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4777,9 +4822,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4813,9 +4858,9 @@
       "usualTime": "12:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route I on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-i",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4849,9 +4894,9 @@
       "usualTime": "12:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4885,9 +4930,9 @@
       "usualTime": "13:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4921,9 +4966,9 @@
       "usualTime": "13:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -4993,9 +5038,9 @@
       "usualTime": "17:45",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route H on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-h",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5029,9 +5074,9 @@
       "usualTime": "14:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route E on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-e",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5065,9 +5110,9 @@
       "usualTime": "14:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5101,9 +5146,9 @@
       "usualTime": "15:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5137,9 +5182,9 @@
       "usualTime": "16:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5174,9 +5219,9 @@
       "usualTime": "17:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5211,9 +5256,9 @@
       "usualTime": "18:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5247,9 +5292,9 @@
       "usualTime": "11:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route I on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-i",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5283,9 +5328,9 @@
       "usualTime": "14:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route D on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-d",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5319,9 +5364,9 @@
       "usualTime": "14:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route D on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-d",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5355,9 +5400,9 @@
       "usualTime": "15:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route D on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-d",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5391,9 +5436,9 @@
       "usualTime": "18:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route F on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-f",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5427,9 +5472,9 @@
       "usualTime": "19:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route F on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-f",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5463,9 +5508,9 @@
       "usualTime": "10:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5499,9 +5544,9 @@
       "usualTime": "12:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5535,9 +5580,9 @@
       "usualTime": "13:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5571,9 +5616,9 @@
       "usualTime": "13:30",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5607,9 +5652,9 @@
       "usualTime": "14:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route B on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-b",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5643,9 +5688,9 @@
       "usualTime": "18:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route C on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-c",
+        "note": ""
       },
       "years": {
         "2027": {
@@ -5714,9 +5759,9 @@
       "usualTime": "14:00",
       "follows": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the City of Mobile's schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "years": {
         "2027": {

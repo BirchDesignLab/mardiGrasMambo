@@ -1388,6 +1388,861 @@
         "read": "2026-12-09",
         "detail": "blocks along the line: Jackson Avenue 100%, Saint Charles Avenue 99%, Canal Street 100%, Basin Street 100%, Orleans Avenue 100%; 4.24 miles traced, blocks span 3.77"
       }
+    },
+    "mobile-route-a": {
+      "town": "Mobile",
+      "bbox": [
+        30.6799,
+        -88.0595,
+        30.6972,
+        -88.0358
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Claiborne Street": [
+          "North Claiborne Street",
+          "South Claiborne Street"
+        ],
+        "Royal Street": [
+          "North Royal Street",
+          "South Royal Street"
+        ],
+        "Conception Street": [
+          "North Conception Street",
+          "South Conception Street"
+        ],
+        "Washington Avenue": [
+          "North Washington Avenue",
+          "South Washington Avenue"
+        ],
+        "Broad Street": [
+          "North Broad Street",
+          "South Broad Street"
+        ]
+      },
+      "start": {
+        "street": "Claiborne Street",
+        "cross": "Civic Center Drive"
+      },
+      "legs": [
+        {
+          "along": "Claiborne Street",
+          "to": "Church Street"
+        },
+        {
+          "along": "Church Street",
+          "to": "Royal Street"
+        },
+        {
+          "along": "Royal Street",
+          "to": "Saint Francis Street"
+        },
+        {
+          "along": "Saint Francis Street",
+          "to": "Conception Street"
+        },
+        {
+          "along": "Conception Street",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "Broad Street"
+        },
+        {
+          "along": "Broad Street",
+          "to": "Spring Hill Avenue"
+        },
+        {
+          "along": "Spring Hill Avenue",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Claiborne Street"
+        },
+        {
+          "along": "Claiborne Street",
+          "to": "Civic Center Drive"
+        }
+      ],
+      "read from": [
+        "mobile-route-a-2027"
+      ],
+      "note": "Written by scripts/routes-from-maps.mjs from the City of Mobile's Route A map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks. The map draws the loop once: its line stops at Church Street, where the first block turned, so the finish is taken as the start corner. Pieces of a street that do not touch in the open data, and streets that meet only through an unnamed piece (a roundabout), are joined across 30 m or less.",
+      "bridgeGapsMetres": 30,
+      "joinCornersMetres": 30,
+      "checked by script": {
+        "read": "2026-12-10",
+        "against": "map",
+        "detail": "69 of 69 street labels on their street once placed; traced line within 17 m of the map's route line and the map's line within 25 m of it; 3.23 miles"
+      }
+    },
+    "mobile-route-b": {
+      "town": "Mobile",
+      "bbox": [
+        30.6831,
+        -88.0732,
+        30.7051,
+        -88.0358
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Broad Street": [
+          "North Broad Street",
+          "South Broad Street"
+        ],
+        "Washington Avenue": [
+          "North Washington Avenue",
+          "South Washington Avenue"
+        ],
+        "Claiborne Street": [
+          "North Claiborne Street",
+          "South Claiborne Street"
+        ],
+        "Royal Street": [
+          "North Royal Street",
+          "South Royal Street"
+        ],
+        "Conception Street": [
+          "North Conception Street",
+          "South Conception Street"
+        ]
+      },
+      "start": {
+        "street": "Broad Street",
+        "cross": "Lyons Street"
+      },
+      "legs": [
+        {
+          "along": "Broad Street",
+          "to": "Doctor Martin Luther King Junior Avenue"
+        },
+        {
+          "along": "Doctor Martin Luther King Junior Avenue",
+          "to": "Lexington Avenue"
+        },
+        {
+          "along": "Lexington Avenue",
+          "to": "Saint Stephens Road"
+        },
+        {
+          "along": "Saint Stephens Road",
+          "to": "Spring Hill Avenue"
+        },
+        {
+          "along": "Spring Hill Avenue",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Claiborne Street"
+        },
+        {
+          "along": "Claiborne Street",
+          "to": "Church Street"
+        },
+        {
+          "along": "Church Street",
+          "to": "Royal Street"
+        },
+        {
+          "along": "Royal Street",
+          "to": "Saint Francis Street"
+        },
+        {
+          "along": "Saint Francis Street",
+          "to": "Conception Street"
+        },
+        {
+          "along": "Conception Street",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Congress Street"
+        }
+      ],
+      "read from": [
+        "mobile-route-b-2027"
+      ],
+      "note": "Written by scripts/routes-from-maps.mjs from the City of Mobile's Route B map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks.",
+      "checked by script": {
+        "read": "2026-12-10",
+        "against": "map",
+        "detail": "129 of 132 street labels on their street once placed; traced line within 17 m of the map's route line and the map's line within 21 m of it; 5.04 miles"
+      }
+    },
+    "mobile-route-c": {
+      "town": "Mobile",
+      "bbox": [
+        30.6823,
+        -88.0594,
+        30.6995,
+        -88.0372
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Royal Street": [
+          "North Royal Street",
+          "South Royal Street"
+        ],
+        "Conception Street": [
+          "North Conception Street",
+          "South Conception Street"
+        ],
+        "Broad Street": [
+          "North Broad Street",
+          "South Broad Street"
+        ],
+        "Washington Avenue": [
+          "North Washington Avenue",
+          "South Washington Avenue"
+        ]
+      },
+      "start": {
+        "street": "Saint Anthony Street",
+        "cross": "Saint Joseph Street"
+      },
+      "legs": [
+        {
+          "along": "Saint Anthony Street",
+          "to": "Royal Street"
+        },
+        {
+          "along": "Royal Street",
+          "to": "Saint Francis Street"
+        },
+        {
+          "along": "Saint Francis Street",
+          "to": "Conception Street"
+        },
+        {
+          "along": "Conception Street",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Broad Street"
+        },
+        {
+          "along": "Broad Street",
+          "to": "Spring Hill Avenue"
+        },
+        {
+          "along": "Spring Hill Avenue",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Conception Street"
+        },
+        {
+          "along": "Conception Street",
+          "to": "Saint Francis Street"
+        },
+        {
+          "along": "Saint Francis Street",
+          "to": "Royal Street"
+        },
+        {
+          "along": "Royal Street",
+          "to": "Saint Anthony Street"
+        },
+        {
+          "along": "Saint Anthony Street",
+          "to": "Saint Joseph Street"
+        }
+      ],
+      "read from": [
+        "mobile-route-c-2027"
+      ],
+      "note": "Written by scripts/routes-from-maps.mjs from the City of Mobile's Route C map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks.",
+      "checked by script": {
+        "read": "2026-12-10",
+        "against": "map",
+        "detail": "73 of 73 street labels on their street once placed; traced line within 9 m of the map's route line and the map's line within 14 m of it; 3.07 miles"
+      }
+    },
+    "mobile-route-d": {
+      "town": "Mobile",
+      "bbox": [
+        30.6848,
+        -88.0732,
+        30.7051,
+        -88.0472
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Warren Street": [
+          "North Warren Street",
+          "South Warren Street"
+        ],
+        "Washington Avenue": [
+          "North Washington Avenue",
+          "South Washington Avenue"
+        ]
+      },
+      "start": {
+        "street": "Warren Street",
+        "cross": "Congress Street"
+      },
+      "legs": [
+        {
+          "along": "Warren Street",
+          "to": "Doctor Martin Luther King Junior Avenue"
+        },
+        {
+          "along": "Doctor Martin Luther King Junior Avenue",
+          "to": "Lexington Avenue"
+        },
+        {
+          "along": "Lexington Avenue",
+          "to": "Saint Stephens Road"
+        },
+        {
+          "along": "Saint Stephens Road",
+          "to": "Spring Hill Avenue"
+        },
+        {
+          "along": "Spring Hill Avenue",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Congress Street"
+        }
+      ],
+      "read from": [
+        "mobile-route-d-2027"
+      ],
+      "note": "Written by scripts/routes-from-maps.mjs from the City of Mobile's Route D map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks.",
+      "checked by script": {
+        "read": "2026-12-10",
+        "against": "map",
+        "detail": "104 of 109 street labels on their street once placed; traced line within 4 m of the map's route line and the map's line within 14 m of it; 3.07 miles"
+      }
+    },
+    "mobile-route-e": {
+      "town": "Mobile",
+      "bbox": [
+        30.6728,
+        -88.0594,
+        30.6972,
+        -88.0351
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Water Street": [
+          "North Water Street",
+          "South Water Street"
+        ],
+        "Broad Street": [
+          "North Broad Street",
+          "South Broad Street"
+        ],
+        "Washington Avenue": [
+          "North Washington Avenue",
+          "South Washington Avenue"
+        ],
+        "Warren Street": [
+          "North Warren Street",
+          "South Warren Street"
+        ]
+      },
+      "start": {
+        "street": "Water Street",
+        "cross": "Dauphin Street"
+      },
+      "legs": [
+        {
+          "along": "Water Street",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Broad Street"
+        },
+        {
+          "along": "Broad Street",
+          "to": "Texas Street"
+        },
+        {
+          "along": "Texas Street",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "Broad Street"
+        },
+        {
+          "along": "Broad Street",
+          "to": "Spring Hill Avenue"
+        },
+        {
+          "along": "Spring Hill Avenue",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Saint Louis Street"
+        },
+        {
+          "along": "Saint Louis Street",
+          "to": "Warren Street"
+        },
+        {
+          "along": "Warren Street",
+          "to": "State Street"
+        }
+      ],
+      "read from": [
+        "mobile-route-e-2027"
+      ],
+      "note": "Written by scripts/routes-from-maps.mjs from the City of Mobile's Route E map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks. Pieces of a street that do not touch in the open data, and streets that meet only through an unnamed piece (a roundabout), are joined across 30 m or less.",
+      "bridgeGapsMetres": 30,
+      "joinCornersMetres": 30,
+      "checked by script": {
+        "read": "2026-12-10",
+        "against": "map",
+        "detail": "110 of 111 street labels on their street once placed; traced line within 8 m of the map's route line and the map's line within 33 m of it; 3.71 miles"
+      }
+    },
+    "mobile-route-f": {
+      "town": "Mobile",
+      "bbox": [
+        30.6822,
+        -88.0595,
+        30.6972,
+        -88.0358
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Broad Street": [
+          "North Broad Street",
+          "South Broad Street"
+        ],
+        "Washington Avenue": [
+          "North Washington Avenue",
+          "South Washington Avenue"
+        ],
+        "Claiborne Street": [
+          "North Claiborne Street",
+          "South Claiborne Street"
+        ],
+        "Royal Street": [
+          "North Royal Street",
+          "South Royal Street"
+        ],
+        "Conception Street": [
+          "North Conception Street",
+          "South Conception Street"
+        ]
+      },
+      "start": {
+        "street": "Broad Street",
+        "cross": "Dauphin Street"
+      },
+      "legs": [
+        {
+          "along": "Broad Street",
+          "to": "Spring Hill Avenue"
+        },
+        {
+          "along": "Spring Hill Avenue",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Claiborne Street"
+        },
+        {
+          "along": "Claiborne Street",
+          "to": "Church Street"
+        },
+        {
+          "along": "Church Street",
+          "to": "Royal Street"
+        },
+        {
+          "along": "Royal Street",
+          "to": "Saint Francis Street"
+        },
+        {
+          "along": "Saint Francis Street",
+          "to": "Conception Street"
+        },
+        {
+          "along": "Conception Street",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Broad Street"
+        }
+      ],
+      "read from": [
+        "mobile-route-f-2027"
+      ],
+      "note": "Written by scripts/routes-from-maps.mjs from the City of Mobile's Route F map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks.",
+      "checked by script": {
+        "read": "2026-12-10",
+        "against": "map",
+        "detail": "65 of 65 street labels on their street once placed; traced line within 9 m of the map's route line and the map's line within 14 m of it; 2.61 miles"
+      }
+    },
+    "mobile-route-g": {
+      "town": "Mobile",
+      "bbox": [
+        30.6799,
+        -88.0595,
+        30.6973,
+        -88.0358
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Washington Avenue": [
+          "North Washington Avenue",
+          "South Washington Avenue"
+        ],
+        "Claiborne Street": [
+          "North Claiborne Street",
+          "South Claiborne Street"
+        ],
+        "Royal Street": [
+          "North Royal Street",
+          "South Royal Street"
+        ],
+        "Conception Street": [
+          "North Conception Street",
+          "South Conception Street"
+        ],
+        "Broad Street": [
+          "North Broad Street",
+          "South Broad Street"
+        ]
+      },
+      "start": {
+        "street": "Washington Avenue",
+        "cross": "Conti Street"
+      },
+      "legs": [
+        {
+          "along": "Washington Avenue",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Claiborne Street"
+        },
+        {
+          "along": "Claiborne Street",
+          "to": "Church Street"
+        },
+        {
+          "along": "Church Street",
+          "to": "Royal Street"
+        },
+        {
+          "along": "Royal Street",
+          "to": "Saint Francis Street"
+        },
+        {
+          "along": "Saint Francis Street",
+          "to": "Conception Street"
+        },
+        {
+          "along": "Conception Street",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "Broad Street"
+        },
+        {
+          "along": "Broad Street",
+          "to": "Spring Hill Avenue"
+        },
+        {
+          "along": "Spring Hill Avenue",
+          "to": "Dauphin Street"
+        }
+      ],
+      "read from": [
+        "mobile-route-g-2027"
+      ],
+      "note": "Written by scripts/routes-from-maps.mjs from the City of Mobile's Route G map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks. Pieces of a street that do not touch in the open data, and streets that meet only through an unnamed piece (a roundabout), are joined across 30 m or less.",
+      "bridgeGapsMetres": 30,
+      "joinCornersMetres": 30,
+      "checked by script": {
+        "read": "2026-12-10",
+        "against": "map",
+        "detail": "63 of 63 street labels on their street once placed; traced line within 42 m of the map's route line and the map's line within 40 m of it; 3.12 miles"
+      }
+    },
+    "mobile-route-h": {
+      "town": "Mobile",
+      "bbox": [
+        30.6799,
+        -88.0595,
+        30.6973,
+        -88.0357
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Claiborne Street": [
+          "North Claiborne Street",
+          "South Claiborne Street"
+        ],
+        "Royal Street": [
+          "North Royal Street",
+          "South Royal Street"
+        ],
+        "Conception Street": [
+          "North Conception Street",
+          "South Conception Street"
+        ],
+        "Washington Avenue": [
+          "North Washington Avenue",
+          "South Washington Avenue"
+        ],
+        "Broad Street": [
+          "North Broad Street",
+          "South Broad Street"
+        ],
+        "Dearborn Street": [
+          "North Dearborn Street",
+          "South Dearborn Street"
+        ]
+      },
+      "start": {
+        "street": "Government Street",
+        "cross": "Dearborn Street"
+      },
+      "legs": [
+        {
+          "along": "Government Street",
+          "to": "Claiborne Street"
+        },
+        {
+          "along": "Claiborne Street",
+          "to": "Church Street"
+        },
+        {
+          "along": "Church Street",
+          "to": "Royal Street"
+        },
+        {
+          "along": "Royal Street",
+          "to": "Saint Francis Street"
+        },
+        {
+          "along": "Saint Francis Street",
+          "to": "Conception Street"
+        },
+        {
+          "along": "Conception Street",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "Broad Street"
+        },
+        {
+          "along": "Broad Street",
+          "to": "Spring Hill Avenue"
+        },
+        {
+          "along": "Spring Hill Avenue",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Claiborne Street"
+        },
+        {
+          "along": "Claiborne Street",
+          "to": "Civic Center Drive"
+        }
+      ],
+      "read from": [
+        "mobile-route-h-2027"
+      ],
+      "note": "Written by scripts/routes-from-maps.mjs from the City of Mobile's Route H map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks. Pieces of a street that do not touch in the open data, and streets that meet only through an unnamed piece (a roundabout), are joined across 30 m or less.",
+      "bridgeGapsMetres": 30,
+      "joinCornersMetres": 30,
+      "checked by script": {
+        "read": "2026-12-10",
+        "against": "map",
+        "detail": "67 of 67 street labels on their street once placed; traced line within 19 m of the map's route line and the map's line within 35 m of it; 3.57 miles"
+      }
+    },
+    "mobile-route-i": {
+      "town": "Mobile",
+      "bbox": [
+        30.6799,
+        -88.0595,
+        30.6973,
+        -88.0356
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Washington Avenue": [
+          "North Washington Avenue",
+          "South Washington Avenue"
+        ],
+        "Claiborne Street": [
+          "North Claiborne Street",
+          "South Claiborne Street"
+        ],
+        "Royal Street": [
+          "North Royal Street",
+          "South Royal Street"
+        ],
+        "Conception Street": [
+          "North Conception Street",
+          "South Conception Street"
+        ],
+        "Broad Street": [
+          "North Broad Street",
+          "South Broad Street"
+        ]
+      },
+      "start": {
+        "street": "Spring Hill Avenue",
+        "cross": "Broad Street"
+      },
+      "legs": [
+        {
+          "along": "Spring Hill Avenue",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Claiborne Street"
+        },
+        {
+          "along": "Claiborne Street",
+          "to": "Church Street"
+        },
+        {
+          "along": "Church Street",
+          "to": "Royal Street"
+        },
+        {
+          "along": "Royal Street",
+          "to": "Saint Francis Street"
+        },
+        {
+          "along": "Saint Francis Street",
+          "to": "Conception Street"
+        },
+        {
+          "along": "Conception Street",
+          "to": "Government Street"
+        },
+        {
+          "along": "Government Street",
+          "to": "Washington Avenue"
+        },
+        {
+          "along": "Washington Avenue",
+          "to": "Canal Street"
+        },
+        {
+          "along": "Canal Street",
+          "to": "Broad Street"
+        },
+        {
+          "along": "Broad Street",
+          "to": "Spring Hill Avenue"
+        }
+      ],
+      "read from": [
+        "mobile-route-i-2027"
+      ],
+      "note": "Written by scripts/routes-from-maps.mjs from the City of Mobile's Route I map: placed on the street data by its own street labels, the streets read off its route line, the start and finish at the corners nearest its START and FINISH marks. Pieces of a street that do not touch in the open data, and streets that meet only through an unnamed piece (a roundabout), are joined across 30 m or less.",
+      "bridgeGapsMetres": 30,
+      "joinCornersMetres": 30,
+      "checked by script": {
+        "read": "2026-12-10",
+        "against": "map",
+        "detail": "63 of 63 street labels on their street once placed; traced line within 22 m of the map's route line and the map's line within 20 m of it; 3.14 miles"
+      }
     }
   },
   "pending": {}

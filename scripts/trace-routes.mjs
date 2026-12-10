@@ -10,7 +10,7 @@ import { carryBoxedIn } from "../lib/boxed-in-build.mjs";
 import { carrySitDown } from "../lib/sit-down.mjs";
 import { carryLots } from "../lib/lots.mjs";
 import { fetchStreets, routeStreetNames, defHash } from "../lib/street-data.mjs";
-import { streetsNamed, applyAliases, namesWithAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
+import { streetsNamed, applyAliases, namesWithAliases, bridgeGaps, joinCorners } from "../lib/osm-pbf.mjs";
 import { regionOfBox, extractReader } from "../lib/region-files.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -39,7 +39,7 @@ const streetsFor = async (def) => {
   const ways = extract
     ? streetsNamed(extract.streets, names, def.bbox)
     : await fetchStreets(names, def.bbox, { fetchFn: fetch, cacheDir, now: Date.now });
-  return bridgeGaps(applyAliases(ways, def.aliases), def.bridgeGapsMetres);
+  return joinCorners(bridgeGaps(applyAliases(ways, def.aliases), def.bridgeGapsMetres), def.joinCornersMetres);
 };
 const groups = wanted.length ? wanted : Object.keys(defs.routes ?? {});
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -67,7 +67,7 @@ for (const group of groups) {
         year: def.year,
         review: def.review,
         directionKnown: def.directionKnown,
-        ...(def["checked by script"] ? { scriptChecked: def["checked by script"].read } : {}),
+        ...(def["checked by script"] ? { scriptChecked: def["checked by script"].read, ...(def["checked by script"].against === "map" ? { scriptCheckedAgainst: "map" } : {}) } : {}),
         lengthMiles: round2(line.lengthMiles),
         legs: line.legs.map((l) => ({ ...l, lengthMiles: round2(l.lengthMiles) })),
         defHash: defHash(def),
