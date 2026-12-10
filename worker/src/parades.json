@@ -116,8 +116,12 @@
     "funky-uptown-krewe": [
       "2027-01-06"
     ],
-    "fools-of-misrule": [],
-    "mande-kings-day": [],
+    "fools-of-misrule": [
+      "2026-01-10"
+    ],
+    "mande-kings-day": [
+      "2026-01-10"
+    ],
     "krewe-mosaique": [
       "2027-01-09"
     ],
@@ -127,20 +131,28 @@
     "krewe-boheme": [
       "2027-01-22"
     ],
-    "krewe-of-titans": [],
+    "krewe-of-titans": [
+      "2026-01-30"
+    ],
     "krewe-du-vieux": [
       "2027-01-23"
     ],
     "krewedelusion": [
       "2027-01-23"
     ],
-    "krewe-of-poseidon": [],
+    "krewe-of-poseidon": [
+      "2026-01-31"
+    ],
     "krewe-of-little-rascals": [],
-    "krewe-of-antheia": [],
+    "krewe-of-antheia": [
+      "2026-02-01"
+    ],
     "tit-rex": [
       "2027-01-24"
     ],
-    "pearl-river-lions": [],
+    "pearl-river-lions": [
+      "2026-02-01"
+    ],
     "krewe-of-nefertiti": [
       "2027-01-24"
     ],
@@ -156,7 +168,9 @@
       "2026-02-06",
       "2027-01-29"
     ],
-    "krewe-of-eve": [],
+    "krewe-of-eve": [
+      "2026-02-06"
+    ],
     "magical-krewe-of-mad-hatters": [],
     "krewe-of-pontchartrain": [
       "2026-02-07",
@@ -182,11 +196,21 @@
       "2026-02-07",
       "2027-01-30"
     ],
-    "krewe-of-bilge": [],
-    "krewe-of-mona-lisa-and-moonpie": [],
-    "krewe-of-tchefuncte": [],
-    "krewe-of-olympia": [],
-    "knights-of-nemesis": [],
+    "krewe-of-bilge": [
+      "2026-01-31"
+    ],
+    "krewe-of-mona-lisa-and-moonpie": [
+      "2026-02-07"
+    ],
+    "krewe-of-tchefuncte": [
+      "2026-02-07"
+    ],
+    "krewe-of-olympia": [
+      "2026-02-07"
+    ],
+    "knights-of-nemesis": [
+      "2026-02-07"
+    ],
     "krewe-of-barkus": [
       "2027-01-31"
     ],
@@ -202,8 +226,12 @@
       "2026-02-08",
       "2027-01-31"
     ],
-    "krewe-of-dionysus": [],
-    "krewe-of-push-mow": [],
+    "krewe-of-dionysus": [
+      "2026-02-08"
+    ],
+    "krewe-of-push-mow": [
+      "2026-02-07"
+    ],
     "krewe-of-symphony": [],
     "krewe-of-druids": [
       "2026-02-11",
@@ -240,7 +268,9 @@
       "2026-02-13",
       "2027-02-05"
     ],
-    "krewe-of-selene": [],
+    "krewe-of-selene": [
+      "2026-02-13"
+    ],
     "krewe-of-iris": [
       "2026-02-14",
       "2027-02-06"
@@ -253,7 +283,9 @@
       "2026-02-14",
       "2027-02-06"
     ],
-    "krewe-of-bush": [],
+    "krewe-of-bush": [
+      "2026-02-14"
+    ],
     "krewe-of-isis": [],
     "krewe-of-athena": [],
     "krewe-of-okeanos": [
@@ -300,9 +332,15 @@
       "2026-02-17",
       "2027-02-09"
     ],
-    "covington-lions-club": [],
-    "krewe-of-bogue-fayala": [],
-    "krewe-of-folsom": [],
+    "covington-lions-club": [
+      "2026-02-17"
+    ],
+    "krewe-of-bogue-fayala": [
+      "2026-02-17"
+    ],
+    "krewe-of-folsom": [
+      "2026-02-17"
+    ],
     "conde-cavaliers": [
       "2027-01-22"
     ],
@@ -509,6 +547,21 @@
     ],
     "fort-morgan-parading-society": [
       "2026-02-15"
+    ],
+    "st-tammany-kids-krewe": [
+      "2026-02-16"
+    ],
+    "bogue-falaya-second-line": [
+      "2026-02-16"
+    ],
+    "mardi-gras-in-olde-towne": [
+      "2026-02-17"
+    ],
+    "krewe-of-chahta": [
+      "2026-02-17"
+    ],
+    "mystic-krewe-of-mardi-paws": [
+      "2026-02-22"
     ]
   }
 }

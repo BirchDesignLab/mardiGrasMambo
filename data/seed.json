@@ -30,7 +30,8 @@
       "Abita Springs": { "city": "Abita Springs", "county": "St. Tammany" },
       "Pearl River": { "city": "Pearl River", "county": "St. Tammany" },
       "Bush": { "city": "Bush", "county": "St. Tammany" },
-      "Folsom": { "city": "Folsom", "county": "St. Tammany" }
+      "Folsom": { "city": "Folsom", "county": "St. Tammany" },
+      "Lacombe": { "city": "Lacombe", "county": "St. Tammany" }
     }
   },
   "skip": ["Mardi Gras Indians"],
