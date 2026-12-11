@@ -1,6 +1,6 @@
 {
   // Placeholders only. No secret belongs in this file: GITHUB_TOKEN and TURNSTILE_SECRET are set
-  // as secrets on the account. Nothing here has been deployed.
+  // as secrets on the account. The deploy fills the ids in from an untracked copy.
   "name": "mardi-gras-mambo-backend",
   "main": "src/index.mjs",
   "compatibility_date": "2026-11-01",

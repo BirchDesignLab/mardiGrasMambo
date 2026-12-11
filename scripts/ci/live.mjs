@@ -20,13 +20,17 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { addDays } from "../../lib/carnival.mjs";
+import { season } from "../../lib/season.mjs";
 import { launch, sleep, tap } from "./chrome.mjs";
 import { publish } from "./publish.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const dist = resolve(root, "dist");
 const PARADE = "gcca";
-const DATE = "2027-02-09";
+const YEAR = 2027;
+// The parade's own date from the data, so a date the weekly update moves cannot break this check.
+const DATE = season(JSON.parse(readFileSync(join(root, "data", "parades.json"), "utf8")), YEAR).find((r) => r.id === PARADE).date;
 const ON_ROUTE = { latitude: 30.39716, longitude: -88.88715, accuracy: 8 };
 const PHONE = { w: 390, h: 844, dpr: 3 };
 const build = JSON.parse(readFileSync(join(dist, "build.json"), "utf8"));
@@ -124,7 +128,7 @@ try {
 
   // 2. A day early, backend set: no buttons.
   liveAddress = LIVE;
-  await both("2027-02-08T13:30");
+  await both(`${addDays(DATE, -1)}T13:30`);
   {
     const A = "A day early";
     await open();

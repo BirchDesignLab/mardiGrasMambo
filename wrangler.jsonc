@@ -1,5 +1,5 @@
 {
-  // The page itself, as static files from dist/ (npm run build). Nothing here has been deployed.
+  // The page itself, as static files from dist/ (npm run build). Deployed on the maintainer's Cloudflare account; docs/deploy.md says how deploys run.
   // No account id: wrangler asks the signed-in account, or reads CLOUDFLARE_ACCOUNT_ID.
   // The report and sightings backend is its own project in worker/ with its own wrangler.jsonc.
   "name": "mardi-gras-mambo",

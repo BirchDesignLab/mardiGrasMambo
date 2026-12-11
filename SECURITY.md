@@ -20,4 +20,4 @@ Please do not put security details in a public issue or pull request. The reposi
 
 ## What is deployed
 
-Nothing yet. There is no public address and the report worker has not been deployed. Until it is, reports about code are still useful: they get fixed before anything goes live.
+The page is live at mardigrasmambo.app and its backend at api.mardigrasmambo.app. The report form is still off, so reports about code come through the private security report above.

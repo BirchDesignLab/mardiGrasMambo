@@ -116,24 +116,24 @@ test("no em dash in tool copy", () => {
   assert.ok(!all.includes(String.fromCharCode(0x2014)));
 });
 
-import { readFileSync } from "node:fs";
+import { frozenData } from "./fixtures/data.mjs";
 import { rulesInfo, postedByCity, paradeRows } from "../lib/view-model.mjs";
 import { firstTimerView, listView } from "../lib/views.mjs";
 
-const realData = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+const frozen = frozenData();
 
 test("rulesInfo: Biloxi's posted rules and help lines on its parades, none elsewhere", () => {
   const row = { id: "gcca" };
-  const r = rulesInfo(realData, row, 2027);
+  const r = rulesInfo(frozen, row, 2027);
   assert.deepEqual(r.groups.map((g) => g.kind), ["rule", "help"]);
   assert.ok(r.groups[0].items.some((it) => /No glass/.test(it.text)));
   assert.ok(r.groups[0].items.every((it) => it.lastSeasonYear === 2026));
   assert.ok(r.groups[1].items.some((it) => /lost/.test(it.text)));
-  assert.equal(rulesInfo(realData, { id: "gemini" }, 2027).empty, true);
+  assert.equal(rulesInfo(frozen, { id: "gemini" }, 2027).empty, true);
 });
 
 test("postedByCity: cities with posted lines, and the ones with none", () => {
-  const p = postedByCity(realData, 2027);
+  const p = postedByCity(frozen, 2027);
   assert.deepEqual(p.cities.map((c) => c.city), ["Biloxi", "Covington", "Mobile", "New Orleans", "Ocean Springs"]);
   // a notice for a whole city (`cities`) shows under that city
   assert.ok(p.cities[2].items.some((i) => i.kind === "help" && /Central Precinct/.test(i.text)));
@@ -142,11 +142,11 @@ test("postedByCity: cities with posted lines, and the ones with none", () => {
   assert.ok(p.without.includes("Gulfport"));
   assert.ok(!p.without.includes("Biloxi"));
   // A season before any posting shows nothing.
-  assert.equal(postedByCity(realData, 2020).cities.length, 0);
+  assert.equal(postedByCity(frozen, 2020).cities.length, 0);
 });
 
 test("firstTimerView: bring list, words, each city's lines with sources, the rest named", () => {
-  const html = firstTimerView({ posted: postedByCity(realData, 2027), year: 2027 });
+  const html = firstTimerView({ posted: postedByCity(frozen, 2027), year: 2027 });
   assert.ok(html.includes("<h1>First time at a parade?</h1>"));
   assert.ok(!/not official/i.test(html));
   assert.ok(html.includes("<dt>Krewe</dt>"));
@@ -160,7 +160,7 @@ test("firstTimerView: bring list, words, each city's lines with sources, the res
 });
 
 test("the list links the first-timer card; the address and title work", () => {
-  const rows = paradeRows(realData, 2027, "2026-11-24");
+  const rows = paradeRows(frozen, 2027, "2026-11-24");
   assert.ok(listView({ rows, cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: { name: "P" } }).includes('href="#/first-time"'));
   assert.deepEqual(parseHash("#/first-time"), { view: "first-time" });
   assert.equal(pageTitle({ view: "first-time" }, null, { name: "P" }), "First time at a parade | P");

@@ -7,8 +7,9 @@ import { currentSeasonYear, paradeRows } from "../lib/view-model.mjs";
 import { installHint } from "../lib/offline.mjs";
 import { listView, paradeView } from "../lib/views.mjs";
 import { BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
+import { frozenData } from "./fixtures/data.mjs";
 
-const real = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+const frozen = frozenData();
 const BT = String.fromCharCode(96);
 
 const parade = (over = {}) => ({
@@ -66,7 +67,7 @@ test("a source id the data does not define is left out of the links", () => {
 });
 
 test("a real expected 2027 row carries last season's date, label and sources", () => {
-  const row = paradeRows(real, 2027, "2026-11-23").find((r) => r.id === "moss-point-kings");
+  const row = paradeRows(frozen, 2027, "2026-11-23").find((r) => r.id === "moss-point-kings");
   assert.equal(row.status, "expected");
   assert.equal(row.lastSeason.year, 2026);
   assert.equal(row.lastSeason.dateText, "Sat, Jan 3, 2026");
@@ -76,7 +77,7 @@ test("a real expected 2027 row carries last season's date, label and sources", (
 });
 
 test("listView shows each row's date and how far off it is", () => {
-  const rows = paradeRows(real, 2027, "2026-11-23").slice(0, 3);
+  const rows = paradeRows(frozen, 2027, "2026-11-23").slice(0, 3);
   const h = listView({ rows, cities: [], tags: [], filters: {}, year: 2027, config: { name: "N" } });
   for (const r of rows) {
     // each day's heading gives the date; the year is in the list's h1
@@ -87,7 +88,7 @@ test("listView shows each row's date and how far off it is", () => {
 });
 
 test("paradeView: the calendar control is a button, and a bad spot is not shown", () => {
-  const row = paradeRows(real, 2027, "2026-11-23")[0];
+  const row = paradeRows(frozen, 2027, "2026-11-23")[0];
   const info = { kind: "none", heading: "Route", lines: [], legs: [], lengthText: null };
   const h = paradeView({ row, routeInfo: info, config: { name: "N", corrections: null }, spot: { lat: NaN, lon: "x" } });
   assert.match(h, /<button type="button" data-action="calendar">Add to calendar<\/button>/);
@@ -97,7 +98,7 @@ test("paradeView: the calendar control is a button, and a bad spot is not shown"
 });
 
 test("paradeView: a map block only when a legend is given for a route line", () => {
-  const row = paradeRows(real, 2027, "2026-11-23")[0];
+  const row = paradeRows(frozen, 2027, "2026-11-23")[0];
   const line = { kind: "line", heading: "Route", lines: ["x"], legs: [], lengthText: "1.00 miles" };
   const none = { kind: "none", heading: "Route", lines: [], legs: [], lengthText: null };
   const config = { name: "N", corrections: null };

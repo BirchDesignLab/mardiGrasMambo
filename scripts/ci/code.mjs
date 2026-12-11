@@ -29,6 +29,7 @@ const STEPS = [
       const n = (k) => Number(t.match(new RegExp(`^# ${k} (\\d+)`, "m"))?.[1] ?? 0);
       return `${n("pass")} tests passed, ${n("fail")} failed${n("skipped") ? `, ${n("skipped")} skipped` : ""}, across ${testFiles()} files`;
     } },
+  { name: "Tests survive a weekly data change", cmd: ["scripts/ci/data-change-check.mjs"] },
   { name: "Parade data", cmd: ["scripts/check-data.mjs"] },
   { name: "Build", cmd: ["scripts/build-site.mjs"] },
   { name: "Public copy, every tracked file", cmd: ["scripts/check-public-copy.mjs", words, EMPTY_TREE] },
