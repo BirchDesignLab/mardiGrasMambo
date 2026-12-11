@@ -163,7 +163,8 @@ test("the setters change the run at index through putRun", () => {
 
   const ch = setChecked(series, "2026", 0, "2026-12-11", ctx);
   assert.deepEqual(writtenRuns(ch.series, "2026")[0].checked, "2026-12-11");
-  assert.deepEqual(ch.lines.map((l) => [l.field, l.from, l.to, l.sources]), [["checked", "2026-11-23", "2026-12-11", ["made-up-paper"]]]);
+  // A checked date is never a change worth a ledger line, alone or beside one.
+  assert.deepEqual(ch.lines, []);
 
   const so = setSources(series, "2026", 0, ["made-up-paper", "made-up-radio"], ctx);
   assert.deepEqual(so.lines.map((l) => [l.field, l.to]), [["sources", ["made-up-paper", "made-up-radio"]]]);
@@ -187,6 +188,13 @@ test("the setters change the run at index through putRun", () => {
   assert.deepEqual(series, before);
   assert.throws(() => setChecked(series, "2026", 1, "2026-12-11", ctx), /no run/);
   assert.throws(() => setChecked(series, "2027", 0, "2026-12-11", ctx), /no run/);
+});
+
+test("a real change beside a moved checked date writes lines for the real change only", () => {
+  const series = madeUp();
+  const out = putRun(series, "2026", 0, { ...writtenRuns(series, "2026")[0], evidence: "reported", checked: "2026-12-11" }, ctx);
+  assert.equal(writtenRuns(out.series, "2026")[0].checked, "2026-12-11");
+  assert.deepEqual(out.lines.map((l) => [l.field, l.from, l.to]), [["evidence", "confirmed", "reported"]]);
 });
 
 test("recheck moves checked with no ledger line", () => {
@@ -258,7 +266,7 @@ test("an edit to a real series leaves every other series byte-identical after wr
   const target = events[at];
   const season = seasonsOf(target)[0];
   const { series, lines } = setChecked(target, season, 0, "2026-12-31", ctx);
-  assert.deepEqual(lines.map((l) => [l.field, l.to]), [["checked", "2026-12-31"]]);
+  assert.deepEqual(lines, []);
   const edited = { ...model, regions: { ...model.regions, "ms-coast": { ...model.regions["ms-coast"], events: events.with(at, series) } } };
   assert.deepEqual(writeModel(root, edited), [file]);
 
