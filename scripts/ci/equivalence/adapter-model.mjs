@@ -59,6 +59,9 @@ export async function snapshotFiles({ repo, model }) {
     const drive = fetched(`${dir}drive-times.json`);
     const closures = fetched(`${dir}closures.json`);
     const rowsOf = (season, today) => vm.paradeRows(data, season, today);
+    // Trees from before the run states have no not-rolling list and no rolling-only helpers.
+    const notRollingOf = (season) => vm.notRolling?.(data, season) ?? [];
+    const nextOf = (rows) => (vm.nextParade ? vm.nextParade(rows, 1) : rows.find((r) => r.daysAway > 0) ?? null);
     const filters = { city: null, tags: [], showPast: false };
 
     for (const today of TODAYS) current[today][region.id] = occ.currentSeason(data.events, today);
@@ -69,7 +72,7 @@ export async function snapshotFiles({ repo, model }) {
         put(FILES.rows(region.id, season, today), rows.map(reduceRow));
         put(FILES.list(region.id, season, today), views.listView({
           rows: vm.filterRows(rows, filters), all: rows, cities: vm.cityList(rows), tags: vm.tagList(rows), filters,
-          year: season, config, filtersOpen: false, title: region.title, otherRegions: pickable.length > 1,
+          year: season, config, filtersOpen: false, title: region.title, otherRegions: pickable.length > 1, notRolling: notRollingOf(season),
         }));
       }
     }
@@ -89,7 +92,7 @@ export async function snapshotFiles({ repo, model }) {
     for (const today of TODAYS) {
       const rows = rowsOf(occ.currentSeason(data.events, today), today);
       for (const minutes of TODAY_MINUTES) {
-        put(FILES.today(region.id, today, minutes), views.todayView({ day: vm.dayInfo(rows, today), nowMinutes: minutes, next: rows.find((r) => r.daysAway > 0) ?? null }));
+        put(FILES.today(region.id, today, minutes), views.todayView({ day: vm.dayInfo(rows, today), nowMinutes: minutes, next: nextOf(rows) }));
       }
     }
 
@@ -97,8 +100,11 @@ export async function snapshotFiles({ repo, model }) {
       const rows = rowsOf(season, PAGE_TODAY);
       for (const row of rows) {
         put(FILES.parade(row.id, season), paradePage({ vm, views, mapData, config, data, routes, closures, rows, row, season }));
-        put(FILES.ics(row.id, season), ics.paradeIcs(row, config, { stamp: STAMP }));
+        // The page offers the single download only for a run with a day to add.
+        if (!ics.canDownload || ics.canDownload(row)) put(FILES.ics(row.id, season), ics.paradeIcs(row, config, { stamp: STAMP }));
       }
+      // A series not rolling this season keeps its page, which says why.
+      for (const row of notRollingOf(season)) put(FILES.parade(row.id, season), paradePage({ vm, views, mapData, config, data, routes, closures, rows, row, season }));
       put(FILES.seasonIcs(region.id, season), ics.seasonIcs(rows, config, { stamp: STAMP }));
       put(FILES.firstTime(region.id, season), views.firstTimerView({ posted: vm.postedByCity(data, season), year: season }));
       const counts = { total: rows.length };
@@ -137,14 +143,15 @@ function paradePage({ vm, views, mapData, config, data, routes, closures, rows, 
   const feature = routes[row.routeGroup] ?? null;
   const withMap = feature !== null;
   const parking = vm.parkingInfo(data, row, season, closures);
-  const crowdOn = Boolean(config.live) && row.date === PAGE_TODAY;
+  const canSee = row.rolling !== false && row.date === PAGE_TODAY;
+  const crowdOn = Boolean(config.live) && canSee;
   return views.paradeView({
     row, routeInfo: vm.routeInfo(row, feature, season, { hasMap: withMap, parking }), config, spot: undefined,
     mapLegend: withMap ? mapData.mapLegend(feature, { closures: parking.closures != null }) : null,
     parking, rules: vm.rulesInfo(data, row, season), hasRings: withMap,
     krewe: vm.kreweCardInfo(data, row, season), places: vm.placesInfo(data, row, season),
-    dayOthers: (vm.dayCounts(rows)[row.date] ?? 1) - 1,
-    sightings: feature ? views.sightingsView({ items: [], canSee: row.date === PAGE_TODAY, note: "", crowdNote: "", shared: crowdOn }) : "",
+    dayOthers: vm.othersOnDay ? vm.othersOnDay(rows, row) : (vm.dayCounts(rows)[row.date] ?? 1) - 1,
+    sightings: feature ? views.sightingsView({ items: [], canSee, note: "", crowdNote: "", shared: crowdOn }) : "",
     parkLive: feature && crowdOn ? views.parkingLive({ canReport: true, spots: [], note: "" }) : "",
   });
 }

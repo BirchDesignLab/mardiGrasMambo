@@ -1,8 +1,8 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
-import { paradeRows, filterRows, dayInfo, dayCounts, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo } from "./lib/view-model.mjs";
+import { paradeRows, notRolling, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo } from "./lib/view-model.mjs";
 import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, seenHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, SUBMIT_FIELDS } from "./lib/report.mjs";
-import { paradeIcs, icsFileName } from "./lib/ics.mjs";
+import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { chooseRegion, regionById, pickable, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, previewNoteSafe, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
@@ -81,6 +81,7 @@ async function loadRegion(id) {
   Object.assign(state, { region: id, data, routes, drive, closures });
   state.season = currentSeason(state.data.events, state.today);
   state.rows = paradeRows(state.data, state.season, state.today);
+  state.notRolling = notRolling(state.data, state.season);
   state.filters = { city: null, tags: [], showPast: false };
   save(REGION_KEY, id);
   keepRegion(id);
@@ -98,7 +99,7 @@ const regionHasMap = () => regionById(state.regions, state.region)?.map === true
 function listHtml(filtersOpen = false) {
   const rows = filterRows(state.rows, state.filters);
   const region = regionById(state.regions, state.region);
-  return listView({ rows, all: state.rows, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.season, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1 });
+  return listView({ rows, all: state.rows, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.season, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1, notRolling: state.notRolling });
 }
 
 // The tab for the screen on show is marked as the current page.
@@ -224,12 +225,13 @@ function render() {
   } else if (route.view === "parked") {
     html = parkedHtml();
   } else if (route.view === "today") {
-    html = todayView({ day: dayInfo(state.rows, state.today), nowMinutes: minutesNow(state.config.timeZone), next: state.rows.find((r) => r.daysAway > 0) ?? null });
+    html = todayView({ day: dayInfo(state.rows, state.today), nowMinutes: minutesNow(state.config.timeZone), next: nextParade(state.rows, 1) });
   } else if (route.view === "day") {
     const day = dayInfo(state.rows, route.date);
     html = dayView({ day, config: state.config, pairBlock: dayPairBlock(day, route.pair) });
   } else if (route.view === "parade") {
-    row = state.rows.find((r) => r.id === route.id) ?? null;
+    // A series not rolling this season still has its page, which says why.
+    row = state.rows.find((r) => r.id === route.id) ?? state.notRolling.find((r) => r.id === route.id) ?? null;
     if (row) {
       current = row;
       feature = state.routes[row.routeGroup] ?? null;
@@ -242,7 +244,7 @@ function render() {
         mapLegend: withMap ? mapLegend(feature, { closures: parking.closures != null }) : null,
         parking, rules: rulesInfo(state.data, row, state.season), hasRings: withMap,
         krewe: kreweCardInfo(state.data, row, state.season), places: placesInfo(state.data, row, state.season),
-        dayOthers: (dayCounts(state.rows)[row.date] ?? 1) - 1, sightings: sightingsHtml,
+        dayOthers: othersOnDay(state.rows, row), sightings: sightingsHtml,
         parkLive: feature && crowdOn(row) ? parkingLive({ canReport: true, spots: parkFor(row).list, note: parkFor(row).note }) : "",
       });
     } else {
@@ -689,8 +691,10 @@ function parkedOn(feature) {
 
 // The crowd's sightings for this parade (never kept on the phone), and the words for a failed ask.
 const crowdFor = (row) => (crowd.parade === row.id ? crowd : { list: [], note: "" });
+// Sightings only on the day of a run that rolls: never on a cancelled or postponed one.
+const canSee = (row) => row.rolling === true && row.date === state.today;
 // The backend is asked only when one is set, on the parade's date.
-const crowdOn = (row) => Boolean(state.config.live) && row.date === state.today;
+const crowdOn = (row) => Boolean(state.config.live) && canSee(row);
 
 function sightingItems(row, feature) {
   const now = Date.now();
@@ -706,7 +710,7 @@ function sightingsBlock(row, feature, seen) {
     if (got.old) note = "That text link is more than 6 hours old, so it is not shown or kept.";
     else if (got.sighting) keepSightingFor(row.id, got.sighting);
   }
-  return sightingsView({ items: sightingItems(row, feature), canSee: row.date === state.today, note, crowdNote: crowdFor(row).note, shared: crowdOn(row) });
+  return sightingsView({ items: sightingItems(row, feature), canSee: canSee(row), note, crowdNote: crowdFor(row).note, shared: crowdOn(row) });
 }
 
 function mapSightings(row, feature) {
@@ -723,7 +727,7 @@ function refreshSightings() {
   if (!current || !list) return;
   const feature = state.routes[current.routeGroup];
   if (!feature) return;
-  list.innerHTML = sightingsList({ items: sightingItems(current, feature), canSee: current.date === state.today, crowdNote: crowdFor(current).note });
+  list.innerHTML = sightingsList({ items: sightingItems(current, feature), canSee: canSee(current), crowdNote: crowdFor(current).note });
   mapHandle?.setSightings?.(mapSightings(current, feature));
 }
 
@@ -941,7 +945,7 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   say("");
   const action = el.dataset.action;
-  if (action === "calendar") download(current);
+  if (action === "calendar") { if (canDownload(current)) download(current); }
   else if (action === "share") share(new URL(paradeHash(current.id), location.href).href, current.name);
   else if (action === "share-spot") shareSpot(current);
   else if (action === "make-sign") makeSign(current);

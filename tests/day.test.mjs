@@ -189,3 +189,14 @@ test("dayView: a late parade's timeline shows its own times, and one roll time g
   const one = dayView({ day: dayInfo(late.slice(0, 1), "2027-02-06"), config: { name: "N" } });
   assert.ok(!html.includes("NaN") && !one.includes("NaN"));
 });
+
+test("a cancelled row is off the day: not counted, not paired, listed apart", () => {
+  const off = paradeRows({ ...data, events: data.events.map((p) => (p.id === "early" ? { ...p, seasons: { "2027": { runs: [run({ date: "2027-01-30", time: "11:00", state: "cancelled", sources: ["s1"] })] } } } : p)) }, "2027", "2026-11-23");
+  assert.deepEqual(dayCounts(off), { "2027-01-30": 4, "2027-01-31": 1 });
+  const d = dayInfo(off, "2027-01-30");
+  assert.equal(d.count, 4);
+  assert.deepEqual(d.off.map((r) => r.id), ["early"]);
+  assert.deepEqual(d.timed.map((r) => r.id), ["mid", "late"]);
+  assert.deepEqual(defaultPair(d).map((r) => r.id), ["mid", "late"]);
+  assert.equal(Object.hasOwn(dayInfo(rows, "2027-01-30"), "off"), false);
+});

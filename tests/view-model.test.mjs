@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import {
   formatDate, formatTime, STATUS, shownStatus, paradeRows, filterRows,
-  cityList, tagList, TAG_LABELS, routeInfo, tracedFrom,
+  cityList, tagList, TAG_LABELS, routeInfo, tracedFrom, notRolling,
 } from "../lib/view-model.mjs";
 import { currentSeason } from "../lib/occurrences.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
@@ -295,4 +295,18 @@ test("routeInfo lots: reviewed drops the last sentence; none gives null", () => 
   assert.ok(!routeInfo(lotRow, lotFeature(one, "developer-reviewed"), 2026).lots.note.includes("Not yet checked by someone"));
   assert.equal(routeInfo(lotRow, lotFeature([]), 2026).lots, null);
   assert.equal(routeInfo(lotRow, null, 2026).lots, null);
+});
+
+test("today's real data: every row rolls, none carries state words, no series is off", () => {
+  const all = frozenModel();
+  const real = paradeRows(all, "2027", "2026-12-10");
+  assert.ok(real.length > 0);
+  assert.ok(real.every((r) => r.rolling === true && r.stateWord === null && r.stateLine === null && r.stateText === null));
+  assert.deepEqual(notRolling(all, "2027"), []);
+});
+
+test("notRolling: a retired series with no rolled season says only that it no longer rolls", () => {
+  const d = { sources: {}, organisers: {}, events: [series({ seasons: {}, retired: { since: "2027", note: "Gone.", sources: [], checked: "2026-11-01" } })] };
+  assert.deepEqual(notRolling(d, "2027").map((r) => [r.stateText, r.note, r.checkedText]), [["No longer rolls.", "Gone.", "Sun, Nov 1, 2026"]]);
+  assert.deepEqual(notRolling(d, "2026"), []);
 });

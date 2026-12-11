@@ -620,3 +620,12 @@ test("previewNoteSafe: a throwing flag lookup gives no bar and one warning", () 
   assert.equal(warned.length, 1);
   assert.match(previewNoteSafe({ on: makeOn({ "preview-note": true }), build: {} }), /Preview of/);
 });
+
+test("states: a moved parade's line under its name on the day strip; the list's foot names who is not rolling", () => {
+  const moved = { ...byId("a"), state: "moved", movedFrom: "2027-01-29", stateLine: "Moved from Fri, Jan 29" };
+  const d = dayView({ day: dayInfo([moved], "2027-01-30"), config });
+  assert.ok(d.includes(`<span class="sub state-line">Moved from Fri, Jan 29</span>`));
+  assert.ok(!list().includes("Not rolling in"));
+  const h = list({ notRolling: [{ id: "z", name: "P z", city: "Biloxi" }] });
+  assert.ok(h.includes(`<div class="foot not-rolling">\n<h2>Not rolling in 2027</h2>\n<ul><li><a href="#/p/z">P z</a> <span class="city">Biloxi</span></li></ul>`));
+});
