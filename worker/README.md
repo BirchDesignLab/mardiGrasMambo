@@ -38,7 +38,7 @@ For every route: `OPTIONS` is answered for the browser; the `Origin` must be `AL
 
 **Reports:** validate with the shared rules; quietly drop a report that filled the hidden trap field (and still answer success); apply the per-sender limit; if `TURNSTILE_SECRET` is set, require and confirm the bot check; apply the daily cap; file the issue with the sender's words inside one fenced block, so a report cannot mention anyone or disguise a link.
 
-**Sightings and parking:** validate with the shared rules (miles 0 to 30; places inside the box around the traced routes); for a sighting, accept it only on that parade's date in the page's time zone; apply the per-sender limit (sightings 6 a minute, parking 4); apply the daily cap for that kind, counted from the database; store it.
+**Sightings and parking:** validate with the shared rules (miles 0 to 30; places inside the box around the traced routes); for a sighting, accept it only on a date the page shows for that parade (a published date, or an Expected date from its usual slot for the newest season and the next), in the page's time zone; apply the per-sender limit (sightings 6 a minute, parking 4); apply the daily cap for that kind, counted from the database; store it.
 
 The list of parade dates, the time zone and the box come from `worker/src/parades.json`, made from `data/parades.json` and the traced routes by `node scripts/build-worker-data.mjs`. Run it after the data changes; `npm run check` reports the file when it is stale.
 
