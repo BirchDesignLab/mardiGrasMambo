@@ -1,0 +1,12 @@
+{
+  // The preview Worker: every pull request's build, on workers.dev only, never the live address.
+  // No account id: the workflow reads CLOUDFLARE_ACCOUNT_ID. Each upload gets an alias, pr-<number>.
+  "name": "mardi-gras-mambo-preview",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "none"
+  },
+  "workers_dev": true,
+  "preview_urls": true
+}

@@ -110,3 +110,15 @@ test("deploy workflow: main only, nothing deployed until DEPLOY_ENABLED is true,
   assert.match(y, /steps\.secrets\.outputs\.ok == 'true'/);
   assert.doesNotMatch(y, /npx wrangler/);
 });
+
+test("wrangler.preview.jsonc: the preview Worker, workers.dev only, no account and no ids", () => {
+  const text = read("wrangler.preview.jsonc");
+  const json = JSON.parse(text.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"));
+  assert.equal(json.name, "mardi-gras-mambo-preview");
+  assert.equal(json.assets.directory, "./dist");
+  assert.equal(json.workers_dev, true);
+  assert.equal(json.preview_urls, true);
+  assert.equal(json.routes, undefined);
+  assert.equal(json.route, undefined);
+  assert.doesNotMatch(text, /account_id|"id"\s*:|_id"\s*:/);
+});
