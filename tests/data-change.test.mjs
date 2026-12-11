@@ -62,3 +62,14 @@ test("the bot-like change leaves its input alone and the checker finds nothing, 
   assert.equal(JSON.stringify(before), snapshot);
   assert.deepEqual(checkData(after, { seasonLedgers: { 2027: ledgerText(lines) } }), []);
 });
+
+// The scripts that write routes onto events load: every module they import exists (the old layout-keeping writer is gone).
+test("the route-writing scripts import only modules that exist", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  for (const script of ["scripts/routes-from-blocks.mjs", "scripts/routes-from-maps.mjs"]) {
+    const url = new URL(`../${script}`, import.meta.url);
+    const specs = [...readFileSync(url, "utf8").matchAll(/^import [^;]*? from "(\.[^"]+)";/gms)].map((m) => m[1]);
+    assert.ok(specs.length > 0, script);
+    for (const s of specs) assert.ok(existsSync(new URL(s, url)), `${script} imports ${s}, which does not exist`);
+  }
+});

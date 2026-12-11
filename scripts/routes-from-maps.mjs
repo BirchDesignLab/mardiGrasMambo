@@ -15,13 +15,14 @@
 //   node scripts/routes-from-maps.mjs --only A,B
 //   node scripts/routes-from-maps.mjs --write
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { pdfText } from "../lib/pdf-text.mjs";
 import { extractReader } from "../lib/region-files.mjs";
 import { streetsNamed, applyAliases, namesWithAliases, bridgeGaps, joinCorners } from "../lib/osm-pbf.mjs";
 import { routeStreetNames } from "../lib/street-data.mjs";
 import { buildLine } from "../lib/route-line.mjs";
 import { buildIndex, matchName } from "../lib/parsers/match.mjs";
-import { editData } from "../lib/data-edit.mjs";
+import { flat as flatModel, readModel, writeModel } from "../lib/data-files.mjs";
 import * as M from "../lib/route-from-map.mjs";
 
 const MAPS = {
@@ -62,11 +63,9 @@ const write = args.includes("--write");
 const cached = args.includes("--cached");
 const only = value("--only")?.toUpperCase().split(",");
 
-const dataFile = new URL("data/parades.json", root);
-const raw = readFileSync(dataFile, "utf8");
-const crlf = raw.includes("\r\n");
-const text = raw.replace(/\r\n/g, "\n");
-const data = JSON.parse(text);
+const rootDir = fileURLToPath(root);
+const model = readModel(rootDir);
+const data = flatModel(model);
 const aliases = JSON.parse(readFileSync(new URL("data/aliases.json", root), "utf8")).aliases;
 const defsFile = new URL("data/route-defs.json", root);
 const defs = JSON.parse(readFileSync(defsFile, "utf8"));
@@ -257,14 +256,14 @@ for (const [letter, id] of Object.entries(MAPS.routes)) {
 }
 
 const linked = [...links].filter(([, l]) => passed[l.group]);
-const onNoMap = only ? [] : data.parades.filter((p) => p.region === MAPS.region && !links.has(p.id)).map((p) => p.id);
+const onNoMap = only ? [] : data.events.filter((p) => p.region === MAPS.region && !links.has(p.id)).map((p) => p.id);
 console.log(`Routes from the ${MAPS.owner}'s maps, read ${read}:`);
 for (const r of report) console.log(`  ${r}`);
 console.log(`\n${linked.length} parades listed on maps that pass; ${links.size - linked.length} on maps that do not.`);
 if (onNoMap.length) console.log(`On no map (their routes stay as they are): ${onNoMap.join(", ")}`);
 // A parade on a different route letter than the schedule's note says is worth a look.
 for (const [pid, l] of links) {
-  const note = data.parades.find((p) => p.id === pid)?.route?.note ?? "";
+  const note = data.events.find((p) => p.id === pid)?.route?.note ?? "";
   const said = /Route ([A-I]) on/.exec(note)?.[1];
   if (said && said !== l.letter) console.log(`  ${pid}: the Route ${l.letter} map lists it; its note says Route ${said}`);
 }
@@ -273,25 +272,24 @@ if (!write) {
   process.exit(0);
 }
 
-const next = structuredClone(data);
+const regionSources = model.regions[MAPS.region].sources;
 const newSources = [];
 for (const [group, def] of Object.entries(passed)) {
   const sid = def["read from"][0];
-  if (!next.sources[sid]) {
-    next.sources[sid] = sources[sid];
+  if (!data.sources[sid]) {
+    regionSources[sid] = sources[sid];
     newSources.push(sid);
   }
 }
 const changed = [];
 for (const [pid, l] of linked) {
-  const p = next.parades.find((x) => x.id === pid);
+  const p = model.regions[MAPS.region].events.find((x) => x.id === pid);
   if (p.route.group === l.group && p.route.status === "map-seen") continue;
   p.route = { status: "map-seen", group: l.group, note: "" };
   changed.push(pid);
 }
 for (const [group, def] of Object.entries(passed)) defs.routes[group] = def;
 writeFileSync(defsFile, JSON.stringify(defs, null, 2) + "\n");
-const out = editData(text, next, { sourceIds: newSources, routeParadeIds: changed });
-writeFileSync(dataFile, crlf ? out.replace(/\n/g, "\r\n") : out);
+writeModel(rootDir, model);
 console.log(`\nWrote ${Object.keys(passed).length} routes to data/route-defs.json, ${newSources.length} sources, and pointed ${changed.length} parades at them.`);
 console.log(`Next: node scripts/trace-routes.mjs ${Object.keys(passed).join(" ")}`);
