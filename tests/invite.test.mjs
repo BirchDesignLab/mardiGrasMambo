@@ -514,3 +514,11 @@ test("app: the admin code is saved without counting as the person's first save",
   assert.match(appSource, /savePacks\(\["admin"\], \{ explicit: false \}\)/);
   assert.ok(!/savePacks\(\["admin"\]\)/.test(appSource));
 });
+
+test("app: the automatic save on a parade open is not the person's first save, a pick and the strip's Save are", () => {
+  const auto = appSource.split("\n").find((l) => l.includes('route.view === "parade") savePacks('));
+  assert.ok(auto, "the parade-open save is there");
+  assert.match(auto, /\}\), \{ explicit: false \}\);\s*$/);
+  assert.match(between("function pickRegion", "// Home moves only"), /savePacks\(packsToSave\(\{ via: "pick", region: id, saved: offline\.saved \}\)\);/);
+  assert.match(appSource, /savePacks\(\(el\.dataset\.packs \?\? ""\)\.split\(" "\)\.filter\(Boolean\)\)\.then/);
+});

@@ -370,8 +370,9 @@ function render() {
   heading.focus();
   window.scrollTo(0, 0);
   // Saving starts before the map loads, so the worker fetches the map file once for both. A pack
-  // already being saved is not asked for again when the screen is redrawn.
-  if (row && route.view === "parade") savePacks(packsToSave({ via: state.via, region: state.region, row, needs: state.build.needs, saved: [...offline.saved, ...(offline.saving ?? [])] }));
+  // already being saved is not asked for again when the screen is redrawn. It is the page's own
+  // save, not the person's first one (no storage ask, no invite showing).
+  if (row && route.view === "parade") savePacks(packsToSave({ via: state.via, region: state.region, row, needs: state.build.needs, saved: [...offline.saved, ...(offline.saving ?? [])] }), { explicit: false });
   if (pack) startMap(pack, feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, mapSightings(row, feature), mapParking(row));
   if (row && route.view === "parade" && feature) {
     sightTimer = setInterval(() => { refreshSightings(); refreshParking(); }, 30000);
