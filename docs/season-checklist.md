@@ -8,7 +8,7 @@ Region ids used below: `ms-coast`, `la-nola`, `al-mobile` (the folders under `da
 
 | Month | Chore | Hand work |
 |---|---|---|
-| February, after Fat Tuesday | Season report card and dataset release. Close the season's issues. Remove any extra in-season run added to the bot's schedule. | 30 min |
+| February, after Fat Tuesday | Season report card and dataset release. Close the season's issues. Put the bot back to weekly. | 30 min |
 | March to August | Nothing by hand. The bot stays quiet; the source watcher keeps its issue. Read the "Season data: source health" issue once a month. | 10 min a month |
 | September | Check that each finder's index page still reads; fix a finder if a publisher redesigned its site. | 0 to 1 h |
 | October to November | Street files and map cuts only if a route failed or a region changed (the build says so). Reread this checklist. | 0 to 3 h |
@@ -16,7 +16,7 @@ Region ids used below: `ms-coast`, `la-nola`, `al-mobile` (the folders under `da
 | January | Notices by region; the New Orleans council order in late January; town pages; bot pull requests within a day. | about 8 h |
 | February, to Fat Tuesday | Bot pull requests within a day; moves and rain-outs as statuses on the run. | about 2 h plus the day-of scan |
 
-The Season data workflow (`.github/workflows/season-data.yml`) runs weekly, on Thursdays, all year. To check more often in season, add a second cron line to that file in December and remove it in February.
+The Season data workflow (`.github/workflows/season-data.yml`) runs on the schedule in that file: more often in season, weekly the rest of the year. Putting it back to weekly is the first chore after Fat Tuesday.
 
 ## Dates (late December)
 
@@ -25,9 +25,8 @@ Start once the coast-wide lists and the city pages for the season are out.
 1. Find the season's lists. The finder's proposals are in the "Season data: source health" issue. Set each parser's address to the new page (`lib/parsers/index.mjs`; a source's `note` there says when its address changes).
 2. Run the Season data workflow by hand: Actions, Season data, Run workflow. Read the pull request body for what it entered and what it held.
 3. List what is still open: `node scripts/add-run.mjs --todo <region>`. Open the organiser and city pages it lists. Pages that refuse scripts are read by a person in a browser.
-4. Add each date read from a page: `node scripts/add-run.mjs --series <id> --date YYYY-MM-DD --source <id>` (add `--new-source` for a page not yet in the region's sources, `--slot-exception "<reason>"` for a date off the usual slot). A date two separate readings agree on goes in; where they disagree, enter the organiser's or city's own page and say so in the pull request note.
-5. Update the counts pinned in `tests/season.test.mjs` and `tests/hardening.test.mjs` when a date changes label.
-6. Open a pull request. A maintainer reviews it.
+4. Add each date read from a page: `node scripts/add-run.mjs --series <id> --date YYYY-MM-DD --source <id>` (add `--new-source` for a page not yet in the region's sources, `--slot-exception "<reason>"` for a date off the usual slot). A date two separate readings agree on goes in; where they disagree, enter the organiser's or city's own page and record the other reading with `--note`.
+5. Open a pull request. A maintainer reviews it.
 
 ## Notices (January)
 
