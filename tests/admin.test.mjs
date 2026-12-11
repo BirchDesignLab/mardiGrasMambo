@@ -167,7 +167,7 @@ test("the worker sends /admin to the admin routes and keeps notes through the ho
   assert.equal(res.status, 503, "no database bound: the admin routes answer, not the report form");
   const wrangler = readFileSync(new URL("../worker/wrangler.jsonc", import.meta.url), "utf8");
   assert.match(wrangler, /"name": "ADMIN_LIMIT"/);
-  const schema = readFileSync(new URL("../worker/schema.sql", import.meta.url), "utf8");
+  const schema = readFileSync(new URL("../worker/migrations/0001_init.sql", import.meta.url), "utf8");
   for (const t of ["admin_keys", "notes", "note_photos"]) assert.match(schema, new RegExp(`CREATE TABLE IF NOT EXISTS ${t} `));
 });
 

@@ -9,13 +9,16 @@
     "INBOX_REPO": "REPLACE-OWNER/REPLACE-PRIVATE-INBOX-REPO",
     "DAILY_CAP": "50",
     "LIVE_DAILY_CAP": "5000",
-    "TURNSTILE_HOSTNAMES": "mardigrasmambo.app"
+    "TURNSTILE_HOSTNAMES": "mardigrasmambo.app",
+    "COMMIT": ""
   },
+  "workers_dev": false,
+  "preview_urls": false,
   "kv_namespaces": [
     { "binding": "COUNTS", "id": "REPLACE-WITH-THE-NAMESPACE-ID" }
   ],
   "d1_databases": [
-    { "binding": "DB", "database_name": "REPLACE-WITH-THE-DATABASE-NAME", "database_id": "REPLACE-WITH-THE-DATABASE-ID" }
+    { "binding": "DB", "database_name": "mardi-gras-mambo", "database_id": "REPLACE-WITH-THE-DATABASE-ID", "migrations_dir": "migrations" }
   ],
   "ratelimits": [
     { "name": "SENDER_LIMIT", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } },

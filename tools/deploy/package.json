@@ -1,0 +1,8 @@
+{
+  "name": "mambo-deploy-tools",
+  "private": true,
+  "description": "Wrangler, pinned, for the deploy workflows only. The page and the repo root have no dependencies.",
+  "dependencies": {
+    "wrangler": "4.173.1"
+  }
+}
