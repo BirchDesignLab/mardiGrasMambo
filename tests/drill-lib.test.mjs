@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
-import { drillArgs, drillPick, drillReport, readyLine, reportNameFor, serverRoutes, standInPacks, tweakData } from "../scripts/ci/drill-lib.mjs";
+import { drillArgs, drillPick, drillReport, installCheck, readyLine, reportNameFor, serverRoutes, standInPacks, tweakData } from "../scripts/ci/drill-lib.mjs";
 
 test("drillArgs: dist/ and no older build by default", () => {
   assert.deepEqual(drillArgs([]), { dist: "dist", before: null });
@@ -171,4 +171,34 @@ test("drillReport says when the maps were stand-ins, and lists install errors an
   assert.match(md, /maps were stand-ins/);
   assert.match(md, /no-icon-available/);
   assert.match(md, /the page did not save the map on its own/);
+});
+
+test("installCheck: a failed DevTools call is never a clean check", async () => {
+  const check = await installCheck(async () => { throw new Error("'Page.getInstallabilityErrors' wasn't found"); });
+  assert.equal(check.install, null);
+  assert.equal(check.error, "'Page.getInstallabilityErrors' wasn't found");
+});
+
+test("installCheck: an answer with no error list is not a clean check", async () => {
+  const check = await installCheck(async () => ({}));
+  assert.equal(check.install, null);
+  assert.match(check.error, /no installability error list/);
+});
+
+test("installCheck: fails only on a manifest or icon error", async () => {
+  const send = (ids) => async (method) => {
+    assert.equal(method, "Page.getInstallabilityErrors");
+    return { installabilityErrors: ids.map((errorId) => ({ errorId, errorArguments: [] })) };
+  };
+  assert.deepEqual(await installCheck(send([])), { install: [], error: null, ok: true, detail: "0 other error(s)" });
+  assert.deepEqual(await installCheck(send(["not-from-secure-origin"])), { install: ["not-from-secure-origin"], error: null, ok: true, detail: "1 other error(s)" });
+  assert.deepEqual(await installCheck(send(["manifest-missing-name", "no-icon-available", "in-incognito"])),
+    { install: ["manifest-missing-name", "no-icon-available", "in-incognito"], error: null, ok: false, detail: "manifest-missing-name, no-icon-available" });
+});
+
+test("drillReport: an install check that could not run says so, never clean", () => {
+  const md = drillReport({ maps: "real", steps: [step("The update", "Saved on A", true)], install: null, installError: "the session closed", notes: [] });
+  assert.match(md, /Install check: could not run: the session closed./);
+  assert.doesNotMatch(md, /no installability errors/);
+  assert.doesNotMatch(md, /Install check: not reached/);
 });

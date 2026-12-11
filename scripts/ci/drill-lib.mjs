@@ -118,9 +118,26 @@ export function serverRoutes(root) {
 
 const cell = (text) => String(text ?? "").replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
 
+// Asks Chrome (`send`, a tab's DevTools call) for the page's installability errors. Fails only on
+// a manifest or icon error. A call that fails, or an answer with no error list, is a check that did
+// not run: install stays null and the reason is kept for the report, never read as "no errors".
+export async function installCheck(send) {
+  let answer;
+  try {
+    answer = await send("Page.getInstallabilityErrors");
+  } catch (err) {
+    return { install: null, error: String(err?.message ?? err).split("\n")[0] };
+  }
+  if (!Array.isArray(answer?.installabilityErrors)) return { install: null, error: "Chrome gave no installability error list" };
+  const install = answer.installabilityErrors.map((e) => e.errorId);
+  const named = install.filter((id) => /manifest|icon/i.test(id));
+  return { install, error: null, ok: !named.length, detail: named.length ? named.join(", ") : `${install.length} other error(s)` };
+}
+
 // `results`: { maps: "real" | "stand-in" | "none", steps: [{ scenario, label, ok, detail }],
-// install: [installability error ids] or null when not reached, notes: [lines] }.
-export function drillReport({ maps, steps, install = null, notes = [] }) {
+// install: [installability error ids] or null when not reached or not run, installError: why the
+// install check could not run, or null, notes: [lines] }.
+export function drillReport({ maps, steps, install = null, installError = null, notes = [] }) {
   const failed = steps.filter((s) => !s.ok);
   const headline = failed.length
     ? `**${failed.length} of ${steps.length} steps failed.**`
@@ -139,7 +156,7 @@ export function drillReport({ maps, steps, install = null, notes = [] }) {
       ? "The build had no map packs, so the maps were stand-ins: a few bytes per route group, saved and installed like real ones but not drawn."
       : maps === "none" ? "The build lists no packs, so no map was saved." : "The maps were the build's real map packs.",
     "",
-    install === null ? "Install check: not reached."
+    install === null ? (installError ? `Install check: could not run: ${installError}.` : "Install check: not reached.")
       : install.length ? `Install check: Chrome named ${install.map((e) => `\`${e}\``).join(", ")}.` : "Install check: Chrome named no installability errors.",
     ...(notes.length ? ["", ...notes.map((n) => `- ${n}`)] : []),
   ].join("\n");

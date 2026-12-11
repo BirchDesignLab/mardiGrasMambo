@@ -18,7 +18,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { launch, sleep, tap } from "./chrome.mjs";
-import { drillArgs, drillPick, drillReport, readyLine, reportNameFor, serverRoutes, standInPacks, tweakData } from "./drill-lib.mjs";
+import { drillArgs, drillPick, drillReport, installCheck, readyLine, reportNameFor, serverRoutes, standInPacks, tweakData } from "./drill-lib.mjs";
 import { publish } from "./publish.mjs";
 import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
 import { seasonRows } from "../../lib/season.mjs";
@@ -49,7 +49,7 @@ if (!existsSync(join(dist, "build.json"))) {
 const distBuild = readJson(dist, "build.json");
 const scratch = join(tmpdir(), `mambo-drill-${process.pid}`);
 const mapsOf = (build) => (!build.packs ? "none" : Object.keys(build.packs).some((id) => id.startsWith("map:")) ? "real" : "stand-in");
-const results = { maps: mapsOf(distBuild), steps: [], install: null, notes: [] };
+const results = { maps: mapsOf(distBuild), steps: [], install: null, installError: null, notes: [] };
 
 class Stop extends Error {}
 
@@ -275,10 +275,10 @@ await scenario("The update", async (say, state) => {
   state.tab = await state.chrome.newTab();
   const pick = await saveOn(state.tab, a, say, "The update");
 
-  const { installabilityErrors: errors = [] } = await state.tab.send("Page.getInstallabilityErrors").catch(() => ({}));
-  results.install = errors.map((e) => e.errorId);
-  const named = results.install.filter((id) => /manifest|icon/i.test(id));
-  say("Install check", !named.length, named.length ? named.join(", ") : `${results.install.length} other error(s)`);
+  const check = await installCheck((method) => state.tab.send(method));
+  results.install = check.install;
+  results.installError = check.error;
+  if (!check.error) say("Install check", check.ok, check.detail);
 
   let b;
   try {
