@@ -109,3 +109,10 @@ test("deploy workflow: started by hand only, skips without secrets", () => {
   assert.match(y, /secrets == 'true'/);
   assert.match(y, /cannot publish the map/);
 });
+
+test("no tracked note still says the page or backend is not deployed", () => {
+  const stale = /nothing here has been (deployed|done)|not been deployed|nothing is deployed|until it is, reports/i;
+  for (const p of ["wrangler.jsonc", "worker/wrangler.jsonc", "worker/README.md", "SECURITY.md"]) {
+    assert.doesNotMatch(read(p), stale, p);
+  }
+});

@@ -63,19 +63,19 @@ The list of parade dates, the time zone and the box come from `worker/src/parade
 
 ## Free tier
 
-Figures to recheck on the provider's pages before deploying. Read on Mon, Nov 23, 2026, except the D1 and cron lines, which are the ones to look up fresh.
+Figures read 12-10-26 from developers.cloudflare.com, with the page for each.
 
-- Workers free plan: 100,000 requests a day, 10 ms of processor time. The report route makes at most two outside requests.
-- D1 free plan: a daily limit on rows read and rows written, and a total storage limit. Recheck all three. The daily caps and the 24 hour delete are what keep this small.
-- Cron triggers: recheck how many the free plan allows. This uses one.
-- Key-value store, free: 1,000 writes a day. The report cap keeps it far under.
-- The rate limit binding counts per location and is approximate.
+- Workers free plan: 100,000 requests a day and 10 ms of processor time per request (`/workers/platform/limits/`). The report route makes at most two outside requests.
+- D1 free plan: 5 million rows read and 100,000 rows written a day, 500 MB per database (`/d1/platform/pricing/`, `/d1/platform/limits/`). The daily caps and the 24 hour delete are what keep this small.
+- Cron triggers: 5 per account on the free plan (`/workers/platform/limits/`). This uses one.
+- Key-value store, free: 1,000 writes a day (`/kv/platform/pricing/`). The report cap keeps it far under.
+- The rate limit binding counts per location and is approximate (`/workers/runtime-apis/bindings/rate-limit/`).
 - The bot check token lasts 5 minutes, is single use, and must be confirmed on the server.
 - Recheck the issue API's limits for the token.
 
 ## Go live
 
-Each step needs the maintainer's account and their yes. Nothing here has been done.
+Each step needs the maintainer's account and their yes. Steps 3 to 7 were done on 12-10-26 and the form stays off (no inbox). The first admin key waits (steps 1, 2 and 8).
 
 1. Choose the page's origin and make a private repository to be the inbox.
 2. Make a fine-grained token: issues write, on that one repository only.
