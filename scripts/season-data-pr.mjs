@@ -9,7 +9,10 @@
 // (lib/source-health.mjs), measured on the readings before older seasons are dropped. A tourism
 // list that only repeats the computed dates (lib/echo.mjs) is treated like a projected list: its
 // dates are not written and do not move `checked`, its names still match and seed, and its times
-// are listed in the body.
+// are listed in the body. A source whose address changes every season has a finder
+// (lib/find-pages.mjs): its index page is read each run and the links that look like the new
+// season's page are proposed in the body and the health issue, for a person to set by hand; a
+// finder that cannot read its index is a `finder-failed` flag, never a failed run.
 //
 // Usage:
 //   node scripts/season-data-pr.mjs                     write the changes, print the body
@@ -17,6 +20,7 @@
 //   node scripts/season-data-pr.mjs --body <file>       also write the body to a file
 //   node scripts/season-data-pr.mjs --from parsed.json  use a saved `parse-sources.mjs --json`
 //   node scripts/season-data-pr.mjs --today 2027-03-01  pretend it is another day (picks the season)
+//   node scripts/season-data-pr.mjs --no-finders        do not read the finders' index pages (offline runs)
 //   node scripts/season-data-pr.mjs --github            also keep the health issue (label season-data) up to
 //                                                       date, the last run's health in a hidden comment in its
 //                                                       body; needs GITHUB_TOKEN and GITHUB_REPOSITORY
@@ -38,7 +42,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SOURCES } from "../lib/parsers/index.mjs";
 import { buildIndex, checkAliases, matchCandidates } from "../lib/parsers/match.mjs";
-import { readSources } from "../lib/read-sources.mjs";
+import { fetchPage, readSources } from "../lib/read-sources.mjs";
+import { findProposals, readIndexPages } from "../lib/find-pages.mjs";
 import { agree } from "../lib/agree.mjs";
 import { seedParades } from "../lib/seed.mjs";
 import { checkData } from "../lib/check-data.mjs";
@@ -70,6 +75,7 @@ const dryRun = flag("--dry-run");
 const github = flag("--github");
 const bodyFile = value("--body");
 const from = value("--from");
+const finders = !flag("--no-finders");
 const today = value("--today") ?? new Date().toISOString().slice(0, 10);
 if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) fail(`bad day: ${JSON.stringify(today)} (use YYYY-MM-DD)`);
 
@@ -141,6 +147,10 @@ if (from) {
   read = today;
   results = await readSources({ sources: SOURCES, data, aliases, today, log: (l) => console.error(l) });
 }
+// Each finder reads with the parsers' fetch; one that fails is a flag in its health row.
+const found = finders ? findProposals(SOURCES, await readIndexPages(SOURCES, fetchPage), { year }) : [];
+const finderFailed = Object.fromEntries(found.filter((f) => f.failed).map((f) => [f.id, { failed: f.failed }]));
+const proposals = found.flatMap((f) => (f.proposals ?? []).map((url) => ({ id: f.id, url })));
 // Health sees every season, so it is built from the reading as it came, once the echoes are known.
 const asRead = results;
 results = keepSeasonsFrom(results, year);
@@ -154,9 +164,11 @@ for (const r of results) {
 const echoes = echoSources(results, data.events, { year });
 const ended = echoEnded(results, data.events, { year, previous, echoes });
 results = markEchoes(results, echoes);
-const health = healthOf(asRead, { year, previous, echoes });
+const health = healthOf(asRead, { year, previous, echoes, finders: finderFailed });
 const failing = loud(health, today);
+// The body lists the proposals in their own section; the issue carries them under the table.
 const healthText = healthMarkdown(health, { today, loud: failing });
+const issueText = healthMarkdown(health, { today, loud: failing, proposals });
 const unread = results.filter((r) => r.state !== "read").map((r) => ({ id: r.id, state: r.state, why: r.why }));
 
 const outcome = agree({ model: before, results, read, at: new Date().toISOString(), by: BY });
@@ -232,6 +244,7 @@ const body = prBody({
   health: healthText,
   echoEnded: ended,
   echoTimes: echoTimes(results, data.events),
+  proposals,
 });
 if (bodyFile) writeFileSync(bodyFile, body);
 if (!open) console.log(changes.entries.length ? "Nothing to propose: only checked dates moved.\n" : "Nothing to propose: nothing changed.\n");
@@ -251,7 +264,7 @@ if (process.env.GITHUB_OUTPUT && !dryRun) appendFileSync(process.env.GITHUB_OUTP
 // The health is kept on every run, whether or not a pull request opens.
 if (!dryRun) {
   if (github) {
-    if (issueKnown) await keepHealthIssue(gh, { issue, body: `${healthText}\n${writeHealthSnapshot(health, today)}\n`, label: LABEL, title: TITLE, warn });
+    if (issueKnown) await keepHealthIssue(gh, { issue, body: `${issueText}\n${writeHealthSnapshot(health, today)}\n`, label: LABEL, title: TITLE, warn });
     else warn("Health issue not written: it could not be read, and a second one would be opened.");
   } else {
     mkdirSync(join(root, ".cache/season-data"), { recursive: true });

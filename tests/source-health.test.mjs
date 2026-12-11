@@ -212,3 +212,21 @@ test("healthOf: echo -> failed -> differs keeps the echo memory and announces th
   assert.ok(differs[0].flags.includes("echo-ended"));
   assert.equal(differs[0].flags.includes("echo"), false);
 });
+
+test("healthOf: a finder that failed adds finder-failed, with its why in the cell; never loud", () => {
+  const rows = healthOf([result("n", "read", [cand("2027-02-01")]), result("m", "read", [cand("2027-02-01")])], { year: "2027", previous: null, finders: { n: { failed: "HTTP 503" } } });
+  assert.deepEqual(rows[0].flags, ["finder-failed"]);
+  assert.deepEqual(rows[1].flags, []);
+  assert.deepEqual(loud(rows, "2026-12-10"), []);
+  assert.ok(healthMarkdown(rows, { today: "2026-12-10", loud: [] }).includes("| n | read | 1 | 2027 | none | finder-failed: HTTP 503 |"));
+});
+
+test("healthMarkdown: proposals are listed under the table; none prints no section", () => {
+  const rows = healthOf([result("n", "read", [cand("2027-02-01")])], { year: "2027", previous: null });
+  const md = healthMarkdown(rows, { today: "2026-12-10", loud: [], proposals: [{ id: "n", url: "https://news.example/2027-parade/" }] });
+  const line = "New page found for n: https://news.example/2027-parade/. To use it, set `url` for `n` in `lib/parsers/index.mjs`, in a pull request.";
+  assert.ok(md.indexOf("| n | read |") < md.indexOf("## New pages found"));
+  assert.ok(md.indexOf("## New pages found") < md.indexOf(line));
+  assert.ok(!md.includes(String.fromCharCode(0x2014)));
+  for (const p of [undefined, []]) assert.ok(!healthMarkdown(rows, { today: "2026-12-10", loud: [], proposals: p }).includes("New page"));
+});

@@ -310,3 +310,16 @@ test("a real change leaves season ledger lines in the S4 shape, and opens", () =
   assert.ok(out.lines["2027"].some((l) => l.field === "evidence" && l.from === "reported" && l.to === "confirmed"));
   assert.deepEqual(shouldOpen({ changes: dataChanges(before, out.model), today: "2026-12-15", refresh: false }), { open: true, why: "changes" });
 });
+
+test("prBody lists each new page found with how to use it; nothing when there are none", () => {
+  const confirmed = { total: 1, confirmed: 1, open: [] };
+  const health = "## Source health\n\n| Source | State | Read | Newest season | Last run | Flags |\n";
+  const proposals = [{ id: "news", url: "https://news.example/2027-parade/" }, { id: "council", url: "https://city.example/news/parade-order-2027/" }];
+  const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, health, proposals });
+  assert.ok(body.includes("## New pages found"));
+  assert.ok(body.includes("New page found for news: https://news.example/2027-parade/. To use it, set `url` for `news` in `lib/parsers/index.mjs`, in a pull request."));
+  assert.ok(body.includes("New page found for council: https://city.example/news/parade-order-2027/. To use it, set `url` for `council` in `lib/parsers/index.mjs`, in a pull request."));
+  assert.ok(body.indexOf("## Source health") < body.indexOf("## New pages found"));
+  assert.ok(body.indexOf("## New pages found") < body.indexOf("## Changes"));
+  for (const p of [undefined, []]) assert.ok(!prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, proposals: p }).includes("New page"));
+});
