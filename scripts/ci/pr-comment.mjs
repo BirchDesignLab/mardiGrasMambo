@@ -6,6 +6,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { outDir } from "./publish.mjs";
+import { upsertMarkedComment } from "./preview-comment.mjs";
 
 const MARKER = "<!-- mambo-ci -->";
 const JOBS = [
@@ -13,7 +14,9 @@ const JOBS = [
   { key: "SEASON", report: "season", title: "Season dashboard" },
   { key: "BUDGET", report: "budget", title: "Phone budget" },
   { key: "PHONE", report: "phone", title: "Real phone, real Chrome, then no signal" },
+  { key: "FLAGS", report: "flags", title: "Every flag on" },
   { key: "LIVE", report: "live", title: "Live features on a faked parade day" },
+  { key: "MIGRATIONS", report: "migrations", title: "Database migrations" },
   { key: "RECORD", report: "record", title: "Public record" },
 ];
 const ICON = { success: "🟢", failure: "🔴", cancelled: "⚪", skipped: "⚪" };
@@ -59,10 +62,5 @@ if (env.DRY_RUN) {
   console.log(body);
 } else {
   const gh = (args, input) => execFileSync("gh", args, { encoding: "utf8", input, stdio: [input ? "pipe" : "ignore", "pipe", "inherit"] });
-  const mine = JSON.parse(gh(["api", "--paginate", "--slurp", `repos/${env.REPO}/issues/${env.PR}/comments`]))
-    .flat().find((c) => c.body?.startsWith(MARKER));
-  const payload = JSON.stringify({ body });
-  if (mine) gh(["api", "-X", "PATCH", `repos/${env.REPO}/issues/comments/${mine.id}`, "--input", "-"], payload);
-  else gh(["api", "-X", "POST", `repos/${env.REPO}/issues/${env.PR}/comments`, "--input", "-"], payload);
-  console.log(mine ? `Updated comment ${mine.id}` : "Posted a new comment");
+  console.log(upsertMarkedComment(MARKER, body, { gh, env }));
 }

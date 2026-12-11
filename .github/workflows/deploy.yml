@@ -1,81 +1,394 @@
-# Publishes the page. Started by hand only (Actions tab, "Deploy page"); nothing runs it on a push.
+# Deploys production on every push to main: build and check the site, run the offline drill, then
+# the database migrations, the backend Worker, the page Worker and a smoke test of both. If anything
+# fails after the live versions are noted, both Workers go back to them and an issue labelled
+# deploy-failed says what happened. Migrations are not undone (they only add). Started by hand
+# (Actions tab, "Deploy"), it deploys main again or rolls both Workers back to the previous version.
 #
-# It needs two repository secrets from the maintainer's Cloudflare account: CLOUDFLARE_API_TOKEN and
-# CLOUDFLARE_ACCOUNT_ID. Without them the job builds, checks, and then skips the deploy with a notice.
-#
-# The map files are not in the repo, so this workflow cannot publish the map. A deploy from here
-# replaces a site that has the map with one that shows routes in words only, so it asks you to
-# confirm that. Deploying from the maintainer's machine (docs/deploy.md) is the way until that changes.
+# Nothing touches the account until the repository variable DEPLOY_ENABLED is true, after the
+# rehearsal passes. Until then each merge still builds and drills, with the map optional.
+# The production environment holds CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID,
+# CLOUDFLARE_D1_DATABASE_ID and CLOUDFLARE_KV_NAMESPACE_ID; with any missing, the deploy job says
+# so and stops, green. LIVE_PAUSED=true deploys the backend with a daily cap of 0.
 #
 # The optional WORD_LIST secret is the private word list, one regular expression per line.
-name: Deploy page
+name: Deploy
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
-      without_map:
-        description: "Deploy without the map (this replaces a map already on the site)"
-        type: boolean
-        default: false
+      action:
+        description: "deploy: build and deploy main. rollback: put both Workers back on their previous version."
+        type: choice
+        options: [deploy, rollback]
+        default: deploy
 
-permissions:
-  contents: read
+permissions: {}
+
+# One run at a time; a newer push waits, and GitHub keeps only the newest waiting run.
+concurrency:
+  group: production
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Build, check, deploy
+  build:
+    name: Build and check
+    # inputs.action is empty on a push, which deploys.
+    if: inputs.action != 'rollback'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Secrets present?
-        id: have
+      - name: Map files, from the cache when the list has not changed
+        id: map-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
+      - name: Fetch the map (optional while deploys are off)
+        id: map-fetch
         env:
-          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
-            echo "secrets=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "secrets=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set. The page will be built and checked, and nothing will be deployed."
-          fi
+          MAP_MODE: ${{ vars.DEPLOY_ENABLED != 'true' && '--optional' || '' }}
+        run: node scripts/fetch-map.mjs $MAP_MODE
+      - name: Keep the map cache only when every file is in place
+        if: steps.map-cache.outputs.cache-hit != 'true' && steps.map-fetch.outputs.complete == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
       - name: Word list
         env:
           WORD_LIST: ${{ secrets.WORD_LIST }}
         run: |
-          printf '# word list\n' > "$RUNNER_TEMP/words.txt"
           if [ -n "$WORD_LIST" ]; then
-            printf '%s\n' "$WORD_LIST" >> "$RUNNER_TEMP/words.txt"
+            printf '%s\n' "$WORD_LIST" > "$RUNNER_TEMP/words.txt"
           else
             echo "::notice::WORD_LIST secret not set; word-list matches are not checked."
+            : > "$RUNNER_TEMP/words.txt"
           fi
-      - name: Tests and data check
+      - name: Tests and parade data
         run: |
           npm test
           npm run check
       - name: Build
-        run: npm run build
-      - name: Check the built page
+        env:
+          MAMBO_COMMIT: ${{ github.sha }}
+        run: node scripts/build-site.mjs
+      - name: Built site, go-live check
         run: node scripts/check-dist.mjs "$RUNNER_TEMP/words.txt"
-      - name: Map present?
-        id: map
-        run: |
-          if ls dist/map/region-*.pmtiles >/dev/null 2>&1; then
-            echo "map=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "map=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::dist/ has no map file (it is not in the repo). A deploy would remove the map from the site."
-          fi
-      - name: Deploy
-        if: steps.have.outputs.secrets == 'true' && (steps.map.outputs.map == 'true' || inputs.without_map)
+      - name: Preflight (this commit, every flag off, the maps)
+        env:
+          COMMIT: ${{ github.sha }}
+          MAPS: ${{ vars.DEPLOY_ENABLED != 'true' && 'optional' || 'required' }}
+        run: node scripts/deploy/preflight.mjs --commit "$COMMIT" --maps "$MAPS"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  offline-drill:
+    name: Offline drill
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: The built site with no signal
+        run: node scripts/ci/offline-drill.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: report-offline
+          path: ci-out/report-offline.md
+          if-no-files-found: ignore
+
+  deploy:
+    name: Deploy production
+    needs: [build, offline-drill]
+    if: vars.DEPLOY_ENABLED == 'true' && (github.event_name == 'push' || inputs.action == 'deploy')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Secrets present?
+        id: secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler@4 deploy
-      - name: Skipped
-        if: steps.have.outputs.secrets != 'true' || (steps.map.outputs.map != 'true' && !inputs.without_map)
-        run: echo "::notice::Nothing was deployed. Either the secrets are missing, or there is no map and 'Deploy without the map' was not ticked."
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+          CLOUDFLARE_KV_NAMESPACE_ID: ${{ secrets.CLOUDFLARE_KV_NAMESPACE_ID }}
+        run: |
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_D1_DATABASE_ID CLOUDFLARE_KV_NAMESPACE_ID; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -z "$missing" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The production environment is missing$missing. Nothing was deployed."
+          fi
+      - id: checkout
+        if: steps.secrets.outputs.ok == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: node
+        if: steps.secrets.outputs.ok == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install the deploy tool
+        id: install
+        if: steps.secrets.outputs.ok == 'true'
+        run: npm ci --prefix tools/deploy --ignore-scripts
+      - id: dist
+        if: steps.secrets.outputs.ok == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Backend config with the database and KV ids
+        id: config
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+          CLOUDFLARE_KV_NAMESPACE_ID: ${{ secrets.CLOUDFLARE_KV_NAMESPACE_ID }}
+        run: node scripts/deploy/worker-config.mjs
+      - name: Note the live versions and the live page's commit
+        id: before
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          page=$(node scripts/deploy/versions.mjs current --name mardi-gras-mambo)
+          backend=$(node scripts/deploy/versions.mjs current --name mardi-gras-mambo-backend)
+          if [ -z "$page" ] || [ -z "$backend" ]; then
+            echo "::error::Could not read the live version of both Workers; nothing was changed."
+            exit 1
+          fi
+          live=$(curl -fsS --max-time 20 https://mardigrasmambo.app/build.json \
+            | node -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>{try{const c=String(JSON.parse(s).commit??"");if(/^[0-9a-f]{7,40}$/.test(c))process.stdout.write(c)}catch{}})') || live=""
+          echo "page_before=$page" >> "$GITHUB_OUTPUT"
+          echo "backend_before=$backend" >> "$GITHUB_OUTPUT"
+          echo "live_commit=$live" >> "$GITHUB_OUTPUT"
+          echo "Live: page $page, backend $backend, commit ${live:-unknown}"
+      - name: Database migrations
+        id: migrations
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/deploy/wrangler.mjs d1 migrations apply DB --remote --config worker/wrangler.local.jsonc --force
+      # The backend goes first: it already serves the old page, and the new page then meets a backend that knows it.
+      - name: Deploy the backend
+        id: backend
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COMMIT: ${{ github.sha }}
+          LIVE_PAUSED: ${{ vars.LIVE_PAUSED }}
+        run: |
+          args=(deploy --config worker/wrangler.local.jsonc --message "$COMMIT" --var "COMMIT:$COMMIT")
+          if [ "$LIVE_PAUSED" = "true" ]; then args+=(--var LIVE_DAILY_CAP:0); fi
+          node scripts/deploy/wrangler.mjs "${args[@]}"
+      - name: Deploy the page
+        id: page
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COMMIT: ${{ github.sha }}
+        run: node scripts/deploy/wrangler.mjs deploy --message "$COMMIT"
+      - name: Smoke test
+        id: smoke
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          COMMIT: ${{ github.sha }}
+        run: node scripts/deploy/smoke.mjs --page https://mardigrasmambo.app --api https://api.mardigrasmambo.app --commit "$COMMIT"
+      - name: Close the deploy-failed issue
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: node scripts/ops/keep-issue.mjs --label deploy-failed --title "Deploy failed" --close --comment "Deployed $COMMIT; live is healthy."
+      # A healthy smoke test means live is fine, so a later failure (closing the issue) rolls nothing back.
+      # A run cancelled mid-deploy rolls back too.
+      - name: Roll back and open the deploy-failed issue
+        if: (failure() || cancelled()) && steps.secrets.outputs.ok == 'true' && steps.smoke.outcome != 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PAGE_BEFORE: ${{ steps.before.outputs.page_before }}
+          BACKEND_BEFORE: ${{ steps.before.outputs.backend_before }}
+          LIVE_COMMIT: ${{ steps.before.outputs.live_commit }}
+          PAGE_RAN: ${{ steps.page.outcome }}
+          BACKEND_RAN: ${{ steps.backend.outcome }}
+          OUTCOMES: >-
+            checkout=${{ steps.checkout.outcome }}
+            node=${{ steps.node.outcome }}
+            install=${{ steps.install.outcome }}
+            dist=${{ steps.dist.outcome }}
+            config=${{ steps.config.outcome }}
+            before=${{ steps.before.outcome }}
+            migrations=${{ steps.migrations.outcome }}
+            backend=${{ steps.backend.outcome }}
+            page=${{ steps.page.outcome }}
+            smoke=${{ steps.smoke.outcome }}
+        run: |
+          failed="unknown"
+          for pair in $OUTCOMES; do
+            case "${pair#*=}" in failure|cancelled) failed="${pair%%=*}"; break ;; esac
+          done
+          message="rollback: $COMMIT failed its smoke test"
+          status=0
+          rolled=""
+          problems=""
+          # Only a Worker whose deploy step ran (a cancelled one may have uploaded), and only to a
+          # version noted before any change; page first.
+          for worker in page backend; do
+            if [ "$worker" = "page" ]; then name=mardi-gras-mambo; to="$PAGE_BEFORE"; ran="$PAGE_RAN"
+            else name=mardi-gras-mambo-backend; to="$BACKEND_BEFORE"; ran="$BACKEND_RAN"; fi
+            [ "$ran" = "success" ] || [ "$ran" = "failure" ] || [ "$ran" = "cancelled" ] || continue
+            if [ -z "$to" ]; then problems="$problems${problems:+, }$worker (no version noted)"; status=1; continue; fi
+            if node scripts/deploy/versions.mjs rollback --name "$name" --to "$to" --message "$message"; then
+              rolled="$rolled${rolled:+, }$worker"
+            else
+              problems="$problems${problems:+, }$worker (rollback failed)"; status=1
+            fi
+          done
+          if [ -z "$rolled" ] && [ -z "$problems" ]; then
+            rollback="Not needed: no Worker was changed."
+          else
+            if [ -n "$rolled" ]; then
+              if node scripts/deploy/smoke.mjs --page https://mardigrasmambo.app --api https://api.mardigrasmambo.app --commit "$LIVE_COMMIT"; then
+                smoke="passed"
+              else
+                smoke="failed"; status=1
+              fi
+            else
+              smoke="not run"
+            fi
+            rollback="Rolled back: ${rolled:-nothing}.${problems:+ Problems: $problems.} Smoke test after the rollback: $smoke."
+          fi
+          body="$RUNNER_TEMP/deploy-failed.md"
+          {
+            echo "Deploying $COMMIT failed at the step: $failed."
+            echo
+            echo "- Run: $RUN_URL"
+            echo "- $rollback"
+            echo "- Migrations are not undone (they only add)."
+          } > "$body"
+          cat "$body"
+          node scripts/ops/keep-issue.mjs --label deploy-failed --title "Deploy failed" --open --body-file "$body"
+          exit "$status"
+
+  rollback:
+    name: Roll back production
+    if: vars.DEPLOY_ENABLED == 'true' && inputs.action == 'rollback'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Secrets present?
+        id: secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The production environment is missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID. Nothing was rolled back."
+          fi
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install the deploy tool
+        if: steps.secrets.outputs.ok == 'true'
+        run: npm ci --prefix tools/deploy --ignore-scripts
+      - name: Both Workers back to their previous version
+        id: roll
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          for name in mardi-gras-mambo mardi-gras-mambo-backend; do
+            to=$(node scripts/deploy/versions.mjs previous --name "$name")
+            [ -n "$to" ] || { echo "::error::No previous version of $name."; exit 1; }
+            node scripts/deploy/versions.mjs rollback --name "$name" --to "$to" --message "rollback: started by hand"
+          done
+      # No dist/ here, so the parade for the sightings check comes from the data.
+      - name: Smoke test
+        id: smoke
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          parade=$(node -p 'JSON.parse(require("fs").readFileSync("data/parades.json", "utf8")).parades[0].id')
+          node scripts/deploy/smoke.mjs --page https://mardigrasmambo.app --api https://api.mardigrasmambo.app --commit "" --parade "$parade"
+      - name: Note it on the deploy-failed issue
+        if: always() && steps.secrets.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ROLL: ${{ steps.roll.outcome }}
+          SMOKE: ${{ steps.smoke.outcome }}
+        run: |
+          body="$RUNNER_TEMP/rollback.md"
+          {
+            echo "Production was rolled back by hand to the previous version of both Workers."
+            echo
+            echo "- Run: $RUN_URL"
+            echo "- Rollback: $ROLL. Smoke test after it: $SMOKE."
+          } > "$body"
+          cat "$body"
+          node scripts/ops/keep-issue.mjs --label deploy-failed --title "Deploy failed" --note --body-file "$body"
+
+  off:
+    name: Deploys are off
+    if: vars.DEPLOY_ENABLED != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - run: echo "::notice::Deploys are off. They turn on when the repository variable DEPLOY_ENABLED is true, after the rehearsal passes."

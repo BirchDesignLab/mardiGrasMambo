@@ -50,6 +50,9 @@ test("roles: owner can do everything, qa only adds and reads its own notes", () 
   for (const c of Object.keys(CAPABILITIES)) assert.ok(can("owner", c));
   assert.deepEqual(ROLES.qa, ["notes:add", "notes:read"]);
   assert.equal(can("qa", "keys:manage"), false);
+  assert.equal(CAPABILITIES["flags:device"], "Turn unfinished features on for this device");
+  assert.equal(can("owner", "flags:device"), true);
+  assert.equal(can("qa", "flags:device"), false);
   assert.equal(can("nobody", "notes:add"), false);
   assert.equal(can("__proto__", "notes:add"), false);
   assert.equal(validateNewKey({ name: "spare phone", role: "qa" }).ok, true);
@@ -164,7 +167,7 @@ test("the worker sends /admin to the admin routes and keeps notes through the ho
   assert.equal(res.status, 503, "no database bound: the admin routes answer, not the report form");
   const wrangler = readFileSync(new URL("../worker/wrangler.jsonc", import.meta.url), "utf8");
   assert.match(wrangler, /"name": "ADMIN_LIMIT"/);
-  const schema = readFileSync(new URL("../worker/schema.sql", import.meta.url), "utf8");
+  const schema = readFileSync(new URL("../worker/migrations/0001_init.sql", import.meta.url), "utf8");
   for (const t of ["admin_keys", "notes", "note_photos"]) assert.match(schema, new RegExp(`CREATE TABLE IF NOT EXISTS ${t} `));
 });
 

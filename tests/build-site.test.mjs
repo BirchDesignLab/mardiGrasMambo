@@ -2,9 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { BROWSER_LIBS, planBuild, resolveCommit } from "../lib/build-site.mjs";
+import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 
 const EM = String.fromCharCode(0x2014);
+const BUILD_SCRIPT = fileURLToPath(new URL("../scripts/build-site.mjs", import.meta.url));
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
 const feature = (group) => ({ type: "Feature", properties: { group, town: "A", year: 2026, review: "unreviewed", directionKnown: true, lengthMiles: 0.6, legs: [{ along: "A Street", to: "B Street", lengthMiles: 0.6 }] }, geometry: { type: "LineString", coordinates: [[-88.9, 30.39], [-88.89, 30.39]] } });
@@ -45,10 +49,49 @@ test("output paths", () => {
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
-  assert.deepEqual(b, { version, built: "2026-11-23T12:00:00.000Z", map: false, maps: [] });
+  assert.deepEqual(b, { version, built: "2026-11-23T12:00:00.000Z", map: false, maps: [], commit: null, dirty: null, flags: {} });
   const withMap = JSON.parse(planBuild(input({ extraFiles: { "map/region-r1.pmtiles": Buffer.from([1, 2, 3]) } })).files.get("build.json"));
   assert.equal(withMap.map, true);
   assert.deepEqual(withMap.maps, ["r1"]);
+});
+
+test("the build records its commit, and the version does not move with it", () => {
+  const sha = "a".repeat(40);
+  const a = planBuild(input({ commit: { sha, dirty: false } }));
+  const b = planBuild(input({ commit: { sha: "b".repeat(40), dirty: true } }));
+  const none = planBuild(input());
+  assert.deepEqual(JSON.parse(a.files.get("build.json")), { version: a.version, built: "2026-11-23T12:00:00.000Z", map: false, maps: [], commit: sha, dirty: false, flags: {} });
+  assert.equal(JSON.parse(b.files.get("build.json")).dirty, true);
+  assert.equal(a.version, b.version);
+  assert.equal(a.version, none.version);
+  assert.equal(a.files.get("sw.js"), none.files.get("sw.js"));
+  assert.equal(JSON.parse(planBuild(input({ commit: { sha } })).files.get("build.json")).dirty, null);
+});
+
+test("flags: none gives every flag false, all every flag true, and the version differs", () => {
+  const names = ["preview-note", "b-two"];
+  const off = planBuild(input({ flags: resolveFlags(names, "none") }));
+  const on = planBuild(input({ flags: resolveFlags(names, "all") }));
+  assert.deepEqual(JSON.parse(off.files.get("build.json")).flags, { "preview-note": false, "b-two": false });
+  assert.deepEqual(JSON.parse(on.files.get("build.json")).flags, { "preview-note": true, "b-two": true });
+  assert.notEqual(off.version, on.version);
+  assert.notEqual(off.files.get("sw.js"), on.files.get("sw.js"));
+  assert.deepEqual(Object.keys(JSON.parse(on.files.get("build.json"))), ["version", "built", "map", "maps", "commit", "dirty", "flags"]);
+});
+
+test("the build script stops on an unknown flag name, before writing anything", () => {
+  const names = readFlagList(JSON.parse(read("data/flags.json")));
+  assert.throws(() => resolveFlags(names, "preview-note,nope"), /nope/);
+  const r = spawnSync(process.execPath, [BUILD_SCRIPT, "--flags=nope"], { encoding: "utf8", env: { ...process.env, MAMBO_FLAGS: "" } });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /nope/);
+  assert.doesNotMatch(r.stdout, /dist\//);
+});
+
+test("MAMBO_FLAGS is the default when --flags is absent", () => {
+  const r = spawnSync(process.execPath, [BUILD_SCRIPT], { encoding: "utf8", env: { ...process.env, MAMBO_FLAGS: "nope" } });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /nope/);
 });
 
 test("placeholders filled and escaped", () => {
@@ -270,4 +313,112 @@ test("closures.json keeps the region's notices without the build key, and is lef
   assert.deepEqual(Object.keys(out.closures), ["n1"]);
   assert.equal(out.closures.n1.defHash, undefined);
   assert.deepEqual(Object.keys(JSON.parse(files.get("data/r/r1/parades.json")).sources), ["s1", "s2"]);
+});
+
+const fakeGit = (answers, calls = []) => (...args) => { calls.push(args.join(" ")); return answers[args.join(" ")] ?? null; };
+const HEAD = "rev-parse HEAD";
+const STATUS = "status --porcelain --untracked-files=no";
+
+test("resolveCommit: MAMBO_COMMIT wins over GITHUB_SHA and never asks git", () => {
+  const calls = [];
+  assert.deepEqual(resolveCommit({ env: { MAMBO_COMMIT: "x", GITHUB_SHA: "y" }, git: fakeGit({}, calls) }), { sha: "x", dirty: false });
+  assert.deepEqual(calls, []);
+});
+
+test("resolveCommit: GITHUB_SHA is next, and an empty MAMBO_COMMIT falls through", () => {
+  const calls = [];
+  assert.deepEqual(resolveCommit({ env: { MAMBO_COMMIT: "", GITHUB_SHA: "y" }, git: fakeGit({}, calls) }), { sha: "y", dirty: false });
+  assert.deepEqual(calls, []);
+});
+
+test("resolveCommit: without env it reads git, clean or dirty", () => {
+  assert.deepEqual(resolveCommit({ env: {}, git: fakeGit({ [HEAD]: "abc", [STATUS]: "" }) }), { sha: "abc", dirty: false });
+  assert.deepEqual(resolveCommit({ env: { MAMBO_COMMIT: "", GITHUB_SHA: "" }, git: fakeGit({ [HEAD]: "abc", [STATUS]: " M lib/x.mjs" }) }), { sha: "abc", dirty: true });
+});
+
+test("resolveCommit: git missing gives no sha and not dirty", () => {
+  assert.deepEqual(resolveCommit({ env: {}, git: fakeGit({}) }), { sha: null, dirty: false });
+});
+
+const HEADERS = "/*\n  Content-Security-Policy: {{csp}}\n  Referrer-Policy: no-referrer\n\n/sw.js\n  Cache-Control: no-cache\n";
+const withHeaders = (over = {}) => { const i = input(over); i.siteFiles["_headers"] = HEADERS; return i; };
+
+test("preview: build.json, flags, site.json and headers", () => {
+  const cfg = { name: "N", tagline: "T", origin: null, live: "https://api.example.org/", corrections: "https://r.example.org/", turnstileSiteKey: "k", timeZone: "America/Chicago" };
+  const p = planBuild(withHeaders({ siteConfig: cfg, flags: { a: false, b: false }, preview: { pr: 12 } }));
+  const b = JSON.parse(p.files.get("build.json"));
+  assert.deepEqual(b.preview, { pr: 12 });
+  assert.deepEqual(b.flags, { a: true, b: true });
+  const site = JSON.parse(p.files.get("data/site.json"));
+  assert.equal(site.live, null);
+  assert.equal(site.corrections, null);
+  assert.equal(site.turnstileSiteKey, null);
+  assert.equal(site.name, "N");
+  const h = p.files.get("_headers");
+  assert.match(h, /connect-src 'self';/);
+  assert.doesNotMatch(h, /api\.example\.org|r\.example\.org|challenges/);
+  assert.match(h, /^\/\*\n(  .*\n)*  X-Robots-Tag: noindex\n/m);
+  assert.equal(h.match(/X-Robots-Tag/g).length, 1);
+  assert.ok(h.indexOf("X-Robots-Tag") < h.indexOf("/sw.js"));
+});
+
+test("no preview: no preview key, no X-Robots-Tag", () => {
+  const p = planBuild(withHeaders({ flags: { a: false } }));
+  assert.ok(!("preview" in JSON.parse(p.files.get("build.json"))));
+  assert.doesNotMatch(p.files.get("_headers"), /X-Robots-Tag/);
+});
+
+test("the version and build.json do not depend on the key order of the flags", () => {
+  const a = planBuild(input({ flags: { b: true, a: false } }));
+  const b = planBuild(input({ flags: { a: false, b: true } }));
+  assert.equal(a.version, b.version);
+  assert.deepEqual(Object.keys(JSON.parse(a.files.get("build.json")).flags), ["a", "b"]);
+});
+
+test("--preview must be a positive integer; exits before writing dist", () => {
+  for (const bad of ["0", "-1", "x", "1.5", ""]) {
+    const r = spawnSync(process.execPath, [BUILD_SCRIPT, `--preview=${bad}`], { encoding: "utf8" });
+    assert.equal(r.status, 1, bad);
+    assert.match(r.stderr, /--preview/);
+    assert.doesNotMatch(r.stdout, /dist\//);
+  }
+});
+
+test("--preview still checks the names given in --flags, and exits before writing dist", () => {
+  const r = spawnSync(process.execPath, [BUILD_SCRIPT, "--preview", "1", "--flags=nope"], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /unknown flag nope/);
+  assert.doesNotMatch(r.stdout, /dist\//);
+});
+
+test("preview: the no-index line is added to a _headers file with CRLF line endings too", () => {
+  const i = input({ preview: { pr: 3 } });
+  i.siteFiles["_headers"] = HEADERS.replaceAll("\n", "\r\n");
+  const h = planBuild(i).files.get("_headers");
+  assert.match(h, /Referrer-Policy: no-referrer\r\n  X-Robots-Tag: noindex\r\n/);
+});
+
+test("preview: a _headers file whose /* rule cannot be found makes the build throw", () => {
+  const i = input({ preview: { pr: 3 } });
+  i.siteFiles["_headers"] = "/sw.js\n  Cache-Control: no-cache\n\n/* \n  Referrer-Policy: no-referrer\n";
+  assert.throws(() => planBuild(i), /X-Robots-Tag/);
+});
+
+test("preview over the real site/_headers: one noindex line inside /*, with LF or CRLF", () => {
+  const real = read("site/_headers");
+  for (const text of [real.replaceAll("\r\n", "\n"), real.replaceAll("\r\n", "\n").replaceAll("\n", "\r\n")]) {
+    const i = input({ preview: { pr: 3 } });
+    i.siteFiles["_headers"] = text;
+    const h = planBuild(i).files.get("_headers");
+    assert.equal(h.match(/X-Robots-Tag: noindex/g).length, 1);
+    assert.match(h, /Permissions-Policy: [^\r\n]*\r?\n  X-Robots-Tag: noindex\r?\n\r?\n/);
+  }
+});
+
+test("an unknown argument stops the build before writing dist", () => {
+  for (const bad of ["--flags", "--flag=all", "all"]) {
+    const r = spawnSync(process.execPath, [BUILD_SCRIPT, bad, "all"], { encoding: "utf8" });
+    assert.notEqual(r.status, 0, bad);
+    assert.match(r.stderr, /unknown argument/, bad);
+  }
 });

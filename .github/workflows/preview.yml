@@ -1,0 +1,116 @@
+# A page preview for every pull request from this repository: the change built with every flag on
+# and no backend, uploaded as a version of the preview Worker (workers.dev only) under the alias
+# pr-<number>, and one comment on the pull request with its address, edited on each push.
+# Pull requests from forks never run this job, so no secret reaches them.
+#
+# The preview environment holds CLOUDFLARE_API_TOKEN (the preview token) and CLOUDFLARE_ACCOUNT_ID;
+# with either missing, the job says so and stops, green. The account's workers.dev subdomain needs
+# previews on. The first run creates the preview Worker.
+name: Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Page preview
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: preview
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Secrets present?
+        id: secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -z "$missing" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The preview environment is missing$missing. No preview was made."
+          fi
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install the deploy tool
+        if: steps.secrets.outputs.ok == 'true'
+        run: npm ci --prefix tools/deploy --ignore-scripts
+      - name: Map files, from the cache when the list has not changed
+        id: map-cache
+        if: steps.secrets.outputs.ok == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
+      - name: Fetch the map (a failed download only means routes in words)
+        id: map-fetch
+        if: steps.secrets.outputs.ok == 'true'
+        run: node scripts/fetch-map.mjs --optional
+      - name: Keep the map cache only when every file is in place
+        if: steps.secrets.outputs.ok == 'true' && steps.map-cache.outputs.cache-hit != 'true' && steps.map-fetch.outputs.complete == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
+      - name: Build the preview (every flag on, no backend)
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          MAMBO_COMMIT: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: node scripts/build-site.mjs --preview "$PR"
+      - name: Built site check
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          : > "$RUNNER_TEMP/words.txt"
+          node scripts/check-dist.mjs "$RUNNER_TEMP/words.txt"
+      - name: Create the preview Worker if it does not exist yet
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if ! node scripts/deploy/wrangler.mjs deployments list --name mardi-gras-mambo-preview --json > /dev/null; then
+            echo "No preview Worker yet; creating it."
+            node scripts/deploy/wrangler.mjs deploy --config wrangler.preview.jsonc
+          fi
+      - name: Upload this change as a version with the alias pr-<number>
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -o pipefail
+          node scripts/deploy/wrangler.mjs versions upload --config wrangler.preview.jsonc \
+            --preview-alias "pr-$PR" --message "$SHA" | tee "$RUNNER_TEMP/upload.txt"
+      - name: Comment with the preview address
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: UPLOAD_LOG="$RUNNER_TEMP/upload.txt" node scripts/ci/preview-comment.mjs

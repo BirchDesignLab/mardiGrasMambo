@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView,
+  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, previewNote, previewNoteSafe,
 } from "../lib/views.mjs";
+import { makeOn } from "../lib/flags.mjs";
 
 const EM = String.fromCharCode(0x2014);
 const config = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
@@ -595,4 +596,22 @@ test("todayView: still to roll first, then no time, then earlier; never says rol
   assert.doesNotMatch(h, /rolling now|is rolling|live/i);
   assert.match(h, /Check each parade&#39;s source on the day\./);
   assert.ok(!h.includes(EM));
+});
+
+test("previewNote: only when preview-note is on; names the pull request when the build has one", () => {
+  assert.equal(previewNote({ on: makeOn({ "preview-note": false }), build: { preview: { pr: 12 } } }), "");
+  const plain = previewNote({ on: makeOn({ "preview-note": true }), build: {} });
+  assert.match(plain, /class="notice"/);
+  assert.match(plain, /<p>Preview of a proposed change, not the live page\.<\/p>/);
+  assert.doesNotMatch(plain, /Pull request/);
+  assert.match(previewNote({ on: makeOn({ "preview-note": true }), build: { preview: { pr: 12 } } }), /not the live page\. Pull request 12\.<\/p>/);
+  assert.throws(() => previewNote({ on: makeOn({}), build: {} }), /preview-note/);
+});
+
+test("previewNoteSafe: a throwing flag lookup gives no bar and one warning", () => {
+  const warned = [];
+  const on = makeOn({});
+  assert.equal(previewNoteSafe({ on, build: {}, warn: (m) => warned.push(m) }), "");
+  assert.equal(warned.length, 1);
+  assert.match(previewNoteSafe({ on: makeOn({ "preview-note": true }), build: {} }), /Preview of/);
 });

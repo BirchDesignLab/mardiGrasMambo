@@ -31,7 +31,9 @@ npm run build     # write dist/
 npm run serve     # serve dist/ at http://localhost:4174/
 ```
 
-The map needs files that are not in the repo. Without them the page shows routes in words, which is enough for most changes. [site/map/README.md](site/map/README.md) says how to get them. To try the "Something wrong?" form with nothing sent anywhere: `node scripts/serve-fake-backend.mjs`.
+The map needs files that are not in the repo. Without them the page shows routes in words, which is enough for most changes. To get them: `node scripts/fetch-map.mjs` ([site/map/README.md](site/map/README.md) has the details). To try the "Something wrong?" form with nothing sent anywhere: `node scripts/serve-fake-backend.mjs`.
+
+The deploy tool (Wrangler, pinned in `tools/deploy/`) is for the deploy workflows only; the page and the repository root have no dependencies. A merge to `main` deploys; nothing is deployed by hand ([docs/deploy.md](docs/deploy.md)).
 
 [docs/how-it-works.md](docs/how-it-works.md) explains how the parts fit, including route tracing and the offline cache.
 
@@ -40,6 +42,14 @@ The map needs files that are not in the repo. Without them the page shows routes
 - For a small fix, open a pull request.
 - For a new feature, open an issue first. Say who it helps and what it needs every year: many good ideas need someone to type facts in each season, and that hand work is the real cost here.
 - One change per pull request.
+
+### Unfinished features go behind a flag
+
+- An unfinished feature can merge behind a flag listed in [`data/flags.json`](data/flags.json), with one sentence saying what it does. Flags are off on the live page and on in previews.
+- Page code asks `state.on("<name>")` (`makeOn` in `lib/flags.mjs`); an unknown name throws, so a typo fails a test instead of hiding a feature.
+- Test every flagged screen with the flag on and with it off.
+- A flag hides unfinished work. It never protects anything: whatever needs protecting is checked by the backend with a key.
+- A feature ships by deleting its flag from `data/flags.json` and its flag-off code path, in one pull request.
 
 ### What gets closed
 
@@ -63,9 +73,11 @@ These conflict with what the project is, so they are closed even when the code i
 
 ### Checks
 
-CI runs six checks on every pull request: code and data, a season dashboard, the phone budget, a real-phone run with the server switched off, the live features on a faked parade day, and the public record. For branches in this repository, one comment on the pull request gathers them. The [README](README.md#checks) says what each does and how to run it locally.
+CI runs eight checks on every pull request: code and data, a season dashboard, the phone budget, a real-phone run with the server switched off, the same with every flag on, the live features on a faked parade day, the database migrations, and the public record. Pull requests from a branch of this repository also get a page preview, with its address in a comment. For branches in this repository, one comment on the pull request gathers them. The [README](README.md#checks) says what each does and how to run it locally.
 
 The maintainers also run a copy check against a private list of words that must not appear in public. You do not need it; CI still catches em dashes, broken characters, email addresses, phone numbers and local paths without it.
+
+The deploy tool and the pinned actions get a Dependabot pull request each month; a maintainer reviews and merges them like any other.
 
 ### Commits
 

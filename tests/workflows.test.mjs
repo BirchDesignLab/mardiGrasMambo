@@ -1,0 +1,203 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { workflowProblems, dependabotProblems, guardedFiles, repoProblems } from "../scripts/ci/workflows.mjs";
+
+// The tracked-file checks need git; the data change check runs every test on a plain copy without it.
+const inGit = spawnSync("git", ["rev-parse", "--is-inside-work-tree"], { cwd: fileURLToPath(new URL("..", import.meta.url)) }).status === 0;
+const tracked = { skip: !inGit && "not a git checkout" };
+
+const SHA = "3d3c42e5aac5ba805825da76410c181273ba90b1";
+const good = `name: X
+on:
+  push:
+permissions: {}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@${SHA} # v7.0.1
+        with:
+          persist-credentials: false
+`;
+
+test("a pinned, least-permission workflow has no problems", () => {
+  assert.deepEqual(workflowProblems("ci.yml", good), []);
+});
+
+test("a uses: that is not an at sign plus 40 hex characters is a problem", () => {
+  for (const ref of ["actions/checkout@v7", "actions/checkout@main", `actions/checkout@${SHA.slice(0, 39)}`, `actions/checkout@${SHA}0`, "actions/checkout"]) {
+    const problems = workflowProblems("ci.yml", good.replace(`actions/checkout@${SHA}`, ref));
+    assert.equal(problems.length, 1, ref);
+    assert.match(problems[0], /ci\.yml/);
+    assert.match(problems[0], /not pinned/);
+  }
+});
+
+test("a local action needs no pin", () => {
+  assert.deepEqual(workflowProblems("ci.yml", good + "      - uses: ./.github/actions/thing\n"), []);
+});
+
+test("pull_request_target anywhere is a problem", () => {
+  const problems = workflowProblems("ci.yml", good.replace("  push:", "  pull_request_target:"));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /pull_request_target/);
+});
+
+test("a workflow file with no top-level permissions line is a problem", () => {
+  const problems = workflowProblems("ci.yml", good.replace("permissions: {}\n", ""));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /top-level permissions/);
+});
+
+test("top-level permissions must be exactly {} (each job lists its own)", () => {
+  const broad = workflowProblems("ci.yml", good.replace("permissions: {}\n", "permissions: write-all\n"));
+  assert.equal(broad.length, 1);
+  assert.match(broad[0], /permissions: \{\}/);
+  const listed = workflowProblems("ci.yml", good.replace("permissions: {}\n", "permissions:\n  contents: read\n"));
+  assert.equal(listed.length, 1);
+});
+
+const prWithSecret = (extra = "") => `name: P
+on:
+  pull_request:
+permissions: {}
+jobs:
+  a:
+    ${extra}runs-on: ubuntu-latest
+    steps:
+      - run: echo
+        env:
+          T: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+`;
+
+test("a pull_request workflow that reads a CLOUDFLARE secret must exclude forks in the same file", () => {
+  const problems = workflowProblems("p.yml", prWithSecret());
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /fork/);
+  const guarded = prWithSecret("if: github.event.pull_request.head.repo.full_name == github.repository\n    ");
+  assert.deepEqual(workflowProblems("p.yml", guarded), []);
+});
+
+test("the fork check also applies when pull_request is listed inline", () => {
+  const text = prWithSecret().replace("on:\n  pull_request:", "on: [push, pull_request]");
+  assert.equal(workflowProblems("p.yml", text).length, 1);
+});
+
+test("a secret in a workflow with no pull_request trigger needs no fork check", () => {
+  const text = prWithSecret().replace("  pull_request:", "  workflow_dispatch:");
+  assert.deepEqual(workflowProblems("p.yml", text), []);
+});
+
+test("a standalone 32-hex string is a problem, a 40-hex SHA is not", () => {
+  const id = "0123456789abcdef0123456789abcdef";
+  const problems = workflowProblems("ci.yml", good + `      - run: echo ${id}\n`);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /32/);
+  assert.equal(workflowProblems("wrangler.jsonc", `{ "account_id": "${id}" }`).length, 1);
+  assert.deepEqual(workflowProblems("wrangler.jsonc", '{ "name": "x" }'), []);
+});
+
+test("wrangler config files are not held to the workflow-only rules", () => {
+  assert.deepEqual(workflowProblems("wrangler.jsonc", '{ "name": "x", "uses": "y" }'), []);
+});
+
+test("guardedFiles picks the tracked workflows and wrangler configs, never the local one", () => {
+  const listed = [
+    ".github/workflows/ci.yml",
+    ".github/workflows/readme.md",
+    ".github/dependabot.yml",
+    "wrangler.jsonc",
+    "wrangler.preview.jsonc",
+    "worker/wrangler.jsonc",
+    "worker/wrangler.local.jsonc",
+    "docs/wrangler.jsonc",
+  ];
+  assert.deepEqual(guardedFiles(listed), [
+    ".github/workflows/ci.yml",
+    "wrangler.jsonc",
+    "wrangler.preview.jsonc",
+    "worker/wrangler.jsonc",
+  ]);
+});
+
+test("every tracked workflow and wrangler config passes the guard", tracked, () => {
+  assert.deepEqual(repoProblems().filter((p) => !p.startsWith("dependabot.yml")), []);
+});
+
+const dependabot = `version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /tools/deploy
+    schedule:
+      interval: monthly
+`;
+
+test("dependabot: the expected file has no problems", () => {
+  assert.deepEqual(dependabotProblems(dependabot), []);
+  const flow = dependabot.replaceAll(/schedule:\n\s+interval: monthly/g, "schedule: { interval: monthly }");
+  assert.deepEqual(dependabotProblems(flow), []);
+});
+
+test("dependabot: version 2 is required", () => {
+  const problems = dependabotProblems(dependabot.replace("version: 2", "version: 1"));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /version: 2/);
+});
+
+test("dependabot: github-actions at / and npm at /tools/deploy are required, each monthly", () => {
+  assert.equal(dependabotProblems(dependabot.replace("github-actions", "cargo")).length, 1);
+  assert.equal(dependabotProblems(dependabot.replace("/tools/deploy", "/other")).length, 1);
+  assert.equal(dependabotProblems("version: 2\nupdates: []\n").length, 2);
+  const weekly = dependabot.replace("interval: monthly", "interval: weekly");
+  assert.equal(dependabotProblems(weekly).length, 1);
+  assert.match(dependabotProblems(weekly)[0], /monthly/);
+});
+
+test("dependabot: an npm entry at / is a problem, the root has no dependencies", () => {
+  const text = dependabot + "  - package-ecosystem: npm\n    directory: /\n    schedule:\n      interval: monthly\n";
+  const problems = dependabotProblems(text);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /no dependencies/);
+});
+
+test("repoProblems reads the file list from the git it is given", () => {
+  const seen = [];
+  const git = (args) => { seen.push(args.join(" ")); return "README.md\n"; };
+  assert.deepEqual(repoProblems(undefined, { git }), ["dependabot.yml: missing"]);
+  assert.deepEqual(seen, ["ls-files"]);
+});
+
+test("the tracked .github/dependabot.yml passes its check", tracked, () => {
+  assert.deepEqual(repoProblems().filter((p) => p.startsWith("dependabot.yml")), []);
+});
+
+test("deploy.yml: the map is optional while deploys are off, required once DEPLOY_ENABLED is true", () => {
+  const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  // Condition first: `cond && '' || x` always gives x, because '' is falsy.
+  assert.ok(text.includes("MAP_MODE: ${{ vars.DEPLOY_ENABLED != 'true' && '--optional' || '' }}"), "fetch-map mode");
+  assert.ok(text.includes("MAPS: ${{ vars.DEPLOY_ENABLED != 'true' && 'optional' || 'required' }}"), "preflight maps");
+  assert.match(text, /node scripts\/fetch-map\.mjs \$MAP_MODE\s*$/m);
+  assert.match(text, /--maps "\$MAPS"/);
+});
+
+test("deploy.yml: the automatic rollback also covers a Worker whose deploy step was cancelled", () => {
+  const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  assert.ok(text.includes('[ "$ran" = "success" ] || [ "$ran" = "failure" ] || [ "$ran" = "cancelled" ] || continue'));
+});
+
+test("deploy.yml: the manual rollback comments on the deploy-failed issue, never replaces its body", () => {
+  const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const job = text.slice(text.indexOf("\n  rollback:\n"), text.indexOf("\n  off:\n"));
+  assert.ok(job.length > 0);
+  assert.match(job, /keep-issue\.mjs --label deploy-failed --title "Deploy failed" --note --body-file "\$body"/);
+  assert.ok(!job.includes("--open"));
+});

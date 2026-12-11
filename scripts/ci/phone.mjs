@@ -12,13 +12,14 @@
 //    page, throw bingo, the first-timer card and the About page from what the phone saved on the first visit.
 //
 // Screenshots go to ci-out/ for the workflow to upload. Build first: npm run build
-//   node scripts/ci/phone.mjs            (CHROME=path to pick the browser)
+//   node scripts/ci/phone.mjs            (CHROME=path to pick the browser; REPORT=name files the report as report-<name>.md, default phone)
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { launch, sleep, tap } from "./chrome.mjs";
 import { CONTRAST } from "./contrast.mjs";
 import { outDir, publish, kb } from "./publish.mjs";
+import { reportName } from "./report-name.mjs";
 import { season } from "../../lib/season.mjs";
 import { currentSeasonYear } from "../../lib/view-model.mjs";
 import { dayHash } from "../../lib/links.mjs";
@@ -308,5 +309,5 @@ const md = [
   "",
   `Screenshots (${shots.length}): ${shots.map((n) => `\`${n}\``).join(", ")}. Download them from this run's **phone-screenshots** artifact.`,
 ].join("\n");
-publish("phone", md);
+publish(reportName(process.env), md);
 process.exitCode = failed ? 1 : 0;

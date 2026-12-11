@@ -1,4 +1,4 @@
--- Apply once to the D1 database: wrangler d1 execute <database name> --remote --file worker/schema.sql
+-- The first migration: the schema as first applied by hand. Applied by the deploy workflow with `wrangler d1 migrations apply`.
 -- `at` is milliseconds since 1970. Rows older than 24 hours are deleted by the hourly trigger.
 CREATE TABLE IF NOT EXISTS sightings (
   parade TEXT NOT NULL,
