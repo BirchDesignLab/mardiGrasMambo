@@ -45,8 +45,14 @@ test("a workflow file with no top-level permissions line is a problem", () => {
   const problems = workflowProblems("ci.yml", good.replace("permissions: {}\n", ""));
   assert.equal(problems.length, 1);
   assert.match(problems[0], /top-level permissions/);
-  // a job's own permissions block does not count
-  assert.match(workflowProblems("ci.yml", good.replace("permissions: {}\n", ""))[0], /permissions/);
+});
+
+test("top-level permissions must be exactly {} (each job lists its own)", () => {
+  const broad = workflowProblems("ci.yml", good.replace("permissions: {}\n", "permissions: write-all\n"));
+  assert.equal(broad.length, 1);
+  assert.match(broad[0], /permissions: \{\}/);
+  const listed = workflowProblems("ci.yml", good.replace("permissions: {}\n", "permissions:\n  contents: read\n"));
+  assert.equal(listed.length, 1);
 });
 
 const prWithSecret = (extra = "") => `name: P
@@ -154,6 +160,13 @@ test("dependabot: an npm entry at / is a problem, the root has no dependencies",
   const problems = dependabotProblems(text);
   assert.equal(problems.length, 1);
   assert.match(problems[0], /no dependencies/);
+});
+
+test("repoProblems reads the file list from the git it is given", () => {
+  const seen = [];
+  const git = (args) => { seen.push(args.join(" ")); return "README.md\n"; };
+  assert.deepEqual(repoProblems(undefined, { git }), ["dependabot.yml: missing"]);
+  assert.deepEqual(seen, ["ls-files"]);
 });
 
 test("the tracked .github/dependabot.yml passes its check", () => {

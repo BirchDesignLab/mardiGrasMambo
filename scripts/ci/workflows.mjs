@@ -41,7 +41,7 @@ export function workflowProblems(name, text) {
     }
   });
   if (/pull_request_target/.test(text)) problems.push(`${name}: pull_request_target is never allowed`);
-  if (!/^permissions:/m.test(text)) problems.push(`${name}: no top-level permissions (use permissions: {})`);
+  if (!/^permissions:\s*\{\s*\}\s*$/m.test(text)) problems.push(`${name}: top-level permissions must be permissions: {} (each job lists its own)`);
   if (/\bpull_request\b/.test(triggers(lines)) && /secrets\.CLOUDFLARE/.test(text) && !text.includes(SAME_REPO)) {
     problems.push(`${name}: runs on pull_request and uses a CLOUDFLARE secret without excluding forks (${SAME_REPO})`);
   }
@@ -72,8 +72,10 @@ export function guardedFiles(tracked) {
   return tracked.filter((f) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(f) || CONFIGS.has(f));
 }
 
-export function repoProblems(root = ROOT) {
-  const tracked = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
+const runGit = (args, cwd) => execFileSync("git", args, { cwd, encoding: "utf8" });
+
+export function repoProblems(root = ROOT, { git = runGit } = {}) {
+  const tracked = git(["ls-files"], root).split("\n").filter(Boolean);
   const read = (f) => readFileSync(join(root, f), "utf8");
   const problems = guardedFiles(tracked).flatMap((f) => workflowProblems(f, read(f)));
   if (!tracked.includes(".github/dependabot.yml")) problems.push("dependabot.yml: missing");
