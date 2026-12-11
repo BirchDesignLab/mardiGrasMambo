@@ -150,15 +150,16 @@ async function install() {
       await cache.put(path, copy ?? (await download(path, want)));
     }
     await cache.put("build.json", new Response(text, { headers: { "content-type": "application/json" } }));
+    // Checked last, after every await: an older version activating meanwhile deletes every other
+    // version's cache, this one included, while the held object still takes writes. Installing on
+    // would leave a version with no copy. The saved set is written only after it passes, so a failed
+    // install leaves the set the version in use has.
+    if (!(await caches.has(CACHE)) || !(await (await caches.open(CACHE)).match("build.json"))) throw new Error("this version's cache was deleted during the install");
     // Read again: the page may have saved a pack on the old version meanwhile; activation tops it up.
     const now = (await readSaved()) ?? { packs: [], savedAt: {} };
     const at = new Date().toISOString();
     const packs = [...now.packs, ...migrated].filter(known);
     await writeSaved(packs, Object.fromEntries(packs.map((id) => [id, now.savedAt?.[id] ?? at])));
-    // Checked last, after every await: an older version activating meanwhile deletes every other
-    // version's cache, this one included, while the held object still takes writes. Installing on
-    // would leave a version with no copy.
-    if (!(await caches.has(CACHE)) || !(await (await caches.open(CACHE)).match("build.json"))) throw new Error("this version's cache was deleted during the install");
   } catch (err) {
     await caches.delete(CACHE);
     throw err;
@@ -229,7 +230,9 @@ async function savePack(cache, b, id, req) {
     throw err;
   }
   const set = (await readSaved()) ?? { packs: [], savedAt: {} };
-  await writeSaved([...set.packs, id], { ...set.savedAt, [id]: new Date().toISOString() });
+  // A pack saved before and found whole keeps its first saved time; a save that added files dates it again.
+  const kept = set.packs.includes(id) && added.length === 0 && set.savedAt?.[id];
+  await writeSaved([...new Set([...set.packs, id])], { ...set.savedAt, [id]: kept || new Date().toISOString() });
 }
 
 async function savePacks(ids, req) {
@@ -311,14 +314,17 @@ self.addEventListener("message", (event) => {
   const ids = packList(data.packs);
   if (data.type === "save-pack") {
     // While a new version waits, it is the copy that will be used: it saves the pack in its own
-    // cache. The mark stops a waiting worker forwarding to itself again.
+    // cache, and answers. The copy in use saves it too (silently, one pack at a time), because the
+    // page checks that copy until the update takes over. The mark stops a waiting worker forwarding
+    // to itself again.
     const waiting = self.registration?.waiting;
+    let req = data.req;
     if (waiting && !data.forwarded && waiting !== self.serviceWorker) {
       waiting.postMessage({ ...data, forwarded: true });
-      return;
+      req = null;
     }
     for (const id of ids) saving.add(id);
-    event.waitUntil(enqueue(() => savePacks(ids, data.req)));
+    event.waitUntil(enqueue(() => savePacks(ids, req)));
   } else if (data.type === "remove-pack") {
     event.waitUntil(enqueue(() => removePacks(ids, data.req)));
   } else if (data.type === "pack-status") {

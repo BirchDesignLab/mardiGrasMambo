@@ -185,3 +185,28 @@ test("page: a newer copy already installing when the page registers still brings
   sw.dispatchEvent(e);
   assert.deepEqual(state.waiting, { version: "v2", built: "2026-12-11T00:00:00Z" });
 });
+
+test("page: a status with no ask (activation dropped packs) changes the saved set", async (t) => {
+  const sw = new EventTarget();
+  sw.controller = null;
+  sw.register = async () => { const reg = new EventTarget(); reg.update = async () => {}; return reg; };
+  sw.ready = new Promise(() => {});
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const savedWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  Object.defineProperty(globalThis, "navigator", { value: { serviceWorker: sw }, configurable: true, writable: true });
+  Object.defineProperty(globalThis, "window", { value: {}, configurable: true, writable: true });
+  t.after(() => {
+    if (saved) Object.defineProperty(globalThis, "navigator", saved); else delete globalThis.navigator;
+    if (savedWindow) Object.defineProperty(globalThis, "window", savedWindow); else delete globalThis.window;
+  });
+  const { initOffline } = await loadPageOffline();
+  const seen = [];
+  const state = initOffline({ build: { version: "v1" }, onChange: (_s, why) => seen.push(why) });
+  await new Promise((r) => setTimeout(r, 0));
+  const say = (data) => { const e = new Event("message"); e.data = data; sw.dispatchEvent(e); };
+  say({ type: "saved", req: "other", packs: ["region:r1", "region:r2"] });
+  assert.deepEqual(state.saved, ["region:r1", "region:r2"]);
+  say({ type: "status", req: null, version: "v1", built: null, saved: ["region:r1"], saving: [] });
+  assert.deepEqual(state.saved, ["region:r1"]);
+  assert.ok(seen.includes("status"));
+});

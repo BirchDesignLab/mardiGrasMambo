@@ -171,7 +171,11 @@ function heard(m) {
       state.verified = { version: m.version, at: m.at, packs: { ...kept, ...m.packs } };
     }
   } else if (m.type === "status") {
-    if (!mine) return;
+    if (m.req === null && Array.isArray(m.saved)) {
+      // Not an answer to this page: the worker changed the saved set itself (activation dropped packs).
+      forget(state.saved.filter((id) => !m.saved.includes(id)));
+      state.saved = m.saved;
+    } else if (!mine) return;
   } else return;
   if (mine && m.type !== "progress") mine.reply(m);
   changed(m.type);

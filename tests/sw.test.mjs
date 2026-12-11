@@ -235,7 +235,7 @@ test("sw 6: activate makes no request, deletes older version caches only, keeps 
   assert.equal(swB.claimed, 1);
 });
 
-test("sw 7: a save while B waits is forwarded to B, which saves it into its own cache", async () => {
+test("sw 7: a save while B waits is forwarded to B, and A keeps the pack too, so a check on A finds it", async () => {
   const a = version();
   const b = version((s) => { s.events[0] = parade("p1", "r1", "g1", "13:00"); });
   const world = makeWorld();
@@ -249,10 +249,18 @@ test("sw 7: a save while B waits is forwarded to B, which saves it into its own 
   await world.settle();
   for (const path of pathsOf(b, ["region:r2"])) {
     assert.equal(world.text(cacheOf(b), path), bodyOf(b, path), path);
-    assert.equal(world.text(cacheOf(a), path), undefined, path);
+    assert.equal(world.text(cacheOf(a), path), bodyOf(a, path), `A keeps the pack too: ${path}`);
   }
   assert.deepEqual(savedSet(world).packs, ["region:r2"]);
   assert.deepEqual(world.page.filter((m) => m.req === 7).at(-1), { type: "saved", req: 7, packs: ["region:r2"] });
+
+  // The page checks its controller, A: the pack reads as saved there, and the strip says Ready.
+  world.page.length = 0;
+  await swA.message({ type: "verify", packs: ["core", "region:r2"], req: 8 });
+  await world.settle();
+  const verified = world.page.find((m) => m.type === "verified" && m.req === 8);
+  assert.equal(verified.packs["region:r2"].ok, true);
+  assert.equal(verified.packs.core.ok, true);
 
   await swB.activate();
   for (const path of pathsOf(b, ["region:r2"])) assert.equal(await swB.get(path), bodyOf(b, path), path);
@@ -306,6 +314,38 @@ test("sw 8: activation tops up a pack saved on A during B's install, or drops it
   const status = w2.said("status");
   assert.equal(status.length, 1);
   assert.deepEqual({ ...status[0], saving: null }, { type: "status", req: null, version: b2.version, built: "2026-12-11T12:00:00.000Z", saved: ["region:r1"], saving: null });
+});
+
+test("sw 7b: saving a pack that is already saved and whole keeps its first saved time", async () => {
+  const world = makeWorld();
+  const swA = await installed(world, version());
+  await save(swA, ["region:r1"]);
+  const first = savedSet(world);
+  first.savedAt["region:r1"] = "2026-12-01T00:00:00.000Z";
+  world.put("mambo-saved", "saved.json", JSON.stringify(first));
+  await save(swA, ["region:r1"], "again");
+  assert.deepEqual(savedSet(world), first);
+});
+
+test("sw 8b: an install that fails its deleted-cache check leaves the saved set as it was", async () => {
+  const a = version();
+  const b = version((s) => { s.events = [parade("p1", "r1", "g1", "13:00")]; });
+  assert.ok(!Object.hasOwn(JSON.parse(b.files.get("build.json")).packs, "region:r2"), "B lists no r2");
+  const world = makeWorld();
+  const swA = await installed(world, a);
+  await save(swA, ["region:r1", "region:r2"]);
+  const before = savedSet(world);
+  world.deploy(b);
+  const swB = startWorker(world, b.files.get("sw.js"));
+  const held = "data/r/r1/events.json";
+  const release = world.hold(held);
+  world.asked.length = 0;
+  const installing = swB.install();
+  while (!world.asked.includes(held)) await new Promise((r) => setImmediate(r));
+  world.stores.delete(cacheOf(b));
+  release();
+  await assert.rejects(installing);
+  assert.deepEqual(savedSet(world), before);
 });
 
 test("sw 9: remove-pack removes files; the last map takes the map code with it; a region takes its own maps", async () => {

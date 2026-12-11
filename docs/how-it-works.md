@@ -73,7 +73,7 @@ The build copies only the modules the browser needs, and refuses to build if one
 
 The first visit installs a service worker. What a phone saves is split into packs, each listed in `build.json` with every file's SHA-256 hash and size:
 
-1. **The core**: the page, the styles, the browser modules, the fonts and the icons. Small, with a 150 KB gzipped budget that CI enforces. The build drops comment-only lines from the browser code; the files in the repo keep them. Always saved, so the page opens with no signal.
+1. **The core**: the page, the styles, the browser modules and the fonts. Small, with a 150 KB gzipped budget that CI enforces. The build drops comment-only lines from the browser code; the files in the repo keep them. Always saved, so the page opens with no signal. The install icons are in no pack (they would not fit the budget): they come from the network when a phone is adding the page to its Home Screen.
 2. **A region's data**: its parades, routes, drive times and notices. Saved when a visitor picks the region.
 3. **One route group's map**: a small file of vector tiles cut from the region's map source by the build, fenced to that group's route box. Saved when a parade that needs it is opened, or with Save my day. Several parades on one route share one map.
 4. **The map drawing code**: saved with the first map and removed with the last.
@@ -83,7 +83,7 @@ The page caches nothing on its own. It asks the worker to save a pack, and the w
 
 A new version installs beside the old one and waits. The page says when a newer parade list is ready. It takes over at the next cold start of the page, or when you tap Switch now. The page never changes under your thumb.
 
-For each parade, the day page and Today, a ready check reads the saved files and their hashes and shows one of six states: cannot save (the browser will not keep a copy, such as an in-app browser), saving, not saved, stale (a newer list exists and no complete copy of it is waiting), at risk (saved, but iPhone Safari in a tab clears saved pages after a week without a visit), or ready, with the date of the parade list. Sightings, parking reports and the report form need a signal and are never counted as ready.
+For each parade, the day page and Today, a ready check reads the saved files and their hashes and shows one of seven states: cannot save (the browser will not keep a copy, such as an in-app browser), saving, checking (a page the worker does not yet control, such as after a hard reload, waits instead of saving), not saved, stale (a newer list exists and no complete copy of it is waiting), at risk (saved, but iPhone Safari in a tab clears saved pages after a week without a visit), or ready, with the date of the parade list. Sightings, parking reports and the report form need a signal and are never counted as ready.
 
 Saved on this phone lists what is saved, with a Remove button for each and the storage the phone reports. The page asks the browser to keep its storage after the first save the visitor chooses, and shows the answer. After the first save it also invites adding the page to the Home Screen (the Share menu on iPhone, the install prompt or browser menu on Android). It asks at most three times, waits two weeks after a no, and never asks again once installed.
 
