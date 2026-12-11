@@ -107,6 +107,12 @@ jobs:
           path: dist
       - name: The built site with no signal
         run: node scripts/ci/offline-drill.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: report-offline
+          path: ci-out/report-offline.md
+          if-no-files-found: ignore
 
   deploy:
     name: Deploy production
@@ -150,7 +156,7 @@ jobs:
       - name: Install the deploy tool
         id: install
         if: steps.secrets.outputs.ok == 'true'
-        run: npm ci --prefix tools/deploy
+        run: npm ci --prefix tools/deploy --ignore-scripts
       - id: dist
         if: steps.secrets.outputs.ok == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -225,8 +231,9 @@ jobs:
           COMMIT: ${{ github.sha }}
         run: node scripts/ops/keep-issue.mjs --label deploy-failed --title "Deploy failed" --close --comment "Deployed $COMMIT; live is healthy."
       # A healthy smoke test means live is fine, so a later failure (closing the issue) rolls nothing back.
+      # A run cancelled mid-deploy rolls back too.
       - name: Roll back and open the deploy-failed issue
-        if: failure() && steps.secrets.outputs.ok == 'true' && steps.smoke.outcome != 'success'
+        if: (failure() || cancelled()) && steps.secrets.outputs.ok == 'true' && steps.smoke.outcome != 'success'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -253,7 +260,7 @@ jobs:
         run: |
           failed="unknown"
           for pair in $OUTCOMES; do
-            if [ "${pair#*=}" = "failure" ]; then failed="${pair%%=*}"; break; fi
+            case "${pair#*=}" in failure|cancelled) failed="${pair%%=*}"; break ;; esac
           done
           message="rollback: $COMMIT failed its smoke test"
           status=0
@@ -329,7 +336,7 @@ jobs:
           node-version: 22
       - name: Install the deploy tool
         if: steps.secrets.outputs.ok == 'true'
-        run: npm ci --prefix tools/deploy
+        run: npm ci --prefix tools/deploy --ignore-scripts
       - name: Both Workers back to their previous version
         id: roll
         if: steps.secrets.outputs.ok == 'true'

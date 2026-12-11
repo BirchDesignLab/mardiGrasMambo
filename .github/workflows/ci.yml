@@ -257,7 +257,7 @@ jobs:
         with:
           node-version: 22
       - name: Install the deploy tool
-        run: npm ci --prefix tools/deploy
+        run: npm ci --prefix tools/deploy --ignore-scripts
       - name: Every migration, in order, on a local database
         run: node scripts/deploy/migrations-check.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
