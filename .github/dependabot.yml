@@ -1,0 +1,13 @@
+# The developer reviews and merges these pull requests like any other.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /tools/deploy
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
