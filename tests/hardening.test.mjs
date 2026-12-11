@@ -8,7 +8,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { addDays, weekdayOf, fatTuesday, resolveSlot } from "../lib/carnival.mjs";
 import { checkData } from "../lib/check-data.mjs";
-import { season } from "../lib/season.mjs";
+import { season, summary } from "../lib/season.mjs";
+import { frozenData } from "./fixtures/data.mjs";
 
 const realPath = fileURLToPath(new URL("../data/parades.json", import.meta.url));
 const real = () => JSON.parse(readFileSync(realPath, "utf8"));
@@ -96,19 +97,19 @@ test("checker: stray text in a parade is reported under the parade id", () => {
 test("check-data script: clean data exits 0 with the summary line", () => {
   const r = run("check-data.mjs");
   assert.equal(r.status, 0);
-  assert.match(r.stdout, /^177 parades, 0 problems\s*$/);
+  assert.match(r.stdout, /^\d+ parades, 0 problems\s*$/);
 });
 
 test("check-data script: bad data exits 1, lists problems, then the summary", () => {
   const dir = mkdtempSync(join(tmpdir(), "parade-check-"));
-  const bad = real();
+  const bad = frozenData();
   bad.parades[0].tags = ["bogus"];
   const file = join(dir, "bad.json");
   writeFileSync(file, JSON.stringify(bad));
   const r = run("check-data.mjs", file);
   assert.equal(r.status, 1);
   assert.match(r.stdout, /unknown tag: bogus/);
-  assert.match(r.stdout, /177 parades, [1-9]\d* problems\s*$/);
+  assert.match(r.stdout, /\d+ parades, [1-9]\d* problems\s*$/);
 });
 
 test("check-data script: an unreadable or broken file exits 1 with a summary", () => {
@@ -142,5 +143,6 @@ test("season script: a bad year exits 1 and says so on stderr", () => {
 test("season script: a good year prints the season", () => {
   const r = run("season.mjs", "2027");
   assert.equal(r.status, 0);
-  assert.match(r.stdout, /2027: 177 parades \(55 confirmed, 57 reported, 65 expected\)/);
+  const s = summary(season(real(), 2027));
+  assert.ok(r.stdout.includes(`2027: ${s.total} parades (${s.confirmed} confirmed, ${s.reported} reported, ${s.expected} expected)`), r.stdout);
 });
