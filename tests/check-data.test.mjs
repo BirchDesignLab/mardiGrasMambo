@@ -362,6 +362,13 @@ test("notices: time only on a closure, HH:MM or null, and not after the run's st
   assertNotice({ season: "2030", time: "13:00" }, "later than the start");
   // a written run with no time: the usual time
   assertNotice({ time: "13:00" }, "later than the start", (m) => { runOf(m).time = null; });
+  // a written time wins over the usual time
+  assertNotice({ time: "11:30" }, "later than the start 11:00", (m) => { runOf(m).time = "11:00"; });
+  // a season that does not run has no start to compare with
+  assert.deepEqual(noticeProblems({ time: "13:00" }, (m) => {
+    const r = runOf(m);
+    ev(m).seasons["2027"].runs = [{ date: null, time: null, evidence: r.evidence, state: "not-held", sources: r.sources, checked: r.checked }];
+  }), []);
   // a place reaches its series too
   assertNotice({ events: undefined, places: ["Town"], time: "12:30" }, "later than the start 12:00 for p1");
 });
