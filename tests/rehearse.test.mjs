@@ -411,7 +411,7 @@ test("parseJsonOutput reads the JSON even with lines around it; maskIds hides uu
 });
 
 test("rehearse.yml: started by hand only, one at a time, production environment, read only", () => {
-  const text = readFileSync(new URL("../.github/workflows/rehearse.yml", import.meta.url), "utf8");
+  const text = readFileSync(new URL("../.github/workflows/rehearse.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
   assert.deepEqual(workflowProblems(".github/workflows/rehearse.yml", text), []);
   assert.match(text, /^on:\n  workflow_dispatch:\n    inputs:\n      keep:\n/m);
   assert.ok(!/^\s+(push|pull_request|schedule):/m.test(text));

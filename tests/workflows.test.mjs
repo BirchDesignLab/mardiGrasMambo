@@ -175,7 +175,7 @@ test("the tracked .github/dependabot.yml passes its check", () => {
 });
 
 test("deploy.yml: the map is optional while deploys are off, required once DEPLOY_ENABLED is true", () => {
-  const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
   // Condition first: `cond && '' || x` always gives x, because '' is falsy.
   assert.ok(text.includes("MAP_MODE: ${{ vars.DEPLOY_ENABLED != 'true' && '--optional' || '' }}"), "fetch-map mode");
   assert.ok(text.includes("MAPS: ${{ vars.DEPLOY_ENABLED != 'true' && 'optional' || 'required' }}"), "preflight maps");
@@ -184,12 +184,12 @@ test("deploy.yml: the map is optional while deploys are off, required once DEPLO
 });
 
 test("deploy.yml: the automatic rollback also covers a Worker whose deploy step was cancelled", () => {
-  const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
   assert.ok(text.includes('[ "$ran" = "success" ] || [ "$ran" = "failure" ] || [ "$ran" = "cancelled" ] || continue'));
 });
 
 test("deploy.yml: the manual rollback comments on the deploy-failed issue, never replaces its body", () => {
-  const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
   const job = text.slice(text.indexOf("\n  rollback:\n"), text.indexOf("\n  off:\n"));
   assert.ok(job.length > 0);
   assert.match(job, /keep-issue\.mjs --label deploy-failed --title "Deploy failed" --note --body-file "\$body"/);
