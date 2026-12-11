@@ -384,6 +384,13 @@ test("--preview must be a positive integer; exits before writing dist", () => {
   }
 });
 
+test("--preview still checks the names given in --flags, and exits before writing dist", () => {
+  const r = spawnSync(process.execPath, [BUILD_SCRIPT, "--preview", "1", "--flags=nope"], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /unknown flag nope/);
+  assert.doesNotMatch(r.stdout, /dist\//);
+});
+
 test("preview: the no-index line is added to a _headers file with CRLF line endings too", () => {
   const i = input({ preview: { pr: 3 } });
   i.siteFiles["_headers"] = HEADERS.replaceAll("\n", "\r\n");

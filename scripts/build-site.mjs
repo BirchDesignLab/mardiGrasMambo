@@ -2,10 +2,10 @@
 //   node scripts/build-site.mjs [--flags=none|all|<name,name>]   (default MAMBO_FLAGS, else none)
 //   node scripts/build-site.mjs --preview <n>   a pull request preview: every flag on (--flags is ignored),
 //   no send addresses, a no-index header
-// The map file is not in the repo: cut it first with scripts/build-map-extract.mjs. Without it
-// the build still succeeds and says so; the page then shows routes in words only. The two web
-// fonts are not in the repo either: fetch them with scripts/fetch-fonts.mjs; without them the page
-// uses system fonts.
+// The map files are not in the repo: fetch them with scripts/fetch-map.mjs. Each must match its hash
+// in data/map-files.json. Without them the build still succeeds and says so; the page then shows
+// routes in words only. The two web fonts are committed under site/fonts/ (scripts/fetch-fonts.mjs
+// refreshes them); without them the page uses system fonts.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { ADMIN_LIBS, BROWSER_LIBS, FONT_FILES, FONT_LICENCES, planBuild, resolveCommit, writeBuild } from "../lib/build-site.mjs";
 import { bandBoxes, routesOffMap } from "../lib/map-coverage.mjs";
 import { tintDark } from "../lib/map-tint.mjs";
+import { bandFileName, checkManifest, drawnRegions, mapPlan, sha256 } from "../lib/map-files.mjs";
 import { flagMode, readFlagList, resolveFlags } from "../lib/flags.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -35,12 +36,13 @@ if (pi >= 0) {
 const flagArg = process.argv.slice(2).find((a) => a.startsWith("--flags="))?.slice("--flags=".length);
 let flags;
 try {
-  flags = resolveFlags(readFlagList(JSON.parse(read("data", "flags.json"))), preview ? "all" : flagMode(flagArg, process.env));
+  const names = readFlagList(JSON.parse(read("data", "flags.json")));
+  if (preview && flagArg !== undefined) resolveFlags(names, flagArg); // ignored, but a typo still stops the build
+  flags = resolveFlags(names, preview ? "all" : flagMode(flagArg, process.env));
 } catch (err) {
   console.error(err.message);
   process.exit(1);
 }
-// One map file per region: .cache/map/band/region-<id>-z15.pmtiles, with its band in region-<id>.geojson.
 const parades = JSON.parse(read("data", "parades.json"));
 const siteFiles = Object.fromEntries(["index.html", "theme.js", "app.css", "app.mjs", "map.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"].map((n) => [n, read("site", n)]));
 const libFiles = Object.fromEntries([...BROWSER_LIBS, ...ADMIN_LIBS].map((n) => [n, read("lib", n)]));
@@ -50,24 +52,26 @@ for (const f of readdirSync(join(root, "data", "routes")).filter((f) => f.endsWi
 }
 
 // Only regions with a traced route: a phone that picks a region with nothing to draw is spared
-// its map file.
-const drawn = new Set(parades.parades.filter((p) => p.route?.group && routeFeatures[p.route.group]).map((p) => p.region));
-const mapFiles = Object.keys(parades.regions).filter((id) => drawn.has(id))
-  .map((id) => [id, join(BAND, `region-${id}-z15.pmtiles`)])
-  .filter(([, file]) => existsSync(file));
+// its map file. Each map file is used only when its SHA-256 matches data/map-files.json.
+const manifest = checkManifest(JSON.parse(read("data", "map-files.json")));
+const drawn = drawnRegions(parades, Object.keys(routeFeatures));
+const present = {};
+const geojsonBoxes = {};
+for (const id of drawn) {
+  const file = join(BAND, bandFileName(manifest, id));
+  if (existsSync(file)) present[id] = sha256(readFileSync(file));
+  const bandFile = join(BAND, `region-${id}.geojson`);
+  if (existsSync(bandFile)) geojsonBoxes[id] = bandBoxes(JSON.parse(readFileSync(bandFile, "utf8")));
+}
+const maps = mapPlan({ manifest, drawn, present, geojsonBoxes });
+for (const e of maps.errors) console.error(e);
+if (maps.errors.length > 0) process.exit(1);
+const mapFiles = maps.use.map((id) => [id, join(BAND, bandFileName(manifest, id))]);
 
 // A route whose map box leaves its region's map would draw on a blank base: stop before dist/.
-const bandsByRegion = {};
-for (const [id] of mapFiles) {
-  const bandFile = join(BAND, `region-${id}.geojson`);
-  if (!existsSync(bandFile)) {
-    console.error(`no band file for ${id}: cut the map again with scripts/build-map-extract.mjs`);
-    process.exit(1);
-  }
-  bandsByRegion[id] = bandBoxes(JSON.parse(readFileSync(bandFile, "utf8")));
-}
+// The boxes come from the manifest when the band file is not here, so this runs in CI too.
 const regionOfGroup = Object.fromEntries(parades.parades.filter((p) => p.route?.group).map((p) => [p.route.group, p.region]));
-const offMap = routesOffMap({ routeFeatures, regionOfGroup, bandsByRegion });
+const offMap = routesOffMap({ routeFeatures, regionOfGroup, bandsByRegion: maps.boxes });
 for (const o of offMap) console.error(`${o.group} (${o.region}): ${o.outside} of 81 points off the map; cut ${o.region} again`);
 if (offMap.length > 0) process.exit(1);
 
@@ -125,7 +129,9 @@ const plan = planBuild({
 writeBuild(plan, join(root, "dist"));
 const bytes = [...plan.files.values()].reduce((n, t) => n + Buffer.byteLength(t), 0);
 console.log(`dist/: ${plan.files.size} files, ${(bytes / 1048576).toFixed(1)} MB, version ${plan.version}`);
-if (!hasMap) console.log("no map file found: built without the map (see scripts/build-map-extract.mjs)");
+for (const n of maps.notices) console.log(n);
+if (mapFiles.length > 0 && !hasMap) console.log("no map library in .cache/map/vendor/: built without the map (fetch it: node scripts/fetch-map.mjs)");
+else if (!hasMap) console.log("no map file found: built without the map (fetch it: node scripts/fetch-map.mjs)");
 if (!hasFonts) console.log("no fonts found: built without them, the page uses system fonts (see scripts/fetch-fonts.mjs)");
 console.log(`commit ${sha ?? "unknown"}${commit.dirty ? " (dirty)" : ""}`);
 const onNames = Object.keys(flags).filter((n) => flags[n]);
