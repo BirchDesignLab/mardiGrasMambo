@@ -247,9 +247,79 @@ test("fetchMap skips what is already present with the right hash", async () => {
     const code = await fetchMap({ manifest: m, cache, fetch: fakeFetch(responses(m), calls), unpack: fakeUnpack(unpacks), now: NOW, log: () => {} });
     assert.equal(code, 0);
     assert.deepEqual(calls, []);
-    assert.deepEqual(unpacks, []);
+    // Only the verification copies are unpacked, beside the real folders, never into them.
+    assert.deepEqual(unpacks.map(([, dir]) => dir.endsWith(".verify")), [true, true]);
   } finally {
     rmSync(cache, { recursive: true, force: true });
+  }
+});
+
+const MAPLIBRE_MJS = (cache) => join(cache, "npm", "maplibre-gl-6.19.0", "package", "dist", "maplibre-gl.mjs");
+
+test("a cached tarball with an altered unpacked file is repaired from the tarball, and logged", async () => {
+  const cache = tempCache();
+  try {
+    const m = fullManifest();
+    await fetchMap({ manifest: m, cache, fetch: fakeFetch(responses(m)), unpack: fakeUnpack(), now: NOW, log: () => {} });
+    writeFileSync(MAPLIBRE_MJS(cache), "tampered");
+    const out = quiet();
+    const code = await fetchMap({ manifest: m, cache, fetch: fakeFetch(responses(m)), unpack: fakeUnpack(), now: NOW, log: out.log });
+    assert.equal(code, 0, out.lines.join("\n"));
+    assert.equal(readFileSync(MAPLIBRE_MJS(cache), "utf8"), "maplibre-gl dist/maplibre-gl.mjs");
+    assert.equal(readFileSync(join(cache, "vendor", "maplibre", "maplibre-gl.mjs"), "utf8"), "maplibre-gl dist/maplibre-gl.mjs");
+    assert.match(out.lines.join("\n"), /replaced .*maplibre-gl\.mjs.*differs from the tarball/);
+    assert.deepEqual(listDir(join(cache, "npm")).sort(), ["maplibre-gl-6.19.0", "maplibre-gl-6.19.0.tgz", "pmtiles-4.5.0", "pmtiles-4.5.0.tgz"]);
+  } finally {
+    rmSync(cache, { recursive: true, force: true });
+  }
+});
+
+test("a cached tarball with intact unpacked files replaces nothing", async () => {
+  const cache = tempCache();
+  try {
+    const m = fullManifest();
+    await fetchMap({ manifest: m, cache, fetch: fakeFetch(responses(m)), unpack: fakeUnpack(), now: NOW, log: () => {} });
+    const out = quiet();
+    const code = await fetchMap({ manifest: m, cache, fetch: fakeFetch(responses(m)), unpack: fakeUnpack(), now: NOW, log: out.log });
+    assert.equal(code, 0);
+    assert.doesNotMatch(out.lines.join("\n"), /replaced/);
+  } finally {
+    rmSync(cache, { recursive: true, force: true });
+  }
+});
+
+test("a cached tarball with a missing unpacked file is unpacked as before", async () => {
+  const cache = tempCache();
+  try {
+    const m = fullManifest();
+    await fetchMap({ manifest: m, cache, fetch: fakeFetch(responses(m)), unpack: fakeUnpack(), now: NOW, log: () => {} });
+    rmSync(MAPLIBRE_MJS(cache));
+    const unpacks = [];
+    const code = await fetchMap({ manifest: m, cache, fetch: fakeFetch(responses(m)), unpack: fakeUnpack(unpacks), now: NOW, log: () => {} });
+    assert.equal(code, 0);
+    assert.equal(readFileSync(MAPLIBRE_MJS(cache), "utf8"), "maplibre-gl dist/maplibre-gl.mjs");
+    assert.ok(unpacks.some(([, dir]) => dir.endsWith("maplibre-gl-6.19.0")));
+  } finally {
+    rmSync(cache, { recursive: true, force: true });
+  }
+});
+
+test("fetchMap refuses an npm tarball whose integrity does not match, even with --optional, and leaves none in place", async () => {
+  for (const optional of [false, true]) {
+    const cache = tempCache();
+    try {
+      const m = fullManifest();
+      const r = responses(m);
+      r.set(npmUrl("pmtiles", "4.5.0"), B("tampered tarball"));
+      const out = quiet();
+      const code = await fetchMap({ manifest: m, cache, optional, fetch: fakeFetch(r), unpack: fakeUnpack(), now: NOW, log: out.log });
+      assert.equal(code, 1);
+      assert.match(out.lines.join("\n"), /pmtiles-4\.5\.0\.tgz.*sha512.*does not match/);
+      assert.equal(existsSync(join(cache, "npm", "pmtiles-4.5.0.tgz")), false);
+      assert.equal(existsSync(join(cache, "npm", "pmtiles-4.5.0.tgz.download")), false);
+    } finally {
+      rmSync(cache, { recursive: true, force: true });
+    }
   }
 });
 
