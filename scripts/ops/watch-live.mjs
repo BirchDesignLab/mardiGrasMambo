@@ -9,9 +9,12 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const RETRY_AFTER_MS = 60_000;
+const FETCH_TIMEOUT_MS = 15_000;
 const SETTLE_MS = 20 * 60_000;
 const RUNNING = new Set(["queued", "in_progress", "waiting", "requested", "pending"]);
 const short = (sha) => String(sha).slice(0, 7);
+// A site that accepts the connection and never answers must fail the line, not hang the job.
+const withTimeout = (fetch, ms) => (url) => fetch(url, { signal: AbortSignal.timeout(ms) });
 const join = (origin, path) => new URL(path, origin.endsWith("/") ? origin : `${origin}/`).href;
 
 async function getJson(fetch, url) {
@@ -64,7 +67,8 @@ async function attempt(check, fetch) {
 }
 
 // A failure is asked again once, after a minute, before it counts.
-export async function checkUptime({ fetch, sleep, site, retryAfterMs = RETRY_AFTER_MS }) {
+export async function checkUptime({ fetch: rawFetch, sleep, site, retryAfterMs = RETRY_AFTER_MS, timeoutMs = FETCH_TIMEOUT_MS }) {
+  const fetch = withTimeout(rawFetch, timeoutMs);
   const checks = uptimeChecks(site);
   const problems = await Promise.all(checks.map((c) => attempt(c, fetch)));
   if (problems.some(Boolean)) {
@@ -93,7 +97,8 @@ function deployUnderWay(runs, now) {
   return null;
 }
 
-export async function checkDrift({ fetch, site, now, git, gh, env = process.env }) {
+export async function checkDrift({ fetch: rawFetch, site, now, git, gh, env = process.env, timeoutMs = FETCH_TIMEOUT_MS }) {
+  const fetch = withTimeout(rawFetch, timeoutMs);
   const head = git(["rev-parse", "HEAD"]).trim();
   const targets = [
     { what: "page", url: join(site.origin, "/build.json") },

@@ -163,6 +163,29 @@ test("uptime: the page must carry its name, build.json a version, health ok: tru
   }
 });
 
+// A hung site: this fetch never answers, it only gives up when its signal aborts.
+const hanging = (calls = []) => (url, init) =>
+  new Promise((_, reject) => {
+    calls.push({ url, init });
+    init?.signal?.addEventListener("abort", () => reject(init.signal.reason));
+  });
+
+test("uptime: every request carries an abort signal, so a hung site fails the line instead of the job", async () => {
+  const { fetch, calls } = fakeFetch(healthy());
+  await checkUptime({ fetch, sleep: sleeper().sleep, site });
+  assert.ok(calls.length > 0 && calls.every((c) => c.init?.signal instanceof AbortSignal));
+});
+
+test("uptime: a fetch that never answers is aborted after the timeout and reported as a FAIL line", async () => {
+  const calls = [];
+  const { sleep, waits } = sleeper();
+  const result = await checkUptime({ fetch: hanging(calls), sleep, site, timeoutMs: 20 });
+  assert.equal(result.ok, false);
+  assert.deepEqual(waits, [60000]);
+  assert.equal(calls.length, 6, "each address is asked, then asked again");
+  assert.equal(result.lines.filter((l) => /FAIL/.test(l)).length, 3);
+});
+
 // drift
 const NOW = Date.parse("2026-12-10T12:00:00Z");
 const minutesAgo = (n) => new Date(NOW - n * 60000).toISOString();
@@ -240,6 +263,15 @@ test("drift: an address that cannot be read is left to the uptime check, not cal
   const result = await checkDrift(driftDeps({ table }).deps);
   assert.equal(result.ok, true);
   assert.match(result.lines.join("\n"), /timeout/);
+});
+
+test("drift: every request carries an abort signal, and a hung address is not checked rather than a hang", async () => {
+  const { deps } = driftDeps();
+  const calls = [];
+  const result = await checkDrift({ ...deps, fetch: hanging(calls), timeoutMs: 20 });
+  assert.ok(calls.length === 2 && calls.every((c) => c.init?.signal instanceof AbortSignal));
+  assert.equal(result.ok, true);
+  assert.equal(result.lines.filter((l) => /not checked/.test(l)).length, 2);
 });
 
 // the runner: file, summary, exit code
