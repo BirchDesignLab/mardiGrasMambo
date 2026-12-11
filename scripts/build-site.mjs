@@ -1,5 +1,7 @@
 // Builds the site into dist/. Run: npm run build
 //   node scripts/build-site.mjs [--flags=none|all|<name,name>]   (default MAMBO_FLAGS, else none)
+//   node scripts/build-site.mjs --preview <n>   a pull request preview: every flag on (--flags is ignored),
+//   no send addresses, a no-index header
 // The map file is not in the repo: cut it first with scripts/build-map-extract.mjs. Without it
 // the build still succeeds and says so; the page then shows routes in words only. The two web
 // fonts are not in the repo either: fetch them with scripts/fetch-fonts.mjs; without them the page
@@ -17,11 +19,23 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (...p) => readFileSync(join(root, ...p), "utf8");
 const BAND = join(root, ".cache", "map", "band");
 
+// --preview <n> or --preview=<n>: a positive integer, checked before anything is read or written.
+const argv = process.argv.slice(2);
+const pi = argv.findIndex((a) => a === "--preview" || a.startsWith("--preview="));
+let preview;
+if (pi >= 0) {
+  const raw = argv[pi].includes("=") ? argv[pi].slice("--preview=".length) : argv[pi + 1];
+  if (!/^[1-9][0-9]*$/.test(raw ?? "")) {
+    console.error("--preview needs a positive whole number (the pull request number)");
+    process.exit(1);
+  }
+  preview = { pr: Number(raw) };
+}
 // The flags first (data/flags.json): an unknown name stops the build before anything is read or written.
 const flagArg = process.argv.slice(2).find((a) => a.startsWith("--flags="))?.slice("--flags=".length);
 let flags;
 try {
-  flags = resolveFlags(readFlagList(JSON.parse(read("data", "flags.json"))), flagMode(flagArg, process.env));
+  flags = resolveFlags(readFlagList(JSON.parse(read("data", "flags.json"))), preview ? "all" : flagMode(flagArg, process.env));
 } catch (err) {
   console.error(err.message);
   process.exit(1);
@@ -106,6 +120,7 @@ const plan = planBuild({
   builtIso: new Date().toISOString(),
   commit,
   flags,
+  preview,
 });
 writeBuild(plan, join(root, "dist"));
 const bytes = [...plan.files.values()].reduce((n, t) => n + Buffer.byteLength(t), 0);
@@ -114,4 +129,5 @@ if (!hasMap) console.log("no map file found: built without the map (see scripts/
 if (!hasFonts) console.log("no fonts found: built without them, the page uses system fonts (see scripts/fetch-fonts.mjs)");
 console.log(`commit ${sha ?? "unknown"}${commit.dirty ? " (dirty)" : ""}`);
 const onNames = Object.keys(flags).filter((n) => flags[n]);
+if (preview) console.log(`preview of pull request ${preview.pr}: --flags ignored`);
 console.log(`flags on: ${onNames.length ? onNames.join(", ") : "none"}`);

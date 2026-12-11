@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, previewNote,
+  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, previewNote, previewNoteSafe,
 } from "../lib/views.mjs";
 import { makeOn } from "../lib/flags.mjs";
 
@@ -606,4 +606,12 @@ test("previewNote: only when preview-note is on; names the pull request when the
   assert.doesNotMatch(plain, /Pull request/);
   assert.match(previewNote({ on: makeOn({ "preview-note": true }), build: { preview: { pr: 12 } } }), /not the live page\. Pull request 12\.<\/p>/);
   assert.throws(() => previewNote({ on: makeOn({}), build: {} }), /preview-note/);
+});
+
+test("previewNoteSafe: a throwing flag lookup gives no bar and one warning", () => {
+  const warned = [];
+  const on = makeOn({});
+  assert.equal(previewNoteSafe({ on, build: {}, warn: (m) => warned.push(m) }), "");
+  assert.equal(warned.length, 1);
+  assert.match(previewNoteSafe({ on: makeOn({ "preview-note": true }), build: {} }), /Preview of/);
 });

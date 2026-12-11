@@ -339,3 +339,54 @@ test("resolveCommit: without env it reads git, clean or dirty", () => {
 test("resolveCommit: git missing gives no sha and not dirty", () => {
   assert.deepEqual(resolveCommit({ env: {}, git: fakeGit({}) }), { sha: null, dirty: false });
 });
+
+const HEADERS = "/*\n  Content-Security-Policy: {{csp}}\n  Referrer-Policy: no-referrer\n\n/sw.js\n  Cache-Control: no-cache\n";
+const withHeaders = (over = {}) => { const i = input(over); i.siteFiles["_headers"] = HEADERS; return i; };
+
+test("preview: build.json, flags, site.json and headers", () => {
+  const cfg = { name: "N", tagline: "T", origin: null, live: "https://api.example.org/", corrections: "https://r.example.org/", turnstileSiteKey: "k", timeZone: "America/Chicago" };
+  const p = planBuild(withHeaders({ siteConfig: cfg, flags: { a: false, b: false }, preview: { pr: 12 } }));
+  const b = JSON.parse(p.files.get("build.json"));
+  assert.deepEqual(b.preview, { pr: 12 });
+  assert.deepEqual(b.flags, { a: true, b: true });
+  const site = JSON.parse(p.files.get("data/site.json"));
+  assert.equal(site.live, null);
+  assert.equal(site.corrections, null);
+  assert.equal(site.turnstileSiteKey, null);
+  assert.equal(site.name, "N");
+  const h = p.files.get("_headers");
+  assert.match(h, /connect-src 'self';/);
+  assert.doesNotMatch(h, /api\.example\.org|r\.example\.org|challenges/);
+  assert.match(h, /^\/\*\n(  .*\n)*  X-Robots-Tag: noindex\n/m);
+  assert.equal(h.match(/X-Robots-Tag/g).length, 1);
+  assert.ok(h.indexOf("X-Robots-Tag") < h.indexOf("/sw.js"));
+});
+
+test("no preview: no preview key, no X-Robots-Tag", () => {
+  const p = planBuild(withHeaders({ flags: { a: false } }));
+  assert.ok(!("preview" in JSON.parse(p.files.get("build.json"))));
+  assert.doesNotMatch(p.files.get("_headers"), /X-Robots-Tag/);
+});
+
+test("the version and build.json do not depend on the key order of the flags", () => {
+  const a = planBuild(input({ flags: { b: true, a: false } }));
+  const b = planBuild(input({ flags: { a: false, b: true } }));
+  assert.equal(a.version, b.version);
+  assert.deepEqual(Object.keys(JSON.parse(a.files.get("build.json")).flags), ["a", "b"]);
+});
+
+test("--preview must be a positive integer; exits before writing dist", () => {
+  for (const bad of ["0", "-1", "x", "1.5", ""]) {
+    const r = spawnSync(process.execPath, [BUILD_SCRIPT, `--preview=${bad}`], { encoding: "utf8" });
+    assert.equal(r.status, 1, bad);
+    assert.match(r.stderr, /--preview/);
+    assert.doesNotMatch(r.stdout, /dist\//);
+  }
+});
+
+test("preview: the no-index line is added to a _headers file with CRLF line endings too", () => {
+  const i = input({ preview: { pr: 3 } });
+  i.siteFiles["_headers"] = HEADERS.replaceAll("\n", "\r\n");
+  const h = planBuild(i).files.get("_headers");
+  assert.match(h, /Referrer-Policy: no-referrer\r\n  X-Robots-Tag: noindex\r\n/);
+});
