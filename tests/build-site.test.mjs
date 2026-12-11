@@ -347,6 +347,9 @@ test("every relative href and src in index.html names a planned file", () => {
 test("a build from the real repo files succeeds", () => {
   const siteFiles = {};
   for (const n of ["index.html", "theme.js", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg"]) siteFiles[n] = read(`site/${n}`);
+  for (const n of readdirSync(new URL("../site/icons/", import.meta.url)).filter((f) => f.endsWith(".png"))) {
+    siteFiles[`icons/${n}`] = readFileSync(new URL(`../site/icons/${n}`, import.meta.url));
+  }
   const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, read(`lib/${n}`)]));
   const routeFeatures = {};
   for (const f of readdirSync(new URL("../data/routes/", import.meta.url)).filter((f) => f.endsWith(".geojson"))) {
