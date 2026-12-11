@@ -102,12 +102,12 @@ test("regionData: krewe cards and business entries go with their series; sources
 });
 
 test("regionRoutes: every route group any season of a series uses", () => {
-  const own = { ...data.events[0], seasons: { ...data.events[0].seasons, 2026: { runs: [run({ date: "2026-02-14" })], route: { status: "text", group: "g-old", note: "" } } } };
+  const own = { ...data.events[0], seasons: { 2026: { runs: [run({ date: "2026-02-14" })], route: { status: "text", group: "g-old", note: "" } }, 2027: { runs: [run()] } } };
   assert.deepEqual(Object.keys(regionRoutes({ g1: {}, g2: {}, "g-old": {} }, [own])), ["g1", "g-old"]);
 });
 
 test("regionRoutes: a season with no runs but its own route still counts", () => {
-  const own = { ...data.events[0], seasons: { ...data.events[0].seasons, 2028: { runs: [], route: { status: "text", group: "g-next", note: "" } } } };
+  const own = { ...data.events[0], seasons: { 2027: { runs: [run()] }, 2028: { runs: [], route: { status: "text", group: "g-next", note: "" } } } };
   assert.deepEqual(Object.keys(regionRoutes({ g1: {}, g2: {}, "g-next": {} }, [own])), ["g1", "g-next"]);
 });
 

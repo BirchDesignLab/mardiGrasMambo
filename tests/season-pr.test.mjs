@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { keepSeasonsFrom, dataChanges, checkedOnly, confirmedCount, newParadeCandidates, prBody, stateWords, MARKER } from "../lib/season-pr.mjs";
-import { slotDate } from "../lib/occurrences.mjs";
+import { slotDate, withRuns, writtenRuns } from "../lib/occurrences.mjs";
 import { model, region, run as builtRun, series, source } from "./fixtures/build.mjs";
 
 const SLOT = { type: "offset", days: -3 };
@@ -19,6 +19,13 @@ function fixture() {
   });
 }
 const events = (m) => m.regions["ms-coast"].events;
+// Sets fields on the first 2027 run of a series, or replaces that season's runs.
+const patch = (m, index, fields) => {
+  const runs = writtenRuns(events(m)[index], "2027");
+  Object.assign(runs[0], fields);
+  events(m)[index] = withRuns(events(m)[index], "2027", runs);
+};
+const setRuns = (m, index, runList) => { events(m)[index] = withRuns(events(m)[index], "2027", runList); };
 const NO_CHANGES = { entries: [], newParades: [], newSources: [] };
 
 test("keepSeasonsFrom drops readings for seasons already over, keeps failed sources as they are", () => {
@@ -36,8 +43,8 @@ test("dataChanges lists each changed run field with the sources the run now cite
   const before = fixture();
   const after = structuredClone(before);
   after.regions["ms-coast"].sources["city-2027"] = source({ name: "City page", kind: "city", url: "https://city.example/parades" });
-  Object.assign(events(after)[0].seasons["2027"].runs[0], { time: "18:30", evidence: "confirmed", sources: ["city-2027", "news-2027"], checked: "2026-12-10" });
-  events(after)[1].seasons["2027"] = { runs: [run({ evidence: "confirmed", sources: ["city-2027"], checked: "2026-12-10" })] };
+  patch(after, 0, { time: "18:30", evidence: "confirmed", sources: ["city-2027", "news-2027"], checked: "2026-12-10" });
+  setRuns(after, 1, [run({ evidence: "confirmed", sources: ["city-2027"], checked: "2026-12-10" })]);
   const c = dataChanges(before, after);
   assert.equal(c.entries.length, 2);
   const nep = c.entries.find((e) => e.id === "neptune");
@@ -53,7 +60,7 @@ test("dataChanges lists each changed run field with the sources the run now cite
 test("dataChanges compares every run field, a state included, and lists new series", () => {
   const before = fixture();
   const after = structuredClone(before);
-  Object.assign(events(after)[0].seasons["2027"].runs[0], { state: "cancelled", note: "Called off." });
+  patch(after, 0, { state: "cancelled", note: "Called off." });
   events(after).push(series({ id: "luna", name: "Luna parade", region: "ms-coast", place: "Biloxi", seasons: {} }));
   const c = dataChanges(before, after);
   assert.deepEqual(c.entries[0].fields.map((f) => [f.field, f.old, f.new]), [["state", "none", "cancelled"], ["note", "none", "Called off."]]);
@@ -63,7 +70,7 @@ test("dataChanges compares every run field, a state included, and lists new seri
 test("checkedOnly picks entries where only the checked day moved", () => {
   const before = fixture();
   const after = structuredClone(before);
-  events(after)[0].seasons["2027"].runs[0].checked = "2026-12-10";
+  patch(after, 0, { checked: "2026-12-10" });
   const [e] = dataChanges(before, after).entries;
   assert.equal(checkedOnly(e), true);
 });
@@ -72,8 +79,8 @@ test("confirmedCount counts the season through its occurrences, slot-only series
   const m = fixture();
   assert.deepEqual(confirmedCount(m, "2027").confirmed, 0);
   assert.equal(confirmedCount(m, "2027").total, 2);
-  events(m)[0].seasons["2027"].runs[0].evidence = "confirmed";
-  events(m)[1].seasons["2027"] = { runs: [run({ evidence: "confirmed", checked: "2026-12-10" })] };
+  patch(m, 0, { evidence: "confirmed" });
+  setRuns(m, 1, [run({ evidence: "confirmed", checked: "2026-12-10" })]);
   const c = confirmedCount(m, "2027");
   assert.equal(c.confirmed, 2);
   assert.match(prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed: c }), /Every parade this season is confirmed\./);
@@ -109,7 +116,7 @@ test("prBody says each changed run's state in plain words", () => {
     ["not-held", { date: null }, /\n {2}- Not rolling in 2027\.\n/],
   ]) {
     const after = structuredClone(before);
-    Object.assign(events(after)[0].seasons["2027"].runs[0], { state, ...extra });
+    patch(after, 0, { state, ...extra });
     const body = prBody({ read: "2026-12-10", year: "2027", changes: dataChanges(before, after), confirmed: confirmedCount(after, "2027") });
     assert.match(body, words, state);
   }
@@ -118,7 +125,7 @@ test("prBody says each changed run's state in plain words", () => {
 test("prBody: marker, changes with sources, held, candidates, unread, the CI note; no em dash", () => {
   const before = fixture();
   const after = structuredClone(before);
-  events(after)[0].seasons["2027"].runs[0].time = "18:30";
+  patch(after, 0, { time: "18:30" });
   const body = prBody({
     read: "2026-12-10",
     year: "2027",

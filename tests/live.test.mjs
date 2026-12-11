@@ -7,7 +7,7 @@ import {
   freshParking, poolSightings, validateParking, validateSighting,
 } from "../lib/live.mjs";
 import { addDays } from "../lib/calendars/dates.mjs";
-import { acceptsOn, slotDate } from "../lib/occurrences.mjs";
+import { acceptsOn, routeGroups, slotDate } from "../lib/occurrences.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { buildWorkerRules, workerRulesProblems } from "../lib/worker-data.mjs";
 import { frozenModel } from "./fixtures/model.mjs";
@@ -381,7 +381,7 @@ test("the committed worker/src/rules.json is current; a stale one is flagged", (
   const data = flat(readModel(fileURLToPath(root)));
   const routes = {};
   for (const s of data.events) {
-    for (const g of [s.route?.group, ...Object.values(s.seasons ?? {}).map((x) => x.route?.group)]) {
+    for (const g of routeGroups(s)) {
       if (g && !routes[g]) routes[g] = JSON.parse(read(`data/routes/${g}.geojson`));
     }
   }

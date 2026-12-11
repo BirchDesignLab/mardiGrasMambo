@@ -1,0 +1,22 @@
+{
+  "fx-after": [],
+  "fx-cancelled": [],
+  "fx-civil": [],
+  "fx-date": [],
+  "fx-december": [],
+  "fx-follows": [],
+  "fx-moved": [],
+  "fx-nearest": [],
+  "fx-not-held": [],
+  "fx-nth": [
+    "2026-01-17"
+  ],
+  "fx-offset": [
+    "2026-02-14"
+  ],
+  "fx-postponed": [],
+  "fx-retired": [
+    "2026-02-10"
+  ],
+  "fx-two": []
+}

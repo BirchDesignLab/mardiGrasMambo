@@ -100,6 +100,6 @@ test("trace-routes writes the ledger line when it keeps a line", () => {
 
 test("preview-routes reads seasons only through occurrences", () => {
   const src = readFileSync(new URL("../scripts/preview-routes.mjs", import.meta.url), "utf8");
-  assert.doesNotMatch(src, /\.seasons\b/);
+  assert.doesNotMatch(src, /\bseasons\b/);
   assert.match(src, /routeFor\(/);
 });

@@ -1,0 +1,65 @@
+{
+  "date": "2028-01-09",
+  "dateText": "Sun, Jan 9, 2028",
+  "count": 1,
+  "towns": [
+    "Gulfport"
+  ],
+  "summaryText": "1 parade in 1 town",
+  "timed": [],
+  "untimed": [
+    {
+      "id": "fx-date",
+      "name": "Krewe of Date",
+      "city": "Gulfport",
+      "date": "2028-01-09",
+      "time": null,
+      "timeIsUsual": false,
+      "status": "expected",
+      "reported": false,
+      "dateText": "Sun, Jan 9, 2028",
+      "shortDateText": "Sun, Jan 9",
+      "isFatTuesday": false,
+      "timeText": "Time not published",
+      "historicTimeText": null,
+      "statusLabel": "Expected",
+      "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+      "daysAway": 372,
+      "whenText": "In 372 days",
+      "sourceLinks": [],
+      "checkedText": null,
+      "checked": null,
+      "sources": [],
+      "note": "Expected from this parade's usual slot. Not yet published.",
+      "fatTuesdayOffset": -51,
+      "tags": [
+        "day"
+      ],
+      "counties": [
+        "A"
+      ],
+      "organiser": null,
+      "region": "fx",
+      "rollsBehind": null,
+      "followedBy": [],
+      "lastSeason": {
+        "year": 2027,
+        "dateText": "Sat, Jan 9, 2027",
+        "timeText": "Time not published",
+        "statusLabel": "Confirmed",
+        "sourceLinks": [
+          {
+            "name": "Org",
+            "url": "https://example.org/"
+          }
+        ],
+        "checkedText": "Wed, Dec 9, 2026"
+      },
+      "routeGroup": null,
+      "routeStatus": "none",
+      "routeNote": ""
+    }
+  ],
+  "axis": null,
+  "busy": false
+}

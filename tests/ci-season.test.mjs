@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { withRuns, writtenRuns } from "../lib/occurrences.mjs";
 import { loadAt, seasonMarkdown } from "../scripts/ci/season-report.mjs";
 import { notice, run, series, source } from "./fixtures/build.mjs";
+import { seasonLines } from "../scripts/season.mjs";
 import { calendar, gantt, pie, readiness, dataDiff, mermaidSafe, FAT_TUESDAY_MARK } from "../scripts/ci/season-lib.mjs";
 
 const rows = [
@@ -198,4 +199,22 @@ test("seasonMarkdown: the season's counts, and what a change does when a base is
   const changed = seasonMarkdown(here, [], "2026-12-11", { ref: "base", data: there, routes: [] });
   assert.match(changed, /### What this change does to the data\n\n- \*\*Alpha\*\* 2027: `2027-02-06 12:00 reported` → `2027-02-06 12:00 confirmed`/);
   assert.match(seasonMarkdown(here, [], "2026-12-11", { ref: "gone", error: "bad ref" }), /Could not read the data at `gone`: bad ref/);
+});
+
+test("a postponed run and a not-held run do not break the season report or the season script", () => {
+  const post = series({ id: "post", name: "Postponed parade", place: "Gulfport", seasons: { 2027: { runs: [run({ date: null, time: null, state: "postponed", movedFrom: "2027-02-05" })] } } });
+  const held = series({ id: "held", name: "Not held parade", place: "Pascagoula", seasons: { 2027: { runs: [run({ date: null, time: null, state: "not-held" })] } } });
+  const data = view([alpha(), post, held], [notice({ events: ["a"] })], { org: source() });
+
+  const md = seasonMarkdown(data, [], "2026-12-11");
+  assert.match(md, /\*\*2 parades\*\* in 2 towns/);
+  assert.match(md, /Postponed parade \(Gulfport\) :/);
+  assert.doesNotMatch(md, /Not held parade \(/);
+  assert.doesNotMatch(md, /null|undefined|NaN/);
+
+  const lines = seasonLines(data, "2027");
+  assert.match(lines.find((l) => l.includes("Postponed parade")), /^2027-02-05 {2}fri {2}--:-- {2}confirmed/);
+  assert.equal(lines.some((l) => l.includes("Not held parade") && /^\d{4}-/.test(l)), false);
+  assert.match(lines.find((l) => l.startsWith("2027:")), /^2027: 2 parades \(2 confirmed, 0 reported, 0 expected\), 2027-02-05 to 2027-02-06$/);
+  assert.equal(lines.some((l) => /null|undefined|NaN/.test(l)), false);
 });

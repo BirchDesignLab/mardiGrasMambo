@@ -1,0 +1,78 @@
+// CI: the rules the data model depends on.
+//   1. Nothing reads a series' `seasons` (or the legacy `years`) except through lib/occurrences.mjs,
+//      so every answer to "when" comes from one place.
+//   2. A route history file that exists on main is never deleted: a replaced line is kept.
+//   node scripts/ci/model-rules.mjs [--repo <dir>]
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+// A property read or a quoted index. The lookbehind keeps a spread of a local (`...seasons`) out.
+const READ = /(?<!\.)(\.|\?\.)(seasons|years)\b|\[\s*["'`](seasons|years)["'`]\s*\]/;
+const SCANNED = /^(lib|site|worker|scripts|tests)\/.*\.(mjs|js)$/;
+const ALLOWED = [
+  /^lib\/occurrences\.mjs$/,
+  /^lib\/check-data\.mjs$/,
+  /^scripts\/(migrations|data-fixes|research)\//,
+  /^tests\/(occurrences|check-data|migration)\.test\.mjs$/,
+  /^tests\/fixtures\//,
+];
+const HISTORY = "data/routes/history/";
+
+export const isAllowed = (file) => ALLOWED.some((re) => re.test(file));
+
+// The 1-based line numbers holding a read.
+export function findReads(text) {
+  const lines = [];
+  text.split("\n").forEach((line, i) => { if (READ.test(line)) lines.push(i + 1); });
+  return lines;
+}
+
+// "file:line" for each read in the scanned, not allowed files; `readFile(path)` gives a file's text.
+export function scanFiles(files, readFile) {
+  const hits = [];
+  for (const file of files) {
+    if (!SCANNED.test(file) || isAllowed(file)) continue;
+    for (const line of findReads(readFile(file))) hits.push(`${file}:${line}`);
+  }
+  return hits;
+}
+
+export const lostHistory = (before, after) => {
+  const kept = new Set(after);
+  return before.filter((f) => f.startsWith(HISTORY) && !kept.has(f));
+};
+
+const lines = (text) => text.split("\n").filter(Boolean);
+
+export function check(repo, log = console.log) {
+  const git = (...a) => execFileSync("git", ["-C", repo, ...a], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
+  const problems = [];
+  const files = lines(git("ls-files")).filter((f) => existsSync(join(repo, f)));
+  const hits = scanFiles(files, (f) => readFileSync(join(repo, f), "utf8"));
+  for (const hit of hits) problems.push(`${hit}: reads seasons or years directly; use lib/occurrences.mjs`);
+  log(`${files.filter((f) => SCANNED.test(f) && !isAllowed(f)).length} files read for direct seasons and years reads, ${hits.length} found`);
+
+  let base = null;
+  try {
+    git("rev-parse", "--verify", "-q", "origin/main");
+    base = git("merge-base", "origin/main", "HEAD").trim();
+  } catch { /* no origin/main here */ }
+  if (base === null) {
+    log("route history check skipped: origin/main is not available");
+  } else {
+    const lost = lostHistory(lines(git("ls-tree", "-r", "--name-only", base, "--", HISTORY)), lines(git("ls-tree", "-r", "--name-only", "HEAD", "--", HISTORY)));
+    for (const f of lost) problems.push(`${f}: a route history file that exists on main is missing`);
+    log(`route history: ${lost.length} files missing since main`);
+  }
+  return problems;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const i = process.argv.indexOf("--repo");
+  const repo = i > 0 ? resolve(process.argv[i + 1]) : fileURLToPath(new URL("../../", import.meta.url));
+  const problems = check(repo);
+  for (const p of problems) console.error(p);
+  process.exitCode = problems.length === 0 ? 0 : 1;
+}

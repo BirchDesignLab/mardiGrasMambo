@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//mambo//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:fx-after-2027@mambo
+DTSTAMP:20261210T120000Z
+DTSTART;VALUE=DATE:20270123
+SUMMARY:Expected: Krewe of After
+DESCRIPTION:Ocean Springs\nExpected: A news or tourism source gives this da
+ te. Not yet confirmed on the organiser's or the city's page.\nParades get 
+ moved and rained out: check the source on the day.\nOrg: https://example.o
+ rg/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/#/p/fx-after
+LOCATION:Ocean Springs
+END:VEVENT
+END:VCALENDAR

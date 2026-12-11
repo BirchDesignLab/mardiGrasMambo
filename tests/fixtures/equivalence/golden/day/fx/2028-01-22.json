@@ -1,0 +1,69 @@
+{
+  "date": "2028-01-22",
+  "dateText": "Sat, Jan 22, 2028",
+  "count": 1,
+  "towns": [
+    "Ocean Springs"
+  ],
+  "summaryText": "1 parade in 1 town",
+  "timed": [
+    {
+      "id": "fx-after",
+      "name": "Krewe of After",
+      "city": "Ocean Springs",
+      "date": "2028-01-22",
+      "time": "13:00",
+      "timeIsUsual": true,
+      "status": "expected",
+      "reported": false,
+      "dateText": "Sat, Jan 22, 2028",
+      "shortDateText": "Sat, Jan 22",
+      "isFatTuesday": false,
+      "timeText": "1:00 pm",
+      "historicTimeText": null,
+      "statusLabel": "Expected",
+      "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+      "daysAway": 385,
+      "whenText": "In 385 days",
+      "sourceLinks": [],
+      "checkedText": null,
+      "checked": null,
+      "sources": [],
+      "note": "Expected from this parade's usual slot. Not yet published.",
+      "fatTuesdayOffset": -38,
+      "tags": [
+        "day"
+      ],
+      "counties": [
+        "A"
+      ],
+      "organiser": null,
+      "region": "fx",
+      "rollsBehind": null,
+      "followedBy": [],
+      "lastSeason": {
+        "year": 2027,
+        "dateText": "Sat, Jan 23, 2027",
+        "timeText": "Time not published",
+        "statusLabel": "Expected",
+        "sourceLinks": [
+          {
+            "name": "Org",
+            "url": "https://example.org/"
+          }
+        ],
+        "checkedText": "Wed, Dec 9, 2026"
+      },
+      "routeGroup": null,
+      "routeStatus": "none",
+      "routeNote": "",
+      "position": 0
+    }
+  ],
+  "untimed": [],
+  "axis": {
+    "startHour": 13,
+    "endHour": 17
+  },
+  "busy": false
+}

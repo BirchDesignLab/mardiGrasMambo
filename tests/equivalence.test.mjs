@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { compareDirs, explain, formatDiff, summaryLine } from "../scripts/ci/equivalence/compare.mjs";
 import { exportRef } from "../scripts/ci/equivalence/export.mjs";
 import { gateWindow, seasonsFor } from "../scripts/ci/equivalence/vocabulary.mjs";
-import { pickAdapter } from "../scripts/ci/equivalence.mjs";
+import { checkFixtures, pickAdapter } from "../scripts/ci/equivalence.mjs";
 
 const base = join(tmpdir(), `mambo-eq-test-${process.pid}`);
 after(() => rmSync(base, { recursive: true, force: true }));
@@ -143,4 +143,42 @@ test("exportRef writes the ref's files and leaves the repository's index and sta
   writeFileSync(join(dir, "tree", "stale.txt"), "left from an earlier export\n");
   exportRef(tree, dir, { cwd: repo });
   assert.equal(existsSync(join(dir, "tree", "stale.txt")), false, "a second export starts from an empty folder");
+});
+
+test("check-fixtures: update writes the golden, a clean check passes, a changed line or a CRLF checkout is handled", async () => {
+  const golden = join(base, "golden");
+  const missing = await checkFixtures({ golden });
+  assert.equal(missing.code, 1);
+  assert.match(missing.lines.join("\n"), /no golden snapshot.*--update/);
+
+  const made = await checkFixtures({ golden, update: true });
+  assert.equal(made.code, 0, made.lines.join("\n"));
+  assert.ok(existsSync(join(golden, "current.json")));
+  const clean = await checkFixtures({ golden });
+  assert.equal(clean.code, 0, clean.lines.join("\n"));
+  assert.match(clean.lines.at(-1), /files compared, 0 differ \(0 explained, 0 unexplained\)/);
+
+  const page = join(golden, "html", "regions.html");
+  const text = readFileSync(page, "utf8");
+  writeFileSync(page, text.replaceAll("\n", "\r\n"));
+  assert.equal((await checkFixtures({ golden })).code, 0, "line ends alone are not a difference");
+
+  writeFileSync(page, text.replace(/<h1[^>]*>/, "<h1 class=\"changed\">"));
+  const changed = await checkFixtures({ golden });
+  assert.equal(changed.code, 1);
+  assert.match(changed.lines.join("\n"), /html\/regions\.html: line \d+/);
+  assert.match(changed.lines.at(-1), /1 differ \(0 explained, 1 unexplained\)/);
+
+  const again = await checkFixtures({ golden, update: true });
+  assert.equal(again.code, 0);
+  assert.equal(readFileSync(page, "utf8"), text);
+});
+
+test("check-fixtures reads the fixture's own routes and runs twice to the same bytes", async () => {
+  const a = join(base, "twice-a");
+  const b = join(base, "twice-b");
+  await checkFixtures({ golden: a, update: true });
+  await checkFixtures({ golden: b, update: true });
+  assert.deepEqual(compareDirs(a, b), []);
+  assert.match(readFileSync(join(a, "html", "card", "fx-offset.html"), "utf8"), /./, "the synthetic route draws a card");
 });

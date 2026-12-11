@@ -1,0 +1,14 @@
+{
+  "name": "Mardi Gras Mambo",
+  "shortName": "Mambo",
+  "tagline": "Every parade, made up for the test.",
+  "origin": "https://example.test",
+  "live": "https://api.example.test",
+  "corrections": null,
+  "turnstileSiteKey": null,
+  "timeZone": "America/Chicago",
+  "storagePrefix": "mambo-",
+  "calendars": ["carnival", "civil"],
+  "kinds": ["parade"],
+  "regions": ["fx"]
+}

@@ -7,13 +7,20 @@
 //   node scripts/ci/equivalence.mjs compare <before> <after> [--explained <file>] [--all]
 //     --explained: a JSON list of { "path": "<glob>", "reason": "<sentence>" }; exits 0 only when
 //     every difference is explained
+//   node scripts/ci/equivalence.mjs check-fixtures [--update]
+//     snapshot the small model in tests/fixtures/equivalence/model with the model adapter and compare it
+//     with the committed golden snapshot; --update rewrites the golden (after a change meant to alter
+//     the output). Needs no map files and no .cache.
 // <tmp> is the system temp folder. The export never touches this repository's index or working tree.
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { compareDirs, explain, filesIn, reportLines } from "./equivalence/compare.mjs";
 import { REPO, exportRef, revParse } from "./equivalence/export.mjs";
+
+export const FIXTURE_MODEL = join(REPO, "tests", "fixtures", "equivalence", "model");
+export const FIXTURE_GOLDEN = join(REPO, "tests", "fixtures", "equivalence", "golden");
 
 export const pickAdapter = (repoDir) => (existsSync(join(repoDir, "lib", "occurrences.mjs")) ? "model" : "legacy");
 
@@ -47,6 +54,40 @@ function summary(dir) {
   return [...[...counts].sort((a, b) => a[0].localeCompare(b[0])).map(([k, n]) => `${k}: ${n}`), `rows in the rows files: ${rows}`, `files: ${files.length}`];
 }
 
+// The fixture model's snapshot against the golden one. A checkout may give the golden files CRLF
+// line ends, and the calendar files carry them by rule, so both sides are compared as LF.
+// Returns { code, lines }.
+export async function checkFixtures({ update = false, golden = FIXTURE_GOLDEN, model = FIXTURE_MODEL, repo = REPO } = {}) {
+  const work = mkdtempSync(join(tmpdir(), "mambo-eq-fixtures-"));
+  try {
+    const now = join(work, "now");
+    await writeSnapshot(now, { repo, model });
+    if (update) {
+      rmSync(golden, { recursive: true, force: true });
+      cpSync(now, golden, { recursive: true });
+      return { code: 0, lines: [`golden updated: ${filesIn(golden).length} files in ${golden}`] };
+    }
+    if (!existsSync(join(golden, "current.json"))) {
+      return { code: 1, lines: [`no golden snapshot in ${golden}; run: node scripts/ci/equivalence.mjs check-fixtures --update`] };
+    }
+    const lf = (from, to) => {
+      for (const file of filesIn(from)) {
+        mkdirSync(dirname(join(to, file)), { recursive: true });
+        writeFileSync(join(to, file), readFileSync(join(from, file), "utf8").replaceAll("\r\n", "\n"));
+      }
+      return to;
+    };
+    const kept = lf(golden, join(work, "golden"));
+    const fresh = lf(now, join(work, "fresh"));
+    const diffs = compareDirs(kept, fresh);
+    const compared = new Set([...filesIn(kept), ...filesIn(fresh)]).size;
+    const explanation = explain(diffs, []);
+    return { code: explanation.unexplained.length === 0 ? 0 : 1, lines: reportLines(compared, diffs, explanation) };
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+
 function option(args, name) {
   const i = args.indexOf(name);
   if (i < 0) return undefined;
@@ -54,7 +95,7 @@ function option(args, name) {
   return args[i + 1];
 }
 
-const USAGE = "usage: equivalence.mjs baseline <ref> | snapshot <out> [--repo <dir>] [--model <dir>] | compare <before> <after> [--explained <file>] [--all]";
+const USAGE = "usage: equivalence.mjs baseline <ref> | snapshot <out> [--repo <dir>] [--model <dir>] | compare <before> <after> [--explained <file>] [--all] | check-fixtures [--update]";
 
 export async function main(argv) {
   const [cmd, first, second] = argv;
@@ -91,6 +132,11 @@ export async function main(argv) {
     const explanation = explain(diffs, explained);
     for (const line of reportLines(compared, diffs, explanation, { all: argv.includes("--all") })) console.log(line);
     return explanation.unexplained.length === 0 ? 0 : 1;
+  }
+  if (cmd === "check-fixtures" && (first === undefined || first === "--update")) {
+    const { code, lines } = await checkFixtures({ update: first === "--update" });
+    for (const line of lines) console.log(line);
+    return code;
   }
   console.error(USAGE);
   return 2;

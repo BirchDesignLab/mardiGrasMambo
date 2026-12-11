@@ -1,7 +1,8 @@
 // The snapshot of a tree that keeps the model (data/edition.json, data/regions/**). The tree's own
 // build makes the files a phone fetches (region data, slimmed routes, drive times, closures, the
 // regions list, route cards); each screen is then composed from them as site/app.mjs composes it,
-// with the tree's own modules. `model` reads the data from another folder (the test fixture).
+// with the tree's own modules. `model` reads the data (the model files, the traced routes, the drive
+// times and the closures) from another folder, the test fixture, and nothing of those from the tree.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -19,10 +20,14 @@ export async function snapshotFiles({ repo, model }) {
     ["view-model.mjs", "views.mjs", "regions.mjs", "map-data.mjs", "along.mjs", "links.mjs", "ics.mjs", "build-site.mjs", "occurrences.mjs", "data-files.mjs", "flags.mjs"].map(mod));
   const read = (...p) => readFileSync(join(repo, ...p), "utf8");
   const has = (...p) => existsSync(join(repo, ...p));
-  const all = files.flat(files.readModel(model ?? repo));
+  const dataRoot = model ?? repo;
+  const dataRead = (...p) => readFileSync(join(dataRoot, ...p), "utf8");
+  const dataHas = (...p) => existsSync(join(dataRoot, ...p));
+  const all = files.flat(files.readModel(dataRoot));
   const routeFeatures = {};
-  for (const f of readdirSync(join(repo, "data", "routes")).filter((n) => n.endsWith(".geojson")).sort()) {
-    routeFeatures[f.slice(0, -".geojson".length)] = JSON.parse(read("data", "routes", f));
+  const routesDir = join(dataRoot, "data", "routes");
+  for (const f of (existsSync(routesDir) ? readdirSync(routesDir) : []).filter((n) => n.endsWith(".geojson")).sort()) {
+    routeFeatures[f.slice(0, -".geojson".length)] = JSON.parse(dataRead("data", "routes", f));
   }
   // The live page's flags: every one off.
   const flags = has("data", "flags.json") ? flagsLib.resolveFlags(flagsLib.readFlagList(JSON.parse(read("data", "flags.json"))), "none") : {};
@@ -30,8 +35,8 @@ export async function snapshotFiles({ repo, model }) {
     siteFiles: Object.fromEntries(SITE_FILES.filter((n) => has("site", n)).map((n) => [n, read("site", n)])),
     libFiles: Object.fromEntries([...build.BROWSER_LIBS, ...(build.ADMIN_LIBS ?? [])].map((n) => [n, read("lib", n)])),
     model: all, routeFeatures, edition: all.edition, builtIso: STAMP, flags,
-    driveTimes: has("data", "drive-times.json") ? JSON.parse(read("data", "drive-times.json")) : undefined,
-    closures: has("data", "closures.json") ? JSON.parse(read("data", "closures.json")) : undefined,
+    driveTimes: dataHas("data", "drive-times.json") ? JSON.parse(dataRead("data", "drive-times.json")) : undefined,
+    closures: dataHas("data", "closures.json") ? JSON.parse(dataRead("data", "closures.json")) : undefined,
   });
   const fetched = (path) => (plan.files.has(path) ? JSON.parse(plan.files.get(path)) : null);
   const config = fetched("data/edition.json");
@@ -98,7 +103,7 @@ export async function snapshotFiles({ repo, model }) {
 
     for (const season of seasons) {
       const rows = rowsOf(season, PAGE_TODAY);
-      for (const row of rows) {
+      for (const row of firstOfEach(rows)) {
         put(FILES.parade(row.id, season), paradePage({ vm, views, mapData, config, data, routes, closures, rows, row, season }));
         // The page offers the single download only for a run with a day to add.
         if (!ics.canDownload || ics.canDownload(row)) put(FILES.ics(row.id, season), ics.paradeIcs(row, config, { stamp: STAMP }));
@@ -113,7 +118,7 @@ export async function snapshotFiles({ repo, model }) {
     }
 
     // The route card and window sign pages, for the newest season; the sign stands at the route's start.
-    for (const row of rowsOf(newest, PAGE_TODAY)) {
+    for (const row of firstOfEach(rowsOf(newest, PAGE_TODAY))) {
       const f = routes[row.routeGroup];
       if (!f) continue;
       put(FILES.card(row.id), views.cardView({ row, config }));
@@ -135,6 +140,12 @@ export async function snapshotFiles({ repo, model }) {
     put(FILES.gate(season), Object.fromEntries(byId.map((e) => [e.id, asked(e).filter((d) => occ.acceptsOn(e, d) !== null)])));
   }
   return out;
+}
+
+// A series with two runs in a season has two rows; the page opens the first, by date.
+function firstOfEach(rows) {
+  const seen = new Set();
+  return rows.filter((r) => !seen.has(r.id) && seen.add(r.id));
 }
 
 // The parade page as the page draws it: the map shown, no spot in the address, nothing kept on the

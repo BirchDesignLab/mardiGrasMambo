@@ -1,0 +1,69 @@
+{
+  "date": "2027-12-05",
+  "dateText": "Sun, Dec 5, 2027",
+  "count": 1,
+  "towns": [
+    "Gulfport"
+  ],
+  "summaryText": "1 parade in 1 town",
+  "timed": [
+    {
+      "id": "fx-december",
+      "name": "Krewe of December",
+      "city": "Gulfport",
+      "date": "2027-12-05",
+      "time": "17:00",
+      "timeIsUsual": true,
+      "status": "expected",
+      "reported": false,
+      "dateText": "Sun, Dec 5, 2027",
+      "shortDateText": "Sun, Dec 5",
+      "isFatTuesday": false,
+      "timeText": "5:00 pm",
+      "historicTimeText": null,
+      "statusLabel": "Expected",
+      "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+      "daysAway": 337,
+      "whenText": "In 337 days",
+      "sourceLinks": [],
+      "checkedText": null,
+      "checked": null,
+      "sources": [],
+      "note": "Expected from this parade's usual slot. Not yet published.",
+      "fatTuesdayOffset": -86,
+      "tags": [
+        "day"
+      ],
+      "counties": [
+        "A"
+      ],
+      "organiser": null,
+      "region": "fx",
+      "rollsBehind": null,
+      "followedBy": [],
+      "lastSeason": {
+        "year": 2027,
+        "dateText": "Sat, Dec 5, 2026",
+        "timeText": "5:00 pm",
+        "statusLabel": "Confirmed",
+        "sourceLinks": [
+          {
+            "name": "Org",
+            "url": "https://example.org/"
+          }
+        ],
+        "checkedText": "Wed, Dec 9, 2026"
+      },
+      "routeGroup": null,
+      "routeStatus": "none",
+      "routeNote": "",
+      "position": 0
+    }
+  ],
+  "untimed": [],
+  "axis": {
+    "startHour": 17,
+    "endHour": 21
+  },
+  "busy": false
+}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "sources": {
+    "org": {
+      "name": "Org",
+      "kind": "organiser",
+      "url": "https://example.org/",
+      "publisher": "example"
+    },
+    "news": {
+      "name": "News",
+      "kind": "news",
+      "url": "https://example.com/",
+      "publisher": "example"
+    }
+  }
+}

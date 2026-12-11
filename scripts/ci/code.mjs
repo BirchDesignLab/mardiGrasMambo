@@ -31,6 +31,8 @@ const STEPS = [
     } },
   { name: "Tests survive a weekly data change", cmd: ["scripts/ci/data-change-check.mjs"] },
   { name: "Parade data", cmd: ["scripts/check-data.mjs"] },
+  { name: "Model rules", cmd: ["scripts/ci/model-rules.mjs"] },
+  { name: "Equivalence on fixtures", cmd: ["scripts/ci/equivalence.mjs", "check-fixtures"] },
   { name: "Build", cmd: ["scripts/build-site.mjs"] },
   { name: "Public copy, every tracked file", cmd: ["scripts/check-public-copy.mjs", words, EMPTY_TREE] },
   { name: "Built site, go-live check", cmd: ["scripts/check-dist.mjs", words] },

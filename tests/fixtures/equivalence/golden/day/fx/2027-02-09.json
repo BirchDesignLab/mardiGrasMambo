@@ -1,0 +1,69 @@
+{
+  "date": "2027-02-09",
+  "dateText": "Tue, Feb 9, 2027",
+  "count": 0,
+  "towns": [],
+  "summaryText": "0 parades in 0 towns",
+  "timed": [],
+  "untimed": [],
+  "axis": null,
+  "busy": false,
+  "off": [
+    {
+      "id": "fx-cancelled",
+      "name": "Krewe of Cancelled",
+      "city": "Biloxi",
+      "date": "2027-02-09",
+      "time": "11:00",
+      "timeIsUsual": false,
+      "status": "confirmed",
+      "sources": [
+        "org"
+      ],
+      "checked": "2026-12-09",
+      "note": null,
+      "fatTuesdayOffset": 0,
+      "key": "fx-cancelled@2027-02-09",
+      "season": "2027",
+      "state": "cancelled",
+      "movedFrom": null,
+      "computed": false,
+      "index": 0,
+      "reported": false,
+      "dateText": "Tue, Feb 9, 2027",
+      "shortDateText": "Tue, Feb 9",
+      "isFatTuesday": true,
+      "timeText": "11:00 am",
+      "historicTimeText": null,
+      "statusLabel": "Confirmed",
+      "statusMeaning": "Read on the organiser's or the city's page.",
+      "daysAway": 38,
+      "whenText": "In 38 days",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026",
+      "tags": [
+        "day"
+      ],
+      "counties": [
+        "A"
+      ],
+      "organiser": null,
+      "region": "fx",
+      "rollsBehind": null,
+      "followedBy": [],
+      "lastSeason": null,
+      "routeGroup": null,
+      "routeStatus": "none",
+      "routeNote": "",
+      "rolling": false,
+      "stateWord": "Cancelled",
+      "stateLine": null,
+      "stateText": "Cancelled."
+    }
+  ]
+}

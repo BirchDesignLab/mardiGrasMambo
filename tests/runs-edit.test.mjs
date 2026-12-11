@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { followsFor, seasonsOf, writtenRuns } from "../lib/occurrences.mjs";
 import { readModel, writeModel } from "../lib/data-files.mjs";
 import {
   RUN_KEYS, cleanRun, putRun, setEvidence, setState, setChecked, setSources, recheck, ledgerLine, ledgerText, appendLedger,
@@ -93,8 +94,9 @@ test("putRun appends a run to an existing season: one run line, series key order
   assert.deepEqual(series, before);
   assert.equal(out.season, "2026");
   assert.deepEqual(Object.keys(out.series), SERIES_KEYS);
-  assert.deepEqual(Object.keys(out.series.seasons["2026"]), ["runs", "follows"]);
-  assert.deepEqual(out.series.seasons["2026"].runs, [before.seasons["2026"].runs[0], cleanRun(added)]);
+  assert.match(JSON.stringify(out.series), /"2026":\{"runs":\[.*\],"follows":"krewe-of-pretend"\}/);
+  assert.equal(followsFor(out.series, "2026"), "krewe-of-pretend");
+  assert.deepEqual(writtenRuns(out.series, "2026"), [writtenRuns(before, "2026")[0], cleanRun(added)]);
   assert.deepEqual(out.lines, [{
     at: ctx.at, kind: "series", id: "krewe-of-made-up", field: "run", from: null, to: cleanRun(added),
     sources: ["made-up-paper"], by: "made-up-script",
@@ -104,11 +106,12 @@ test("putRun appends a run to an existing season: one run line, series key order
 
 test("putRun creates a missing season and keeps seasons sorted by id", () => {
   const out = putRun(madeUp(), "2027", 0, run(), ctx);
-  assert.deepEqual(Object.keys(out.series.seasons), ["2026", "2027", "2028"]);
-  assert.deepEqual(out.series.seasons["2027"], { runs: [cleanRun(run())] });
+  assert.deepEqual(seasonsOf(out.series), ["2026", "2027", "2028"]);
+  assert.deepEqual(writtenRuns(out.series, "2027"), [cleanRun(run())]);
   assert.equal(out.lines.length, 1);
   const named = putRun({ ...madeUp(), seasons: { b: { runs: [run()] } } }, "a", 0, run(), ctx);
-  assert.deepEqual(Object.keys(named.series.seasons), ["a", "b"]);
+  assert.deepEqual(seasonsOf(named.series), ["a", "b"]);
+  assert.match(JSON.stringify(named.series), /"a":.*"b":/);
 });
 
 test("putRun replaces a run: one line per changed field in RUN_KEYS order", () => {
@@ -117,7 +120,7 @@ test("putRun replaces a run: one line per changed field in RUN_KEYS order", () =
   const next = run({ date: "2026-02-14", time: null, evidence: "reported", sources: ["made-up-radio"], note: "time to come" });
   const out = putRun(series, "2026", 0, next, ctx);
   assert.deepEqual(series, before);
-  assert.deepEqual(out.series.seasons["2026"].runs, [cleanRun(next)]);
+  assert.deepEqual(writtenRuns(out.series, "2026"), [cleanRun(next)]);
   assert.deepEqual(out.lines.map((l) => [l.field, l.from, l.to]), [
     ["time", "12:00", null],
     ["evidence", "confirmed", "reported"],
@@ -159,22 +162,22 @@ test("the setters change the run at index through putRun", () => {
   assert.deepEqual(ev.lines.map((l) => [l.field, l.from, l.to]), [["evidence", "confirmed", "reported"], ["sources", ["made-up-paper"], ["made-up-radio"]]]);
 
   const ch = setChecked(series, "2026", 0, "2026-12-11", ctx);
-  assert.deepEqual(ch.series.seasons["2026"].runs[0].checked, "2026-12-11");
+  assert.deepEqual(writtenRuns(ch.series, "2026")[0].checked, "2026-12-11");
   assert.deepEqual(ch.lines.map((l) => [l.field, l.from, l.to, l.sources]), [["checked", "2026-11-23", "2026-12-11", ["made-up-paper"]]]);
 
   const so = setSources(series, "2026", 0, ["made-up-paper", "made-up-radio"], ctx);
   assert.deepEqual(so.lines.map((l) => [l.field, l.to]), [["sources", ["made-up-paper", "made-up-radio"]]]);
 
   const moved = setState(series, "2026", 0, { state: "moved", date: "2026-02-15", movedFrom: "2026-02-14" }, ctx);
-  assert.deepEqual(moved.series.seasons["2026"].runs[0], run({ date: "2026-02-15", state: "moved", movedFrom: "2026-02-14" }));
+  assert.deepEqual(writtenRuns(moved.series, "2026")[0], run({ date: "2026-02-15", state: "moved", movedFrom: "2026-02-14" }));
   assert.deepEqual(moved.lines.map((l) => [l.field, l.from, l.to]), [["date", "2026-02-14", "2026-02-15"], ["state", null, "moved"], ["movedFrom", null, "2026-02-14"]]);
 
   const postponed = setState(series, "2026", 0, { state: "postponed", date: null, time: null, movedFrom: "2026-02-14" }, ctx);
-  assert.deepEqual(Object.keys(postponed.series.seasons["2026"].runs[0]), ["date", "time", "evidence", "state", "movedFrom", "sources", "checked"]);
+  assert.deepEqual(Object.keys(writtenRuns(postponed.series, "2026")[0]), ["date", "time", "evidence", "state", "movedFrom", "sources", "checked"]);
 
   for (const state of ["scheduled", undefined]) {
     const back = setState(moved.series, "2026", 0, { state, date: "2026-02-14" }, ctx);
-    assert.deepEqual(back.series.seasons["2026"].runs[0], run({ date: "2026-02-14" }));
+    assert.deepEqual(writtenRuns(back.series, "2026")[0], run({ date: "2026-02-14" }));
     assert.deepEqual(back.lines.map((l) => [l.field, l.from, l.to]), [["date", "2026-02-15", "2026-02-14"], ["state", "moved", null], ["movedFrom", "2026-02-14", null]]);
   }
 
@@ -190,7 +193,7 @@ test("recheck moves checked with no ledger line", () => {
   const series = madeUp();
   const before = structuredClone(series);
   const re = recheck(series, "2026", 0, "2026-12-11", ctx);
-  assert.equal(re.series.seasons["2026"].runs[0].checked, "2026-12-11");
+  assert.equal(writtenRuns(re.series, "2026")[0].checked, "2026-12-11");
   assert.deepEqual(re.lines, []);
   assert.deepEqual(series, before);
   assert.throws(() => recheck(series, "2027", 0, "2026-12-11", ctx), /no run/);
@@ -253,7 +256,7 @@ test("an edit to a real series leaves every other series byte-identical after wr
   const events = model.regions["ms-coast"].events;
   const at = 1;
   const target = events[at];
-  const season = Object.keys(target.seasons)[0];
+  const season = seasonsOf(target)[0];
   const { series, lines } = setChecked(target, season, 0, "2026-12-31", ctx);
   assert.deepEqual(lines.map((l) => [l.field, l.to]), [["checked", "2026-12-31"]]);
   const edited = { ...model, regions: { ...model.regions, "ms-coast": { ...model.regions["ms-coast"], events: events.with(at, series) } } };
@@ -275,8 +278,8 @@ test("an edit to a real series leaves every other series byte-identical after wr
 test("putRun with a real series' own run gives no lines and an equal series", () => {
   const model = readModel(repo);
   const target = model.regions["ms-coast"].events[0];
-  const season = Object.keys(target.seasons)[0];
-  const out = putRun(target, season, 0, target.seasons[season].runs[0], ctx);
+  const season = seasonsOf(target)[0];
+  const out = putRun(target, season, 0, writtenRuns(target, season)[0], ctx);
   assert.deepEqual(out.lines, []);
   assert.deepEqual(out.series, target);
 });

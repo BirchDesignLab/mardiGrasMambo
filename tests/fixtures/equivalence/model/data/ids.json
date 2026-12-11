@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "ids": [
+    {
+      "kind": "group",
+      "id": "fx-route",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "fx-closure-offset-2027",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "fx-tow-biloxi-2027",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-one",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "example",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "region",
+      "id": "fx",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-after",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-cancelled",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-civil",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-date",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-december",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-follows",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-moved",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-nearest",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-not-held",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-nth",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-offset",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-postponed",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-retired",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "fx-two",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "news",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "org",
+      "appeared": "2026-11-23"
+    }
+  ]
+}

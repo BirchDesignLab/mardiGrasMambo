@@ -1,0 +1,610 @@
+[
+  {
+    "id": "fx-december",
+    "name": "Krewe of December",
+    "city": "Gulfport",
+    "date": "2027-12-05",
+    "time": "17:00",
+    "timeIsUsual": true,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Sun, Dec 5, 2027",
+    "shortDateText": "Sun, Dec 5",
+    "isFatTuesday": false,
+    "timeText": "5:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 360,
+    "whenText": "In 360 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -86,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": {
+      "year": 2027,
+      "dateText": "Sat, Dec 5, 2026",
+      "timeText": "5:00 pm",
+      "statusLabel": "Confirmed",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026"
+    },
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-date",
+    "name": "Krewe of Date",
+    "city": "Gulfport",
+    "date": "2028-01-09",
+    "time": null,
+    "timeIsUsual": false,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Sun, Jan 9, 2028",
+    "shortDateText": "Sun, Jan 9",
+    "isFatTuesday": false,
+    "timeText": "Time not published",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 395,
+    "whenText": "In 395 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -51,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": {
+      "year": 2027,
+      "dateText": "Sat, Jan 9, 2027",
+      "timeText": "Time not published",
+      "statusLabel": "Confirmed",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026"
+    },
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-nth",
+    "name": "Krewe of Nth",
+    "city": "Ocean Springs",
+    "date": "2028-01-15",
+    "time": "13:00",
+    "timeIsUsual": true,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Sat, Jan 15, 2028",
+    "shortDateText": "Sat, Jan 15",
+    "isFatTuesday": false,
+    "timeText": "1:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 401,
+    "whenText": "In 401 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -45,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": {
+      "year": 2026,
+      "dateText": "Sat, Jan 17, 2026",
+      "timeText": "1:00 pm",
+      "statusLabel": "Confirmed",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026"
+    },
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-after",
+    "name": "Krewe of After",
+    "city": "Ocean Springs",
+    "date": "2028-01-22",
+    "time": "13:00",
+    "timeIsUsual": true,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Sat, Jan 22, 2028",
+    "shortDateText": "Sat, Jan 22",
+    "isFatTuesday": false,
+    "timeText": "1:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 408,
+    "whenText": "In 408 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -38,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": {
+      "year": 2027,
+      "dateText": "Sat, Jan 23, 2027",
+      "timeText": "Time not published",
+      "statusLabel": "Expected",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026"
+    },
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-nearest",
+    "name": "Krewe of Nearest",
+    "city": "Gulfport",
+    "date": "2028-01-30",
+    "time": null,
+    "timeIsUsual": false,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Sun, Jan 30, 2028",
+    "shortDateText": "Sun, Jan 30",
+    "isFatTuesday": false,
+    "timeText": "Time not published",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 416,
+    "whenText": "In 416 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -30,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": null,
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-postponed",
+    "name": "Krewe of Postponed",
+    "city": "Ocean Springs",
+    "date": "2028-02-25",
+    "time": "10:00",
+    "timeIsUsual": true,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Fri, Feb 25, 2028",
+    "shortDateText": "Fri, Feb 25",
+    "isFatTuesday": false,
+    "timeText": "10:00 am",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 442,
+    "whenText": "In 442 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -4,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": {
+      "year": 2027,
+      "dateText": "undefined, undefined NaN, NaN",
+      "timeText": "Time not published",
+      "statusLabel": "Confirmed",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026"
+    },
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-moved",
+    "name": "Krewe of Moved",
+    "city": "Gulfport",
+    "date": "2028-02-25",
+    "time": "13:00",
+    "timeIsUsual": true,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Fri, Feb 25, 2028",
+    "shortDateText": "Fri, Feb 25",
+    "isFatTuesday": false,
+    "timeText": "1:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 442,
+    "whenText": "In 442 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -4,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": {
+      "year": 2027,
+      "dateText": "Sun, Feb 7, 2027",
+      "timeText": "1:00 pm",
+      "statusLabel": "Confirmed",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026"
+    },
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-offset",
+    "name": "Krewe of Offset",
+    "city": "Biloxi",
+    "date": "2028-02-26",
+    "time": "12:00",
+    "timeIsUsual": true,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Sat, Feb 26, 2028",
+    "shortDateText": "Sat, Feb 26",
+    "isFatTuesday": false,
+    "timeText": "12:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 443,
+    "whenText": "In 443 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -3,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": "Krewe One",
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [
+      {
+        "id": "fx-follows",
+        "name": "Krewe of Followers"
+      }
+    ],
+    "lastSeason": {
+      "year": 2027,
+      "dateText": "Sat, Feb 6, 2027",
+      "timeText": "12:00 pm",
+      "statusLabel": "Confirmed",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026"
+    },
+    "routeGroup": "fx-route",
+    "routeStatus": "map-seen",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-follows",
+    "name": "Krewe of Followers",
+    "city": "Biloxi",
+    "date": "2028-02-26",
+    "time": "14:30",
+    "timeIsUsual": true,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Sat, Feb 26, 2028",
+    "shortDateText": "Sat, Feb 26",
+    "isFatTuesday": false,
+    "timeText": "2:30 pm",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 443,
+    "whenText": "In 443 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -3,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": {
+      "id": "fx-offset",
+      "name": "Krewe of Offset"
+    },
+    "followedBy": [],
+    "lastSeason": {
+      "year": 2027,
+      "dateText": "Sat, Feb 6, 2027",
+      "timeText": "2:30 pm",
+      "statusLabel": "Confirmed",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026"
+    },
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-two",
+    "name": "Krewe of Two Runs",
+    "city": "Biloxi",
+    "date": "2028-02-26",
+    "time": "18:00",
+    "timeIsUsual": true,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Sat, Feb 26, 2028",
+    "shortDateText": "Sat, Feb 26",
+    "isFatTuesday": false,
+    "timeText": "6:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 443,
+    "whenText": "In 443 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -3,
+    "tags": [
+      "night"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": {
+      "year": 2027,
+      "dateText": "Sat, Feb 6, 2027",
+      "timeText": "6:00 pm",
+      "statusLabel": "Confirmed",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026"
+    },
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-not-held",
+    "name": "Krewe of Not Held",
+    "city": "Gulfport",
+    "date": "2028-02-27",
+    "time": "15:00",
+    "timeIsUsual": true,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Sun, Feb 27, 2028",
+    "shortDateText": "Sun, Feb 27",
+    "isFatTuesday": false,
+    "timeText": "3:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 444,
+    "whenText": "In 444 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -2,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": {
+      "year": 2027,
+      "dateText": "undefined, undefined NaN, NaN",
+      "timeText": "Time not published",
+      "statusLabel": "Confirmed",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026"
+    },
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-cancelled",
+    "name": "Krewe of Cancelled",
+    "city": "Biloxi",
+    "date": "2028-02-29",
+    "time": "11:00",
+    "timeIsUsual": true,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Tue, Feb 29, 2028",
+    "shortDateText": "Tue, Feb 29",
+    "isFatTuesday": true,
+    "timeText": "11:00 am",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 446,
+    "whenText": "In 446 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": 0,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": {
+      "year": 2027,
+      "dateText": "Tue, Feb 9, 2027",
+      "timeText": "11:00 am",
+      "statusLabel": "Confirmed",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026"
+    },
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  }
+]

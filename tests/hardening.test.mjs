@@ -12,6 +12,7 @@ import { resolveSlot } from "../lib/calendars/slots.mjs";
 import { checkData } from "../lib/check-data.mjs";
 import { seasonRows, summary } from "../lib/season.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
+import { withRuns, writtenRuns } from "../lib/occurrences.mjs";
 import { formatJson } from "../lib/format-data.mjs";
 import { model } from "./fixtures/build.mjs";
 import { MODEL_ROOT } from "./fixtures/model.mjs";
@@ -31,7 +32,11 @@ function has(mutate, where, expected) {
 }
 
 const p1 = (m) => m.regions.r.events[0];
-const run2027 = (m) => p1(m).seasons["2027"].runs[0];
+const editRun2027 = (m, fields) => {
+  const runs = writtenRuns(p1(m), "2027");
+  Object.assign(runs[0], fields);
+  m.regions.r.events[0] = withRuns(p1(m), "2027", runs);
+};
 
 test("dates: impossible calendar dates are refused", () => {
   assert.throws(() => addDays("2026-02-30", 0), /invalid ISO date/);
@@ -49,18 +54,15 @@ test("dates: a bad year is named as a bad year", () => {
 test("checker: prototype names are not organisers, places or sources", () => {
   has((m) => { p1(m).organiser = "__proto__"; }, "p1", "unknown organiser");
   has((m) => { p1(m).organiser = "constructor"; }, "p1", "unknown organiser");
-  has((m) => { run2027(m).sources = ["__proto__"]; }, "p1", "unknown source");
-  has((m) => { run2027(m).sources = ["toString"]; }, "p1", "unknown source");
+  has((m) => editRun2027(m, { sources: ["__proto__"] }), "p1", "unknown source");
+  has((m) => editRun2027(m, { sources: ["toString"] }), "p1", "unknown source");
   has((m) => { m.regions.r.sources.org.publisher = "toString"; }, "sources.org", "unknown publisher");
 });
 
 test("checker: an empty slotException does not silence slot agreement", () => {
   for (const bad of ["", "   ", null, false, 0, true]) {
-    has((m) => {
-      run2027(m).date = "2027-02-07";
-      run2027(m).slotException = bad;
-    }, "p1", "does not match slot");
-    has((m) => { run2027(m).slotException = bad; }, "p1", "slotException must be");
+    has((m) => editRun2027(m, { date: "2027-02-07", slotException: bad }), "p1", "does not match slot");
+    has((m) => editRun2027(m, { slotException: bad }), "p1", "slotException must be");
   }
 });
 
@@ -73,7 +75,7 @@ test("checker: region entries need a name and counties", () => {
 });
 
 test("checker: stray text in a series is reported under the series id", () => {
-  has((m) => { run2027(m).note = "a \u2014 b"; }, "p1", "em dash");
+  has((m) => editRun2027(m, { note: "a \u2014 b" }), "p1", "em dash");
 });
 
 // A copy of the frozen model in a temp folder, for the script to read.

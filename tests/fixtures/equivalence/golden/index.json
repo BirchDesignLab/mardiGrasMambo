@@ -1,0 +1,31 @@
+{
+  "season": "2027",
+  "regions": [
+    {
+      "id": "fx",
+      "slug": "fx",
+      "name": "Fixture Coast",
+      "shortName": "the Fixture Coast",
+      "title": "Every parade on the Fixture Coast",
+      "count": 12,
+      "first": "2026-12-05",
+      "last": "2027-02-13",
+      "map": false
+    }
+  ],
+  "index": {
+    "fx-offset": "fx",
+    "fx-follows": "fx",
+    "fx-date": "fx",
+    "fx-nth": "fx",
+    "fx-nearest": "fx",
+    "fx-after": "fx",
+    "fx-moved": "fx",
+    "fx-cancelled": "fx",
+    "fx-postponed": "fx",
+    "fx-not-held": "fx",
+    "fx-retired": "fx",
+    "fx-two": "fx",
+    "fx-december": "fx"
+  }
+}
