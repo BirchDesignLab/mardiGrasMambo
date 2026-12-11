@@ -374,7 +374,7 @@ To rename a series, change its `id`, put the old id in its `was`, and add an ent
 {"at": "2026-12-17T14:02:11Z", "kind": "series", "id": "gcca", "field": "2027 run 0 evidence", "from": "reported", "to": "confirmed", "sources": ["gcca-2027"], "by": "agree-sources"}
 ```
 
-The keys are exactly those, in that order. `kind` is `series`, `group` or `notice`, and the id must be in `data/ids.json`. The checker validates each line. A change a person makes through a pull request has its record in git, so the ledger is for what a script did.
+A moved `checked` date writes no line: reading a source again is not a change. The keys are exactly those, in that order. `kind` is `series`, `group` or `notice`, and the id must be in `data/ids.json`. The checker validates each line. A change a person makes through a pull request has its record in git, so the ledger is for what a script did.
 
 ## `data/routes/` and its history
 
