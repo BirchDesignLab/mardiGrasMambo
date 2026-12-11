@@ -154,6 +154,10 @@ test("shouldOpen: with the refresh on, checked-only entries open on days 1 to 7 
   }
 });
 
+test("shouldOpen: with the refresh off, checked-only entries never open", () => {
+  for (const today of ["2026-12-01", "2027-01-03", "2027-02-04"]) assert.deepEqual(shouldOpen({ changes: { ...none, entries: [moved] }, today, refresh: false }), { open: false }, today);
+});
+
 test("shouldOpen: no entries at all opens nothing, whatever the day", () => {
   for (const today of ["2026-12-01", "2027-01-03", "2027-03-01", "2027-07-20"]) assert.deepEqual(shouldOpen({ changes: none, today, refresh: true }), { open: false }, today);
 });
