@@ -1,0 +1,123 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { UNCACHED, mapPackName, needsFor, packOf, planPacks } from "../lib/packs.mjs";
+
+const sha = (b) => createHash("sha256").update(b).digest("hex");
+
+test("packOf: each row of the table", () => {
+  const rows = [
+    ["data/r/ms-coast/events.json", "region:ms-coast"],
+    ["data/r/la-nola/routes.json", "region:la-nola"],
+    ["data/r/al-mobile/drive-times.json", "region:al-mobile"],
+    ["data/r/ms-coast/closures.json", "region:ms-coast"],
+    ["map/g/biloxi-main.1a2b3c4d.pmtiles", "map:biloxi-main"],
+    ["map.mjs", "mapcode"],
+    ["vendor/maplibre/maplibre-gl.mjs", "mapcode"],
+    ["map/layers-light.json", "mapcode"],
+    ["map/layers-dark.json", "mapcode"],
+    ["map/no-fflate.mjs", "mapcode"],
+    ["admin/app.mjs", "admin"],
+    ["admin/lib/admin.mjs", "admin"],
+    ["card/p1.svg", UNCACHED],
+    ["fonts/OFL-hepta-slab.txt", UNCACHED],
+    ["fonts/OFL-archivo.txt", UNCACHED],
+    ["_headers", UNCACHED],
+    ["p/x/index.html", UNCACHED],
+    ["feed/all.json", UNCACHED],
+    ["embed/x.html", UNCACHED],
+    ["sitemap.xml", UNCACHED],
+    ["build.json", UNCACHED],
+    ["sw.js", UNCACHED],
+    ["index.html", "core"],
+    ["app.css", "core"],
+    ["app.mjs", "core"],
+    ["theme.js", "core"],
+    ["lib/views.mjs", "core"],
+    ["data/regions.json", "core"],
+    ["data/edition.json", "core"],
+    ["fonts/hepta-slab-900.woff2", "core"],
+    ["icons/icon-192.png", "core"],
+    ["coast/index.html", "core"],
+    ["manifest.webmanifest", "core"],
+    ["something-new.txt", "core"],
+  ];
+  for (const [path, pack] of rows) assert.equal(packOf(path), pack, path);
+});
+
+test("packOf: a name under map/g/ that is not <group>.<8 hex>.pmtiles throws", () => {
+  for (const bad of ["map/g/biloxi-main.pmtiles", "map/g/biloxi-main.1a2b3c.pmtiles", "map/g/biloxi-main.1A2B3C4D.pmtiles", "map/g/x.1a2b3c4d.json", "map/g/sub/x.1a2b3c4d.pmtiles", "map/g/.1a2b3c4d.pmtiles"]) {
+    assert.throws(() => packOf(bad), /map\/g\//, bad);
+  }
+});
+
+test("mapPackName: group and the first 8 hex of the bytes' SHA-256", () => {
+  const bytes = Buffer.from([1, 2, 3, 4]);
+  assert.equal(mapPackName("biloxi-main", bytes), `map/g/biloxi-main.${sha(bytes).slice(0, 8)}.pmtiles`);
+  assert.equal(packOf(mapPackName("biloxi-main", bytes)), "map:biloxi-main");
+});
+
+test("planPacks: [path, sha256, bytes] per file, sorted, text counted as UTF-8", () => {
+  const bin = Buffer.from([0, 1, 2, 255]);
+  const files = new Map([
+    ["index.html", "<p>café</p>"],
+    ["app.mjs", "export {};\n"],
+    ["data/r/r1/events.json", "{}"],
+    ["map/layers-light.json", "{}"],
+    ["map/g/g1.00000000.pmtiles", bin],
+    ["admin/app.mjs", "x"],
+  ]);
+  const { packs } = planPacks(files);
+  assert.deepEqual(Object.keys(packs), ["admin", "core", "map:g1", "mapcode", "region:r1"]);
+  assert.deepEqual(packs.core.files, [["app.mjs", sha("export {};\n"), 11], ["index.html", sha("<p>café</p>"), Buffer.byteLength("<p>café</p>")]]);
+  assert.equal(packs.core.files[1][2], 12, "the e acute is two bytes");
+  assert.deepEqual(packs["map:g1"].files, [["map/g/g1.00000000.pmtiles", sha(bin), 4]]);
+  assert.deepEqual(packs["region:r1"].files, [["data/r/r1/events.json", sha("{}"), 2]]);
+});
+
+test("planPacks: every cached path once; build.json, sw.js and the uncached never appear", () => {
+  const files = new Map([
+    ["index.html", "a"], ["build.json", "{}"], ["sw.js", "w"], ["card/p1.svg", "<svg/>"], ["_headers", "h"],
+    ["p/x/index.html", "p"], ["fonts/OFL-archivo.txt", "t"], ["lib/x.mjs", "y"], ["vendor/a.mjs", "v"],
+  ]);
+  const { packs } = planPacks(files);
+  const listed = Object.values(packs).flatMap((p) => p.files.map(([path]) => path));
+  assert.deepEqual([...listed].sort(), ["index.html", "lib/x.mjs", "vendor/a.mjs"]);
+  assert.equal(new Set(listed).size, listed.length);
+  for (const path of files.keys()) assert.equal(listed.includes(path), packOf(path) !== UNCACHED, path);
+});
+
+const packsOf = (...ids) => Object.fromEntries(ids.map((id) => [id, { files: [] }]));
+
+test("needsFor: a map pack for a group adds the pack and the map code", () => {
+  const series = [{ id: "p1", region: "ms-coast" }, { id: "p2", region: "ms-coast" }];
+  const groups = { p1: ["biloxi-main"], p2: [] };
+  const needs = needsFor({ series, routeGroupOf: (s) => groups[s.id], packs: packsOf("core", "region:ms-coast", "map:biloxi-main", "mapcode") });
+  assert.deepEqual(needs, { p1: ["region:ms-coast", "map:biloxi-main", "mapcode"], p2: ["region:ms-coast"] });
+});
+
+test("needsFor: a group with no pack needs only the region; every group with a pack is listed", () => {
+  const series = [{ id: "p1", region: "r" }, { id: "p2", region: "r" }];
+  const groups = { p1: ["no-pack"], p2: ["g-b", "no-pack", "g-a"] };
+  const needs = needsFor({ series, routeGroupOf: (s) => groups[s.id], packs: packsOf("region:r", "map:g-a", "map:g-b", "mapcode") });
+  assert.deepEqual(needs, { p1: ["region:r"], p2: ["region:r", "map:g-a", "map:g-b", "mapcode"] });
+});
+
+test("needsFor: no group at all, or no map packs in the build, needs only the region", () => {
+  const series = [{ id: "p1", region: "r" }];
+  assert.deepEqual(needsFor({ series, routeGroupOf: () => [], packs: packsOf("region:r") }), { p1: ["region:r"] });
+  assert.deepEqual(needsFor({ series, routeGroupOf: () => ["g"], packs: packsOf("region:r") }), { p1: ["region:r"] });
+  assert.deepEqual(needsFor({ series, routeGroupOf: () => undefined, packs: packsOf("region:r") }), { p1: ["region:r"] });
+});
+
+test("needsFor: a map pack with no mapcode pack in the build throws", () => {
+  assert.throws(() => needsFor({ series: [{ id: "p1", region: "r" }], routeGroupOf: () => ["g"], packs: packsOf("region:r", "map:g") }), /mapcode/);
+  assert.throws(() => needsFor({ series: [], routeGroupOf: () => [], packs: packsOf("map:g") }), /mapcode/);
+});
+
+test("needsFor: keys are sorted by series id and core is never listed", () => {
+  const series = [{ id: "z", region: "r" }, { id: "a", region: "r" }];
+  const needs = needsFor({ series, routeGroupOf: () => [], packs: packsOf("core", "region:r") });
+  assert.deepEqual(Object.keys(needs), ["a", "z"]);
+  for (const list of Object.values(needs)) assert.ok(!list.includes("core"));
+});

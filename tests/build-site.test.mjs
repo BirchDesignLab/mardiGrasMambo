@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { BROWSER_LIBS, planBuild, resolveCommit } from "../lib/build-site.mjs";
+import { UNCACHED, mapPackName, packOf } from "../lib/packs.mjs";
 import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { withRuns } from "../lib/occurrences.mjs";
@@ -24,7 +25,7 @@ function input(over = {}) {
       "app.css": "body{margin:0}",
       "app.mjs": "export {};",
       "sw.js": `const VERSION = /*VERSION*/;
-const PRECACHE = /*PRECACHE*/;
+const PREFIX = /*PREFIX*/;
 `,
       "manifest.webmanifest": JSON.stringify({ start_url: "./", display: "standalone", icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml" }] }),
       "icon.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3"/></svg>`,
@@ -50,10 +51,112 @@ test("output paths", () => {
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
-  assert.deepEqual(b, { version, built: "2026-11-23T12:00:00.000Z", map: false, maps: [], commit: null, dirty: null, flags: {} });
-  const withMap = JSON.parse(planBuild(input({ extraFiles: { "map/region-r1.pmtiles": Buffer.from([1, 2, 3]) } })).files.get("build.json"));
-  assert.equal(withMap.map, true);
-  assert.deepEqual(withMap.maps, ["r1"]);
+  assert.deepEqual(Object.keys(b), ["version", "built", "commit", "dirty", "flags", "packs", "needs"]);
+  assert.deepEqual({ ...b, packs: null }, { version, built: "2026-11-23T12:00:00.000Z", commit: null, dirty: null, flags: {}, packs: null, needs: { p1: ["region:r1"] } });
+  assert.ok(!("map" in b) && !("maps" in b));
+  assert.deepEqual(Object.keys(b.packs), ["core", "region:r1"]);
+});
+
+const packsOfBuild = (files) => JSON.parse(files.get("build.json")).packs;
+
+test("build.json lists every cached file in exactly one pack, with its hash and size", () => {
+  const { files } = planBuild(input());
+  const listed = new Map();
+  for (const [id, pack] of Object.entries(packsOfBuild(files))) {
+    for (const [path, hash, bytes] of pack.files) {
+      assert.ok(!listed.has(path), `${path} is in two packs`);
+      listed.set(path, id);
+      assert.equal(packOf(path), id, path);
+      const body = files.get(path);
+      assert.equal(hash, createHash("sha256").update(body).digest("hex"), path);
+      assert.equal(bytes, typeof body === "string" ? Buffer.byteLength(body) : body.length, path);
+    }
+    assert.deepEqual(pack.files.map((f) => f[0]), pack.files.map((f) => f[0]).sort(), `${id} is sorted`);
+  }
+  for (const path of files.keys()) assert.equal(listed.has(path), packOf(path) !== UNCACHED, path);
+  assert.ok(!listed.has("build.json") && !listed.has("sw.js") && !listed.has("card/p1.svg"));
+  assert.equal(listed.get("data/regions.json"), "core");
+  assert.equal(listed.get("one/index.html"), "core");
+  assert.equal(listed.get("data/r/r1/events.json"), "region:r1");
+});
+
+test("version does not move with built or commit, and does with any packed file", () => {
+  const a = planBuild(input());
+  assert.equal(planBuild(input({ builtIso: "2027-01-01T00:00:00.000Z" })).version, a.version);
+  assert.equal(planBuild(input({ commit: { sha: "c".repeat(40), dirty: true } })).version, a.version);
+  const changed = input();
+  changed.libFiles["ics.mjs"] += "export const y = 1;\n";
+  assert.notEqual(planBuild(changed).version, a.version);
+  const withPack = input({ mapPacks: { "a-group": Buffer.from([1]) }, mapLibraryFiles: { "vendor/x.mjs": "x" } });
+  const other = input({ mapPacks: { "a-group": Buffer.from([2]) }, mapLibraryFiles: { "vendor/x.mjs": "x" } });
+  assert.notEqual(planBuild(withPack).version, planBuild(other).version);
+  assert.notEqual(planBuild(withPack).version, a.version);
+});
+
+test("sw.js: the version and the edition's prefix, no marker left, the same for builds that differ only in built", () => {
+  const a = planBuild(input());
+  const sw = a.files.get("sw.js");
+  assert.ok(sw.includes(JSON.stringify(a.version)));
+  assert.ok(sw.includes(JSON.stringify(input().edition.storagePrefix)));
+  assert.ok(!sw.includes("/*"));
+  const other = planBuild(input({ builtIso: "2027-03-03T00:00:00.000Z", commit: { sha: "d".repeat(40), dirty: false } }));
+  assert.equal(other.files.get("sw.js"), sw);
+  const prefixed = input();
+  prefixed.edition = { ...prefixed.edition, storagePrefix: "other-" };
+  assert.ok(planBuild(prefixed).files.get("sw.js").includes('"other-"'));
+});
+
+test("sw.js: a missing storagePrefix stops the build", () => {
+  const i = input();
+  delete i.edition.storagePrefix;
+  assert.throws(() => planBuild(i), /storagePrefix/);
+});
+
+test("mapPacks: each group at its hashed name in its pack, the map library with the map code; regions.json marks the region", () => {
+  const bytes = Buffer.from([9, 8, 7]);
+  const lib = { "vendor/maplibre/maplibre-gl.mjs": "export {};\n", "map/layers-light.json": "{}", "map/no-fflate.mjs": "export {};\n" };
+  const { files } = planBuild(input({ mapPacks: { "a-group": bytes }, mapLibraryFiles: lib }));
+  const name = mapPackName("a-group", bytes);
+  assert.deepEqual(files.get(name), bytes);
+  const b = JSON.parse(files.get("build.json"));
+  assert.deepEqual(b.packs["map:a-group"].files.map((f) => f[0]), [name]);
+  assert.deepEqual(b.packs.mapcode.files.map((f) => f[0]), ["map/layers-light.json", "map/no-fflate.mjs", "vendor/maplibre/maplibre-gl.mjs"]);
+  assert.deepEqual(b.needs, { p1: ["region:r1", "map:a-group", "mapcode"] });
+  const idx = JSON.parse(files.get("data/regions.json"));
+  assert.deepEqual(idx.regions.map((r) => [r.id, r.map]), [["r1", true], ["r2", false]]);
+});
+
+test("mapPacks: with none, the map library is left out and no region has a map", () => {
+  const { files } = planBuild(input({ mapLibraryFiles: { "vendor/x.mjs": "x", "map/layers-light.json": "{}" } }));
+  assert.ok(![...files.keys()].some((p) => p.startsWith("vendor/") || p.startsWith("map/")));
+  assert.ok(!("mapcode" in packsOfBuild(files)));
+  assert.deepEqual(JSON.parse(files.get("data/regions.json")).regions.map((r) => r.map), [false, false]);
+});
+
+test("mapPacks: a series lists the pack of every group it uses in any season", () => {
+  const i = input({ mapPacks: { "a-group": Buffer.from([1]), "b-group": Buffer.from([2]) }, mapLibraryFiles: { "vendor/x.mjs": "x" } });
+  const p1 = i.model.events[0];
+  i.model.events = [{ ...p1, seasons: { ...p1.seasons, 2026: { route: { status: "text", group: "b-group", note: "" } } } }];
+  assert.deepEqual(JSON.parse(planBuild(i).files.get("build.json")).needs, { p1: ["region:r1", "map:a-group", "map:b-group", "mapcode"] });
+});
+
+test("mapPacks: a library file outside vendor/ and map/ throws", () => {
+  const mapPacks = { "a-group": Buffer.from([1]) };
+  assert.throws(() => planBuild(input({ mapPacks, mapLibraryFiles: { "elsewhere.bin": "x" } })), /vendor\/ or map\//);
+  assert.throws(() => planBuild(input({ mapPacks, mapLibraryFiles: { "admin/x.mjs": "x" } })), /vendor\/ or map\//);
+});
+
+test("icons: the png files in siteFiles are written and land in core; the manifest describes the page with the tagline", () => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+  const i = input();
+  i.siteFiles["icons/icon-192.png"] = png;
+  i.siteFiles["icons/icon-512.png"] = png;
+  const { files } = planBuild(i);
+  assert.deepEqual(files.get("icons/icon-192.png"), png);
+  const core = packsOfBuild(files).core.files.map((f) => f[0]);
+  assert.ok(core.includes("icons/icon-192.png") && core.includes("icons/icon-512.png"));
+  assert.equal(JSON.parse(files.get("manifest.webmanifest")).description, i.edition.tagline);
+  assert.ok(!planBuild(input()).files.has("icons/icon-192.png"));
 });
 
 test("the phone gets events.json per region and the edition", () => {
@@ -95,7 +198,7 @@ test("the build records its commit, and the version does not move with it", () =
   const a = planBuild(input({ commit: { sha, dirty: false } }));
   const b = planBuild(input({ commit: { sha: "b".repeat(40), dirty: true } }));
   const none = planBuild(input());
-  assert.deepEqual(JSON.parse(a.files.get("build.json")), { version: a.version, built: "2026-11-23T12:00:00.000Z", map: false, maps: [], commit: sha, dirty: false, flags: {} });
+  assert.deepEqual(JSON.parse(a.files.get("build.json")), { version: a.version, built: "2026-11-23T12:00:00.000Z", commit: sha, dirty: false, flags: {}, packs: JSON.parse(a.files.get("build.json")).packs, needs: { p1: ["region:r1"] } });
   assert.equal(JSON.parse(b.files.get("build.json")).dirty, true);
   assert.equal(a.version, b.version);
   assert.equal(a.version, none.version);
@@ -111,7 +214,7 @@ test("flags: none gives every flag false, all every flag true, and the version d
   assert.deepEqual(JSON.parse(on.files.get("build.json")).flags, { "preview-note": true, "b-two": true });
   assert.notEqual(off.version, on.version);
   assert.notEqual(off.files.get("sw.js"), on.files.get("sw.js"));
-  assert.deepEqual(Object.keys(JSON.parse(on.files.get("build.json"))), ["version", "built", "map", "maps", "commit", "dirty", "flags"]);
+  assert.deepEqual(Object.keys(JSON.parse(on.files.get("build.json"))), ["version", "built", "commit", "dirty", "flags", "packs", "needs"]);
 });
 
 test("the build script stops on an unknown flag name, before writing anything", () => {
@@ -130,7 +233,7 @@ test("MAMBO_FLAGS is the default when --flags is absent", () => {
 });
 
 test("placeholders filled and escaped", () => {
-  const cfg = { name: 'A <b> "q"', tagline: "T & U", origin: null, corrections: null, timeZone: "America/Chicago" };
+  const cfg = { name: 'A <b> "q"', tagline: "T & U", origin: null, corrections: null, storagePrefix: "mambo-", timeZone: "America/Chicago" };
   const html = planBuild(input({ edition: cfg })).files.get("index.html");
   assert.ok(html.includes("<title>A &lt;b&gt; &quot;q&quot;</title>"));
   assert.ok(html.includes("T &amp; U"));
@@ -222,16 +325,14 @@ test("regions: a region whose every run is cancelled still gets its files; its c
   assert.ok(![...files.keys()].some((p) => p.startsWith("data/r/r2/")));
 });
 
-test("region files stay out of the core precache and are listed per region for the worker, map last", () => {
-  const sw = "const VERSION = /*VERSION*/;\nconst PRECACHE = /*PRECACHE*/;\nconst EXTRA = /*EXTRA*/;\nconst REGIONS = /*REGIONS*/;\n";
-  const i = input({ extraFiles: { "map/region-r1.pmtiles": Buffer.from([1]), "map/layers-light.json": "{}" } });
-  i.siteFiles["sw.js"] = sw;
-  const out = planBuild(i).files.get("sw.js");
-  const grab = (name) => JSON.parse(new RegExp(`const ${name} = (.*);`).exec(out)[1]);
-  assert.ok(!grab("PRECACHE").some((p) => p.startsWith("data/r/") || p.startsWith("map/")));
-  assert.ok(grab("PRECACHE").includes("data/regions.json"));
-  assert.deepEqual(grab("EXTRA").map(([p]) => p), ["map/layers-light.json"]);
-  assert.deepEqual(grab("REGIONS").r1.map(([p]) => p), ["data/r/r1/events.json", "data/r/r1/routes.json", "map/region-r1.pmtiles"]);
+test("region files are in their region's pack, never the core", () => {
+  const i = input();
+  i.model.events = [...i.model.events, { ...i.model.events[0], id: "p2", region: "r2", counties: ["Y"] }];
+  const packs = packsOfBuild(planBuild(i).files);
+  assert.deepEqual(packs["region:r1"].files.map(([p]) => p), ["data/r/r1/events.json", "data/r/r1/routes.json"]);
+  assert.deepEqual(packs["region:r2"].files.map(([p]) => p), ["data/r/r2/events.json", "data/r/r2/routes.json"]);
+  assert.ok(!packs.core.files.some(([p]) => p.startsWith("data/r/")));
+  assert.ok(packs.core.files.some(([p]) => p === "data/regions.json"));
 });
 
 test("every relative href and src in index.html names a planned file", () => {
@@ -264,7 +365,7 @@ test("a build from the real repo files succeeds", () => {
   // light or dark is set before the stylesheet draws anything, and works with no signal
   assert.ok(files.has("theme.js"));
   assert.ok(html.indexOf('src="theme.js"') < html.indexOf('href="app.css"'));
-  assert.match(files.get("sw.js"), /"theme\.js"/);
+  assert.ok(JSON.parse(files.get("build.json")).packs.core.files.some(([p]) => p === "theme.js"));
   assert.match(html, /data-action="theme" aria-pressed="false"/);
   assert.match(html, /href="#\/today" class="tab-today"/);
   for (const [path, text] of files) assert.ok(!text.includes(EM), `em dash in ${path}`);
@@ -276,17 +377,12 @@ test("no output text holds an em dash", () => {
   for (const [path, text] of planBuild(input()).files) assert.ok(!text.includes(EM), path);
 });
 
-test("sw.js is filled: version, every precache path, no marker", () => {
-  const { files, version } = planBuild(input());
-  const sw = files.get("sw.js");
-  assert.ok(sw.includes(JSON.stringify(version)));
-  assert.ok(!sw.includes("/*PRECACHE*/") && !sw.includes("/*VERSION*/"));
-  const list = JSON.parse(sw.match(/const PRECACHE = (\[.*\]);/s)[1]);
-  assert.ok(list.includes("./"));
-  assert.ok(!list.includes("sw.js"));
-  for (const p of list) assert.ok(p === "./" || files.has(p), p);
-  // Every file but the worker, the route cards and one region's own files is in the core.
-  for (const p of files.keys()) if (p !== "sw.js" && !p.startsWith("card/") && !p.startsWith("data/r/")) assert.ok(list.includes(p), p);
+test("the core pack holds every file but the worker, the build record, the route cards and a region's own", () => {
+  const { files } = planBuild(input());
+  const core = packsOfBuild(files).core.files.map((f) => f[0]);
+  assert.ok(!core.includes("sw.js") && !core.includes("build.json"));
+  assert.ok(core.includes("index.html"));
+  for (const p of files.keys()) if (p !== "sw.js" && p !== "build.json" && !p.startsWith("card/") && !p.startsWith("data/r/")) assert.ok(core.includes(p), p);
 });
 
 test("version changes when sw.js, the manifest or the icon changes", () => {
@@ -308,36 +404,6 @@ test("manifest names the app and the icon; index links it", () => {
   assert.ok(m.icons.some((ic) => files.has(ic.src)));
   assert.match(files.get("index.html"), /rel="manifest" href="manifest\.webmanifest"/);
   assert.match(files.get("index.html"), /name="theme-color"/);
-});
-
-test("extra files: copied as they are, kept out of the core precache, listed for the worker", () => {
-  const i = input();
-  const bytes = Buffer.from([0, 1, 2, 255]);
-  i.siteFiles["sw.js"] = "const V = /*VERSION*/; const P = /*PRECACHE*/; const E = /*EXTRA*/;";
-  i.extraFiles = { "map/band.pmtiles": bytes, "vendor/lib/x.mjs": "export const x = 1;\n" };
-  const plan = planBuild(i);
-  assert.equal(plan.files.get("map/band.pmtiles"), bytes);
-  const sw = plan.files.get("sw.js");
-  const precache = JSON.parse(sw.match(/const P = (\[.*?\]);/)[1]);
-  const extra = JSON.parse(sw.match(/const E = (\[.*?\]);/)[1]);
-  // Each extra carries the SHA-256 of its bytes, so the worker can keep an unchanged map file
-  // across versions and refuse a copy from a newer build.
-  const sha = (b) => createHash("sha256").update(b).digest("hex");
-  assert.deepEqual(extra, [["map/band.pmtiles", sha(bytes)], ["vendor/lib/x.mjs", sha("export const x = 1;\n")]]);
-  assert.ok(!precache.some((p) => p.startsWith("map/") || p.startsWith("vendor/")));
-  assert.ok(precache.includes("index.html"));
-  assert.ok(!sw.includes("/*"));
-});
-
-test("extra files: a changed byte changes the version; a path outside vendor/ and map/ throws", () => {
-  const a = input();
-  a.extraFiles = { "map/band.pmtiles": Buffer.from([1, 2, 3]) };
-  const b = input();
-  b.extraFiles = { "map/band.pmtiles": Buffer.from([1, 2, 4]) };
-  assert.notEqual(planBuild(a).version, planBuild(b).version);
-  const c = input();
-  c.extraFiles = { "elsewhere.bin": Buffer.from([1]) };
-  assert.throws(() => planBuild(c), /vendor\/ or map\//);
 });
 
 test("map.mjs is copied when the site has one", () => {
@@ -409,7 +475,7 @@ const HEADERS = "/*\n  Content-Security-Policy: {{csp}}\n  Referrer-Policy: no-r
 const withHeaders = (over = {}) => { const i = input(over); i.siteFiles["_headers"] = HEADERS; return i; };
 
 test("preview: build.json, flags, edition.json and headers", () => {
-  const cfg = { name: "N", tagline: "T", origin: null, live: "https://api.example.org/", corrections: "https://r.example.org/", turnstileSiteKey: "k", timeZone: "America/Chicago" };
+  const cfg = { name: "N", tagline: "T", origin: null, live: "https://api.example.org/", corrections: "https://r.example.org/", turnstileSiteKey: "k", storagePrefix: "mambo-", timeZone: "America/Chicago" };
   const p = planBuild(withHeaders({ edition: cfg, flags: { a: false, b: false }, preview: { pr: 12 } }));
   const b = JSON.parse(p.files.get("build.json"));
   assert.deepEqual(b.preview, { pr: 12 });

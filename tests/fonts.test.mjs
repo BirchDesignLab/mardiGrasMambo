@@ -71,7 +71,7 @@ function build(fontFiles) {
     builtIso: "2026-12-10T12:00:00.000Z",
   });
 }
-const precacheOf = (files) => JSON.parse(files.get("sw.js").match(/const PRECACHE = (\[.*?\]);/s)[1]);
+const precacheOf = (files) => JSON.parse(files.get("build.json")).packs.core.files.map(([p]) => p);
 
 test("without fonts: no @font-face added, no fonts folder, none in the offline list", () => {
   const { files } = build({});

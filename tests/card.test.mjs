@@ -78,7 +78,7 @@ test("cardFiles: each card says what its parade's route was traced from", () => 
 test("planBuild: cards are written but never saved by the phone", () => {
   const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, `export const x = 1;\n`]));
   const { files } = planBuild({
-    siteFiles: { "index.html": "<p>{{name}}</p>", "app.css": "", "app.mjs": "", "sw.js": "const P = /*PRECACHE*/;", "manifest.webmanifest": "{}", "icon.svg": "<svg/>" },
+    siteFiles: { "index.html": "<p>{{name}}</p>", "app.css": "", "app.mjs": "", "sw.js": "const P = /*PREFIX*/;", "manifest.webmanifest": "{}", "icon.svg": "<svg/>" },
     libFiles,
     model: flat(model({ events: [series({ id: "a", name: "A", place: "Biloxi", route: { status: "text", group: "g", note: "" } })] })),
     routeFeatures: { g: feature() },
@@ -86,7 +86,7 @@ test("planBuild: cards are written but never saved by the phone", () => {
     builtIso: "2026-11-24T00:00:00Z",
   });
   assert.ok(files.has("card/a.svg"));
-  assert.doesNotMatch(files.get("sw.js"), /card\//);
+  assert.ok(!JSON.stringify(JSON.parse(files.get("build.json")).packs).includes("card/"));
 });
 
 test("links: the card page", () => {

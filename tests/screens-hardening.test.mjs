@@ -134,12 +134,12 @@ function buildInput() {
     siteFiles: {
       "index.html": "<!doctype html><title>{{name}}</title><p>{{tagline}}</p>",
       "app.css": "", "app.mjs": "", "icon.svg": "<svg/>",
-      "sw.js": "const V = /*VERSION*/; const P = /*PRECACHE*/; const E = /*EXTRA*/;",
+      "sw.js": "const V = /*VERSION*/; const P = /*PREFIX*/;",
       "manifest.webmanifest": JSON.stringify({ name: "Left in the base file", short_name: "Old", start_url: "./" }),
     },
     libFiles: Object.fromEntries(BROWSER_LIBS.map((n) => [n, "export {};\n"])),
     model: { regions: {}, events: [], notices: [], sources: {}, organisers: {} }, routeFeatures: {},
-    edition: { name: "Parade Day", tagline: "t", origin: null, corrections: null, timeZone: "America/Chicago" },
+    edition: { name: "Parade Day", tagline: "t", origin: null, corrections: null, timeZone: "America/Chicago", storagePrefix: "mambo-" },
     builtIso: "2026-11-23T00:00:00.000Z",
   };
 }
@@ -166,8 +166,8 @@ test("build: a missing lib file is named", () => {
 test("worker: every saved file is asked for fresh from the network", () => {
   const sw = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8");
   assert.match(sw, /new Request\(path, \{ cache: "reload" \}\)/);
-  assert.match(sw, /addAll\(PRECACHE\.map\(fresh\)\)/);
-  assert.match(sw, /fetch\(fresh\(path\)\)/);
+  assert.match(sw, /addAll\(\["\.\/", \.\.\.build\.packs\.core\.files\.map\(\(\[path\]\) => path\)\]\.map\(fresh\)\)/);
+  assert.match(sw, /fetch\(fresh\("build\.json"\)\)/);
 });
 
 test("page glue: the first screen failing to draw is caught, and Reload waits for the new copy", () => {

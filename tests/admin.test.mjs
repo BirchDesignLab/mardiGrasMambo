@@ -173,7 +173,7 @@ test("the worker sends /admin to the admin routes and keeps notes through the ho
 
 import { adminView, noteFormHtml, notesListHtml, outboxHtml, keysHtml, paradeOptions } from "../lib/admin-views.mjs";
 import { buildReport } from "../lib/admin-report.mjs";
-import { ADMIN_LIBS, BROWSER_LIBS, planBuild, isExtra } from "../lib/build-site.mjs";
+import { ADMIN_LIBS, BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
 import { parseHash } from "../lib/links.mjs";
 import { fileURLToPath } from "node:url";
 import { flat, readModel } from "../lib/data-files.mjs";
@@ -230,16 +230,14 @@ test("pull report: grouped by parade, miles along the route, reviewed routes pic
   assert.match(r.markdown, /## No parade[\s\S]*trash cans/);
 });
 
-test("build: the admin screen goes under admin/, saved with the extras, never in the core", () => {
-  assert.ok(isExtra("admin/app.mjs"));
+test("build: the admin screen goes under admin/, in the admin pack, never in the core", () => {
   const libFiles = Object.fromEntries([...BROWSER_LIBS, ...ADMIN_LIBS].map((n) => [n, readFileSync(new URL(`../lib/${n}`, import.meta.url), "utf8")]));
   const siteFiles = Object.fromEntries(["index.html", "app.css", "app.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg"].map((n) => [n, readFileSync(new URL(`../site/${n}`, import.meta.url), "utf8")]));
   const model = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
   const { files } = planBuild({ siteFiles, libFiles, model, routeFeatures: {}, edition: model.edition, builtIso: "2026-12-10T12:00:00.000Z" });
   for (const p of ["admin/app.mjs", ...ADMIN_LIBS.map((n) => `admin/lib/${n}`)]) assert.ok(files.has(p), p);
-  const sw = files.get("sw.js");
-  const precache = JSON.parse(/const PRECACHE = (.*);/.exec(sw)[1]);
-  assert.ok(precache.every((p) => !p.startsWith("admin/")));
-  assert.match(/const EXTRA = (.*);/.exec(sw)[1], /admin\/app\.mjs/);
+  const { packs } = JSON.parse(files.get("build.json"));
+  assert.ok(packs.core.files.every(([p]) => !p.startsWith("admin/")));
+  assert.deepEqual(packs.admin.files.map(([p]) => p), ["admin/app.mjs", ...ADMIN_LIBS.map((n) => `admin/lib/${n}`)].sort());
   for (const name of ADMIN_LIBS) for (const m of libFiles[name].matchAll(/from\s*"([^"]+)"/g)) assert.ok(ADMIN_LIBS.includes(m[1].slice(2)), `${name} imports ${m[1]}`);
 });

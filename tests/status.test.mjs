@@ -276,12 +276,12 @@ test("status.mjs is a browser lib and site/status.mjs goes out with its comments
   const m = flat(mini());
   const out = planBuild({
     siteFiles: {
-      "index.html": "<!doctype html><title>{{name}}</title><p>{{tagline}}</p>", "app.css": "", "app.mjs": "export {};", "status.mjs": src, "sw.js": "const V = /*VERSION*/; const P = /*PRECACHE*/;", "manifest.webmanifest": "{}", "icon.svg": "<svg/>",
+      "index.html": "<!doctype html><title>{{name}}</title><p>{{tagline}}</p>", "app.css": "", "app.mjs": "export {};", "status.mjs": src, "sw.js": "const V = /*VERSION*/; const P = /*PREFIX*/;", "manifest.webmanifest": "{}", "icon.svg": "<svg/>",
     },
     libFiles, model: m, routeFeatures: {}, edition: edition({ name: "N", tagline: "T", origin: null }), builtIso: "2026-12-11T00:00:00.000Z",
   });
   assert.equal(out.files.get("status.mjs"), stripCommentLines(src));
-  assert.ok(JSON.parse(out.files.get("sw.js").match(/const P = (.*);/)[1]).includes("status.mjs"));
+  assert.ok(JSON.parse(out.files.get("build.json")).packs.core.files.some(([p]) => p === "status.mjs"));
   assert.ok(out.files.get("lib/status.mjs"));
 });
 
