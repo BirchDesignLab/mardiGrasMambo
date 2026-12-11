@@ -1,0 +1,133 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { healthOf, inSeason, loud, healthMarkdown, readHealthSnapshot, writeHealthSnapshot, HEALTH_START, HEALTH_END } from "../lib/source-health.mjs";
+
+const cand = (date) => ({ name: "Krewe of Test parade", date, time: null, place: null, note: null });
+const result = (id, state, candidates = [], why = null) => ({ id, state, why, candidates });
+const snapshot = (rows) => ({ version: 1, at: "2026-12-03", rows });
+const prev = (id, candidates, newestSeason = "2027", extra = {}) => ({ id, state: "read", candidates, newestSeason, flags: [], ...extra });
+
+test("healthOf: one row per result, in input order, with counts, newest season, last run and why", () => {
+  const results = [
+    result("b-list", "read", [cand("2027-02-01"), cand("2026-12-05"), cand(null)]),
+    result("a-list", "failed", [], "HTTP 500"),
+    result("c-list", "not read", [], "no parser yet"),
+  ];
+  const rows = healthOf(results, { year: "2027", previous: snapshot([prev("b-list", 3)]) });
+  assert.deepEqual(rows.map((r) => r.id), ["b-list", "a-list", "c-list"]);
+  assert.deepEqual(rows[0], { id: "b-list", state: "read", candidates: 3, newestSeason: "2027", was: 3, why: null, flags: [] });
+  assert.deepEqual(rows[1], { id: "a-list", state: "failed", candidates: 0, newestSeason: null, was: null, why: "HTTP 500", flags: ["failed"] });
+  assert.deepEqual(rows[2], { id: "c-list", state: "not read", candidates: 0, newestSeason: null, was: null, why: "no parser yet", flags: ["not-read"] });
+});
+
+test("healthOf: the newest season is the carnival season of the newest dated candidate", () => {
+  const [row] = healthOf([result("s", "read", [cand("2026-02-10"), cand("2026-12-02")])], { year: "2027", previous: null });
+  assert.equal(row.newestSeason, "2027");
+});
+
+test("healthOf: a read source with no candidates reads nothing", () => {
+  const [row] = healthOf([result("s", "read", [])], { year: "2027", previous: null });
+  assert.deepEqual(row.flags, ["reads-nothing"]);
+  assert.equal(row.newestSeason, null);
+});
+
+test("healthOf: only last season's dates, or no dated candidate, is only-last-season", () => {
+  const rows = healthOf([result("old", "read", [cand("2026-02-10")]), result("undated", "read", [cand(null)])], { year: "2027", previous: null });
+  assert.deepEqual(rows[0].flags, ["only-last-season"]);
+  assert.equal(rows[0].newestSeason, "2026");
+  assert.deepEqual(rows[1].flags, ["only-last-season"]);
+  assert.equal(rows[1].newestSeason, null);
+});
+
+test("healthOf: dropped when the count fell by more than 30 percent since the last run", () => {
+  const seven = Array.from({ length: 7 }, () => cand("2027-02-01"));
+  const six = seven.slice(1);
+  assert.deepEqual(healthOf([result("s", "read", seven)], { year: "2027", previous: snapshot([prev("s", 10)]) })[0].flags, []);
+  assert.deepEqual(healthOf([result("s", "read", six)], { year: "2027", previous: snapshot([prev("s", 10)]) })[0].flags, ["dropped"]);
+  assert.deepEqual(healthOf([result("s", "read", six)], { year: "2027", previous: null })[0].flags, []);
+});
+
+test("healthOf: flags come in order when several apply", () => {
+  const [failed] = healthOf([result("s", "failed", [], "timed out")], { year: "2027", previous: snapshot([prev("s", 10)]) });
+  assert.deepEqual(failed.flags, ["failed", "dropped"]);
+  assert.equal(failed.was, 10);
+  const [nothing] = healthOf([result("s", "read", [])], { year: "2027", previous: snapshot([prev("s", 4)]) });
+  assert.deepEqual(nothing.flags, ["reads-nothing", "dropped"]);
+  const [old] = healthOf([result("s", "read", [cand("2026-02-10")])], { year: "2027", previous: snapshot([prev("s", 5, "2026")]) });
+  assert.deepEqual(old.flags, ["only-last-season", "dropped"]);
+});
+
+test("healthOf: new-season when this season first shows, never on a first run", () => {
+  const now = [result("s", "read", [cand("2027-02-01")])];
+  assert.deepEqual(healthOf(now, { year: "2027", previous: snapshot([prev("s", 1, "2026")]) })[0].flags, ["new-season"]);
+  assert.deepEqual(healthOf(now, { year: "2027", previous: snapshot([prev("s", 1, null)]) })[0].flags, ["new-season"]);
+  assert.deepEqual(healthOf(now, { year: "2027", previous: snapshot([prev("other", 1)]) })[0].flags, ["new-season"]);
+  assert.deepEqual(healthOf(now, { year: "2027", previous: snapshot([prev("s", 1, "2027")]) })[0].flags, []);
+  assert.deepEqual(healthOf(now, { year: "2027", previous: null })[0].flags, []);
+});
+
+test("inSeason: from December 1 through Fat Tuesday", () => {
+  assert.equal(inSeason("2026-11-30"), false);
+  assert.equal(inSeason("2026-12-01"), true);
+  assert.equal(inSeason("2027-02-09"), true);
+  assert.equal(inSeason("2027-02-10"), false);
+  assert.equal(inSeason("2027-06-01"), false);
+});
+
+test("loud: rows that fail or read nothing, in season only", () => {
+  const rows = healthOf(
+    [result("ok", "read", [cand("2027-02-01")]), result("empty", "read", []), result("down", "failed", [], "HTTP 404"), result("off", "not read", [], "no parser"), result("old", "read", [cand("2026-02-10")])],
+    { year: "2027", previous: null },
+  );
+  assert.deepEqual(loud(rows, "2026-12-10").map((r) => r.id), ["empty", "down"]);
+  assert.deepEqual(loud(rows, "2027-03-01"), []);
+});
+
+test("healthMarkdown: heading, the loud line, then the table; no em dash", () => {
+  const rows = healthOf(
+    [result("ok", "read", [cand("2027-02-01")]), result("empty", "read", []), result("down", "failed", [], "HTTP 404")],
+    { year: "2027", previous: snapshot([prev("ok", 1)]) },
+  );
+  const md = healthMarkdown(rows, { today: "2026-12-10", loud: loud(rows, "2026-12-10") });
+  const lines = md.split("\n");
+  assert.equal(lines[0], "## Source health");
+  assert.ok(md.includes("In season and 2 sources read nothing: empty, down."));
+  assert.ok(md.includes("| Source | State | Read | Newest season | Last run | Flags |"));
+  assert.ok(md.includes("| ok | read | 1 | 2027 | 1 | none |"));
+  assert.ok(md.includes("| empty | read | 0 | none | none | reads-nothing |"));
+  assert.ok(md.includes("| down | failed | 0 | none | none | failed: HTTP 404 |"));
+  assert.ok(!md.includes(String.fromCharCode(0x2014)));
+});
+
+test("healthMarkdown: one loud source reads nothing; none loud prints no loud line", () => {
+  const rows = healthOf([result("empty", "read", [])], { year: "2027", previous: null });
+  assert.ok(healthMarkdown(rows, { today: "2026-12-10", loud: rows }).includes("In season and 1 source reads nothing: empty."));
+  assert.ok(!healthMarkdown(rows, { today: "2027-03-01", loud: [] }).includes("In season"));
+});
+
+test("healthMarkdown: a pipe or line break in a why does not break the table", () => {
+  const rows = healthOf([result("down", "failed", [], "bad | page\nagain")], { year: "2027", previous: null });
+  const row = healthMarkdown(rows, { today: "2027-03-01", loud: [] }).split("\n").find((l) => l.startsWith("| down"));
+  assert.equal(row, "| down | failed | 0 | none | none | failed: bad \\| page again |");
+});
+
+test("the health snapshot round-trips through a hidden comment", () => {
+  const rows = healthOf([result("ok", "read", [cand("2027-02-01")]), result("down", "failed", [], "HTTP 404")], { year: "2027", previous: null });
+  const comment = writeHealthSnapshot(rows, "2026-12-10");
+  assert.ok(comment.startsWith(HEALTH_START));
+  assert.ok(comment.endsWith(HEALTH_END));
+  const back = readHealthSnapshot(`## Source health\n\nsome text\n${comment}\n`);
+  assert.equal(back.version, 1);
+  assert.equal(back.at, "2026-12-10");
+  assert.deepEqual(back.rows, rows.map(({ id, state, candidates, newestSeason, flags }) => ({ id, state, candidates, newestSeason, flags })));
+});
+
+test("readHealthSnapshot: null for a missing, broken or foreign comment", () => {
+  assert.equal(readHealthSnapshot(undefined), null);
+  assert.equal(readHealthSnapshot("no comment here"), null);
+  assert.equal(readHealthSnapshot(`${HEALTH_START} {not json ${HEALTH_END}`), null);
+  assert.equal(readHealthSnapshot(`${HEALTH_START} {"version":1,"rows":[]`), null);
+  assert.equal(readHealthSnapshot(`<!-- source-watch-snapshot {"sources":{}} -->`), null);
+  assert.equal(readHealthSnapshot(`${HEALTH_START} {"version":2,"rows":[]} ${HEALTH_END}`), null);
+  assert.equal(readHealthSnapshot(`${HEALTH_START} {"version":1} ${HEALTH_END}`), null);
+});

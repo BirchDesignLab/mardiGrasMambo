@@ -5,7 +5,8 @@
 // carries the changes (lib/season-pr.mjs). Writes and opens nothing when only `checked` moved
 // (apart from the monthly refresh); a moved `checked` leaves no ledger line. Never adds a series:
 // names that match none are listed in the body for a person to say yes or no. The Season data
-// workflow runs it weekly.
+// workflow runs it on Mondays and Thursdays. Every run also states each source's health
+// (lib/source-health.mjs), measured on the readings before older seasons are dropped.
 //
 // Usage:
 //   node scripts/season-data-pr.mjs                     write the changes, print the body
@@ -13,12 +14,20 @@
 //   node scripts/season-data-pr.mjs --body <file>       also write the body to a file
 //   node scripts/season-data-pr.mjs --from parsed.json  use a saved `parse-sources.mjs --json`
 //   node scripts/season-data-pr.mjs --today 2027-03-01  pretend it is another day (picks the season)
+//   node scripts/season-data-pr.mjs --github            also keep the health issue (label season-data) up to
+//                                                       date, the last run's health in a hidden comment in its
+//                                                       body; needs GITHUB_TOKEN and GITHUB_REPOSITORY
+//
+// Without --github, the last run's health is kept in .cache/season-data/health.json.
 //
 // The result is written and checked in a scratch copy of data/ first, so a refused result or a
 // dry run leaves the checkout untouched. Prints `changed=true` or `changed=false` last, and writes
-// the same to GITHUB_OUTPUT when set. Exits 1 when the data checker refuses the result. A source
-// that cannot be read is reported in the body and the run carries on.
-import { appendFileSync, cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// the same to GITHUB_OUTPUT when set. Just before it prints `health=fail` when, in season, a source
+// fails or reads nothing (`health=ok` otherwise), and writes `health` and `health_failing` (the
+// ids) to GITHUB_OUTPUT too; a red health leaves the exit code alone, the workflow's last step
+// fails the run. Exits 1 when the data checker refuses the result. A source that cannot be read
+// is reported in the body and the run carries on.
+import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -34,6 +43,7 @@ import { currentSeason } from "../lib/occurrences.mjs";
 import { appendLedger, ledgerText } from "../lib/runs-edit.mjs";
 import { buildWorkerRules } from "../lib/worker-data.mjs";
 import { keepSeasonsFrom, dataChanges, confirmedCount, newParadeCandidates, prBody, shouldOpen, MONTHLY_REFRESH } from "../lib/season-pr.mjs";
+import { healthOf, healthMarkdown, healthSnapshot, isHealthSnapshot, loud, readHealthSnapshot, writeHealthSnapshot } from "../lib/source-health.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -52,6 +62,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const readText = (p) => readFileSync(p, "utf8");
 
 const dryRun = flag("--dry-run");
+const github = flag("--github");
 const bodyFile = value("--body");
 const from = value("--from");
 const today = value("--today") ?? new Date().toISOString().slice(0, 10);
@@ -65,6 +76,48 @@ const year = currentSeason(data.events, today);
 
 const aliasProblems = checkAliases(aliases, data);
 if (aliasProblems.length) fail(aliasProblems.join("\n"));
+
+// ---------------------------------------------------------------- the health issue
+
+const LABEL = "season-data";
+const TITLE = "Season data: source health";
+const USER_AGENT = "MardiGrasMambo-season-data/1 (+https://github.com/BirchDesignLab/mardiGrasMambo)";
+const HEALTH_FILE = join(root, ".cache/season-data/health.json");
+
+async function gh(path, { method = "GET", body } = {}) {
+  const { GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_API_URL = "https://api.github.com" } = process.env;
+  const res = await fetch(`${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}${path}`, {
+    method,
+    headers: {
+      authorization: `Bearer ${GITHUB_TOKEN}`,
+      accept: "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "user-agent": USER_AGENT,
+      ...(body ? { "content-type": "application/json" } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 404 && method === "GET") return null;
+  if (!res.ok) throw new Error(`GitHub ${method} ${path}: HTTP ${res.status} ${await res.text()}`);
+  return res.status === 204 ? null : res.json();
+}
+
+let issue = null;
+let previous = null;
+if (github) {
+  if (!process.env.GITHUB_TOKEN || !process.env.GITHUB_REPOSITORY) fail("--github needs GITHUB_TOKEN and GITHUB_REPOSITORY");
+  if (dryRun) console.error("--github with --dry-run: the health issue is read, not written.");
+  const open = (await gh(`/issues?labels=${LABEL}&state=open&per_page=10`)) ?? [];
+  issue = open.filter((i) => !i.pull_request).sort((a, b) => a.number - b.number)[0] ?? null;
+  previous = issue ? readHealthSnapshot(issue.body) : null;
+} else if (existsSync(HEALTH_FILE)) {
+  try {
+    const saved = JSON.parse(readText(HEALTH_FILE));
+    previous = isHealthSnapshot(saved) ? saved : null;
+  } catch {
+    previous = null;
+  }
+}
 
 // The reading: fresh, or a saved one (matched again below either way).
 let read;
@@ -83,6 +136,9 @@ if (from) {
   read = today;
   results = await readSources({ sources: SOURCES, data, aliases, today, log: (l) => console.error(l) });
 }
+const health = healthOf(results, { year, previous });
+const failing = loud(health, today);
+const healthText = healthMarkdown(health, { today, loud: failing });
 results = keepSeasonsFrom(results, year);
 for (const r of results) {
   if (r.state !== "read") continue;
@@ -161,6 +217,7 @@ const body = prBody({
   unread,
   townsChanged,
   workerChanged: rulesChanged,
+  health: healthText,
 });
 if (bodyFile) writeFileSync(bodyFile, body);
 if (!open) console.log(changes.entries.length ? "Nothing to propose: only checked dates moved.\n" : "Nothing to propose: nothing changed.\n");
@@ -170,6 +227,23 @@ if (open) {
     if (lines.length) console.log(`\nLedger, data/ledger/${season}.jsonl${dryRun ? " (dry run: not written)" : ""}:\n${ledgerText(lines).trimEnd()}`);
   }
 }
+
+// The health is kept on every run, whether or not a pull request opens.
+if (!dryRun) {
+  if (github) {
+    const issueBody = `${healthText}\n${writeHealthSnapshot(health, today)}\n`;
+    if (issue) await gh(`/issues/${issue.number}`, { method: "PATCH", body: { body: issueBody } });
+    else {
+      if (!(await gh(`/labels/${LABEL}`))) await gh("/labels", { method: "POST", body: { name: LABEL, color: "c5def5", description: "The season data run's source health" } });
+      await gh("/issues", { method: "POST", body: { title: TITLE, body: issueBody, labels: [LABEL] } });
+    }
+  } else {
+    mkdirSync(join(root, ".cache/season-data"), { recursive: true });
+    writeFileSync(HEALTH_FILE, `${JSON.stringify(healthSnapshot(health, today), null, 1)}\n`);
+  }
+}
+
 const isChanged = changed.length > 0;
-console.log(`\n${isChanged ? `Files${dryRun ? " that would change" : " changed"}: ${changed.join(", ")}\n` : ""}changed=${isChanged}${dryRun ? " (dry run: nothing written)" : ""}`);
-if (process.env.GITHUB_OUTPUT && !dryRun) appendFileSync(process.env.GITHUB_OUTPUT, `changed=${isChanged}\n`);
+const healthState = failing.length ? "fail" : "ok";
+console.log(`\n${isChanged ? `Files${dryRun ? " that would change" : " changed"}: ${changed.join(", ")}\n` : ""}health=${healthState}\nchanged=${isChanged}${dryRun ? " (dry run: nothing written)" : ""}`);
+if (process.env.GITHUB_OUTPUT && !dryRun) appendFileSync(process.env.GITHUB_OUTPUT, `health=${healthState}\nhealth_failing=${failing.map((r) => r.id).join(",")}\nchanged=${isChanged}\n`);

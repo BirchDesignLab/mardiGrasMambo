@@ -173,6 +173,15 @@ test("prBody: marker, changes with sources, held, candidates, unread, the CI not
   assert.ok(!body.includes(String.fromCharCode(0x2014)));
 });
 
+test("prBody puts the health section after the season section; none given prints none", () => {
+  const confirmed = { total: 1, confirmed: 1, open: [] };
+  const health = "## Source health\n\n| Source | State | Read | Newest season | Last run | Flags |\n";
+  const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, health });
+  assert.ok(body.indexOf("## Season 2027") < body.indexOf("## Source health"));
+  assert.ok(body.indexOf("## Source health") < body.indexOf("## Changes"));
+  for (const h of [undefined, ""]) assert.ok(!prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, health: h }).includes("Source health"));
+});
+
 test("prBody cuts long lists", () => {
   const held = Array.from({ length: 400 }, (_, i) => ({ id: `p${i}`, season: "2027", why: "x" }));
   const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed: { total: 1, confirmed: 0, open: [{}] }, held });
@@ -202,12 +211,12 @@ test("shouldOpen: a new source or a new series alone opens", () => {
   assert.deepEqual(shouldOpen({ changes: { ...none, newParades: [{ id: "p", name: "P" }] }, today: "2026-12-15", refresh: false }), { open: true, why: "changes" });
 });
 
-test("shouldOpen: with the refresh on, checked-only runs open on days 1 to 7 of December, January and February", () => {
+test("shouldOpen: with the refresh on, checked-only runs open on the first scheduled run of December, January and February", () => {
   const changes = { ...none, entries: [moved] };
-  for (const today of ["2026-12-01", "2026-12-07", "2027-01-01", "2027-01-07", "2027-02-04"]) {
+  for (const today of ["2026-12-01", "2026-12-03", "2027-01-01", "2027-01-04", "2027-02-01"]) {
     assert.deepEqual(shouldOpen({ changes, today, refresh: true }), { open: true, why: "refresh" }, today);
   }
-  for (const today of ["2026-12-08", "2027-01-31", "2027-02-08", "2027-03-01", "2027-03-05", "2026-11-03", "2026-06-02"]) {
+  for (const today of ["2026-12-07", "2027-01-07", "2027-02-04", "2026-12-08", "2027-01-31", "2027-02-08", "2027-03-01", "2027-03-05", "2026-11-03", "2026-06-02"]) {
     assert.deepEqual(shouldOpen({ changes, today, refresh: true }), { open: false }, today);
   }
 });
