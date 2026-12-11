@@ -40,9 +40,9 @@ For every route: `OPTIONS` is answered for the browser; the `Origin` must be `AL
 
 **Reports:** validate with the shared rules; quietly drop a report that filled the hidden trap field (and still answer success); apply the per-sender limit; if `TURNSTILE_SECRET` is set, require and confirm the bot check; apply the daily cap; file the issue with the sender's words inside one fenced block, so a report cannot mention anyone or disguise a link.
 
-**Sightings and parking:** validate with the shared rules (miles 0 to 30; places inside the box around the traced routes); for a sighting, accept it only on a date the page shows for that parade (a published date, or an Expected date from its usual slot for the newest season and the next), in the page's time zone; apply the per-sender limit (sightings 6 a minute, parking 4); apply the daily cap for that kind, counted from the database; store it.
+**Sightings and parking:** validate with the shared rules (miles 0 to 30; places inside the box around the traced routes); for a sighting, accept it only on a day that parade rolls in the page's time zone (its Expected date from its usual slot, a written date, or a moved run's new date; never a cancelled, postponed or not-held one), and read a former id as the series it became; apply the per-sender limit (sightings 6 a minute, parking 4); apply the daily cap for that kind, counted from the database; store it.
 
-The list of parade dates, the time zone and the box come from `worker/src/parades.json`, made from `data/parades.json` and the traced routes by `node scripts/build-worker-data.mjs`. Run it after the data changes; `npm run check` reports the file when it is stale.
+The rules (each series' slot and written runs, its former ids, the time zone, the box and the route lengths) come from `worker/src/rules.json`, made from the events files and the traced routes by `node scripts/build-worker-data.mjs`. The worker asks `lib/occurrences.mjs` whether the parade rolls today, so it needs no list of dates. Run the script after the data changes; `npm run check` reports the file when it is stale.
 
 ## Bindings and settings
 
@@ -101,4 +101,4 @@ A browser must come from `ALLOWED_ORIGIN`; a script sends no origin and relies o
 
 ## Yearly upkeep
 
-Run `node scripts/build-worker-data.mjs` when the parade list changes (`npm run check` reports the file when it is stale) and merge it: the worker ships with every merge ([docs/deploy.md](../docs/deploy.md)). The ongoing work is reading the inbox and moving real reports on.
+Run `node scripts/build-worker-data.mjs` when the events or routes change (`npm run check` reports the file when it is stale) and merge it: the worker ships with every merge ([docs/deploy.md](../docs/deploy.md)). The ongoing work is reading the inbox and moving real reports on.

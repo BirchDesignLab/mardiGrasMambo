@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readModel, writeModel } from "../lib/data-files.mjs";
 import {
-  RUN_KEYS, cleanRun, putRun, setEvidence, setState, setChecked, setSources, ledgerLine, ledgerText, appendLedger,
+  RUN_KEYS, cleanRun, putRun, setEvidence, setState, setChecked, setSources, recheck, ledgerLine, ledgerText, appendLedger,
 } from "../lib/runs-edit.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
@@ -184,6 +184,16 @@ test("the setters change the run at index through putRun", () => {
   assert.deepEqual(series, before);
   assert.throws(() => setChecked(series, "2026", 1, "2026-12-11", ctx), /no run/);
   assert.throws(() => setChecked(series, "2027", 0, "2026-12-11", ctx), /no run/);
+});
+
+test("recheck moves checked with no ledger line", () => {
+  const series = madeUp();
+  const before = structuredClone(series);
+  const re = recheck(series, "2026", 0, "2026-12-11", ctx);
+  assert.equal(re.series.seasons["2026"].runs[0].checked, "2026-12-11");
+  assert.deepEqual(re.lines, []);
+  assert.deepEqual(series, before);
+  assert.throws(() => recheck(series, "2027", 0, "2026-12-11", ctx), /no run/);
 });
 
 test("ledgerLine puts keys in S4 order, nulls undefined from and to, and refuses a bad line", () => {

@@ -9,7 +9,7 @@ import { memoryStore } from "../worker/src/store.mjs";
 
 const ORIGIN = "https://parade.example.test";
 const NOW = Date.UTC(2027, 0, 2, 20, 0, 0);
-const DATA = { timeZone: "America/Chicago", box: null, parades: { "os-night": ["2027-01-02"] } };
+const RULES = { timeZone: "America/Chicago", box: null, groups: {}, was: {}, events: { "os-night": { id: "os-night", calendar: "carnival", slot: { type: "date", month: 1, day: 2 }, route: { group: null }, retired: null, seasons: {} } } };
 const okLimiter = { limit: async () => ({ success: true }) };
 const env = (extra = {}) => ({ ALLOWED_ORIGIN: ORIGIN, ADMIN_LIMIT: okLimiter, ...extra });
 
@@ -29,7 +29,7 @@ async function setup() {
     if (body !== undefined) headers["content-type"] = "application/json";
     if (raw !== undefined) headers["content-type"] = type;
     const req = new Request(`https://api.example.test${path}`, { method, headers, body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined) });
-    return handleAdmin(req, e ?? env(), { store, data: DATA, now: () => NOW });
+    return handleAdmin(req, e ?? env(), { store, rules: RULES, now: () => NOW });
   };
   return { store, keys, call };
 }
@@ -103,7 +103,7 @@ test("admin routes: fail closed without the store or the limiter, and when busy"
   const busy = { limit: async () => ({ success: false }) };
   assert.equal((await call("GET", "/admin/me", { key: keys.owner.key, env: env({ ADMIN_LIMIT: busy }) })).status, 429);
   const req = new Request("https://api.example.test/admin/me", { headers: { authorization: `Bearer ${keys.owner.key}` } });
-  assert.equal((await handleAdmin(req, env(), { store: null, data: DATA })).status, 503);
+  assert.equal((await handleAdmin(req, env(), { store: null, rules: RULES })).status, 503);
 });
 
 test("notes: sent twice, kept once; bad ones named; qa sees only its own", async () => {

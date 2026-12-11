@@ -1,5 +1,5 @@
 // Reads the schedule sources (lib/parsers/index.mjs), runs each one's parser, matches the names to
-// parade ids, and prints what it found: per source, the candidates, how many matched a parade,
+// series ids, and prints what it found: per source, the candidates, how many matched a parade,
 // and the names that matched none (each a possible new parade, for a person to look at).
 // Changes no data file; scripts/agree-sources.mjs applies the agreement rules.
 //
@@ -11,6 +11,8 @@
 //   node scripts/parse-sources.mjs --json             candidates, matches and routes as JSON
 //   node scripts/parse-sources.mjs --list             the sources, without reading them
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { flat, readModel } from "../lib/data-files.mjs";
 import { SOURCES } from "../lib/parsers/index.mjs";
 import { checkAliases } from "../lib/parsers/match.mjs";
 import { readSources } from "../lib/read-sources.mjs";
@@ -22,7 +24,7 @@ const value = (name) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 
-const data = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+const data = flat(readModel(fileURLToPath(new URL("../", import.meta.url))));
 const aliases = JSON.parse(readFileSync(new URL("../data/aliases.json", import.meta.url), "utf8")).aliases;
 const aliasProblems = checkAliases(aliases, data);
 if (aliasProblems.length) {
