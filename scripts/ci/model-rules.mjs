@@ -58,12 +58,24 @@ export function check(repo, log = console.log) {
   for (const hit of hits) problems.push(`${hit}: reads seasons or years directly; use lib/occurrences.mjs`);
   log(`${files.filter((f) => SCANNED.test(f) && !isAllowed(f)).length} files read for direct seasons and years reads, ${hits.length} found`);
 
-  let base = null;
-  try {
+  const inCI = Boolean(process.env.CI || process.env.GITHUB_ACTIONS);
+  const mergeBase = () => {
     git("rev-parse", "--verify", "-q", "origin/main");
-    base = git("merge-base", "origin/main", "HEAD").trim();
-  } catch { /* no origin/main here */ }
-  if (base === null) {
+    return git("merge-base", "origin/main", "HEAD").trim();
+  };
+  let base = null;
+  try { base = mergeBase(); } catch { /* no origin/main here */ }
+  if (base === null && inCI) {
+    // A CI checkout is shallow and holds no origin/main: fetch it, with the history the merge base needs.
+    try {
+      const shallow = git("rev-parse", "--is-shallow-repository").trim() === "true";
+      git("fetch", "-q", "--no-tags", ...(shallow ? ["--unshallow"] : []), "origin", "main:refs/remotes/origin/main");
+      base = mergeBase();
+    } catch { /* fetch failed */ }
+  }
+  if (base === null && inCI) {
+    problems.push("route history check could not run: origin/main is not available");
+  } else if (base === null) {
     log("route history check skipped: origin/main is not available");
   } else {
     const lost = lostHistory(lines(git("ls-tree", "-r", "--name-only", base, "--", HISTORY)), lines(git("ls-tree", "-r", "--name-only", "HEAD", "--", HISTORY)));

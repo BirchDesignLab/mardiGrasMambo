@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { isAllowed, findReads, scanFiles, lostHistory } from "../scripts/ci/model-rules.mjs";
 
 const dot = ".";
+const notCI = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== "CI" && k !== "GITHUB_ACTIONS"));
 const read = (word) => `const x = series${dot}${word};`;
 
 test("a property read of seasons or years is flagged, each with its line", () => {
@@ -66,14 +67,14 @@ test("the script passes on a clean tree, fails with file:line on a planted read,
   const script = fileURLToPath(new URL("../scripts/ci/model-rules.mjs", import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), "mambo-rules-"));
   try {
-    const git = (...a) => execFileSync("git", ["-C", dir, "-c", "core.autocrlf=false", "-c", "user.name=t", "-c", "user.email=t@users.noreply.github.com", ...a], { encoding: "utf8" });
+    const git = (...a) => execFileSync("git", ["-C", dir, "-c", "core.autocrlf=false", "-c", "user.name=test", "-c", "user.email=", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8" });
     git("init", "-q");
     mkdirSync(join(dir, "lib"));
     writeFileSync(join(dir, "lib", "a.mjs"), "export const a = 1;\n");
     git("add", "-A");
     git("commit", "-qm", "one");
     const run = () => {
-      try { return { code: 0, out: execFileSync(process.execPath, [script, "--repo", dir], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }) }; }
+      try { return { code: 0, out: execFileSync(process.execPath, [script, "--repo", dir], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: notCI }) }; }
       catch (err) { return { code: err.status, out: `${err.stdout}${err.stderr}` }; }
     };
     const clean = run();
@@ -86,5 +87,37 @@ test("the script passes on a clean tree, fails with file:line on a planted read,
     assert.match(planted.out, /lib\/a\.mjs:2/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("in CI the route history check fetches main when it is missing, and fails closed when it cannot", () => {
+  const script = fileURLToPath(new URL("../scripts/ci/model-rules.mjs", import.meta.url));
+  const root = mkdtempSync(join(tmpdir(), "mambo-rules-ci-"));
+  const dir = join(root, "work");
+  const remote = join(root, "remote.git");
+  try {
+    const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, "-c", "core.autocrlf=false", "-c", "user.name=test", "-c", "user.email=", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    mkdirSync(dir);
+    git(dir, "init", "-q", "-b", "main");
+    mkdirSync(join(dir, "data", "routes", "history"), { recursive: true });
+    writeFileSync(join(dir, "data", "routes", "history", "x.2026.geojson"), "{}\n");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "one");
+    git(root, "clone", "-q", "--bare", dir, remote);
+    git(dir, "rm", "-q", "data/routes/history/x.2026.geojson");
+    git(dir, "commit", "-qm", "two");
+    const run = () => {
+      try { return { code: 0, out: execFileSync(process.execPath, [script, "--repo", dir], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...notCI, CI: "true" } }) }; }
+      catch (err) { return { code: err.status, out: `${err.stdout}${err.stderr}` }; }
+    };
+    const noBase = run();
+    assert.equal(noBase.code, 1, noBase.out);
+    assert.match(noBase.out, /origin\/main is not available/);
+    git(dir, "remote", "add", "origin", remote);
+    const fetched = run();
+    assert.equal(fetched.code, 1, fetched.out);
+    assert.match(fetched.out, /x\.2026\.geojson: a route history file that exists on main is missing/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
