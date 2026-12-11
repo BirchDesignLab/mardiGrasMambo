@@ -97,6 +97,9 @@ test("drawnRegions keeps the regions with a traced route, in region order", () =
   // A season's own route counts too.
   data.events[2] = series({ id: "z", region: "b", route: route("none"), seasons: { 2027: { runs: [run()], route: route("g1") } } });
   assert.deepEqual(drawnRegions(data, ["g1", "g2"]), ["a", "b", "c"]);
+  // So does a season with no runs yet that carries its own route.
+  data.events[2] = series({ id: "z", region: "b", route: route("none"), seasons: { 2027: { runs: [], route: route("g1") } } });
+  assert.deepEqual(drawnRegions(data, ["g1", "g2"]), ["a", "b", "c"]);
 });
 
 // ---- the build's map choice (scripts/build-site.mjs)

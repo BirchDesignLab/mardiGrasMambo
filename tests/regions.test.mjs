@@ -106,6 +106,11 @@ test("regionRoutes: every route group any season of a series uses", () => {
   assert.deepEqual(Object.keys(regionRoutes({ g1: {}, g2: {}, "g-old": {} }, [own])), ["g1", "g-old"]);
 });
 
+test("regionRoutes: a season with no runs but its own route still counts", () => {
+  const own = { ...data.events[0], seasons: { ...data.events[0].seasons, 2028: { runs: [], route: { status: "text", group: "g-next", note: "" } } } };
+  assert.deepEqual(Object.keys(regionRoutes({ g1: {}, g2: {}, "g-next": {} }, [own])), ["g1", "g-next"]);
+});
+
 test("regionsIndex: every region with its count and span, and each series' region", () => {
   const idx = regionsIndex(data, "2027", ["a"]);
   assert.equal(idx.season, "2027");
