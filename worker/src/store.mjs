@@ -12,6 +12,7 @@ export function memoryStore() {
     async addParking(r) { rows.parking.push({ ...r }); },
     async sightings(parade, since) { return rows.sighting.filter((r) => r.parade === parade && r.at >= since).map((r) => ({ ...r })); },
     async parking(since) { return rows.parking.filter((r) => r.at >= since).map((r) => ({ ...r })); },
+    async ping() { return true; },
     async count(what, since) { return rows[what].filter((r) => r.at >= since).length; },
     async purge(before) {
       for (const k of Object.keys(rows)) rows[k] = rows[k].filter((r) => r.at >= before);
@@ -115,6 +116,10 @@ export function d1Store(db) {
     },
     sightings: (parade, since) => all("SELECT parade, kind, miles, at FROM sightings WHERE parade = ? AND at >= ?", parade, since),
     parking: (since) => all("SELECT lat, lon, state, at FROM parking WHERE at >= ?", since),
+    async ping() {
+      await all("SELECT 1");
+      return true;
+    },
     async count(what, since) {
       const [row] = await all(`SELECT COUNT(*) AS n FROM ${TABLES[what]} WHERE at >= ?`, since);
       return row?.n ?? 0;

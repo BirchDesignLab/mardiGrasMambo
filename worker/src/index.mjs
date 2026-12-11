@@ -6,10 +6,23 @@ import data from "./parades.json" with { type: "json" };
 
 const LIVE_PATHS = new Set(["/sighting", "/sightings", "/parking"]);
 
+// For scripts, not the page: no Origin needed, nothing about the request comes back.
+async function handleHealth(request, env) {
+  const headers = { "cache-control": "no-store" };
+  if (request.method !== "GET") return Response.json({ ok: false, error: "method" }, { status: 405, headers });
+  try {
+    await storeFor(env).ping();
+  } catch {
+    return Response.json({ ok: false }, { status: 503, headers });
+  }
+  return Response.json({ ok: true, commit: env.COMMIT || null }, { headers });
+}
+
 export default {
   // /report, and / as an alias so a form deployed earlier keeps working, go to the report service.
   fetch(request, env) {
     const path = new URL(request.url).pathname.replace(/\/+$/, "");
+    if (path === "/health") return handleHealth(request, env);
     if (LIVE_PATHS.has(path)) return handleLive(request, env, { store: storeFor(env), data });
     if (path === "/admin" || path.startsWith("/admin/")) return handleAdmin(request, env, { store: storeFor(env), data });
     return handleReport(request, env, { fetch });

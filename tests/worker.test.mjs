@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { handleReport } from "../worker/src/handle.mjs";
 import worker from "../worker/src/index.mjs";
+import { memoryStore, d1Store } from "../worker/src/store.mjs";
 
 const ORIGIN = "https://parade.example.test";
 const EM = String.fromCharCode(0x2014);
@@ -268,4 +269,55 @@ test("a daily cap of 0 pauses intake", async () => {
   const res = await paused.run(post(GOOD));
   assert.equal(res.status, 429);
   assert.equal(paused.calls.fetch.length, 0);
+});
+
+// /health is for scripts: no Origin needed, nothing about the request comes back.
+function healthDb({ fail = false } = {}) {
+  const sql = [];
+  return { sql, prepare: (q) => ({ bind: () => ({ all: async () => { sql.push(q); if (fail) throw new Error("db down"); return { results: [{ ok: 1 }] }; } }) }) };
+}
+const health = (path, env, init) => worker.fetch(new Request("https://api.example.test" + path, init), env);
+
+test("GET /health pings the database and answers 200 with the commit, uncached, without an Origin", async () => {
+  const db = healthDb();
+  const r = await health("/health", { DB: db, COMMIT: "abc123" });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("cache-control"), "no-store");
+  assert.match(r.headers.get("content-type"), /^application\/json/);
+  assert.deepEqual(await r.json(), { ok: true, commit: "abc123" });
+  assert.deepEqual(db.sql, ["SELECT 1"]);
+});
+
+test("/health gives commit null when COMMIT is empty or unset", async () => {
+  for (const COMMIT of ["", undefined]) {
+    const r = await health("/health", { DB: healthDb(), COMMIT });
+    assert.deepEqual(await r.json(), { ok: true, commit: null });
+  }
+});
+
+test("/health is 503 { ok: false } with no database or when the ping throws, still uncached", async () => {
+  for (const env of [{ COMMIT: "abc123" }, { DB: healthDb({ fail: true }), COMMIT: "abc123" }]) {
+    const r = await health("/health", env);
+    assert.equal(r.status, 503);
+    assert.equal(r.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await r.json(), { ok: false });
+  }
+});
+
+test("POST /health is 405, and /health/ behaves as /health", async () => {
+  const db = healthDb();
+  const post405 = await health("/health", { DB: db }, { method: "POST", body: "{}" });
+  assert.equal(post405.status, 405);
+  assert.equal(post405.headers.get("cache-control"), "no-store");
+  assert.deepEqual(db.sql, []);
+  const slash = await health("/health/", { DB: db, COMMIT: "c1" });
+  assert.equal(slash.status, 200);
+  assert.deepEqual(await slash.json(), { ok: true, commit: "c1" });
+});
+
+test("both stores have ping()", async () => {
+  assert.equal(await memoryStore().ping(), true);
+  const db = healthDb();
+  assert.equal(await d1Store(db).ping(), true);
+  assert.deepEqual(db.sql, ["SELECT 1"]);
 });
