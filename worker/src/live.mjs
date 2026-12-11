@@ -5,6 +5,7 @@ import {
   freshParking, poolSightings, validateParking, validateSighting,
 } from "../../lib/live.mjs";
 import { LIMITS } from "../../lib/report.mjs";
+import { acceptsOn, today } from "../../lib/occurrences.mjs";
 
 function reply(env, status, body) {
   const headers = {
@@ -18,7 +19,11 @@ function reply(env, status, body) {
   return new Response(JSON.stringify(body), { status, headers: { ...headers, "content-type": "application/json" } });
 }
 
-const localDate = (ms, timeZone) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+// The series id a parade id means: a present id as is, a former id through `was`, else null.
+const seriesIdFor = (rules, id) => {
+  if (Object.hasOwn(rules.events, id)) return id;
+  return Object.hasOwn(rules.was, id) ? rules.was[id] : null;
+};
 
 async function readJson(request) {
   if (!/^application\/json\b/i.test(request.headers.get("content-type") ?? "")) return { status: 415, error: "type" };
@@ -53,7 +58,7 @@ async function intake(request, env, { what, limiter, validate, store, now, befor
   return { value };
 }
 
-export async function handleLive(request, env, { store, data, now = Date.now } = {}) {
+export async function handleLive(request, env, { store, rules, now = Date.now } = {}) {
   if (request.method === "OPTIONS") return reply(env, 204);
   const route = new URL(request.url).pathname.replace(/\/+$/, "");
   const posts = route === "/sighting" || route === "/parking";
@@ -66,8 +71,9 @@ export async function handleLive(request, env, { store, data, now = Date.now } =
   try {
     if (request.method === "GET" && route === "/sightings") {
       const parade = new URL(request.url).searchParams.get("parade") ?? "";
-      if (!Object.hasOwn(data.parades, parade)) return reply(env, 400, { ok: false, error: "invalid" });
-      const rows = (await store.sightings(parade, t - SIGHTING_WINDOW_MS)).filter((r) => r.at <= t);
+      const id = seriesIdFor(rules, parade);
+      if (id === null) return reply(env, 400, { ok: false, error: "invalid" });
+      const rows = (await store.sightings(id, t - SIGHTING_WINDOW_MS)).filter((r) => r.at <= t);
       return reply(env, 200, { ok: true, ...poolSightings(rows, t), count: rows.length });
     }
     if (request.method === "GET") {
@@ -78,21 +84,22 @@ export async function handleLive(request, env, { store, data, now = Date.now } =
       const got = await intake(request, env, {
         what: "sighting", limiter: env.SIGHTING_LIMIT, store, now: t,
         validate: (input) => { const v = validateSighting(input); return { ok: v.ok, errors: v.errors, value: v.sighting }; },
-        // Only on that parade's own day, in the page's time zone.
+        // Only on a day the parade rolls, in the page's time zone.
         before: (s) => {
-          if (!Object.hasOwn(data.parades, s.parade)) return reply(env, 400, { ok: false, error: "invalid" });
-          if (!data.parades[s.parade].includes(localDate(t, data.timeZone))) return reply(env, 409, { ok: false, error: "not-today" });
+          const id = seriesIdFor(rules, s.parade);
+          if (id === null) return reply(env, 400, { ok: false, error: "invalid" });
+          if (acceptsOn(rules.events[id], today(rules.timeZone, t)) === null) return reply(env, 409, { ok: false, error: "not-today" });
           return null;
         },
       });
       if (got instanceof Response) return got;
-      await store.addSighting({ ...got.value, at: t });
+      await store.addSighting({ ...got.value, parade: seriesIdFor(rules, got.value.parade), at: t });
       return reply(env, 201, { ok: true });
     }
 
     const got = await intake(request, env, {
       what: "parking", limiter: env.PARKING_LIMIT, store, now: t,
-      validate: (input) => { const v = validateParking(input, data.box); return { ok: v.ok, errors: v.errors, value: v.parking }; },
+      validate: (input) => { const v = validateParking(input, rules.box); return { ok: v.ok, errors: v.errors, value: v.parking }; },
     });
     if (got instanceof Response) return got;
     await store.addParking({ ...got.value, at: t });

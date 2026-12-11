@@ -1,6 +1,6 @@
 // The weekly season data run: reads the published schedules, applies the agreement rules
 // (lib/agree.mjs) to the season under way and later ones, writes data/parades.json, rebuilds
-// worker/src/parades.json, runs the data checker, and writes the body of the pull request that
+// worker/src/rules.json, runs the data checker, and writes the body of the pull request that
 // carries the changes (lib/season-pr.mjs). Never adds a parade: names that match none are listed
 // in the body for a person to say yes or no. The Season data workflow runs it weekly.
 //
@@ -40,7 +40,7 @@ const fail = (msg) => {
 
 const root = new URL("../", import.meta.url);
 const dataFile = new URL("data/parades.json", root);
-const workerFile = new URL("worker/src/parades.json", root);
+const workerFile = new URL("worker/src/rules.json", root);
 const readText = (u) => readFileSync(u, "utf8");
 
 const dryRun = flag("--dry-run");

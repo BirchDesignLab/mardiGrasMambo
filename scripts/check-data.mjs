@@ -6,8 +6,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkData } from "../lib/check-data.mjs";
-import { readModel } from "../lib/data-files.mjs";
-import { buildWorkerData, workerDataProblems } from "../lib/worker-data.mjs";
+import { flat, readModel } from "../lib/data-files.mjs";
+import { buildWorkerRules, workerRulesProblems } from "../lib/worker-data.mjs";
 
 let root = fileURLToPath(new URL("../", import.meta.url));
 const args = process.argv.slice(2);
@@ -71,15 +71,12 @@ try {
 }
 
 const problems = checkData(model, extra);
-// The slice of the data the backend worker bundles must match the data. The worker still bundles
-// the legacy file.
-if (extra.routeFiles && existsSync(at("parades.json"))) {
+// The slice of the data the backend worker bundles must match the data.
+if (extra.routeFiles) {
   try {
-    const legacy = json(at("parades.json"));
-    const site = json(at("site.json"));
-    const haveUrl = join(root, "worker", "src", "parades.json");
+    const haveUrl = join(root, "worker", "src", "rules.json");
     const have = existsSync(haveUrl) ? readFileSync(haveUrl, "utf8") : "";
-    problems.push(...workerDataProblems(buildWorkerData(legacy, extra.routeFiles, site), have));
+    problems.push(...workerRulesProblems(buildWorkerRules(flat(model), extra.routeFiles), have));
   } catch (e) {
     problems.push({ where: "worker data", problem: e.message });
   }

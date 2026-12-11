@@ -49,7 +49,7 @@ async function readJson(request) {
 // A note this key may touch: its own, or anyone's with notes:read-all.
 const mine = (note, who) => note && (note.key_id === who.id || can(who.role, "notes:read-all"));
 
-export async function handleAdmin(request, env, { store, data, now = Date.now } = {}) {
+export async function handleAdmin(request, env, { store, rules, now = Date.now } = {}) {
   if (request.method === "OPTIONS") return reply(env, 204);
   // A browser always sends its origin, and it must be the page's. Scripts send none and rely on the key.
   const origin = request.headers.get("origin");
@@ -81,7 +81,7 @@ export async function handleAdmin(request, env, { store, data, now = Date.now } 
       if (read.error) return reply(env, read.status, { ok: false, error: read.error });
       const list = Array.isArray(read.input.notes) ? read.input.notes : null;
       if (!list || list.length === 0 || list.length > BATCH_MAX) return reply(env, 400, { ok: false, error: "invalid", errors: { notes: `1 to ${BATCH_MAX} notes.` } });
-      const parades = new Set(Object.keys(data?.parades ?? {}));
+      const parades = new Set(Object.keys(rules?.events ?? {}));
       const good = [];
       const errors = {};
       list.forEach((n, i) => {

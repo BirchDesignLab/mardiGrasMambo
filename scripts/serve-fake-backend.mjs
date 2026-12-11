@@ -6,7 +6,7 @@
 // Usage: node scripts/serve-fake-backend.mjs [port] [page origin]
 //   default port 8787, default page origin http://localhost:4174
 // Then set "corrections" to http://127.0.0.1:8787/report and "live" to http://127.0.0.1:8787 in
-// dist/data/site.json (not in data/site.json) and open a parade page.
+// dist/data/edition.json (not in data/edition.json) and open a parade page.
 // To act broken: GET /mode/down (the inbox fails), /mode/busy (the sender limits trip), /mode/ok.
 // Sightings are only taken on a parade's own date; GET /day/<YYYY-MM-DD> pretends it is noon that day
 // in Central time, GET /day/<YYYY-MM-DD>T<HH:MM> a given local time. The pretend clock keeps ticking,
@@ -18,7 +18,7 @@ import { handleLive } from "../worker/src/live.mjs";
 import { handleAdmin } from "../worker/src/admin.mjs";
 import { memoryStore } from "../worker/src/store.mjs";
 import { keyHash, newId, newKey } from "../lib/admin.mjs";
-import data from "../worker/src/parades.json" with { type: "json" };
+import rules from "../worker/src/rules.json" with { type: "json" };
 
 const port = Number(process.argv[2] ?? 8787);
 const origin = process.argv[3] ?? "http://localhost:4174";
@@ -71,9 +71,9 @@ createServer(async (req, res) => {
   const live = ["/sighting", "/sightings", "/parking"].includes(path);
   const admin = path === "/admin" || path.startsWith("/admin/");
   const out = live
-    ? await handleLive(request, env, { store: mode === "down" ? null : store, data, now: clock })
+    ? await handleLive(request, env, { store: mode === "down" ? null : store, rules, now: clock })
     : admin
-      ? await handleAdmin(request, env, { store: mode === "down" ? null : store, data, now: clock })
+      ? await handleAdmin(request, env, { store: mode === "down" ? null : store, rules, now: clock })
       : await handleReport(request, env, { fetch: fakeFetch });
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(out.status === 204 ? undefined : await out.text());
