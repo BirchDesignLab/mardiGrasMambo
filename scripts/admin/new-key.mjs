@@ -3,7 +3,9 @@
 // only its hash. Nothing is sent anywhere by this script.
 //
 // Usage: node scripts/admin/new-key.mjs "<device name>" [owner|qa]
-//   Then run the printed command from the repo root, signed in to the account (npx wrangler login).
+//   Then run the printed command from the repo root, signed in to the account
+//   (node scripts/deploy/wrangler.mjs login). That wrapper runs the pinned Wrangler; install it first
+//   with: npm ci --prefix tools/deploy
 //   Paste the key at #/admin on that device. Keep it out of chats, notes and commits.
 import { existsSync, readFileSync } from "node:fs";
 import { keyHash, newId, newKey, validateNewKey } from "../../lib/admin.mjs";
@@ -23,4 +25,4 @@ const key = newKey();
 const quote = (s) => `'${String(s).replaceAll("'", "''")}'`;
 const sql = `INSERT INTO admin_keys (id, hash, name, role, made) VALUES (${[newId(), await keyHash(key), v.value.name, v.value.role].map(quote).join(", ")}, ${Date.now()})`;
 console.log(`Key for "${v.value.name}" (${v.value.role}), shown this once:\n\n  ${key}\n`);
-console.log(`Store its hash:\n\n  npx wrangler d1 execute ${database} --remote --config ${configName} --command "${sql}"\n`);
+console.log(`Store its hash:\n\n  node scripts/deploy/wrangler.mjs d1 execute ${database} --remote --config ${configName} --command "${sql}"\n`);
