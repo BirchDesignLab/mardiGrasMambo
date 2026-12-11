@@ -322,6 +322,31 @@ test("nextRun: the first rolling occurrence on or after today, this season or ne
   assert.equal(nextRun(series({ retired }), at("2027-01-05T18:00:00Z"), CHICAGO), null);
 });
 
+test("a slot that resolves outside its own season is still found by date", () => {
+  const at = (iso) => Date.parse(iso);
+  const both = (s, date) => [acceptsOn(s, date), occurrencesOn(date, [s]).map((o) => [o.key, o.season])];
+  // Civil, nearest Wednesday to New Year's Day: season 2027 falls on 2026-12-30, in civil season 2026.
+  const nyd = series({ id: "nyd", calendar: "civil", slot: { type: "nearest-weekday", month: 1, day: 1, weekday: "wed" } });
+  assert.equal(slotDate(nyd, "2027"), "2026-12-30");
+  assert.deepEqual(both(nyd, "2026-12-30"), ["nyd@2026-12-30", [["nyd@2026-12-30", "2027"]]]);
+  assert.deepEqual(both(nyd, "2025-12-31"), ["nyd@2025-12-31", [["nyd@2025-12-31", "2026"]]]);
+  assert.deepEqual(both(nyd, "2027-01-01"), [null, []]);
+  assert.equal(nextRun(nyd, at("2026-12-29T18:00:00Z"), CHICAGO).key, "nyd@2026-12-30");
+  // Carnival, nearest Saturday to Dec 1: season 2027 falls on 2026-11-28, in carnival season 2026.
+  const dec1 = series({ id: "dec1", slot: { type: "nearest-weekday", month: 12, day: 1, weekday: "sat" } });
+  assert.equal(slotDate(dec1, "2027"), "2026-11-28");
+  assert.deepEqual(both(dec1, "2026-11-28"), ["dec1@2026-11-28", [["dec1@2026-11-28", "2027"]]]);
+  assert.equal(nextRun(dec1, at("2026-11-27T18:00:00Z"), CHICAGO).key, "dec1@2026-11-28");
+  // Carnival, first Wednesday on or after Nov 28: season 2026 falls on 2026-12-02, in carnival season 2027.
+  const nov28 = series({ id: "nov28", slot: { type: "weekday-on-or-after", month: 11, day: 28, weekday: "wed" } });
+  assert.equal(slotDate(nov28, "2026"), "2026-12-02");
+  assert.equal(slotDate(nov28, "2027"), "2027-12-01");
+  assert.deepEqual(both(nov28, "2026-12-02"), ["nov28@2026-12-02", [["nov28@2026-12-02", "2026"]]]);
+  const next = nextRun(nov28, at("2026-12-01T18:00:00Z"), CHICAGO);
+  assert.deepEqual([next.key, next.season], ["nov28@2026-12-02", "2026"]);
+  assert.equal(nextRun(nov28, at("2026-12-03T18:00:00Z"), CHICAGO).key, "nov28@2027-12-01");
+});
+
 test("today in America/Chicago around midnight UTC", () => {
   assert.equal(today(CHICAGO, Date.parse("2027-01-15T00:30:00Z")), "2027-01-14");
   assert.equal(today(CHICAGO, Date.parse("2027-01-15T05:59:59.999Z")), "2027-01-14");
