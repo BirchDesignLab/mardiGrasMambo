@@ -390,3 +390,20 @@ test("preview: the no-index line is added to a _headers file with CRLF line endi
   const h = planBuild(i).files.get("_headers");
   assert.match(h, /Referrer-Policy: no-referrer\r\n  X-Robots-Tag: noindex\r\n/);
 });
+
+test("preview: a _headers file whose /* rule cannot be found makes the build throw", () => {
+  const i = input({ preview: { pr: 3 } });
+  i.siteFiles["_headers"] = "/sw.js\n  Cache-Control: no-cache\n\n/* \n  Referrer-Policy: no-referrer\n";
+  assert.throws(() => planBuild(i), /X-Robots-Tag/);
+});
+
+test("preview over the real site/_headers: one noindex line inside /*, with LF or CRLF", () => {
+  const real = read("site/_headers");
+  for (const text of [real.replaceAll("\r\n", "\n"), real.replaceAll("\r\n", "\n").replaceAll("\n", "\r\n")]) {
+    const i = input({ preview: { pr: 3 } });
+    i.siteFiles["_headers"] = text;
+    const h = planBuild(i).files.get("_headers");
+    assert.equal(h.match(/X-Robots-Tag: noindex/g).length, 1);
+    assert.match(h, /Permissions-Policy: [^\r\n]*\r?\n  X-Robots-Tag: noindex\r?\n\r?\n/);
+  }
+});
