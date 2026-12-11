@@ -1,5 +1,7 @@
-// Ops: keep one open issue per label. --open files or refreshes it, --close comments and closes it.
-//   node scripts/ops/keep-issue.mjs --label <label> --title <title> (--open --body-file <file> | --close --comment <text>)
+// Ops: keep one open issue per label. --open files or refreshes it, --note comments on it (opening it
+// when none is open), --close comments and closes it.
+//   node scripts/ops/keep-issue.mjs --label <label> --title <title>
+//     (--open --body-file <file> | --note --body-file <file> | --close --comment <text>)
 // Uses the gh CLI; GH_TOKEN and REPO (owner/name) come from the environment and are never printed.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -18,15 +20,15 @@ export function parseKeepArgs(argv) {
     else if (arg === "--title") out.title = value(++i, arg);
     else if (arg === "--body-file") out.bodyFile = value(++i, arg);
     else if (arg === "--comment") out.comment = value(++i, arg);
-    else if (arg === "--open" || arg === "--close") {
+    else if (arg === "--open" || arg === "--note" || arg === "--close") {
       out.mode = arg.slice(2);
       modes++;
     } else throw new Error(`unknown argument: ${arg}`);
   }
   if (!out.label) throw new Error("--label is required");
   if (!out.title) throw new Error("--title is required");
-  if (modes !== 1) throw new Error("give one of --open or --close");
-  if (out.mode === "open" && !out.bodyFile) throw new Error("--open needs --body-file");
+  if (modes !== 1) throw new Error("give one of --open, --note or --close");
+  if (out.mode !== "close" && !out.bodyFile) throw new Error(`--${out.mode} needs --body-file`);
   if (out.mode === "close" && !out.comment) throw new Error("--close needs --comment");
   return out;
 }
@@ -42,6 +44,10 @@ export function keepIssue({ label, title, mode, bodyFile, comment }, { gh, readF
     return;
   }
   readFile(bodyFile); // fail early on a missing file, before touching anything
+  if (found.length && mode === "note") {
+    gh(["issue", "comment", String(found[0].number), ...repo, "--body-file", bodyFile]);
+    return;
+  }
   if (found.length) {
     gh(["issue", "edit", String(found[0].number), ...repo, "--title", title, "--body-file", bodyFile]);
     return;

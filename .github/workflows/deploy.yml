@@ -266,11 +266,12 @@ jobs:
           status=0
           rolled=""
           problems=""
-          # Only a Worker whose deploy step ran, and only to a version noted before any change; page first.
+          # Only a Worker whose deploy step ran (a cancelled one may have uploaded), and only to a
+          # version noted before any change; page first.
           for worker in page backend; do
             if [ "$worker" = "page" ]; then name=mardi-gras-mambo; to="$PAGE_BEFORE"; ran="$PAGE_RAN"
             else name=mardi-gras-mambo-backend; to="$BACKEND_BEFORE"; ran="$BACKEND_RAN"; fi
-            [ "$ran" = "success" ] || [ "$ran" = "failure" ] || continue
+            [ "$ran" = "success" ] || [ "$ran" = "failure" ] || [ "$ran" = "cancelled" ] || continue
             if [ -z "$to" ]; then problems="$problems${problems:+, }$worker (no version noted)"; status=1; continue; fi
             if node scripts/deploy/versions.mjs rollback --name "$name" --to "$to" --message "$message"; then
               rolled="$rolled${rolled:+, }$worker"
@@ -373,7 +374,7 @@ jobs:
             echo "- Rollback: $ROLL. Smoke test after it: $SMOKE."
           } > "$body"
           cat "$body"
-          node scripts/ops/keep-issue.mjs --label deploy-failed --title "Deploy failed" --open --body-file "$body"
+          node scripts/ops/keep-issue.mjs --label deploy-failed --title "Deploy failed" --note --body-file "$body"
 
   off:
     name: Deploys are off

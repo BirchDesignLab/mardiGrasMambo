@@ -5,12 +5,14 @@ import {
   LIVE_SCHEMA,
   PRODUCTION_CONFIG,
   REHEARSAL_CONFIG,
+  cleanupOnlyPlan,
   findWorkersDevUrl,
   maskIds,
   names,
   parseJsonOutput,
   plan,
   run,
+  spawnTool,
 } from "../scripts/deploy/rehearse.mjs";
 import { workflowProblems } from "../scripts/ci/workflows.mjs";
 
@@ -27,7 +29,7 @@ const result = (rows) => json([{ results: rows, success: true, meta: { duration:
 // A pretend account. Smoke tests pass only when both scratch Workers serve the asked commit, so a
 // deploy, a rollback or a missing step changes the outcome as it would on the real account.
 // Outputs are synthetic, in the shapes wrangler 4.173.1 prints (wrangler-dist/cli.js).
-function fakeAccount({ fail = () => false, smokeAlwaysPasses = false, fetchStatus = [200] } = {}) {
+function fakeAccount({ fail = () => false, fetchStatus = [200] } = {}) {
   const state = { built: null, page: null, backend: null, versions: {}, applied: 0, now: T0 };
   const calls = [];
   const reports = [];
@@ -90,7 +92,7 @@ function fakeAccount({ fail = () => false, smokeAlwaysPasses = false, fetchStatu
     }
     if (script === "scripts/deploy/smoke.mjs") {
       const want = opt("--commit");
-      return out(smokeAlwaysPasses || (state.page === want && state.backend === want) ? 0 : 1);
+      return out(state.page === want && state.backend === want ? 0 : 1);
     }
     return out(0);
   };
@@ -179,7 +181,7 @@ test("run: node scripts get the earlier results (database id, addresses, version
     `scripts/deploy/versions.mjs current --name ${N.page}`,
     `scripts/deploy/versions.mjs current --name ${N.backend}`,
     "scripts/build-site.mjs",
-    `scripts/deploy/smoke.mjs --page ${PAGE} --api ${BACKEND} --commit first-${S} --tries 1`,
+    `scripts/deploy/smoke.mjs --page ${PAGE} --api ${BACKEND} --commit second-${S}`,
     `scripts/deploy/versions.mjs rollback --name ${N.page} --to version-of-page-first-${S} --message rehearsal rollback`,
     `scripts/deploy/versions.mjs rollback --name ${N.backend} --to version-of-backend-first-${S} --message rehearsal rollback`,
     `scripts/deploy/smoke.mjs --page ${PAGE} --api ${BACKEND} --commit first-${S}`,
@@ -260,21 +262,79 @@ test("run: cleanup keeps going when one delete fails, and the run fails", async 
   assert.match(res.results.at(-1).detail, new RegExp(N.backend));
 });
 
-test("run: rollback fails when the smoke test meant to fail passes", async () => {
-  const acct = fakeAccount({ smokeAlwaysPasses: true });
+test("run: rollback stops before rolling back when the second deploy is not served", async () => {
+  const acct = fakeAccount();
+  const node = acct.deps.node;
+  // The second build never lands, so the page keeps serving the first commit.
+  acct.deps.node = (args, opts) => (args[0] === "scripts/build-site.mjs" && opts.env.MAMBO_COMMIT.startsWith("second-") ? { code: 0, stdout: "", stderr: "" } : node(args, opts));
   const res = await run(plan(S), acct.deps);
   assert.equal(res.ok, false);
   const rollback = res.results.find((r) => r.id === "rollback");
   assert.equal(rollback.status, "FAIL");
-  assert.match(rollback.detail, /should have failed/);
+  assert.match(rollback.detail, new RegExp(`--commit second-${S}`));
   assert.ok(!nodeLines(acct.calls).some((l) => l.includes("versions.mjs rollback")));
 });
 
-test("run: only the smoke test meant to fail passes --tries 1", async () => {
+test("run: rollback fails when the first version is not served again after it", async () => {
+  const acct = fakeAccount();
+  const node = acct.deps.node;
+  acct.deps.node = (args, opts) => (args[0] === "scripts/deploy/versions.mjs" && args[1] === "rollback" ? { code: 0, stdout: "", stderr: "" } : node(args, opts));
+  const res = await run(plan(S), acct.deps);
+  assert.equal(res.results.find((r) => r.id === "rollback").status, "FAIL");
+});
+
+test("run: every smoke test must pass, with its retries (no --tries 1, nothing expected to fail)", async () => {
   const acct = fakeAccount();
   await run(plan(S), acct.deps);
   const smokes = nodeLines(acct.calls).filter((l) => l.startsWith("scripts/deploy/smoke.mjs"));
-  assert.deepEqual(smokes.map((l) => l.endsWith("--tries 1")), [false, true, false]);
+  assert.deepEqual(smokes.map((l) => l.split("--commit ")[1]), [`first-${S}`, `second-${S}`, `first-${S}`]);
+  assert.ok(plan(S).every((step) => step.commands.every((c) => !c.expect)));
+});
+
+test("cleanupOnlyPlan: deletes both Workers and the database by name, whatever was made", async () => {
+  const steps = cleanupOnlyPlan(S);
+  assert.equal(steps.length, 1);
+  assert.equal(steps[0].cleanup, true);
+  const acct = fakeAccount();
+  const res = await run(steps, acct.deps);
+  assert.equal(res.ok, true, res.report);
+  assert.deepEqual(wranglerLines(acct.calls), [
+    `delete --name ${N.backend} --config wrangler.preview.jsonc`,
+    `delete --name ${N.page} --config wrangler.preview.jsonc`,
+    `d1 delete ${N.db} -y --config wrangler.preview.jsonc`,
+  ]);
+  assert.deepEqual(acct.removed, [REHEARSAL_CONFIG]);
+  assert.throws(() => cleanupOnlyPlan("A b"), /suffix/);
+});
+
+test("cleanupOnlyPlan: a name already gone is fine, any other failure is not", async () => {
+  const gone = fakeAccount();
+  gone.deps.wrangler = (args) => ({ code: 1, stdout: "", stderr: `X [ERROR] ${args[0] === "d1" ? "Couldn't find DB with name" : "This Worker does not exist on your account"} [code: 10007]` });
+  const res = await run(cleanupOnlyPlan(S), gone.deps);
+  assert.equal(res.ok, true, res.report);
+  const broken = fakeAccount({ fail: (tool, args) => tool === "wrangler" && args[0] === "delete" && args[2] === N.page });
+  const bad = await run(cleanupOnlyPlan(S), broken.deps);
+  assert.equal(bad.ok, false);
+  assert.equal(wranglerLines(broken.calls).length, 3, "keeps going past the failed delete");
+});
+
+test("spawnTool: the job log shows env names only and masks ids in the command and its output", () => {
+  const logged = [];
+  const seen = [];
+  const spawn = (cmd, args, opts) => {
+    seen.push({ args, env: opts.env.MAMBO_REHEARSAL_D1_ID, timeout: opts.timeout });
+    return { status: 0, stdout: `{"uuid":"${D1_ID}"}\n`, stderr: `warn ${D1_ID}\n` };
+  };
+  const tool = spawnTool(["scripts/deploy/wrangler.mjs"], { spawn, log: (t) => logged.push(t), write: (t) => logged.push(t), timeout: 1234 });
+  const res = tool(["versions", "rollback", "--to", D1_ID], { env: { MAMBO_REHEARSAL_D1_ID: D1_ID } });
+  assert.equal(res.code, 0);
+  assert.ok(res.stdout.includes(D1_ID), "the caller still gets the raw output");
+  assert.equal(seen[0].env, D1_ID, "the child still gets the value");
+  assert.equal(seen[0].timeout, 1234);
+  const log = logged.join("\n");
+  assert.ok(!log.includes(D1_ID), log);
+  assert.match(log, /MAMBO_REHEARSAL_D1_ID/);
+  assert.match(log, /<id>/);
 });
 
 test("run: the alias is asked again while it is not 200 yet, and fails after the last try", async () => {
@@ -370,6 +430,16 @@ test("rehearse.yml: started by hand only, one at a time, production environment,
     assert.ok(text.includes(`${name}: \${{ secrets.${name} }}`), name);
   }
   assert.match(text, /node scripts\/deploy\/rehearse\.mjs --keep/);
+  // Cancel or timeout kills the node process; a last step deletes the scratch names whatever happened.
+  const job = Number(/^    timeout-minutes: (\d+)$/m.exec(text)[1]);
+  const rehearse = text.slice(text.indexOf("      - name: Rehearse\n"));
+  const step = Number(/^        timeout-minutes: (\d+)$/m.exec(rehearse)[1]);
+  assert.ok(step < job, `the Rehearse step's timeout (${step}) is below the job's (${job})`);
+  const cleanup = text.slice(text.indexOf("      - name: Clean up the scratch names"));
+  assert.ok(cleanup.length < text.length);
+  assert.match(cleanup, /^        if: always\(\) && steps\.secrets\.outputs\.ok == 'true' && inputs\.keep != true/m);
+  assert.match(cleanup, /node scripts\/deploy\/rehearse\.mjs --cleanup-only\s*$/m);
+  assert.ok(step + Number(/^        timeout-minutes: (\d+)$/m.exec(cleanup)[1]) < job, "cleanup fits in the job after a Rehearse timeout");
   assert.match(text, /persist-credentials: false/);
   let runIndent = -1;
   for (const line of text.split("\n")) {

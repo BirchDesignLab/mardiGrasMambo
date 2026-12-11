@@ -54,6 +54,22 @@ test("--close with none open does nothing", () => {
   assert.equal(calls.length, 1);
 });
 
+test("--note comments on the open issue and leaves its body alone", () => {
+  const { gh, calls } = fakeGh({ "issue list": '[{"number":7}]' });
+  keepIssue({ label: "deploy-failed", title: "Deploy failed", mode: "note", bodyFile: "body.md" }, { gh, readFile, env });
+  assert.deepEqual(calls.slice(1), ["issue comment 7 --repo owner/name --body-file body.md"]);
+});
+
+test("--note with none open opens one, as --open does", () => {
+  const { gh, calls } = fakeGh({ "issue list": "[]", "label list": "[]" });
+  keepIssue({ label: "deploy-failed", title: "Deploy failed", mode: "note", bodyFile: "body.md" }, { gh, readFile, env });
+  assert.deepEqual(calls.slice(1), [
+    "label list --repo owner/name --search deploy-failed --json name --limit 100",
+    "label create deploy-failed --repo owner/name",
+    "issue create --repo owner/name --title Deploy failed --body-file body.md --label deploy-failed",
+  ]);
+});
+
 test("the keeper needs REPO and GH_TOKEN and never echoes the token", () => {
   assert.throws(() => keepIssue(open, { gh: fakeGh().gh, readFile, env: { GH_TOKEN: "secret-token" } }), /REPO/);
   assert.throws(
@@ -71,7 +87,10 @@ test("arguments: one of --open or --close, with what each needs", () => {
   assert.throws(() => parseKeepArgs(["--label", "drift", "--title", "T", "--open"]), /--body-file/);
   assert.throws(() => parseKeepArgs(["--label", "drift", "--title", "T", "--close"]), /--comment/);
   assert.throws(() => parseKeepArgs(["--title", "T", "--open", "--body-file", "b"]), /--label/);
+  assert.equal(parseKeepArgs(["--label", "drift", "--title", "T", "--note", "--body-file", "b.md"]).mode, "note");
+  assert.throws(() => parseKeepArgs(["--label", "drift", "--title", "T", "--note"]), /--note needs --body-file/);
   assert.throws(() => parseKeepArgs(["--label", "l", "--title", "T", "--open", "--close"]), /one of/);
+  assert.throws(() => parseKeepArgs(["--label", "l", "--title", "T", "--open", "--note", "--body-file", "b"]), /one of/);
   assert.throws(() => parseKeepArgs(["--label", "l", "--title", "T", "--nope"]), /unknown/);
 });
 

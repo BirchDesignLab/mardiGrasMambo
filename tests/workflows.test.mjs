@@ -182,3 +182,16 @@ test("deploy.yml: the map is optional while deploys are off, required once DEPLO
   assert.match(text, /node scripts\/fetch-map\.mjs \$MAP_MODE\s*$/m);
   assert.match(text, /--maps "\$MAPS"/);
 });
+
+test("deploy.yml: the automatic rollback also covers a Worker whose deploy step was cancelled", () => {
+  const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  assert.ok(text.includes('[ "$ran" = "success" ] || [ "$ran" = "failure" ] || [ "$ran" = "cancelled" ] || continue'));
+});
+
+test("deploy.yml: the manual rollback comments on the deploy-failed issue, never replaces its body", () => {
+  const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  const job = text.slice(text.indexOf("\n  rollback:\n"), text.indexOf("\n  off:\n"));
+  assert.ok(job.length > 0);
+  assert.match(job, /keep-issue\.mjs --label deploy-failed --title "Deploy failed" --note --body-file "\$body"/);
+  assert.ok(!job.includes("--open"));
+});

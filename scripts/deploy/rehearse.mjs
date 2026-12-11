@@ -3,6 +3,7 @@
 // both Workers, that preview aliases answer, that Time Travel restores a database, and (read only)
 // that the production schema equals the first migration. Cleans up after itself, also after a failure.
 //   node scripts/deploy/rehearse.mjs [--keep]     (names from GITHUB_RUN_ID; --keep leaves them)
+//   node scripts/deploy/rehearse.mjs --cleanup-only   (deletes the scratch names, whatever was made)
 // Writes ci-out/report-rehearsal.md and appends it to GITHUB_STEP_SUMMARY; exit 1 on any failure.
 import { spawnSync } from "node:child_process";
 import { appendFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -15,8 +16,12 @@ export const PRODUCTION_CONFIG = "worker/wrangler.local.jsonc";
 export const REHEARSAL_CONFIG = "worker/wrangler.rehearsal.jsonc";
 export const LIVE_SCHEMA = "ci-out/live-schema.json";
 export const REPORT = "ci-out/report-rehearsal.md";
+export const CLEANUP_REPORT = "ci-out/report-rehearsal-cleanup.md";
 const PAGE_CONFIG = "wrangler.preview.jsonc";
 const COMMAND_TIMEOUT_MS = 5 * 60_000;
+const CLEANUP_TIMEOUT_MS = 2 * 60_000;
+// A delete of a name already gone. The wording is not verified against a real account; see the run log.
+const GONE = /not found|does not exist|could(?:n't| not) find/i;
 const ALIAS_TRIES = 6;
 const ALIAS_WAIT_MS = 10_000;
 const DRILL_WAIT_MS = 10_000;
@@ -80,17 +85,44 @@ const NOTE = "'rehearsal', 'rehearsal', 0, 0, 'rehearsal', '{}'";
 const insertNotes = (ids) => `INSERT INTO notes (id, key_id, kind, at, received, text, fields) VALUES ${ids.map((id) => `('${id}', ${NOTE})`).join(", ")}`;
 const MARKS = ["rehearsal-mark-1", "rehearsal-mark-2", "rehearsal-mark-3"];
 
-// Commands: { kind: wrangler|node|fetch|sleep|mark|remove, args (or (ctx) => args), env, makes, when,
-// expect: "fail", record: label, save: path, check(stdout, ctx) }. Nothing runs here: plan is pure.
-export function plan(suffix) {
+function checkSuffix(suffix) {
   if (!/^[0-9a-z]+$/.test(String(suffix ?? ""))) throw new Error(`the suffix must be lowercase letters and digits, not "${suffix}"`);
+}
+
+// The cleanup step. byName: delete every scratch name, whether or not this process made it.
+function cleanupStep(suffix, byName) {
+  const n = names(suffix);
+  const only = (what) => (byName ? {} : { when: what });
+  return {
+    id: "cleanup",
+    what: `9. Cleanup: ${n.backend}, ${n.page}, ${n.db} and ${REHEARSAL_CONFIG} deleted`,
+    cleanup: true,
+    commands: [
+      { kind: "wrangler", args: ["delete", "--name", n.backend, "--config", PAGE_CONFIG], goneOk: true, ...only("backend") },
+      { kind: "wrangler", args: ["delete", "--name", n.page, "--config", PAGE_CONFIG], goneOk: true, ...only("page") },
+      { kind: "wrangler", args: ["d1", "delete", n.db, "-y", "--config", PAGE_CONFIG], goneOk: true, ...only("db") },
+      { kind: "remove", path: REHEARSAL_CONFIG, ...only("config") },
+    ],
+  };
+}
+
+// For the workflow's last step, after a cancel, a timeout or a crash killed the rehearsal.
+export function cleanupOnlyPlan(suffix) {
+  checkSuffix(suffix);
+  return [cleanupStep(suffix, true)];
+}
+
+// Commands: { kind: wrangler|node|fetch|sleep|mark|remove, args (or (ctx) => args), env, makes, when,
+// goneOk, record: label, save: path, check(stdout, ctx) }. Nothing runs here: plan is pure.
+export function plan(suffix) {
+  checkSuffix(suffix);
   const n = names(suffix);
   const first = `first-${suffix}`;
   const second = `second-${suffix}`;
   const w = (args, more = {}) => ({ kind: "wrangler", args, ...more });
   const node = (args, more = {}) => ({ kind: "node", args, ...more });
   const sql = (command, more = {}) => w(["d1", "execute", "DB", "--remote", ...(more.json ? ["--json"] : []), "--config", REHEARSAL_CONFIG, "--command", command], more);
-  const smoke = (commit, extra = []) => node((ctx) => ["scripts/deploy/smoke.mjs", "--page", ctx.page, "--api", ctx.backend, "--commit", commit, ...extra]);
+  const smoke = (commit) => node((ctx) => ["scripts/deploy/smoke.mjs", "--page", ctx.page, "--api", ctx.backend, "--commit", commit]);
   const pageDeploy = () => w(["deploy", "--config", PAGE_CONFIG, "--name", n.page], { makes: "page" });
   const backendDeploy = (commit) => w(["deploy", "--config", REHEARSAL_CONFIG, "--var", `COMMIT:${commit}`], { makes: "backend" });
   const build = (commit) => node(["scripts/build-site.mjs"], { env: { MAMBO_COMMIT: commit } });
@@ -193,14 +225,14 @@ export function plan(suffix) {
     },
     {
       id: "rollback",
-      what: "6. Rollback puts both Workers back on the first version (the middle smoke test is meant to fail)",
+      what: "6. Rollback puts both Workers back on the first version, once the second is seen serving",
       commands: [
         current("page"),
         current("backend"),
         build(second),
         pageDeploy(),
         backendDeploy(second),
-        { ...smoke(first, ["--tries", "1"]), expect: "fail", failMessage: `the smoke test for ${first} passed but should have failed: the second deploy did not take` },
+        smoke(second),
         rollback("page"),
         rollback("backend"),
         smoke(first),
@@ -238,17 +270,7 @@ export function plan(suffix) {
         }),
       ],
     },
-    {
-      id: "cleanup",
-      what: `9. Cleanup: ${n.backend}, ${n.page}, ${n.db} and ${REHEARSAL_CONFIG} deleted`,
-      cleanup: true,
-      commands: [
-        w(["delete", "--name", n.backend, "--config", PAGE_CONFIG], { when: "backend" }),
-        w(["delete", "--name", n.page, "--config", PAGE_CONFIG], { when: "page" }),
-        w(["d1", "delete", n.db, "-y", "--config", PAGE_CONFIG], { when: "db" }),
-        { kind: "remove", path: REHEARSAL_CONFIG, when: "config" },
-      ],
-    },
+    cleanupStep(suffix, false),
   ];
 }
 
@@ -299,7 +321,7 @@ async function runCommand(cmd, ctx, deps, calls, raw, step) {
   call.stdout = res.stdout;
   if (cmd.record) raw.push({ label: cmd.record, command: shown(call), output: res.stdout });
   if (cmd.save && res.code === 0) deps.writeFile(cmd.save, res.stdout);
-  if (cmd.expect === "fail") return res.code === 0 ? cmd.failMessage : null;
+  if (res.code !== 0 && cmd.goneOk && GONE.test(`${res.stderr}\n${res.stdout}`)) return null;
   if (res.code !== 0) return `${shown(call)} exited ${res.code}\n${tail(res.stderr)}\n${tail(res.stdout)}`.trimEnd();
   try {
     cmd.check?.(res.stdout, ctx);
@@ -374,26 +396,27 @@ export async function run(steps, deps) {
   return { ok: results.every((r) => r.status === "ok" || r.status.startsWith("skipped")), results, calls, report };
 }
 
-function spawnTool(prefix) {
+// The job log is public too: env values are not shown, and ids in commands and outputs are masked.
+export function spawnTool(prefix, { spawn = spawnSync, log = console.log, write = (t) => process.stdout.write(t), timeout = COMMAND_TIMEOUT_MS } = {}) {
   return (args, { env } = {}) => {
-    const shownEnv = env ? `${Object.entries(env).map(([k, v]) => `${k}=${v}`).join(" ")} ` : "";
-    console.log(`$ ${shownEnv}node ${[...prefix, ...args].join(" ")}`);
-    const r = spawnSync(process.execPath, [...prefix, ...args], {
+    const shownEnv = env ? `(env ${Object.keys(env).join(" ")}) ` : "";
+    log(maskIds(`$ ${shownEnv}node ${[...prefix, ...args].join(" ")}`));
+    const r = spawn(process.execPath, [...prefix, ...args], {
       cwd: ROOT,
       encoding: "utf8",
       env: { ...process.env, ...env },
-      timeout: COMMAND_TIMEOUT_MS,
+      timeout,
       maxBuffer: 64 * 1024 * 1024,
     });
-    if (r.stdout) process.stdout.write(r.stdout);
-    if (r.stderr) process.stderr.write(r.stderr);
+    if (r.stdout) write(maskIds(r.stdout));
+    if (r.stderr) write(maskIds(r.stderr));
     return { code: r.status ?? 1, stdout: r.stdout ?? "", stderr: `${r.stderr ?? ""}${r.error ? r.error.message : ""}` };
   };
 }
 
-function writeReport(text, env = process.env) {
+function writeReport(path, text, env = process.env) {
   mkdirSync(join(ROOT, "ci-out"), { recursive: true });
-  writeFileSync(join(ROOT, REPORT), text);
+  writeFileSync(join(ROOT, path), text);
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, text);
   console.log(text);
 }
@@ -401,11 +424,14 @@ function writeReport(text, env = process.env) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
     const argv = process.argv.slice(2);
-    if (argv.some((a) => a !== "--keep")) throw new Error("usage: rehearse.mjs [--keep]");
+    const cleanupOnly = argv.includes("--cleanup-only");
+    if (argv.some((a) => a !== "--keep" && a !== "--cleanup-only") || (cleanupOnly && argv.length > 1)) throw new Error("usage: rehearse.mjs [--keep | --cleanup-only]");
     if (!process.env.GITHUB_RUN_ID) throw new Error("GITHUB_RUN_ID is not set (the scratch names end with it)");
-    const res = await run(plan(process.env.GITHUB_RUN_ID), {
-      wrangler: spawnTool(["scripts/deploy/wrangler.mjs"]),
-      node: spawnTool([]),
+    const suffix = process.env.GITHUB_RUN_ID;
+    const timeout = cleanupOnly ? CLEANUP_TIMEOUT_MS : COMMAND_TIMEOUT_MS;
+    const res = await run(cleanupOnly ? cleanupOnlyPlan(suffix) : plan(suffix), {
+      wrangler: spawnTool(["scripts/deploy/wrangler.mjs"], { timeout }),
+      node: spawnTool([], { timeout }),
       fetch: (url) => fetch(url, { signal: AbortSignal.timeout(20_000) }),
       sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
       now: Date.now,
@@ -415,7 +441,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         writeFileSync(join(ROOT, path), text);
       },
       removeFile: (path) => rmSync(join(ROOT, path), { force: true }),
-      writeReport,
+      writeReport: (text) => writeReport(cleanupOnly ? CLEANUP_REPORT : REPORT, text),
     });
     process.exit(res.ok ? 0 : 1);
   } catch (err) {
