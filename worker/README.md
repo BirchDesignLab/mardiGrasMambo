@@ -75,7 +75,7 @@ Figures read 12-10-26 from developers.cloudflare.com, with the page for each.
 
 ## Go live
 
-Each step needs the maintainer's account and their yes. Steps 3 to 7 were done on 12-10-26, except in step 7 `corrections` and the test report: the form stays off (no inbox). The first admin key waits (steps 1, 2 and 8).
+Each step needs the maintainer's account and their yes. Steps 3, 4 and 6 were done on 12-10-26, and steps 5 and 7 without the inbox: no inbox repository, no inbox token, no `corrections` address and no test report, so the form stays off. The first admin key waits (steps 1, 2 and 8).
 
 1. Choose the page's origin and make a private repository to be the inbox.
 2. Make a fine-grained token: issues write, on that one repository only.
