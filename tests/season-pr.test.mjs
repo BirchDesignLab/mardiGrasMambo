@@ -173,6 +173,41 @@ test("prBody: marker, changes with sources, held, candidates, unread, the CI not
   assert.ok(!body.includes(String.fromCharCode(0x2014)));
 });
 
+test("prBody puts the health section after the season section; none given prints none", () => {
+  const confirmed = { total: 1, confirmed: 1, open: [] };
+  const health = "## Source health\n\n| Source | State | Read | Newest season | Last run | Flags |\n";
+  const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, health });
+  assert.ok(body.indexOf("## Season 2027") < body.indexOf("## Source health"));
+  assert.ok(body.indexOf("## Source health") < body.indexOf("## Changes"));
+  for (const h of [undefined, ""]) assert.ok(!prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, health: h }).includes("Source health"));
+});
+
+test("prBody lists the times an echo gives, with the usual time; nothing when empty", () => {
+  const confirmed = { total: 1, confirmed: 1, open: [] };
+  const echoTimes = [
+    { source: "tourism-list", id: "neptune", name: "Krewe of Neptune parade", date: "2027-02-06", time: "19:30", usual: "18:00" },
+    { source: "tourism-list", id: "gemini", name: "Krewe of Gemini parade", date: "2027-02-05", time: "11:00", usual: null },
+  ];
+  const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, echoTimes });
+  assert.ok(body.includes("## Times from a list that repeats computed dates"));
+  assert.ok(body.includes("- **Krewe of Neptune parade** (`neptune`), Sat, Feb 6, 2027: 7:30 pm from `tourism-list`, usual 6:00 pm"));
+  assert.ok(body.includes("- **Krewe of Gemini parade** (`gemini`), Fri, Feb 5, 2027: 11:00 am from `tourism-list`, no usual time"));
+  assert.ok(!body.includes(String.fromCharCode(0x2014)));
+  for (const t of [undefined, []]) assert.ok(!prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, echoTimes: t }).includes("repeats computed dates"));
+});
+
+test("prBody says a source no longer repeats the computed dates, at the top of the health section", () => {
+  const confirmed = { total: 1, confirmed: 1, open: [] };
+  const health = "## Source health\n\n| Source | State | Read | Newest season | Last run | Flags |\n";
+  const echoEnded = [{ id: "tourism-list", same: 40, rows: 46 }];
+  const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, health, echoEnded });
+  const line = "tourism-list no longer repeats the computed dates (40 of 46); its dates count again.";
+  assert.ok(body.includes(line));
+  assert.ok(body.indexOf("## Source health") < body.indexOf(line));
+  assert.ok(body.indexOf(line) < body.indexOf("| Source |"));
+  assert.ok(prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, echoEnded: [] }).indexOf("no longer repeats") < 0);
+});
+
 test("prBody cuts long lists", () => {
   const held = Array.from({ length: 400 }, (_, i) => ({ id: `p${i}`, season: "2027", why: "x" }));
   const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed: { total: 1, confirmed: 0, open: [{}] }, held });
@@ -202,12 +237,12 @@ test("shouldOpen: a new source or a new series alone opens", () => {
   assert.deepEqual(shouldOpen({ changes: { ...none, newParades: [{ id: "p", name: "P" }] }, today: "2026-12-15", refresh: false }), { open: true, why: "changes" });
 });
 
-test("shouldOpen: with the refresh on, checked-only runs open on days 1 to 7 of December, January and February", () => {
+test("shouldOpen: with the refresh on, checked-only runs open on the first scheduled run of December, January and February", () => {
   const changes = { ...none, entries: [moved] };
-  for (const today of ["2026-12-01", "2026-12-07", "2027-01-01", "2027-01-07", "2027-02-04"]) {
+  for (const today of ["2026-12-01", "2026-12-03", "2027-01-01", "2027-01-04", "2027-02-01"]) {
     assert.deepEqual(shouldOpen({ changes, today, refresh: true }), { open: true, why: "refresh" }, today);
   }
-  for (const today of ["2026-12-08", "2027-01-31", "2027-02-08", "2027-03-01", "2027-03-05", "2026-11-03", "2026-06-02"]) {
+  for (const today of ["2026-12-07", "2027-01-07", "2027-02-04", "2026-12-08", "2027-01-31", "2027-02-08", "2027-03-01", "2027-03-05", "2026-11-03", "2026-06-02"]) {
     assert.deepEqual(shouldOpen({ changes, today, refresh: true }), { open: false }, today);
   }
 });
@@ -274,4 +309,17 @@ test("a real change leaves season ledger lines in the S4 shape, and opens", () =
   for (const l of out.lines["2027"]) assert.deepEqual(Object.keys(l), keys);
   assert.ok(out.lines["2027"].some((l) => l.field === "evidence" && l.from === "reported" && l.to === "confirmed"));
   assert.deepEqual(shouldOpen({ changes: dataChanges(before, out.model), today: "2026-12-15", refresh: false }), { open: true, why: "changes" });
+});
+
+test("prBody lists each new page found with how to use it; nothing when there are none", () => {
+  const confirmed = { total: 1, confirmed: 1, open: [] };
+  const health = "## Source health\n\n| Source | State | Read | Newest season | Last run | Flags |\n";
+  const proposals = [{ id: "news", url: "https://news.example/2027-parade/" }, { id: "council", url: "https://city.example/news/parade-order-2027/" }];
+  const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, health, proposals });
+  assert.ok(body.includes("## New pages found"));
+  assert.ok(body.includes("New page found for news: https://news.example/2027-parade/. To use it, set `url` for `news` in `lib/parsers/index.mjs`, in a pull request."));
+  assert.ok(body.includes("New page found for council: https://city.example/news/parade-order-2027/. To use it, set `url` for `council` in `lib/parsers/index.mjs`, in a pull request."));
+  assert.ok(body.indexOf("## Source health") < body.indexOf("## New pages found"));
+  assert.ok(body.indexOf("## New pages found") < body.indexOf("## Changes"));
+  for (const p of [undefined, []]) assert.ok(!prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, proposals: p }).includes("New page"));
 });

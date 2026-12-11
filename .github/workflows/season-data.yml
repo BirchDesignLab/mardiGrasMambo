@@ -1,9 +1,12 @@
-# The season data run, once a week: reads the published schedules, applies the agreement rules to
+# The season data run, twice a week, Mondays and Thursdays, in season; back to Thursdays after Fat
+# Tuesday is a one-line change. Reads the published schedules, applies the agreement rules to
 # the season under way (and later ones a source already gives), and when data/ would change, puts
 # the edits on the branch bot/season-data and opens one pull request to main, or updates the body
 # of the one already open. Each change names its source; possible new parades are listed in the
-# body for a yes or no and never added. Never pushes to main, never merges. Runs every week of the
-# year; off-season it finds nothing and opens nothing. Logic: scripts/season-data-pr.mjs.
+# body for a yes or no and never added. Never pushes to main, never merges. Runs all year;
+# off-season it finds nothing and opens nothing. Every run also keeps one issue (label season-data)
+# with each source's health, and in season fails the run when a source fails or reads nothing.
+# Logic: scripts/season-data-pr.mjs.
 #
 # Two things a maintainer should know:
 # - A pull request opened with the built-in token does not start other workflows, so CI does not
@@ -14,7 +17,7 @@ name: Season data
 
 on:
   schedule:
-    - cron: "41 13 * * 4"
+    - cron: "41 13 * * 1,4"
   workflow_dispatch:
 
 permissions: {}
@@ -31,6 +34,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -38,7 +42,9 @@ jobs:
           node-version: 22
       - name: Read, agree, write and check
         id: run
-        run: node scripts/season-data-pr.mjs --body "$RUNNER_TEMP/season-data-body.md"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/season-data-pr.mjs --github --body "$RUNNER_TEMP/season-data-body.md"
       - name: Tests
         if: steps.run.outputs.changed == 'true'
         run: npm test
@@ -62,3 +68,10 @@ jobs:
           else
             gh pr create --base main --head bot/season-data --title "Season data, read $today" --body-file "$BODY"
           fi
+      - name: Fail when a source reads nothing in season
+        if: steps.run.outputs.health == 'fail'
+        env:
+          FAILING: ${{ steps.run.outputs.health_failing }}
+        run: |
+          echo "Sources that read nothing in season: $FAILING"
+          exit 1

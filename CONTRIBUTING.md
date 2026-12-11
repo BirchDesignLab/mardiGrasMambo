@@ -35,7 +35,7 @@ The map needs files that are not in the repo. Without them the page shows routes
 
 The deploy tool (Wrangler, pinned in `tools/deploy/`) is for the deploy workflows only; the page and the repository root have no dependencies. A merge to `main` deploys; nothing is deployed by hand ([docs/deploy.md](docs/deploy.md)).
 
-[docs/how-it-works.md](docs/how-it-works.md) explains how the parts fit, including route tracing and the offline cache.
+[docs/how-it-works.md](docs/how-it-works.md) explains how the parts fit, including route tracing and the offline cache. [docs/season-checklist.md](docs/season-checklist.md) is the yearly data pass, by month.
 
 ### Before you start
 
