@@ -288,6 +288,27 @@ test("a cached tarball with intact unpacked files replaces nothing", async () =>
   }
 });
 
+test("a cached tarball that lacks a needed file fails the run instead of trusting the unpacked copy", async () => {
+  const cache = tempCache();
+  try {
+    const m = fullManifest();
+    await fetchMap({ manifest: m, cache, fetch: fakeFetch(responses(m)), unpack: fakeUnpack(), now: NOW, log: () => {} });
+    writeFileSync(MAPLIBRE_MJS(cache), "planted");
+    rmSync(join(cache, "vendor"), { recursive: true, force: true });
+    const omitting = async (file, dir) => {
+      await fakeUnpack()(file, dir);
+      rmSync(join(dir, "package", "dist", "maplibre-gl.mjs"), { force: true });
+    };
+    const out = quiet();
+    const code = await fetchMap({ manifest: m, cache, fetch: fakeFetch(responses(m)), unpack: omitting, now: NOW, log: out.log });
+    assert.equal(code, 1, out.lines.join("\n"));
+    assert.match(out.lines.join("\n"), /maplibre-gl\.mjs.*(absent from|not in) the tarball/);
+    assert.equal(existsSync(join(cache, "vendor", "maplibre", "maplibre-gl.mjs")), false);
+  } finally {
+    rmSync(cache, { recursive: true, force: true });
+  }
+});
+
 test("a cached tarball with a missing unpacked file is unpacked as before", async () => {
   const cache = tempCache();
   try {

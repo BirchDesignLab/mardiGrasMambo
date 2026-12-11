@@ -88,7 +88,8 @@ export async function fetchMap({ manifest, cache, optional = false, fetch, unpac
       await unpack(join(cache, it.path), check);
       for (const f of needed) {
         const good = join(check, relative(dir, f));
-        if (existsSync(good) && !sameBytes(good, f)) {
+        if (!existsSync(good)) throw new Error(`${relative(dir, f)} is absent from the tarball ${it.path}, so it cannot be verified`);
+        if (!sameBytes(good, f)) {
           copyFileSync(good, f);
           log(`replaced ${relative(cache, f)}: it differs from the tarball ${it.path}`);
         }
