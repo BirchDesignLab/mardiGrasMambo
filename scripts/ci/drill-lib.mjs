@@ -3,6 +3,30 @@
 import { extname, join, resolve, sep } from "node:path";
 import { routeGroups } from "../../lib/occurrences.mjs";
 
+// The page's registration, or null when there is none within 2 s (an eval must not hang on it).
+export const REG = `Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 2000))])`;
+
+// The in-page script behind both drivers' `ask`: posts `msg` to the worker that answers the page and
+// resolves the first reply of one of `types` carrying its req id (prefixed `tag-`), or null after `ms`.
+export const askScript = (msg, types, ms, tag) => `(async () => {
+  const c = navigator.serviceWorker;
+  c.startMessages();
+  const w = c.controller ?? (await ${REG})?.active;
+  if (!w) return null;
+  const req = '${tag}-' + Math.random().toString(36).slice(2);
+  return await new Promise((done) => {
+    const on = (e) => {
+      if (!e.data || e.data.req !== req || !${JSON.stringify(types)}.includes(e.data.type)) return;
+      clearTimeout(timer);
+      c.removeEventListener('message', on);
+      done(e.data);
+    };
+    const timer = setTimeout(() => { c.removeEventListener('message', on); done(null); }, ${ms});
+    c.addEventListener('message', on);
+    w.postMessage({ ...${JSON.stringify(msg)}, req });
+  });
+})()`;
+
 //   [--dist <dir>] [--before <dir>], each also as --name=<dir>
 export function drillArgs(argv) {
   const out = { dist: "dist", before: null };

@@ -18,7 +18,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { launch, sleep, tap } from "./chrome.mjs";
-import { drillArgs, drillPick, drillReport, installCheck, readyLine, reportNameFor, serverRoutes, standInPacks, tweakData } from "./drill-lib.mjs";
+import { REG, askScript, drillArgs, drillPick, drillReport, installCheck, readyLine, reportNameFor, serverRoutes, standInPacks, tweakData } from "./drill-lib.mjs";
 import { publish } from "./publish.mjs";
 import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
 import { seasonRows } from "../../lib/season.mjs";
@@ -30,8 +30,6 @@ const BASE = `http://127.0.0.1:${PORT}/`;
 const OFFLINE = { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 };
 const LIST_READY = `document.querySelectorAll('ol.parades li').length`;
 const PARADE_H1 = `document.querySelector('article.parade h1')?.textContent`;
-// The page's registration, or null when there is none within 2 s (an eval must not hang on it).
-const REG = `Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 2000))])`;
 
 let args;
 try {
@@ -128,24 +126,7 @@ function serve(root) {
 
 // Posts `msg` to the worker that answers the page and resolves the first reply of one of `types`
 // carrying its req id, or null after `ms`.
-const ask = (tab, msg, types, ms) => tab.eval(`(async () => {
-  const c = navigator.serviceWorker;
-  c.startMessages();
-  const w = c.controller ?? (await ${REG})?.active;
-  if (!w) return null;
-  const req = 'drill-' + Math.random().toString(36).slice(2);
-  return await new Promise((done) => {
-    const on = (e) => {
-      if (!e.data || e.data.req !== req || !${JSON.stringify(types)}.includes(e.data.type)) return;
-      clearTimeout(timer);
-      c.removeEventListener('message', on);
-      done(e.data);
-    };
-    const timer = setTimeout(() => { c.removeEventListener('message', on); done(null); }, ${ms});
-    c.addEventListener('message', on);
-    w.postMessage({ ...${JSON.stringify(msg)}, req });
-  });
-})()`);
+const ask = (tab, msg, types, ms) => tab.eval(askScript(msg, types, ms, "drill"));
 
 const packStatus = (tab) => ask(tab, { type: "pack-status" }, ["status"], 10000);
 

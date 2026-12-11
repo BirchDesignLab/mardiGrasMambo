@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
-import { drillArgs, drillPick, drillReport, installCheck, readyLine, reportNameFor, serverRoutes, standInPacks, tweakData } from "../scripts/ci/drill-lib.mjs";
+import { askScript, drillArgs, drillPick, drillReport, installCheck, readyLine, reportNameFor, serverRoutes, standInPacks, tweakData } from "../scripts/ci/drill-lib.mjs";
 
 test("drillArgs: dist/ and no older build by default", () => {
   assert.deepEqual(drillArgs([]), { dist: "dist", before: null });
@@ -201,4 +201,14 @@ test("drillReport: an install check that could not run says so, never clean", ()
   assert.match(md, /Install check: could not run: the session closed./);
   assert.doesNotMatch(md, /no installability errors/);
   assert.doesNotMatch(md, /Install check: not reached/);
+});
+
+test("askScript: one handshake for both drivers, tagged and bounded", () => {
+  const js = askScript({ type: "pack-status" }, ["status"], 5000, "phone");
+  assert.doesNotThrow(() => new Function(`return ${js}`));
+  assert.match(js, /'phone-'/);
+  assert.match(js, /\["status"\]\.includes/);
+  assert.match(js, /setTimeout\(\(\) => \{ c\.removeEventListener\('message', on\); done\(null\); \}, 5000\)/);
+  assert.match(js, /"type":"pack-status"/);
+  assert.match(askScript({ type: "x" }, ["y"], 1, "drill"), /'drill-'/);
 });
