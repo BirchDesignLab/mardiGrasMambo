@@ -4,8 +4,8 @@ import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, seenHash, 
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, SUBMIT_FIELDS } from "./lib/report.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { regionChoice, regionById, pickable, REGION_KEY } from "./lib/regions.mjs";
-import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, previewNoteSafe, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
-import { installHint, needsReload, packsToSave, mapPackOf } from "./lib/offline.mjs";
+import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
+import { installHint, needsReload, packsToSave, mapPackOf, savedList, saveFailLine } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
@@ -16,7 +16,7 @@ import { currentSeason } from "./lib/occurrences.mjs";
 import { planClock, shouldRerender } from "./lib/clock.mjs";
 import { withStatus, planStatusPoll, statusWanted, statusSig, statusLine, shouldRedrawStatus, hidesSightings } from "./lib/status.mjs";
 import { fetchStatuses } from "./status.mjs";
-import { initOffline, savePacks, checkForUpdate, switchNow } from "./offline.mjs";
+import { initOffline, savePacks, removePacks, refreshEstimate, readyFor, readyForDay, checkForUpdate, switchNow } from "./offline.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
@@ -37,6 +37,8 @@ let nextDraft = null; // a queued report to put back in the form when it opens
 let checkWidget = null; // the bot check on the open form, if any
 let offline = { saved: [] }; // what site/offline.mjs knows of the saved packs and the worker
 let pickedSlug = null; // the place just tapped in the picker, until the next render reads it
+let readyScope = null; // what the ready strip on show covers: { kind: "parade", row } or { kind: "day", rows }
+let readyOpen = false; // whether the strip's detail is open, kept across redraws
 
 // The status line floats above the tab bar, so it is seen wherever the page is scrolled. It clears
 // itself after a while; a newer message restarts the wait.
@@ -113,6 +115,49 @@ const shownRows = () => (state.on("status") ? withStatus(state.rows, state.statu
 
 // A series' map is drawn only from its own pack in build.json; without one the route stays in words.
 const mapOf = (row) => mapPackOf(state.build, row);
+
+// The ready check (flag offline-ui): one strip on a parade, a day and Today. Null when the flag is
+// off or the build has no packs to check against.
+function readyOf() {
+  if (!readyScope || !state.on("offline-ui")) return null;
+  const isParadeDay = state.rows.some((r) => r.date === state.today);
+  if (readyScope.kind === "parade") return readyFor(state.build.needs?.[readyScope.row.id] ?? [], { isParadeDay });
+  return readyForDay(readyScope.rows, { isParadeDay });
+}
+
+function readyHtml() {
+  const r = readyOf();
+  return r ? readyStripView(r, { open: readyOpen, sources: readyScope.kind === "parade" ? readyScope.row.sourceLinks ?? [] : [] }) : "";
+}
+
+// The strip is redrawn where it stands, keeping the focus on the same button.
+function refreshReady() {
+  const el = app.querySelector("[data-ready]");
+  if (!el) return;
+  const held = el.contains(document.activeElement) ? document.activeElement.dataset.action : null;
+  const html = readyHtml();
+  if (!html) { el.remove(); return; }
+  el.outerHTML = html;
+  if (held) app.querySelector(`[data-ready] [data-action='${held}']`)?.focus();
+}
+
+// Saving's progress changes only the line, so a screen reader is not read the whole strip again.
+function refreshReadyLine() {
+  const line = app.querySelector("[data-ready-line]");
+  const r = line ? readyOf() : null;
+  if (r) line.textContent = r.line;
+}
+
+// What this phone has saved, as the Saved on this phone screen shows it.
+function savedHtml() {
+  const list = savedList({ saved: offline.saved, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, rows: [...state.rows, ...(state.notRolling ?? [])], regions: state.regions });
+  return savedView(list, { persisted: offline.persisted, estimate: offline.estimate, built: state.build.built, timeZone: state.config.timeZone });
+}
+
+function drawSaved() {
+  app.innerHTML = savedHtml();
+  if (document.activeElement === document.body) app.querySelector("h1")?.focus();
+}
 
 // `filtersOpen`: keep the filter panel open while the person is choosing.
 function listHtml(filtersOpen = false) {
@@ -194,7 +239,9 @@ function dayPairBlock(day, ids) {
 }
 
 function render() {
-  const route = parseHash(location.hash);
+  // The saved screen is behind the flag: without it the address shows the list, as before.
+  const parsed = parseHash(location.hash);
+  const route = parsed.view === "saved" && !state.on("offline-ui") ? { view: "list" } : parsed;
   // The region first: from the address, a parade's id, a place linked to this visit, home, or the
   // only one there is. Without one, the picker. A different region's data is loaded, then this runs again.
   const picked = pickedSlug;
@@ -210,13 +257,14 @@ function render() {
     return;
   }
   // Throw bingo and where I parked need no region; everything else does.
-  const regionFree = route.view === "bingo" || route.view === "parked";
+  const regionFree = route.view === "bingo" || route.view === "parked" || route.view === "saved";
   if ((!wanted && !regionFree) || route.view === "regions") {
     renderCount++;
     mapHandle?.destroy();
     mapHandle = null;
     current = null;
-    app.innerHTML = regionsView({ regions: pickable(state.regions), current: state.region, config: state.config });
+    readyScope = null;
+    app.innerHTML = regionsView({ regions: pickable(state.regions), current: state.region, config: state.config, saved: state.on("offline-ui") ? offline.saved : [] });
     markTab(null);
     document.title = state.config.name;
     const h = app.querySelector("h1") ?? app;
@@ -238,10 +286,13 @@ function render() {
   let row = null;
   let feature = null;
   let pack = null; // the map file of the parade on show
+  readyScope = null;
   let sightingsHtml = "";
   if (route.view === "about") {
     const counts = aboutCounts(state.rows);
-    html = aboutView({ config: state.config, build: state.build, counts, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions) });
+    html = aboutView({ config: state.config, build: state.build, counts, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions), offlineUi: state.on("offline-ui") });
+  } else if (route.view === "saved") {
+    html = savedHtml();
   } else if (route.view === "first-time") {
     html = firstTimerView({ posted: postedByCity(state.data, state.season), year: state.season });
   } else if (route.view === "bingo") {
@@ -249,10 +300,13 @@ function render() {
   } else if (route.view === "parked") {
     html = parkedHtml();
   } else if (route.view === "today") {
-    html = todayView({ day: dayInfo(shownRows(), state.today), nowMinutes: minutesNow(state.config.timeZone), next: nextParade(state.rows, 1) });
+    const day = dayInfo(shownRows(), state.today);
+    if (day.count > 0) readyScope = { kind: "day", rows: [...day.timed, ...day.untimed] };
+    html = todayView({ day, nowMinutes: minutesNow(state.config.timeZone), next: nextParade(state.rows, 1), ready: readyHtml() });
   } else if (route.view === "day") {
     const day = dayInfo(state.rows, route.date);
-    html = dayView({ day, config: state.config, pairBlock: dayPairBlock(day, route.pair) });
+    if (day.count > 0) readyScope = { kind: "day", rows: [...day.timed, ...day.untimed] };
+    html = dayView({ day, config: state.config, pairBlock: dayPairBlock(day, route.pair), ready: readyHtml() });
   } else if (route.view === "parade") {
     // A series not rolling this season still has its page, which says why.
     const rows = shownRows();
@@ -264,13 +318,14 @@ function render() {
       const withMap = pack !== null;
       const parking = parkingInfo(state.data, row, state.season, state.closures);
       shownParking = parking;
+      readyScope = { kind: "parade", row };
       sightingsHtml = feature ? sightingsBlock(row, feature, route.seen) : "";
       html = paradeView({
         row, routeInfo: routeInfo(row, feature, state.season, { hasMap: withMap, parking }), config: state.config, spot: route.spot,
         mapLegend: withMap ? mapLegend(feature, { closures: parking.closures != null }) : null,
         parking, rules: rulesInfo(state.data, row, state.season), hasRings: withMap,
         krewe: kreweCardInfo(state.data, row, state.season), places: placesInfo(state.data, row, state.season),
-        dayOthers: othersOnDay(rows, row), sightings: sightingsHtml,
+        dayOthers: othersOnDay(rows, row), sightings: sightingsHtml, ready: readyHtml(),
         parkLive: feature && crowdOn(row) ? parkingLive({ canReport: true, spots: parkFor(row).list, note: parkFor(row).note }) : "",
       });
     } else {
@@ -319,9 +374,10 @@ function render() {
     if (crowdOn(row)) { crowdTimer = setInterval(() => pollCrowd(row), 60000); pollCrowd(row); }
   }
   if (row && route.view === "fix") mountCheck();
+  if (route.view === "saved") refreshEstimate();
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();
   if (route.view === "admin") {
-    if (state.build.packs?.admin && !offline.saved.includes("admin")) savePacks(["admin"]);
+    if (state.build.packs?.admin && !offline.saved.includes("admin") && !offline.saving.includes("admin")) savePacks(["admin"]);
     mountAdminScreen(turn);
   }
   statusDrawn = statusSig(state.statuses, Date.now());
@@ -883,11 +939,18 @@ function showPreviewNote() {
 
 // The bar is offered only when a complete newer copy waits on this phone (site/offline.mjs).
 let barFor = null; // the waiting version the bar on show is for
-function offlineChanged(o) {
-  if (!o.waiting || o.waiting.version === barFor) return;
-  barFor = o.waiting.version;
-  notices.querySelector("[data-update-bar]")?.remove();
-  addNotice(`<div data-update-bar>${updateBarView({ built: o.waiting.built, timeZone: state.config.timeZone })}</div>`);
+// `what` is what changed (site/offline.mjs). Saving's progress rewrites the line in place; any
+// other change redraws the strip or, on the saved screen, the list.
+function offlineChanged(o, what) {
+  if (o.waiting && o.waiting.version !== barFor) {
+    barFor = o.waiting.version;
+    notices.querySelector("[data-update-bar]")?.remove();
+    addNotice(`<div data-update-bar>${updateBarView({ built: o.waiting.built, timeZone: state.config.timeZone })}</div>`);
+  }
+  if (!state.on("offline-ui")) return;
+  if (what === "progress") refreshReadyLine();
+  else if (parseHash(location.hash).view === "saved") { if (what !== "verified") drawSaved(); }
+  else refreshReady();
 }
 
 // A page left open keeps up with the clock: on resume, every 15 minutes while it is in front, and
@@ -990,6 +1053,25 @@ document.addEventListener("click", (e) => {
   }
   if (el && el.dataset.action === "dismiss-hint") { el.closest(".notice")?.remove(); return; }
   if (el && el.dataset.action === "reload") { reloadWhenReady(); return; }
+  if (el && el.dataset.action === "toggle-ready") {
+    readyOpen = el.getAttribute("aria-expanded") !== "true";
+    el.setAttribute("aria-expanded", String(readyOpen));
+    document.getElementById("ready-detail")?.toggleAttribute("hidden", !readyOpen);
+    return;
+  }
+  if (el && el.dataset.action === "save-packs") {
+    savePacks((el.dataset.packs ?? "").split(" ").filter(Boolean)).then((reply) => { if (reply?.type !== "saved") say(saveFailLine(reply?.reason)); });
+    return;
+  }
+  if (el && el.dataset.action === "remove-packs") {
+    removePacks((el.dataset.packs ?? "").split(" ").filter(Boolean)).then((reply) => say(reply?.type === "removed" ? "Removed." : "Could not remove this. Try again."));
+    return;
+  }
+  if (el && el.dataset.action === "copy-link") {
+    const failed = () => say("Copy did not work: open the menu and choose Open in browser.");
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(location.href).then(() => say("Copied."), failed); else failed();
+    return;
+  }
   if (el && el.dataset.action === "keep-region") { pickRegion(el.dataset.region); render(); return; }
   if (el && el.dataset.action === "send-queued") { sendQueued(); return; }
   if (el && el.dataset.action === "discard-queued") { writeQueue([]); say("Unsent reports discarded."); showUnsent(); return; }
@@ -1069,7 +1151,7 @@ darkQuery?.addEventListener?.("change", () => {
 // One message whether the data could not be fetched or the first screen could not be drawn:
 // either way there is no list to show.
 load().then(() => {
-  offline = initOffline({ build: state.build, onChange: offlineChanged });
+  offline = initOffline({ config: state.config, build: state.build, onChange: offlineChanged });
   render(); showPreviewNote(); showInstallHint(); showUnsent(); refreshClock();
 }).catch(() => {
   const p = document.createElement("p");

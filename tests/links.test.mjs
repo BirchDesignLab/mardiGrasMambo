@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseHash, dayHash, paradeHash, spotHash, fixHash, absolute, correctionsLink, reportAddress } from "../lib/links.mjs";
+import { parseHash, dayHash, paradeHash, spotHash, fixHash, savedHash, absolute, correctionsLink, reportAddress } from "../lib/links.mjs";
 
 test("parseHash: list cases", () => {
   for (const h of ["", "#", "#/", "#/nope", "#/p/", "#/p/Bad_Id", undefined]) {
@@ -81,4 +81,11 @@ test("dayHash", () => {
 
 test("parseHash: today", () => {
   assert.deepEqual(parseHash("#/today"), { view: "today" });
+});
+
+test("#/saved is the screen of what this phone has saved", () => {
+  assert.deepEqual(parseHash("#/saved"), { view: "saved" });
+  assert.equal(savedHash(), "#/saved");
+  assert.deepEqual(parseHash(savedHash()), { view: "saved" });
+  for (const h of ["#/saved/", "#/saved/x", "#/Saved", "#/savedx"]) assert.deepEqual(parseHash(h), { view: "list" }, h);
 });

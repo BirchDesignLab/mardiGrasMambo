@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, fixView, unsentBarView, previewNote, previewNoteSafe,
+  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, fixView, unsentBarView, previewNote, previewNoteSafe, readyStripView, savedView, regionsView,
 } from "../lib/views.mjs";
 import { makeOn } from "../lib/flags.mjs";
 import { run, series } from "./fixtures/build.mjs";
@@ -657,4 +657,131 @@ test("states: a moved parade's line under its name on the day strip; the list's 
   assert.ok(!list().includes("Not rolling in"));
   const h = list({ notRolling: [{ id: "z", name: "P z", city: "Biloxi" }] });
   assert.ok(h.includes(`<div class="foot not-rolling">\n<h2>Not rolling in 2027</h2>\n<ul><li><a href="#/p/z">P z</a> <span class="city">Biloxi</span></li></ul>`));
+});
+
+// ---- the ready check and what is saved (behind offline-ui) ----
+
+const STRIP = {
+  state: "not-saved", line: "Not saved for no signal.",
+  action: { kind: "save", label: "Save for no signal (1.3 MB)", packs: ["map:biloxi-main", "mapcode"] },
+  parts: [{ label: "The page", ok: true }, { label: "Parades and notices", ok: true }, { label: "Route map", ok: false }, { label: "Map drawing code", ok: false }],
+  notes: ["Checked on this phone at 5:42 pm.", "Kept: this phone will not clear it on its own.", "Parades get moved: check the source when you get a signal."],
+};
+
+test("readyStripView: the line, the action, a detail toggle and the parts", () => {
+  const h = readyStripView(STRIP);
+  assert.match(h, /<div class="notice ready-strip" data-ready data-state="not-saved">/);
+  assert.match(h, /<p data-ready-line>Not saved for no signal\.<\/p>/);
+  assert.match(h, /<button type="button" data-action="save-packs" data-packs="map:biloxi-main mapcode">Save for no signal \(1\.3 MB\)<\/button>/);
+  assert.match(h, /<button type="button" data-action="toggle-ready" aria-expanded="false" aria-controls="ready-detail">Details<\/button>/);
+  assert.match(h, /<ul id="ready-detail" hidden>/);
+  assert.match(h, /The page<span class="sr">, saved<\/span>/);
+  assert.match(h, /Route map<span class="sr">, not saved<\/span>/);
+  assert.match(h, /Checked on this phone at 5:42 pm\./);
+  assert.match(h, /Parades get moved: check the source when you get a signal\./);
+  const open = readyStripView(STRIP, { open: true });
+  assert.match(open, /aria-expanded="true"/);
+  assert.doesNotMatch(open, /<ul id="ready-detail" hidden>/);
+  assert.ok(h.indexOf('data-action="save-packs"') < h.indexOf("toggle-ready"));
+});
+
+test("readyStripView: no action means no button; the other actions", () => {
+  const ready = readyStripView({ ...STRIP, state: "ready", line: "Ready for no signal. List from Fri, Jan 30.", action: null });
+  assert.doesNotMatch(ready, /data-action="save-packs"/);
+  assert.match(ready, /Ready for no signal\. List from Fri, Jan 30\./);
+  const copy = readyStripView({ ...STRIP, state: "cannot-save", action: { kind: "copy-link", label: "Copy link" } });
+  assert.match(copy, /<button type="button" data-action="copy-link">Copy link<\/button>/);
+  assert.doesNotMatch(copy, /data-packs/);
+  const steps = readyStripView({ ...STRIP, state: "at-risk", action: { kind: "steps", label: "Add to Home Screen", text: "Tap Share, then Add to Home Screen." } });
+  assert.match(steps, /<p class="note" data-ready-steps>Tap Share, then Add to Home Screen\.<\/p>/);
+});
+
+test("readyStripView: the source of a parade is named in the parade-day reminder; every value is escaped; no em dash", () => {
+  const h = readyStripView({ ...STRIP, line: "<b>x</b>" }, { sources: [{ name: 'Src <b>"One"</b>', url: "https://example.org/1" }] });
+  assert.match(h, /Parades get moved: check the source when you get a signal\. <a href="https:\/\/example\.org\/1" rel="noopener">Src &lt;b&gt;&quot;One&quot;&lt;\/b&gt;<\/a>/);
+  assert.doesNotMatch(h, /<b>x<\/b>/);
+  assert.ok(!h.includes(EM));
+});
+
+const SAVED_LIST = [
+  { kind: "region", id: "region:ms-coast", title: "Mississippi Gulf Coast", detail: "57 parades, 800 KB", bytes: 800000, packs: ["region:ms-coast"] },
+  { kind: "map", id: "map:biloxi-main", title: "Route map: Parade a, Parade b", detail: "240 KB", bytes: 240000, packs: ["map:biloxi-main"] },
+  { kind: "code", id: "mapcode", title: "Map drawing code", detail: "1.1 MB, needed by every saved map", bytes: 1109000, packs: [] },
+];
+
+test("savedView: each saved item with its size and Remove, the total, the storage line and the list date", () => {
+  const h = savedView(SAVED_LIST, { persisted: true, estimate: { usage: 12345678, quota: 1e9 }, built: "2026-01-31T03:00:00.000Z", timeZone: "America/Chicago" });
+  assert.match(h, /<h1>Saved on this phone<\/h1>/);
+  assert.match(h, /<a href="#\/">Back to all parades<\/a>/);
+  assert.match(h, /<ul class="rows">/);
+  assert.match(h, /<button type="button" data-action="remove-packs" data-packs="region:ms-coast">Remove Mississippi Gulf Coast<small>57 parades, 800 KB<\/small><\/button>/);
+  assert.match(h, /data-packs="map:biloxi-main">Remove Route map: Parade a, Parade b<small>240 KB<\/small>/);
+  assert.equal((h.match(/data-action="remove-packs"/g) ?? []).length, 2, "the drawing code goes with the last map: no button of its own");
+  assert.match(h, /Map drawing code: 1\.1 MB, needed by every saved map\./);
+  assert.match(h, /About 12 MB in use on this phone/);
+  assert.match(h, /Kept: this phone will not clear it on its own\./);
+  assert.match(h, /List from Fri, Jan 30\./);
+  assert.ok(!h.includes(EM));
+});
+
+test("savedView: an empty list, storage not kept, no estimate or date to give", () => {
+  const h = savedView([], { persisted: false, estimate: null, built: undefined });
+  assert.match(h, /Nothing is saved on this phone yet\./);
+  assert.doesNotMatch(h, /<ul class="rows">/);
+  assert.match(h, /Not kept: the phone may clear it if space runs low\./);
+  assert.doesNotMatch(h, /in use on this phone|List from/);
+  assert.doesNotMatch(savedView([], { persisted: null }), /Kept:|Not kept/);
+  assert.match(savedView([SAVED_LIST[0]], { estimate: { usage: 0 } }), /About 0 KB in use/);
+});
+
+test("savedView: titles are escaped", () => {
+  const h = savedView([{ ...SAVED_LIST[0], title: "<i>x</i>" }], {});
+  assert.match(h, /Remove &lt;i&gt;x&lt;\/i&gt;/);
+});
+
+test("aboutView: the no-signal sentence names what is saved and links to it only with offline-ui on", () => {
+  const args = { config, build: { built: "2026-11-23" }, counts: { total: 1, confirmed: 1, expected: 0 } };
+  const on = aboutView({ ...args, offlineUi: true });
+  assert.match(on, /Works with no signal for what this phone has saved\. <a href="#\/saved">See what is saved<\/a>/);
+  assert.doesNotMatch(on, /once it has loaded once/);
+  const off = aboutView(args);
+  assert.match(off, /<p>Works with no signal once it has loaded once\.<\/p>/);
+  assert.doesNotMatch(off, /#\/saved/);
+  assert.ok(!on.includes(EM));
+});
+
+test("regionsView: a place saved on this phone says so in its card", () => {
+  const regions = [
+    { id: "ms-coast", slug: "coast", name: "Mississippi Gulf Coast", count: 57, first: "2027-01-06", last: "2027-02-09" },
+    { id: "la-nola", slug: "nola", name: "New Orleans area", count: 3, first: null, last: null },
+  ];
+  const h = regionsView({ regions, current: null, config, saved: ["region:ms-coast", "map:x"] });
+  assert.match(h, /57 parades, Jan 6 to Feb 9, saved on this phone<\/span>/);
+  assert.match(h, /3 parades<\/span>/);
+  assert.equal((h.match(/saved on this phone/g) ?? []).length, 1);
+  assert.doesNotMatch(regionsView({ regions, current: null, config }), /saved on this phone/);
+  const bare = regionsView({ regions, current: null, config, saved: ["region:la-nola"] });
+  assert.match(bare, /3 parades, saved on this phone<\/span>/);
+});
+
+test("the strip sits under the date card on a parade, under the summary on a day and on Today; not on an empty day", () => {
+  const strip = "<div data-strip-here></div>";
+  const row = byId("a");
+  const p = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null, ready: strip });
+  assert.ok(p.indexOf(strip) > p.indexOf('class="ticket date"'));
+  assert.ok(p.indexOf(strip) < p.indexOf("Parades get moved and rained out. Check the source on the day."));
+  assert.ok(!paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null }).includes("strip-here"));
+  const d = dayView({ day: dayInfo(dayRows, "2027-02-06"), config, ready: strip });
+  assert.ok(d.indexOf(strip) > d.indexOf("3 parades in 3 towns"));
+  assert.ok(d.indexOf(strip) < d.indexOf('<ol class="day-strip">'));
+  const none = dayView({ day: dayInfo(dayRows, "2027-03-03"), config, ready: strip });
+  assert.ok(!none.includes("strip-here"));
+  const t = todayView({ day: dayInfo(dayRows, "2027-02-06"), nowMinutes: 13 * 60, ready: strip });
+  assert.ok(t.indexOf(strip) > t.indexOf("3 parades in 3 towns"));
+  assert.ok(t.indexOf(strip) < t.indexOf("Still to roll today"));
+  assert.ok(!todayView({ day: dayInfo(dayRows, "2027-03-03"), nowMinutes: 600, ready: strip }).includes("strip-here"));
+});
+
+test("pageTitle: the saved screen", () => {
+  assert.equal(pageTitle({ view: "saved" }, null, config), "Saved on this phone | Mardi Gras Mambo");
 });
