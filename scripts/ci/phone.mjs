@@ -258,15 +258,16 @@ try {
       for (const until = Date.now() + 10000; !isSaved && Date.now() < until; await sleep(500)) isSaved = await listed();
       if (!isSaved) {
         how.notes.push(`pack-status did not list ${region} 10 s after the tap; asked the worker to save it (save-pack)`);
-        await ask(tab, { type: "save-pack", packs: [region] }, ["saved", "save-failed"], 60000);
+        const reply = await ask(tab, { type: "save-pack", packs: [region] }, ["saved", "save-failed"], 60000);
         isSaved = await listed();
+        if (!isSaved && reply?.type === "save-failed") how.problems.push(`save-pack failed for ${reply.pack}: ${reply.reason}`);
       }
       if (!isSaved) how.problems.push(`pack-status never listed ${region}`);
       await tab.eval(`location.hash = '#/'`);
     }
     const saved = await tab.waitFor(`navigator.serviceWorker.ready.then(async () => {
       if (!navigator.serviceWorker.controller) return false;
-      const names = (await caches.keys()).filter((k) => k.startsWith('mambo-'));
+      const names = (await caches.keys()).filter((k) => k.startsWith('mambo-') && k !== 'mambo-saved');
       if (!names.length) return false;
       return (await (await caches.open(names[0])).keys()).length;
     })`, 15000);
