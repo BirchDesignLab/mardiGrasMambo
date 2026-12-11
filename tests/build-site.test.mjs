@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
+import { BROWSER_LIBS, planBuild, resolveCommit } from "../lib/build-site.mjs";
 
 const EM = String.fromCharCode(0x2014);
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
@@ -282,4 +282,29 @@ test("closures.json keeps the region's notices without the build key, and is lef
   assert.deepEqual(Object.keys(out.closures), ["n1"]);
   assert.equal(out.closures.n1.defHash, undefined);
   assert.deepEqual(Object.keys(JSON.parse(files.get("data/r/r1/parades.json")).sources), ["s1", "s2"]);
+});
+
+const fakeGit = (answers, calls = []) => (...args) => { calls.push(args.join(" ")); return answers[args.join(" ")] ?? null; };
+const HEAD = "rev-parse HEAD";
+const STATUS = "status --porcelain --untracked-files=no";
+
+test("resolveCommit: MAMBO_COMMIT wins over GITHUB_SHA and never asks git", () => {
+  const calls = [];
+  assert.deepEqual(resolveCommit({ env: { MAMBO_COMMIT: "x", GITHUB_SHA: "y" }, git: fakeGit({}, calls) }), { sha: "x", dirty: false });
+  assert.deepEqual(calls, []);
+});
+
+test("resolveCommit: GITHUB_SHA is next, and an empty MAMBO_COMMIT falls through", () => {
+  const calls = [];
+  assert.deepEqual(resolveCommit({ env: { MAMBO_COMMIT: "", GITHUB_SHA: "y" }, git: fakeGit({}, calls) }), { sha: "y", dirty: false });
+  assert.deepEqual(calls, []);
+});
+
+test("resolveCommit: without env it reads git, clean or dirty", () => {
+  assert.deepEqual(resolveCommit({ env: {}, git: fakeGit({ [HEAD]: "abc", [STATUS]: "" }) }), { sha: "abc", dirty: false });
+  assert.deepEqual(resolveCommit({ env: { MAMBO_COMMIT: "", GITHUB_SHA: "" }, git: fakeGit({ [HEAD]: "abc", [STATUS]: " M lib/x.mjs" }) }), { sha: "abc", dirty: true });
+});
+
+test("resolveCommit: git missing gives no sha and not dirty", () => {
+  assert.deepEqual(resolveCommit({ env: {}, git: fakeGit({}) }), { sha: null, dirty: false });
 });

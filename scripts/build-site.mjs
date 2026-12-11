@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ADMIN_LIBS, BROWSER_LIBS, FONT_FILES, FONT_LICENCES, planBuild, writeBuild } from "../lib/build-site.mjs";
+import { ADMIN_LIBS, BROWSER_LIBS, FONT_FILES, FONT_LICENCES, planBuild, resolveCommit, writeBuild } from "../lib/build-site.mjs";
 import { bandBoxes, routesOffMap } from "../lib/map-coverage.mjs";
 import { tintDark } from "../lib/map-tint.mjs";
 
@@ -77,16 +77,13 @@ if (hasFonts) {
   }
 }
 
-// The commit this build came from: MAMBO_COMMIT, else GITHUB_SHA, else git (no shell; null when git is missing).
-// A sha from git also says whether tracked files differ from it.
+// The commit this build came from (see resolveCommit).
 const git = (...args) => {
   const r = spawnSync("git", args, { cwd: root, encoding: "utf8" });
   return r.error || r.status !== 0 ? null : r.stdout.trim();
 };
-const envSha = process.env.MAMBO_COMMIT || process.env.GITHUB_SHA || null;
-const gitSha = envSha ? null : git("rev-parse", "HEAD") || null;
-const sha = envSha ?? gitSha;
-const commit = { sha, dirty: gitSha ? git("status", "--porcelain", "--untracked-files=no") !== "" : false };
+const commit = resolveCommit({ env: process.env, git });
+const sha = commit.sha;
 
 const plan = planBuild({
   siteFiles, libFiles, routeFeatures, extraFiles, fontFiles,
