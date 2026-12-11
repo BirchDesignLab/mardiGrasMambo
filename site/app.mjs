@@ -16,7 +16,7 @@ import { currentSeason } from "./lib/occurrences.mjs";
 import { planClock, shouldRerender } from "./lib/clock.mjs";
 import { withStatus, planStatusPoll, statusWanted, statusSig, statusLine, shouldRedrawStatus, hidesSightings } from "./lib/status.mjs";
 import { fetchStatuses } from "./status.mjs";
-import { initOffline, savePacks, removePacks, refreshEstimate, checkSaved, readyFor, readyForDay, checkForUpdate, switchNow } from "./offline.mjs";
+import { initOffline, savePacks, removePacks, refreshEstimate, checkSaved, readyFor, readyForDay, checkForUpdate, switchNow, invitation, dismissInvite, installApp, quietInvite } from "./offline.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
@@ -38,7 +38,8 @@ let checkWidget = null; // the bot check on the open form, if any
 let offline = { saved: [] }; // what site/offline.mjs knows of the saved packs and the worker
 let pickedSlug = null; // the place just tapped in the picker, until the next render reads it
 let readyScope = null; // what the ready strip on show covers: { kind: "parade", row } or { kind: "day", rows }
-let readyOpen = false; // whether the strip's detail is open, kept across redraws
+let readyOpen = false; // whether the strip's detail is open, kept across redraws, closed on another screen
+let readyKey = null; // the screen the strip's detail state belongs to
 
 // The status line floats above the tab bar, so it is seen wherever the page is scrolled. It clears
 // itself after a while; a newer message restarts the wait.
@@ -127,7 +128,7 @@ function readyOf() {
 
 function readyHtml() {
   const r = readyOf();
-  return r ? readyStripView(r, { open: readyOpen, sources: readyScope.kind === "parade" ? readyScope.row.sourceLinks ?? [] : [] }) : "";
+  return r ? readyStripView(r, { open: readyOpen, sources: readyScope.kind === "parade" ? readyScope.row.sourceLinks ?? [] : [], invite: { ...invitation(), name: state.config.shortName } }) : "";
 }
 
 // The strip is redrawn where it stands, keeping the focus on the same button.
@@ -242,6 +243,9 @@ function render() {
   // The saved screen is behind the flag: without it the address shows the list, as before.
   const parsed = parseHash(location.hash);
   const route = parsed.view === "saved" && !state.on("offline-ui") ? { view: "list" } : parsed;
+  // Another screen starts with the detail closed and no invite line (the detail keeps the invite).
+  const screen = `${route.view}/${route.id ?? route.date ?? ""}`;
+  if (screen !== readyKey) { readyKey = screen; readyOpen = false; quietInvite(); }
   // The region first: from the address, a parade's id, a place linked to this visit, home, or the
   // only one there is. Without one, the picker. A different region's data is loaded, then this runs again.
   const picked = pickedSlug;
@@ -377,7 +381,7 @@ function render() {
   if (route.view === "saved") { refreshEstimate(); checkSaved(); }
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();
   if (route.view === "admin") {
-    if (state.build.packs?.admin && !offline.saved.includes("admin") && !offline.saving.includes("admin")) savePacks(["admin"]);
+    if (state.build.packs?.admin && !offline.saved.includes("admin") && !offline.saving.includes("admin")) savePacks(["admin"], { explicit: false });
     mountAdminScreen(turn);
   }
   statusDrawn = statusSig(state.statuses, Date.now());
@@ -922,7 +926,9 @@ function addNotice(html) {
   notices.insertAdjacentHTML("beforeend", html);
 }
 
+// With offline-ui on, installing is invited after the first save instead (site/offline.mjs).
 function showInstallHint() {
+  if (state.on("offline-ui")) return;
   try {
     if (localStorage.getItem(HINT_KEY)) return;
   } catch { /* storage blocked: show the hint, it just may repeat */ }
@@ -1053,6 +1059,8 @@ document.addEventListener("click", (e) => {
   }
   if (el && el.dataset.action === "dismiss-hint") { el.closest(".notice")?.remove(); return; }
   if (el && el.dataset.action === "reload") { reloadWhenReady(); return; }
+  if (el && el.dataset.action === "dismiss-invite") { dismissInvite(); return; }
+  if (el && el.dataset.action === "install-app") { installApp(); return; }
   if (el && el.dataset.action === "toggle-ready") {
     readyOpen = el.getAttribute("aria-expanded") !== "true";
     el.setAttribute("aria-expanded", String(readyOpen));
@@ -1151,7 +1159,7 @@ darkQuery?.addEventListener?.("change", () => {
 // One message whether the data could not be fetched or the first screen could not be drawn:
 // either way there is no list to show.
 load().then(() => {
-  offline = initOffline({ config: state.config, build: state.build, onChange: offlineChanged });
+  offline = initOffline({ config: state.config, build: state.build, onChange: offlineChanged, ui: state.on("offline-ui") });
   render(); showPreviewNote(); showInstallHint(); showUnsent(); refreshClock();
 }).catch(() => {
   const p = document.createElement("p");

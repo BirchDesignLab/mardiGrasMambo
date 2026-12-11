@@ -125,8 +125,14 @@ test("page glue: no page code reads the old region map, the old picked list or t
     assert.ok(!text.includes("map/region-"), name);
     assert.ok(!text.includes("__picked-regions"), name);
     assert.ok(!/type: "region"/.test(text), name);
-    assert.ok(!/\.persist\(/.test(text), `${name}: storage is asked to persist later, at the right moment`);
   }
+});
+
+test("page glue: storage is asked to persist only from site/offline.mjs, at the moment persistMoment names", () => {
+  for (const name of ["app.mjs", "map.mjs"]) assert.ok(!/\.persist\(/.test(page(name)), name);
+  const off = page("offline.mjs");
+  assert.match(off, /\.persist\?\.\(\)/);
+  assert.match(off, /persistMoment\(/);
 });
 
 test("page glue: the map is not loaded from a newer version", () => {

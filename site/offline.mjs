@@ -1,7 +1,7 @@
 // The page's side of saving for no signal. The only module that touches the service worker and
 // Cache Storage; what to save is decided in lib/offline.mjs. Messages follow the worker's shape:
 // each ask carries a `req` id, and every reply is sent to every open page of this site.
-import { needsReload, installHint, readiness, dayReadiness } from "./lib/offline.mjs";
+import { needsReload, platformOf, readiness, dayReadiness, inviteFor, nextInviteStore, persistMoment } from "./lib/offline.mjs";
 
 const state = {
   controlled: false, // a worker answers this page's requests
@@ -13,16 +13,20 @@ const state = {
   newer: false, // build.json names a newer version that no waiting copy holds yet
   persisted: null,
   estimate: null, // navigator.storage.estimate(): { usage, quota }
-  platform: null, // { os, browser } when it matters to the ready check
+  platform: null, // platformOf(): { os, browser, inApp, installed }
   inApp: false,
   standalone: false,
   canStore: true, // false when this browser cannot keep a copy for no signal
+  installEvent: null, // the browser's held beforeinstallprompt event, used once by installApp
+  inviteLine: false, // a save of this visit just finished: the invite shows as a line under the strip
 };
 let config = null;
 let build = null;
 let changed = () => {};
 let reg = null;
 let fetchedVersion = null;
+let ui = false; // behind offline-ui: keeping storage, the install invite and its store
+let persistAsked = false; // the browser has been asked to keep storage on this phone
 const pending = new Map(); // req id -> { wait, reply }, for the reply that ends the ask
 // An ask with no reply and no progress for this long ends with null, so nothing stays "saving"
 // for ever when a worker is stopped mid-save. A save gets longer: one file can be a slow download.
@@ -42,13 +46,30 @@ const sws = () => ("serviceWorker" in navigator ? navigator.serviceWorker : null
 
 // `what` says what changed: a message type, "online", "offline", "visibilitychange", "saving",
 // "controlled", "storage", "estimate". The page redraws what it shows for it.
-export function initOffline({ config: c, build: b, onChange }) {
+export function initOffline({ config: c, build: b, onChange, ui: keep = false }) {
   config = c ?? null;
   build = b;
+  ui = keep === true;
   changed = (what) => onChange?.(state, what);
-  state.standalone = window.matchMedia?.("(display-mode: standalone)").matches === true || navigator.standalone === true;
-  state.platform = installHint({ userAgent: navigator.userAgent, standalone: false, touchPoints: navigator.maxTouchPoints ?? 0 }) === "ios" ? { os: "ios", browser: "safari" } : null;
-  navigator.storage?.persisted?.().then((p) => { state.persisted = p; changed("storage"); }).catch(() => {});
+  state.platform = platformOf({
+    userAgent: navigator.userAgent, touchPoints: navigator.maxTouchPoints ?? 0, standalone: navigator.standalone === true,
+    displayStandalone: window.matchMedia?.("(display-mode: standalone)").matches === true,
+  });
+  state.inApp = state.platform.inApp;
+  state.standalone = state.platform.installed;
+  if (ui) {
+    persistAsked = read("persist") !== null;
+    migrateHint();
+    window.addEventListener?.("beforeinstallprompt", (e) => { e.preventDefault(); state.installEvent = e; changed("invite"); });
+    window.addEventListener?.("appinstalled", () => {
+      state.installEvent = null;
+      state.inviteLine = false;
+      writeStore(nextInviteStore(readStore(), "installed", Date.now()));
+      changed("invite");
+    });
+  }
+  if (ui && persistMoment({ explicitSave: false, standalone: state.standalone, asked: persistAsked })) keepStorage();
+  else navigator.storage?.persisted?.().then((p) => { state.persisted = p; changed("storage"); }).catch(() => {});
   const look = (what) => { gen++; changed(what); };
   window.addEventListener?.("online", () => look("online"));
   window.addEventListener?.("offline", () => look("offline"));
@@ -189,7 +210,90 @@ const askStatus = (reply) => {
   return reply;
 };
 
-export function savePacks(ids) {
+// What this phone remembers about inviting, under the edition's prefix; storage may be blocked.
+const read = (name) => { try { return localStorage.getItem(`${config?.storagePrefix ?? ""}${name}`); } catch { return null; } };
+const write = (name, value) => {
+  try {
+    const key = `${config?.storagePrefix ?? ""}${name}`;
+    if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+  } catch { /* blocked: the invite may repeat */ }
+};
+function readStore() {
+  try { return nextInviteStore(JSON.parse(read("install") ?? "null"), null, 0); } catch { return nextInviteStore(null, null, 0); }
+}
+const writeStore = (store) => write("install", JSON.stringify(store));
+
+// The old first-paint hint's mark counts as one showing of the invite, then goes.
+function migrateHint() {
+  if (read("hint-seen") === null) return;
+  writeStore(nextInviteStore(readStore(), "shown", Date.now()));
+  write("hint-seen", null);
+}
+
+// Asks the browser to keep this site's storage, once per phone from a tab and at every launch from
+// the home screen, then reads what it answered.
+async function keepStorage() {
+  const s = navigator.storage;
+  persistAsked = true;
+  write("persist", "1");
+  try {
+    const got = await s?.persist?.();
+    state.persisted = (await s?.persisted?.()) ?? got ?? state.persisted;
+  } catch { /* the browser refused to say: the strip keeps what it knew */ }
+  changed("storage");
+}
+
+// What a page that just saved something shows, as { detail, line }: the invite kind for the strip's
+// detail, and the kind for the line under the strip (right after a save, for this screen only).
+export function invitation() {
+  if (!ui) return { detail: null, line: null };
+  const now = {
+    platform: state.platform, saveCount: state.saved.filter((id) => id !== "admin").length, saving: state.saving.length > 0,
+    now: Date.now(), hasPrompt: Boolean(state.installEvent),
+  };
+  return { detail: inviteFor({ ...now, store: readStore() }), line: state.inviteLine ? inviteFor({ ...now, store: {} }) : null };
+}
+
+// After a save the person asked for finishes: the first one asks for storage, and an invite shows
+// once as a line, counted as a showing.
+function afterSave() {
+  if (!ui) return;
+  if (persistMoment({ explicitSave: true, standalone: state.standalone, asked: persistAsked || state.persisted === true })) keepStorage();
+  if (!invitation().detail) return;
+  state.inviteLine = true;
+  writeStore(nextInviteStore(readStore(), "shown", Date.now()));
+  changed("invite");
+}
+
+export function dismissInvite() {
+  state.inviteLine = false;
+  writeStore(nextInviteStore(readStore(), "dismissed", Date.now()));
+  changed("invite");
+}
+
+// The line is for one visit of a screen: leaving it ends the line; the detail keeps the invite.
+export function quietInvite() { state.inviteLine = false; }
+
+// Uses the held install event once; the answer is kept: accepted is done for good, a no is quiet
+// for two weeks. Null when there is no event, or the browser would not show it.
+export async function installApp() {
+  const event = state.installEvent;
+  if (!event?.prompt) return null;
+  state.installEvent = null;
+  state.inviteLine = false;
+  let outcome = null;
+  try {
+    await event.prompt();
+    outcome = (await event.userChoice)?.outcome ?? null;
+  } catch { /* the browser would not show it */ }
+  if (outcome) writeStore(nextInviteStore(readStore(), outcome === "accepted" ? "installed" : "dismissed", Date.now()));
+  changed("invite");
+  return outcome;
+}
+
+// `explicit` is false for a save the page makes by itself (the admin code): it is not the person's
+// first save.
+export function savePacks(ids, { explicit = true } = {}) {
   if (ids.length === 0) return Promise.resolve(null);
   state.saving = [...new Set([...state.saving, ...ids])];
   changed("saving");
@@ -198,6 +302,7 @@ export function savePacks(ids) {
     state.saving = state.saving.filter((id) => !ids.includes(id));
     if (state.progress && ids.includes(state.progress.pack)) state.progress = null;
     changed("saving");
+    if (reply?.type === "saved" && explicit) afterSave();
     return reply;
   });
 }
