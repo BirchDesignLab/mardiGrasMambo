@@ -50,6 +50,33 @@ test("the real table names the map band and the state files", () => {
   } finally { rmSync(dir, { recursive: true }); }
 });
 
+test("a band whose hash matches the band table names its Protomaps build", () => {
+  const dir = cache({ "map/band/a.pmtiles": "x", "map/band/b.pmtiles": "y" });
+  const sha256 = createHash("sha256").update("x").digest("hex");
+  try {
+    const bands = { one: { file: "a.pmtiles", sha256, protomapsBuild: "20261210" }, two: { file: "b.pmtiles", sha256: "0".repeat(64), protomapsBuild: "20200101" } };
+    const from = Object.fromEntries(manifest(dir, { known: KNOWN, bands }).map((r) => [r.path, r.from]));
+    assert.equal(from["map/band/a.pmtiles"], "cut by scripts/build-map-extract.mjs from Protomaps build 20261210");
+    assert.doesNotMatch(from["map/band/b.pmtiles"], /20200101/);
+    assert.match(from["map/band/b.pmtiles"], /build-map-extract\.mjs/);
+  } finally { rmSync(dir, { recursive: true }); }
+});
+
+test("the CLI fails on a missing folder or a flag without a value", () => {
+  const missing = spawnSync(process.execPath, [script, "--dir", join(tmpdir(), "no-such-cache-dir-y")], { encoding: "utf8" });
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stderr, /not found|does not exist/i);
+  assert.equal(missing.stdout, "");
+  const dir = cache({ "a.txt": "hi" });
+  try {
+    for (const args of [["--dir"], ["--dir", dir, "--out"]]) {
+      const r = spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+      assert.notEqual(r.status, 0, args.join(" "));
+      assert.match(r.stderr, /needs a value/);
+    }
+  } finally { rmSync(dir, { recursive: true }); }
+});
+
 test("a missing folder gives an empty manifest", () => {
   assert.deepEqual(manifest(join(tmpdir(), "no-such-cache-dir-x"), { known: [] }), []);
 });

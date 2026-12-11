@@ -18,7 +18,7 @@ export const KNOWN = [
   ["osm/streets-*.json", "cut by scripts/build-street-extract.mjs from the state file"],
   ["osm/addresses-*.json", "cut by scripts/routes-from-blocks.mjs from the state file"],
   ["maps/**", "the city's published route maps, saved by scripts/routes-from-maps.mjs"],
-  ["map/band/**", "cut by scripts/build-map-extract.mjs from a Protomaps daily build (the build is not recorded in the file)"],
+  ["map/band/**", "cut by scripts/build-map-extract.mjs from a Protomaps daily build (this copy is not in data/map-files.json, so its build is unknown)"],
   ["map/npm/*", npmOf],
   ["map/npm/**", npmOf],
   ["map/vendor/**", "copied by scripts/fetch-map.mjs and scripts/build-map-assets.mjs from map/npm/"],
@@ -40,13 +40,17 @@ function walk(dir, prefix = "") {
     e.isDirectory() ? walk(join(dir, e.name), `${prefix}${e.name}/`) : [`${prefix}${e.name}`]);
 }
 
-export function manifest(dir, { known = KNOWN } = {}) {
+export function manifest(dir, { known = KNOWN, bands = {} } = {}) {
   if (!existsSync(dir)) return [];
   return walk(dir).sort().map((path) => {
     const data = readFileSync(join(dir, path));
+    const sha256 = createHash("sha256").update(data).digest("hex");
+    const band = path.startsWith("map/band/") ? Object.values(bands).find((b) => `map/band/${b.file}` === path && b.sha256 === sha256) : null;
     const hit = known.find(([pattern]) => matches(pattern, path));
-    const from = hit ? (typeof hit[1] === "function" ? hit[1](path) : hit[1]) : null;
-    return { path, bytes: statSync(join(dir, path)).size, sha256: createHash("sha256").update(data).digest("hex"), from };
+    const from = band?.protomapsBuild
+      ? `cut by scripts/build-map-extract.mjs from Protomaps build ${band.protomapsBuild}`
+      : hit ? (typeof hit[1] === "function" ? hit[1](path) : hit[1]) : null;
+    return { path, bytes: statSync(join(dir, path)).size, sha256, from };
   });
 }
 
@@ -57,10 +61,19 @@ export function summary(rows) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const argv = process.argv.slice(2);
-  const flag = (name) => { const i = argv.indexOf(name); return i < 0 ? null : argv[i + 1]; };
+  const fail = (message) => { console.error(message); process.exit(1); };
+  const flag = (name) => {
+    const i = argv.indexOf(name);
+    if (i < 0) return null;
+    if (!argv[i + 1] || argv[i + 1].startsWith("--")) fail(`${name} needs a value`);
+    return argv[i + 1];
+  };
   const dir = flag("--dir") ?? fileURLToPath(new URL("../.cache", import.meta.url));
   const out = flag("--out");
-  const rows = manifest(dir);
+  if (!existsSync(dir)) fail(`cache folder not found: ${dir} (pass --dir)`);
+  const bandsFile = new URL("../data/map-files.json", import.meta.url);
+  const bands = existsSync(bandsFile) ? JSON.parse(readFileSync(bandsFile, "utf8")).bands : {};
+  const rows = manifest(dir, { bands });
   const text = `${JSON.stringify({ files: rows }, null, 2)}\n`;
   if (out) writeFileSync(out, text); else process.stdout.write(text);
   console.error(summary(rows));
