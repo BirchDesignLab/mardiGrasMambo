@@ -16,7 +16,7 @@ import { currentSeason } from "./lib/occurrences.mjs";
 import { planClock, shouldRerender } from "./lib/clock.mjs";
 import { withStatus, planStatusPoll, statusWanted, statusSig, statusLine, shouldRedrawStatus, hidesSightings } from "./lib/status.mjs";
 import { fetchStatuses } from "./status.mjs";
-import { initOffline, savePacks, removePacks, refreshEstimate, readyFor, readyForDay, checkForUpdate, switchNow } from "./offline.mjs";
+import { initOffline, savePacks, removePacks, refreshEstimate, checkSaved, readyFor, readyForDay, checkForUpdate, switchNow } from "./offline.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
@@ -374,7 +374,7 @@ function render() {
     if (crowdOn(row)) { crowdTimer = setInterval(() => pollCrowd(row), 60000); pollCrowd(row); }
   }
   if (row && route.view === "fix") mountCheck();
-  if (route.view === "saved") refreshEstimate();
+  if (route.view === "saved") { refreshEstimate(); checkSaved(); }
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();
   if (route.view === "admin") {
     if (state.build.packs?.admin && !offline.saved.includes("admin") && !offline.saving.includes("admin")) savePacks(["admin"]);

@@ -55,16 +55,24 @@ test("Cannot save: no way to keep a copy, or an in-app browser", () => {
   }
 });
 
-test("Saving: a needed pack is being saved, or the page is not yet under the worker", () => {
+test("Saving: a needed pack is being saved", () => {
   const s = ready({ saving: ["map:biloxi-main"], progress: { pack: "map:biloxi-main", done: 2, total: 4, bytesLeft: 1100000 } });
   assert.equal(s.state, "saving");
   assert.equal(s.line, "Saving for no signal: 2 of 4 files, 1.1 MB left.");
   assert.equal(s.action, null);
   assert.equal(ready({ saving: ["map:biloxi-main"] }).line, "Saving for no signal.", "before the first progress");
-  const early = ready({ controlled: false });
-  assert.equal(early.state, "saving");
+  const early = ready({ controlled: false, saving: ["region:ms-coast"] });
+  assert.equal(early.state, "saving", "not yet under the worker, and a needed pack is being saved");
   assert.equal(early.line, "Saving for no signal.");
   assert.equal(ready({ saving: ["map:gulfport"] }).state, "ready", "a pack this page does not need does not count");
+});
+
+test("Checking: a page the worker does not control, with nothing saving, does not claim to be saving", () => {
+  const r = ready({ controlled: false, saving: [] });
+  assert.equal(r.state, "checking");
+  assert.equal(r.line, "Checking what this phone has saved.");
+  assert.equal(r.action, null);
+  assert.equal(ready({ controlled: false, saving: ["map:gulfport"] }).state, "checking", "a pack this page does not need is not filling");
 });
 
 test("Not saved: a needed pack is not in the saved set; the action counts only what is still to fetch", () => {
@@ -392,6 +400,69 @@ test("page: readyFor checks the cache once for a version and a saved set, and ag
   assert.ok(w.changes.includes("online") && w.changes.includes("offline"));
 });
 
+test("page: a verify with no reply is asked once more, and the strip is told so it draws again", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const w = await world(t, { caches: goodCaches() });
+  const need = ["region:ms-coast", "map:biloxi-main", "mapcode"];
+  assert.equal(w.mod.readyFor(need, {}).state, "not-saved");
+  await flush();
+  const asks = () => w.posted.filter((m) => m.type === "verify");
+  assert.equal(asks().length, 1);
+  w.changes.length = 0;
+  t.mock.timers.tick(120000);
+  await flush();
+  assert.ok(w.changes.includes("verified"), "a lost reply tells the page to draw again");
+  w.mod.readyFor(need, {});
+  await flush();
+  assert.equal(asks().length, 2, "asked again after the lost reply");
+  // Not for ever: a second lost reply in the same look waits for the next change.
+  t.mock.timers.tick(120000);
+  await flush();
+  w.mod.readyFor(need, {});
+  await flush();
+  assert.equal(asks().length, 2, "no endless asking of a worker that does not answer");
+  w.events.dispatchEvent(new Event("online"));
+  w.mod.readyFor(need, {});
+  await flush();
+  assert.equal(asks().length, 3, "a new look asks again");
+});
+
+test("page: a verify waits longer for more bytes to hash", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const w = await world(t, { caches: goodCaches() });
+  const need = ["region:ms-coast", "map:biloxi-main", "mapcode"];
+  w.mod.readyFor(need, {});
+  await flush();
+  const asks = () => w.posted.filter((m) => m.type === "verify");
+  w.changes.length = 0;
+  t.mock.timers.tick(15001);
+  await flush();
+  assert.ok(!w.changes.includes("verified"), "2.5 MB to hash is not given up on at the plain wait");
+  // The answer, a little late, still counts.
+  const ids = ["core", ...need];
+  w.send({ type: "verified", req: asks()[0].req, version: "v1", at: 1, packs: Object.fromEntries(ids.map((id) => [id, { ok: true, missing: [], bad: [] }])) });
+  assert.equal(w.state.verified.version, "v1");
+});
+
+test("page: checkSaved reads the cache for core and every saved pack", async (t) => {
+  const w = await world(t, { caches: goodCaches() });
+  w.mod.checkSaved();
+  await flush();
+  const asks = () => w.posted.filter((m) => m.type === "verify");
+  assert.deepEqual(asks()[0].packs, ["core"]);
+  w.send({ type: "saved", req: "other-1", packs: ["region:ms-coast", "mapcode"] });
+  w.mod.checkSaved();
+  await flush();
+  assert.deepEqual(asks()[1].packs, ["core", "region:ms-coast", "mapcode"]);
+  w.mod.checkSaved();
+  await flush();
+  assert.equal(asks().length, 2, "once for a saved set");
+  const bare = await world(t, { build: { version: "v1", built: "x" }, caches: goodCaches() });
+  bare.mod.checkSaved();
+  await flush();
+  assert.equal(bare.posted.filter((m) => m.type === "verify").length, 0, "a build with no packs has nothing to check");
+});
+
 test("page: a check's answer for another version is not used", async (t) => {
   const w = await world(t, { caches: goodCaches() });
   w.mod.readyFor(["region:ms-coast"], {});
@@ -441,6 +512,10 @@ test("page glue: every new strip and screen sits behind offline-ui, and the save
   assert.match(app, /saved: state\.on\("offline-ui"\) \? offline\.saved : \[\]/);
   assert.match(app, /offlineUi: state\.on\("offline-ui"\)/);
   assert.match(app, /if \(!state\.on\("offline-ui"\)\) return;\n  if \(what === "progress"\) refreshReadyLine\(\);/);
+});
+
+test("page glue: the saved screen checks what is saved when it draws", () => {
+  assert.match(app, /if \(route\.view === "saved"\) \{ refreshEstimate\(\); checkSaved\(\); \}/);
 });
 
 test("page glue: admin is not asked for again while it is already being saved", () => {

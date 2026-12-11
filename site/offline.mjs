@@ -28,6 +28,7 @@ const pending = new Map(); // req id -> { wait, reply }, for the reply that ends
 // for ever when a worker is stopped mid-save. A save gets longer: one file can be a slow download.
 const WAIT_MS = 15000;
 const SAVE_WAIT_MS = 60000;
+const VERIFY_MAX_MS = 90000;
 // The cache is read again (verify) when this moves: the saved set changed, the page came back to
 // the front, or the signal came or went. `asked` is the generation each pack was last read in.
 let gen = 0;
@@ -202,7 +203,7 @@ export function savePacks(ids) {
 }
 
 export const removePacks = (ids) => ask({ type: "remove-pack", packs: ids });
-export const verifyPacks = (ids) => ask({ type: "verify", packs: ids });
+export const verifyPacks = (ids, wait = WAIT_MS) => ask({ type: "verify", packs: ids }, wait);
 export const packStatus = () => ask({ type: "pack-status" }).then(askStatus);
 
 // The browser's storage figure, for the Saved on this phone screen.
@@ -221,13 +222,35 @@ function inputs() {
   };
 }
 
+// Reading and hashing the files takes longer for more bytes: the wait grows with them, to a limit.
+function verifyWait(ids) {
+  const bytes = ids.reduce((n, id) => n + (build?.packs?.[id]?.files ?? []).reduce((m, f) => m + f[2], 0), 0);
+  return Math.min(WAIT_MS + Math.ceil(bytes / 100), VERIFY_MAX_MS);
+}
+
 // Reads the cache (through the worker, with hashes) for these packs, once for each version, saved
-// set and look of the page; the answer is kept and arrives as a "verified" change.
+// set and look of the page; the answer is kept and arrives as a "verified" change. A check that
+// gets no reply is asked once more in the same look (the next draw does it), then left until the
+// look changes, so a worker that does not answer is not asked for ever.
+const retried = new Map(); // pack id -> the generation it was asked a second time in
 function check(ids) {
   const todo = ids.filter((id) => asked.get(id) !== gen);
   if (todo.length === 0 || !state.canStore) return;
-  for (const id of todo) asked.set(id, gen);
-  verifyPacks(todo);
+  const at = gen;
+  for (const id of todo) asked.set(id, at);
+  verifyPacks(todo, verifyWait(todo)).then((reply) => {
+    if (reply) return;
+    const again = todo.filter((id) => asked.get(id) === at && retried.get(id) !== at);
+    if (again.length === 0) return;
+    for (const id of again) { asked.delete(id); retried.set(id, at); }
+    changed("verified");
+  });
+}
+
+// The saved screen's check: core and every pack this phone holds.
+export function checkSaved() {
+  if (!build?.packs) return;
+  check(["core", ...state.saved]);
 }
 
 // The ready check for a page that needs these packs (build.needs for a series, without core).
