@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { seasonRows } from "../lib/season.mjs";
-import { paradeRows, notRolling, dayInfo, dayCounts, defaultPair, nextParade, othersOnDay, routeInfo, cityList, tagList } from "../lib/view-model.mjs";
+import { paradeRows, notRolling, aboutCounts, seasonGlance, dayInfo, dayCounts, defaultPair, nextParade, othersOnDay, routeInfo, cityList, tagList } from "../lib/view-model.mjs";
 import { listView, dayView, todayView, paradeView } from "../lib/views.mjs";
 import { paradeIcs, seasonIcs, canDownload } from "../lib/ics.mjs";
 import { run, series } from "./fixtures/build.mjs";
@@ -264,4 +264,15 @@ test("postponed parade page: Postponed in the Time row and no countdown to a dat
   assert.ok(!rel.includes(row("post").whenText), rel);
   const c = page(row("canc")).split('<p class="fact-name">Time</p>')[1].split("</div>")[0];
   assert.ok(c.includes(S12.cancelled), c);
+});
+
+test("About counts the rolling runs only, the same ones the header's glance counts", () => {
+  const c = aboutCounts(rows);
+  const rolling = rows.filter((r) => r.rolling);
+  assert.ok(rows.some((r) => r.state === "cancelled") && rows.some((r) => r.state === "postponed"));
+  assert.equal(c.total, rolling.length);
+  assert.equal(c.confirmed, rolling.filter((r) => r.status === "confirmed").length);
+  assert.equal(c.expected, rolling.filter((r) => r.status === "expected").length);
+  assert.ok(c.total < rows.length);
+  assert.match(seasonGlance(rows, "2027").summaryText, new RegExp(`^${c.total} parades`));
 });

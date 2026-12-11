@@ -11,6 +11,13 @@ import { FILES, PAGE_TODAY, STAMP, TODAYS, TODAY_MINUTES, gateWindow, reduceDay,
 // The site files scripts/build-site.mjs hands the build; the ones a tree lacks are left out.
 const SITE_FILES = ["index.html", "theme.js", "app.css", "app.mjs", "map.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"];
 
+// Older trees count every row on the About page.
+function aboutCountsOld(rows) {
+  const counts = { total: rows.length };
+  for (const k of ["confirmed", "expected"]) counts[k] = rows.filter((r) => r.status === k).length;
+  return counts;
+}
+
 const firstPoint = (coords) => (typeof coords[0] === "number" ? coords : firstPoint(coords[0]));
 
 // Returns Map<path, JSON value or text>: every file and field the vocabulary names.
@@ -112,8 +119,7 @@ export async function snapshotFiles({ repo, model }) {
       for (const row of notRollingOf(season)) put(FILES.parade(row.id, season), paradePage({ vm, views, mapData, config, data, routes, closures, rows, row, season }));
       put(FILES.seasonIcs(region.id, season), ics.seasonIcs(rows, config, { stamp: STAMP }));
       put(FILES.firstTime(region.id, season), views.firstTimerView({ posted: vm.postedByCity(data, season), year: season }));
-      const counts = { total: rows.length };
-      for (const k of ["confirmed", "expected"]) counts[k] = rows.filter((r) => r.status === k).length;
+      const counts = vm.aboutCounts ? vm.aboutCounts(rows) : aboutCountsOld(rows);
       put(FILES.about(region.id, season), views.aboutView({ config, build: buildInfo, counts, year: season, region: regionsLib.regionById(list.regions, region.id), regions: pickable }));
     }
 

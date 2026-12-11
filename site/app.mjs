@@ -1,5 +1,5 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
-import { paradeRows, notRolling, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo } from "./lib/view-model.mjs";
+import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo } from "./lib/view-model.mjs";
 import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, seenHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, SUBMIT_FIELDS } from "./lib/report.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
@@ -224,8 +224,7 @@ function render() {
   let feature = null;
   let sightingsHtml = "";
   if (route.view === "about") {
-    const counts = { total: state.rows.length };
-    for (const k of ["confirmed", "expected"]) counts[k] = state.rows.filter((r) => r.status === k).length;
+    const counts = aboutCounts(state.rows);
     html = aboutView({ config: state.config, build: state.build, counts, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions) });
   } else if (route.view === "first-time") {
     html = firstTimerView({ posted: postedByCity(state.data, state.season), year: state.season });
