@@ -21,5 +21,12 @@ test("the pull request comment lists the flags and migrations checks", () => {
   const out = execFileSync(process.execPath, ["scripts/ci/pr-comment.mjs"], { cwd: root, env, encoding: "utf8" });
   assert.match(out, /\| 🟢 pass \| Every flag on \|/);
   assert.match(out, /\| 🔴 \*\*fail\*\* \| Database migrations \|/);
-  assert.match(out, /1 of 8 checks failing/);
+  assert.match(out, /1 of 10 checks failing/);
+});
+
+test("the pull request comment lists the offline drill in both flag modes", () => {
+  const env = { ...process.env, DRY_RUN: "1", RUN_URL: "https://example.test/run", SHA: "abcdef0123", RESULT_OFFLINE_DRILL: "success" };
+  const out = execFileSync(process.execPath, ["scripts/ci/pr-comment.mjs"], { cwd: root, env, encoding: "utf8" });
+  assert.match(out, /\| 🟢 pass \| Offline drill \|/);
+  assert.match(out, /\| 🟢 pass \| Offline drill, every flag on \|/);
 });
