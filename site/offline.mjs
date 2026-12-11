@@ -61,11 +61,16 @@ function watchWaiting() {
     });
     w.postMessage({ type: "pack-status", req });
   };
+  const watched = new WeakSet();
+  const watch = (sw) => {
+    if (!sw || watched.has(sw)) return;
+    watched.add(sw);
+    sw.addEventListener("statechange", () => { if (sw.state === "installed") ask(); });
+  };
   ask();
-  reg.addEventListener("updatefound", () => {
-    const sw = reg.installing;
-    sw?.addEventListener("statechange", () => { if (sw.state === "installed") ask(); });
-  });
+  // A copy may already be installing when register resolves: no updatefound comes for it.
+  watch(reg.installing);
+  reg.addEventListener("updatefound", () => watch(reg.installing));
 }
 
 function heard(m) {

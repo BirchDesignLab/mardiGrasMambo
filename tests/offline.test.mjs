@@ -135,3 +135,47 @@ test("page glue: the map is not loaded from a newer version", () => {
   const guard = startMap.indexOf("sameVersionServed");
   assert.ok(guard >= 0 && guard < startMap.indexOf('import("./map.mjs")'));
 });
+
+// Loads site/offline.mjs as the built page has it, with its lib import pointed at lib/offline.mjs.
+async function loadPageOffline() {
+  const lib = new URL("../lib/offline.mjs", import.meta.url).href;
+  const src = page("offline.mjs").replace('"./lib/offline.mjs"', JSON.stringify(lib));
+  return import(`data:text/javascript;base64,${Buffer.from(src).toString("base64")}#${Math.random()}`);
+}
+
+test("page: a newer copy already installing when the page registers still brings the update bar", async (t) => {
+  const posted = [];
+  const installing = new EventTarget();
+  installing.state = "installing";
+  installing.postMessage = (m) => posted.push(m);
+  const reg = new EventTarget();
+  reg.installing = installing;
+  reg.waiting = null;
+  reg.update = async () => {};
+  const sw = new EventTarget();
+  sw.controller = null;
+  sw.register = async () => reg;
+  sw.ready = new Promise(() => {});
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const savedWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  Object.defineProperty(globalThis, "navigator", { value: { serviceWorker: sw }, configurable: true, writable: true });
+  Object.defineProperty(globalThis, "window", { value: {}, configurable: true, writable: true });
+  t.after(() => {
+    if (saved) Object.defineProperty(globalThis, "navigator", saved); else delete globalThis.navigator;
+    if (savedWindow) Object.defineProperty(globalThis, "window", savedWindow); else delete globalThis.window;
+  });
+  const { initOffline } = await loadPageOffline();
+  const state = initOffline({ build: { version: "v1" }, onChange: () => {} });
+  await new Promise((r) => setTimeout(r, 0));
+  // It finishes installing after register resolved: no new updatefound comes.
+  installing.state = "installed";
+  reg.waiting = installing;
+  reg.installing = null;
+  installing.dispatchEvent(new Event("statechange"));
+  const ask = posted.find((m) => m.type === "pack-status");
+  assert.ok(ask, "the waiting copy is asked its version");
+  const e = new Event("message");
+  e.data = { type: "status", req: ask.req, version: "v2", built: "2026-12-11T00:00:00Z", saved: [], saving: [] };
+  sw.dispatchEvent(e);
+  assert.deepEqual(state.waiting, { version: "v2", built: "2026-12-11T00:00:00Z" });
+});
