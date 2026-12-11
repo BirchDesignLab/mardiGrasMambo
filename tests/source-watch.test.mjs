@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { readModel, flat } from "../lib/data-files.mjs";
 import {
   normaliseText,
   extractFacts,
@@ -10,12 +11,12 @@ import {
   reportMarkdown,
   readSnapshot,
   changeComment,
-  upcomingSeason,
+  sourceParades,
   sourceSeason,
   formatTime,
 } from "../lib/source-watch.mjs";
 
-const realData = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+const realData = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
 const EM_DASH = String.fromCharCode(0x2014);
 
 test("normaliseText keeps visible text only", () => {
@@ -59,10 +60,7 @@ test("paradeKeys drops the filler words", () => {
   assert.deepEqual(paradeKeys({ name: "The King's Parade", organiser: null }), ["king"]);
 });
 
-test("upcomingSeason and sourceSeason", () => {
-  assert.equal(upcomingSeason("2026-11-30"), 2027);
-  assert.equal(upcomingSeason("2027-02-09"), 2027);
-  assert.equal(upcomingSeason("2027-02-10"), 2028);
+test("sourceSeason", () => {
   assert.equal(sourceSeason("biloxi-2026"), 2026);
   assert.equal(sourceSeason("msgcca"), null);
 });
@@ -100,19 +98,30 @@ test("compareParade: on a shared page only the stretch near the name counts", ()
   assert.deepEqual(cmp("Only other krewes here: Feb 13.", true), { found: false, dateMatch: false, dates: [], times: [] });
 });
 
+const written = (date, time, sources, over = {}) => ({ date, time, evidence: "confirmed", sources, checked: "2026-11-01", ...over });
+const series = (id, name, over = {}) => ({
+  id, was: [], kind: "parade", shape: "route", calendar: "carnival", name, region: "ms-coast", place: "Biloxi", counties: [],
+  organiser: null, tags: [], slot: { type: "offset", days: -3 }, usualTime: "18:00",
+  route: { status: "none", group: null, note: "" }, follows: null, retired: null, seasons: {}, ...over,
+});
+const sources = {
+  "nep-site": { name: "Neptune page", kind: "organiser", url: "https://example.org/neptune" },
+  "list-2027": { name: "Schedule list", kind: "news", url: "https://example.org/list" },
+  "old-2026": { name: "Old list", kind: "news", url: "https://example.org/old" },
+  "maps-pdf": { name: "Maps", kind: "city", url: "https://example.org/maps.pdf" },
+  "down": { name: "Down page", kind: "city", url: "https://example.org/down" },
+};
 const data = {
-  sources: {
-    "nep-site": { name: "Neptune page", kind: "organiser", url: "https://example.org/neptune" },
-    "list-2027": { name: "Schedule list", kind: "news", url: "https://example.org/list" },
-    "old-2026": { name: "Old list", kind: "news", url: "https://example.org/old" },
-    "maps-pdf": { name: "Maps", kind: "city", url: "https://example.org/maps.pdf" },
-    "down": { name: "Down page", kind: "city", url: "https://example.org/down" },
-  },
-  parades: [
-    { id: "neptune", name: "Krewe of Neptune", organiser: null, city: "Biloxi", slot: { type: "offset", days: -3 }, usualTime: "18:00",
-      years: { "2027": { date: "2027-02-06", time: "18:00", status: "confirmed", sources: ["nep-site", "list-2027"], checked: "2026-11-01" }, "2026": { date: "2026-02-14", time: "18:00", status: "confirmed", sources: ["old-2026", "maps-pdf"], checked: "2026-02-01" } } },
-    { id: "gemini", name: "Krewe of Gemini", organiser: null, city: "Gulfport", slot: { type: "offset", days: -3 }, usualTime: "13:00",
-      years: { "2026": { date: "2026-02-14", time: "13:00", status: "reported", sources: ["list-2027", "old-2026", "down"], checked: "2026-02-01" } } },
+  sources,
+  organisers: {},
+  events: [
+    series("neptune", "Krewe of Neptune", { seasons: {
+      2027: { runs: [written("2027-02-06", "18:00", ["nep-site", "list-2027"])] },
+      2026: { runs: [written("2026-02-14", "18:00", ["old-2026", "maps-pdf"], { checked: "2026-02-01" })] },
+    } }),
+    series("gemini", "Krewe of Gemini", { place: "Gulfport", usualTime: "13:00", seasons: {
+      2026: { runs: [written("2026-02-14", "13:00", ["list-2027", "old-2026", "down"], { evidence: "reported", checked: "2026-02-01" })] },
+    } }),
   ],
   notices: [],
 };
@@ -125,12 +134,12 @@ const pages = (nepText) => ({
 });
 
 test("buildRun: first run, mismatches, failures, and the old season's page ignored", () => {
-  const run = buildRun(data, 2027, pages("Neptune: Feb 13, 2027 at 6 pm"), null);
+  const run = buildRun(data, "2027", pages("Neptune: Feb 13, 2027 at 6 pm"), null);
   assert.equal(run.firstRun, true);
   assert.deepEqual(run.sources.map((s) => [s.id, s.state]), [["nep-site", "new"], ["list-2027", "new"], ["old-2026", "new"], ["maps-pdf", "new"], ["down", "failed"]]);
-  const nep = run.parades.find((p) => p.parade.id === "neptune");
+  const nep = run.events.find((p) => p.event.id === "neptune");
   assert.deepEqual(nep.findings.map((f) => [f.source.id, f.dates]), [["nep-site", ["Feb 13 2027"]]]);
-  const gem = run.parades.find((p) => p.parade.id === "gemini");
+  const gem = run.events.find((p) => p.event.id === "gemini");
   assert.equal(gem.findings.length, 0); // Feb 6, 1 pm is Gemini's expected date and usual time
   assert.deepEqual(Object.keys(run.snapshot.sources), ["nep-site", "list-2027", "old-2026", "maps-pdf"]);
   const md = reportMarkdown(run, { today: "2026-11-30" });
@@ -143,11 +152,11 @@ test("buildRun: first run, mismatches, failures, and the old season's page ignor
 });
 
 test("buildRun: second run reports what changed, and whether the dates did", () => {
-  const first = buildRun(data, 2027, pages("Neptune: Feb 6, 2027"), null);
+  const first = buildRun(data, "2027", pages("Neptune: Feb 6, 2027"), null);
   const p2 = pages("Neptune: Feb 6, 2027. Throws announced.");
   p2["maps-pdf"] = { ok: true, kind: "binary", hash: "def" };
   p2["list-2027"] = { ok: false, error: "timed out" };
-  const second = buildRun(data, 2027, p2, first.snapshot);
+  const second = buildRun(data, "2027", p2, first.snapshot);
   const st = Object.fromEntries(second.sources.map((s) => [s.id, s]));
   assert.equal(st["nep-site"].state, "changed");
   assert.equal(st["nep-site"].datesChanged, false);
@@ -158,14 +167,14 @@ test("buildRun: second run reports what changed, and whether the dates did", () 
   const md = reportMarkdown(second, { today: "2026-12-07" });
   assert.match(md, /text changed, same dates/);
   assert.doesNotMatch(md, /First run/);
-  const third = buildRun(data, 2027, pages("Neptune: Feb 13, 2027"), second.snapshot);
+  const third = buildRun(data, "2027", pages("Neptune: Feb 13, 2027"), second.snapshot);
   assert.equal(third.sources.find((s) => s.id === "nep-site").datesChanged, true);
   assert.match(changeComment(third, "2026-12-14"), /the dates on the page changed/);
   assert.equal(changeComment(first, "2026-11-30"), null);
 });
 
 test("the snapshot survives a round trip through the issue body", () => {
-  const run = buildRun(data, 2027, pages("Neptune: Feb 6, 2027"), null);
+  const run = buildRun(data, "2027", pages("Neptune: Feb 6, 2027"), null);
   const body = reportMarkdown(run, { today: "2026-11-30", withSnapshot: true });
   assert.deepEqual(readSnapshot(body), run.snapshot);
   assert.equal(readSnapshot("no snapshot here"), null);
@@ -173,10 +182,100 @@ test("the snapshot survives a round trip through the issue body", () => {
 });
 
 test("buildRun works over the real data with every page failing", () => {
-  const run = buildRun(realData, 2027, {}, null);
+  const run = buildRun(realData, "2027", {}, null);
   assert.equal(run.sources.length, Object.keys(realData.sources).length);
   assert.ok(run.sources.every((s) => s.state === "failed"));
-  assert.equal(run.parades.length, realData.parades.length);
+  assert.equal(run.events.length, realData.events.length);
   const md = reportMarkdown(run, { today: "2026-11-30", withSnapshot: true });
   assert.ok(!md.includes(EM_DASH));
+});
+
+// One series, one source, a page that names the series; the 2027 run is whatever the test writes.
+const oneRun = (run, text, over = {}) => {
+  const lone = { sources: { page: sources["nep-site"] }, organisers: {}, notices: [], events: [series("neptune", "Krewe of Neptune", { seasons: { 2027: { runs: [run] } }, ...over })] };
+  const built = buildRun(lone, "2027", { page: { ok: true, kind: "text", text } }, null);
+  return { entry: built.events[0], md: reportMarkdown(built, { today: "2026-12-11" }) };
+};
+
+test("a written run with no state is read as scheduled: its date and time are the ones compared", () => {
+  const ok = oneRun(written("2027-02-06", "18:00", ["page"]), "Neptune rolls Feb 6, 2027 at 6 pm");
+  assert.deepEqual(ok.entry.findings, []);
+  const off = oneRun(written("2027-02-06", "18:00", ["page"]), "Neptune rolls Feb 13, 2027 at 1 pm");
+  assert.deepEqual(off.entry.findings.map((f) => [f.dates, f.times]), [[["Feb 13 2027"], ["1:00 pm"]]]);
+});
+
+test("a cancelled run says so, and is compared by its date, not its time", () => {
+  const run = written("2027-02-06", null, ["page"], { state: "cancelled" });
+  const still = oneRun(run, "Neptune is cancelled. It was Feb 6, 2027 at 6 pm");
+  assert.deepEqual(still.entry.findings, []);
+  const other = oneRun(run, "Neptune rolls Feb 13, 2027 at 1 pm");
+  assert.deepEqual(other.entry.findings.map((f) => [f.dates, f.times]), [[["Feb 13 2027"], []]]);
+  assert.match(other.md, /Data says Sat Feb 6 2027: cancelled in the data\./);
+});
+
+test("a moved run is compared against its new date", () => {
+  const run = written("2027-02-13", "18:00", ["page"], { state: "moved", movedFrom: "2027-02-06", slotException: "Rain date" });
+  assert.deepEqual(oneRun(run, "Neptune rolls Feb 13, 2027 at 6 pm").entry.findings, []);
+  const atOld = oneRun(run, "Neptune rolls Feb 6, 2027 at 6 pm");
+  assert.deepEqual(atOld.entry.findings.map((f) => f.dates), [["Feb 6 2027"]]);
+  assert.match(atOld.md, /Data says moved from Sat Feb 6 2027 to Sat Feb 13 2027, 6:00 pm, confirmed\./);
+});
+
+test("a postponed run has no date in the data, so a date on a page is something to read", () => {
+  const run = written(null, null, ["page"], { state: "postponed", movedFrom: "2027-02-06", slotException: "Rain date" });
+  const found = oneRun(run, "Neptune is postponed to Feb 20, 2027 at 6 pm");
+  assert.deepEqual(found.entry.findings.map((f) => [f.dates, f.times]), [[["Feb 20 2027"], []]]);
+  assert.match(found.md, /Data says postponed from Sat Feb 6 2027: no date in the data\./);
+  assert.deepEqual(oneRun(run, "Neptune is postponed, no new date yet").entry.findings, []);
+});
+
+test("a series not held this season has no date in the data either", () => {
+  const run = written(null, null, ["page"], { state: "not-held" });
+  const found = oneRun(run, "Neptune: Feb 6, 2027");
+  assert.deepEqual(found.entry.findings.map((f) => f.dates), [["Feb 6 2027"]]);
+  assert.match(found.md, /Data says not held this season: no date in the data\./);
+});
+
+test("a retired series is left out of the dates to read", () => {
+  const retired = { since: "2027", note: "Stopped.", sources: ["page"], checked: "2026-12-01" };
+  const built = oneRun(written("2026-02-14", "18:00", ["page"]), "Neptune: Feb 13, 2027", { seasons: {}, retired });
+  assert.equal(built.entry, undefined);
+  assert.match(built.md, /0 of 0 parades/);
+});
+
+test("a series with two runs in the season is flagged only for a date that is none of them", () => {
+  const two = { runs: [written("2027-02-06", "18:00", ["page"]), written("2027-02-07", "13:00", ["page"], { slotException: "Added day" })] };
+  const lone = { sources: { page: sources["nep-site"] }, organisers: {}, notices: [], events: [series("neptune", "Krewe of Neptune", { seasons: { 2027: two } })] };
+  const built = buildRun(lone, "2027", { page: { ok: true, kind: "text", text: "Neptune: Feb 6, 2027 at 6 pm, Feb 7, 2027 at 1 pm, Feb 13, 2027" } }, null);
+  assert.deepEqual(built.events[0].findings.map((f) => [f.dates, f.times]), [[["Feb 13 2027"], []]]);
+  assert.equal(built.events[0].rows.length, 2);
+});
+
+test("a series is found on a shared page by its organiser's name, read from organisers", () => {
+  const filler = " x".repeat(400);
+  const lone = {
+    sources: { page: sources["list-2027"] },
+    organisers: { "beta-society": { name: "Beta Society" } },
+    notices: [],
+    events: [
+      series("alpha", "Alpha Parade", { organiser: "beta-society", seasons: { 2027: { runs: [written("2027-02-06", "18:00", ["page"])] } } }),
+      series("other", "Other Parade", { seasons: { 2027: { runs: [written("2027-02-06", "18:00", ["page"])] } } }),
+    ],
+  };
+  const text = `Beta Society: Feb 13 at 6 pm.${filler} Somewhere else: Jan 9.`;
+  const built = buildRun(lone, "2027", { page: { ok: true, kind: "text", text } }, null);
+  assert.deepEqual(built.events.map((e) => [e.event.id, e.findings.length]), [["alpha", 1], ["other", 0]]);
+});
+
+test("sourceParades: sources of every written run, a retirement and the notices that name the series", () => {
+  const model = {
+    organisers: {},
+    events: [
+      series("a", "A", { seasons: { 2026: { runs: [written("2026-02-14", null, ["s1"])] }, 2027: { runs: [written("2027-02-06", null, ["s2"])] } } }),
+      series("b", "B", { place: "Gulfport", retired: { since: "2027", note: "x", sources: ["s3"], checked: "2026-12-01" } }),
+    ],
+    notices: [{ id: "n", kind: "closure", region: "ms-coast", season: "2027", places: ["Gulfport"], text: "t", sources: ["s4"], checked: "2026-12-01" }],
+  };
+  const cites = sourceParades(model);
+  assert.deepEqual(Object.fromEntries([...cites].map(([k, v]) => [k, [...v]])), { s1: ["a"], s2: ["a"], s3: ["b"], s4: ["b"] });
 });

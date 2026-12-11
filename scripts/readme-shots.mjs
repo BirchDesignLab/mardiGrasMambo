@@ -6,11 +6,12 @@
 // Usage: node scripts/readme-shots.mjs [parade id]
 // Writes .github/readme/*.png.
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { launch, sleep } from "./ci/chrome.mjs";
-import { season } from "../lib/season.mjs";
-import { currentSeasonYear } from "../lib/view-model.mjs";
+import { flat, readModel } from "../lib/data-files.mjs";
+import { currentSeason } from "../lib/occurrences.mjs";
+import { seasonRows } from "../lib/season.mjs";
 import { dayHash } from "../lib/links.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -19,8 +20,9 @@ const PORT = 4198;
 const BASE = `http://localhost:${PORT}/`;
 const paradeId = process.argv[2] ?? "gcca";
 
-const data = JSON.parse(readFileSync(`${root}data/parades.json`, "utf8"));
-const rows = season(data, currentSeasonYear(data, new Date().toISOString().slice(0, 10)));
+const data = flat(readModel(root));
+const today = new Date().toISOString().slice(0, 10);
+const rows = seasonRows(data, currentSeason(data.events, today));
 const perDay = Object.groupBy(rows, (r) => r.date);
 const busiestDay = Object.keys(perDay).sort((a, b) => perDay[b].length - perDay[a].length || (a < b ? -1 : 1))[0];
 

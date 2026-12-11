@@ -10,10 +10,10 @@ import { socialPreviewSvg, SOCIAL_W, SOCIAL_H } from "../lib/social.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const ROUTE = "diamondhead"; // a reviewed route, about as tall as it is wide, so it fills the circle
-const site = JSON.parse(readFileSync(`${root}data/site.json`, "utf8"));
+const edition = JSON.parse(readFileSync(`${root}data/edition.json`, "utf8"));
 const feature = JSON.parse(readFileSync(`${root}data/routes/${ROUTE}.geojson`, "utf8"));
-const pitch = site.tagline;
-const svg = socialPreviewSvg({ name: site.name, pitch, feature });
+const pitch = edition.tagline;
+const svg = socialPreviewSvg({ name: edition.name, pitch, feature });
 writeFileSync(`${root}.github/readme/social-preview.svg`, svg);
 
 const chrome = await launch();

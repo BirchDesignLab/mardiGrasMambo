@@ -1,4 +1,4 @@
-// The source watcher: reads every source page in data/parades.json, compares it with the last run,
+// The source watcher: reads every source page in the data, compares it with the last run,
 // and reports which pages changed, which dates and times on them differ from the data for the
 // coming season, and which pages could not be read. Facts only; the pages' own text is not copied.
 // The logic is in lib/source-watch.mjs.
@@ -12,7 +12,10 @@
 //
 // Pages are read one at a time, with a timeout each. Commits nothing; changes no data.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from "node:fs";
-import { buildRun, reportMarkdown, changeComment, readSnapshot, normaliseText, hashText, upcomingSeason } from "../lib/source-watch.mjs";
+import { fileURLToPath } from "node:url";
+import { flat, readModel } from "../lib/data-files.mjs";
+import { upcomingSeason } from "../lib/occurrences.mjs";
+import { buildRun, reportMarkdown, changeComment, readSnapshot, normaliseText, hashText } from "../lib/source-watch.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -21,14 +24,14 @@ const value = (name) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 
-const data = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+const data = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
 const today = new Date().toISOString().slice(0, 10);
 const yearArg = value("--year");
 if (yearArg !== undefined && !/^\d{4}$/.test(yearArg)) {
   console.error(`bad year: ${JSON.stringify(yearArg)} (use four digits, for example 2027)`);
   process.exit(1);
 }
-const year = yearArg ? Number(yearArg) : upcomingSeason(today);
+const season = yearArg ?? upcomingSeason(today, "carnival");
 
 const USER_AGENT = "MardiGrasMambo-source-watch/1 (+https://github.com/BirchDesignLab/mardiGrasMambo)";
 const TIMEOUT_MS = 25000;
@@ -96,7 +99,7 @@ async function runGithub() {
   const open = (await gh(`/issues?labels=${LABEL}&state=open&per_page=10`)) ?? [];
   const issue = open.filter((i) => !i.pull_request).sort((a, b) => a.number - b.number)[0] ?? null;
   const previous = issue ? readSnapshot(issue.body) : null;
-  const run = buildRun(data, year, await readAll(), previous);
+  const run = buildRun(data, season, await readAll(), previous);
   const body = reportMarkdown(run, { today, withSnapshot: true });
   let number;
   if (issue) {
@@ -127,7 +130,7 @@ async function runLocal() {
       previous = null;
     }
   }
-  const run = buildRun(data, year, await readAll(), previous);
+  const run = buildRun(data, season, await readAll(), previous);
   process.stdout.write(reportMarkdown(run, { today }));
   if (!flag("--no-save")) {
     mkdirSync(dir, { recursive: true });
