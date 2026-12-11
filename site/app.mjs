@@ -4,18 +4,19 @@ import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, seenHash, 
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, SUBMIT_FIELDS } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
 import { chooseRegion, regionById, pickable, REGION_KEY } from "./lib/regions.mjs";
-import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
+import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, previewNote, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, fetchCrowd, postCrowd, withoutYours, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
 import { fetchParking, reportParking, ageParking } from "./lib/parking-reports.mjs";
+import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
 const notices = document.getElementById("notices");
-const state = { region: null, regions: [], index: {}, drive: null, data: null, routes: null, config: null, build: null, year: 0, today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
+const state = { region: null, regions: [], index: {}, drive: null, data: null, routes: null, config: null, build: null, flags: {}, on: makeOn({}), year: 0, today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
 let current = null;
 let shownParking = null; // the parking info of the parade page on show
 let mapHandle = null; // the map on the page now, if any
@@ -57,6 +58,11 @@ const getJson = async (p) => {
 async function load() {
   let list;
   [list, state.config, state.build] = await Promise.all(["data/regions.json", "data/site.json", "build.json"].map(getJson));
+  // Flags: the build's, plus any this device turned on for itself. Page code asks state.on("<name>").
+  let storage = null;
+  try { storage = localStorage; } catch { /* storage blocked: the build's flags only */ }
+  state.flags = effectiveFlags(state.build.flags ?? {}, readDeviceFlags(storage));
+  state.on = makeOn(state.flags);
   state.regions = list.regions;
   state.index = list.index;
   state.today = todayIn(state.config.timeZone);
@@ -832,6 +838,11 @@ function showInstallHint() {
   try { localStorage.setItem(HINT_KEY, "1"); } catch { /* ignored */ }
 }
 
+function showPreviewNote() {
+  const note = previewNote({ on: state.on, build: state.build });
+  if (note) addNotice(note);
+}
+
 function showUpdateBar() {
   if (!notices.querySelector("[data-action='reload']")) addNotice(updateBarView());
 }
@@ -976,7 +987,7 @@ darkQuery?.addEventListener?.("change", () => {
 
 // One message whether the data could not be fetched or the first screen could not be drawn:
 // either way there is no list to show.
-load().then(() => { render(); showInstallHint(); showUnsent(); checkForUpdate(); }).catch(() => {
+load().then(() => { render(); showPreviewNote(); showInstallHint(); showUnsent(); checkForUpdate(); }).catch(() => {
   const p = document.createElement("p");
   p.textContent = "Could not load the parade list. Check your connection and reload.";
   app.replaceChildren(p);

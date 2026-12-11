@@ -2,9 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { BROWSER_LIBS, planBuild, resolveCommit } from "../lib/build-site.mjs";
+import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 
 const EM = String.fromCharCode(0x2014);
+const BUILD_SCRIPT = fileURLToPath(new URL("../scripts/build-site.mjs", import.meta.url));
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
 const feature = (group) => ({ type: "Feature", properties: { group, town: "A", year: 2026, review: "unreviewed", directionKnown: true, lengthMiles: 0.6, legs: [{ along: "A Street", to: "B Street", lengthMiles: 0.6 }] }, geometry: { type: "LineString", coordinates: [[-88.9, 30.39], [-88.89, 30.39]] } });
@@ -45,7 +49,7 @@ test("output paths", () => {
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
-  assert.deepEqual(b, { version, built: "2026-11-23T12:00:00.000Z", map: false, maps: [], commit: null, dirty: null });
+  assert.deepEqual(b, { version, built: "2026-11-23T12:00:00.000Z", map: false, maps: [], commit: null, dirty: null, flags: {} });
   const withMap = JSON.parse(planBuild(input({ extraFiles: { "map/region-r1.pmtiles": Buffer.from([1, 2, 3]) } })).files.get("build.json"));
   assert.equal(withMap.map, true);
   assert.deepEqual(withMap.maps, ["r1"]);
@@ -56,11 +60,38 @@ test("the build records its commit, and the version does not move with it", () =
   const a = planBuild(input({ commit: { sha, dirty: false } }));
   const b = planBuild(input({ commit: { sha: "b".repeat(40), dirty: true } }));
   const none = planBuild(input());
-  assert.deepEqual(JSON.parse(a.files.get("build.json")), { version: a.version, built: "2026-11-23T12:00:00.000Z", map: false, maps: [], commit: sha, dirty: false });
+  assert.deepEqual(JSON.parse(a.files.get("build.json")), { version: a.version, built: "2026-11-23T12:00:00.000Z", map: false, maps: [], commit: sha, dirty: false, flags: {} });
   assert.equal(JSON.parse(b.files.get("build.json")).dirty, true);
   assert.equal(a.version, b.version);
   assert.equal(a.version, none.version);
   assert.equal(a.files.get("sw.js"), none.files.get("sw.js"));
+  assert.equal(JSON.parse(planBuild(input({ commit: { sha } })).files.get("build.json")).dirty, null);
+});
+
+test("flags: none gives every flag false, all every flag true, and the version differs", () => {
+  const names = ["preview-note", "b-two"];
+  const off = planBuild(input({ flags: resolveFlags(names, "none") }));
+  const on = planBuild(input({ flags: resolveFlags(names, "all") }));
+  assert.deepEqual(JSON.parse(off.files.get("build.json")).flags, { "preview-note": false, "b-two": false });
+  assert.deepEqual(JSON.parse(on.files.get("build.json")).flags, { "preview-note": true, "b-two": true });
+  assert.notEqual(off.version, on.version);
+  assert.notEqual(off.files.get("sw.js"), on.files.get("sw.js"));
+  assert.deepEqual(Object.keys(JSON.parse(on.files.get("build.json"))), ["version", "built", "map", "maps", "commit", "dirty", "flags"]);
+});
+
+test("the build script stops on an unknown flag name, before writing anything", () => {
+  const names = readFlagList(JSON.parse(read("data/flags.json")));
+  assert.throws(() => resolveFlags(names, "preview-note,nope"), /nope/);
+  const r = spawnSync(process.execPath, [BUILD_SCRIPT, "--flags=nope"], { encoding: "utf8", env: { ...process.env, MAMBO_FLAGS: "" } });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /nope/);
+  assert.doesNotMatch(r.stdout, /dist\//);
+});
+
+test("MAMBO_FLAGS is the default when --flags is absent", () => {
+  const r = spawnSync(process.execPath, [BUILD_SCRIPT], { encoding: "utf8", env: { ...process.env, MAMBO_FLAGS: "nope" } });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /nope/);
 });
 
 test("placeholders filled and escaped", () => {

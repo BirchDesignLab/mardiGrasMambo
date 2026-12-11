@@ -50,6 +50,9 @@ test("roles: owner can do everything, qa only adds and reads its own notes", () 
   for (const c of Object.keys(CAPABILITIES)) assert.ok(can("owner", c));
   assert.deepEqual(ROLES.qa, ["notes:add", "notes:read"]);
   assert.equal(can("qa", "keys:manage"), false);
+  assert.equal(CAPABILITIES["flags:device"], "Turn unfinished features on for this device");
+  assert.equal(can("owner", "flags:device"), true);
+  assert.equal(can("qa", "flags:device"), false);
   assert.equal(can("nobody", "notes:add"), false);
   assert.equal(can("__proto__", "notes:add"), false);
   assert.equal(validateNewKey({ name: "spare phone", role: "qa" }).ok, true);

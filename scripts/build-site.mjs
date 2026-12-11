@@ -1,4 +1,5 @@
 // Builds the site into dist/. Run: npm run build
+//   node scripts/build-site.mjs [--flags=none|all|<name,name>]   (default MAMBO_FLAGS, else none)
 // The map file is not in the repo: cut it first with scripts/build-map-extract.mjs. Without it
 // the build still succeeds and says so; the page then shows routes in words only. The two web
 // fonts are not in the repo either: fetch them with scripts/fetch-fonts.mjs; without them the page
@@ -10,10 +11,21 @@ import { fileURLToPath } from "node:url";
 import { ADMIN_LIBS, BROWSER_LIBS, FONT_FILES, FONT_LICENCES, planBuild, resolveCommit, writeBuild } from "../lib/build-site.mjs";
 import { bandBoxes, routesOffMap } from "../lib/map-coverage.mjs";
 import { tintDark } from "../lib/map-tint.mjs";
+import { flagMode, readFlagList, resolveFlags } from "../lib/flags.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (...p) => readFileSync(join(root, ...p), "utf8");
 const BAND = join(root, ".cache", "map", "band");
+
+// The flags first (data/flags.json): an unknown name stops the build before anything is read or written.
+const flagArg = process.argv.slice(2).find((a) => a.startsWith("--flags="))?.slice("--flags=".length);
+let flags;
+try {
+  flags = resolveFlags(readFlagList(JSON.parse(read("data", "flags.json"))), flagMode(flagArg, process.env));
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
+}
 // One map file per region: .cache/map/band/region-<id>-z15.pmtiles, with its band in region-<id>.geojson.
 const parades = JSON.parse(read("data", "parades.json"));
 const siteFiles = Object.fromEntries(["index.html", "theme.js", "app.css", "app.mjs", "map.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"].map((n) => [n, read("site", n)]));
@@ -93,6 +105,7 @@ const plan = planBuild({
   siteConfig: JSON.parse(read("data", "site.json")),
   builtIso: new Date().toISOString(),
   commit,
+  flags,
 });
 writeBuild(plan, join(root, "dist"));
 const bytes = [...plan.files.values()].reduce((n, t) => n + Buffer.byteLength(t), 0);
@@ -100,3 +113,5 @@ console.log(`dist/: ${plan.files.size} files, ${(bytes / 1048576).toFixed(1)} MB
 if (!hasMap) console.log("no map file found: built without the map (see scripts/build-map-extract.mjs)");
 if (!hasFonts) console.log("no fonts found: built without them, the page uses system fonts (see scripts/fetch-fonts.mjs)");
 console.log(`commit ${sha ?? "unknown"}${commit.dirty ? " (dirty)" : ""}`);
+const onNames = Object.keys(flags).filter((n) => flags[n]);
+console.log(`flags on: ${onNames.length ? onNames.join(", ") : "none"}`);
