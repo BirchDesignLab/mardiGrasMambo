@@ -149,7 +149,7 @@ Routes barely change, so they are stored once with their year and carried forwar
 3. **Streets, once.** Download the state street file (the top of `scripts/build-street-extract.mjs` says where from), then run `node scripts/build-street-extract.mjs`, `node scripts/trace-routes.mjs`, `node scripts/build-boxed-in.mjs` and `node scripts/build-sit-down.mjs`, in that order. Run `node scripts/build-drive-times.mjs` too when a parade moves to a new town.
 4. **Review.** Look at every changed line in the preview before marking it reviewed.
 
-The season dashboard on every pull request shows how much of this is done.
+The season dashboard on every pull request shows how much of this is done. [season-checklist.md](season-checklist.md) is the yearly pass step by step, by month.
 
 ## Use it for another region
 

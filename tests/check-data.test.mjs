@@ -6,6 +6,7 @@ import { checkData } from "../lib/check-data.mjs";
 import { readModel } from "../lib/data-files.mjs";
 import { formatJson } from "../lib/format-data.mjs";
 import { defHash } from "../lib/street-data.mjs";
+import { SOURCES } from "../lib/parsers/index.mjs";
 import { model, series, run, notice, source, region, addId } from "./fixtures/build.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -116,6 +117,73 @@ test("publishers { name, url https }; organisers { name }", () => {
   assertProblem((m) => { m.publishers.example = "x"; }, "publishers.example", "not an object");
   assertProblem((m) => { m.organisers["krewe-one"].name = ""; }, "organisers.krewe-one", "needs a name");
   assertProblem((m) => { m.organisers = []; }, "organisers", "must be an object");
+});
+
+// ---- projected publishers ----------------------------------------------------------------------
+// A publisher that lays dates out from usual days: its pages may be cited for route words only.
+function projectedModel(over = {}) {
+  const m = base();
+  m.publishers.laid = { name: "Laid Out", url: "https://www.laid.example", projected: true };
+  m.regions.r.sources.laid = source({ name: "Laid", kind: "tourism", url: "https://www.laid.example/parades/", publisher: "laid" });
+  addId(m, { kind: "source", id: "laid", appeared: "2026-11-23" });
+  addId(m, { kind: "publisher", id: "laid", appeared: "2026-11-23" });
+  return Object.assign(m, over);
+}
+const projectedProblems = (mutate, opts) => {
+  const m = projectedModel();
+  if (mutate) mutate(m);
+  return checkData(m, opts);
+};
+
+test("projected publisher: a clean model with one is clean", () => {
+  assert.deepEqual(projectedProblems(), []);
+});
+
+test("projected publisher: a run citing it is a problem, confirmed or reported", () => {
+  const found = projectedProblems((m) => { runOf(m).sources = ["org", "laid"]; });
+  assert.ok(found.some((p) => p.where.includes("p1") && p.problem === "a run cites laid, whose publisher lays dates out from usual days; its dates are never evidence"), JSON.stringify(found));
+  const reported = projectedProblems((m) => { Object.assign(runOf(m), { evidence: "reported", sources: ["laid"] }); });
+  assert.ok(reported.some((p) => p.problem.includes("a run cites laid")), JSON.stringify(reported));
+});
+
+test("projected publisher: a route definition may read from it", () => {
+  const f = routeFixture();
+  f.m.publishers.laid = { name: "Laid Out", url: "https://www.laid.example", projected: true };
+  f.m.regions.r.sources.laid = source({ name: "Laid", kind: "tourism", url: "https://www.laid.example/parades/", publisher: "laid" });
+  addId(f.m, { kind: "source", id: "laid", appeared: "2026-11-23" });
+  addId(f.m, { kind: "publisher", id: "laid", appeared: "2026-11-23" });
+  f.routeDefs.routes.g["read from"] = ["org", "laid"];
+  f.routeFiles.g.properties.defHash = defHash(f.routeDefs.routes.g);
+  assert.deepEqual(checkData(f.m, { routeDefs: f.routeDefs, routeFiles: f.routeFiles }), []);
+});
+
+test("projected publisher: a notice citing it is a problem", () => {
+  const found = projectedProblems((m) => {
+    m.regions.r.notices.push(notice());
+    m.regions.r.notices[0].sources = ["org", "laid"];
+    addId(m, { kind: "notice", id: "n1", appeared: "2026-11-23" });
+  });
+  assert.ok(found.some((p) => p.where === "notices.n1" && p.problem === "a notice cites laid, whose publisher lays dates out from usual days; its dates are never evidence"), JSON.stringify(found));
+});
+
+test("projected publisher: a source on its site must name it", () => {
+  const found = projectedProblems((m) => { m.regions.r.sources.org.url = "https://www.laid.example/news/"; });
+  assert.ok(found.some((p) => p.where === "sources.org" && p.problem === "org is on laid.example and must name that publisher"), JSON.stringify(found));
+  const apex = projectedProblems((m) => { m.regions.r.sources.org.url = "https://laid.example/news/"; });
+  assert.ok(apex.some((p) => p.where === "sources.org" && p.problem === "org is on laid.example and must name that publisher"), JSON.stringify(apex));
+  assert.deepEqual(projectedProblems((m) => { m.regions.r.sources.org.url = "https://other.example/"; }), []);
+});
+
+test("projected publisher: projected is true or absent", () => {
+  assert.ok(projectedProblems((m) => { m.publishers.laid.projected = "yes"; }).some((p) => p.where === "publishers.laid" && p.problem === "projected must be true when given"));
+});
+
+test("projected publisher: every projected parser source has a projected publisher on its site", () => {
+  const { publishers } = readModel(ROOT);
+  for (const s of SOURCES.filter((x) => x.projected)) {
+    const found = Object.values(publishers).some((p) => p.projected === true && new URL(p.url).origin === new URL(s.url).origin);
+    assert.ok(found, `no projected publisher on ${new URL(s.url).origin} for parser source ${s.id}`);
+  }
 });
 
 // ---- series ----------------------------------------------------------------------------------

@@ -322,7 +322,9 @@ The page never shows an estimate it cannot back: a state is shown only because a
 | `url` | Must start with `https://`. |
 | `publisher` | An id in `data/publishers.json`: the site this page is on. |
 
-`data/publishers.json` is `{ "version": 1, "publishers": { "<id>": { "name", "url" } } }`, the `url` being the site's home page. `data/organisers.json` is `{ "version": 1, "organisers": { "<id>": { "name" } } }`. Several sources can share a publisher, and several parades an organiser; naming them once keeps a rename to one edit.
+`data/publishers.json` is `{ "version": 1, "publishers": { "<id>": { "name", "url", "projected"? } } }`, the `url` being the site's home page. `data/organisers.json` is `{ "version": 1, "organisers": { "<id>": { "name" } } }`. Several sources can share a publisher, and several parades an organiser; naming them once keeps a rename to one edit.
+
+A publisher marked `"projected": true` lays dates out from usual days: its pages may be cited for route words (a route definition's `read from`), never for a date or a notice. The checker fails a run or a notice that cites one of its sources, and a source on its site that names another publisher.
 
 ## Krewe cards and places open during the parade
 
