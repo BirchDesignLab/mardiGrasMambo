@@ -37,7 +37,7 @@ test("packOf: each row of the table", () => {
     ["data/regions.json", "core"],
     ["data/edition.json", "core"],
     ["fonts/hepta-slab-900.woff2", "core"],
-    ["icons/icon-192.png", "core"],
+    ["icons/icon-192.png", UNCACHED],
     ["coast/index.html", "core"],
     ["manifest.webmanifest", "core"],
     ["something-new.txt", "core"],

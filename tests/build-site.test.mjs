@@ -146,7 +146,7 @@ test("mapPacks: a library file outside vendor/ and map/ throws", () => {
   assert.throws(() => planBuild(input({ mapPacks, mapLibraryFiles: { "admin/x.mjs": "x" } })), /vendor\/ or map\//);
 });
 
-test("icons: the png files in siteFiles are written and land in core; the manifest describes the page with the tagline", () => {
+test("icons: the png files in siteFiles are written but saved in no pack (the system fetches them at install); the manifest describes the page with the tagline", () => {
   const png = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
   const i = input();
   i.siteFiles["icons/icon-192.png"] = png;
@@ -154,7 +154,7 @@ test("icons: the png files in siteFiles are written and land in core; the manife
   const { files } = planBuild(i);
   assert.deepEqual(files.get("icons/icon-192.png"), png);
   const core = packsOfBuild(files).core.files.map((f) => f[0]);
-  assert.ok(core.includes("icons/icon-192.png") && core.includes("icons/icon-512.png"));
+  assert.ok(!core.includes("icons/icon-192.png") && !core.includes("icons/icon-512.png"));
   assert.equal(JSON.parse(files.get("manifest.webmanifest")).description, i.edition.tagline);
   assert.ok(!planBuild(input()).files.has("icons/icon-192.png"));
 });
