@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findPages, findProposals, readIndexPages, sameHostLinks, newPagesLines } from "../lib/find-pages.mjs";
+import { SOURCES as REAL_SOURCES } from "../lib/parsers/index.mjs";
 
 const BASE = "https://www.news.example/topic/carnival/";
 const page = (links) => `<html><body><nav><a href="/">Home</a></nav><main>${links.map(([href, text]) => `<a class="story" href="${href}">${text}</a>`).join("\n")}</main></body></html>`;
@@ -127,4 +128,12 @@ test("newPagesLines: a heading and one line per proposal; nothing when there are
   assert.deepEqual(lines, ["## New pages found", "", "- New page found for news: https://www.news.example/a. To use it, set `url` for `news` in `lib/parsers/index.mjs`, in a pull request.", ""]);
   assert.deepEqual(newPagesLines([]), []);
   assert.deepEqual(newPagesLines(undefined), []);
+});
+
+test("nola-council finder: an item titled for the season's Mardi Gras, slug cut short, is proposed", () => {
+  const council = REAL_SOURCES.find((s) => s.id === "nola-council");
+  const html = `<ul><li><a href="/news/january-2027/council-posts-details-about-the-2027-mardi-g/">Council Posts Details About the 2027 Mardi Gras Season</a></li><li><a href="/news/january-2027/budget-hearing-set/">Budget Hearing Set for 2027</a></li></ul>`;
+  assert.deepEqual(findProposals([council], { "nola-council": html }, { year: "2027" }), [
+    { id: "nola-council", index: council.finder.index, proposals: ["https://council.nola.gov/news/january-2027/council-posts-details-about-the-2027-mardi-g/"] },
+  ]);
 });
