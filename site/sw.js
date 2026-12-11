@@ -79,12 +79,21 @@ async function olderCaches() {
   return Promise.all(names.map((n) => caches.open(n)));
 }
 
+// A response rebuilt from decoded bytes: a length or encoding the server sent for a compressed body
+// would no longer be true of them.
+function rebuilt(buf, from) {
+  const headers = new Headers(from);
+  headers.delete("content-length");
+  headers.delete("content-encoding");
+  return new Response(buf, { headers });
+}
+
 // A cached copy whose bytes are the listed ones, as a fresh response; otherwise null.
 async function cachedCopy(cache, path, want) {
   const hit = await cache.match(path);
   if (!hit) return null;
   const buf = await hit.arrayBuffer();
-  return (await sha256(buf)) === want ? new Response(buf, { headers: hit.headers }) : null;
+  return (await sha256(buf)) === want ? rebuilt(buf, hit.headers) : null;
 }
 
 // One download per file at a time: a save and the page asking for the same file share it. The
@@ -103,7 +112,7 @@ function download(path, want) {
     inflight.set(key, job);
     job.then(() => inflight.delete(key), () => inflight.delete(key));
   }
-  return inflight.get(key).then(({ buf, headers }) => new Response(buf, { headers }));
+  return inflight.get(key).then(({ buf, headers }) => rebuilt(buf, headers));
 }
 
 async function broadcast(msg) {
@@ -141,6 +150,9 @@ async function install() {
       await cache.put(path, copy ?? (await download(path, want)));
     }
     await cache.put("build.json", new Response(text, { headers: { "content-type": "application/json" } }));
+    // An older version activating meanwhile deletes every other version's cache, this one included,
+    // while the held object still takes writes. Installing on would leave a version with no copy.
+    if (!(await caches.has(CACHE)) || !(await (await caches.open(CACHE)).match("build.json"))) throw new Error("this version's cache was deleted during the install");
     // Read again: the page may have saved a pack on the old version meanwhile; activation tops it up.
     const now = (await readSaved()) ?? { packs: [], savedAt: {} };
     const at = new Date().toISOString();

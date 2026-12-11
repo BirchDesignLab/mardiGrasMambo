@@ -15,7 +15,7 @@ const flush = async () => { for (let i = 0; i < 50; i++) await new Promise((r) =
 
 export function makeWorld() {
   const world = {
-    server: new Map(), // path -> { body, status }
+    server: new Map(), // path -> { body, status, headers }
     signal: true,
     asked: [], // every network request, by path, in order
     held: new Map(), // path -> promise a request for it waits on
@@ -33,7 +33,7 @@ export function makeWorld() {
     if (!world.signal) throw new TypeError("Failed to fetch");
     const entry = world.server.get(path);
     if (!entry) return new Response("not found", { status: 404 });
-    return new Response(bytesOf(entry.body), { status: entry.status ?? 200, headers: { "x-from": "server" } });
+    return new Response(bytesOf(entry.body), { status: entry.status ?? 200, headers: { "x-from": "server", ...entry.headers } });
   };
 
   // A request for `path` waits until the returned function is called.

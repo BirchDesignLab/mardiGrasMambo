@@ -431,3 +431,67 @@ test("sw 14: a saved pack the new build no longer has leaves the saved set witho
   await swB.activate();
   for (const path of pathsOf(b, ["core", "region:r1", "mapcode"])) assert.equal(world.text(cacheOf(b), path), bodyOf(b, path), path);
 });
+
+test("sw 15: B activating while C installs deletes C's cache under it, so C's install fails and B keeps serving", async (t) => {
+  const a = version();
+  const b = version((s) => { s.events[0] = parade("p1", "r1", "g1", "13:00"); });
+  const c = version((s) => { s.events[0] = parade("p1", "r1", "g1", "14:00"); });
+  const world = makeWorld();
+  const swA = await installed(world, a);
+  await save(swA, ["region:r1"]);
+  world.deploy(b);
+  const swB = startWorker(world, b.files.get("sw.js"));
+  await swB.install();
+
+  world.deploy(c);
+  const swC = startWorker(world, c.files.get("sw.js"));
+  const release = world.hold("data/r/r1/events.json");
+  world.asked.length = 0;
+  const installing = swC.install().then(() => null, (e) => e);
+  for (let i = 0; i < 2000 && !world.asked.includes("data/r/r1/events.json"); i++) await new Promise((r) => setImmediate(r));
+  assert.ok(world.asked.includes("data/r/r1/events.json"), "C is mid-install");
+  await swB.activate();
+  release();
+  const err = await installing;
+  t.diagnostic(`install C: ${err ? `rejected (${err.message})` : "resolved"}; caches: ${[...world.stores.keys()].join(", ")}`);
+  assert.ok(err, "C's install rejects");
+  assert.equal(world.registration.waiting, null);
+  assert.ok(!world.stores.has(cacheOf(c)));
+  assert.deepEqual(savedSet(world).packs, ["region:r1"]);
+
+  world.signal = false;
+  for (const path of pathsOf(b, ["core", "region:r1"])) assert.equal(await swB.get(path), bodyOf(b, path), path);
+  assert.equal(await swB.get("", { mode: "navigate" }), bodyOf(b, "index.html"));
+});
+
+test("sw 16: a rebuilt response keeps no content-length or content-encoding from the server or an older cache", async () => {
+  const a = version();
+  const b = version((s) => { s.events[0] = parade("p1", "r1", "g1", "13:00"); });
+  const stale = { "content-length": "999", "content-encoding": "gzip" };
+  const world = makeWorld();
+  world.deploy(a);
+  for (const path of [...pathsOf(a, ["core", "region:r1", "region:r2"])]) world.server.get(path).headers = stale;
+  const swA = startWorker(world, a.files.get("sw.js"));
+  await swA.install();
+  await swA.activate();
+  await save(swA, ["region:r1"]);
+  const names = (store, path) => store.get(path).headers.map(([k]) => k);
+  for (const [path, entry] of world.stores.get(cacheOf(a))) {
+    if (path === "build.json") continue;
+    assert.ok(names(world.stores.get(cacheOf(a)), path).includes("x-from"), `${path} keeps the other headers`);
+    assert.ok(!entry.headers.some(([k]) => k in stale), `${path} in A's cache`);
+  }
+  // A page asking for an unsaved pack's file gets it from the network, rebuilt.
+  const r2 = pathsOf(a, ["region:r2"])[0];
+  const res = await swA.fetch(r2);
+  assert.equal(res.headers.get("content-length"), null);
+  assert.equal(res.headers.get("content-encoding"), null);
+  assert.equal(Buffer.from(await res.arrayBuffer()).toString(), bodyOf(a, r2));
+
+  // An older cache's copy carried into B is rebuilt the same way.
+  for (const entry of world.stores.get(cacheOf(a)).values()) entry.headers = [...entry.headers, ...Object.entries(stale)];
+  world.deploy(b);
+  const swB = startWorker(world, b.files.get("sw.js"));
+  await swB.install();
+  for (const [path, entry] of world.stores.get(cacheOf(b))) assert.ok(!entry.headers.some(([k]) => k in stale), `${path} in B's cache`);
+});
