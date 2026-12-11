@@ -1,0 +1,23 @@
+{
+  "id": "al-mobile",
+  "slug": "mobile",
+  "name": "Mobile and Baldwin County",
+  "shortName": "Mobile",
+  "title": "Every parade in Mobile and Baldwin County",
+  "counties": ["Mobile", "Baldwin"],
+  "bbox": [30.15, -88.45, 31.15, -87.45],
+  "osm": "alabama-latest.osm.pbf",
+  "places": [
+    "Daphne",
+    "Dauphin Island",
+    "Fairhope",
+    "Foley",
+    "Fort Morgan",
+    "Gulf Shores",
+    "Mobile",
+    "Orange Beach",
+    "Prichard",
+    "Saraland"
+  ],
+  "steward": null
+}

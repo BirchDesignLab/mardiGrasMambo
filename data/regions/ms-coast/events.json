@@ -1,0 +1,1222 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "moss-point-kings",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "The King's Parade",
+      "region": "ms-coast",
+      "place": "Moss Point",
+      "counties": ["Jackson"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "nth-weekday",
+        "month": 1,
+        "n": 1,
+        "weekday": "sat"
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "text",
+        "group": "moss-point-main",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-03",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["wlox-2026", "wxxv-2026", "cm-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "jeep-a-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Jeep-A-Gras parade",
+      "region": "ms-coast",
+      "place": "Long Beach",
+      "counties": ["Harrison"],
+      "organiser": null,
+      "tags": ["night", "jeeps"],
+      "slot": {
+        "type": "nth-weekday",
+        "month": 1,
+        "n": 2,
+        "weekday": "sat"
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "text",
+        "group": "jeep-a-gras",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-10",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["wlox-2026", "wxxv-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["cmt-2027-season"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "os-elks",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Ocean Springs Elks parade",
+      "region": "ms-coast",
+      "place": "Ocean Springs",
+      "counties": ["Jackson"],
+      "organiser": "ocean-springs-elks-lodge",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "map-seen",
+        "group": "os-downtown",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-31",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["wlox-2026", "cta-maps-2026"],
+              "checked": "2026-11-23"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["cmt-2027-season"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-unique",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe Unique parade",
+      "region": "ms-coast",
+      "place": "Ocean Springs",
+      "counties": ["Jackson"],
+      "organiser": "krewe-unique",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "map-seen",
+        "group": "os-downtown",
+        "note": ""
+      },
+      "follows": "os-elks",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-31",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["wlox-2026", "cta-maps-2026"],
+              "checked": "2026-11-23",
+              "note": "One list gives 1:30 pm."
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["cmt-2027-season"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shoe-be-boozie",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Shoe-Be-Boozie shoebox float parade",
+      "region": "ms-coast",
+      "place": "Gulfport",
+      "counties": ["Harrison"],
+      "organiser": "krewe-of-shoe-be-boozie",
+      "tags": ["day", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published. It rolls through downtown Gulfport from Chandeleur Brewery, 2711 14th Street. Float entrants must be 21 or older; watching is open to all."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "15:00",
+              "evidence": "reported",
+              "sources": ["wxxv-shoe-2026", "wxxv-2026"],
+              "checked": "2026-12-09",
+              "slotException": "Rolled 10 days before Mardi Gras in 2026 and 17 days before in 2027; the slot follows 2027."
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["shoebeboozie", "cm-shoe-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "barkloxi",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Barkloxi pet parade",
+      "region": "ms-coast",
+      "place": "Biloxi",
+      "counties": ["Harrison"],
+      "organiser": null,
+      "tags": ["day", "pets", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published; listed as an event at Point Cadet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-01",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["wlox-2026", "wxxv-2026"],
+              "checked": "2026-12-09",
+              "note": "Listed as 11 am to 3 pm."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lizana",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lizana Carnival Association parade",
+      "region": "ms-coast",
+      "place": "Lizana",
+      "counties": ["Harrison"],
+      "organiser": "lizana-carnival-association",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "text",
+        "group": "lizana",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-01",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["wlox-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "biloxi-childrens",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Biloxi Children's Mardi Gras Walking Parade",
+      "region": "ms-coast",
+      "place": "Biloxi",
+      "counties": ["Harrison"],
+      "organiser": "city-of-biloxi",
+      "tags": ["day", "kids", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "map-seen",
+        "group": "biloxi-childrens",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "10:00",
+              "evidence": "confirmed",
+              "sources": ["wlox-2026", "cta-maps-2026", "biloxi-2026"],
+              "checked": "2026-11-23"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "long-beach",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Carnival Association of Long Beach parade",
+      "region": "ms-coast",
+      "place": "Long Beach",
+      "counties": ["Harrison"],
+      "organiser": "carnival-association-of-long-beach",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "map-seen",
+        "group": "long-beach",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["wlox-2026", "wxxv-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["calb-parade"],
+              "checked": "2026-12-09",
+              "note": "The organiser's page is headed 2027 and gives this date, though one line still calls it the 2026 parade. No time is given."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "little-rascals",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Little Rascals children's parade",
+      "region": "ms-coast",
+      "place": "Pascagoula",
+      "counties": ["Jackson"],
+      "organiser": "city-of-pascagoula",
+      "tags": ["day", "kids"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "10:30",
+      "route": {
+        "status": "map-seen",
+        "group": "little-rascals",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "10:30",
+              "evidence": "reported",
+              "sources": ["wlox-2026", "wxxv-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gautier",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Gautier Men's Club parade",
+      "region": "ms-coast",
+      "place": "Gautier",
+      "counties": ["Jackson"],
+      "organiser": "gautier-mens-club",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "text",
+        "group": "gautier",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["wlox-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pine-island",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystic Krewe of Pine Island parade",
+      "region": "ms-coast",
+      "place": "Vancleave",
+      "counties": ["Jackson"],
+      "organiser": "mystic-krewe-of-pine-island",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "13:30",
+      "route": {
+        "status": "map-seen",
+        "group": "pine-island",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "13:30",
+              "evidence": "reported",
+              "sources": ["wlox-2026", "wxxv-2026", "cm-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nereids",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Nereids parade",
+      "region": "ms-coast",
+      "place": "Waveland",
+      "counties": ["Hancock"],
+      "organiser": "krewe-of-nereids",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "map-seen",
+        "group": "nereids",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["wlox-2026", "wxxv-2026", "cm-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["nereids-site"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-kids",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Kids walking parade",
+      "region": "ms-coast",
+      "place": "Bay St. Louis",
+      "counties": ["Hancock"],
+      "organiser": "krewe-of-kids",
+      "tags": ["day", "kids", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": null,
+      "route": {
+        "status": "text",
+        "group": "krewe-of-kids",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2025": {
+          "runs": [
+            {
+              "date": "2025-02-22",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["gazebo-kids-2025"],
+              "checked": "2026-11-23"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "os-night",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Ocean Springs Carnival Association night parade",
+      "region": "ms-coast",
+      "place": "Ocean Springs",
+      "counties": ["Jackson"],
+      "organiser": "ocean-springs-carnival-association",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "map-seen",
+        "group": "os-downtown",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["wlox-2026", "cta-maps-2026", "oscarnival"],
+              "checked": "2026-11-23"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["oscarnival"],
+              "checked": "2026-11-23",
+              "note": "From Front Beach."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "second-liners",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Second Liners parade",
+      "region": "ms-coast",
+      "place": "Biloxi",
+      "counties": ["Harrison"],
+      "organiser": "second-liners-mardi-gras-club",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "map-seen",
+        "group": "second-liners",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["wlox-2026", "biloxi-2026"],
+              "checked": "2026-11-23",
+              "note": "The city map also prints 1:00 pm."
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["second-liners-site", "cmt-2027-season"],
+              "checked": "2026-12-09",
+              "note": "Lineup at 10 am at the Gruich Community Center. The 2027 poster shows the same route as 2026."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "neptune",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Neptune parade",
+      "region": "ms-coast",
+      "place": "Biloxi",
+      "counties": ["Harrison"],
+      "organiser": "krewe-of-neptune",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "17:30",
+      "route": {
+        "status": "map-seen",
+        "group": "biloxi-main",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "17:30",
+              "evidence": "confirmed",
+              "sources": ["wlox-2026", "cta-maps-2026", "biloxi-2026"],
+              "checked": "2026-11-23"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neptune-site", "cmt-2027-season"],
+              "checked": "2026-12-09",
+              "note": "The krewe's site marks this date and the tourism list calls it a night parade. No time is stated."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gemini",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Gemini parade",
+      "region": "ms-coast",
+      "place": "Gulfport",
+      "counties": ["Harrison"],
+      "organiser": "krewe-of-gemini",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "map-seen",
+        "group": "gemini",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["wlox-2026", "cta-maps-2026"],
+              "checked": "2026-11-23"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["chandygras"],
+              "checked": "2026-12-09",
+              "note": "An event page says the parade rolls at 2 pm that day."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "jcca",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Jackson County Carnival Association parade",
+      "region": "ms-coast",
+      "place": "Pascagoula",
+      "counties": ["Jackson"],
+      "organiser": "jackson-county-carnival-association",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "map-seen",
+        "group": "jcca",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["wlox-2026", "wxxv-jcca-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "diamondhead",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Diamondhead parade",
+      "region": "ms-coast",
+      "place": "Diamondhead",
+      "counties": ["Hancock"],
+      "organiser": "krewe-of-diamondhead",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "map-seen",
+        "group": "diamondhead",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["wlox-2026", "diamondhead-city"],
+              "checked": "2026-11-23"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["diamondhead-city"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "second-street",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Second Street Social Club parade",
+      "region": "ms-coast",
+      "place": "Gulfport",
+      "counties": ["Harrison"],
+      "organiser": "second-street-social-club",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "map-seen",
+        "group": "second-street",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["wlox-2026", "cta-maps-2026"],
+              "checked": "2026-11-23"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "st-pauls",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "St. Paul's Carnival Association parade",
+      "region": "ms-coast",
+      "place": "Pass Christian",
+      "counties": ["Harrison"],
+      "organiser": "st-pauls-carnival-association",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "map-seen",
+        "group": "st-pauls",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["wlox-2026", "wxxv-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["cmt-2027-season"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "north-bay",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "North Bay Area Mardi Gras Association parade",
+      "region": "ms-coast",
+      "place": "D'Iberville and St. Martin",
+      "counties": ["Harrison", "Jackson"],
+      "organiser": "north-bay-area-mardi-gras-association",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "13:30",
+      "route": {
+        "status": "map-seen",
+        "group": "north-bay",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "13:30",
+              "evidence": "confirmed",
+              "sources": ["wlox-2026", "cm-2026", "cta-maps-2026"],
+              "checked": "2026-11-23"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "seahorse",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystic Krewe of the Seahorse golf cart parade",
+      "region": "ms-coast",
+      "place": "Bay St. Louis",
+      "counties": ["Hancock"],
+      "organiser": "mystic-krewe-of-the-seahorse",
+      "tags": ["night", "golf-carts"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "17:30",
+      "route": {
+        "status": "map-seen",
+        "group": "seahorse",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16",
+              "time": "17:30",
+              "evidence": "reported",
+              "sources": ["wlox-2026", "gcw-seahorse-2026", "wxxv-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["cmt-2027-season"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gcca",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Gulf Coast Carnival Association parade",
+      "region": "ms-coast",
+      "place": "Biloxi",
+      "counties": ["Harrison"],
+      "organiser": "gulf-coast-carnival-association",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "map-seen",
+        "group": "biloxi-main",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["wlox-2026", "cta-maps-2026", "biloxi-2026"],
+              "checked": "2026-11-23"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["msgcca"],
+              "checked": "2026-12-09",
+              "note": "Downtown Biloxi."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "real-people",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Real People parade",
+      "region": "ms-coast",
+      "place": "Bay St. Louis",
+      "counties": ["Hancock"],
+      "organiser": "krewe-of-real-people",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "map-seen",
+        "group": "real-people",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["wlox-2026", "gcw-real-people-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["cmt-2027-season"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pawseidon",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of PAWseidon dog parade",
+      "region": "ms-coast",
+      "place": "Bay St. Louis",
+      "counties": ["Hancock"],
+      "organiser": "krewe-of-pawseidon",
+      "tags": ["day", "pets", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": 5
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "map-seen",
+        "group": "pawseidon",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-22",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["wlox-2026", "gcw-pawseidon-2026", "wxxv-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-14",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["gcw-pawseidon-2026", "cmt-2027-season"],
+              "checked": "2026-12-09",
+              "note": "A news recap and the tourism list give this date."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

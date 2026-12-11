@@ -1,0 +1,2592 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "conde-cavaliers",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Conde Cavaliers parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -18
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-22",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bayport-parading-society",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Bayport Parading Society parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mystic-dj-riders",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystic DJ Riders parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "14:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "14:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pharaohs",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Pharaohs parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "conde-explorers",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Conde Explorers parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-polka-dots",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Polka Dots parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -12
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-28",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-inca",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Inca parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mobile-mystics",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mobile Mystics parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mobile-mystical-revelers",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mobile Mystical Revelers parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "13:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "13:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mobile-mystical-friends",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mobile Mystical Friends parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "maids-of-mirth",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Maids of Mirth parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-g",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-butterfly-maidens",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Butterfly Maidens parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09",
+              "note": "A tourism list gives 7:00 pm."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-marry-mates",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Marry Mates parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "19:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "19:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "neptunes-daughters",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Neptune's Daughters parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-isis",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Isis parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-venus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Venus parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -8
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-01",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-many-faces",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Many Faces parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -8
+      },
+      "usualTime": "19:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-01",
+              "time": "19:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09",
+              "note": "A tourism list gives 7:00 pm."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-lashes",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of LaShe's parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -7
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-02",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-olympia",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Olympia parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -7
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-02",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mystic-stripers-society",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystic Stripers Society parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-04",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "crewe-of-columbus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Crewe of Columbus parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "floral",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Floral parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-i",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "knights-of-mobile",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Knights of Mobile parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mobile-mystical-ladies",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mobile Mystical Ladies parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-angels",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Angels parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "13:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-saint-jude",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Saint Jüdë parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Route A on the published schedule. Not drawn here yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["visit-mobile-2027"],
+              "checked": "2026-12-09",
+              "note": "The City of Mobile's schedule lists Joy of Life at this time instead."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mystics-of-time",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystics of Time parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "17:45",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-h",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "17:45",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "king-elexis-i-motorcade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "King Elexis I Motorcade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-e",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "joe-cain-marchers",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Joe Cain Marchers",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "joe-cain-society",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Joe Cain Society parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "15:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "le-krewe-de-bienville",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Le Krewe de Bienville parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "16:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "16:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09",
+              "note": "A tourism list gives 5:00 pm."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-de-secondline",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe de Secondline parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "17:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "17:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09",
+              "note": "A tourism list gives 5:30 pm."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-kahos",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Kahos parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "king-felix-iii-and-floral",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "King Felix III & Floral parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "11:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-i",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "11:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mlk-business-and-civic-organization",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "MLK Business & Civic Organization parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-d",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mlk-monday-mystics",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "MLK Monday Mystics parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "14:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-d",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "14:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "northside-merchants",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Northside Merchants parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-d",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "15:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "infant-mystics",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Infant Mystics parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-f",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-doves",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Doves parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-f",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-athena",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Athena parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "10:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "10:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "knights-of-revelry",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Knights of Revelry parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "12:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "12:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "king-felix-iii",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "King Felix III parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "comic-cowboys",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Comic Cowboys parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:30",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "13:30",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mamga-mammoth",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "MAMGA Mammoth parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-b",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-myths",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Myths parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-c",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027", "visit-mobile-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "joy-of-life",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Joy of Life parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "map-seen",
+        "group": "mobile-route-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-city-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-de-la-dauphine",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe de la Dauphine parade",
+      "region": "al-mobile",
+      "place": "Dauphin Island",
+      "counties": ["Mobile"],
+      "organiser": "krewe-de-la-dauphine",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Bienville Boulevard, per Bham Now's 2026 list."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-17",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-county-2026", "bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dauphin-island-peoples-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Dauphin Island People's Parade",
+      "region": "al-mobile",
+      "place": "Dauphin Island",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Bienville Boulevard, per Bham Now's 2026 list."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-24",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "massacre-island-secret-society",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Massacre Island Secret Society parade",
+      "region": "al-mobile",
+      "place": "Dauphin Island",
+      "counties": ["Mobile"],
+      "organiser": "massacre-island-secret-society",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Bienville Boulevard, per Bham Now's 2026 list."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-01",
+              "time": "18:30",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-sparta-saraland",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Sparta parade",
+      "region": "al-mobile",
+      "place": "Saraland",
+      "counties": ["Mobile"],
+      "organiser": "krewe-of-sparta",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along U.S. Highway 43 from Bayou Avenue to Jacintoport Avenue, per Mobile County's 2026 page."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-county-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-goats",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Goats parade",
+      "region": "al-mobile",
+      "place": "Prichard",
+      "counties": ["Mobile"],
+      "organiser": "krewe-of-goats",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-county-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "prichard-carnival-association",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Prichard Carnival Association parade",
+      "region": "al-mobile",
+      "place": "Prichard",
+      "counties": ["Mobile"],
+      "organiser": "prichard-carnival-association",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published."
+      },
+      "follows": "krewe-of-goats",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["mobile-county-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mystic-mutts-of-revelry",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystic Mutts of Revelry parade",
+      "region": "al-mobile",
+      "place": "Fairhope",
+      "counties": ["Baldwin"],
+      "organiser": "mystic-mutts-of-revelry",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In downtown Fairhope, per Bham Now's 2026 list. No route map found."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "15:00",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "knights-of-ecor-rouge",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Knights of Ecor Rouge parade",
+      "region": "al-mobile",
+      "place": "Fairhope",
+      "counties": ["Baldwin"],
+      "organiser": "knights-of-ecor-rouge",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:45",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In downtown Fairhope, per Bham Now's 2026 list. No route map found."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "18:45",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "maids-of-jubilee",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Maids of Jubilee parade",
+      "region": "al-mobile",
+      "place": "Fairhope",
+      "counties": ["Baldwin"],
+      "organiser": "maids-of-jubilee",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "18:45",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In downtown Fairhope, per Bham Now's 2026 list. No route map found."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13",
+              "time": "18:45",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-mullet-mates",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Mullet Mates parade",
+      "region": "al-mobile",
+      "place": "Fairhope",
+      "counties": ["Baldwin"],
+      "organiser": "krewe-of-mullet-mates",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Listed under Fairhope by Bham Now's 2026 list; other lists place it at Mullet Point, south of Fairhope. No route map found."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-mystic-magnolias",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Mystic Magnolias parade",
+      "region": "al-mobile",
+      "place": "Fairhope",
+      "counties": ["Baldwin"],
+      "organiser": "order-of-mystic-magnolias",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:45",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In downtown Fairhope, per Bham Now's 2026 list. No route map found."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16",
+              "time": "18:45",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "apollos-mystic-ladies",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Apollo's Mystic Ladies parade",
+      "region": "al-mobile",
+      "place": "Daphne",
+      "counties": ["Baldwin"],
+      "organiser": "apollos-mystic-ladies",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:45",
+      "route": {
+        "status": "text",
+        "group": "daphne-main",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-06",
+              "time": "18:45",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shadow-barons",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Shadow Barons parade",
+      "region": "al-mobile",
+      "place": "Daphne",
+      "counties": ["Baldwin"],
+      "organiser": "shadow-barons",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "18:45",
+      "route": {
+        "status": "text",
+        "group": "daphne-main",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "18:45",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "loyal-order-of-the-firetruck",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Loyal Order of the Firetruck parade",
+      "region": "al-mobile",
+      "place": "Daphne",
+      "counties": ["Baldwin"],
+      "organiser": "loyal-order-of-the-firetruck",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:29",
+      "route": {
+        "status": "text",
+        "group": "daphne-main",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "14:29",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mystics-of-pleasure",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystics of Pleasure parade",
+      "region": "al-mobile",
+      "place": "Orange Beach",
+      "counties": ["Baldwin"],
+      "organiser": "mystics-of-pleasure",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In 2027 west to east on Perdido Beach Boulevard, from near Phoenix West to Hwy 161 in front of Publix, per the City of Orange Beach. (In 2026 it ran east to west.)"
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10",
+              "note": "Bham Now gives 2 pm; the City of Orange Beach says the parade rolls at 6 pm each year."
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["orange-beach-city-2027", "gulf-shores-tourism-2027"],
+              "checked": "2026-12-10",
+              "note": "The city gives Saturday, February 6; the tourism page's heading says Friday, February 5."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "moonpies-on-main",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "MoonPies on Main parade",
+      "region": "al-mobile",
+      "place": "Orange Beach",
+      "counties": ["Baldwin"],
+      "organiser": "the-wharf",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Main Street at The Wharf. A walking kids' and pets' parade goes first, at 4 pm, per the tourism page."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["orange-beach-city-2027", "gulf-shores-tourism-2027"],
+              "checked": "2026-12-10",
+              "note": "The float parade is at 6 pm; a kid and pet parade goes first, at 4 pm."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "orange-beach-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Orange Beach Mardi Gras parade",
+      "region": "al-mobile",
+      "place": "Orange Beach",
+      "counties": ["Baldwin"],
+      "organiser": "city-of-orange-beach",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "East on Perdido Beach Boulevard from the traffic signal at Wolf Bay Lodge, east of Phoenix West, to Hwy 161 just past Publix, per the City of Orange Beach. From the Romar Beach Access median it uses the eastbound lanes."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["orange-beach-city-2027", "gulf-shores-tourism-2027"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gulf-shores-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Gulf Shores Mardi Gras parade",
+      "region": "al-mobile",
+      "place": "Gulf Shores",
+      "counties": ["Baldwin"],
+      "organiser": "city-of-gulf-shores",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "text",
+        "group": "gulf-shores",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "10:00",
+              "evidence": "confirmed",
+              "sources": ["gulf-shores-city-2026", "bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lulus-boat-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "LuLu's Fat Tuesday boat parade",
+      "region": "al-mobile",
+      "place": "Gulf Shores",
+      "counties": ["Baldwin"],
+      "organiser": "lulus",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "16:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A boat parade on the water at LuLu's. No route published."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "16:00",
+              "evidence": "reported",
+              "sources": ["gulf-shores-tourism-2027"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "foley-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Foley Mardi Gras parade",
+      "region": "al-mobile",
+      "place": "Foley",
+      "counties": ["Baldwin"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at Alston Street and W. Roosevelt Avenue, per Bham Now's 2026 list."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fort-morgan-parading-society",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Fort Morgan Parading Society parade",
+      "region": "al-mobile",
+      "place": "Fort Morgan",
+      "counties": ["Baldwin"],
+      "organiser": "fort-morgan-parading-society",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Fort Morgan Road from Triple Tail Lane to Bernard Court East, per Bham Now's 2026 list."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["bhamnow-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

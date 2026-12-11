@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "sources": {
+    "wlox-2026": {
+      "name": "WLOX 2026 parade schedule list",
+      "kind": "news",
+      "url": "https://www.wlox.com/2025/12/26/list-official-2026-mardi-gras-parade-schedule/",
+      "publisher": "wlox"
+    },
+    "wxxv-2026": {
+      "name": "WXXV 2026 schedule",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/mardi-gras-2026-schedule/",
+      "publisher": "wxxv"
+    },
+    "cm-2026": {
+      "name": "Coastal Mississippi 2026 guide",
+      "kind": "tourism",
+      "url": "https://www.coastalmississippi.com/blog/coastal-mississippis-official-2026-mardi-gras-guide/",
+      "publisher": "coastal-mississippi"
+    },
+    "cta-maps-2026": {
+      "name": "Coast Transit Authority 2026 parade maps",
+      "kind": "transit",
+      "url": "https://coasttransit.com/wp-content/uploads/2026/01/MardiMaps_2026_draft-4.pdf",
+      "publisher": "coast-transit-authority"
+    },
+    "biloxi-2026": {
+      "name": "City of Biloxi 2026 route maps",
+      "kind": "city",
+      "url": "https://biloxi.ms.us/wp-content/uploads/2026/02/Mardi-Gras-route-maps-Feb-2026-updated.pdf",
+      "publisher": "city-of-biloxi"
+    },
+    "oscarnival": {
+      "name": "Ocean Springs Carnival Association",
+      "kind": "organiser",
+      "url": "https://www.oscarnival.com/os-night-parade",
+      "publisher": "ocean-springs-carnival-association"
+    },
+    "msgcca": {
+      "name": "Gulf Coast Carnival Association",
+      "kind": "organiser",
+      "url": "https://www.msgcca.org/",
+      "publisher": "gulf-coast-carnival-association"
+    },
+    "diamondhead-city": {
+      "name": "City of Diamondhead event page",
+      "kind": "city",
+      "url": "https://diamondhead.ms.gov/node/12331",
+      "publisher": "city-of-diamondhead"
+    },
+    "neptune-site": {
+      "name": "Krewe of Neptune route page",
+      "kind": "organiser",
+      "url": "https://www.kreweofneptune.org/mardi-gras-prade-route-biloxi-mississippi/",
+      "publisher": "krewe-of-neptune"
+    },
+    "chandygras": {
+      "name": "Coastal Mississippi event page",
+      "kind": "tourism",
+      "url": "https://www.coastalmississippi.com/events/chandygras/",
+      "publisher": "coastal-mississippi"
+    },
+    "wxxv-jcca-2026": {
+      "name": "WXXV article on the Pascagoula parade",
+      "kind": "news",
+      "url": "https://wxxv25.com/jackson-county-carnival-association-parade-set-to-roll-saturday",
+      "publisher": "wxxv"
+    },
+    "gcw-seahorse-2026": {
+      "name": "Gulf Coast Weekend article",
+      "kind": "news",
+      "url": "https://www.gulfcoastweekend.com/2026/02/16/mystic-krewe-seahorse-hold-11th-annual-lundi-gras-parade-bay-st-louis/",
+      "publisher": "gulf-coast-weekend"
+    },
+    "gcw-real-people-2026": {
+      "name": "Gulf Coast Weekend article",
+      "kind": "news",
+      "url": "https://www.gulfcoastweekend.com/2026/02/17/bay-st-louis-celebrates-mardi-gras-with-krewe-real-people-parade/",
+      "publisher": "gulf-coast-weekend"
+    },
+    "gcw-pawseidon-2026": {
+      "name": "Gulf Coast Weekend article",
+      "kind": "news",
+      "url": "https://www.gulfcoastweekend.com/2026/02/23/krewe-pawseidon-parade-returns-bay-st-louis-third-year/",
+      "publisher": "gulf-coast-weekend"
+    },
+    "gazebo-kids-2025": {
+      "name": "Gazebo Gazette article",
+      "kind": "news",
+      "url": "https://thegazebogazette.com/2025/02/44th-annual-krewe-of-kids-parade-strolls-through/",
+      "publisher": "gazebo-gazette"
+    },
+    "cta-notice-2026": {
+      "name": "Coast Transit Authority 2026 Mardi Gras notice",
+      "kind": "transit",
+      "url": "https://coasttransit.com/?p=254791",
+      "publisher": "coast-transit-authority"
+    },
+    "biloxi-safety-2026": {
+      "name": "City of Biloxi 2026 safety and traffic page",
+      "kind": "city",
+      "url": "https://biloxi.ms.us/mardi-gras-safety-traffic-what-you-need-to-know/",
+      "publisher": "city-of-biloxi"
+    },
+    "os-city-2024": {
+      "name": "City of Ocean Springs 2024 night parade notice",
+      "kind": "city",
+      "url": "https://oceansprings-ms.gov/m/NewsFlash/Home/Detail/104",
+      "publisher": "city-of-ocean-springs"
+    },
+    "wxxv-os-night-2026": {
+      "name": "WXXV 2026 Ocean Springs night parade report",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/?p=3002414",
+      "publisher": "wxxv"
+    },
+    "wxxv-gautier-2026": {
+      "name": "WXXV 2026 Gautier parade report",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/?p=2998283",
+      "publisher": "wxxv"
+    },
+    "st-pauls-parking": {
+      "name": "St. Paul's Carnival Association parking page",
+      "kind": "organiser",
+      "url": "https://www.stpaulcarnival.com/parade-parking-tips",
+      "publisher": "st-pauls-carnival-association"
+    },
+    "wxxv-st-pauls-2024": {
+      "name": "WXXV 2024 Pass Christian closures report",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/?p=2106440",
+      "publisher": "wxxv"
+    },
+    "calb-parade": {
+      "name": "Carnival Association of Long Beach parade page",
+      "kind": "organiser",
+      "url": "https://www.longbeachcarnival.com/parade",
+      "publisher": "carnival-association-of-long-beach"
+    },
+    "diamondhead-route-map": {
+      "name": "City of Diamondhead parade route map (2022 file on the 2025 event page, archived copy)",
+      "kind": "city",
+      "url": "https://web.archive.org/web/2025/https://diamondhead.ms.gov/sites/default/files/fileattachments/events/page/40148/mardi_gras_parade_2-25-22.pdf",
+      "publisher": "city-of-diamondhead"
+    },
+    "second-liners-site": {
+      "name": "Biloxi Second Liners parade page and route map",
+      "kind": "organiser",
+      "url": "https://www.biloxisecondliners.com/parade",
+      "publisher": "biloxi-second-liners"
+    },
+    "st-pauls-route": {
+      "name": "St. Paul's Carnival Association parade route page",
+      "kind": "organiser",
+      "url": "https://www.stpaulcarnival.com/parade-route",
+      "publisher": "st-pauls-carnival-association"
+    },
+    "wlox-2024": {
+      "name": "WLOX 2024 parade schedule list",
+      "kind": "news",
+      "url": "https://www.wlox.com/2023/12/29/list-2024-mardi-gras-parades-events-schedule/",
+      "publisher": "wlox"
+    },
+    "cta-maps-2025": {
+      "name": "Coast Transit Authority 2025 parade maps",
+      "kind": "transit",
+      "url": "https://coasttransit.com/wp-content/uploads/2025/02/CTA_2025-MardiGrasRouteMaps.pdf",
+      "publisher": "coast-transit-authority"
+    },
+    "nereids-site": {
+      "name": "Krewe of Nereids parade page",
+      "kind": "organiser",
+      "url": "https://www.kreweofnereids.com/parade",
+      "publisher": "krewe-of-nereids"
+    },
+    "wlox-2023": {
+      "name": "WLOX 2023 parade schedule list",
+      "kind": "news",
+      "url": "https://www.wlox.com/2023/01/04/list-2023-mardi-gras-parade-schedule/",
+      "publisher": "wlox"
+    },
+    "wlox-kids-2022": {
+      "name": "WLOX report on the 2022 Krewe of Kids parade",
+      "kind": "news",
+      "url": "https://www.wlox.com/2022/02/13/krewe-kids-hit-streets-bay-st-louis/",
+      "publisher": "wlox"
+    },
+    "gcw-2024": {
+      "name": "Gulf Coast Weekend copy of the 2024 parade schedule",
+      "kind": "news",
+      "url": "https://www.gulfcoastweekend.com/2023/12/29/list-2024-mardi-gras-parades-events-schedule/",
+      "publisher": "gulf-coast-weekend"
+    },
+    "wxxv-jeep-2022": {
+      "name": "WXXV report on the first Jeep-A-Gras parade, 2022",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/?p=593391",
+      "publisher": "wxxv"
+    },
+    "wxxv-jeep-2026": {
+      "name": "WXXV 2026 Jeep-A-Gras report",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/?p=2953007",
+      "publisher": "wxxv"
+    },
+    "cmt-2027-season": {
+      "name": "Coastal Mississippi Tourism 2027 season list, carried by Breaking Travel News",
+      "kind": "tourism",
+      "url": "https://www.breakingtravelnews.com/news/article/coastal-mississippi-rolls-out-its-2027-mardi-gras-season-with-parades-krewe/",
+      "publisher": "breaking-travel-news"
+    },
+    "shoebeboozie": {
+      "name": "Krewe of Shoe-Be-Boozie site",
+      "kind": "organiser",
+      "url": "https://shoebeboozie.com/",
+      "publisher": "krewe-of-shoe-be-boozie"
+    },
+    "cm-shoe-2027": {
+      "name": "Coastal Mississippi Shoe-Be-Boozie event page",
+      "kind": "tourism",
+      "url": "https://www.coastalmississippi.com/events/shoe-be-boozie-shoebox-float-parade/",
+      "publisher": "coastal-mississippi"
+    },
+    "wxxv-shoe-2026": {
+      "name": "WXXV 2026 Shoe-Be-Boozie report",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/krewe-of-shoe-be-boozie-box-parade-rolling-in-gulfport/",
+      "publisher": "wxxv"
+    }
+  }
+}

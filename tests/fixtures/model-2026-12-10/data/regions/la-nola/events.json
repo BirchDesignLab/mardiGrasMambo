@@ -1,0 +1,3412 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "societe-des-champs-elysee",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Societe Des Champs Elysee parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 6
+      },
+      "usualTime": "19:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-06",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-joan-of-arc",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Joan of Arc parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 6
+      },
+      "usualTime": "19:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-06",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "phunny-phorty-phellows",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Phunny Phorty Phellows parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 6
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-06",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "funky-uptown-krewe",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Funky Uptown Krewe parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 6
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-06",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fools-of-misrule",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "St. John Fools of Misrule Twelfth Night march",
+      "region": "la-nola",
+      "place": "Covington",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["night", "walking"],
+      "slot": {
+        "type": "nth-weekday",
+        "month": 1,
+        "n": 2,
+        "weekday": "sat"
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A walking march in Covington. No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-10",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mande-kings-day",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mande Milkshakers King's Day parade",
+      "region": "la-nola",
+      "place": "Mandeville",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "nth-weekday",
+        "month": 1,
+        "n": 2,
+        "weekday": "sat"
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-10",
+              "time": "15:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-mosaique",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe Mosaique parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-chewbacchus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Chewbacchus parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-boheme",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe Boheme parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -18
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-22",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-titans",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystic Krewe of Titans parade",
+      "region": "la-nola",
+      "place": "Slidell",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -18
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "text",
+        "group": "slidell-gause",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-30",
+              "time": "18:30",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-du-vieux",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe du Vieux parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewedelusion",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewedelusion parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": "krewe-du-vieux",
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-poseidon",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Poseidon parade",
+      "region": "la-nola",
+      "place": "Slidell",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "text",
+        "group": "slidell-poseidon",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-31",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-little-rascals",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Little Rascals parade",
+      "region": "la-nola",
+      "place": "Metairie",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {}
+    },
+    {
+      "id": "krewe-of-antheia",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Antheia parade",
+      "region": "la-nola",
+      "place": "Slidell",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "text",
+        "group": "slidell-gause",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-01",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tit-rex",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "'tit Rəx parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "16:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pearl-river-lions",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Pearl River Lions Club parade",
+      "region": "la-nola",
+      "place": "Pearl River",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "From Oak and Ash streets north, left on Church Street past Town Hall, right on Spur 41 to LA 3081, right to LA 41, and right to Taylor Street, where it ends, per MardiGrasNewOrleans.com."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-01",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-nefertiti",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Nefertiti parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-cork",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Cork parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-excalibur",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Excalibur parade",
+      "region": "la-nola",
+      "place": "Metairie",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {}
+    },
+    {
+      "id": "krewe-of-oshun",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Oshun parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "17:00",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-06",
+              "time": "17:00",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-cleopatra",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Cleopatra parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-b",
+        "note": ""
+      },
+      "follows": "krewe-of-oshun",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-06",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-eve",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Eve parade",
+      "region": "la-nola",
+      "place": "Mandeville",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "From Ashbury Drive and Highway 190 west through town on 190 and Highway 22, then the West Causeway Approach, under N. Causeway Blvd, and back east on the East Causeway Approach to 190, per MardiGrasNewOrleans.com."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-06",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "magical-krewe-of-mad-hatters",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Magical Krewe of Mad Hatters parade",
+      "region": "la-nola",
+      "place": "Metairie",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "17:00",
+      "route": {
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {}
+    },
+    {
+      "id": "krewe-of-pontchartrain",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Pontchartrain parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "11:30",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-b",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "11:30",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "legion-of-mars",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Legion of Mars parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "11:45",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-b",
+        "note": ""
+      },
+      "follows": "krewe-of-pontchartrain",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "11:45",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-choctaw",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Choctaw parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-b",
+        "note": ""
+      },
+      "follows": "legion-of-mars",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-freret",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Freret parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:30",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-b",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "12:30",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sparta-society",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "The Sparta Society parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "17:30",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-c",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "17:30",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-pygmalion",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Pygmalion parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:15",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-a",
+        "note": ""
+      },
+      "follows": "sparta-society",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-bilge",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Bilge boat parade",
+      "region": "la-nola",
+      "place": "Slidell",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A boat parade through the Eden Isles canals: from Phil's Marina Cafe through the marina basin, the Clipper and Firehouse canals and the Lakeview Drive canal toward Highway 11, per MardiGrasNewOrleans.com."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-31",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-mona-lisa-and-moonpie",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "The Krewe of Mona Lisa and MoonPie parade",
+      "region": "la-nola",
+      "place": "Slidell",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-tchefuncte",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Tchefuncte boat parade",
+      "region": "la-nola",
+      "place": "Madisonville",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A boat parade on the Tchefuncte River: from Salty's Marina south past the Maritime Museum, looping back to dock north of the Madisonville Bridge, per MardiGrasNewOrleans.com."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-olympia",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystic Krewe of Olympia parade",
+      "region": "la-nola",
+      "place": "Covington",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "map-seen",
+        "group": "covington-olympia",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "knights-of-nemesis",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Knights of Nemesis parade",
+      "region": "la-nola",
+      "place": "Chalmette",
+      "counties": ["St. Bernard"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "text",
+        "group": "chalmette-nemesis",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["sbso-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-barkus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Barkus parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mystic-krewe-of-femme-fatale",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "The Mystic Krewe of Femme Fatale parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08",
+              "time": "11:00",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-carrollton",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Carrollton parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "12:30",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-c",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08",
+              "time": "12:30",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-king-arthur",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of King Arthur parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "13:30",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-c",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08",
+              "time": "13:30",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-dionysus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Dionysus parade",
+      "region": "la-nola",
+      "place": "Slidell",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "text",
+        "group": "slidell-gause",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-push-mow",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Push Mow parade",
+      "region": "la-nola",
+      "place": "Abita Springs",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:30",
+      "route": {
+        "status": "text",
+        "group": "abita-push-mow",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "12:30",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-symphony",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Symphony parade",
+      "region": "la-nola",
+      "place": "Metairie",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -7
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {}
+    },
+    {
+      "id": "krewe-of-druids",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Druids parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -6
+      },
+      "usualTime": "18:15",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-c",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-11",
+              "time": "18:15",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-03",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-alla",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Alla parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -6
+      },
+      "usualTime": "18:45",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-c",
+        "note": ""
+      },
+      "follows": "krewe-of-druids",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-11",
+              "time": "18:45",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-03",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "knights-of-chaos",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Knights of Chaos parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "usualTime": "16:30",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-12",
+              "time": "16:30",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-04",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "knights-of-babylon",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Knights of Babylon parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "usualTime": "17:30",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-12",
+              "time": "17:30",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-04",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-muses",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Muses parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-c",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-12",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-04",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-bosom-buddies",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Bosom Buddies parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "11:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-hermes",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Hermes parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "17:30",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-c",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13",
+              "time": "17:30",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-detat",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe d'Etat parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-c",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-morpheus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Morpheus parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-c",
+        "note": ""
+      },
+      "follows": "krewe-detat",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-selene",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Selene parade",
+      "region": "la-nola",
+      "place": "Slidell",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "text",
+        "group": "slidell-selene",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13",
+              "time": "18:30",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-iris",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Iris parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-d",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "11:00",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-tucks",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Tucks parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:30",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-b",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "12:30",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-endymion",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Endymion parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "16:15",
+      "route": {
+        "status": "text",
+        "group": "nola-mid-city",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "16:15",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-bush",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Bush parade",
+      "region": "la-nola",
+      "place": "Bush",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "09:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "From the St. Tammany Recreation Center south on Watt-Thomas Road, left on Cowart Road to Highway 41, left on 41 and left on Watt-Thomas Road back to the center, per MardiGrasNewOrleans.com."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "09:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-isis",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Isis parade",
+      "region": "la-nola",
+      "place": "Kenner",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "17:00",
+      "route": {
+        "status": "map-seen",
+        "group": "jefferson-kenner",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["jp-transit-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-athena",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Athena parade",
+      "region": "la-nola",
+      "place": "Metairie",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "17:30",
+      "route": {
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {}
+    },
+    {
+      "id": "krewe-of-okeanos",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Okeanos parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-c",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "11:00",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-mid-city",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Mid-City parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "11:45",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-c",
+        "note": ""
+      },
+      "follows": "krewe-of-okeanos",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "11:45",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-thoth",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Thoth parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-e",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-bacchus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Bacchus parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "17:15",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-b",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "17:15",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-centurions",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Centurions parade",
+      "region": "la-nola",
+      "place": "Metairie",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {}
+    },
+    {
+      "id": "krewe-of-atlas",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Atlas parade",
+      "region": "la-nola",
+      "place": "Metairie",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": null,
+      "route": {
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
+      },
+      "follows": "krewe-of-centurions",
+      "retired": null,
+      "seasons": {}
+    },
+    {
+      "id": "krewe-of-proteus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Proteus parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "17:15",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-a",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16",
+              "time": "17:15",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-orpheus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Orpheus parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-b",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-argus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Argus parade",
+      "region": "la-nola",
+      "place": "Metairie",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {}
+    },
+    {
+      "id": "krewe-of-elks-jeffersonians",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Elks Jeffersonians parade",
+      "region": "la-nola",
+      "place": "Metairie",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": null,
+      "route": {
+        "status": "map-seen",
+        "group": "jefferson-metairie",
+        "note": ""
+      },
+      "follows": "krewe-of-argus",
+      "retired": null,
+      "seasons": {}
+    },
+    {
+      "id": "krewe-of-zulu",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Zulu parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "08:00",
+      "route": {
+        "status": "text",
+        "group": "nola-central-city",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "08:00",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-rex",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Rex parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "10:30",
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-f",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "10:30",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-elks-orleans",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Elks Orleans parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": null,
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-g",
+        "note": ""
+      },
+      "follows": "krewe-of-rex",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-crescent-city",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Crescent City parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": null,
+      "route": {
+        "status": "text",
+        "group": "nola-uptown-g",
+        "note": ""
+      },
+      "follows": "krewe-of-elks-orleans",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["neworleans-com-2027"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "covington-lions-club",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Covington Lions Club parade",
+      "region": "la-nola",
+      "place": "Covington",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "map-seen",
+        "group": "covington-mardi-gras-day",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10",
+              "note": "Listed together with the Mystic Krewe of Covington."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-bogue-fayala",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Bogue Falaya parade",
+      "region": "la-nola",
+      "place": "Covington",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "map-seen",
+        "group": "covington-mardi-gras-day",
+        "note": ""
+      },
+      "follows": "covington-lions-club",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-folsom",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Folsom parade",
+      "region": "la-nola",
+      "place": "Folsom",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "From Magnolia Park (Olive and Garfield streets) north on Olive, right on Cleveland, right on Orange Street (Highway 25) and right on Jackson Street back to the park, per MardiGrasNewOrleans.com."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nomtoc",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "N.O.M.T.O.C. parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "10:45",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The Westbank route on the published schedule. Not drawn here yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "10:45",
+              "evidence": "confirmed",
+              "sources": ["nola-council-2026"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "st-tammany-kids-krewe",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Children's Museum of St. Tammany Kids Krewe parade",
+      "region": "la-nola",
+      "place": "Mandeville",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day", "kids"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bogue-falaya-second-line",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Bogue Falaya Lundi Gras second line",
+      "region": "la-nola",
+      "place": "Covington",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "16:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16",
+              "time": "16:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mardi-gras-in-olde-towne",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mardi Gras in Olde Towne parade",
+      "region": "la-nola",
+      "place": "Slidell",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-chahta",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Chahta parade",
+      "region": "la-nola",
+      "place": "Lacombe",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mystic-krewe-of-mardi-paws",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystic Krewe of Mardi Paws parade",
+      "region": "la-nola",
+      "place": "Covington",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day", "pets"],
+      "slot": {
+        "type": "offset",
+        "days": 5
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-22",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-nandi",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Nandi parade",
+      "region": "la-nola",
+      "place": "Marrero",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -6
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Through Marrero: Lapalco Boulevard east from Berger Road, north on a street the parish's 2025 map leaves unnamed, then east on the Westbank Expressway to its end past Walkertown Way. Not drawn here, since the map does not name that street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-11",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["jp-transit-2026", "wafb-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mystic-krewe-of-music",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystic Krewe of Music parade",
+      "region": "la-nola",
+      "place": "Marrero",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -8
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Through Marrero: Lapalco Boulevard east from Berger Road, north on a street the parish's 2025 map leaves unnamed, then east on the Westbank Expressway to its end past Walkertown Way. Not drawn here, since the map does not name that street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-09",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["jp-transit-2026", "wafb-2026"],
+              "checked": "2026-12-10"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
