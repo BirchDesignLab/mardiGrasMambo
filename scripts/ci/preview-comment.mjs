@@ -35,11 +35,14 @@ export function previewComment({ url, sha, pr }) {
   ].join("\n");
 }
 
-// Edits the pull request comment that starts with marker, or posts one. Shared with pr-comment.mjs.
+// The workflow's own comments come from this account (the built-in token); anyone else's are left alone.
+const BOT_LOGIN = "github-actions[bot]";
+
+// Edits the workflow's pull request comment that starts with marker, or posts one. Shared with pr-comment.mjs.
 export function upsertMarkedComment(marker, body, { gh, env = process.env }) {
   for (const name of ["GH_TOKEN", "REPO", "PR"]) if (!env[name]) throw new Error(`${name} is not set`);
   const mine = JSON.parse(gh(["api", "--paginate", "--slurp", `repos/${env.REPO}/issues/${env.PR}/comments`]))
-    .flat().find((c) => c.body?.startsWith(marker));
+    .flat().find((c) => c.user?.login === BOT_LOGIN && c.body?.startsWith(marker));
   const payload = JSON.stringify({ body });
   if (mine) gh(["api", "-X", "PATCH", `repos/${env.REPO}/issues/comments/${mine.id}`, "--input", "-"], payload);
   else gh(["api", "-X", "POST", `repos/${env.REPO}/issues/${env.PR}/comments`, "--input", "-"], payload);

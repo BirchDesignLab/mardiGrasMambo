@@ -39,7 +39,10 @@ test("previewComment starts with the marker and names the address, commit, flags
   assert.ok(!body.includes("\u2014"));
 });
 
+const BOT = { login: "github-actions[bot]" };
+// Comments are the workflow's own unless a test gives another author.
 function fakeGh(comments) {
+  comments = comments.map((c) => ({ user: BOT, ...c }));
   const calls = [];
   const gh = (args, input) => {
     calls.push({ args, input });
@@ -78,4 +81,10 @@ test("upsertMarkedComment finds the comment by the marker it is given (shared wi
   const { gh, calls } = fakeGh([{ id: 5, body: `${MARKER}\npreview` }, { id: 8, body: `${ci}\nchecks` }]);
   assert.equal(upsertMarkedComment(ci, "new", { gh, env }), "Updated comment 8");
   assert.deepEqual(calls[1].args, ["api", "-X", "PATCH", "repos/o/r/issues/comments/8", "--input", "-"]);
+});
+
+test("upsertMarkedComment never edits someone else's comment that starts with the marker", () => {
+  const { gh, calls } = fakeGh([{ id: 3, body: `${MARKER}\nnot ours`, user: { login: "someone" } }]);
+  assert.equal(upsertMarkedComment(MARKER, "new", { gh, env }), "Posted a new comment");
+  assert.deepEqual(calls[1].args, ["api", "-X", "POST", "repos/o/r/issues/42/comments", "--input", "-"]);
 });
