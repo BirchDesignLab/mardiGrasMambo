@@ -1,23 +1,30 @@
 // Service worker template. The build fills the two markers below.
 //
-// One version at a time per page: a page loaded under a version gets every file from that
-// version's cache until it reloads. A new worker installs beside the old one and waits; it takes
-// over only when the visitor taps Reload (the page sends "skip-waiting"), or when every page of
-// the old version has closed.
+// The one rule: only a complete, hash-checked copy is ever installed. A new version's install
+// fills its own cache with the core and every pack this phone has saved, each file checked against
+// build.json; any failure fails the install and the old copy stays in use, untouched. The new
+// version takes over at the next cold start, or when the page asks ("skip-waiting").
 const VERSION = /*VERSION*/;
 const PREFIX = /*PREFIX*/;
 const CACHE = PREFIX + VERSION;
-const PICKED = "./__picked-regions"; // the picked region ids, kept in this version's cache
+const SAVED = PREFIX + "saved"; // the saved set (./saved.json), shared by every version, never deleted
+const SAVED_KEY = "./saved.json";
+const PICKED = "./__picked-regions"; // an older worker's picked regions, migrated at install
+const BASE = new URL("./", self.location.href).href;
 
-// A new version must be filled from the network, never from an older copy the browser kept.
-const fresh = (path) => new Request(path, { cache: "reload" });
+// Other caches under the prefix (the saved set, a page's probe) are not versions.
+const isVersion = (name) => name.startsWith(PREFIX) && /^[0-9a-f]{12}$/.test(name.slice(PREFIX.length));
 
-// Only this version's cache is ever read: caches.match without a name searches every cache,
-// which would hand a page another version's file.
-const own = (req) => caches.open(CACHE).then((cache) => cache.match(req, { ignoreSearch: true }));
+let build = null; // this version's build.json
+let index = null; // path -> { want, pack }
+const inflight = new Map(); // downloads in progress, shared by saves and the page's requests
+const saving = new Set();
+let queue = Promise.resolve(); // saves and removals run one at a time
 
-// The core list comes from build.json, the one record of what each pack holds. A server already
-// on another version stops this install, so the older copy stays in use.
+class Failed extends Error {
+  constructor(reason) { super(reason); this.reason = reason; }
+}
+
 async function sha256(buf) {
   const d = new Uint8Array(await crypto.subtle.digest("SHA-256", buf));
   let out = "";
@@ -25,111 +32,323 @@ async function sha256(buf) {
   return out;
 }
 
-// The response as a fresh copy when its bytes are the ones build.json lists, otherwise null.
-async function checked(res, want) {
-  if (!res || !res.ok) return null;
-  const buf = await res.arrayBuffer();
-  if ((await sha256(buf)) !== want) return null;
-  return new Response(buf, { status: res.status, statusText: res.statusText, headers: res.headers });
+// build.json from the server, past the browser's HTTP cache. A server already on another version
+// stops the install.
+async function manifest() {
+  const res = await fetch(new URL("build.json", BASE), { cache: "reload" });
+  const text = res.ok ? await res.text() : "";
+  const got = text ? JSON.parse(text) : null;
+  if (got?.version !== VERSION) throw new Error("the server holds another version");
+  build = got;
+  index = null;
+  return { got, text };
 }
 
-// This version's build.json, as saved at install.
-async function savedBuild(cache) {
-  const hit = await cache.match("build.json");
+// This version's build.json as installed (the worker may have been stopped since).
+async function ownBuild() {
+  if (build) return build;
+  const hit = await (await caches.open(CACHE)).match("build.json");
+  return hit ? (build = await hit.json()) : null;
+}
+
+function fileIndex(b) {
+  if (!index) {
+    index = new Map();
+    for (const [pack, { files }] of Object.entries(b.packs)) for (const [path, want] of files) index.set(path, { want, pack });
+  }
+  return index;
+}
+
+const filesOf = (b, ids) => [...new Map(ids.flatMap((id) => b.packs[id]?.files ?? []).map((f) => [f[0], f])).values()];
+
+async function readSaved() {
+  if (!(await caches.has(SAVED))) return null;
+  const hit = await (await caches.open(SAVED)).match(SAVED_KEY);
   return hit ? hit.json() : null;
 }
 
-// The regions picked so far: read from this version's cache, else carried from an older one.
-async function picked(cache) {
-  for (const name of [CACHE, ...(await caches.keys()).filter((k) => k.startsWith(PREFIX) && k !== CACHE)]) {
-    const hit = await (name === CACHE ? cache : await caches.open(name)).match(PICKED);
-    if (hit) {
-      const ids = await hit.json();
-      if (name !== CACHE) await cache.put(PICKED, new Response(JSON.stringify(ids)));
-      return ids;
-    }
+async function writeSaved(packs, savedAt) {
+  const set = { packs: [...new Set(packs)].sort(), savedAt: {} };
+  for (const id of set.packs) set.savedAt[id] = savedAt[id];
+  await (await caches.open(SAVED)).put(SAVED_KEY, new Response(JSON.stringify(set), { headers: { "content-type": "application/json" } }));
+  return set;
+}
+
+async function olderCaches() {
+  const names = (await caches.keys()).filter((k) => isVersion(k) && k !== CACHE);
+  return Promise.all(names.map((n) => caches.open(n)));
+}
+
+// A cached copy whose bytes are the listed ones, as a fresh response; otherwise null.
+async function cachedCopy(cache, path, want) {
+  const hit = await cache.match(path);
+  if (!hit) return null;
+  const buf = await hit.arrayBuffer();
+  return (await sha256(buf)) === want ? new Response(buf, { headers: hit.headers }) : null;
+}
+
+// One download per file at a time: a save and the page asking for the same file share it. The
+// response is rebuilt from its bytes, so a redirect on the way leaves no mark a navigation would refuse.
+function download(path, want) {
+  const key = `${path} ${want}`;
+  if (!inflight.has(key)) {
+    const job = (async () => {
+      let res;
+      try { res = await fetch(new URL(path, BASE), { cache: "reload" }); } catch { throw new Failed("network"); }
+      if (!res.ok) throw new Failed("network");
+      const buf = await res.arrayBuffer();
+      if ((await sha256(buf)) !== want) throw new Failed("hash");
+      return { buf, headers: res.headers };
+    })();
+    inflight.set(key, job);
+    job.then(() => inflight.delete(key), () => inflight.delete(key));
+  }
+  return inflight.get(key).then(({ buf, headers }) => new Response(buf, { headers }));
+}
+
+async function broadcast(msg) {
+  // Uncontrolled too: a waiting worker controls no page, and a first visit is not yet controlled.
+  for (const client of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) client.postMessage(msg);
+}
+
+async function status(req) {
+  const b = await ownBuild();
+  return { type: "status", req, version: VERSION, built: b?.built ?? null, saved: (await readSaved())?.packs ?? [], saving: [...saving] };
+}
+
+// The regions an older worker kept, as region packs.
+async function picked(olders) {
+  for (const cache of olders) {
+    const hit = await cache.match(PICKED);
+    const ids = hit ? await hit.json().catch(() => null) : null;
+    if (Array.isArray(ids)) return ids.filter((id) => typeof id === "string").map((id) => `region:${id}`);
   }
   return [];
 }
 
-// One region's pack, file by file, each checked against its hash. A failure on one file (a weak
-// signal) leaves it to be fetched later; it must not stop the page working.
-async function saveFiles(cache, build, id) {
-  for (const [path, want] of build?.packs?.[`region:${id}`]?.files ?? []) {
-    try {
-      if (await cache.match(path)) continue;
-      const copy = await checked(await fetch(fresh(path)), want);
-      if (copy) await cache.put(path, copy);
-    } catch { /* fetched and saved later, when the page next asks for it */ }
+async function install() {
+  const { got: b, text } = await manifest();
+  const known = (id) => id !== "core" && Object.hasOwn(b.packs, id);
+  const cache = await caches.open(CACHE);
+  try {
+    const olders = await olderCaches();
+    const saved = await readSaved();
+    const migrated = saved ? [] : await picked(olders);
+    for (const [path, want] of filesOf(b, ["core", ...[...(saved?.packs ?? []), ...migrated].filter(known)])) {
+      if (await cachedCopy(cache, path, want)) continue;
+      let copy = null;
+      for (const old of olders) if ((copy = await cachedCopy(old, path, want))) break;
+      await cache.put(path, copy ?? (await download(path, want)));
+    }
+    await cache.put("build.json", new Response(text, { headers: { "content-type": "application/json" } }));
+    // Read again: the page may have saved a pack on the old version meanwhile; activation tops it up.
+    const now = (await readSaved()) ?? { packs: [], savedAt: {} };
+    const at = new Date().toISOString();
+    const packs = [...now.packs, ...migrated].filter(known);
+    await writeSaved(packs, Object.fromEntries(packs.map((id) => [id, now.savedAt?.[id] ?? at])));
+  } catch (err) {
+    await caches.delete(CACHE);
+    throw err;
   }
 }
 
-// A picked region: remember it, then save its pack.
-async function saveRegion(id) {
-  const cache = await caches.open(CACHE);
-  const build = await savedBuild(cache);
-  if (!build?.packs?.[`region:${id}`]) return;
-  const ids = await picked(cache);
-  if (!ids.includes(id)) await cache.put(PICKED, new Response(JSON.stringify([...ids, id])));
-  await saveFiles(cache, build, id);
-}
-
-async function installCore() {
-  const res = await fetch(fresh("build.json"));
-  const build = res.ok ? await res.clone().json() : null;
-  if (build?.version !== VERSION) throw new Error("the server holds another version");
-  const cache = await caches.open(CACHE);
-  await cache.addAll(["./", ...build.packs.core.files.map(([path]) => path)].map(fresh));
-  await cache.put("build.json", res);
-  for (const id of await picked(cache)) await saveFiles(cache, build, id);
-}
-
 self.addEventListener("install", (event) => {
-  event.waitUntil(installCore());
+  event.waitUntil(install());
 });
 
-// Sent by the page when the visitor taps Reload, and when a region's parades are shown.
-self.addEventListener("message", (event) => {
-  if (event.data === "skip-waiting") self.skipWaiting();
-  if (event.data?.type === "region" && typeof event.data.id === "string") event.waitUntil(saveRegion(event.data.id));
-});
+// Deletes the files of packs no longer saved, except files a kept pack or the core lists.
+async function dropFiles(cache, b, gone, kept) {
+  const keep = new Set(filesOf(b, ["core", ...kept]).map((f) => f[0]));
+  for (const [path] of filesOf(b, gone)) if (!keep.has(path)) await cache.delete(path);
+}
+
+// No network here: a pack saved on the old version after this one installed is copied from the old
+// cache when its bytes are this version's, otherwise it leaves the saved set and the page is told.
+async function activate() {
+  const b = await ownBuild();
+  const cache = await caches.open(CACHE);
+  const set = await readSaved();
+  if (b && set) {
+    const olders = await olderCaches();
+    const dropped = [];
+    for (const id of set.packs) {
+      let whole = Object.hasOwn(b.packs, id) && id !== "core";
+      for (const [path, want] of whole ? b.packs[id].files : []) {
+        if (await cache.match(path)) continue;
+        let copy = null;
+        for (const old of olders) if ((copy = await cachedCopy(old, path, want))) break;
+        if (!copy) { whole = false; break; }
+        await cache.put(path, copy);
+      }
+      if (!whole) dropped.push(id);
+    }
+    if (dropped.length) {
+      const kept = set.packs.filter((id) => !dropped.includes(id));
+      await dropFiles(cache, b, dropped, kept);
+      await writeSaved(kept, set.savedAt ?? {});
+      await broadcast(await status(null));
+    }
+  }
+  await Promise.all((await caches.keys()).filter((k) => isVersion(k) && k !== CACHE).map((k) => caches.delete(k)));
+  await self.clients.claim();
+}
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
-  );
+  event.waitUntil(activate());
 });
 
-// A file this version lists comes from the network only if its bytes are the listed ones (after a
-// new build the server holds the next version's), and is then kept. Files build.json does not list
-// pass through.
-async function fromNetwork(req) {
-  const res = await fetch(req);
-  if (!res.ok) return res;
+// One pack, file by file, each checked. A failure removes what this save added.
+async function savePack(cache, b, id, req) {
+  const files = b.packs[id].files;
+  let bytesLeft = files.reduce((n, f) => n + f[2], 0);
+  const added = [];
+  try {
+    for (const [i, [path, want, bytes]] of files.entries()) {
+      if (!(await cachedCopy(cache, path, want))) {
+        await cache.put(path, await download(path, want));
+        added.push(path);
+      }
+      bytesLeft -= bytes;
+      await broadcast({ type: "progress", req, pack: id, done: i + 1, total: files.length, bytesLeft });
+    }
+  } catch (err) {
+    for (const path of added) await cache.delete(path);
+    throw err;
+  }
+  const set = (await readSaved()) ?? { packs: [], savedAt: {} };
+  await writeSaved([...set.packs, id], { ...set.savedAt, [id]: new Date().toISOString() });
+}
+
+async function savePacks(ids, req) {
+  const b = await ownBuild();
   const cache = await caches.open(CACHE);
-  const path = new URL(req.url).pathname.replace(/^\//, "");
-  const listed = Object.values((await savedBuild(cache))?.packs ?? {}).flatMap((p) => p.files).find(([f]) => f === path);
-  if (!listed) return res;
-  const copy = await checked(res, listed[1]);
-  if (!copy) return Response.error();
-  await cache.put(req, copy.clone());
-  return copy;
+  const done = [];
+  for (const id of ids) {
+    try {
+      if (!b || id === "core" || !Object.hasOwn(b.packs, id)) throw new Failed("unknown-pack");
+      await savePack(cache, b, id, req);
+      done.push(id);
+    } catch (err) {
+      const reason = err instanceof Failed ? err.reason : err?.name === "QuotaExceededError" ? "quota" : "network";
+      await broadcast({ type: "save-failed", req, pack: id, reason });
+    } finally {
+      saving.delete(id);
+    }
+  }
+  if (done.length) await broadcast({ type: "saved", req, packs: done });
+}
+
+// A region takes with it every map whose series are all in removed regions; the last map takes the
+// map code.
+async function removePacks(ids, req) {
+  const b = await ownBuild();
+  const set = (await readSaved()) ?? { packs: [], savedAt: {} };
+  const gone = new Set(ids.filter((id) => id !== "core"));
+  for (const id of Object.keys(b?.packs ?? {}).filter((k) => k.startsWith("map:"))) {
+    const users = Object.values(b.needs ?? {}).filter((need) => need.includes(id));
+    if (users.length && users.every((need) => need.some((p) => p.startsWith("region:") && gone.has(p)))) gone.add(id);
+  }
+  let kept = set.packs.filter((id) => !gone.has(id));
+  if (!kept.some((id) => id.startsWith("map:"))) {
+    gone.add("mapcode");
+    kept = kept.filter((id) => id !== "mapcode");
+  }
+  if (b) await dropFiles(await caches.open(CACHE), b, [...gone], kept);
+  await writeSaved(kept, set.savedAt ?? {});
+  await broadcast({ type: "removed", req, packs: [...gone].filter((id) => ids.includes(id) || set.packs.includes(id)).sort() });
+}
+
+async function verifyPacks(ids, req) {
+  const b = await ownBuild();
+  const cache = await caches.open(CACHE);
+  const packs = {};
+  for (const id of ids) {
+    const missing = [];
+    const bad = [];
+    for (const [path, want] of b?.packs[id]?.files ?? []) {
+      const hit = await cache.match(path);
+      if (!hit) missing.push(path);
+      else if ((await sha256(await hit.arrayBuffer())) !== want) bad.push(path);
+    }
+    packs[id] = { ok: Boolean(b?.packs[id]) && !missing.length && !bad.length, missing, bad };
+  }
+  await broadcast({ type: "verified", req, version: VERSION, at: new Date().toISOString(), packs });
+}
+
+function enqueue(job) {
+  const run = queue.then(job);
+  queue = run.catch(() => {});
+  return run;
+}
+
+const packList = (packs) => (Array.isArray(packs) ? packs.filter((id) => typeof id === "string") : []);
+
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (data === "skip-waiting") {
+    self.skipWaiting();
+    return;
+  }
+  if (!data || typeof data !== "object") return;
+  const ids = packList(data.packs);
+  if (data.type === "save-pack") {
+    // While a new version waits, it is the copy that will be used: it saves the pack in its own
+    // cache. The mark stops a waiting worker forwarding to itself again.
+    const waiting = self.registration?.waiting;
+    if (waiting && !data.forwarded && waiting !== self.serviceWorker) {
+      waiting.postMessage({ ...data, forwarded: true });
+      return;
+    }
+    for (const id of ids) saving.add(id);
+    event.waitUntil(enqueue(() => savePacks(ids, data.req)));
+  } else if (data.type === "remove-pack") {
+    event.waitUntil(enqueue(() => removePacks(ids, data.req)));
+  } else if (data.type === "pack-status") {
+    event.waitUntil(status(data.req).then(broadcast));
+  } else if (data.type === "verify") {
+    event.waitUntil(verifyPacks(ids, data.req));
+  }
+});
+
+// A file this version lists comes from this version's cache. On a miss it comes from the network
+// only if its bytes are the listed ones (after a deploy the server holds the next version's), and it
+// is kept only if its pack is saved. Files build.json does not list pass through.
+async function answer(req, path) {
+  try {
+    const b = await ownBuild();
+    const listed = b && fileIndex(b).get(path);
+    if (!listed) return await fetch(req);
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(path);
+    if (hit) return hit;
+    const res = await download(path, listed.want);
+    if (listed.pack === "core" || (await readSaved())?.packs.includes(listed.pack)) await cache.put(path, res.clone());
+    return res;
+  } catch (err) {
+    if (req.mode === "navigate" && !(err instanceof Failed && err.reason === "hash")) {
+      const page = await (await caches.open(CACHE)).match("index.html");
+      if (page) return page;
+    }
+    return Response.error();
+  }
 }
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  // The update check (fetch with cache: no-store) asks the network first. The page's own load of
-  // build.json is answered from the cache like everything else, so it matches the cached page version.
-  if (url.pathname.endsWith("/build.json") && req.cache === "no-store") {
-    event.respondWith(fetch(req).catch(() => own(req)).then((res) => res ?? Response.error()));
+  if (!url.href.startsWith(BASE)) return;
+  let path = (url.origin + url.pathname).slice(BASE.length);
+  if (path === "sw.js") return;
+  // The update check (cache: no-store) asks the network first. The page's own read of build.json
+  // comes from this version's cache, so it matches the version the page runs.
+  if (path === "build.json") {
+    const own = () => caches.open(CACHE).then((c) => c.match("build.json"));
+    event.respondWith(req.cache === "no-store"
+      ? fetch(req).catch(() => own()).then((res) => res ?? Response.error())
+      : own().then((hit) => hit ?? fetch(req)).catch(() => Response.error()));
     return;
   }
-  event.respondWith(
-    own(req).then((hit) => hit ?? fromNetwork(req)).catch(() => (req.mode === "navigate" ? own("./index.html").then((res) => res ?? Response.error()) : Response.error())),
-  );
+  if (path === "" || path.endsWith("/")) path += "index.html";
+  event.respondWith(answer(req, path));
 });

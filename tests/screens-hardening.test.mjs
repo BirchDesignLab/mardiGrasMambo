@@ -165,9 +165,9 @@ test("build: a missing lib file is named", () => {
 
 test("worker: every saved file is asked for fresh from the network", () => {
   const sw = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8");
-  assert.match(sw, /new Request\(path, \{ cache: "reload" \}\)/);
-  assert.match(sw, /addAll\(\["\.\/", \.\.\.build\.packs\.core\.files\.map\(\(\[path\]\) => path\)\]\.map\(fresh\)\)/);
-  assert.match(sw, /fetch\(fresh\("build\.json"\)\)/);
+  assert.match(sw, /fetch\(new URL\(path, BASE\), \{ cache: "reload" \}\)/);
+  assert.match(sw, /fetch\(new URL\("build\.json", BASE\), \{ cache: "reload" \}\)/);
+  assert.ok(!/\.addAll\(|cache\.add\(/.test(sw), "every file goes through the hash-checked download");
 });
 
 test("page glue: the first screen failing to draw is caught, and Reload waits for the new copy", () => {
