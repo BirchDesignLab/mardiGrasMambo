@@ -160,6 +160,11 @@ async function install() {
     const at = new Date().toISOString();
     const packs = [...now.packs, ...migrated].filter(known);
     await writeSaved(packs, Object.fromEntries(packs.map((id) => [id, now.savedAt?.[id] ?? at])));
+    // Again after the write's awaits; if the cache went meanwhile, the set in use is put back.
+    if (!(await caches.has(CACHE))) {
+      await writeSaved(now.packs, now.savedAt ?? {});
+      throw new Error("this version's cache was deleted during the install");
+    }
   } catch (err) {
     await caches.delete(CACHE);
     throw err;
