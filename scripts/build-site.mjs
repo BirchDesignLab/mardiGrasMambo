@@ -54,7 +54,7 @@ try {
   process.exit(1);
 }
 const model = flat(readModel(root));
-const siteFiles = Object.fromEntries(["index.html", "theme.js", "app.css", "app.mjs", "map.mjs", "status.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"].map((n) => [n, read("site", n)]));
+const siteFiles = Object.fromEntries(["index.html", "theme.js", "app.css", "app.mjs", "map.mjs", "status.mjs", "offline.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"].map((n) => [n, read("site", n)]));
 const libFiles = Object.fromEntries([...BROWSER_LIBS, ...ADMIN_LIBS].map((n) => [n, read("lib", n)]));
 const routeFeatures = {};
 for (const f of readdirSync(join(root, "data", "routes")).filter((f) => f.endsWith(".geojson")).sort()) {

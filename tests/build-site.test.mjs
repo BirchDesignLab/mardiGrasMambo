@@ -346,6 +346,13 @@ test("map.mjs is copied when the site has one", () => {
   assert.equal(planBuild(i).files.get("map.mjs"), "export const m = 1;\n");
 });
 
+test("offline.mjs is read from site/ and goes to dist with its comments stripped", () => {
+  assert.match(read("scripts/build-site.mjs"), /"status\.mjs", "offline\.mjs"/);
+  const i = input();
+  i.siteFiles["offline.mjs"] = "// a comment\nexport const o = 1;\n";
+  assert.equal(planBuild(i).files.get("offline.mjs"), "export const o = 1;\n");
+});
+
 test("the report rules ship to the browser, and the report service stays off until set", () => {
   assert.ok(BROWSER_LIBS.includes("report.mjs"));
   const site = JSON.parse(read("data/edition.json"));
