@@ -9,7 +9,7 @@
 //   --cache     default .cache/map at the repository root
 //   --optional  a failed download prints a notice and exits 0 (a hash that does not match still fails)
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkManifest, digest, downloadPlan, manifestItems } from "../lib/map-files.mjs";
@@ -29,7 +29,9 @@ export function tarUnpack(file, dir) {
 }
 
 // Returns the exit code. `fetch(url)` and `unpack(file, dir)` are injected; `now()` gives the clock.
-export async function fetchMap({ manifest, cache, optional = false, fetch, unpack, now = () => new Date(), log = console.log }) {
+// `output(name, value)` gets complete=true|false (in Actions, a step output: the map cache is saved
+// only when every file is in place).
+export async function fetchMap({ manifest, cache, optional = false, fetch, unpack, now = () => new Date(), log = console.log, output = () => {} }) {
   const items = manifestItems(checkManifest(manifest));
   const have = {};
   for (const it of items) {
@@ -107,9 +109,12 @@ export async function fetchMap({ manifest, cache, optional = false, fetch, unpac
 
   for (const f of failed) log(`${optional && f.download ? "notice" : "error"}: ${f.message}`);
   const fatal = failed.filter((f) => !(optional && f.download));
+  output("complete", String(failed.length === 0));
   if (fatal.length === 0) log(failed.length ? `done, without ${failed.length} file(s): the build goes without them` : "done: every map file is in place");
   return fatal.length ? 1 : 0;
 }
+
+const githubOutput = (k, v) => { if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`); };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = fileURLToPath(new URL("..", import.meta.url));
@@ -122,7 +127,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const cache = ci >= 0 ? resolve(argv[ci + 1]) : join(root, ".cache", "map");
   try {
     const manifest = JSON.parse(readFileSync(join(root, "data", "map-files.json"), "utf8"));
-    process.exitCode = await fetchMap({ manifest, cache, optional: argv.includes("--optional"), fetch, unpack: tarUnpack });
+    process.exitCode = await fetchMap({ manifest, cache, optional: argv.includes("--optional"), fetch, unpack: tarUnpack, output: githubOutput });
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

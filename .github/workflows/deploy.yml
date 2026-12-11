@@ -48,14 +48,22 @@ jobs:
         with:
           node-version: 22
       - name: Map files, from the cache when the list has not changed
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: map-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/map
           key: map-${{ hashFiles('data/map-files.json') }}
       - name: Fetch the map (optional while deploys are off)
+        id: map-fetch
         env:
           MAP_MODE: ${{ vars.DEPLOY_ENABLED != 'true' && '--optional' || '' }}
         run: node scripts/fetch-map.mjs $MAP_MODE
+      - name: Keep the map cache only when every file is in place
+        if: steps.map-cache.outputs.cache-hit != 'true' && steps.map-fetch.outputs.complete == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
       - name: Word list
         env:
           WORD_LIST: ${{ secrets.WORD_LIST }}

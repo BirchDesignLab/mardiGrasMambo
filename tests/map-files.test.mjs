@@ -423,3 +423,22 @@ test("releaseMaps defaults the tag to today's date", async () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+// CI saves the map cache only when every file is in place, so a partial cache (release not yet
+// published, or a failed download) is never kept under the manifest's key.
+test("fetchMap reports complete=true only when every map file is in place", async () => {
+  for (const [drop, want] of [[false, "true"], [true, "false"]]) {
+    const cache = tempCache();
+    try {
+      const m = fullManifest();
+      const r = responses(m);
+      if (drop) r.delete(releaseUrl(m, "region-ms-coast-z15.pmtiles"));
+      const outputs = [];
+      const code = await fetchMap({ manifest: m, cache, optional: true, fetch: fakeFetch(r), unpack: fakeUnpack(), now: NOW, log: () => {}, output: (k, v) => outputs.push([k, v]) });
+      assert.equal(code, 0);
+      assert.deepEqual(outputs, [["complete", want]]);
+    } finally {
+      rmSync(cache, { recursive: true, force: true });
+    }
+  }
+});

@@ -63,14 +63,22 @@ jobs:
         if: steps.secrets.outputs.ok == 'true'
         run: npm ci --prefix tools/deploy --ignore-scripts
       - name: Map files, from the cache when the list has not changed
+        id: map-cache
         if: steps.secrets.outputs.ok == 'true'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/map
           key: map-${{ hashFiles('data/map-files.json') }}
       - name: Fetch the map
+        id: map-fetch
         if: steps.secrets.outputs.ok == 'true'
         run: node scripts/fetch-map.mjs
+      - name: Keep the map cache only when every file is in place
+        if: steps.secrets.outputs.ok == 'true' && steps.map-cache.outputs.cache-hit != 'true' && steps.map-fetch.outputs.complete == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
       - name: Rehearse
         id: rehearse
         if: steps.secrets.outputs.ok == 'true'

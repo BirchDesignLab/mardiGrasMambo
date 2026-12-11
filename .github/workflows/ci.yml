@@ -39,12 +39,20 @@ jobs:
         with:
           node-version: 22
       - name: Map files, from the cache when the list has not changed
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: map-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/map
           key: map-${{ hashFiles('data/map-files.json') }}
       - name: Fetch the map (a failed download only means routes in words)
+        id: map-fetch
         run: node scripts/fetch-map.mjs --optional
+      - name: Keep the map cache only when every file is in place
+        if: steps.map-cache.outputs.cache-hit != 'true' && steps.map-fetch.outputs.complete == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
       - name: Word list
         env:
           WORD_LIST: ${{ secrets.WORD_LIST }}
@@ -106,12 +114,20 @@ jobs:
         with:
           node-version: 22
       - name: Map files, from the cache when the list has not changed
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: map-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/map
           key: map-${{ hashFiles('data/map-files.json') }}
       - name: Fetch the map (a failed download only means routes in words)
+        id: map-fetch
         run: node scripts/fetch-map.mjs --optional
+      - name: Keep the map cache only when every file is in place
+        if: steps.map-cache.outputs.cache-hit != 'true' && steps.map-fetch.outputs.complete == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
       - name: Build this change and main
         run: |
           npm run build
@@ -142,12 +158,20 @@ jobs:
         with:
           node-version: 22
       - name: Map files, from the cache when the list has not changed
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: map-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/map
           key: map-${{ hashFiles('data/map-files.json') }}
       - name: Fetch the map (a failed download only means routes in words)
+        id: map-fetch
         run: node scripts/fetch-map.mjs --optional
+      - name: Keep the map cache only when every file is in place
+        if: steps.map-cache.outputs.cache-hit != 'true' && steps.map-fetch.outputs.complete == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
       - name: Build
         run: npm run build
       - name: Slow 4G, four devices, then the server switched off
@@ -180,12 +204,20 @@ jobs:
         with:
           node-version: 22
       - name: Map files, from the cache when the list has not changed
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: map-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/map
           key: map-${{ hashFiles('data/map-files.json') }}
       - name: Fetch the map (a failed download only means routes in words)
+        id: map-fetch
         run: node scripts/fetch-map.mjs --optional
+      - name: Keep the map cache only when every file is in place
+        if: steps.map-cache.outputs.cache-hit != 'true' && steps.map-fetch.outputs.complete == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
       - name: Word list
         env:
           WORD_LIST: ${{ secrets.WORD_LIST }}
@@ -226,12 +258,20 @@ jobs:
         with:
           node-version: 22
       - name: Map files, from the cache when the list has not changed
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: map-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/map
           key: map-${{ hashFiles('data/map-files.json') }}
       - name: Fetch the map (a failed download only means routes in words)
+        id: map-fetch
         run: node scripts/fetch-map.mjs --optional
+      - name: Keep the map cache only when every file is in place
+        if: steps.map-cache.outputs.cache-hit != 'true' && steps.map-fetch.outputs.complete == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
       - name: Build
         run: npm run build
       - name: Sightings and parking against the real worker code, backend down, no signal
