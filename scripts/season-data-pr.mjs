@@ -1,12 +1,14 @@
 // The weekly season data run: reads the published schedules, applies the agreement rules
 // (lib/agree.mjs) to the season under way and later ones, writes data/parades.json, rebuilds
 // worker/src/parades.json, runs the data checker, and writes the body of the pull request that
-// carries the changes (lib/season-pr.mjs). Never adds a parade: names that match none are listed
-// in the body for a person to say yes or no. The Season data workflow runs it weekly.
+// carries the changes (lib/season-pr.mjs). Opens nothing when only `checked` moved (apart from the
+// monthly refresh), and writes one line per real change to data/ledger/<season>.jsonl. Never adds
+// a parade: names that match none are listed in the body for a person to say yes or no. The
+// Season data workflow runs it weekly.
 //
 // Usage:
 //   node scripts/season-data-pr.mjs                     write the changes, print the body
-//   node scripts/season-data-pr.mjs --dry-run           print the body, leave every file as it was
+//   node scripts/season-data-pr.mjs --dry-run           print the body and ledger lines, leave every file as it was
 //   node scripts/season-data-pr.mjs --body <file>       also write the body to a file
 //   node scripts/season-data-pr.mjs --from parsed.json  use a saved `parse-sources.mjs --json`
 //   node scripts/season-data-pr.mjs --today 2027-03-01  pretend it is another day (picks the season)
@@ -14,18 +16,18 @@
 // Prints `changed=true` or `changed=false` last, and writes the same to GITHUB_OUTPUT when set.
 // Exits 1 when the data checker refuses the result. A source that cannot be read is reported in
 // the body and the run carries on.
-import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { SOURCES } from "../lib/parsers/index.mjs";
-import { checkAliases, matchCandidates } from "../lib/parsers/match.mjs";
+import { buildIndex, checkAliases, matchCandidates } from "../lib/parsers/match.mjs";
 import { readSources } from "../lib/read-sources.mjs";
 import { agree } from "../lib/agree.mjs";
 import { seedParades } from "../lib/seed.mjs";
 import { checkData } from "../lib/check-data.mjs";
 import { editData } from "../lib/data-edit.mjs";
 import { currentSeasonYear } from "../lib/view-model.mjs";
-import { keepSeasonsFrom, dataChanges, confirmedCount, newParadeCandidates, prBody } from "../lib/season-pr.mjs";
+import { keepSeasonsFrom, dataChanges, confirmedCount, newParadeCandidates, prBody, shouldOpen, ledgerLines, MONTHLY_REFRESH } from "../lib/season-pr.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -89,7 +91,7 @@ const outcome = agree({ data: before, results, read });
 outcome.unmatched = outcome.unmatched.filter((u) => !(table.skip ?? []).includes(u.name));
 // What seeding would do, for the list in the body only: nothing it adds is written.
 const seeded = seedParades({ data: before, results, seed: table, aliases });
-const candidates = newParadeCandidates({ unmatched: outcome.unmatched, seeded, seededData: seeded.data, projected: SOURCES.filter((s) => s.projected).map((s) => s.id) });
+const candidates = newParadeCandidates({ unmatched: outcome.unmatched, seeded, seededData: seeded.data, projected: SOURCES.filter((s) => s.projected).map((s) => s.id), index: buildIndex(before, aliases), regionOf: Object.fromEntries(results.map((r) => [r.id, r.region])) });
 
 const restore = () => {
   writeFileSync(dataFile, rawBefore);
@@ -120,9 +122,10 @@ try {
   fail(`Not written: ${e.message}`);
 }
 
-const dataChanged = !same(readText(dataFile), rawBefore);
+const changes = dataChanges(before, after);
+const { open, why } = shouldOpen({ changes, today, refresh: MONTHLY_REFRESH });
+if (!open) restore();
 const workerChanged = !same(readText(workerFile), workerBefore);
-const changed = dataChanged || workerChanged;
 // Seeding is off, so towns cannot change here; drive times are still flagged if they ever do.
 const towns = (d) => new Set(d.parades.map((p) => `${p.region}|${p.city}`));
 const townsBefore = towns(before);
@@ -131,8 +134,9 @@ const townsChanged = [...towns(after)].filter((t) => !townsBefore.has(t)).map((t
 const body = prBody({
   read,
   year,
-  changes: dataChanges(before, after),
+  changes,
   confirmed: confirmedCount(after, year),
+  why,
   held: outcome.held,
   ambiguous: outcome.ambiguous,
   candidates,
@@ -142,6 +146,20 @@ const body = prBody({
 });
 if (dryRun) restore();
 if (bodyFile) writeFileSync(bodyFile, body);
+if (!open) console.log(changes.entries.length ? "Nothing to propose: only checked dates moved.\n" : "Nothing to propose: nothing changed.\n");
 process.stdout.write(body);
-console.log(`\nchanged=${changed}${dryRun ? " (dry run: nothing written)" : ""}`);
-if (process.env.GITHUB_OUTPUT && !dryRun) appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
+
+if (open && why === "changes") {
+  const bySeason = ledgerLines(changes, { at: new Date().toISOString(), by: "season-data-pr" });
+  for (const [season, lines] of Object.entries(bySeason)) {
+    const file = new URL(`data/ledger/${season}.jsonl`, root);
+    const text = lines.map((l) => JSON.stringify(l) + "\n").join("");
+    console.log(`\nLedger, data/ledger/${season}.jsonl${dryRun ? " (dry run: not written)" : ""}:\n${text.trimEnd()}`);
+    if (!dryRun) {
+      mkdirSync(new URL("data/ledger/", root), { recursive: true });
+      appendFileSync(file, text);
+    }
+  }
+}
+console.log(`\nchanged=${open}${dryRun ? " (dry run: nothing written)" : ""}`);
+if (process.env.GITHUB_OUTPUT && !dryRun) appendFileSync(process.env.GITHUB_OUTPUT, `changed=${open}\n`);

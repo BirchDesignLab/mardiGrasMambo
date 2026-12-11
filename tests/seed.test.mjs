@@ -130,3 +130,35 @@ test("editData appends new notices whole", () => {
   assert.deepEqual(JSON.parse(out), next);
   assert.match(out, /\{ "id": "a", "kind": "rule" \},\n    \{\n      "id": "b",/);
 });
+
+test("a name a small slip from an existing parade is held with the match named, not added", () => {
+  const data = fixture();
+  // "Bogue" is in two names, so it alone picks no parade and only the slip is left to catch.
+  data.parades.push(
+    { id: "krewe-of-bogue-falaya", name: "Krewe of Bogue Falaya parade", region: "al-mobile", city: "Mobile", counties: ["Mobile"], slot: { type: "offset", days: -10 }, years: {} },
+    { id: "bogue-riders", name: "Bogue Riders parade", region: "al-mobile", city: "Mobile", counties: ["Mobile"], slot: { type: "offset", days: -9 }, years: {} },
+  );
+  const out = seedParades({ data, results: [src("vm", [c("Krewe of Bogue Fayala", "2027-01-30"), c("Floral Parade", "2027-02-06")])], seed: SEED });
+  assert.deepEqual(out.added.map((a) => a.id), ["floral"]);
+  assert.deepEqual(out.held, [
+    {
+      source: "vm",
+      name: "Krewe of Bogue Fayala",
+      why: 'close to krewe-of-bogue-falaya ("Krewe of Bogue Falaya parade"): add an alias in data/aliases.json if it is the same parade, or put the name in skip in data/seed.json if it is not',
+    },
+  ]);
+});
+
+test("an alias for the slipped spelling makes it the same parade, and a skip clears it", () => {
+  const data = fixture();
+  // "Bogue" is in two names, so it alone picks no parade and only the slip is left to catch.
+  data.parades.push(
+    { id: "krewe-of-bogue-falaya", name: "Krewe of Bogue Falaya parade", region: "al-mobile", city: "Mobile", counties: ["Mobile"], slot: { type: "offset", days: -10 }, years: {} },
+    { id: "bogue-riders", name: "Bogue Riders parade", region: "al-mobile", city: "Mobile", counties: ["Mobile"], slot: { type: "offset", days: -9 }, years: {} },
+  );
+  const results = [src("vm", [c("Krewe of Bogue Fayala", "2027-01-30")])];
+  const aliased = seedParades({ data, results, seed: SEED, aliases: { "krewe-of-bogue-falaya": ["Krewe of Bogue Fayala"] } });
+  assert.deepEqual([aliased.added, aliased.held], [[], []]);
+  const skipped = seedParades({ data, results, seed: { ...SEED, skip: ["Krewe of Bogue Fayala"] } });
+  assert.deepEqual([skipped.added, skipped.held], [[], []]);
+});
