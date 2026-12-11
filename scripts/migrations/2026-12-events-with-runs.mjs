@@ -41,9 +41,9 @@ function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) return console.log(USAGE);
   const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
-  let from, legacy, site, model, out;
+  let from, legacy, site, model, out, omitted = [];
   if (opts.ref) {
-    ({ sha: from, legacy, site, model } = convertAtRef(opts.ref, root, { ledger: opts.ledger }));
+    ({ sha: from, legacy, site, model, omitted } = convertAtRef(opts.ref, root, { ledger: opts.ledger }));
     out = root;
   } else {
     legacy = readJson(opts.file);
@@ -64,6 +64,7 @@ function main() {
     const kinds = {};
     for (const e of model.ids) kinds[e.kind] = (kinds[e.kind] ?? 0) + 1;
     console.log(`ledger: ${Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(", ")}`);
+    console.log(`ledger: groups no longer there, left out: ${omitted.length ? omitted.join(", ") : "none"}`);
   } else console.log("ledger: none");
   const changed = writeModel(out, model);
   console.log(changed.length ? `wrote ${changed.length} files:\n  ${changed.join("\n  ")}` : "no file changed");

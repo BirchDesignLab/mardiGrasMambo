@@ -276,8 +276,10 @@ const HISTORY_KINDS = {
 
 // history: [{ date, data }] oldest first, data a legacy parade file. Each id of each kind gets the
 // earliest date a file held it; one the newest file no longer holds is `gone` from the date of the
-// first file after the last that held it.
-export function ledgerFrom(history) {
+// first file after the last that held it. S4 allows `gone` only for notice and source: a group no
+// longer there is left out (its id pushed onto `omitted`), and a gone series or region stops the run.
+const GONE_KINDS = new Set(["notice", "source"]);
+export function ledgerFrom(history, omitted = []) {
   const entries = new Map();
   const last = new Map();
   history.forEach(({ date, data }, i) => {
@@ -293,15 +295,21 @@ export function ledgerFrom(history) {
   });
   for (const [key, e] of entries) {
     const i = last.get(key);
-    if (i < history.length - 1) e.gone = history[i + 1].date;
+    if (i === history.length - 1) continue;
+    if (GONE_KINDS.has(e.kind)) e.gone = history[i + 1].date;
+    else if (e.kind === "group") {
+      entries.delete(key);
+      omitted.push(e.id);
+    } else throw new Error(`${e.kind} ${e.id} is gone from ${history[i + 1].date}, and S4 allows gone only for notice and source`);
   }
   return [...entries.values()].sort(byKindThenId);
 }
 
 // The whole ledger for a model: ledgerFrom(history), plus publishers and organisers at the earliest
-// date of a source or series naming them; anything else the model holds gets `date`.
-export function ledgerFor(model, history, date) {
-  const entries = new Map(ledgerFrom(history).map((e) => [`${e.kind} ${e.id}`, e]));
+// date of a source or series naming them; anything else the model holds gets `date`. Groups
+// ledgerFrom leaves out go onto `omitted`.
+export function ledgerFor(model, history, date, omitted = []) {
+  const entries = new Map(ledgerFrom(history, omitted).map((e) => [`${e.kind} ${e.id}`, e]));
   const appeared = (kind, id) => entries.get(`${kind} ${id}`)?.appeared ?? date;
   const earliest = new Map();
   const seen = (kind, id, d) => {

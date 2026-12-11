@@ -275,8 +275,28 @@ test("ledgerFrom gives each id of each kind the date it first appeared, and mark
     { kind: "source", id: "s1", appeared: "2026-11-01" },
     { kind: "source", id: "s2", appeared: "2026-11-05" },
   ]);
-  assert.deepEqual(ledgerFrom([...history].reverse().map((c, i) => ({ ...c, date: history[i].date }))).find((e) => e.id === "n1"), { kind: "notice", id: "n1", appeared: "2026-11-05" });
+  // Out-of-order dates: the earliest date wins.
+  assert.deepEqual(ledgerFrom([commit("2026-11-09", { notices: ["n1"] }), commit("2026-11-05", { notices: ["n1"] })]).find((e) => e.id === "n1"), { kind: "notice", id: "n1", appeared: "2026-11-05" });
   assert.deepEqual(ledgerFrom([]), []);
+});
+
+test("ledgerFrom leaves out a group no longer there (S4 allows gone only for notice and source) and stops on a gone series or region", () => {
+  const history = [
+    commit("2026-11-01", { regions: ["r", "r2"], parades: [["a", "g1"], ["b", "g2"]], notices: ["n1"] }),
+    commit("2026-11-05", { regions: ["r", "r2"], parades: [["a", "g1"], ["b", null]], notices: [] }),
+  ];
+  const omitted = [];
+  const ids = ledgerFrom(history, omitted);
+  assert.equal(ids.find((e) => e.id === "g2"), undefined);
+  assert.deepEqual(ids.find((e) => e.id === "g1"), { kind: "group", id: "g1", appeared: "2026-11-01" });
+  assert.deepEqual(ids.find((e) => e.id === "n1"), { kind: "notice", id: "n1", appeared: "2026-11-01", gone: "2026-11-05" });
+  assert.deepEqual(omitted, ["g2"]);
+  // ledgerFor passes the omitted list through and keeps the group out.
+  const viaFor = [];
+  assert.equal(ledgerFor({ regions: {}, publishers: {}, organisers: {} }, history, "2026-12-01", viaFor).find((e) => e.id === "g2"), undefined);
+  assert.deepEqual(viaFor, ["g2"]);
+  assert.throws(() => ledgerFrom([history[0], commit("2026-11-05", { regions: ["r", "r2"], parades: [["a", "g1"]], notices: ["n1"] })]), /series b .*gone/);
+  assert.throws(() => ledgerFrom([history[0], commit("2026-11-05", { regions: ["r"], parades: [["a", "g1"], ["b", "g2"]], notices: ["n1"] })]), /region r2 .*gone/);
 });
 
 test("ledgerFor adds publishers and organisers at the first date a source or series naming them appeared", () => {
