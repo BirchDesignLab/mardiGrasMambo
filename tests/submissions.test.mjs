@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { composeSubmission, validateReport, SUBMIT_FIELDS, PLACE_OFFERS, kindLabel, isSubmitKind } from "../lib/report.mjs";
 import { parseHash, fixHash } from "../lib/links.mjs";
 import { checkData } from "../lib/check-data.mjs";
+import { model, series, source } from "./fixtures/build.mjs";
 import { kreweCardInfo, placesInfo } from "../lib/view-model.mjs";
 import { fixView } from "../lib/views.mjs";
 import { handleReport } from "../worker/src/handle.mjs";
@@ -82,22 +83,39 @@ const withSubmitted = (over = {}) => {
   return Object.assign(d, over);
 };
 
-test("checkData: good cards and places pass; each bad shape is named", () => {
-  assert.deepEqual(checkData(withSubmitted()), checkData(frozen));
-  const bad = withSubmitted({
-    kreweCards: [
-      { parade: "nope", year: 27, floats: 0, sources: ["nope"], checked: "2026-13-01" },
-      { parade: "gcca", year: 2027, theme: "a", sources: ["gcca-card"], checked: "2026-12-01" },
-      { parade: "gcca", year: 2027, theme: "b", sources: ["gcca-card"], checked: "2026-12-01" },
-    ],
-    places: [{ id: "Bad Id", name: "", year: 2027, parades: ["nope"], where: "x".repeat(121), offers: ["free-beer"], sources: [], checked: "x" }],
+function withSubmittedModel(over = {}) {
+  const sources = {
+    org: source(), news: source({ name: "News", kind: "news", url: "https://example.com/" }),
+    card: source({ name: "Krewe card", kind: "krewe", url: "https://example.org/card" }),
+    cafe: source({ name: "Cafe listing", kind: "business", url: "https://example.org/cafe" }),
+  };
+  return model({
+    events: [series()],
+    sources,
+    submitted: {
+      kreweCards: [{ event: "p1", season: "2027", theme: "Under the sea", floats: 24, sources: ["card"], checked: "2026-12-01" }],
+      openDuring: [{ id: "corner-cafe-2027", name: "Corner Cafe", season: "2027", events: ["p1"], where: "Howard Avenue at Lameuse Street", offers: ["open", "restroom"], sources: ["cafe"], checked: "2026-12-01" }],
+      ...over,
+    },
   });
-  const got = checkData(bad).map((p) => `${p.where}: ${p.problem}`).filter((s) => /^(kreweCards|places)/.test(s));
-  for (const want of ["unknown parade: nope", "year must be", "floats must be", "unknown source: nope", "checked is not", "a second card", "needs at least one of",
+}
+
+test("submissions: good cards and businesses pass; each bad shape is named", () => {
+  assert.deepEqual(checkData(withSubmittedModel()), []);
+  const bad = withSubmittedModel({
+    kreweCards: [
+      { event: "nope", season: "27", floats: 0, sources: ["nope"], checked: "2026-13-01" },
+      { event: "p1", season: "2027", theme: "a", sources: ["card"], checked: "2026-12-01" },
+      { event: "p1", season: "2027", theme: "b", sources: ["card"], checked: "2026-12-01" },
+    ],
+    openDuring: [{ id: "Bad Id", name: "", season: "2027", events: ["nope"], where: "x".repeat(121), offers: ["free-beer"], sources: [], checked: "x" }],
+  });
+  const got = checkData(bad).map((p) => `${p.where}: ${p.problem}`).filter((s) => /^(kreweCards|openDuring)/.test(s));
+  for (const want of ["unknown event: nope", "season must be four digits", "floats must be", "unknown source: nope", "checked is not", "a second card", "needs at least one of",
     "id must be", "name must be", "where must be", "unknown offer: free-beer", "needs at least one source"]) {
     assert.ok(got.some((s) => s.includes(want)), want);
   }
-  assert.ok(checkData(withSubmitted({ places: "x" })).some((p) => p.where === "places" && p.problem === "must be a list"));
+  assert.ok(checkData(withSubmittedModel({ openDuring: "x" })).some((p) => p.where === "openDuring" && p.problem === "must be a list"));
 });
 
 const row = { id: "gcca", name: "Gulf Coast Carnival Association parade" };

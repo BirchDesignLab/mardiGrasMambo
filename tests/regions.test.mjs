@@ -7,6 +7,7 @@ import { regionAt, regionOfBox, regionOfLine, extractUrl, stateFileUrl } from ".
 import { parseHash, regionHash } from "../lib/links.mjs";
 import { regionsView, listView } from "../lib/views.mjs";
 import { checkData } from "../lib/check-data.mjs";
+import { model, region } from "./fixtures/build.mjs";
 
 const regions = [
   { id: "ms-coast", slug: "coast", name: "Mississippi Gulf Coast", count: 27, first: "2027-01-02", last: "2027-02-14" },
@@ -101,14 +102,17 @@ test("region-files: a box, a point or a line belongs to the region holding it", 
   assert.match(stateFileUrl(new URL("file:///repo/"), real["al-mobile"]).href, /alabama-latest\.osm\.pbf$/);
 });
 
+function has(mutate, where, expected) {
+  const m = model();
+  mutate(m);
+  const found = checkData(m);
+  assert.ok(found.some((p) => p.where.includes(where) && p.problem.includes(expected)), `expected "${expected}" at ${where}, got ${JSON.stringify(found)}`);
+}
+
 test("check-data: region slug, box and state file are checked, and slugs are unique", () => {
-  const bad = { version: 1, sources: {}, parades: [], regions: {
-    a: { name: "A", counties: ["X"], slug: "Not Ok", bbox: [31, -88, 30, -87], osm: "x.zip" },
-    b: { name: "B", counties: ["Y"], slug: "same" }, c: { name: "C", counties: ["Z"], slug: "same" },
-  } };
-  const problems = checkData(bad).map((p) => p.problem).join(" | ");
-  assert.match(problems, /slug must be lowercase/);
-  assert.match(problems, /bbox must be/);
-  assert.match(problems, /osm must be a state file name/);
-  assert.match(problems, /slug same is used twice/);
+  const two = model({ regions: [region(), region({ id: "s", slug: "r", places: [] })] });
+  assert.ok(checkData(two).some((p) => p.problem === "slug r is used twice"));
+  has((m) => { m.regions.r.region.slug = "Not Ok"; }, "regions.r", "slug must be lowercase");
+  has((m) => { m.regions.r.region.bbox = [31, -88, 30, -87]; }, "regions.r", "bbox must be");
+  has((m) => { m.regions.r.region.osm = "x.zip"; }, "regions.r", "osm must be a state file name");
 });
