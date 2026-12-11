@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bandBoxes, routesOffMap } from "../lib/map-coverage.mjs";
+import { bandBoxes, regionOfGroups, routesOffMap } from "../lib/map-coverage.mjs";
 import { routeBox, MAP_PAD_KM } from "../lib/map-data.mjs";
 
 const line = [[-88.6, 30.4], [-88.5, 30.41]];
@@ -50,4 +50,19 @@ test("bandBoxes reads a MultiPolygon in a FeatureCollection", () => {
   const multi = { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: [[ring([-89, 30, -88, 31])], [ring([-87, 29, -86, 30])]] } };
   const fc = { type: "FeatureCollection", features: [multi] };
   assert.deepEqual(bandBoxes(fc), [[-89, 30, -88, 31], [-87, 29, -86, 30]]);
+});
+
+test("regionOfGroups maps each route group to its region; a group repeated in one region is fine", () => {
+  const parades = [
+    { region: "a", route: { group: "g1" } },
+    { region: "a", route: { group: "g1" } },
+    { region: "b", route: { group: "g2" } },
+    { region: "b" },
+  ];
+  assert.deepEqual(regionOfGroups(parades), { g1: "a", g2: "b" });
+});
+
+test("regionOfGroups throws naming the group and both regions when a group spans regions", () => {
+  const parades = [{ region: "a", route: { group: "g1" } }, { region: "b", route: { group: "g1" } }];
+  assert.throws(() => regionOfGroups(parades), (e) => /g1/.test(e.message) && /\ba\b/.test(e.message) && /\bb\b/.test(e.message));
 });

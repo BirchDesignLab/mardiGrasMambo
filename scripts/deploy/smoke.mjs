@@ -40,10 +40,13 @@ export function checkRead(status, json) {
   return status === 200 && json?.ok === true ? null : `/sightings answered ${status}: ${JSON.stringify(json ?? null)}`;
 }
 
-// Warning. response: a plain http request made with redirect: "manual".
-export function checkHttps(response) {
-  const redirected = [301, 302, 307, 308].includes(response.status) && (response.headers.get("location") ?? "").startsWith("https://");
-  return redirected ? null : `http:// answered ${response.status} without a redirect to https://`;
+// Warning. response: a plain http request made with redirect: "manual". host: the host that was asked (URL.host);
+// the redirect must stay on it.
+export function checkHttps(response, host) {
+  let target;
+  try { target = new URL(response.headers.get("location") ?? ""); } catch { /* relative or unparsable: refused below */ }
+  const redirected = [301, 302, 307, 308].includes(response.status) && target?.protocol === "https:" && target.host === host;
+  return redirected ? null : `http:// answered ${response.status} without a redirect to https://${host}`;
 }
 
 // Warning.
@@ -101,9 +104,9 @@ export async function runSmoke({ page, api, commit, parade, tries = 12, wait = 1
     const res = await get(`${api}/sightings?parade=${encodeURIComponent(parade)}`, { headers: { origin: page } });
     return checkRead(res.status, await body(res));
   });
-  await once("page http:// redirects to https://", async () => checkHttps(await get(`${plainHttp(page)}/`, { redirect: "manual" })), warn);
+  await once("page http:// redirects to https://", async () => checkHttps(await get(`${plainHttp(page)}/`, { redirect: "manual" }), new URL(page).host), warn);
   await once("page Strict-Transport-Security", () => (pageHeaders ? checkHsts(pageHeaders) : "no answer from /"), warn);
-  await once("backend http:// redirects to https://", async () => checkHttps(await get(`${plainHttp(api)}/health`, { redirect: "manual" })), warn);
+  await once("backend http:// redirects to https://", async () => checkHttps(await get(`${plainHttp(api)}/health`, { redirect: "manual" }), new URL(api).host), warn);
   await once("backend Strict-Transport-Security", () => (apiHeaders ? checkHsts(apiHeaders) : "no answer from /health"), warn);
   return { ok, lines };
 }

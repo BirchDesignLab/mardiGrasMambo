@@ -1,4 +1,4 @@
-// Compares the live database's tables, columns and indexes with what the migration files create.
+// Compares the live database's tables, columns, UNIQUE constraints and indexes (UNIQUE, column order and direction) with what the migration files create.
 // Usage: node scripts/deploy/schema-diff.mjs --live <file> [--migrations worker/migrations]
 //   <file>: the output of `wrangler d1 execute DB --remote --json --command "SELECT type, name, tbl_name, sql FROM sqlite_master"`.
 // Exit 1 on any difference. The migration files are read from their text (no SQLite needed: they are
@@ -17,7 +17,13 @@ const unquote = (name) => {
   const inner = name.slice(1, -1);
   return close === "]" ? inner : inner.replaceAll(close + close, close);
 };
-const leadingName = (text) => unquote(/^("(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]|\S+)/.exec(text.trim())[1]);
+const NAME_TOKEN = /^("(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]|\S+)/;
+const leadingName = (text) => unquote(NAME_TOKEN.exec(text.trim())[1]);
+// What follows the name in a column definition or an index column, with quoted text blanked out
+// (a DEFAULT 'unique' is not a constraint) and any COLLATE name dropped.
+const afterName = (text) => text.trim().slice(NAME_TOKEN.exec(text.trim())[1].length)
+  .replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]/g, "_")
+  .replace(/\bCOLLATE\s+\S+/gi, " ");
 
 // Splits SQL into statements on semicolons, dropping -- and /* */ comments; both only outside quotes.
 function statementsOf(text) {
@@ -65,28 +71,48 @@ function topLevelParts(body) {
 
 const NAME = String.raw`("(?:[^"]|"")+"|\x60(?:[^\x60]|\x60\x60)+\x60|\[[^\]]+\]|\w+)`;
 const TABLE = new RegExp(String.raw`^CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?${NAME}\s*\(([\s\S]*)\)$`, "i");
-const INDEX = new RegExp(String.raw`^CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?${NAME}\s+ON\s+${NAME}\s*\(([\s\S]*)\)$`, "i");
+const INDEX = new RegExp(String.raw`^CREATE\s+(UNIQUE\s+)?INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?${NAME}\s+ON\s+${NAME}\s*\(([\s\S]*)\)$`, "i");
+const UNIQUE_PART = new RegExp(String.raw`^(?:CONSTRAINT\s+${NAME}\s+)?UNIQUE\s*\(([\s\S]*)\)`, "i");
 const ADD = new RegExp(String.raw`^ALTER\s+TABLE\s+${NAME}\s+ADD\s+(?:COLUMN\s+)?${NAME}`, "i");
 
 export const migrationNames = (entries) => entries.filter((f) => /^\d{4}_.+\.sql$/.test(f)).sort();
 
-// sqlTexts: the migration files' text, in order. Returns { tables: { name: [columns] }, indexes: { name: { table, columns } } }.
+// sqlTexts: the migration files' text, in order. Returns
+//   { tables: { name: [columns] },
+//     uniques: { table: [[columns], ...] },   only tables with UNIQUE columns or constraints; the lists sorted, without repeats
+//     indexes: { name: { table, unique, columns, directions } } }   directions: "ASC" or "DESC", one per column
 export function expectedSchema(sqlTexts) {
   const tables = {};
+  const uniques = {};
   const indexes = {};
   for (const s of sqlTexts.flatMap(statementsOf)) {
     let m;
     if ((m = TABLE.exec(s))) {
-      tables[unquote(m[1])] = topLevelParts(m[2]).filter((p) => !CONSTRAINT.test(p)).map(leadingName);
+      const name = unquote(m[1]);
+      const parts = topLevelParts(m[2]);
+      tables[name] = parts.filter((p) => !CONSTRAINT.test(p)).map(leadingName);
+      const lists = parts.map((p) => {
+        if (!CONSTRAINT.test(p)) return /\bUNIQUE\b/i.test(afterName(p)) ? [leadingName(p)] : null;
+        const u = UNIQUE_PART.exec(p);
+        return u ? topLevelParts(u[2]).map(leadingName) : null;
+      }).filter(Boolean);
+      const byKey = new Map(lists.map((l) => [l.join(", "), l]));
+      if (byKey.size) uniques[name] = [...byKey.keys()].sort().map((k) => byKey.get(k));
     } else if ((m = INDEX.exec(s))) {
-      indexes[unquote(m[1])] = { table: unquote(m[2]), columns: topLevelParts(m[3]).map(leadingName) };
+      const parts = topLevelParts(m[4]);
+      indexes[unquote(m[2])] = {
+        table: unquote(m[3]),
+        unique: Boolean(m[1]),
+        columns: parts.map(leadingName),
+        directions: parts.map((p) => (/\bDESC\b/i.test(afterName(p)) ? "DESC" : "ASC")),
+      };
     } else if ((m = ADD.exec(s)) && tables[unquote(m[1])]) {
       tables[unquote(m[1])].push(unquote(m[2]));
     } else if (/^(CREATE|ALTER|DROP)\b/i.test(s)) {
       throw new Error(`cannot read: ${s.split("\n")[0]}`);
     }
   }
-  return { tables, indexes };
+  return { tables, uniques, indexes };
 }
 
 // Tables and indexes made by SQLite, by Cloudflare, or by wrangler's migration bookkeeping.
@@ -99,7 +125,7 @@ export function liveSchema(json) {
   if (!Array.isArray(json) || json.length !== 1 || json[0]?.success !== true || !Array.isArray(json[0].results)) {
     throw new Error("not the output of one d1 execute --json SELECT: expected [{ results: [...], success: true }]");
   }
-  const live = { tables: {}, indexes: {} };
+  const live = { tables: {}, uniques: {}, indexes: {} };
   for (const row of json[0].results) {
     const { type, name, tbl_name: table, sql } = row ?? {};
     if (typeof type !== "string" || typeof name !== "string" || typeof table !== "string") throw new Error(`a row lacks type, name or tbl_name: ${JSON.stringify(row)}`);
@@ -108,28 +134,32 @@ export function liveSchema(json) {
     if (typeof sql !== "string") throw new Error(`no sql for ${type} ${name}`);
     const one = expectedSchema([sql]);
     Object.assign(live.tables, one.tables);
+    Object.assign(live.uniques, one.uniques);
     Object.assign(live.indexes, one.indexes);
   }
   return live;
 }
 
-const indexText = ({ table, columns }) => `ON ${table} (${columns.join(", ")})`;
+const indexText = ({ table, unique, columns, directions }) => `${unique ? "UNIQUE " : ""}ON ${table} (${columns.map((c, i) => (directions[i] === "DESC" ? `${c} DESC` : c)).join(", ")})`;
+const uniquesText = (lists = []) => lists.map((l) => `UNIQUE (${l.join(", ")})`).join(", ") || "none";
 
 // want: from the migrations; live: from the database. "missing" is in the migrations only, "extra" in the database only.
 export function diffSchemas(want, live) {
-  const tables = [], columns = [], indexes = [];
+  const tables = [], columns = [], constraints = [], indexes = [];
   const only = (a, b) => Object.keys(a).filter((k) => !Object.hasOwn(b, k));
   tables.push(...only(want.tables, live.tables).map((t) => `missing table ${t}`), ...only(live.tables, want.tables).map((t) => `extra table ${t}`));
   for (const t of Object.keys(want.tables).filter((k) => Object.hasOwn(live.tables, k))) {
     const [a, b] = [want.tables[t], live.tables[t]];
     columns.push(...a.filter((c) => !b.includes(c)).map((c) => `missing column ${t}.${c}`), ...b.filter((c) => !a.includes(c)).map((c) => `extra column ${t}.${c}`));
+    const [ua, ub] = [uniquesText(want.uniques[t]), uniquesText(live.uniques[t])];
+    if (ua !== ub) constraints.push(`table ${t} unique constraints differ: migrations ${ua}, live ${ub}`);
   }
   indexes.push(...only(want.indexes, live.indexes).map((i) => `missing index ${i}`), ...only(live.indexes, want.indexes).map((i) => `extra index ${i}`));
   for (const i of Object.keys(want.indexes).filter((k) => Object.hasOwn(live.indexes, k))) {
     const [a, b] = [indexText(want.indexes[i]), indexText(live.indexes[i])];
     if (a !== b) indexes.push(`index ${i} differs: migrations ${a}, live ${b}`);
   }
-  return [...tables, ...columns, ...indexes];
+  return [...tables, ...columns, ...constraints, ...indexes];
 }
 
 const USAGE = "usage: node scripts/deploy/schema-diff.mjs --live <file> [--migrations worker/migrations]";

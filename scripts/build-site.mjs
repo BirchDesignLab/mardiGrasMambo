@@ -11,7 +11,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ADMIN_LIBS, BROWSER_LIBS, FONT_FILES, FONT_LICENCES, planBuild, resolveCommit, writeBuild } from "../lib/build-site.mjs";
-import { routesOffMap } from "../lib/map-coverage.mjs";
+import { regionOfGroups, routesOffMap } from "../lib/map-coverage.mjs";
 import { tintDark } from "../lib/map-tint.mjs";
 import { bandFileName, checkManifest, drawnRegions, mapPlan, sha256 } from "../lib/map-files.mjs";
 import { flagMode, readFlagList, resolveFlags } from "../lib/flags.mjs";
@@ -75,7 +75,13 @@ const mapFiles = maps.use.map((id) => [id, join(BAND, bandFileName(manifest, id)
 
 // A route whose map box leaves its region's map would draw on a blank base: stop before dist/.
 // The boxes come from the manifest when the band file is not here, so this runs in CI too.
-const regionOfGroup = Object.fromEntries(parades.parades.filter((p) => p.route?.group).map((p) => [p.route.group, p.region]));
+let regionOfGroup;
+try {
+  regionOfGroup = regionOfGroups(parades.parades);
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
+}
 const offMap = routesOffMap({ routeFeatures, regionOfGroup, bandsByRegion: maps.boxes });
 for (const o of offMap) console.error(`${o.group} (${o.region}): ${o.outside} of 81 points off the map; cut ${o.region} again`);
 if (offMap.length > 0) process.exit(1);

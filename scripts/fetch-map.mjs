@@ -79,6 +79,26 @@ export async function fetchMap({ manifest, cache, optional = false, fetch, unpac
     log(`fetched ${it.path} (${bytes.length} bytes)`);
   }
 
+  // The tarball is valid but its unpacked files were not just written, so they are trusted only once
+  // they match the tarball: unpacked beside them into <dir>.verify, compared, and any that differ replaced.
+  async function verifyUnpacked(it, dir, needed) {
+    const check = `${dir}.verify`;
+    rmSync(check, { recursive: true, force: true });
+    try {
+      await unpack(join(cache, it.path), check);
+      for (const f of needed) {
+        const good = join(check, relative(dir, f));
+        if (!existsSync(good)) throw new Error(`${relative(dir, f)} is absent from the tarball ${it.path}, so it cannot be verified`);
+        if (!sameBytes(good, f)) {
+          copyFileSync(good, f);
+          log(`replaced ${relative(cache, f)}: it differs from the tarball ${it.path}`);
+        }
+      }
+    } finally {
+      rmSync(check, { recursive: true, force: true });
+    }
+  }
+
   const failedPaths = new Set(failed.map((f) => f.path));
   const copies = vendorCopies(cache);
   const blocked = new Set(); // cache folders and files that could not be had
@@ -86,8 +106,11 @@ export async function fetchMap({ manifest, cache, optional = false, fetch, unpac
   for (const it of items.filter((i) => i.kind === "npm" && !failedPaths.has(i.path))) {
     const dir = join(cache, it.unpackTo);
     const needed = copies.map(([from]) => from).filter((from) => under(from, dir));
-    if (!fetched.has(it.path) && needed.every((f) => existsSync(f))) continue;
     try {
+      if (!fetched.has(it.path) && needed.every((f) => existsSync(f))) {
+        await verifyUnpacked(it, dir, needed);
+        continue;
+      }
       await unpack(join(cache, it.path), dir);
       log(`unpacked ${it.path}`);
     } catch (e) {

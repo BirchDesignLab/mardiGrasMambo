@@ -21,11 +21,12 @@ test("expectedSchema reads every table, column and index of the first migration"
       notes: ["id", "key_id", "kind", "parade", "region", "at", "received", "lat", "lon", "acc", "text", "fields", "status", "photo"],
       note_photos: ["note_id", "type", "bytes"],
     },
+    uniques: { admin_keys: [["hash"]] },
     indexes: {
-      sightings_parade_at: { table: "sightings", columns: ["parade", "at"] },
-      sightings_at: { table: "sightings", columns: ["at"] },
-      parking_at: { table: "parking", columns: ["at"] },
-      notes_received: { table: "notes", columns: ["received"] },
+      sightings_parade_at: { table: "sightings", unique: false, columns: ["parade", "at"], directions: ["ASC", "ASC"] },
+      sightings_at: { table: "sightings", unique: false, columns: ["at"], directions: ["ASC"] },
+      parking_at: { table: "parking", unique: false, columns: ["at"], directions: ["ASC"] },
+      notes_received: { table: "notes", unique: false, columns: ["received"], directions: ["ASC"] },
     },
   });
 });
@@ -49,7 +50,8 @@ test("expectedSchema adds later files in order: tables, added columns, indexes; 
   const s = expectedSchema([init, later]);
   assert.deepEqual(s.tables.pins, ["a", "b", "c"]);
   assert.deepEqual(s.tables.notes.at(-1), "check_only");
-  assert.deepEqual(s.indexes.pins_b, { table: "pins", columns: ["b", "a"] });
+  assert.deepEqual(s.uniques.pins, [["b"]]);
+  assert.deepEqual(s.indexes.pins_b, { table: "pins", unique: true, columns: ["b", "a"], directions: ["DESC", "ASC"] });
   assert.equal(Object.keys(s.tables).length, 6);
 });
 
@@ -67,13 +69,14 @@ test("expectedSchema strips -- and /* */ comments only outside quotes, and split
     "  \"my col\" TEXT,",
     "  [other col] INTEGER,",
     "  `third col` REAL,",
-    "  c TEXT DEFAULT 'it''s'",
+    "  c TEXT DEFAULT 'it''s UNIQUE' -- UNIQUE",
     ");",
     "CREATE INDEX IF NOT EXISTS t_my ON t (\"my col\", [other col] DESC);",
   ].join("\n");
   const s = expectedSchema([sql]);
   assert.deepEqual(s.tables.t, ["a", "b", "my col", "other col", "third col", "c"]);
-  assert.deepEqual(s.indexes.t_my, { table: "t", columns: ["my col", "other col"] });
+  assert.deepEqual(s.indexes.t_my, { table: "t", unique: false, columns: ["my col", "other col"], directions: ["ASC", "DESC"] });
+  assert.deepEqual(s.uniques, {}, "a UNIQUE inside a string or a comment is not a constraint");
 });
 
 // What `wrangler d1 execute DB --remote --json --command "SELECT type, name, tbl_name, sql FROM sqlite_master"`
@@ -140,7 +143,7 @@ test("diffSchemas lists every missing or extra table, column and index, and an i
   live.tables.notes = live.tables.notes.filter((c) => c !== "photo").concat("extra_col");
   delete live.indexes.parking_at;
   live.indexes.pins_a = { table: "pins", columns: ["a"] };
-  live.indexes.sightings_parade_at = { table: "sightings", columns: ["parade"] };
+  live.indexes.sightings_parade_at = { ...live.indexes.sightings_parade_at, columns: ["parade"], directions: ["ASC"] };
   assert.deepEqual(diffSchemas(want, live), [
     "missing table note_photos",
     "extra table pins",
@@ -150,6 +153,58 @@ test("diffSchemas lists every missing or extra table, column and index, and an i
     "extra index pins_a",
     "index sightings_parade_at differs: migrations ON sightings (parade, at), live ON sightings (parade)",
   ]);
+});
+
+test("expectedSchema reads UNIQUE: inline on a column, table-level (named or not), and on an index; and each index column's direction", () => {
+  const sql = [
+    "CREATE TABLE u (a TEXT UNIQUE, b TEXT NOT NULL UNIQUE ON CONFLICT FAIL, c TEXT, d TEXT, e TEXT DEFAULT 'unique',",
+    "  UNIQUE (d, c), CONSTRAINT named UNIQUE (\"e\"), UNIQUE (c, d), UNIQUE (a));",
+    "CREATE UNIQUE INDEX u_cd ON u (c DESC, d asc, e COLLATE NOCASE DESC);",
+    "CREATE INDEX u_c ON u (c);",
+  ].join("\n");
+  const s = expectedSchema([sql]);
+  assert.deepEqual(s.tables.u, ["a", "b", "c", "d", "e"]);
+  assert.deepEqual(s.uniques.u, [["a"], ["b"], ["c", "d"], ["d", "c"], ["e"]], "a sorted set of column lists");
+  assert.deepEqual(s.indexes.u_cd, { table: "u", unique: true, columns: ["c", "d", "e"], directions: ["DESC", "ASC", "DESC"] });
+  assert.deepEqual(s.indexes.u_c, { table: "u", unique: false, columns: ["c"], directions: ["ASC"] });
+});
+
+test("diffSchemas sees UNIQUE and DESC: a unique index vs a plain one, DESC vs ASC", () => {
+  const base = "CREATE TABLE t (a TEXT, b TEXT);\n";
+  const diff = (want, live) => diffSchemas(expectedSchema([base + want]), expectedSchema([base + live]));
+  assert.deepEqual(diff("CREATE UNIQUE INDEX t_a ON t (a);", "CREATE INDEX t_a ON t (a);"), [
+    "index t_a differs: migrations UNIQUE ON t (a), live ON t (a)",
+  ]);
+  assert.deepEqual(diff("CREATE INDEX t_a ON t (a);", "CREATE UNIQUE INDEX t_a ON t (a);"), [
+    "index t_a differs: migrations ON t (a), live UNIQUE ON t (a)",
+  ]);
+  assert.deepEqual(diff("CREATE INDEX t_ab ON t (a, b DESC);", "CREATE INDEX t_ab ON t (a, b);"), [
+    "index t_ab differs: migrations ON t (a, b DESC), live ON t (a, b)",
+  ]);
+  assert.deepEqual(diff("CREATE INDEX t_ab ON t (a, b ASC);", "CREATE INDEX t_ab ON t (a, b);"), [], "ASC is the default");
+});
+
+test("diffSchemas sees unique constraints: inline vs none, table-level UNIQUE(a, b), and the order of the list of lists does not matter", () => {
+  const diff = (want, live) => diffSchemas(expectedSchema([want]), expectedSchema([live]));
+  assert.deepEqual(diff("CREATE TABLE t (a TEXT UNIQUE, b TEXT);", "CREATE TABLE t (a TEXT, b TEXT);"), [
+    "table t unique constraints differ: migrations UNIQUE (a), live none",
+  ]);
+  assert.deepEqual(diff("CREATE TABLE t (a TEXT, b TEXT);", "CREATE TABLE t (a TEXT, b TEXT, UNIQUE (a, b));"), [
+    "table t unique constraints differ: migrations none, live UNIQUE (a, b)",
+  ]);
+  assert.deepEqual(diff("CREATE TABLE t (a TEXT, b TEXT, UNIQUE (a, b));", "CREATE TABLE t (a TEXT, b TEXT, UNIQUE (a), UNIQUE (b));"), [
+    "table t unique constraints differ: migrations UNIQUE (a, b), live UNIQUE (a), UNIQUE (b)",
+  ]);
+  assert.deepEqual(diff("CREATE TABLE t (a TEXT UNIQUE, b TEXT, UNIQUE (a, b));", "CREATE TABLE t (a TEXT, b TEXT, UNIQUE (a, b), UNIQUE (a));"), []);
+});
+
+test("diffSchemas through liveSchema: a live index that lost UNIQUE or DESC is reported, and the real migrations match themselves", () => {
+  const rows = liveRows(init);
+  const live = (edit) => liveSchema(liveJson(rows.map((r) => (r.name === "admin_keys" ? { ...r, sql: edit(r.sql) } : r))));
+  assert.deepEqual(diffSchemas(expectedSchema([init]), live((sql) => sql.replace("hash    TEXT NOT NULL UNIQUE", "hash    TEXT NOT NULL"))), [
+    "table admin_keys unique constraints differ: migrations UNIQUE (hash), live none",
+  ]);
+  assert.deepEqual(diffSchemas(expectedSchema([init]), live((sql) => sql)), []);
 });
 
 function schemaFiles(liveText, migrations = { "0001_init.sql": init }) {
@@ -381,6 +436,21 @@ test("pickVersions fails loudly on anything but the deployments list shape, or w
   for (const [json, message] of bad) assert.throws(() => pickVersions(json), message, JSON.stringify(json));
 });
 
+test("pickVersions orders created_on as dates, not strings", () => {
+  // As strings the first sorts after the second ("10" > "08"); as dates it is five hours earlier.
+  const early = deployment(1, "2026-12-01T10:00:00+05:00", [[V(1), 100]]);
+  const late = deployment(2, "2026-12-01T08:00:00Z", [[V(2), 100]]);
+  assert.ok(early.created_on > late.created_on);
+  assert.deepEqual(pickVersions([early, late]), { current: V(2), previous: V(1) });
+  assert.deepEqual(pickVersions([late, early]), { current: V(2), previous: V(1) });
+});
+
+test("pickVersions rejects a created_on that is not a date", () => {
+  for (const created_on of ["yesterday", "", "2026-13-45T00:00:00Z"]) {
+    assert.throws(() => pickVersions([{ ...DEPLOYMENTS[0], created_on }]), /deployment 0 .*created_on .* not a date/, created_on);
+  }
+});
+
 function fakeWrangler(result = { status: 0, stdout: JSON.stringify(DEPLOYMENTS, null, 2) }) {
   const calls = [];
   return { calls, run: (args, opts) => (calls.push({ args, opts }), result) };
@@ -483,12 +553,20 @@ test("checkRead: 200 with ok: true", () => {
   assert.equal(checkRead(200, { ok: false }), "/sightings answered 200: {\"ok\":false}");
 });
 
-test("checkHttps and checkHsts are warnings: plain http must redirect to https, and HSTS must be set", () => {
+test("checkHttps and checkHsts are warnings: plain http must redirect to https on the same host, and HSTS must be set", () => {
   const redirect = (status, location) => ({ status, headers: new Headers(location ? { location } : {}) });
-  assert.equal(checkHttps(redirect(301, `${PAGE}/`)), null);
-  assert.equal(checkHttps(redirect(308, `${PAGE}/`)), null);
-  assert.equal(checkHttps(redirect(200)), "http:// answered 200 without a redirect to https://");
-  assert.equal(checkHttps(redirect(302, "http://elsewhere.test/")), "http:// answered 302 without a redirect to https://");
+  const HOST = "page.example.test";
+  const refused = (status) => `http:// answered ${status} without a redirect to https://${HOST}`;
+  assert.equal(checkHttps(redirect(301, `${PAGE}/`), HOST), null);
+  assert.equal(checkHttps(redirect(308, `${PAGE}/x?y=1`), HOST), null);
+  assert.equal(checkHttps(redirect(200), HOST), refused(200));
+  assert.equal(checkHttps(redirect(302, "http://page.example.test/"), HOST), refused(302), "http, not https");
+  assert.equal(checkHttps(redirect(302, "https://elsewhere.test/"), HOST), refused(302), "another host");
+  assert.equal(checkHttps(redirect(301, "https://page.example.test.evil.test/"), HOST), refused(301), "a longer host");
+  assert.equal(checkHttps(redirect(301, "https://page.example.test:8443/"), HOST), refused(301), "another port");
+  assert.equal(checkHttps(redirect(301, "/"), HOST), refused(301), "a relative Location");
+  assert.equal(checkHttps(redirect(301, "https://"), HOST), refused(301), "an unparsable Location");
+  assert.equal(checkHttps(redirect(404, `${PAGE}/`), HOST), refused(404), "not a redirect status");
   assert.equal(checkHsts(new Headers(GOOD_HEADERS)), null);
   assert.equal(checkHsts(new Headers({})), "no Strict-Transport-Security header");
 });
@@ -607,9 +685,25 @@ test("runSmoke: no https redirect and no HSTS are warnings only", async () => {
   const r = await runSmoke(opts);
   assert.equal(r.ok, true);
   assert.deepEqual(r.lines.slice(4), [
-    "warn page http:// redirects to https://: http:// answered 200 without a redirect to https://",
+    "warn page http:// redirects to https://: http:// answered 200 without a redirect to https://page.example.test",
     "warn page Strict-Transport-Security: no Strict-Transport-Security header",
     "warn backend http:// redirects to https://: request failed: refused",
+    "ok   backend Strict-Transport-Security",
+  ]);
+});
+
+test("runSmoke warns when the http redirect leaves the host that was asked", async () => {
+  const sites = fakeSites({
+    "http://page.example.test/": [() => new Response(null, { status: 301, headers: { location: "https://other.example.test/" } })],
+    "http://api.example.test/health": [() => new Response(null, { status: 301, headers: { location: `${PAGE}/health` } })],
+  });
+  const { opts } = smokeOpts(sites);
+  const r = await runSmoke(opts);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.lines.slice(4), [
+    "warn page http:// redirects to https://: http:// answered 301 without a redirect to https://page.example.test",
+    "ok   page Strict-Transport-Security",
+    "warn backend http:// redirects to https://: http:// answered 301 without a redirect to https://api.example.test",
     "ok   backend Strict-Transport-Security",
   ]);
 });
