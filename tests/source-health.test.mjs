@@ -195,3 +195,20 @@ test("healthOf: the snapshot keeps the echo flag so echo-ended works on the next
   assert.deepEqual(back.rows[0].flags, ["echo"]);
   assert.deepEqual(healthOf([result("t", "read", [cand("2027-02-01")])], { year: "2027", previous: back, echoes: [] })[0].flags, ["echo-ended"]);
 });
+
+test("healthOf: echo -> failed -> differs keeps the echo memory and announces the end once the source reads", () => {
+  const echoes = [{ id: "t", rows: 12, same: 12, share: 1 }];
+  const run = (results, previous, e = []) => {
+    const rows = healthOf(results, { year: "2027", previous, echoes: e });
+    return { rows, back: readHealthSnapshot(writeHealthSnapshot(rows, "2026-12-03")) };
+  };
+  const first = run([result("t", "read", [cand("2027-02-01")])], null, echoes);
+  assert.deepEqual(first.rows[0].flags, ["echo"]);
+  const failed = run([result("t", "failed", [], "HTTP 500")], first.back);
+  assert.ok(failed.rows[0].flags.includes("echo") && !failed.rows[0].flags.includes("echo-ended"), "not read: nothing ended, memory carried");
+  const notRead = run([result("t", "not read", [], "no parser yet")], failed.back);
+  assert.ok(notRead.rows[0].flags.includes("echo") && !notRead.rows[0].flags.includes("echo-ended"));
+  const differs = healthOf([result("t", "read", [cand("2027-02-01")])], { year: "2027", previous: notRead.back, echoes: [] });
+  assert.ok(differs[0].flags.includes("echo-ended"));
+  assert.equal(differs[0].flags.includes("echo"), false);
+});

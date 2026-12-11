@@ -165,3 +165,10 @@ test("echoEnded: a source that was an echo and now differs, with its counts", ()
   assert.deepEqual(echoEnded(results, evs, { year: YEAR, previous: null, echoes: [] }), []);
   assert.deepEqual(echoEnded([proj, res("t", "tourism", [], { state: "failed" })], evs, { year: YEAR, previous, echoes: [] }), [], "not read: nothing to say");
 });
+
+test("echoEnded: an echo that failed in between still announces its end when it reads and differs", () => {
+  const previous = { version: 1, at: "2026-12-03", rows: [{ id: "t", state: "failed", candidates: 0, newestSeason: null, flags: ["failed", "echo"] }] };
+  const evs = events(46);
+  const results = [proj, res("t", "tourism", list(evs, 6))];
+  assert.deepEqual(echoEnded(results, evs, { year: YEAR, previous, echoes: [] }).map((x) => x.id), ["t"]);
+});
