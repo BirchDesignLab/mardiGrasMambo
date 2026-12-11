@@ -10,5 +10,8 @@
     "not_found_handling": "none"
   },
   // The public address. The domain must be on the account that deploys this.
-  "routes": [{ "pattern": "mardigrasmambo.app", "custom_domain": true }]
+  "routes": [{ "pattern": "mardigrasmambo.app", "custom_domain": true }],
+  // Only the public address: previews go to their own Worker (wrangler.preview.jsonc).
+  "workers_dev": false,
+  "preview_urls": false
 }

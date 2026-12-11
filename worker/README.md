@@ -8,9 +8,11 @@ One small Cloudflare Worker does four jobs for the page:
 
 4. **Admin.** The routes under `/admin` serve the admin screen (`#/admin` on the page): device keys with roles, and notes from the ground with an optional photo. Every request needs a device key in an `Authorization: Bearer` header. See "Admin" below.
 
+`GET /health` is for the deploy's smoke test and the scheduled checks, not the page: it needs no `Origin`, asks the database for one row, and answers `{ ok: true, commit }` (the commit deployed, or null) with `Cache-Control: no-store`, or 503 `{ ok: false }` when the database does not answer.
+
 It is its own project, apart from the page, so it can be deployed and moved on its own. It has no dependencies. It imports the shared rules from the page's `lib/` ([`report.mjs`](../lib/report.mjs), [`live.mjs`](../lib/live.mjs)), so the page and the worker cannot drift apart.
 
-**Status: deployed 12-10-26** at `api.mardigrasmambo.app`, with the report form still off (no inbox yet). `wrangler.jsonc` holds placeholders only; the deploy uses an untracked copy, `worker/wrangler.local.jsonc`, with the account and resource ids filled in. Every step below that touches an account needs the maintainer.
+**Status: deployed by hand 12-10-26** at `api.mardigrasmambo.app`, before the deploy pipeline existed, with the report form still off (no inbox yet). From now on it is deployed only by the Deploy workflow, on every merge to `main` ([docs/deploy.md](../docs/deploy.md)). `wrangler.jsonc` holds placeholders only; the deploy writes a filled-in copy, `worker/wrangler.local.jsonc` (ignored by git), from the repository's secrets with `scripts/deploy/worker-config.mjs`. Every step below that touches an account needs the maintainer.
 
 ## Privacy
 
@@ -51,6 +53,7 @@ The list of parade dates, the time zone and the box come from `worker/src/parade
 | `DAILY_CAP` | variable | Reports accepted per day across everyone. Default 50. Set to 0 to pause intake. |
 | `LIVE_DAILY_CAP` | variable | Sightings, and separately parking reports, accepted per day. Default 5000. 0 pauses intake. |
 | `TURNSTILE_HOSTNAMES` | variable | Comma-separated hostnames the bot check may come from. |
+| `COMMIT` | variable | The commit deployed. Empty in the file; the deploy sets it. `/health` answers with it. |
 | `GITHUB_TOKEN` | secret | A fine-grained token that can write issues on the inbox repository and nothing else. |
 | `TURNSTILE_SECRET` | secret, optional | When set, the bot check is required for reports. When not set, it is off. |
 | `SENDER_LIMIT` | rate limit binding | Reports: 3 per 60 seconds per sender. |
@@ -58,7 +61,7 @@ The list of parade dates, the time zone and the box come from `worker/src/parade
 | `PARKING_LIMIT` | rate limit binding | Parking: 4 per 60 seconds per sender. |
 | `ADMIN_LIMIT` | rate limit binding | Admin routes: 120 requests per 60 seconds per sender. |
 | `COUNTS` | KV namespace | One counter key per day for the report cap, kept for two days. |
-| `DB` | D1 database | The `sightings`, `parking`, `admin_keys`, `notes` and `note_photos` tables in [`schema.sql`](schema.sql). |
+| `DB` | D1 database | The `sightings`, `parking`, `admin_keys`, `notes` and `note_photos` tables, made by the numbered files in [`migrations/`](migrations/). |
 | cron trigger | `triggers.crons` | Hourly; deletes readings older than 24 hours. |
 
 ## Free tier
@@ -75,18 +78,13 @@ Figures read 12-10-26 from developers.cloudflare.com, with the page for each.
 
 ## Go live
 
-Each step needs the maintainer's account and their yes. Steps 3, 4 and 6 were done on 12-10-26, and steps 5 and 7 without the inbox: no inbox repository, no inbox token, no `corrections` address and no test report, so the form stays off. The first admin key waits (steps 1, 2 and 8).
+Deployed by hand 12-10-26 without the inbox: no inbox repository, no inbox token, no `corrections` address, so the form stays off while sightings, parking and admin work. Deploys now run only through the pipeline ([docs/deploy.md](../docs/deploy.md)): there is no hand deploy, and the worker's parade list ships with every merge. What is left needs the maintainer's account and their yes:
 
-1. Choose the page's origin and make a private repository to be the inbox.
-2. Make a fine-grained token: issues write, on that one repository only.
-3. Make the key-value namespace and, if wanted, the bot check widget.
-4. Create the D1 database, then apply the tables: `wrangler d1 execute <database name> --remote --file worker/schema.sql`.
-5. Fill in `wrangler.jsonc` (the namespace id, the database name and id, the inbox repository), set the secrets, and deploy the worker.
-6. Run `node scripts/build-worker-data.mjs` if the data changed since it was last run.
-7. Set `corrections` (the `/report` address, and `turnstileSiteKey` if used) and `live` (the worker's origin) in `data/site.json`, build, and send one test report.
-8. Make the first admin key: `node scripts/admin/new-key.mjs "<device name>"`, run the database command it prints, and paste the key at `#/admin` on that device. Later keys are made on the screen.
+1. **The inbox.** Make a private repository to be the inbox, and a fine-grained token that can write issues on that one repository only. Set the token as the Worker's `GITHUB_TOKEN` secret, and, if wanted, make the bot check widget and set `TURNSTILE_SECRET`.
+2. **Turn the form on**, by pull request: `INBOX_REPO` in `wrangler.jsonc`, and `corrections` (the `/report` address, and `turnstileSiteKey` if used) in `data/site.json`. The merge deploys both. Then send one test report.
+3. **The first admin key:** `node scripts/admin/new-key.mjs "<device name>"`, run the database command it prints, and paste the key at `#/admin` on that device. Later keys are made on the screen.
 
-The worker can go live without the inbox: leave `corrections` unset and the form stays hidden, while sightings, parking and admin work.
+New tables or columns go in a new numbered file in `migrations/`, which the deploy applies before the worker ([docs/deploy.md](../docs/deploy.md#the-database)).
 
 ## Admin
 
@@ -103,4 +101,4 @@ A browser must come from `ALLOWED_ORIGIN`; a script sends no origin and relies o
 
 ## Yearly upkeep
 
-Run `node scripts/build-worker-data.mjs` when the parade list changes, and redeploy. The ongoing work is reading the inbox and moving real reports on.
+Run `node scripts/build-worker-data.mjs` when the parade list changes (`npm run check` reports the file when it is stale) and merge it: the worker ships with every merge ([docs/deploy.md](../docs/deploy.md)). The ongoing work is reading the inbox and moving real reports on.

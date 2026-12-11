@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { BROWSER_LIBS, planBuild, contentSecurityPolicy } from "../lib/build-site.mjs";
-import { deploySteps, finalMessage, DEPLOY_COMMAND } from "../scripts/deploy-site.mjs";
 
 // LF line endings, as on a checkout that does not turn them into CRLF (a Windows checkout does).
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
@@ -90,16 +89,6 @@ test("wrangler.jsonc for the page: assets, the public address, no account", () =
   assert.doesNotMatch(text, /account_id|"id"\s*:/);
 });
 
-test("deploy-site runs the checks in order and only prints the command", () => {
-  assert.deepEqual(deploySteps("words.txt").map(([label]) => label), ["tests", "data check", "build", "go-live check"]);
-  assert.ok(deploySteps("w.txt").every(([, argv]) => !argv.includes("deploy")), "no step deploys");
-  assert.ok(deploySteps("w.txt").every(([, argv]) => argv[0] === "node"), "every step is node, so no shell is needed");
-  const odd = "C:/some dir/a&b words.txt";
-  assert.deepEqual(deploySteps(odd).at(-1)[1], ["node", "scripts/check-dist.mjs", odd], "the word list stays one argument");
-  assert.match(finalMessage({ hasMap: true }), new RegExp(`Nothing was deployed[\\s\\S]*${DEPLOY_COMMAND}`));
-  assert.match(finalMessage({ hasMap: false }), /no map file/);
-});
-
 test("deploy workflow: main only, nothing deployed until DEPLOY_ENABLED is true, skips without secrets", () => {
   const y = read(".github/workflows/deploy.yml");
   assert.match(y, /^on:\n  push:\n    branches: \[main\]\n  workflow_dispatch:/m);
@@ -128,4 +117,10 @@ test("no tracked note still says the page or backend is not deployed", () => {
   for (const p of ["wrangler.jsonc", "worker/wrangler.jsonc", "worker/README.md", "SECURITY.md"]) {
     assert.doesNotMatch(read(p), stale, p);
   }
+});
+
+test("wrangler.jsonc for the page: no workers.dev address and no preview addresses (previews use their own Worker)", () => {
+  const json = JSON.parse(read("wrangler.jsonc").split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"));
+  assert.equal(json.workers_dev, false);
+  assert.equal(json.preview_urls, false);
 });

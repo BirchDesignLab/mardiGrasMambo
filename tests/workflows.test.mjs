@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { workflowProblems, dependabotProblems, guardedFiles, repoProblems } from "../scripts/ci/workflows.mjs";
+
+// The tracked-file checks need git; the data change check runs every test on a plain copy without it.
+const inGit = spawnSync("git", ["rev-parse", "--is-inside-work-tree"], { cwd: fileURLToPath(new URL("..", import.meta.url)) }).status === 0;
+const tracked = { skip: !inGit && "not a git checkout" };
 
 const SHA = "3d3c42e5aac5ba805825da76410c181273ba90b1";
 const good = `name: X
@@ -119,7 +125,7 @@ test("guardedFiles picks the tracked workflows and wrangler configs, never the l
   ]);
 });
 
-test("every tracked workflow and wrangler config passes the guard", () => {
+test("every tracked workflow and wrangler config passes the guard", tracked, () => {
   assert.deepEqual(repoProblems().filter((p) => !p.startsWith("dependabot.yml")), []);
 });
 
@@ -170,7 +176,7 @@ test("repoProblems reads the file list from the git it is given", () => {
   assert.deepEqual(seen, ["ls-files"]);
 });
 
-test("the tracked .github/dependabot.yml passes its check", () => {
+test("the tracked .github/dependabot.yml passes its check", tracked, () => {
   assert.deepEqual(repoProblems().filter((p) => p.startsWith("dependabot.yml")), []);
 });
 

@@ -135,16 +135,18 @@ To try the "Something wrong?" form on your machine with nothing sent anywhere: `
 
 ## Checks
 
-CI runs six checks side by side on every pull request and every push to `main`. On a pull request from a branch in this repository, one comment gathers them all and is edited in place on each push. Nothing is installed: Node and Chrome come with the runner.
+CI runs eight checks side by side on every pull request and every push to `main`. On a pull request from a branch in this repository, one comment gathers them all and is edited in place on each push. Node and Chrome come with the runner; the only install is the pinned deploy tool, for the migrations check. A pull request from a branch in this repository also gets a page preview ([docs/deploy.md](docs/deploy.md#previews)).
 
 - **Code and data**: the tests, the data check, the build, a copy check over every tracked file (no em dashes or broken characters), and a check of the built site (no email addresses, phone numbers or local paths).
 - **Season dashboard**: a calendar of every parade, a timeline by county, how many dates are confirmed or expected, how much of the yearly hand work is done, how fresh the sources are, and what the change does to the data.
 - **Phone budget**: what a phone saves on its first visit, gzipped, against the budget, and what the change adds or saves.
 - **Real phone, then no signal**: headless Chrome loads the built site on throttled 4G with a slower CPU and times the list. On two phone sizes, dark mode and a desktop it checks that the page fits, passes basic accessibility checks (text contrast among them) and opens a parade on a tap. It taps the light and dark switch and checks the dark page, ticks a bingo line, saves a parked spot, fakes a walk away and checks the page points back. Then it switches the web server off and walks the list, a parade, a day and the About page from what the phone saved.
 - **Live features on a faked parade day**: headless Chrome opens a parade page on that parade's date, with the phone placed on its route, next to the real backend code with storage in memory. It checks the sighting and parking buttons show only on the day, that your own sighting is taken out of the crowd's count, what the page says is sent, that a parking report shows and then fades after 30 minutes, and what the page says with the backend down and with no signal. With the map in the build, it also checks the marks reach the map.
+- **Every flag on**: the site built with every flag in `data/flags.json` on, through the same phone run, so unfinished work behind a flag is tested too.
+- **Database migrations**: every numbered migration in `worker/migrations/`, in order, on a local database, once over tables made by hand and once on an empty one.
 - **Public record**: what a public repo shows besides its files. Every commit the change adds must carry a no-reply address and no email address or local path; the whole history and every issue, pull request and comment are read the same way and reported.
 
-Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-report.mjs`, `node scripts/ci/budget.mjs`, `node scripts/ci/phone.mjs`, `node scripts/ci/live.mjs` (those three after `npm run build`) and `node scripts/ci/record.mjs`.
+Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-report.mjs`, `node scripts/ci/budget.mjs`, `node scripts/ci/phone.mjs`, `node scripts/ci/live.mjs` (those three after `npm run build`; after `node scripts/build-site.mjs --flags=all`, the phone run is the flags check), `node scripts/deploy/migrations-check.mjs` (after `npm ci --prefix tools/deploy`, the one install, used only for deploys) and `node scripts/ci/record.mjs`.
 
 ## Use it for another region
 
@@ -152,7 +154,7 @@ The page code names no place. Regions, counties, towns and the tagline live in t
 
 ## Where it stands
 
-Everything above is built and tested. **It is not live yet.**
+Everything above is built and tested. The page is live at mardigrasmambo.app. It was deployed by hand before the deploy pipeline existed; from now on a merge to `main` is the only way a change reaches it, once deploys are turned on. They stay off until a scripted rehearsal on scratch names has passed and the map files are published. [docs/deploy.md](docs/deploy.md) says how it works.
 
 - **Places.** Three regions, picked on the first screen: the Mississippi Gulf Coast, the New Orleans area, and Mobile and Baldwin County. Each region's parades and map download only when it is picked.
 - **Dates.** Most 2027 dates on the Coast are still Expected, because most organisers have not published yet. `npm run season` shows the count today. They get rechecked as the season's pages go up. Mobile's are Confirmed from the City of Mobile's schedule; New Orleans dates are as reported by the tourism lists until the City Council's motion in January.

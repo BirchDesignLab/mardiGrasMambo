@@ -1,7 +1,8 @@
 // Deploy: the rehearsal. Before production is touched, proves on scratch names that the deploy token
 // works, that migrations adopt a database made by hand and run with no prompt, that rollback restores
-// both Workers, that preview aliases answer, that Time Travel restores a database, and (read only)
-// that the production schema equals the first migration. Cleans up after itself, also after a failure.
+// both Workers, that preview aliases answer with the no-index header, that Time Travel restores a
+// database, and (read only) that the production schema equals the first migration. Cleans up after
+// itself, also after a failure.
 //   node scripts/deploy/rehearse.mjs [--keep]     (names from GITHUB_RUN_ID; --keep leaves them)
 //   node scripts/deploy/rehearse.mjs --cleanup-only   (deletes the scratch names, whatever was made)
 // Writes ci-out/report-rehearsal.md and appends it to GITHUB_STEP_SUMMARY; exit 1 on any failure.
@@ -125,7 +126,7 @@ export function plan(suffix) {
   const smoke = (commit) => node((ctx) => ["scripts/deploy/smoke.mjs", "--page", ctx.page, "--api", ctx.backend, "--commit", commit]);
   const pageDeploy = () => w(["deploy", "--config", PAGE_CONFIG, "--name", n.page], { makes: "page" });
   const backendDeploy = (commit) => w(["deploy", "--config", REHEARSAL_CONFIG, "--var", `COMMIT:${commit}`], { makes: "backend" });
-  const build = (commit) => node(["scripts/build-site.mjs"], { env: { MAMBO_COMMIT: commit } });
+  const build = (commit, more = []) => node(["scripts/build-site.mjs", ...more], { env: { MAMBO_COMMIT: commit } });
   const rollback = (which) =>
     node((ctx) => ["scripts/deploy/versions.mjs", "rollback", "--name", n[which], "--to", ctx.versions[which], "--message", "rehearsal rollback"]);
   const current = (which) =>
@@ -240,15 +241,35 @@ export function plan(suffix) {
     },
     {
       id: "alias",
-      what: "7. A preview alias (pr-0) answers /build.json with 200",
+      what: "7. A preview build on alias pr-0 answers /build.json 200 with preview set, and / carries X-Robots-Tag: noindex",
       commands: [
+        // build-site takes only a positive pull request number; it shows in the preview note only.
+        build(`preview-${suffix}`, ["--preview", "1"]),
         w(["versions", "upload", "--config", PAGE_CONFIG, "--name", n.page, "--preview-alias", "pr-0"], {
           check(out, ctx) {
             ctx.alias = findPreviewUrl(out);
             if (!ctx.alias) throw new Error("no Version Preview Alias URL in the upload output (previews may be off on the workers.dev subdomain)");
           },
         }),
-        { kind: "fetch", url: (ctx) => `${ctx.alias}/build.json`, tries: ALIAS_TRIES, waitMs: ALIAS_WAIT_MS },
+        {
+          kind: "fetch",
+          url: (ctx) => `${ctx.alias}/build.json`,
+          tries: ALIAS_TRIES,
+          waitMs: ALIAS_WAIT_MS,
+          async check(res) {
+            if (!(await res.json())?.preview) throw new Error("build.json has no preview");
+          },
+        },
+        {
+          kind: "fetch",
+          url: (ctx) => `${ctx.alias}/`,
+          tries: ALIAS_TRIES,
+          waitMs: ALIAS_WAIT_MS,
+          check(res) {
+            // workers.dev applying _headers is what this proves.
+            if (!/\bnoindex\b/i.test(res.headers.get("x-robots-tag") ?? "")) throw new Error("/ has no X-Robots-Tag: noindex");
+          },
+        },
       ],
     },
     {
@@ -301,17 +322,19 @@ async function runCommand(cmd, ctx, deps, calls, raw, step) {
   }
   if (cmd.kind === "fetch") {
     call.url = resolve(cmd.url, ctx);
-    let status;
+    let problem;
     for (let i = 1; i <= cmd.tries; i++) {
       try {
-        status = (await deps.fetch(call.url)).status;
+        const res = await deps.fetch(call.url);
+        problem = res.status === 200 ? null : `answered ${res.status}`;
+        if (!problem) await cmd.check?.(res);
       } catch (err) {
-        status = err.message;
+        problem = err.message;
       }
-      if (status === 200) return null;
+      if (!problem) return null;
       if (i < cmd.tries) await deps.sleep(cmd.waitMs);
     }
-    return `GET ${call.url} answered ${status} after ${cmd.tries} tries`;
+    return `GET ${call.url}: ${problem} after ${cmd.tries} tries`;
   }
   call.args = resolve(cmd.args, ctx);
   const env = resolve(cmd.env, ctx);

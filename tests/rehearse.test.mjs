@@ -29,8 +29,8 @@ const result = (rows) => json([{ results: rows, success: true, meta: { duration:
 // A pretend account. Smoke tests pass only when both scratch Workers serve the asked commit, so a
 // deploy, a rollback or a missing step changes the outcome as it would on the real account.
 // Outputs are synthetic, in the shapes wrangler 4.173.1 prints (wrangler-dist/cli.js).
-function fakeAccount({ fail = () => false, fetchStatus = [200] } = {}) {
-  const state = { built: null, page: null, backend: null, versions: {}, applied: 0, now: T0 };
+function fakeAccount({ fail = () => false, fetchStatus = [200], aliasHeaders = true } = {}) {
+  const state = { built: null, builtPreview: false, page: null, backend: null, uploaded: null, versions: {}, applied: 0, now: T0 };
   const calls = [];
   const reports = [];
   const saved = {};
@@ -66,6 +66,7 @@ function fakeAccount({ fail = () => false, fetchStatus = [200] } = {}) {
       state.backend = args[args.indexOf("--var") + 1].replace("COMMIT:", "");
       return out(0, deployed(N.backend, ++deploys));
     }
+    if (a.startsWith("versions upload")) state.uploaded = { commit: state.built, preview: state.builtPreview };
     if (a.startsWith("versions upload")) return out(0, `Uploaded ${N.page} (1.00 sec)\nWorker Version ID: v-up\nVersion Preview URL: https://v-up-${N.page}.example.workers.dev\nVersion Preview Alias URL: ${ALIAS}\n`);
     if (a.startsWith("delete") || a.startsWith("d1 delete")) return out(0, "Deleted\n");
     return out(1, `fake account: unknown wrangler call ${a}`);
@@ -78,6 +79,7 @@ function fakeAccount({ fail = () => false, fetchStatus = [200] } = {}) {
     const opt = (k) => rest[rest.indexOf(k) + 1];
     if (script === "scripts/build-site.mjs") {
       state.built = opts.env.MAMBO_COMMIT;
+      state.builtPreview = rest[0] === "--preview" && Number(rest[1]) > 0;
       return out(0);
     }
     if (script === "scripts/deploy/versions.mjs" && rest[0] === "current") {
@@ -97,10 +99,14 @@ function fakeAccount({ fail = () => false, fetchStatus = [200] } = {}) {
     return out(0);
   };
 
+  // The alias serves the last uploaded build: its build.json, and the preview's noindex header on /.
   let fetches = 0;
   const fetch = async (url) => {
     calls.push({ tool: "fetch", url });
-    return { status: fetchStatus[Math.min(fetches++, fetchStatus.length - 1)] };
+    const up = state.uploaded ?? {};
+    const headers = new Headers(up.preview && aliasHeaders ? { "x-robots-tag": "noindex" } : {});
+    const body = { version: "v", commit: up.commit ?? null, ...(up.preview && { preview: { pr: 1 } }) };
+    return { status: fetchStatus[Math.min(fetches++, fetchStatus.length - 1)], headers, json: async () => body };
   };
   const deps = {
     wrangler,
@@ -185,16 +191,57 @@ test("run: node scripts get the earlier results (database id, addresses, version
     `scripts/deploy/versions.mjs rollback --name ${N.page} --to version-of-page-first-${S} --message rehearsal rollback`,
     `scripts/deploy/versions.mjs rollback --name ${N.backend} --to version-of-backend-first-${S} --message rehearsal rollback`,
     `scripts/deploy/smoke.mjs --page ${PAGE} --api ${BACKEND} --commit first-${S}`,
+    "scripts/build-site.mjs --preview 1",
   ]);
   const env = acct.calls.filter((c) => c.tool === "node" && c.env).map((c) => c.env);
-  assert.deepEqual(env, [{ MAMBO_COMMIT: `first-${S}` }, { MAMBO_REHEARSAL_D1_ID: D1_ID }, { MAMBO_COMMIT: `second-${S}` }]);
+  assert.deepEqual(env, [
+    { MAMBO_COMMIT: `first-${S}` },
+    { MAMBO_REHEARSAL_D1_ID: D1_ID },
+    { MAMBO_COMMIT: `second-${S}` },
+    { MAMBO_COMMIT: `preview-${S}` },
+  ]);
 });
 
 test("run: the production schema read is saved for schema-diff; the alias address is fetched", async () => {
   const acct = fakeAccount();
   await run(plan(S), acct.deps);
   assert.match(acct.saved[LIVE_SCHEMA], /sqlite_master|CREATE TABLE notes/);
-  assert.deepEqual(acct.calls.filter((c) => c.tool === "fetch").map((c) => c.url), [`${ALIAS}/build.json`]);
+  assert.deepEqual(acct.calls.filter((c) => c.tool === "fetch").map((c) => c.url), [`${ALIAS}/build.json`, `${ALIAS}/`]);
+});
+
+test("run: the alias step builds a preview before the upload", async () => {
+  const acct = fakeAccount();
+  await run(plan(S), acct.deps);
+  const alias = acct.calls.slice(acct.calls.findIndex((c) => c.tool === "node" && c.args.includes("--preview")));
+  assert.deepEqual(
+    alias.slice(0, 2).map((c) => [c.tool, c.args?.slice(0, 2).join(" ")]),
+    [["node", "scripts/build-site.mjs --preview"], ["wrangler", "versions upload"]],
+  );
+});
+
+test("run: the alias step fails when build.json has no preview, or / lacks X-Robots-Tag: noindex", async () => {
+  const plain = fakeAccount();
+  const node = plain.deps.node;
+  // The build ignores --preview: a live build goes up on the alias.
+  plain.deps.node = (args, opts) => node(args[0] === "scripts/build-site.mjs" ? [args[0]] : args, opts);
+  const a = (await run(plan(S), plain.deps)).results.find((r) => r.id === "alias");
+  assert.equal(a.status, "FAIL");
+  assert.match(a.detail, /preview/);
+  const noHeader = fakeAccount({ aliasHeaders: false });
+  const b = (await run(plan(S), noHeader.deps)).results.find((r) => r.id === "alias");
+  assert.equal(b.status, "FAIL");
+  assert.match(b.detail, /X-Robots-Tag/);
+});
+
+test("run: the noindex check reads the header case-insensitively", async () => {
+  const acct = fakeAccount();
+  const fetch = acct.deps.fetch;
+  acct.deps.fetch = async (url) => {
+    const res = await fetch(url);
+    return url.endsWith("/build.json") ? res : { ...res, headers: new Headers({ "X-ROBOTS-TAG": "NoIndex" }) };
+  };
+  const res = await run(plan(S), acct.deps);
+  assert.equal(res.results.find((r) => r.id === "alias").status, "ok", res.report);
 });
 
 test("run: restore drill waits 10 seconds either side of the recorded time", async () => {
@@ -340,7 +387,7 @@ test("spawnTool: the job log shows env names only and masks ids in the command a
 test("run: the alias is asked again while it is not 200 yet, and fails after the last try", async () => {
   const late = fakeAccount({ fetchStatus: [404, 404, 200] });
   assert.equal((await run(plan(S), late.deps)).ok, true);
-  assert.equal(late.calls.filter((c) => c.tool === "fetch").length, 3);
+  assert.equal(late.calls.filter((c) => c.tool === "fetch").length, 4, "three for build.json, one for /");
   const never = fakeAccount({ fetchStatus: [404] });
   const res = await run(plan(S), never.deps);
   assert.equal(res.results.find((r) => r.id === "alias").status, "FAIL");

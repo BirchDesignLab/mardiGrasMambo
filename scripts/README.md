@@ -1,6 +1,6 @@
 # Scripts
 
-Each script says at the top what it is for and how to run it. They need only Node 22, except where the top says otherwise: the map cutter needs the go-pmtiles tool, and the browser checks use the Chrome already on the machine.
+Each script says at the top what it is for and how to run it. They need only Node 22, except where the top says otherwise: the map cutter needs the go-pmtiles tool, the browser checks use the Chrome already on the machine, and the scripts in `deploy/` that call Wrangler need it installed once with `npm ci --prefix tools/deploy`.
 
 ## Every change
 
@@ -47,6 +47,8 @@ Run in this order after downloading the state street file (the top of `build-str
 
 | Script | What |
 |---|---|
+| `fetch-map.mjs` | Fetches each region's map file and the glyphs from the release named in `data/map-files.json`, and the map library from npm, each checked by hash, into `.cache/map/`. `--optional` turns a failed download into a notice. |
+| `maps/release-maps.mjs` | After cutting a map: writes `data/map-files.json` and the release notes, and prints (or with `--upload` runs) the command that publishes the release. |
 | `build-map-assets.mjs` | Prepares the map library, tile reader, font and styles. See `site/map/README.md`. |
 | `build-map-extract.mjs` | Cuts the offline map file for a band around every route. Uses the network. |
 | `fetch-fonts.mjs` | Refreshes the two web fonts and their licence texts in `site/fonts/` (committed). Uses the network. See `site/fonts/README.md`. |
@@ -66,9 +68,31 @@ Each runs locally too. The root `README.md` says what each check covers.
 | `ci/live.mjs` | Sightings and parking on a parade page in headless Chrome, on a faked parade day against the fake backend: backend down, no signal, fading, and the map when the build has it. Build first. |
 | `ci/record.mjs` | The public record: the address on each commit, and what issues and comments hold. |
 | `ci/pr-comment.mjs` | Gathers every report into one pull request comment, edited in place. |
+| `ci/workflows.mjs` | The workflow guard: every action pinned to a commit, permissions set, no secret for a fork's pull request, no bare account-id-shaped string; also checks `.github/dependabot.yml`. |
+| `ci/offline-drill.mjs` | The Deploy workflow's offline drill over the built site. For now it runs the phone check. |
+| `ci/preview-comment.mjs` | Puts the pull request's preview address in one comment, edited on each push. |
+| `ci/report-name.mjs` | The name a check files its report under, so the phone check and the every-flag-on run do not overwrite each other. |
+| `ci/data-change-check.mjs` | Changes a copy of the data the way the weekly bot does, then runs the data check and every test on it: the tests must not pin live counts. |
 | `ci/chrome.mjs`, `ci/publish.mjs`, `ci/season-lib.mjs` | Helpers the checks share. |
 | `check-dist.mjs` | The go-live check over `dist/`. |
 | `check-history.mjs`, `github/check-public-threads.mjs` | Every commit on every branch, and every issue, pull request and comment, read for addresses, local paths and the word list. |
+
+## Deploy
+
+Run by the workflows; [docs/deploy.md](../docs/deploy.md) explains the pipeline and [docs/runbook.md](../docs/runbook.md) the few by hand.
+
+| Script | What |
+|---|---|
+| `deploy/wrangler.mjs` | Runs the Wrangler pinned in `tools/deploy/`, with the given arguments. |
+| `deploy/preflight.mjs` | Before a deploy: `dist/` is a production build of this commit, every flag off, no preview, each map matching its hash, and every region's map present (only a notice with `--maps optional`). |
+| `deploy/worker-config.mjs` | Writes the backend's deploy config, `worker/wrangler.local.jsonc`, with the ids from secrets; `--rehearsal` writes the scratch one. Never prints an id. |
+| `deploy/versions.mjs` | A Worker's current and previous version, and a rollback that never waits for a prompt. |
+| `deploy/smoke.mjs` | After a deploy or a rollback: the live commit, the security headers, the backend's health and one read. |
+| `deploy/schema-diff.mjs` | Compares the live database's tables, columns and indexes with what the migrations create. |
+| `deploy/migrations-check.mjs` | Applies every migration on a local database, over tables made by hand and on an empty one. Needs no account. |
+| `deploy/rehearse.mjs` | The rehearsal: migrations, rollback, a preview alias with its headers and a restore, on scratch names, cleaned up after. `--cleanup-only` deletes the scratch names. |
+| `ops/watch-live.mjs` | The scheduled checks: `uptime` (the page, `/build.json` and `/health` answer) and `drift` (live runs the head of `main`). |
+| `ops/keep-issue.mjs` | Keeps one open issue per label: open or refresh it, comment on it, or close it. |
 
 ## One-off scripts
 
