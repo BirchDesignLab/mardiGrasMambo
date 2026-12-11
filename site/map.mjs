@@ -11,7 +11,7 @@ const CREDIT = '<a href="https://www.openstreetmap.org/copyright" rel="noopener"
 const here = (path) => new URL(path, import.meta.url).href;
 
 let shared = null; // the library and the style layers, loaded once per visit
-const bands = new Map(); // region id -> its map file, added to the library once
+const packs = new Map(); // route group -> its map file, added to the library once
 
 async function loadShared() {
   const [maplibre, pmtiles] = await Promise.all([
@@ -31,19 +31,20 @@ async function loadShared() {
   return { maplibre, pmtiles, protocol, layers };
 }
 
-// Each region has its own map file (map/region-<id>.pmtiles). The whole file is held in memory (a
-// few megabytes), so no part of it is asked for again and it reads the same with or without a signal.
-async function loadBand(region) {
-  if (bands.has(region)) return bands.get(region);
-  const res = await fetch(here(`map/region-${region}.pmtiles`));
+// Each route group has its own map file, the pack build.json names (map/g/<group>.<hash8>.pmtiles).
+// The whole file is held in memory, so no part of it is asked for again and it reads the same with
+// or without a signal.
+async function loadPack(group, path) {
+  if (packs.has(group)) return packs.get(group);
+  const res = await fetch(here(path));
   if (!res.ok) throw new Error("no map file");
   const bytes = await res.arrayBuffer();
-  const key = `band-${region}`;
+  const key = `pack-${group}`;
   shared.protocol.add(new shared.pmtiles.PMTiles({
     getKey: () => key,
     getBytes: async (offset, length) => ({ data: bytes.slice(offset, offset + length) }),
   }));
-  bands.set(region, key);
+  packs.set(group, key);
   return key;
 }
 
@@ -85,9 +86,9 @@ function lotImage(dark) {
 }
 
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { region, feature, spot, sightings, parking, say, noRings, noBoxed, noSit, noLots, closures, noClosures, noWait }) {
+export async function showMap(container, { group, mapPath, feature, spot, sightings, parking, say, noRings, noBoxed, noSit, noLots, closures, noClosures, noWait }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
-  const band = await loadBand(region);
+  const tiles = await loadPack(group, mapPath);
   const { maplibre } = shared;
   // The page's own choice when the visitor made one with the header switch, else the phone's.
   const chosen = document.documentElement.getAttribute("data-theme");
@@ -97,7 +98,7 @@ export async function showMap(container, { region, feature, spot, sightings, par
   const style = mapStyle({
     baseLayers: await baseLayers(dark),
     glyphs: `${here("vendor/fonts/")}{fontstack}/{range}.pbf`,
-    tilesUrl: `pmtiles://${band}`,
+    tilesUrl: `pmtiles://${tiles}`,
     attribution: CREDIT,
   });
   const map = new maplibre.Map({
@@ -107,6 +108,8 @@ export async function showMap(container, { region, feature, spot, sightings, par
     // Room for the zoom buttons (top right) and the "Where am I?" button (bottom left).
     fitBoundsOptions: { padding: { top: 24, right: 56, bottom: 72, left: 24 } },
     maxBounds: bounds,
+    // The pack is cut at zoom 11 to 14; past 14 its tiles are stretched.
+    minZoom: 11,
     maxZoom: 18,
     dragRotate: false,
     pitchWithRotate: false,

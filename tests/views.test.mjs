@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, previewNote, previewNoteSafe,
+  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, fixView, unsentBarView, previewNote, previewNoteSafe,
 } from "../lib/views.mjs";
 import { makeOn } from "../lib/flags.mjs";
 import { run, series } from "./fixtures/build.mjs";
@@ -257,13 +257,42 @@ test("installHintView and updateBarView", () => {
   assert.match(h, /<button[^>]*data-action="dismiss-hint"[^>]*>Dismiss<\/button>/);
   assert.equal(installHintView(null), "");
   assert.equal(installHintView("other"), "");
-  const u = updateBarView();
-  assert.match(u, /A newer parade list is ready\./);
-  assert.match(u, /<button[^>]*data-action="reload"[^>]*>Reload<\/button>/);
+  const u = updateBarView({ built: "2026-01-30T15:00:00.000Z" });
+  assert.match(u, /A newer parade list \(from Fri, Jan 30\) is ready\./);
+  assert.match(u, /<button[^>]*data-action="reload"[^>]*>Switch now<\/button>/);
+  assert.match(updateBarView({ built: "2026-01-31T03:00:00.000Z", timeZone: "America/Chicago" }), /\(from Fri, Jan 30\)/);
+  assert.match(updateBarView({}), /A newer parade list is ready\./, "the date is left out when the waiting copy has not said it");
   for (const o of [h, u]) {
     assert.ok(!o.includes(EM));
     assert.doesNotMatch(o, /\blive\b/i);
   }
+});
+
+const COAST = { id: "ms-coast", slug: "coast", name: "Mississippi Gulf Coast", shortName: "the Coast" };
+const NOLA = { id: "la-nola", slug: "nola", name: "New Orleans area", shortName: "New Orleans" };
+
+test("linkRegionLine: a place reached by a link, with a way to keep it and a way home", () => {
+  const h = linkRegionLine({ region: NOLA, home: COAST });
+  assert.match(h, /<p>Viewing New Orleans\.<\/p>/);
+  assert.match(h, /<button[^>]*data-action="keep-region"[^>]*data-region="la-nola"[^>]*>Keep it on this phone<\/button>/);
+  assert.match(h, /<a href="#\/r\/coast">Back to the Coast<\/a>/);
+  const none = linkRegionLine({ region: NOLA, home: null });
+  assert.match(none, /Keep it on this phone/);
+  assert.doesNotMatch(none, /Back to/, "no home to go back to");
+  assert.doesNotMatch(linkRegionLine({ region: NOLA, home: NOLA }), /Back to/);
+  assert.ok(!h.includes(EM));
+});
+
+test("listView: the link-reached line sits under the band", () => {
+  const line = linkRegionLine({ region: NOLA, home: COAST });
+  const l = listView({ rows: [], cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: {}, regionLine: line });
+  assert.ok(l.indexOf("Viewing New Orleans.") > l.indexOf("</h1>"));
+  assert.ok(l.indexOf("Viewing New Orleans.") < l.indexOf("list-tools"));
+  assert.doesNotMatch(listView({ rows: [], cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: {} }), /Viewing/);
+});
+
+test("regionFailedView: a place this phone has not saved, with no signal", () => {
+  assert.equal(regionFailedView(), "<p>This place is not saved on this phone. Get a signal and try again.</p>");
 });
 
 test("paradeView: an expected row's note is not shown beside the same meaning; last season's sources are named so", () => {
