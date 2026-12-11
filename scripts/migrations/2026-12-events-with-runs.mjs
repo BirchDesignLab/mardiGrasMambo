@@ -2,7 +2,7 @@
 // data/publishers.json, data/organisers.json, data/ids.json). It reads a git ref, never the working
 // copy's legacy files, so it can be run again whenever main moves. Refuses to write unless the model
 // gives back the legacy file exactly. A new source on a host the publisher table lacks stops it: add
-// one row to 2026-12-events-with-runs.publishers.json and run again.
+// one row to lib/publisher-table.json and run again.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

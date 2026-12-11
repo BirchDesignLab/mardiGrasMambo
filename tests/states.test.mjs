@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { seasonRows } from "../lib/season.mjs";
-import { paradeRows, notRolling, aboutCounts, seasonGlance, dayInfo, dayCounts, defaultPair, nextParade, othersOnDay, routeInfo, cityList, tagList } from "../lib/view-model.mjs";
+import { paradeRows, notRolling, aboutCounts, seasonGlance, dayInfo, dayCounts, defaultPair, nextParade, othersOnDay, routeInfo, cityList, tagList, pageRow, signRow } from "../lib/view-model.mjs";
 import { listView, dayView, todayView, paradeView } from "../lib/views.mjs";
 import { paradeIcs, seasonIcs, canDownload } from "../lib/ics.mjs";
 import { run, series } from "./fixtures/build.mjs";
@@ -275,4 +275,53 @@ test("About counts the rolling runs only, the same ones the header's glance coun
   assert.equal(c.expected, rolling.filter((r) => r.status === "expected").length);
   assert.ok(c.total < rows.length);
   assert.match(seasonGlance(rows, "2027").summaryText, new RegExp(`^${c.total} parades`));
+});
+
+// ---------------------------------------------------------------- the season before, the sign, two runs
+
+test("last season: a not-held, postponed or cancelled season before is passed over for the newest one that rolled", () => {
+  const rolled = run({ date: "2026-02-14", time: "12:00" });
+  const prior = (id, runs2027, older = { 2026: { runs: [rolled] } }) => s(id, "Biloxi", -3, null, { seasons: { ...older, 2027: { runs: runs2027 } } });
+  const ev = [
+    prior("nh27", [run({ date: null, time: null, state: "not-held" })]),
+    prior("post27", [run({ date: null, time: null, state: "postponed", movedFrom: "2027-02-06" })]),
+    prior("canc27", [run({ date: "2027-02-06", time: "11:00", state: "cancelled" })]),
+    prior("mix27", [run({ date: "2027-02-01", time: "11:00", state: "cancelled" }), run({ date: "2027-02-13", time: "14:00", slotException: "again" })]),
+    prior("only27", [run({ date: null, time: null, state: "not-held" })], {}),
+  ];
+  const d = { ...data, events: ev };
+  const r28 = paradeRows(d, "2028", "2028-01-02");
+  const ls = (id) => r28.find((r) => r.id === id).lastSeason;
+  for (const id of ["nh27", "post27", "canc27"]) {
+    assert.deepEqual([ls(id).year, ls(id).dateText, ls(id).timeText], [2026, "Sat, Feb 14, 2026", "12:00 pm"], id);
+  }
+  assert.deepEqual([ls("mix27").year, ls("mix27").dateText], [2027, "Sat, Feb 13, 2027"]);
+  assert.equal(ls("only27"), null);
+  for (const r of r28) {
+    const h = paradeView({ row: r, routeInfo: routeInfo(r, null, "2028"), config, parking: null, rules: null });
+    assert.doesNotMatch(h, /undefined|NaN/, r.id);
+  }
+});
+
+test("window sign: offered only for a rolling run, never for a cancelled or postponed one", () => {
+  const line = { kind: "line", heading: "Route", lines: [], legs: [], lengthText: null, boxedIn: null };
+  const tools = (r) => paradeView({ row: r, routeInfo: line, config, parking: null, rules: null });
+  assert.ok(tools(row("moved")).includes('data-action="make-sign"'));
+  for (const id of ["canc", "post"]) assert.ok(!tools(row(id)).includes('data-action="make-sign"'), id);
+  assert.equal(signRow(rows, "canc"), null);
+  assert.equal(signRow(rows, "post"), null);
+  assert.equal(signRow(rows, "sched").id, "sched");
+});
+
+test("two runs in a season: the parade page and the sign take the next rolling run", () => {
+  assert.equal(pageRow(rows, "two").date, "2027-02-06");
+  const later = paradeRows(data, "2027", "2027-02-10");
+  assert.equal(pageRow(later, "two").date, "2027-02-13");
+  assert.equal(signRow(later, "two").date, "2027-02-13");
+  // All past: the latest run, the one that rolled most recently.
+  const after = paradeRows(data, "2027", "2027-03-01");
+  assert.equal(pageRow(after, "two").date, "2027-02-13");
+  // Not rolling at all: its one row still opens the page.
+  assert.equal(pageRow(rows, "canc").id, "canc");
+  assert.equal(pageRow(rows, "nobody"), null);
 });

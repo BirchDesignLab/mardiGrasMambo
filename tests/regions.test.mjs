@@ -118,6 +118,12 @@ test("regionsIndex: every region with its count and span, and each series' regio
   assert.deepEqual(idx.regions.map((r) => [r.id, r.count, r.first, r.map, r.title]), [["a", 1, "2027-02-06", true, "Every parade in A"], ["b", 1, "2027-02-08", false, "Every parade in B"]]);
 });
 
+test("regionsIndex: the count and span are the rolling runs only", () => {
+  const d = { ...data, events: data.events.map((e) => (e.id === "p2" ? { ...e, seasons: { 2027: { runs: [run({ date: "2027-02-08", time: null, state: "cancelled" })] } } } : e)) };
+  const idx = regionsIndex(d, "2027");
+  assert.deepEqual(idx.regions.map((r) => [r.id, r.count, r.first, r.last]), [["a", 1, "2027-02-06", "2027-02-06"], ["b", 0, null, null]]);
+});
+
 test("region-files: a box, a point or a line belongs to the region holding it", () => {
   const real = flat(readModel(fileURLToPath(new URL("..", import.meta.url)))).regions;
   assert.equal(regionAt([30.396, -88.885], real), "ms-coast"); // Biloxi

@@ -89,6 +89,16 @@ test("confirmedCount counts the season through its occurrences, slot-only series
   assert.match(prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed: c }), /Every parade this season is confirmed\./);
 });
 
+test("confirmedCount counts rolling runs only: cancelled, postponed and not-held runs are not parades this season", () => {
+  const m = fixture();
+  setRuns(m, 0, [run({ evidence: "confirmed", state: "cancelled" })]);
+  setRuns(m, 1, [run({ date: null, evidence: "confirmed", state: "not-held" })]);
+  const c = confirmedCount(m, "2027");
+  assert.deepEqual([c.total, c.confirmed, c.open.length], [0, 0, 0]);
+  setRuns(m, 1, [run({ evidence: "confirmed" })]);
+  assert.deepEqual([confirmedCount(m, "2027").total, confirmedCount(m, "2027").confirmed], [1, 1]);
+});
+
 test("newParadeCandidates lists each name once and leaves out a projected list's dates", () => {
   const seededData = model({ regions: [region({ id: "la-nola" })], events: [series({ id: "krewe-x", region: "la-nola", place: "Slidell" })] });
   const out = newParadeCandidates({

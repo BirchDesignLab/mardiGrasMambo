@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { BROWSER_LIBS, planBuild, resolveCommit } from "../lib/build-site.mjs";
 import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
+import { withRuns } from "../lib/occurrences.mjs";
 import { edition, model as buildModel, notice, region, run, series, source } from "./fixtures/build.mjs";
 
 const EM = String.fromCharCode(0x2014);
@@ -209,6 +210,16 @@ test("regions: the list, each parade's region, a short address, and no files for
   assert.match(files.get("one/index.html"), /url=\.\.\/#\/r\/one/);
   const data = JSON.parse(files.get("data/r/r1/events.json"));
   assert.deepEqual(Object.keys(data.sources), ["s1"]); // only the sources its parades cite
+});
+
+test("regions: a region whose every run is cancelled still gets its files; its count is the rolling runs", () => {
+  const i = input();
+  i.model.events[0] = withRuns(i.model.events[0], "2027", [run({ date: "2027-02-06", time: null, sources: ["s1"], state: "cancelled" })]);
+  const { files } = planBuild(i);
+  const idx = JSON.parse(files.get("data/regions.json"));
+  assert.deepEqual(idx.regions.map((r) => [r.id, r.count]), [["r1", 0], ["r2", 0]]);
+  assert.ok(files.has("data/r/r1/events.json"));
+  assert.ok(![...files.keys()].some((p) => p.startsWith("data/r/r2/")));
 });
 
 test("region files stay out of the core precache and are listed per region for the worker, map last", () => {

@@ -1,5 +1,5 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
-import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo } from "./lib/view-model.mjs";
+import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
 import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, seenHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, SUBMIT_FIELDS } from "./lib/report.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
@@ -240,7 +240,7 @@ function render() {
   } else if (route.view === "parade") {
     // A series not rolling this season still has its page, which says why.
     const rows = shownRows();
-    row = rows.find((r) => r.id === route.id) ?? state.notRolling.find((r) => r.id === route.id) ?? null;
+    row = pageRow(rows, route.id) ?? state.notRolling.find((r) => r.id === route.id) ?? null;
     if (row) {
       current = row;
       feature = state.routes[row.routeGroup] ?? null;
@@ -260,7 +260,7 @@ function render() {
       html = notFoundView();
     }
   } else if (route.view === "sign") {
-    row = state.rows.find((r) => r.id === route.id) ?? null;
+    row = signRow(state.rows, route.id);
     const f = row ? state.routes[row.routeGroup] : null;
     if (row && f) {
       const p = f.properties;

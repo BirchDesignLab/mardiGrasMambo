@@ -305,6 +305,16 @@ test("a moved run read at its new date is read as usual; its state stays", () =>
   assert.deepEqual(out.held, []);
 });
 
+test("a moved run with no slot exception, read again at its new date, gets none and no ledger line", () => {
+  const m = fixture({ 2027: { runs: [run({ date: MOVED_TO, evidence: "confirmed", sources: ["city-2027"], state: "moved", movedFrom: DAY })] } });
+  const out = agreeOn(m, result("city", cand({ date: MOVED_TO })));
+  const r = only(out);
+  assert.equal(r.state, "moved");
+  assert.equal(r.slotException, undefined);
+  assert.deepEqual(out.lines, {});
+  assert.deepEqual(out.held, []);
+});
+
 test("a season with two runs is held for a person", () => {
   const second = run({ date: OFF, slotException: "A second run." });
   const m = fixture({ 2027: { runs: [run(), second] } });

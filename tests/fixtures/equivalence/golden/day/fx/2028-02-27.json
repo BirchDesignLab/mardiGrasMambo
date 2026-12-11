@@ -41,19 +41,7 @@
       "region": "fx",
       "rollsBehind": null,
       "followedBy": [],
-      "lastSeason": {
-        "year": 2027,
-        "dateText": "undefined, undefined NaN, NaN",
-        "timeText": "Time not published",
-        "statusLabel": "Confirmed",
-        "sourceLinks": [
-          {
-            "name": "Org",
-            "url": "https://example.org/"
-          }
-        ],
-        "checkedText": "Wed, Dec 9, 2026"
-      },
+      "lastSeason": null,
       "routeGroup": null,
       "routeStatus": "none",
       "routeNote": "",

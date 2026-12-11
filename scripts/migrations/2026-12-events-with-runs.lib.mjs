@@ -4,6 +4,7 @@
 // A model: { edition, regions: { <id>: { region, events, notices, sources, submitted } },
 //            publishers, organisers, ids }, each value as its file holds it, without `version`.
 import { isDeepStrictEqual } from "node:util";
+import { byKindThenId } from "../../lib/ids-order.mjs";
 
 const FILE_KEYS = ["version", "regions", "sources", "parades", "notices", "kreweCards", "places"];
 const REGION_KEYS = ["name", "shortName", "title", "slug", "counties", "bbox", "osm"];
@@ -264,7 +265,7 @@ export function roundTripProblem(legacy, site, model) {
   return firstDifference(byRegion(legacy), back, "") ?? firstDifference(site, pick(model.edition, Object.keys(site)), "site");
 }
 
-export const byKindThenId = (a, b) => (a.kind !== b.kind ? (a.kind < b.kind ? -1 : 1) : a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+export { byKindThenId };
 
 const HISTORY_KINDS = {
   region: (d) => Object.keys(d.regions ?? {}),
