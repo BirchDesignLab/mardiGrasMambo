@@ -100,14 +100,27 @@ test("deploy-site runs the checks in order and only prints the command", () => {
   assert.match(finalMessage({ hasMap: false }), /no map file/);
 });
 
-test("deploy workflow: started by hand only, skips without secrets", () => {
+test("deploy workflow: main only, nothing deployed until DEPLOY_ENABLED is true, skips without secrets", () => {
   const y = read(".github/workflows/deploy.yml");
-  assert.match(y, /^on:\n  workflow_dispatch:/m);
-  assert.doesNotMatch(y, /^\s+(push|pull_request|schedule):/m);
+  assert.match(y, /^on:\n  push:\n    branches: \[main\]\n  workflow_dispatch:/m);
+  assert.doesNotMatch(y, /^\s+(pull_request|schedule):/m);
+  assert.match(y, /if: vars\.DEPLOY_ENABLED == 'true' && \(github\.event_name == 'push' \|\| inputs\.action == 'deploy'\)/);
   assert.match(y, /CLOUDFLARE_API_TOKEN/);
   assert.match(y, /CLOUDFLARE_ACCOUNT_ID/);
-  assert.match(y, /secrets == 'true'/);
-  assert.match(y, /cannot publish the map/);
+  assert.match(y, /steps\.secrets\.outputs\.ok == 'true'/);
+  assert.doesNotMatch(y, /npx wrangler/);
+});
+
+test("wrangler.preview.jsonc: the preview Worker, workers.dev only, no account and no ids", () => {
+  const text = read("wrangler.preview.jsonc");
+  const json = JSON.parse(text.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"));
+  assert.equal(json.name, "mardi-gras-mambo-preview");
+  assert.equal(json.assets.directory, "./dist");
+  assert.equal(json.workers_dev, true);
+  assert.equal(json.preview_urls, true);
+  assert.equal(json.routes, undefined);
+  assert.equal(json.route, undefined);
+  assert.doesNotMatch(text, /account_id|"id"\s*:|_id"\s*:/);
 });
 
 test("no tracked note still says the page or backend is not deployed", () => {

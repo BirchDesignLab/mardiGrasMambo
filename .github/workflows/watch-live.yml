@@ -1,0 +1,98 @@
+# Two checks on the live site, every 30 minutes, each keeping one issue: opened (or refreshed) while
+# the check fails, closed with "healthy again" once it passes.
+#   uptime: the page, /build.json and the backend's /health answer.
+#   drift:  live runs the commit at the head of main (a Deploy run under way is not drift).
+# About 100 requests a day to the live addresses, all GETs.
+# GitHub may delay schedules and turns them off after 60 days with no repository activity.
+name: Watch live
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: watch-live
+  cancel-in-progress: false
+
+jobs:
+  uptime:
+    name: Uptime
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Check the live addresses
+        id: watch
+        run: node scripts/ops/watch-live.mjs uptime
+      - name: Open or refresh the uptime issue
+        if: always() && steps.watch.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body=ci-out/watch-uptime.md
+          if [ ! -s "$body" ]; then
+            mkdir -p ci-out
+            printf 'The uptime check stopped before writing its report. See the run: %s\n' "$RUN_URL" > "$body"
+          fi
+          node scripts/ops/keep-issue.mjs --label uptime --title "Live site is not answering" --open --body-file "$body"
+      - name: Close the uptime issue
+        if: steps.watch.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node scripts/ops/keep-issue.mjs --label uptime --title "Live site is not answering" --close --comment "Healthy again."
+
+  drift:
+    name: Drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # a run started from another branch still compares with main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Compare live with the head of main
+        id: watch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
+        run: node scripts/ops/watch-live.mjs drift
+      - name: Open or refresh the drift issue
+        if: always() && steps.watch.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body=ci-out/watch-drift.md
+          if [ ! -s "$body" ]; then
+            mkdir -p ci-out
+            printf 'The drift check stopped before writing its report. See the run: %s\n' "$RUN_URL" > "$body"
+          fi
+          node scripts/ops/keep-issue.mjs --label drift --title "Live is not running main" --open --body-file "$body"
+      - name: Close the drift issue
+        if: steps.watch.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node scripts/ops/keep-issue.mjs --label drift --title "Live is not running main" --close --comment "Healthy again."
