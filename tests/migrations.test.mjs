@@ -195,3 +195,20 @@ test("runCheck cleans up when wrangler cannot run at all", () => {
     done();
   }
 });
+
+test("runCheck turns wrangler output that is not a JSON result list into a FAIL line with that output", () => {
+  for (const stdout of ["🌀 Executing on local database DB\nnot json at all", JSON.stringify({ error: { text: "no such table" } })]) {
+    const { dir, done } = scratch();
+    try {
+      const d1 = fakeD1({ on: { query: () => ({ status: 0, stdout }) } });
+      const lines = [];
+      assert.equal(runCheck({ persistTo: dir, migrationsDir, wrangler: d1.run, log: (l) => lines.push(l) }), 1);
+      const fail = lines.findIndex((l) => l.startsWith("FAIL"));
+      assert.match(lines[fail], /^FAIL adopt: d1_migrations lists every migration in order, 0001_init\.sql first: wrangler did not print a JSON result list$/);
+      assert.equal(lines.slice(fail + 1).join("\n"), stdout.replace(/^/gm, "     "));
+      assert.equal(existsSync(dir), false);
+    } finally {
+      done();
+    }
+  }
+});

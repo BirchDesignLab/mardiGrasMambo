@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { runWrangler } from "./wrangler.mjs";
-import { expectedSchema } from "./schema-diff.mjs";
+import { expectedSchema, migrationNames } from "./schema-diff.mjs";
 
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const HAND_SCHEMA = "0001_init.sql";
@@ -19,7 +19,7 @@ const INSERTS = [
   "INSERT INTO notes (id, key_id, kind, at, received, text, fields) VALUES ('check', 'check', 'other', 1, 1, 'check', '{}')",
 ].join("; ");
 
-export const migrationNames = (entries) => entries.filter((f) => /^\d{4}_.+\.sql$/.test(f)).sort();
+export { migrationNames };
 
 export function checkConfig(migrationsDir) {
   return {
@@ -45,7 +45,13 @@ export function runCheck({ persistTo, root = REPO_ROOT, migrationsDir = join(roo
     if (r.status !== 0) throw new Failed(`wrangler exited ${r.status}`, { cause: r.stdout });
     return r;
   };
-  const query = (c, sql) => JSON.parse(ran(d1(c, ["execute"], "--json", "--command", sql)).stdout)[0].results;
+  const query = (c, sql) => {
+    const { stdout } = ran(d1(c, ["execute"], "--json", "--command", sql));
+    let results;
+    try { results = JSON.parse(stdout)[0].results; } catch { /* reported below, with the output */ }
+    if (!Array.isArray(results)) throw new Failed("wrangler did not print a JSON result list", { cause: stdout });
+    return results;
+  };
   const applied = (c) => query(c, "SELECT name FROM d1_migrations ORDER BY id").map((r) => r.name);
   const check = (label, fn) => {
     try {

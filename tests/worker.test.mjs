@@ -295,13 +295,31 @@ test("/health gives commit null when COMMIT is empty or unset", async () => {
   }
 });
 
-test("/health is 503 { ok: false } with no database or when the ping throws, still uncached", async () => {
+test("/health is 503 { ok: false } with no database or when the ping throws, still uncached", async (t) => {
+  t.mock.method(console, "error", () => {});
   for (const env of [{ COMMIT: "abc123" }, { DB: healthDb({ fail: true }), COMMIT: "abc123" }]) {
     const r = await health("/health", env);
     assert.equal(r.status, 503);
     assert.equal(r.headers.get("cache-control"), "no-store");
     assert.deepEqual(await r.json(), { ok: false });
   }
+});
+
+test("a failed /health ping is logged with console.error, and the error stays out of the response", async (t) => {
+  const logged = t.mock.method(console, "error", () => {});
+  const r = await health("/health", { DB: healthDb({ fail: true }), COMMIT: "abc123" });
+  assert.equal(r.status, 503);
+  assert.doesNotMatch(await r.text(), /db down/);
+  assert.equal(logged.mock.callCount(), 1);
+  assert.match(logged.mock.calls[0].arguments.map(String).join(" "), /db down/);
+});
+
+test("/health with no database is 503 without trying a ping and without an error log", async (t) => {
+  const logged = t.mock.method(console, "error", () => {});
+  const r = await health("/health", { COMMIT: "abc123" });
+  assert.equal(r.status, 503);
+  assert.deepEqual(await r.json(), { ok: false });
+  assert.equal(logged.mock.callCount(), 0);
 });
 
 test("POST /health is 405, and /health/ behaves as /health", async () => {

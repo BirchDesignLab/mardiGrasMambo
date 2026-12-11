@@ -10,9 +10,12 @@ const LIVE_PATHS = new Set(["/sighting", "/sightings", "/parking"]);
 async function handleHealth(request, env) {
   const headers = { "cache-control": "no-store" };
   if (request.method !== "GET") return Response.json({ ok: false, error: "method" }, { status: 405, headers });
+  const store = storeFor(env);
+  if (!store) return Response.json({ ok: false }, { status: 503, headers });
   try {
-    await storeFor(env).ping();
-  } catch {
+    await store.ping();
+  } catch (e) {
+    console.error("health: database ping failed", e);
     return Response.json({ ok: false }, { status: 503, headers });
   }
   return Response.json({ ok: true, commit: env.COMMIT || null }, { headers });
