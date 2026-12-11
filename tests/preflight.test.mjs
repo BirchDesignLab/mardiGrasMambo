@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BASE, sha256, sri } from "../lib/map-files.mjs";
@@ -158,6 +158,21 @@ test("only drawn regions need a map: a manifest band with no drawn route is skip
     assert.equal(r.code, 0, r.text);
     assert.doesNotMatch(r.text, /la-nola/);
     assert.equal(run(dist, { drawn: ["ms-coast", "la-nola"] }).code, 1);
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
+  }
+});
+
+test("a needs row naming a map pack the build does not list does not count as that region's map", () => {
+  const dist = fakeDist({ packs: { "coast-a": PACKS["coast-a"] } });
+  try {
+    const file = join(dist, "build.json");
+    const build = JSON.parse(readFileSync(file, "utf8"));
+    build.needs["s-ghost"] = ["region:la-nola", "map:nola-ghost", "mapcode"];
+    writeFileSync(file, JSON.stringify(build));
+    const r = run(dist);
+    assert.equal(r.code, 1);
+    assert.match(r.text, /error: .*la-nola/);
   } finally {
     rmSync(dist, { recursive: true, force: true });
   }

@@ -50,7 +50,7 @@ export function runPreflight({ dist, manifest, commit, maps = "required", drawn,
   }
   const mapped = new Set();
   for (const needed of Object.values(build.needs ?? {})) {
-    if (needed.some((p) => p.startsWith("map:"))) for (const p of needed) if (p.startsWith("region:")) mapped.add(p.slice("region:".length));
+    if (needed.some((p) => p.startsWith("map:") && Object.hasOwn(packs, p))) for (const p of needed) if (p.startsWith("region:")) mapped.add(p.slice("region:".length));
   }
   for (const id of Object.keys(checkManifest(manifest).bands)) {
     if (drawn && !drawn.includes(id)) continue;

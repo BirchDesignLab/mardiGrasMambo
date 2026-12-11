@@ -619,7 +619,7 @@ test("the committed manifest pins go-pmtiles 1.31.2 for Linux and Windows by has
 // Unpacks the libraries as fakeUnpack does, and the tool archive to the binary it holds.
 const toolUnpack = (calls = [], binary = "pmtiles") => async (file, dir) => {
   calls.push(file);
-  if (file.split(/[\\/]/).at(-2) !== "tool") return fakeUnpack()(file, dir);
+  if (!/[\\/]tool[\\/]pmtiles\.(tar\.gz|zip)$/.test(file)) return fakeUnpack()(file, dir);
   mkdirSync(dir, { recursive: true });
   if (binary) writeFileSync(join(dir, binary), "binary");
 };
@@ -653,7 +653,12 @@ test("fetchMap keeps a tool archive with the right hash and its binary, and unpa
     const again = () => fetchMap(toolArgs(m, cache, { fetch: fakeFetch(toolResponses(m), calls), unpack: toolUnpack(unpacks) }));
     assert.equal(await again(), 0);
     assert.deepEqual(calls, []);
-    assert.ok(!unpacks.some((f) => f.endsWith("pmtiles.tar.gz")));
+    assert.equal(readFileSync(join(cache, "tool", "pmtiles"), "utf8"), "binary");
+    // A binary that differs from the archive's copy is replaced: the build runs it.
+    writeFileSync(join(cache, "tool", "pmtiles"), "swapped");
+    assert.equal(await again(), 0);
+    assert.deepEqual(calls, []);
+    assert.equal(readFileSync(join(cache, "tool", "pmtiles"), "utf8"), "binary");
     rmSync(join(cache, "tool", "pmtiles"));
     assert.equal(await again(), 0);
     assert.deepEqual(calls, [], "the archive is still good, so nothing is downloaded");

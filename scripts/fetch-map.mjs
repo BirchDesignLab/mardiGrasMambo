@@ -124,12 +124,16 @@ export async function fetchMap({ manifest, cache, optional = false, platform = p
     }
   }
 
-  // The tool's archive is checked by hash; its binary is unpacked when the archive is new or the binary is gone.
+  // The tool's archive is checked by hash; its binary is unpacked when the archive is new or the binary is gone,
+  // and otherwise compared with the archive's copy (replaced if it differs), since the build runs it.
   for (const it of items.filter((i) => i.kind === "tool" && !failedPaths.has(i.path))) {
     const dir = join(cache, it.unpackTo);
     const binary = join(dir, it.binary);
     try {
-      if (fetched.has(it.path) || !existsSync(binary)) {
+      if (!fetched.has(it.path) && existsSync(binary)) {
+        await verifyUnpacked(it, dir, [binary]);
+        chmodSync(binary, 0o755);
+      } else {
         await unpack(join(cache, it.path), dir);
         if (!existsSync(binary)) throw new Error(`${it.binary} is missing from ${it.path}`);
         chmodSync(binary, 0o755);
