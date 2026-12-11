@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "notices": [
+    {
+      "id": "nola-rule-setup-2026",
+      "kind": "rule",
+      "region": "la-nola",
+      "season": "2026",
+      "places": ["New Orleans"],
+      "text": "Set up no earlier than four hours before a parade. Chairs, ladders and coolers put out earlier, or blocking an intersection, may be removed by the City.",
+      "sources": ["nola-route-rules-2026"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "nola-rule-ladders-2026",
+      "kind": "rule",
+      "region": "la-nola",
+      "season": "2026",
+      "places": ["New Orleans"],
+      "text": "Ladders: no taller than 6 feet, free-standing, not fastened together, and at least 6 feet back from the curb. Ladders left out overnight are thrown away.",
+      "sources": ["nola-route-rules-2026"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "nola-rule-enclosures-2026",
+      "kind": "rule",
+      "region": "la-nola",
+      "season": "2026",
+      "places": ["New Orleans"],
+      "text": "No tents, canopies, ropes, spray paint or other barriers to claim space. No open flames, gas or diesel generators, scaffolding, platforms or upholstered furniture.",
+      "sources": ["nola-route-rules-2026"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "nola-rule-pets-2026",
+      "kind": "rule",
+      "region": "la-nola",
+      "season": "2026",
+      "places": ["New Orleans"],
+      "text": "No pets on the parade routes, except service animals.",
+      "sources": ["nola-route-rules-2026"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "nola-rule-throwbacks-2026",
+      "kind": "rule",
+      "region": "la-nola",
+      "season": "2026",
+      "places": ["New Orleans"],
+      "text": "Do not throw beads or anything else back at riders. The fine is $250 each time.",
+      "sources": ["nola-safety-2026"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "nola-help-lost-child-2026",
+      "kind": "help",
+      "region": "la-nola",
+      "season": "2026",
+      "places": ["New Orleans"],
+      "text": "If you cannot find your child, tell the nearest police or safety officer. NOPD runs lost-child stations along the route, open from an hour before the first float, with free ID bracelets.",
+      "sources": ["nola-safety-2026"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "nola-help-first-aid-uptown-2026",
+      "kind": "help",
+      "region": "la-nola",
+      "season": "2026",
+      "events": [
+        "krewe-of-oshun",
+        "krewe-of-cleopatra",
+        "krewe-of-pontchartrain",
+        "legion-of-mars",
+        "krewe-of-choctaw",
+        "krewe-of-freret",
+        "sparta-society",
+        "krewe-of-pygmalion",
+        "mystic-krewe-of-femme-fatale",
+        "krewe-of-carrollton",
+        "krewe-of-king-arthur",
+        "krewe-of-druids",
+        "krewe-of-alla",
+        "knights-of-chaos",
+        "knights-of-babylon",
+        "krewe-of-muses",
+        "krewe-of-hermes",
+        "krewe-detat",
+        "krewe-of-morpheus",
+        "krewe-of-iris",
+        "krewe-of-tucks",
+        "krewe-of-okeanos",
+        "krewe-of-mid-city",
+        "krewe-of-thoth",
+        "krewe-of-bacchus",
+        "krewe-of-proteus",
+        "krewe-of-orpheus",
+        "krewe-of-rex",
+        "krewe-of-elks-orleans",
+        "krewe-of-crescent-city"
+      ],
+      "text": "First aid on the Uptown route: Louisiana Ave at St. Charles Ave, St. Andrew St at St. Charles Ave, the Circle at Howard Ave, and Canal St at St. Charles Ave. Open from an hour before the first float.",
+      "sources": ["nola-safety-2026"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "nola-help-first-aid-endymion-2026",
+      "kind": "help",
+      "region": "la-nola",
+      "season": "2026",
+      "events": ["krewe-of-endymion"],
+      "text": "First aid for Endymion: N. Hennessey St at Orleans Ave, Norman C. Francis Pkwy at Canal St, S. Galvez St at Canal St, and the Circle at Howard Ave. Open from an hour before the first float.",
+      "sources": ["nola-safety-2026"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "nola-tow-routes-2024",
+      "kind": "tow",
+      "region": "la-nola",
+      "season": "2024",
+      "places": ["New Orleans"],
+      "text": "No parking along any parade route from two hours before until two hours after the parade. Never park on the neutral ground or alongside its curbs.",
+      "sources": ["nola-parking-2024"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "nola-tow-large-vehicles-2024",
+      "kind": "tow",
+      "region": "la-nola",
+      "season": "2024",
+      "places": ["New Orleans"],
+      "text": "Box trucks, cargo vans, campers, RVs and trailers may not park on public streets within two blocks of a route from four hours before until four hours after a parade.",
+      "sources": ["nola-parking-2024"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "nola-tow-endymion-2024",
+      "kind": "tow",
+      "region": "la-nola",
+      "season": "2024",
+      "events": ["krewe-of-endymion"],
+      "text": "On Endymion's day, no parking on Canal St from S. Carrollton Ave to Tchoupitoulas St, on Tchoupitoulas to Julia St, Julia St, or Convention Center Blvd, from 6 am until two hours after the parade.",
+      "sources": ["nola-parking-2024"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "nola-bus-detours-2026",
+      "kind": "bus",
+      "region": "la-nola",
+      "season": "2026",
+      "places": ["New Orleans"],
+      "text": "St. Charles streetcar detours start four hours before Uptown parades; other streetcar and bus detours start two hours before. They last until the route is cleared. Mardi Gras day runs a weekend schedule.",
+      "sources": ["rta-2026"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "jefferson-bus-detours-2026",
+      "kind": "bus",
+      "region": "la-nola",
+      "season": "2026",
+      "places": ["Metairie", "Kenner"],
+      "text": "JP Transit bus detours start two hours before each parade and end once it has passed.",
+      "sources": ["jp-transit-2026"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "covington-rule-glass-2024",
+      "kind": "rule",
+      "region": "la-nola",
+      "season": "2024",
+      "places": ["Covington"],
+      "text": "No drinking from open glass containers on or near the parade route or in the street.",
+      "sources": ["covington-pd-2024"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "covington-rule-ladders-2024",
+      "kind": "rule",
+      "region": "la-nola",
+      "season": "2024",
+      "places": ["Covington"],
+      "text": "Set ladders back from the curb at least as far as they are tall, and never chain them to poles or to each other. No ladders, chairs or coolers in intersections, on medians or in the street.",
+      "sources": ["covington-pd-2024"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "covington-tow-2024",
+      "kind": "tow",
+      "region": "la-nola",
+      "season": "2024",
+      "places": ["Covington"],
+      "text": "Do not park on the route, in a fire lane, or across a driveway, crosswalk or hydrant. Illegally parked cars can be ticketed and towed.",
+      "sources": ["covington-pd-2024"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "covington-tow-window-2025",
+      "kind": "tow",
+      "region": "la-nola",
+      "season": "2025",
+      "events": ["krewe-of-olympia", "covington-lions-club", "krewe-of-bogue-fayala"],
+      "text": "No parking on the route from 36 hours before the parade until 24 hours after it; cars parked there can be towed. Cars on private property without the owner's permission can be towed too.",
+      "sources": ["covington-pd-olympia-2025", "covington-pd-mardi-gras-day-2025"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "covington-rule-no-parking-streets-2025",
+      "kind": "rule",
+      "region": "la-nola",
+      "season": "2025",
+      "events": ["krewe-of-olympia", "covington-lions-club", "krewe-of-bogue-fayala"],
+      "text": "No street parking on N. Columbia St (E. Boston St to W. 30th Ave), E. Boston St (Jefferson Ave to N. Florida St), and stretches of N. Madison, N. and S. Jackson, S. Harrison and N. and S. Taylor streets near the route.",
+      "sources": ["covington-pd-olympia-2025", "covington-pd-mardi-gras-day-2025"],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "covington-rule-barricades-2025",
+      "kind": "rule",
+      "region": "la-nola",
+      "season": "2025",
+      "events": ["krewe-of-olympia", "covington-lions-club", "krewe-of-bogue-fayala"],
+      "text": "No driving on the route once it closes, and not after the parade until police say it is safe. Stay behind the barricades and do not run into the street for throws.",
+      "sources": ["covington-pd-olympia-2025", "covington-pd-mardi-gras-day-2025"],
+      "checked": "2026-12-10"
+    }
+  ]
+}

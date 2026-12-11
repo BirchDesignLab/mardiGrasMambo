@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "sources": {
+    "visit-mobile-2027": {
+      "name": "Visit Mobile, Mardi Gras schedule (PDF) (2027)",
+      "kind": "tourism",
+      "url": "https://assets.simpleviewinc.com/simpleview/image/upload/v1/clients/mobilebay/Mardi_Gras_Schedule_2027_online_1__91dbe797-fc31-4b45-8195-4ed19008aac4.pdf",
+      "publisher": "visit-mobile"
+    },
+    "mobile-city-2027": {
+      "name": "City of Mobile, Mardi Gras parade schedule (2027)",
+      "kind": "city",
+      "url": "https://storymaps.arcgis.com/stories/aa1969cf3b68462a8676acdfb4839ad4",
+      "publisher": "city-of-mobile"
+    },
+    "mobile-route-a-2027": {
+      "name": "City of Mobile, Mardi Gras Route A map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-a/explore",
+      "publisher": "city-of-mobile"
+    },
+    "mobile-route-b-2027": {
+      "name": "City of Mobile, Mardi Gras Route B map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-b/explore",
+      "publisher": "city-of-mobile"
+    },
+    "mobile-route-c-2027": {
+      "name": "City of Mobile, Mardi Gras Route C map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-c/explore",
+      "publisher": "city-of-mobile"
+    },
+    "mobile-route-d-2027": {
+      "name": "City of Mobile, Mardi Gras Route D map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-d/explore",
+      "publisher": "city-of-mobile"
+    },
+    "mobile-route-e-2027": {
+      "name": "City of Mobile, Mardi Gras Route E map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-e/explore",
+      "publisher": "city-of-mobile"
+    },
+    "mobile-route-f-2027": {
+      "name": "City of Mobile, Mardi Gras Route F map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-f/explore",
+      "publisher": "city-of-mobile"
+    },
+    "mobile-route-g-2027": {
+      "name": "City of Mobile, Mardi Gras Route G map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-g/explore",
+      "publisher": "city-of-mobile"
+    },
+    "mobile-route-h-2027": {
+      "name": "City of Mobile, Mardi Gras Route H map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-h/explore",
+      "publisher": "city-of-mobile"
+    },
+    "mobile-route-i-2027": {
+      "name": "City of Mobile, Mardi Gras Route I map (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-i/explore",
+      "publisher": "city-of-mobile"
+    },
+    "mobile-safety-2026": {
+      "name": "City of Mobile: Mardi Gras rules and safety",
+      "kind": "city",
+      "url": "https://www.cityofmobile.gov/mardi-gras-safety-tips/",
+      "publisher": "city-of-mobile"
+    },
+    "mobile-info-2026": {
+      "name": "City of Mobile: Mardi Gras general information",
+      "kind": "city",
+      "url": "https://www.cityofmobile.gov/mardi-gras-general-information/",
+      "publisher": "city-of-mobile"
+    },
+    "mobile-county-2026": {
+      "name": "Mobile County: Mardi Gras",
+      "kind": "city",
+      "url": "https://www.mobilecountyal.gov/mardi-gras/",
+      "publisher": "mobile-county"
+    },
+    "gulf-shores-city-2026": {
+      "name": "City of Gulf Shores: Mardi Gras Parade",
+      "kind": "city",
+      "url": "https://gulfshoresal.gov/1427/Mardi-Gras-Parade",
+      "publisher": "city-of-gulf-shores"
+    },
+    "gulf-shores-tourism-2027": {
+      "name": "Gulf Shores & Orange Beach Tourism: Mardi Gras",
+      "kind": "tourism",
+      "url": "https://www.gulfshores.com/attraction/mardi-gras/",
+      "publisher": "gulf-shores-orange-beach-tourism"
+    },
+    "bhamnow-2026": {
+      "name": "Bham Now: Mardi Gras 2026 in Alabama",
+      "kind": "news",
+      "url": "https://bhamnow.com/2026/01/09/alabama-mardi-gras-2026-parade-schedules-routes/",
+      "publisher": "bham-now"
+    },
+    "orange-beach-city-2027": {
+      "name": "City of Orange Beach: Mardi Gras parades (2027)",
+      "kind": "city",
+      "url": "https://orangebeachal.gov/427/Mardi-Gras",
+      "publisher": "city-of-orange-beach"
+    }
+  }
+}

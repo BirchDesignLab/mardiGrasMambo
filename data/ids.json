@@ -1,0 +1,2250 @@
+{
+  "version": 1,
+  "ids": [
+    {
+      "kind": "group",
+      "id": "abita-push-mow",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "group",
+      "id": "biloxi-childrens",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "biloxi-main",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "chalmette-nemesis",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "group",
+      "id": "covington-mardi-gras-day",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "group",
+      "id": "covington-olympia",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "group",
+      "id": "daphne-main",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "group",
+      "id": "diamondhead",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "gautier",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "gemini",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "gulf-shores",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "group",
+      "id": "jcca",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "jeep-a-gras",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "group",
+      "id": "jefferson-kenner",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "group",
+      "id": "jefferson-metairie",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "group",
+      "id": "krewe-of-kids",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "little-rascals",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "lizana",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "group",
+      "id": "long-beach",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "mobile-route-a",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "mobile-route-b",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "mobile-route-c",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "mobile-route-d",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "mobile-route-e",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "mobile-route-f",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "mobile-route-g",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "mobile-route-h",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "mobile-route-i",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "moss-point-main",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "nereids",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "nola-central-city",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "nola-mid-city",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "nola-uptown-a",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "nola-uptown-b",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "nola-uptown-c",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "nola-uptown-d",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "nola-uptown-e",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "nola-uptown-f",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "nola-uptown-g",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "group",
+      "id": "north-bay",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "os-downtown",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "pawseidon",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "pine-island",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "real-people",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "seahorse",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "second-liners",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "second-street",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "slidell-gause",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "group",
+      "id": "slidell-poseidon",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "group",
+      "id": "slidell-selene",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "group",
+      "id": "st-pauls",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "biloxi-closure-gcca-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "biloxi-closure-neptune-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "biloxi-closure-second-liners-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "biloxi-help-lost-child-2026",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "notice",
+      "id": "biloxi-help-medical-2026",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "notice",
+      "id": "biloxi-help-restrooms-2026",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "notice",
+      "id": "biloxi-rule-animals-2026",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "notice",
+      "id": "biloxi-rule-barricades-2026",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "notice",
+      "id": "biloxi-rule-glass-2026",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "notice",
+      "id": "biloxi-rule-under-21-2026",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "notice",
+      "id": "biloxi-tow-routes-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "biloxi-tow-tracks-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "covington-rule-barricades-2025",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "covington-rule-glass-2024",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "covington-rule-ladders-2024",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "covington-rule-no-parking-streets-2025",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "covington-tow-2024",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "covington-tow-window-2025",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "cta-biloxi-childrens-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "cta-gcca-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "cta-gemini-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "cta-neptune-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "cta-north-bay-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "cta-os-day-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "cta-os-night-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "cta-second-street-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "gautier-closure-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "gulf-shores-closure-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "jefferson-bus-detours-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "mobile-help-lost-child-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "mobile-help-police-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "mobile-help-snasy-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "mobile-rule-barricades-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "mobile-rule-carts-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "mobile-rule-glass-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "mobile-rule-pets-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "mobile-rule-silly-string-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "mobile-tow-bayou-scott-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "mobile-tow-impound-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "mobile-tow-signs-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "nola-bus-detours-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "nola-help-first-aid-endymion-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "nola-help-first-aid-uptown-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "nola-help-lost-child-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "nola-rule-enclosures-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "nola-rule-ladders-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "nola-rule-pets-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "nola-rule-setup-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "nola-rule-throwbacks-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "nola-tow-endymion-2024",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "nola-tow-large-vehicles-2024",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "nola-tow-routes-2024",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "orange-beach-closure-city-parade-2027",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "orange-beach-closure-mystics-2027",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "os-closure-night-2024",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "os-closure-night-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "os-rule-barricades-2024",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "notice",
+      "id": "os-tow-night-2024",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "os-tow-night-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "pascagoula-closure-jcca-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "st-pauls-closure-news-2024",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "st-pauls-closure-organiser",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "st-pauls-tow-news-2024",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "notice",
+      "id": "st-pauls-tow-organiser",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "apollos-mystic-ladies",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "carnival-association-of-long-beach",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "city-of-biloxi",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "city-of-gulf-shores",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "city-of-orange-beach",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "city-of-pascagoula",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "fort-morgan-parading-society",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "gautier-mens-club",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "gulf-coast-carnival-association",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "jackson-county-carnival-association",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "knights-of-ecor-rouge",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-de-la-dauphine",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-of-diamondhead",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-of-gemini",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-of-goats",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-of-kids",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-of-mullet-mates",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-of-neptune",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-of-nereids",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-of-pawseidon",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-of-real-people",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-of-shoe-be-boozie",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-of-sparta",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "krewe-unique",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "lizana-carnival-association",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "loyal-order-of-the-firetruck",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "lulus",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "maids-of-jubilee",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "massacre-island-secret-society",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "mystic-krewe-of-pine-island",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "mystic-krewe-of-the-seahorse",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "mystic-mutts-of-revelry",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "mystics-of-pleasure",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "north-bay-area-mardi-gras-association",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "ocean-springs-carnival-association",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "ocean-springs-elks-lodge",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "order-of-mystic-magnolias",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "prichard-carnival-association",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "second-liners-mardi-gras-club",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "second-street-social-club",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "shadow-barons",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "organiser",
+      "id": "st-pauls-carnival-association",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "organiser",
+      "id": "the-wharf",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "bham-now",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "biloxi-second-liners",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "publisher",
+      "id": "breaking-travel-news",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "publisher",
+      "id": "carnival-association-of-long-beach",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "city-of-biloxi",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "city-of-covington",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "city-of-diamondhead",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "city-of-gulf-shores",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "city-of-mobile",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "publisher",
+      "id": "city-of-ocean-springs",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "city-of-orange-beach",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "coast-transit-authority",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "coastal-mississippi",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "gazebo-gazette",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "gulf-coast-carnival-association",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "gulf-coast-weekend",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "gulf-shores-orange-beach-tourism",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "jefferson-parish",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "jp-transit",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-neptune",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-nereids",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-shoe-be-boozie",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "publisher",
+      "id": "mardigrasneworleans-com",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "mobile-county",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "new-orleans-and-company",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "publisher",
+      "id": "new-orleans-city-council",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "publisher",
+      "id": "new-orleans-rta",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "nola-ready",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "ocean-springs-carnival-association",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "st-bernard-sheriff",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "st-pauls-carnival-association",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "visit-jefferson-parish",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "visit-mobile",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "publisher",
+      "id": "visit-the-northshore",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "wafb",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "wlox",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "wxxv",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "region",
+      "id": "al-mobile",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "region",
+      "id": "la-nola",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "region",
+      "id": "ms-coast",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "apollos-mystic-ladies",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "barkloxi",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "bayport-parading-society",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "biloxi-childrens",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "bogue-falaya-second-line",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "comic-cowboys",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "conde-cavaliers",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "conde-explorers",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "covington-lions-club",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "crewe-of-columbus",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "dauphin-island-peoples-parade",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "diamondhead",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "floral",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "foley-mardi-gras",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "fools-of-misrule",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "fort-morgan-parading-society",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "funky-uptown-krewe",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "gautier",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "gcca",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "gemini",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "gulf-shores-mardi-gras",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "infant-mystics",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "jcca",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "jeep-a-gras",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "joe-cain-marchers",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "joe-cain-society",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "joy-of-life",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "king-elexis-i-motorcade",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "king-felix-iii",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "king-felix-iii-and-floral",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "knights-of-babylon",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "knights-of-chaos",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "knights-of-ecor-rouge",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "knights-of-mobile",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "knights-of-nemesis",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "knights-of-revelry",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-boheme",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-de-la-dauphine",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-de-secondline",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-detat",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-du-vieux",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-mosaique",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-alla",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-antheia",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-argus",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-athena",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-atlas",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-bacchus",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-barkus",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-bilge",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-bogue-fayala",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-bosom-buddies",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-bush",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-carrollton",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-centurions",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-chahta",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-chewbacchus",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-choctaw",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-cleopatra",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-cork",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-crescent-city",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-dionysus",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-druids",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-elks-jeffersonians",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-elks-orleans",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-endymion",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-eve",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-excalibur",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-folsom",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-freret",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-goats",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-hermes",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-iris",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-isis",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-joan-of-arc",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-kids",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-king-arthur",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-little-rascals",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-marry-mates",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-mid-city",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-mona-lisa-and-moonpie",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-morpheus",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-mullet-mates",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-muses",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-nandi",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-nefertiti",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-okeanos",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-olympia",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-orpheus",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-oshun",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-pontchartrain",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-poseidon",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-proteus",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-push-mow",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-pygmalion",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-rex",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-saint-jude",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-selene",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-sparta-saraland",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-symphony",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-tchefuncte",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-thoth",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-titans",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-tucks",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-zulu",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-unique",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "krewedelusion",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "le-krewe-de-bienville",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "legion-of-mars",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "little-rascals",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "lizana",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "long-beach",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "loyal-order-of-the-firetruck",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "lulus-boat-parade",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "magical-krewe-of-mad-hatters",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "maids-of-jubilee",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "maids-of-mirth",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "mamga-mammoth",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "mande-kings-day",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "mardi-gras-in-olde-towne",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "massacre-island-secret-society",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "mlk-business-and-civic-organization",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "mlk-monday-mystics",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "mobile-mystical-friends",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "mobile-mystical-ladies",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "mobile-mystical-revelers",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "mobile-mystics",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "moonpies-on-main",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "moss-point-kings",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "mystic-dj-riders",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "mystic-krewe-of-femme-fatale",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "mystic-krewe-of-mardi-paws",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "mystic-krewe-of-music",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "mystic-mutts-of-revelry",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "mystic-stripers-society",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "mystics-of-pleasure",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "mystics-of-time",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "neptune",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "neptunes-daughters",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "nereids",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "nomtoc",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "north-bay",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "northside-merchants",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "orange-beach-mardi-gras",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-angels",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-athena",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-butterfly-maidens",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-doves",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-inca",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-isis",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-kahos",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-lashes",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-many-faces",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-mystic-magnolias",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-myths",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-olympia",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-polka-dots",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-venus",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "os-elks",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "os-night",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "pawseidon",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "pearl-river-lions",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "pharaohs",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "phunny-phorty-phellows",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "pine-island",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "prichard-carnival-association",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "real-people",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "seahorse",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "second-liners",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "second-street",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "shadow-barons",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "shoe-be-boozie",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "societe-des-champs-elysee",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "sparta-society",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "st-pauls",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "st-tammany-kids-krewe",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "series",
+      "id": "tit-rex",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "bhamnow-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "biloxi-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "biloxi-safety-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "calb-parade",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "chandygras",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "cm-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "cm-shoe-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "cmt-2027-season",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "covington-pd-2024",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "covington-pd-mardi-gras-day-2025",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "covington-pd-olympia-2025",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "cta-maps-2025",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "cta-maps-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "cta-notice-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "diamondhead-city",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "diamondhead-route-map",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "gazebo-kids-2025",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "gcw-2024",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "gcw-pawseidon-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "gcw-real-people-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "gcw-seahorse-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "gulf-shores-city-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "gulf-shores-tourism-2027",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "jp-transit-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-poseidon-route-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-push-mow-route-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-selene-route-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-slidell-route-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-city-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-county-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-info-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-route-a-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-route-b-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-route-c-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-route-d-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-route-e-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-route-f-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-route-g-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-route-h-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-route-i-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-safety-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "msgcca",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "neptune-site",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "nereids-site",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "neworleans-com-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "nola-council-2026",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "nola-parking-2024",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "nola-route-rules-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "nola-safety-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "northshore-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "orange-beach-city-2027",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "os-city-2024",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "oscarnival",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "rta-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "sbso-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "second-liners-site",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "shoebeboozie",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "st-pauls-parking",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "st-pauls-route",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "visit-jefferson-routes-2025",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "visit-mobile-2027",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "wafb-2026",
+      "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "wlox-2023",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "wlox-2024",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "wlox-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "wlox-kids-2022",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "wxxv-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "wxxv-gautier-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "wxxv-jcca-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "wxxv-jeep-2022",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "wxxv-jeep-2026",
+      "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "wxxv-os-night-2026",
+      "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "wxxv-shoe-2026",
+      "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "wxxv-st-pauls-2024",
+      "appeared": "2026-11-23"
+    }
+  ]
+}

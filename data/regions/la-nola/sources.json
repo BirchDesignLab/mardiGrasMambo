@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "sources": {
+    "neworleans-com-2027": {
+      "name": "New Orleans & Company, parade schedule (2027)",
+      "kind": "tourism",
+      "url": "https://www.neworleans.com/events/holidays-seasonal/mardi-gras/mardi-gras-parade-schedule",
+      "publisher": "new-orleans-and-company"
+    },
+    "nola-council-2026": {
+      "name": "New Orleans City Council, Carnival parade order (2026)",
+      "kind": "city",
+      "url": "https://council.nola.gov/news/january-2026/city-council-shares-important-information-regardin/",
+      "publisher": "new-orleans-city-council"
+    },
+    "nola-route-rules-2026": {
+      "name": "NOLA Ready: along the route",
+      "kind": "city",
+      "url": "https://ready.nola.gov/mardi-gras/what-to-bring/",
+      "publisher": "nola-ready"
+    },
+    "nola-safety-2026": {
+      "name": "NOLA Ready: safety and first aid",
+      "kind": "city",
+      "url": "https://ready.nola.gov/mardi-gras/safety-first-aid/",
+      "publisher": "nola-ready"
+    },
+    "nola-parking-2024": {
+      "name": "NOLA Ready: Mardi Gras parking",
+      "kind": "city",
+      "url": "https://ready.nola.gov/mardi-gras/transportation/",
+      "publisher": "nola-ready"
+    },
+    "rta-2026": {
+      "name": "New Orleans RTA: Mardi Gras guide 2026",
+      "kind": "transit",
+      "url": "https://www.norta.com/RTA/media/Special-Pages/Mard-Gras-26/Mardi-Gras-Guide-2026.pdf",
+      "publisher": "new-orleans-rta"
+    },
+    "jp-transit-2026": {
+      "name": "JP Transit: Mardi Gras 2026",
+      "kind": "transit",
+      "url": "https://jptransit.org/news/mardi-gras-2026/",
+      "publisher": "jp-transit"
+    },
+    "northshore-2026": {
+      "name": "Visit The Northshore: 2026 Mardi Gras parade schedule",
+      "kind": "tourism",
+      "url": "https://www.visitthenorthshore.com/articles/post/visit-the-northshore-announces-2026-mardi-gras-parade-schedule/",
+      "publisher": "visit-the-northshore"
+    },
+    "sbso-2026": {
+      "name": "St. Bernard Parish Sheriff's Office: Nemesis parade",
+      "kind": "city",
+      "url": "https://sbso.org/sbso-to-provide-deputies-along-parade-route-live-social-media-updates-the-st-bernard-sheriffs/",
+      "publisher": "st-bernard-sheriff"
+    },
+    "covington-pd-2024": {
+      "name": "Covington Police: Mardi Gras safety tips",
+      "kind": "city",
+      "url": "https://www.covla.com/?p=13081",
+      "publisher": "city-of-covington"
+    },
+    "visit-jefferson-routes-2025": {
+      "name": "Visit Jefferson Parish: Mardi Gras parade routes",
+      "kind": "tourism",
+      "url": "https://www.visitjeffersonparish.com/events/festivals/mardi-gras/mardi-gras-parade-routes/",
+      "publisher": "visit-jefferson-parish"
+    },
+    "wafb-2026": {
+      "name": "WAFB: 2026 Mardi Gras parade schedule",
+      "kind": "news",
+      "url": "https://www.wafb.com/2026/01/06/2026-mardi-gras-parade-schedule-routes-times/",
+      "publisher": "wafb"
+    },
+    "mgno-slidell-route-2026": {
+      "name": "MardiGrasNewOrleans.com: Krewe of Titans parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-titans",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "mgno-poseidon-route-2026": {
+      "name": "MardiGrasNewOrleans.com: Krewe of Poseidon parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-poseidon",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "mgno-selene-route-2026": {
+      "name": "MardiGrasNewOrleans.com: Krewe of Selene parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-selene",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "mgno-push-mow-route-2026": {
+      "name": "MardiGrasNewOrleans.com: Krewe of Push Mow parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-push-mow",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "covington-pd-olympia-2025": {
+      "name": "Covington Police: Krewe of Olympia parade route and safety information (2025)",
+      "kind": "city",
+      "url": "https://www.covla.com/?p=14907",
+      "publisher": "city-of-covington"
+    },
+    "covington-pd-mardi-gras-day-2025": {
+      "name": "Covington Police: Carnival in Covington parade route and safety information (2025)",
+      "kind": "city",
+      "url": "https://www.covla.com/news-from-cpd/carnival-in-covington-mardi-gras-parade-route-and-safety-information/",
+      "publisher": "city-of-covington"
+    }
+  }
+}
