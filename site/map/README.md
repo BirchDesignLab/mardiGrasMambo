@@ -1,6 +1,6 @@
 # The map
 
-The page draws each route on an offline map: one file of vector tiles for a band around every traced route, saved on the phone after the first visit's core files. Without the map files below, `npm run build` still works and the page shows routes in words only. Most changes do not need the map.
+The page draws each route on an offline map. The build cuts one small file of vector tiles per route group (the routes a parade follows) from its region's map source, and a phone saves only the maps of the parades it opens or saves for the day. Without the map sources below, `npm run build` still works and the page shows routes in words only. Most changes do not need the map.
 
 ## What is in this folder
 
@@ -17,9 +17,9 @@ The code the map runs on is not committed. Its licence text names individuals, a
 | PMTiles, the reader for the single-file map | 4.5.0 | BSD-3-Clause |
 | Noto Sans Regular as map glyph files, from the Protomaps basemap assets | fetched Mon, Nov 23, 2026 | SIL Open Font License 1.1 |
 
-The map files are not committed either. They are cut from the Protomaps daily build of OpenStreetMap data. Map data: (c) OpenStreetMap contributors, Open Database License.
+The map sources are not committed either. Each region's source is a band around its traced routes, cut from the Protomaps daily build of OpenStreetMap data. Map data: (c) OpenStreetMap contributors, Open Database License.
 
-`data/map-files.json` pins all of it by hash: each region's map file and the glyph files are assets of a GitHub release on this repository, and the map library and tile reader come from the npm registry at the versions above.
+`data/map-files.json` pins all of it by hash: each region's map source and the glyph files are assets of a GitHub release on this repository, and the map library and tile reader come from the npm registry at the versions above.
 
 ## Set up the map on a fresh machine
 
@@ -27,18 +27,22 @@ The map files are not committed either. They are cut from the Protomaps daily bu
 node scripts/fetch-map.mjs
 ```
 
-It downloads each region's map file and the glyphs from the release named in `data/map-files.json`, and the map library and tile reader from npm, checks each against its hash in that file, and writes `.cache/map/` at the repository root, which git ignores. A file already there with the right hash is kept. A map file or glyph there with a different hash (a fresh cut not yet released) is moved aside to `<file>.replaced-<date>-<time>`, never deleted. `npm run build` then includes the map; it uses a map file only when its hash matches `data/map-files.json`, and stops on one that does not.
+It downloads each region's map source and the glyphs from the release named in `data/map-files.json`, and the map library and tile reader from npm, checks each against its hash in that file, and writes `.cache/map/` at the repository root, which git ignores. A file already there with the right hash is kept. A source or glyph there with a different hash (a fresh cut not yet released) is moved aside to `<file>.replaced-<date>-<time>`, never deleted. `npm run build` then cuts the maps; it uses a source only when its hash matches `data/map-files.json`, and stops on one that does not.
 
-## Cutting a new map
+## What the build cuts
 
-Cut the map again after tracing changes a route, so the band covers it: the build fails when a traced route leaves its region's map. Everything goes under `.cache/map/`.
+For each route group, the build takes the tiles of the region's source that lie inside the group's route box (the box of its traced routes plus a margin), from zoom 11 to 14, and writes `map/g/<group>.<hash8>.pmtiles`. The page draws deeper zooms by enlarging zoom 14 up to zoom 18, so the file stays small. A map's name carries a hash of its bytes, so it can be cached for a year, and `build.json` lists it with its hash and size. The build also checks each map's header against its box and zoom range.
+
+## Recutting a region's source
+
+Recut a source only when a traced route leaves its band: the build fails and names the route. Everything goes under `.cache/map/`.
 
 1. **The map-cutting tool.** Download the go-pmtiles release for your system from the protomaps/go-pmtiles releases page on GitHub (1.31.2 was used) and unzip it into `.cache/map/tool/`, so the program is `.cache/map/tool/pmtiles` (`pmtiles.exe` on Windows).
 2. **The library, tile reader and glyphs:** `node scripts/fetch-map.mjs`. **The style generator:** in `.cache/map/npm/`, run `npm pack @protomaps/basemaps@5.7.2` and unpack the archive into `protomaps-basemaps-5.7.2/`, so its files end up in `.cache/map/npm/protomaps-basemaps-5.7.2/package/`. Nothing is installed; the files are only copied from.
 3. **Prepare the library and styles:** `node scripts/build-map-assets.mjs`. This writes `.cache/map/vendor/` and the two style files here.
-4. **Cut the map:** `node scripts/build-map-extract.mjs <build> --region <id>`, where `<build>` is a Protomaps daily build name such as `20261123`. It reads only the tiles it needs over the network and writes `.cache/map/band/region-<id>-z15.pmtiles` (about 9 MB for the Coast's routes) and its band, `region-<id>.geojson`. For a region with no traced routes yet, add `--box south,west,north,east`.
+4. **Cut the map:** `node scripts/build-map-extract.mjs <build> --region <id>`, where `<build>` is a Protomaps daily build name such as `20261123`. It reads only the tiles it needs over the network and writes `.cache/map/band/region-<id>-z15.pmtiles` and its band, `region-<id>.geojson`. For a region with no traced routes yet, add `--box south,west,north,east`.
 5. **List the files:** `node scripts/maps/release-maps.mjs --tag maps-YYYY-MM-DD --build <region>=<build>,...`, naming the build each region was cut from. It rewrites `data/map-files.json` (each file's size and SHA-256, each region's boxes, the npm integrity of the library and reader), writes the release notes to `.cache/map/release-notes.md`, and prints the `gh release create` command that publishes the release.
 6. **Publish the release:** run that command, or the same script with `--upload`. A release is public: publish only with the maintainer's yes.
-7. **Open a pull request** with the new `data/map-files.json`. `npm run build` includes the new map on this machine once step 5 has run.
+7. **Open a pull request** with the new `data/map-files.json`. `npm run build` cuts maps from the new source on this machine once step 5 has run.
 
 To move to newer library versions, change `MAP_LIBS` in `lib/map-vendor.mjs`, fetch and run `scripts/build-map-assets.mjs` and the tests, look at the map in a browser, then list and publish as in steps 5 to 7.

@@ -31,7 +31,7 @@ flowchart LR
   end
 
   subgraph onphone["On the phone"]
-    sw["service worker<br/>saves core, then map"]
+    sw["service worker<br/>saves packs"]
     page["the page<br/>works with no signal"]
     sw --> page
   end
@@ -71,14 +71,25 @@ The build copies only the modules the browser needs, and refuses to build if one
 
 ## Working with no signal
 
-The first visit installs a service worker. It saves two groups of files:
+The first visit installs a service worker. What a phone saves is split into packs, each listed in `build.json` with every file's SHA-256 hash and size:
 
-1. **The core**: the page, the styles, the browser modules and the data. Small, with a 150 KB gzipped budget that CI enforces. The build drops comment-only lines from the browser code and thins the route lines to within a metre; the files in the repo keep both. Saved in one go, so the page works offline as soon as this finishes.
-2. **The extras**: the map file (about 7 MB) and the code that draws it. Saved one by one after the core, so a signal that drops part way through a large file cannot stop the core install. Each extra is listed with a SHA-256 hash, so a map that did not change between versions is carried over instead of downloaded again.
+1. **The core**: the page, the styles, the browser modules, the fonts and the icons. Small, with a 150 KB gzipped budget that CI enforces. The build drops comment-only lines from the browser code; the files in the repo keep them. Always saved, so the page opens with no signal.
+2. **A region's data**: its parades, routes, drive times and notices. Saved when a visitor picks the region.
+3. **One route group's map**: a small file of vector tiles cut from the region's map source by the build, fenced to that group's route box. Saved when a parade that needs it is opened, or with Save my day. Several parades on one route share one map.
+4. **The map drawing code**: saved with the first map and removed with the last.
+5. **Admin**: saved only on a maintainer's device.
 
-A new version installs beside the old one and waits. It takes over only when you tap Reload, or when every tab of the old version has closed. The page never changes under your thumb.
+The page caches nothing on its own. It asks the worker to save a pack, and the worker saves it, checks each file against its hash, and records it in the saved set. An update installs only when every file of the core and of every saved pack has arrived and passed its hash check; otherwise the old version keeps running and the update is tried again later. A phone keeps what it saved, and only that.
 
-If a build has no map file, the page knows (the build says so in `build.json`) and shows routes in words only. It does not ask for a map it does not have.
+A new version installs beside the old one and waits. The page says when a newer parade list is ready. It takes over at the next cold start of the page, or when you tap Switch now. The page never changes under your thumb.
+
+For each parade, the day page and Today, a ready check reads the saved files and their hashes and shows one of six states: cannot save (the browser will not keep a copy, such as an in-app browser), saving, not saved, stale (a newer list exists and no complete copy of it is waiting), at risk (saved, but iPhone Safari in a tab clears saved pages after a week without a visit), or ready, with the date of the parade list. Sightings, parking reports and the report form need a signal and are never counted as ready.
+
+Saved on this phone lists what is saved, with a Remove button for each and the storage the phone reports. The page asks the browser to keep its storage after the first save the visitor chooses, and shows the answer. After the first save it also invites adding the page to the Home Screen (the Share menu on iPhone, the install prompt or browser menu on Android). It asks at most three times, waits two weeks after a no, and never asks again once installed.
+
+CI runs an offline drill on every change: it saves a parade, updates, goes offline, restarts the browser and reopens, and checks that a failed install leaves the saved copy untouched. [offline-drill.md](offline-drill.md) is the matching drill to run by hand on an iPhone.
+
+If a route group has no map, the page knows (the build says so in `build.json`) and shows that route in words only. It does not ask for a map it does not have.
 
 The two web fonts (small woff2 files in `site/fonts/`, with their licences, cut down to the letters the page sets) are part of the core. A build without them uses system fonts.
 
@@ -166,7 +177,7 @@ The page code names no place. To run it for another carnival region:
 | The street extract, one per region (`.cache/osm/streets-<region>.json`) | `scripts/build-street-extract.mjs` writes it; tracing and `find-streets --region` read it |
 | Calendar time zone rules, if not US Central | `ZONES` in `lib/ics.mjs` (the build fails with a clear message if the zone is missing) |
 | Sun position time zone, if not US Central | `centralMoment` in `lib/sun.mjs`, which assumes US Central time today |
-| The offline map | Run `scripts/build-map-extract.mjs <build> --region <id>` after tracing; it cuts a band around that region's routes into `.cache/map/band/region-<id>-z15.pmtiles` |
+| The offline map | Nothing, unless a traced route leaves the region's map source: the build says so, and `scripts/build-map-extract.mjs <build> --region <id>` recuts that source (`.cache/map/band/region-<id>-z15.pmtiles`). The build cuts each route group's map from it |
 
 Boxed-in streets and places to sit need no change: they read the area around the traced routes themselves.
 
@@ -181,7 +192,7 @@ Boxed-in streets and places to sit need no change: they read the area around the
 | `data/routes/` | The traced lines, with boxed-in streets and places to sit. Generated; do not edit by hand. |
 | `data/drive-times.json` | Road distance and driving time between parade towns. Generated. |
 | `lib/` | The logic, as pure modules: dates, the view model, the screens as HTML text, offline helpers, map data, tracing, sun, distances, the report rules, the checkers. |
-| `site/` | The page shell, styles, service worker and map glue. |
+| `site/` | The page shell, styles, service worker, the offline code and map glue. |
 | `worker/` | The report service, its own small project. |
 | `scripts/` | Build, check, trace and serve tools, plus dated one-off scripts kept as a record. See [scripts/README.md](../scripts/README.md). |
 | `tests/` | Tests for all of the above, run with `npm test`. |
