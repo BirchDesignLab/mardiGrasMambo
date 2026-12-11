@@ -130,6 +130,8 @@ test("readHealthSnapshot: null for a missing, broken or foreign comment", () => 
   assert.equal(readHealthSnapshot(`<!-- source-watch-snapshot {"sources":{}} -->`), null);
   assert.equal(readHealthSnapshot(`${HEALTH_START} {"version":2,"rows":[]} ${HEALTH_END}`), null);
   assert.equal(readHealthSnapshot(`${HEALTH_START} {"version":1} ${HEALTH_END}`), null);
+  assert.equal(readHealthSnapshot(`${HEALTH_START} {"version":1,"rows":[null]} ${HEALTH_END}`), null);
+  assert.equal(readHealthSnapshot(`${HEALTH_START} {"version":1,"rows":[{"state":"read"}]} ${HEALTH_END}`), null);
 });
 
 test("findHealthIssue: the oldest open labelled issue and its snapshot", async () => {
@@ -139,6 +141,15 @@ test("findHealthIssue: the oldest open labelled issue and its snapshot", async (
   assert.equal(found.ok, true);
   assert.equal(found.issue.number, 4);
   assert.equal(found.previous.at, "2026-12-03");
+});
+
+test("findHealthIssue: with a title, a labelled issue under another title is left alone", async () => {
+  const filed = { number: 3, title: "Something a person filed", body: "" };
+  const gh = async () => [filed, { number: 7, title: "Season data: source health", body: "" }];
+  const found = await findHealthIssue(gh, { label: "season-data", title: "Season data: source health", warn: () => assert.fail("no warning") });
+  assert.equal(found.issue.number, 7);
+  const none = await findHealthIssue(async () => [filed], { label: "season-data", title: "Season data: source health", warn: () => {} });
+  assert.equal(none.issue, null);
 });
 
 test("findHealthIssue: a failing issues API warns once and gives no issue and no previous", async () => {

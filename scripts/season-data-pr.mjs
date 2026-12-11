@@ -120,7 +120,7 @@ const warn = (line) => console.error(line);
 if (github) {
   if (!process.env.GITHUB_TOKEN || !process.env.GITHUB_REPOSITORY) fail("--github needs GITHUB_TOKEN and GITHUB_REPOSITORY");
   if (dryRun) console.error("--github with --dry-run: the health issue is read, not written.");
-  ({ ok: issueKnown, issue, previous } = await findHealthIssue(gh, { label: LABEL, warn }));
+  ({ ok: issueKnown, issue, previous } = await findHealthIssue(gh, { label: LABEL, title: TITLE, warn }));
 } else if (existsSync(HEALTH_FILE)) {
   try {
     const saved = JSON.parse(readText(HEALTH_FILE));

@@ -60,13 +60,19 @@ test("findPages: deduped with the fragment stripped, current pages left out, at 
   assert.deepEqual(found, ["a", "c", "d", "e", "f"].map((x) => `https://www.news.example/p/parade-2027-${x}/`));
 });
 
+test("findPages: a current page is left out whatever its scheme, www. or trailing slash", () => {
+  const html = page([["/p/parade-2027-a/", "A"], ["/p/parade-2027-b", "B"]]);
+  const current = ["http://news.example/p/parade-2027-a", "https://news.example/p/parade-2027-b/"];
+  assert.deepEqual(findPages(html, opts({ current })), []);
+});
+
 test("findPages: pdf keeps only links whose path ends .pdf", () => {
   const html = page([["/files/Parade_Schedule_2027.pdf?v=3", "Schedule"], ["/events/parade-2027/", "Events"], ["/files/Parade_2027.PDF", "Upper"]]);
   assert.deepEqual(findPages(html, opts({ pdf: true })), ["https://www.news.example/files/Parade_Schedule_2027.pdf?v=3", "https://www.news.example/files/Parade_2027.PDF"]);
 });
 
 test("findPages: mailto, javascript and # links are ignored; a page with nothing gives []", () => {
-  const html = page([["mailto:newsdesk?subject=parade 2027", "Mardi Gras 2027 tips"], ["javascript:void(0)", "Mardi Gras 2027"], ["#parade-2027", "Mardi Gras 2027"]]);
+  const html = page([["mailto:newsdesk?subject=parade 2027","Mardi Gras 2027 tips"], ["javascript:void(0)", "Mardi Gras 2027"], ["#parade-2027", "Mardi Gras 2027"]]);
   assert.deepEqual(findPages(html, opts()), []);
   assert.deepEqual(findPages("", opts()), []);
   assert.deepEqual(findPages("<p>No links at all, parade 2027.</p>", opts()), []);
