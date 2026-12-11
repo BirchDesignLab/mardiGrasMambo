@@ -155,6 +155,17 @@ test("addRun on another date where a confirmed run exists is refused unless the 
   ]);
 });
 
+test("addRun moves a confirmed postponed run to its new date", () => {
+  const postponed = run({ date: null, time: null, state: "postponed", movedFrom: "2027-02-08", checked: "2026-12-01" });
+  const events = EVENTS().map((s) => (s.id === "krewe-of-done" ? series("krewe-of-done", -1, { "2027": { runs: [postponed] } }) : s));
+  const ask = { series: "krewe-of-done", date: "2027-02-20", source: "made-up-org", checked: "2026-12-11", at: AT };
+  assert.throws(() => addRun(events, SOURCES, ask), /confirmed run on 2027-02-08.*--state moved --moved-from 2027-02-08/);
+  const out = addRun(events, SOURCES, { ...ask, state: "moved", movedFrom: "2027-02-08" });
+  assert.deepEqual(writtenRuns(pick(out.events, "krewe-of-done"), "2027"), [
+    { date: "2027-02-20", time: null, evidence: "confirmed", state: "moved", movedFrom: "2027-02-08", sources: ["made-up-org"], checked: "2026-12-11" },
+  ]);
+});
+
 test("addRun refuses a state other than scheduled with no checked date", () => {
   assert.throws(() => addRun(EVENTS(), SOURCES, { series: "krewe-of-done", date: "2027-02-08", state: "cancelled", source: "made-up-org", at: AT }), /cancelled run needs a checked date/);
 });
