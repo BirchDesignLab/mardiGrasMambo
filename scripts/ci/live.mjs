@@ -14,6 +14,9 @@
 // 6. With the map in the build: sightings and parking reach the map at once. Skipped without it.
 // 7. The clock: a page left open moves to the next day at midnight, and on resume; a newer version
 //    served after the first load shows the update bar on the next resume.
+// 8. Same-day statuses: with the flag turned on for this device only, and the backend set to this
+//    check's own page server, a canned status reply shows as a line with its source and age, and a
+//    cancelled status takes the sighting buttons away. Without the device copy nothing is asked.
 //
 // Build first: npm run build
 //   node scripts/ci/live.mjs            (CHROME=path to pick the browser)
@@ -33,7 +36,8 @@ const dist = resolve(root, "dist");
 const PARADE = "gcca";
 const SEASON = "2027";
 // The parade's own date from the data, so a date the weekly update moves cannot break this check.
-const DATE = runs(flat(readModel(root)).events.find((e) => e.id === PARADE), SEASON)[0].date;
+const SERIES = flat(readModel(root)).events.find((e) => e.id === PARADE);
+const DATE = runs(SERIES, SEASON)[0].date;
 const ON_ROUTE = { latitude: 30.39716, longitude: -88.88715, accuracy: 8 };
 const PHONE = { w: 390, h: 844, dpr: 3 };
 const build = JSON.parse(readFileSync(join(dist, "build.json"), "utf8"));
@@ -43,6 +47,8 @@ const hasMap = build.map === true;
 // ---- the page server: dist/ as built, with "live" set to whatever this run needs ----
 let liveAddress = null;
 let servedVersion = null; // when set, build.json answers with this version (section 7)
+let statusReply = null; // when set, /v1/status answers with it (section 8)
+const statusAsks = []; // every address asked at /v1/status, with its query
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json; charset=utf-8", ".svg": "image/svg+xml" };
 const page = createServer((req, res) => {
   let rel;
@@ -51,6 +57,12 @@ const page = createServer((req, res) => {
   const headers = (file) => ({ "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
   if (rel === "/data/edition.json") {
     res.writeHead(200, headers(rel)).end(JSON.stringify({ ...edition, live: liveAddress }));
+    return;
+  }
+  if (rel === "/v1/status") {
+    statusAsks.push(req.url);
+    if (statusReply === null) { res.writeHead(404).end(); return; }
+    res.writeHead(200, headers(rel)).end(JSON.stringify(statusReply));
     return;
   }
   if (rel === "/build.json" && servedVersion !== null) {
@@ -265,6 +277,58 @@ try {
     const bar = await tick("update", `!!document.querySelector("[data-action='reload']")`, 4000);
     check(A, "a newer version served: the next resume shows the update bar", bar.ok, bar.ok ? `after ${bar.took} ms` : "no update bar");
     servedVersion = null;
+  }
+
+  // 8. Same-day statuses, behind the "status" flag.
+  {
+    const A = "Statuses";
+    const DEVICE = `${edition.storagePrefix}flags`;
+    const LINE = /Delayed\. "Floats are late\." From City of Biloxi, 1[23] minutes ago\./;
+    // One status for the parade, 12.5 minutes before the page's faked 13:30.
+    const reply = (state, note) => ({
+      ok: true, v: 1, region: SERIES.region, date: DATE, at: new Date().toISOString(),
+      statuses: { [`${PARADE}@${DATE}`]: { state, note, source: "City of Biloxi", at: new Date(Date.parse(`${DATE}T13:30:00-06:00`) - 12.5 * 60000).toISOString() } },
+    });
+    // The device copy of the flags, set before the page loads (null removes it).
+    let deviceScript = null;
+    const setDevice = async (value) => {
+      if (deviceScript) await tab.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: deviceScript });
+      const act = value === null ? `localStorage.removeItem(${JSON.stringify(DEVICE)})` : `localStorage.setItem(${JSON.stringify(DEVICE)}, ${JSON.stringify(JSON.stringify(value))})`;
+      ({ identifier: deviceScript } = await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: `try { ${act}; } catch {}` }));
+    };
+    liveAddress = ORIGIN; // this script's own page server answers /v1/status
+    statusReply = reply("delayed", "Floats are late.");
+    await both(`${DATE}T13:30`);
+
+    await setDevice(null);
+    statusAsks.length = 0;
+    await open();
+    await sleep(2500);
+    check(A, "without the device copy of the flag, nothing is asked at /v1/status", statusAsks.length === 0, `${statusAsks.length} ask(s)`);
+    check(A, "without the device copy, the page shows no status line", !(await tab.eval(`!!document.querySelector('[data-live-status]')`)));
+
+    await setDevice({ status: true });
+    statusAsks.length = 0;
+    await open();
+    const line = await waitText("[data-live-status]", LINE);
+    check(A, "parade page: the status line shows its words, source and age", line, line || await text("[data-live-status]") || "no line");
+    check(A, "the ask sends the region and the date, nothing else", statusAsks[0] === `/v1/status?region=${SERIES.region}&date=${DATE}`, statusAsks[0] ?? "no ask");
+    check(A, "a delayed run still has its sighting buttons", (await buttons()).sight === 2);
+
+    await tab.send("Page.navigate", { url: `${BASE}?load=${++loads}#/today` });
+    const row = await waitText(`a[href="#/p/${PARADE}"] .live-status`, LINE);
+    check(A, "Today: the row shows the same line under its name", row, row || "no line");
+
+    // A cancelled status, read on resume: the page redraws without the sighting buttons.
+    await open();
+    await waitText("[data-live-status]", /Delayed\./);
+    statusReply = reply("cancelled", null);
+    await tab.eval(`document.dispatchEvent(new Event("visibilitychange"))`);
+    const gone = await waitText("[data-live-status]", /^Cancelled\. From City of Biloxi, 1[23] minutes ago\./);
+    check(A, "on resume a cancelled status replaces the line", gone, gone || await text("[data-live-status]"));
+    check(A, "a cancelled run has no sighting buttons", (await buttons()).sight === 0, `${(await buttons()).sight} found`);
+    await setDevice(null);
+    statusReply = null;
   }
 
   if (!hasMap) skip("Map", "sightings and parking reach the map at once", "the map is not in this build (dist/build.json map is not true); see site/map/README.md");

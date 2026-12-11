@@ -14,11 +14,13 @@ import { fetchParking, reportParking, ageParking } from "./lib/parking-reports.m
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
 import { currentSeason } from "./lib/occurrences.mjs";
 import { planClock, shouldRerender } from "./lib/clock.mjs";
+import { withStatus, planStatusPoll, statusWanted, statusSig, statusLine, shouldRedrawStatus, hidesSightings } from "./lib/status.mjs";
+import { fetchStatuses } from "./status.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
 const notices = document.getElementById("notices");
-const state = { region: null, regions: [], index: {}, drive: null, data: null, routes: null, config: null, build: null, flags: {}, on: makeOn({}), season: "", today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
+const state = { region: null, regions: [], index: {}, drive: null, data: null, routes: null, config: null, build: null, flags: {}, on: makeOn({}), season: "", today: "", rows: [], statuses: {}, filters: { city: null, tags: [], showPast: false } };
 let current = null;
 let shownParking = null; // the parking info of the parade page on show
 let mapHandle = null; // the map on the page now, if any
@@ -84,8 +86,10 @@ async function loadRegion(id) {
   state.rows = paradeRows(state.data, state.season, state.today);
   state.notRolling = notRolling(state.data, state.season);
   state.filters = { city: null, tags: [], showPast: false };
+  state.statuses = {};
   save(REGION_KEY, id);
   keepRegion(id);
+  armStatus();
 }
 
 function keepRegion(id) {
@@ -94,13 +98,17 @@ function keepRegion(id) {
   } catch { /* no worker: nothing is kept for offline */ }
 }
 
+// The rows as shown: with today's same-day statuses added when the flag is on (lib/status.mjs).
+const shownRows = () => (state.on("status") ? withStatus(state.rows, state.statuses, Date.now()) : state.rows);
+
 const regionHasMap = () => regionById(state.regions, state.region)?.map === true;
 
 // `filtersOpen`: keep the filter panel open while the person is choosing.
 function listHtml(filtersOpen = false) {
-  const rows = filterRows(state.rows, state.filters);
+  const all = shownRows();
+  const rows = filterRows(all, state.filters);
   const region = regionById(state.regions, state.region);
-  return listView({ rows, all: state.rows, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.season, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1, notRolling: state.notRolling });
+  return listView({ rows, all, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.season, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1, notRolling: state.notRolling });
 }
 
 // The tab for the screen on show is marked as the current page.
@@ -226,13 +234,14 @@ function render() {
   } else if (route.view === "parked") {
     html = parkedHtml();
   } else if (route.view === "today") {
-    html = todayView({ day: dayInfo(state.rows, state.today), nowMinutes: minutesNow(state.config.timeZone), next: nextParade(state.rows, 1) });
+    html = todayView({ day: dayInfo(shownRows(), state.today), nowMinutes: minutesNow(state.config.timeZone), next: nextParade(state.rows, 1) });
   } else if (route.view === "day") {
     const day = dayInfo(state.rows, route.date);
     html = dayView({ day, config: state.config, pairBlock: dayPairBlock(day, route.pair) });
   } else if (route.view === "parade") {
     // A series not rolling this season still has its page, which says why.
-    row = state.rows.find((r) => r.id === route.id) ?? state.notRolling.find((r) => r.id === route.id) ?? null;
+    const rows = shownRows();
+    row = rows.find((r) => r.id === route.id) ?? state.notRolling.find((r) => r.id === route.id) ?? null;
     if (row) {
       current = row;
       feature = state.routes[row.routeGroup] ?? null;
@@ -245,7 +254,7 @@ function render() {
         mapLegend: withMap ? mapLegend(feature, { closures: parking.closures != null }) : null,
         parking, rules: rulesInfo(state.data, row, state.season), hasRings: withMap,
         krewe: kreweCardInfo(state.data, row, state.season), places: placesInfo(state.data, row, state.season),
-        dayOthers: othersOnDay(state.rows, row), sightings: sightingsHtml,
+        dayOthers: othersOnDay(rows, row), sightings: sightingsHtml,
         parkLive: feature && crowdOn(row) ? parkingLive({ canReport: true, spots: parkFor(row).list, note: parkFor(row).note }) : "",
       });
     } else {
@@ -293,6 +302,7 @@ function render() {
   if (row && route.view === "fix") mountCheck();
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();
   if (route.view === "admin") mountAdminScreen(turn);
+  statusDrawn = statusSig(state.statuses, Date.now());
 }
 
 // The admin screen is its own module (admin/app.mjs), fetched only when #/admin is opened.
@@ -693,7 +703,7 @@ function parkedOn(feature) {
 // The crowd's sightings for this parade (never kept on the phone), and the words for a failed ask.
 const crowdFor = (row) => (crowd.parade === row.id ? crowd : { list: [], note: "" });
 // Sightings only on the day of a run that rolls: never on a cancelled or postponed one.
-const canSee = (row) => row.rolling === true && row.date === state.today;
+const canSee = (row) => row.rolling === true && row.date === state.today && !hidesSightings(row);
 // The backend is asked only when one is set, on the parade's date.
 const crowdOn = (row) => Boolean(state.config.live) && canSee(row);
 
@@ -878,10 +888,48 @@ function refreshClock() {
     state.season = currentSeason(state.data.events, state.today);
     state.rows = paradeRows(state.data, state.season, state.today);
     state.notRolling = notRolling(state.data, state.season);
+    state.statuses = {};
+    armStatus();
   }
   const after = { today: state.today, season: state.season };
   if (shouldRerender({ before, after, view: parseHash(location.hash).view, busy: fixUi?.busy === true })) render();
   armClock();
+}
+
+// Same-day statuses (flag "status"): asked for on open, on resume and every 10 minutes while the page
+// is in front, on a timer of its own. Kept in memory only. A change in what a line says draws the
+// list, Today or parade screen again (never over a form); a change of age alone is written in place.
+let statusTimer = 0;
+let statusDrawn = "";
+
+const wantsStatus = () => statusWanted({ flagOn: state.on("status"), live: state.config?.live, rows: state.rows, today: state.today });
+
+function armStatus() {
+  clearInterval(statusTimer);
+  statusTimer = 0;
+  if (!state.config || !wantsStatus()) return;
+  const plan = planStatusPoll({ visible: document.visibilityState === "visible" });
+  if (plan.intervalMs) statusTimer = setInterval(pollStatuses, plan.intervalMs);
+  if (plan.fetchNow) pollStatuses();
+}
+
+async function pollStatuses() {
+  if (!wantsStatus() || document.visibilityState === "hidden" || navigator.onLine === false) return;
+  const asked = { region: state.region, date: state.today };
+  const got = await fetchStatuses({ live: state.config.live, ...asked });
+  if (got.statuses === null || asked.region !== state.region || asked.date !== state.today) return;
+  state.statuses = got.statuses;
+  const now = Date.now();
+  if (shouldRedrawStatus({ before: statusDrawn, after: statusSig(state.statuses, now), view: parseHash(location.hash).view, busy: fixUi?.busy === true })) {
+    const y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+    return;
+  }
+  app.querySelectorAll("[data-live-status]").forEach((el) => {
+    const line = statusLine(state.statuses[el.dataset.liveStatus], now);
+    if (line) el.textContent = line.text; else el.remove();
+  });
 }
 
 async function checkForUpdate() {
@@ -1011,6 +1059,8 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && current && crowdTimer && crowdOn(current)) pollCrowd(current); });
 
 document.addEventListener("visibilitychange", () => { if (state.config) { if (document.visibilityState === "visible") refreshClock(); else armClock(); } });
+
+document.addEventListener("visibilitychange", armStatus);
 
 window.addEventListener("hashchange", () => { say(""); if (state.config) render(); });
 
