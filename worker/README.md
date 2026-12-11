@@ -38,7 +38,7 @@ For every route: `OPTIONS` is answered for the browser; the `Origin` must be `AL
 
 **Reports:** validate with the shared rules; quietly drop a report that filled the hidden trap field (and still answer success); apply the per-sender limit; if `TURNSTILE_SECRET` is set, require and confirm the bot check; apply the daily cap; file the issue with the sender's words inside one fenced block, so a report cannot mention anyone or disguise a link.
 
-**Sightings and parking:** validate with the shared rules (miles 0 to 30; places inside the box around the traced routes); for a sighting, accept it only on that parade's date in the page's time zone; apply the per-sender limit (sightings 6 a minute, parking 4); apply the daily cap for that kind, counted from the database; store it.
+**Sightings and parking:** validate with the shared rules (miles 0 to 30; places inside the box around the traced routes); for a sighting, accept it only on a date the page shows for that parade (a published date, or an Expected date from its usual slot for the newest season and the next), in the page's time zone; apply the per-sender limit (sightings 6 a minute, parking 4); apply the daily cap for that kind, counted from the database; store it.
 
 The list of parade dates, the time zone and the box come from `worker/src/parades.json`, made from `data/parades.json` and the traced routes by `node scripts/build-worker-data.mjs`. Run it after the data changes; `npm run check` reports the file when it is stale.
 
@@ -63,19 +63,19 @@ The list of parade dates, the time zone and the box come from `worker/src/parade
 
 ## Free tier
 
-Figures to recheck on the provider's pages before deploying. Read on Mon, Nov 23, 2026, except the D1 and cron lines, which are the ones to look up fresh.
+Figures read 12-10-26 from developers.cloudflare.com, with the page for each.
 
-- Workers free plan: 100,000 requests a day, 10 ms of processor time. The report route makes at most two outside requests.
-- D1 free plan: a daily limit on rows read and rows written, and a total storage limit. Recheck all three. The daily caps and the 24 hour delete are what keep this small.
-- Cron triggers: recheck how many the free plan allows. This uses one.
-- Key-value store, free: 1,000 writes a day. The report cap keeps it far under.
-- The rate limit binding counts per location and is approximate.
+- Workers free plan: 100,000 requests a day and 10 ms of processor time per request (`/workers/platform/limits/`). The report route makes at most two outside requests.
+- D1 free plan: 5 million rows read and 100,000 rows written a day, 500 MB per database (`/d1/platform/pricing/`, `/d1/platform/limits/`). The daily caps and the 24 hour delete are what keep this small.
+- Cron triggers: 5 per account on the free plan (`/workers/platform/limits/`). This uses one.
+- Key-value store, free: 1,000 writes a day (`/kv/platform/pricing/`). The report cap keeps it far under.
+- The rate limit binding counts per location and is approximate (`/workers/runtime-apis/bindings/rate-limit/`).
 - The bot check token lasts 5 minutes, is single use, and must be confirmed on the server.
 - Recheck the issue API's limits for the token.
 
 ## Go live
 
-Each step needs the maintainer's account and their yes. Nothing here has been done.
+Each step needs the maintainer's account and their yes. Steps 3, 4 and 6 were done on 12-10-26, and steps 5 and 7 without the inbox: no inbox repository, no inbox token, no `corrections` address and no test report, so the form stays off. The first admin key waits (steps 1, 2 and 8).
 
 1. Choose the page's origin and make a private repository to be the inbox.
 2. Make a fine-grained token: issues write, on that one repository only.

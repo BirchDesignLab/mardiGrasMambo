@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { composeSubmission, validateReport, SUBMIT_FIELDS, PLACE_OFFERS, kindLabel, isSubmitKind } from "../lib/report.mjs";
 import { parseHash, fixHash } from "../lib/links.mjs";
 import { checkData } from "../lib/check-data.mjs";
 import { kreweCardInfo, placesInfo } from "../lib/view-model.mjs";
 import { fixView } from "../lib/views.mjs";
 import { handleReport } from "../worker/src/handle.mjs";
+import { frozenData } from "./fixtures/data.mjs";
 
-const real = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+const frozen = frozenData();
 const EM = String.fromCharCode(0x2014);
 
 test("composeSubmission: a krewe card becomes labeled lines; at least one line is needed", () => {
@@ -74,7 +74,7 @@ test("worker: a submission is labeled apart from a report, and needs its link", 
 });
 
 const withSubmitted = (over = {}) => {
-  const d = structuredClone(real);
+  const d = structuredClone(frozen);
   d.sources["gcca-card"] = { name: "Gulf Coast Carnival Association card", kind: "krewe", url: "https://example.org/gcca" };
   d.sources["cafe-listing"] = { name: "Corner Cafe listing", kind: "business", url: "https://example.org/cafe" };
   d.kreweCards = [{ parade: "gcca", year: 2027, theme: "Under the sea", floats: 24, sources: ["gcca-card"], checked: "2026-12-01" }];
@@ -83,7 +83,7 @@ const withSubmitted = (over = {}) => {
 };
 
 test("checkData: good cards and places pass; each bad shape is named", () => {
-  assert.deepEqual(checkData(withSubmitted()), checkData(real));
+  assert.deepEqual(checkData(withSubmitted()), checkData(frozen));
   const bad = withSubmitted({
     kreweCards: [
       { parade: "nope", year: 27, floats: 0, sources: ["nope"], checked: "2026-13-01" },
@@ -112,7 +112,7 @@ test("kreweCardInfo: newest card up to the season; an older one says its season"
   assert.equal(later.lastSeasonYear, 2027);
   assert.deepEqual(later.lines, [["Theme", "Under the sea (2027)"], ["Floats", "24 in 2027"]]);
   assert.equal(kreweCardInfo(d, row, 2026), null, "a card from a later season is not shown early");
-  assert.equal(kreweCardInfo(real, row, 2027), null);
+  assert.equal(kreweCardInfo(frozen, row, 2027), null);
 });
 
 test("placesInfo: this season only, sorted, offers in words", () => {

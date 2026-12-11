@@ -5,6 +5,7 @@ import {
   currentSeasonYear, formatDate, formatTime, STATUS, shownStatus, paradeRows, filterRows,
   cityList, tagList, TAG_LABELS, routeInfo, tracedFrom,
 } from "../lib/view-model.mjs";
+import { frozenData } from "./fixtures/data.mjs";
 
 const real = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
 const EM = String.fromCharCode(0x2014);
@@ -31,9 +32,10 @@ const synth = {
 };
 
 test("currentSeasonYear on real data", () => {
-  assert.equal(currentSeasonYear(real, "2026-11-23"), 2027);
-  assert.equal(currentSeasonYear(real, "2027-02-14"), 2027);
-  assert.equal(currentSeasonYear(real, "2027-02-15"), 2028);
+  const frozen = frozenData();
+  assert.equal(currentSeasonYear(frozen, "2026-11-23"), 2027);
+  assert.equal(currentSeasonYear(frozen, "2027-02-14"), 2027);
+  assert.equal(currentSeasonYear(frozen, "2027-02-15"), 2028);
 });
 
 test("formatDate and formatTime", () => {
@@ -57,7 +59,7 @@ test("TAG_LABELS", () => {
 });
 
 test("real rows: confirmed, reported, expected", () => {
-  const rows = paradeRows(real, 2027, "2026-11-23");
+  const rows = paradeRows(frozenData(), 2027, "2026-11-23");
   const by = (s) => rows.find((r) => r.status === s);
   // A confirmed date with a published time: one confirmed with no time shows the usual time instead.
   const c = rows.find((x) => x.id === "os-night"), r = rows.find((x) => x.reported), e = rows.find((x) => x.status === "expected" && !x.reported);

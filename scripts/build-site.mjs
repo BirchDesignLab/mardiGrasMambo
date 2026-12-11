@@ -7,13 +7,13 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ADMIN_LIBS, BROWSER_LIBS, FONT_FILES, FONT_LICENCES, planBuild, writeBuild } from "../lib/build-site.mjs";
+import { bandBoxes, routesOffMap } from "../lib/map-coverage.mjs";
 import { tintDark } from "../lib/map-tint.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (...p) => readFileSync(join(root, ...p), "utf8");
 const BAND = join(root, ".cache", "map", "band");
-// One map file per region: .cache/map/band/region-<id>-z15.pmtiles. The Coast's first cut (11-23-26)
-// is still read under its old name, band-z15.pmtiles.
+// One map file per region: .cache/map/band/region-<id>-z15.pmtiles, with its band in region-<id>.geojson.
 const parades = JSON.parse(read("data", "parades.json"));
 const siteFiles = Object.fromEntries(["index.html", "theme.js", "app.css", "app.mjs", "map.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"].map((n) => [n, read("site", n)]));
 const libFiles = Object.fromEntries([...BROWSER_LIBS, ...ADMIN_LIBS].map((n) => [n, read("lib", n)]));
@@ -26,8 +26,23 @@ for (const f of readdirSync(join(root, "data", "routes")).filter((f) => f.endsWi
 // its map file.
 const drawn = new Set(parades.parades.filter((p) => p.route?.group && routeFeatures[p.route.group]).map((p) => p.region));
 const mapFiles = Object.keys(parades.regions).filter((id) => drawn.has(id))
-  .map((id) => [id, [join(BAND, `region-${id}-z15.pmtiles`), ...(id === "ms-coast" ? [join(BAND, "band-z15.pmtiles")] : [])].find(existsSync)])
-  .filter(([, file]) => file);
+  .map((id) => [id, join(BAND, `region-${id}-z15.pmtiles`)])
+  .filter(([, file]) => existsSync(file));
+
+// A route whose map box leaves its region's map would draw on a blank base: stop before dist/.
+const bandsByRegion = {};
+for (const [id] of mapFiles) {
+  const bandFile = join(BAND, `region-${id}.geojson`);
+  if (!existsSync(bandFile)) {
+    console.error(`no band file for ${id}: cut the map again with scripts/build-map-extract.mjs`);
+    process.exit(1);
+  }
+  bandsByRegion[id] = bandBoxes(JSON.parse(readFileSync(bandFile, "utf8")));
+}
+const regionOfGroup = Object.fromEntries(parades.parades.filter((p) => p.route?.group).map((p) => [p.route.group, p.region]));
+const offMap = routesOffMap({ routeFeatures, regionOfGroup, bandsByRegion });
+for (const o of offMap) console.error(`${o.group} (${o.region}): ${o.outside} of 81 points off the map; cut ${o.region} again`);
+if (offMap.length > 0) process.exit(1);
 
 // The map: style layers from the repo; the library, font and map file from the local cache
 // (see site/map/README.md for why they are not committed). All copied as they are, except the

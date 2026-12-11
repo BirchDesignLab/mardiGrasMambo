@@ -5,6 +5,8 @@ import {
   CLUSTER_MS, PARKING_WINDOW_MS, SIGHTING_WINDOW_MS,
   freshParking, poolSightings, validateParking, validateSighting,
 } from "../lib/live.mjs";
+import { addDays, resolveSlot } from "../lib/carnival.mjs";
+import { season } from "../lib/season.mjs";
 import { buildWorkerData, workerDataProblems } from "../lib/worker-data.mjs";
 import { handleLive } from "../worker/src/live.mjs";
 import { handleReport } from "../worker/src/handle.mjs";
@@ -230,16 +232,64 @@ test("index routes live paths to the live handler, the rest (and /) to the repor
 });
 
 // ---- the bundled slice of the data ----
+const SLOT = { type: "offset", days: -3 };
+const slotDate = (year) => resolveSlot(SLOT, year);
+const sortedUnique = (list) => [...new Set(list)].sort();
+const entry = (date) => ({ date, time: null, status: "confirmed", sources: [], checked: null, note: "" });
+const parade = (id, dates, group = null) => ({
+  id, name: id, city: "x", slot: SLOT, usualTime: "14:00", route: { group },
+  years: Object.fromEntries(Object.entries(dates).map(([y, d]) => [y, entry(d)])),
+});
+const fixture = () => ({ parades: [
+  parade("a", { 2026: "2026-02-01", 2027: "2027-01-30" }, "g"),
+  parade("b", { 2027: "2027-02-06" }),
+  parade("c", { 2026: "2026-02-08" }),
+] });
+const ZONE = { timeZone: "America/Chicago" };
+
 test("worker data is computed from the parade data: dates, zone, a box around the routes", () => {
-  const parades = { parades: [
-    { id: "a", route: { group: "g" }, years: { 2026: { date: "2026-02-01" }, 2027: { date: "2027-01-30" } } },
-    { id: "b", route: { group: null }, years: { 2027: { date: "2027-02-06" } } },
-  ] };
   const routes = { g: { geometry: { type: "LineString", coordinates: [[-89, 30.3], [-88.5, 30.5]] } } };
-  const out = buildWorkerData(parades, routes, { timeZone: "America/Chicago" });
-  assert.deepEqual(out.parades, { a: ["2026-02-01", "2027-01-30"], b: ["2027-02-06"] });
+  const out = buildWorkerData(fixture(), routes, ZONE);
+  assert.equal(out.timeZone, "America/Chicago");
+  assert.deepEqual(out.parades.a, sortedUnique(["2026-02-01", "2027-01-30", slotDate(2028)]));
+  assert.deepEqual(out.parades.b, sortedUnique(["2027-02-06", slotDate(2027), slotDate(2028)]));
   assert.deepEqual(out.box, { south: 30.2, west: -89.1, north: 30.6, east: -88.4 });
-  assert.equal(buildWorkerData(parades, {}, { timeZone: "x" }).box, null);
+  assert.equal(buildWorkerData(fixture(), {}, { timeZone: "x" }).box, null);
+});
+
+test("a parade with no entry for the newest season gets its slot dates for that season and the next, sorted, no duplicates", () => {
+  const c = buildWorkerData(fixture(), {}, ZONE).parades.c;
+  assert.deepEqual(c, sortedUnique(["2026-02-08", slotDate(2027), slotDate(2028)]));
+  assert.equal(c.length, 3);
+});
+
+test("the newest season is the largest year in the data, never the clock", () => {
+  const data = fixture();
+  data.parades[0].years[2029] = entry("2029-02-10");
+  const first = buildWorkerData(data, {}, ZONE);
+  assert.deepEqual(first, buildWorkerData(data, {}, ZONE));
+  assert.ok(first.parades.b.includes(slotDate(2029)));
+  assert.ok(first.parades.b.includes(slotDate(2030)));
+  assert.ok(!first.parades.b.includes(slotDate(2028)));
+});
+
+test("every parade's date for the newest season is in its worker list, in the real data", () => {
+  const real = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+  const newest = Math.max(...real.parades.flatMap((p) => Object.keys(p.years).map(Number)));
+  const out = buildWorkerData(real, {}, ZONE);
+  for (const row of season(real, newest)) assert.ok(out.parades[row.id].includes(row.date), row.id);
+});
+
+test("a sighting is taken on a parade's Expected date and refused the day before", async () => {
+  const data = buildWorkerData(fixture(), {}, ZONE);
+  data.box = BOX;
+  const expected = slotDate(2027);
+  const noon = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d, 18, 0, 0); }; // noon in Chicago in winter
+  const body = { ...SIGHT, parade: "c" };
+  assert.equal((await rig({ data, now: noon(expected) }).run(req("/sighting", body))).status, 201);
+  const early = await rig({ data, now: noon(addDays(expected, -1)) }).run(req("/sighting", body));
+  assert.equal(early.status, 409);
+  assert.equal((await early.json()).error, "not-today");
 });
 
 test("the committed worker/src/parades.json is current; a stale one is flagged", () => {

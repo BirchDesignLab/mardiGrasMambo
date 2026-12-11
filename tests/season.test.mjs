@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { season, summary } from "../lib/season.mjs";
 import { weekdayOf } from "../lib/carnival.mjs";
+import { frozenData } from "./fixtures/data.mjs";
 
 // The Coast's parades: these tests pin its dates and counts. The other regions come from parsed
 // schedules and change with them.
-const all = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+const all = frozenData();
 const data = { ...all, parades: all.parades.filter((p) => p.region === "ms-coast") };
 const byId = (rows, id) => rows.find((r) => r.id === id);
 
