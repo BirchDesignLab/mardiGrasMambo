@@ -1,7 +1,9 @@
-// CI: what a phone downloads on its first visit, against a budget.
-// "First visit" is exactly the list the service worker saves for offline use (PRECACHE in
-// dist/sw.js). The map and its code are saved after that, one by one, and are counted apart:
-// they are not in the repo, so CI builds without them. The two web fonts are core files.
+// CI: what a phone downloads, against two budgets, read from the build's own manifest.
+//   1. Offline core: the shared core plus the largest region's data, gzipped, against 150 KB.
+//   2. One parade ready with its map: that, plus the map code and the largest map pack, as
+//      transfer bytes (the map is already compressed), against 5 MB. A build with no map packs
+//      has no such line (the map files are not in the repo, so CI may build without them).
+// A build from before packs (no `packs` in build.json) is read from the lists in sw.js: line 1 only.
 // With BASE_DIST set to another build (main's), shows what this change adds or saves.
 // Build first: npm run build
 //   node scripts/ci/budget.mjs
@@ -10,52 +12,59 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { publish, kb, bar } from "./publish.mjs";
+import { CORE_BUDGET_KB, PARADE_BUDGET_BYTES, compareBuilds, measureBuild } from "./budget-lib.mjs";
 
-const BUDGET_GZ_KB = 150; // everything needed to work offline, gzipped
 const dist = fileURLToPath(new URL("../../dist/", import.meta.url));
 
-function measure(dir) {
-  const sw = readFileSync(join(dir, "sw.js"), "utf8");
-  const list = (marker) => JSON.parse(sw.match(new RegExp(`const ${marker} = (\\[.*?\\]);`, "s"))[1]);
-  const size = (path) => {
-    const b = readFileSync(join(dir, path === "./" ? "index.html" : path));
-    return { path: path === "./" ? "index.html" : path, raw: b.length, gz: gzipSync(b, { level: 9 }).length };
+function measureDir(dir) {
+  const sizeOf = (path) => {
+    const file = join(dir, path === "./" ? "index.html" : path);
+    if (!existsSync(file)) return null;
+    const b = readFileSync(file);
+    return { raw: b.length, gz: gzipSync(b, { level: 9 }).length };
   };
-  const pre = list("PRECACHE"); // "./" is index.html, so it is counted once
-  // A phone saves the shared core and the data of the region it picked: the largest region counts.
-  const regionMatch = sw.match(/const REGIONS = (\{.*?\});\r?\n/s);
-  const regions = regionMatch ? JSON.parse(regionMatch[1]) : {};
-  const regionData = Object.values(regions).map((files) => files.map(([p]) => p).filter((p) => p.startsWith("data/") && existsSync(join(dir, p))).map(size));
-  const largest = regionData.sort((x, y) => y.reduce((s, f) => s + f.gz, 0) - x.reduce((s, f) => s + f.gz, 0))[0] ?? [];
-  const core = [...pre.filter((p) => !(p === "index.html" && pre.includes("./"))).map(size), ...largest];
-  const extra = list("EXTRA").map(([p]) => p).filter((p) => existsSync(join(dir, p))).map(size);
-  const sum = (files, k) => files.reduce((s, f) => s + f[k], 0);
-  return { core, extra, raw: sum(core, "raw"), gz: sum(core, "gz"), extraGz: sum(extra, "gz") };
+  const read = (name) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : null);
+  const buildText = read("build.json");
+  return measureBuild({ build: buildText ? JSON.parse(buildText) : {}, sw: read("sw.js"), sizeOf });
 }
 
-const now = measure(dist);
-const base = process.env.BASE_DIST && existsSync(join(process.env.BASE_DIST, "sw.js")) ? measure(process.env.BASE_DIST) : null;
-const ok = now.gz / 1024 <= BUDGET_GZ_KB;
+const now = measureDir(dist);
+const baseDir = process.env.BASE_DIST;
+const base = baseDir && (existsSync(join(baseDir, "build.json")) || existsSync(join(baseDir, "sw.js"))) ? measureDir(baseDir) : null;
+const vs = compareBuilds(now, base);
+const ok = now.ok && now.parade.ok;
 const signed = (n) => (n === 0 ? "no change" : Math.abs(n) < 100 ? `${n > 0 ? "+" : ""}${n} bytes` : `${n > 0 ? "+" : ""}${kb(n)} KB`);
+const pct = (n, of) => `${Math.round((n / of) * 100)}% used`;
 const baseOf = (path) => base?.core.find((f) => f.path === path);
+const mb = (bytes) => (bytes / 1024 / 1024).toFixed(2);
 
 const files = [...now.core].sort((a, b) => b.gz - a.gz);
 const gone = base ? base.core.filter((f) => !now.core.some((n) => n.path === f.path)) : [];
+const p = now.parade;
 const md = [
   "## Phone budget",
   "",
-  `To work with no signal a phone saves **${kb(now.gz)} KB** gzipped (${kb(now.raw)} KB raw, ${now.core.length} files) of a **${BUDGET_GZ_KB} KB** budget: ${ok ? "within budget" : "**over budget**"}.`,
+  `### Offline core: ${now.ok ? "within budget" : "**over budget**"}`,
   "",
+  `To work with no signal a phone saves **${kb(now.gz)} KB** gzipped (${kb(now.raw)} KB raw, ${now.core.length} files) of a **${CORE_BUDGET_KB} KB** budget${now.region ? `: the core and the largest region, \`${now.region}\`` : ""}.`,
   "",
-  `\`${bar(now.gz / 1024 / BUDGET_GZ_KB, 30)}\`${Math.round((now.gz / 1024 / BUDGET_GZ_KB) * 100)}% used`,
+  `\`${bar(now.gz / 1024 / CORE_BUDGET_KB, 30)}\` ${pct(now.gz / 1024, CORE_BUDGET_KB)}`,
   "",
-  base ? `Against main: **${signed(now.gz - base.gz)}** gzipped (main: ${kb(base.gz)} KB).` : "",
+  vs ? `Against main: **${signed(vs.core)}** gzipped (main: ${kb(base.gz)} KB${base.mode === "sw" ? ", read from its worker's lists" : ""}).` : "",
   "",
-  now.extra.length
-    ? `The map adds ${kb(now.extraGz)} KB gzipped, saved after the first visit.`
-    : "The map files are not in the repo, so this build has none; the map is saved after the first visit and is not counted here.",
+  `### One parade ready with its map: ${p.none ? "not measured" : p.ok ? "within budget" : "**over budget**"}`,
   "",
-  "<details><summary>Every file</summary>",
+  p.none
+    ? `Not measured: ${p.reason}.`
+    : `One parade ready takes **${mb(p.bytes)} MB** over the wire (${p.files.length} files) of a **${mb(PARADE_BUDGET_BYTES)} MB** ceiling: the core, \`${p.region}\`, the map code and \`${p.map}\`. Text counts gzipped; map and font files are already compressed and count as they are.`,
+  "",
+  p.none ? "" : `\`${bar(p.bytes / PARADE_BUDGET_BYTES, 30)}\` ${pct(p.bytes, PARADE_BUDGET_BYTES)}`,
+  "",
+  !p.none && vs ? (vs.parade === null ? "Against main: not compared (main lists no packs or no map packs)." : `Against main: **${signed(vs.parade)}** (main: ${mb(base.parade.bytes)} MB).`) : "",
+  "",
+  now.extra.length ? `The map adds ${kb(now.extra.reduce((s, f) => s + f.gz, 0))} KB gzipped, saved after the first visit.` : "",
+  "",
+  "<details><summary>Every file in the offline core</summary>",
   "",
   `| File | Raw KB | Gzip KB | Share |${base ? " vs main |" : ""}`,
   `|---|---:|---:|---|${base ? "---:|" : ""}`,

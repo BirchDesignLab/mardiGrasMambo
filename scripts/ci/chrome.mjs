@@ -2,7 +2,7 @@
 // Nothing to install: GitHub's Ubuntu runners come with Chrome, and so do most desks.
 // Set CHROME to a browser path to override the search.
 import { spawn, execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -28,10 +28,12 @@ export function findChrome() {
   });
 }
 
-export async function launch() {
+// `profile` reuses that folder (made if missing): a later launch on it finds what the browser kept.
+export async function launch({ profile: given } = {}) {
   const path = findChrome();
   if (!path) throw new Error("No Chrome found; set CHROME to its path.");
-  const profile = mkdtempSync(join(tmpdir(), "mambo-chrome-"));
+  if (given) mkdirSync(given, { recursive: true });
+  const profile = given ?? mkdtempSync(join(tmpdir(), "mambo-chrome-"));
   const args = [
     "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
     "--no-first-run", "--no-default-browser-check", "--hide-scrollbars",
@@ -125,9 +127,16 @@ export async function launch() {
     return tab;
   }
 
-  async function close() {
+  // keepProfile leaves the folder for the next launch, once the browser has let go of it.
+  async function close({ keepProfile = false } = {}) {
+    const exited = proc.exitCode !== null || proc.signalCode !== null ? Promise.resolve() : new Promise((r) => proc.once("exit", r));
     try { await send("Browser.close"); } catch { /* already gone */ }
     proc.kill();
+    if (keepProfile) {
+      await Promise.race([exited, sleep(15000)]);
+      await sleep(1000); // its helper processes go after it
+      return;
+    }
     await sleep(300);
     try { rmSync(profile, { recursive: true, force: true }); } catch { /* Windows can hold it a moment; it is in the temp folder */ }
   }
