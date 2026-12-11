@@ -146,7 +146,7 @@ Flags are not here: `data/flags.json` holds each switch with one sentence on wha
 | `bbox` | Optional. `[south, west, north, east]`: the box street data is cut from, and how scripts tell which region a route is in. |
 | `osm` | Optional. The Geofabrik state file that holds the region, saved under `.cache/osm/` (see `scripts/build-street-extract.mjs`). |
 | `places` | The towns the region's parades and notices use, sorted, each once. A series' `place` and every town a notice names must be listed. |
-| `steward` | `null`, or the name of whoever looks after the region. |
+| `steward` | `null`, or the organisation that looks after the region (a krewe, club or city office, never a person). |
 
 A region with no parades is not listed on the page. The build writes each listed region's data on its own, so a phone saves only the region it picks.
 
