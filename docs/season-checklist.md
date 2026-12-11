@@ -8,7 +8,7 @@ Region ids used below: `ms-coast`, `la-nola`, `al-mobile` (the folders under `da
 
 | Month | Chore | Hand work |
 |---|---|---|
-| February, after Fat Tuesday | Season report card and dataset release. Close the season's issues. Put the bot back to its off-season schedule (one line in `.github/workflows/season-data.yml`). | 30 min |
+| February, after Fat Tuesday | Season report card and dataset release. Close the season's issues. Remove any extra in-season run added to the bot's schedule. | 30 min |
 | March to August | Nothing by hand. The bot stays quiet; the source watcher keeps its issue. Read the "Season data: source health" issue once a month. | 10 min a month |
 | September | Check that each finder's index page still reads; fix a finder if a publisher redesigned its site. | 0 to 1 h |
 | October to November | Street files and map cuts only if a route failed or a region changed (the build says so). Reread this checklist. | 0 to 3 h |
@@ -16,7 +16,7 @@ Region ids used below: `ms-coast`, `la-nola`, `al-mobile` (the folders under `da
 | January | Notices by region; the New Orleans council order in late January; town pages; bot pull requests within a day. | about 8 h |
 | February, to Fat Tuesday | Bot pull requests within a day; moves and rain-outs as statuses on the run. | about 2 h plus the day-of scan |
 
-The Season data workflow (`.github/workflows/season-data.yml`) runs on a cron schedule, more often in season than after it; the workflow file holds the schedule it has today.
+The Season data workflow (`.github/workflows/season-data.yml`) runs weekly, on Thursdays, all year. To check more often in season, add a second cron line to that file in December and remove it in February.
 
 ## Dates (late December)
 
@@ -34,7 +34,11 @@ Start once the coast-wide lists and the city pages for the season are out.
 Per region, read the official pages and enter what they post. At most three short notices per city.
 
 - Kinds typed: `closure`, `bus`, `tow`. Rules and help are one link per city to its official rules page, not typed text. Read a rack card or flyer yourself before using it.
-- Pages to read each year: the city's traffic and parade pages (Biloxi, Ocean Springs, Pascagoula, Gautier, Pass Christian, Long Beach, Mobile, New Orleans, Jefferson Parish and its towns, the Northshore towns, Gulf Shores, Orange Beach, Fairhope, Daphne, Foley); the transit agencies' detour pages and guides (Coast Transit Authority, the New Orleans RTA, JP Transit, Wave Transit); the sheriffs' and police departments' parade notices; any church or private lot's parking page.
+- Pages to read each year, by region:
+  - Mississippi coast: Biloxi traffic and parade page (https://biloxi.ms.us/mardi-gras-safety-traffic-what-you-need-to-know/); Ocean Springs news page (https://oceansprings-ms.gov); Pascagoula, Gautier, Pass Christian and Long Beach city pages; Diamondhead (https://diamondhead.ms.gov); Coast Transit Authority detour maps (https://coasttransit.com).
+  - New Orleans area: NOLA Ready Mardi Gras pages, covering what to bring, safety and first aid, and transportation (https://ready.nola.gov/mardi-gras/); New Orleans City Council parade order (https://council.nola.gov); RTA Mardi Gras guide (https://www.norta.com); Jefferson Parish and its towns, with JP Transit's Mardi Gras post (https://jptransit.org); Covington Police Department's parade route and safety page (https://www.covla.com); St. Bernard Parish Sheriff's Office parade deputies post (https://sbso.org); the Northshore towns' own pages.
+  - Mobile and Baldwin County: City of Mobile safety tips and general information (https://www.cityofmobile.gov/mardi-gras-safety-tips/); Mobile County Mardi Gras page (https://www.mobilecountyal.gov/mardi-gras/); Gulf Shores (https://gulfshoresal.gov/1427/Mardi-Gras-Parade); Orange Beach (https://orangebeachal.gov/427/Mardi-Gras); Fairhope (https://fairhopemardigras.com); Daphne, Foley and Elberta city pages; Wave Transit.
+  - Any church or private lot's parking page.
 - Enter each with `node scripts/add-notice.mjs --region <id> --kind <kind> --text "..." --season <yyyy> --source <id>` (text at most 240 characters; `--places` for whole towns, `--events` for named parades).
 - A page with no date carries the season its dates fit, so it shows as last season's until a new one is posted. Add a new source and notice for each new season rather than editing the old.
 - Only enter what is posted. When a page does not say who issued a rule, leave it out.
