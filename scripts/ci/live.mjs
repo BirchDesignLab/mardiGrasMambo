@@ -12,6 +12,8 @@
 // 4. Parking: "Full here" posts and shows; with no signal it is not sent; 31 minutes on, it fades.
 // 5. Backend down: both lists say they could not reach it, and the page still works.
 // 6. With the map in the build: sightings and parking reach the map at once. Skipped without it.
+// 7. The clock: a page left open moves to the next day at midnight, and on resume; a newer version
+//    served after the first load shows the update bar on the next resume.
 //
 // Build first: npm run build
 //   node scripts/ci/live.mjs            (CHROME=path to pick the browser)
@@ -40,6 +42,7 @@ const hasMap = build.map === true;
 
 // ---- the page server: dist/ as built, with "live" set to whatever this run needs ----
 let liveAddress = null;
+let servedVersion = null; // when set, build.json answers with this version (section 7)
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json; charset=utf-8", ".svg": "image/svg+xml" };
 const page = createServer((req, res) => {
   let rel;
@@ -48,6 +51,10 @@ const page = createServer((req, res) => {
   const headers = (file) => ({ "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
   if (rel === "/data/edition.json") {
     res.writeHead(200, headers(rel)).end(JSON.stringify({ ...edition, live: liveAddress }));
+    return;
+  }
+  if (rel === "/build.json" && servedVersion !== null) {
+    res.writeHead(200, headers(rel)).end(JSON.stringify({ ...build, version: servedVersion }));
     return;
   }
   const file = resolve(join(dist, rel));
@@ -93,11 +100,11 @@ try {
   // The page's clock: Date and Date.now moved to `local` (Central time) before the app runs, still ticking.
   let clockScript = null;
   const setClock = async (local) => {
-    const offset = Date.parse(`${local}:00-06:00`) - Date.now();
+    const offset = Date.parse(`${local}${/T\d\d:\d\d$/.test(local) ? ":00" : ""}-06:00`) - Date.now();
     if (clockScript) await tab.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: clockScript });
     ({ identifier: clockScript } = await tab.send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `(() => { const R = Date, off = ${offset};
-        class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); } static now() { return R.now() + off; } }
+      source: `(() => { const R = Date; globalThis.__mamboClockOffset = ${offset};
+        class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + globalThis.__mamboClockOffset); } static now() { return R.now() + globalThis.__mamboClockOffset; } }
         globalThis.Date = D; })();`,
     }));
   };
@@ -211,6 +218,53 @@ try {
     const yours = await text("[data-sightings-list]");
     check(A, "page still works: heading, route and your own sighting", h1 && /You saw/.test(yours) && await tab.eval(`!!document.querySelector('.sources a[href^="http"]')`), h1 || "no heading");
     await back("/mode/ok");
+  }
+
+  // 7. The clock: a page left open follows the day, and rechecks for a new version on resume.
+  {
+    const A = "The clock";
+    const DAY_MS = 86400000;
+    const link = `section.today a[href="#/p/${PARADE}"]`;
+    const has = (sel) => tab.eval(`!!document.querySelector(${JSON.stringify(sel)})`);
+    const resume = () => tab.eval(`document.dispatchEvent(new Event("visibilitychange"))`);
+    const openToday = async () => {
+      await tab.send("Page.navigate", { url: `${BASE}?load=${++loads}#/today` });
+      return tab.waitFor(`!!document.querySelector('section.today')`, 15000);
+    };
+    const tick = async (what, expr, ms) => {
+      const t0 = Date.now();
+      const ok = await tab.waitFor(expr, ms).catch(() => null);
+      return { ok, took: Date.now() - t0, what };
+    };
+
+    // (a) Left open across midnight: no touch, no reload.
+    await setClock(`${addDays(DATE, -1)}T23:59:50`);
+    const shown = await openToday();
+    check(A, "Today opens the day before the parade", shown, shown || await text("#app"));
+    check(A, "the parade is not on Today the day before", !(await has(link)));
+    const mid = await tick("midnight", `!!document.querySelector(${JSON.stringify(link)})`, 20000);
+    check(A, "left open past midnight, Today shows the parade within 20 s", mid.ok, mid.ok ? `after ${mid.took} ms` : "still not shown");
+
+    // (b) Two days pass while the phone sleeps; the page wakes.
+    await setClock(`${addDays(DATE, -2)}T12:00`);
+    await openToday();
+    check(A, "two days before: the parade is not on Today", !(await has(link)));
+    await tab.eval(`globalThis.__mamboClockOffset += ${2 * DAY_MS}`);
+    await resume();
+    const woke = await tick("resume", `!!document.querySelector(${JSON.stringify(link)})`, 2000);
+    check(A, "two days on, on resume Today shows the parade within 2 s", woke.ok, woke.ok ? `after ${woke.took} ms` : "still not shown");
+
+    // (c) A newer version is served after the first fetch; the next resume shows the update bar.
+    await setClock(`${addDays(DATE, -2)}T12:00`);
+    servedVersion = null;
+    await openToday();
+    await sleep(500);
+    check(A, "no update bar while the version is the same", !(await has("[data-action='reload']")));
+    servedVersion = "newer-than-this-page";
+    await resume();
+    const bar = await tick("update", `!!document.querySelector("[data-action='reload']")`, 4000);
+    check(A, "a newer version served: the next resume shows the update bar", bar.ok, bar.ok ? `after ${bar.took} ms` : "no update bar");
+    servedVersion = null;
   }
 
   if (!hasMap) skip("Map", "sightings and parking reach the map at once", "the map is not in this build (dist/build.json map is not true); see site/map/README.md");

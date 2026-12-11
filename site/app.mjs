@@ -13,6 +13,7 @@ import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acce
 import { fetchParking, reportParking, ageParking } from "./lib/parking-reports.mjs";
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
 import { currentSeason } from "./lib/occurrences.mjs";
+import { planClock, shouldRerender } from "./lib/clock.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
@@ -852,6 +853,37 @@ function showUpdateBar() {
   if (!notices.querySelector("[data-action='reload']")) addNotice(updateBarView());
 }
 
+// A page left open keeps up with the clock: on resume, every 15 minutes while it is in front, and
+// at midnight where the parades are. When the day or the season has changed the rows are
+// recomputed and the screen redrawn, unless a form or the admin screen is open. Each run also
+// asks again whether a newer version is waiting.
+let clockInterval = 0;
+let clockMidnight = 0;
+
+function armClock() {
+  clearInterval(clockInterval);
+  clearTimeout(clockMidnight);
+  const plan = planClock({ timeZone: state.config.timeZone, now: Date.now(), visible: document.visibilityState === "visible" });
+  clockInterval = plan.intervalMs ? setInterval(refreshClock, plan.intervalMs) : 0;
+  // A second past midnight, so a timer that fires a hair early still finds the new day.
+  clockMidnight = setTimeout(refreshClock, plan.midnightMs + 1000);
+}
+
+function refreshClock() {
+  if (!state.config) return;
+  checkForUpdate();
+  const before = { today: state.today, season: state.season };
+  state.today = todayIn(state.config.timeZone);
+  if (state.today !== before.today && state.data) {
+    state.season = currentSeason(state.data.events, state.today);
+    state.rows = paradeRows(state.data, state.season, state.today);
+    state.notRolling = notRolling(state.data, state.season);
+  }
+  const after = { today: state.today, season: state.season };
+  if (shouldRerender({ before, after, view: parseHash(location.hash).view, busy: fixUi?.busy === true })) render();
+  armClock();
+}
+
 async function checkForUpdate() {
   try {
     const res = await fetch("build.json", { cache: "no-store" });
@@ -978,6 +1010,8 @@ document.addEventListener("submit", (e) => {
 
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && current && crowdTimer && crowdOn(current)) pollCrowd(current); });
 
+document.addEventListener("visibilitychange", () => { if (state.config) { if (document.visibilityState === "visible") refreshClock(); else armClock(); } });
+
 window.addEventListener("hashchange", () => { say(""); if (state.config) render(); });
 
 setUpOffline();
@@ -992,7 +1026,7 @@ darkQuery?.addEventListener?.("change", () => {
 
 // One message whether the data could not be fetched or the first screen could not be drawn:
 // either way there is no list to show.
-load().then(() => { render(); showPreviewNote(); showInstallHint(); showUnsent(); checkForUpdate(); }).catch(() => {
+load().then(() => { render(); showPreviewNote(); showInstallHint(); showUnsent(); refreshClock(); }).catch(() => {
   const p = document.createElement("p");
   p.textContent = "Could not load the parade list. Check your connection and reload.";
   app.replaceChildren(p);
