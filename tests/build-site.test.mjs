@@ -418,6 +418,13 @@ test("map.mjs is copied when there is a map pack, and left out (so no orphan map
   assert.ok(!("mapcode" in packsOfBuild(files)));
 });
 
+test("offline.mjs is read from site/ and goes to dist with its comments stripped", () => {
+  assert.match(read("lib/build-inputs.mjs"), /"status\.mjs", "offline\.mjs"/);
+  const i = input();
+  i.siteFiles["offline.mjs"] = "// a comment\nexport const o = 1;\n";
+  assert.equal(planBuild(i).files.get("offline.mjs"), "export const o = 1;\n");
+});
+
 test("the report rules ship to the browser, and the report service stays off until set", () => {
   assert.ok(BROWSER_LIBS.includes("report.mjs"));
   const site = JSON.parse(read("data/edition.json"));
