@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { workflowProblems, dependabotProblems, guardedFiles, repoProblems } from "../scripts/ci/workflows.mjs";
 
 const SHA = "3d3c42e5aac5ba805825da76410c181273ba90b1";
@@ -171,4 +172,13 @@ test("repoProblems reads the file list from the git it is given", () => {
 
 test("the tracked .github/dependabot.yml passes its check", () => {
   assert.deepEqual(repoProblems().filter((p) => p.startsWith("dependabot.yml")), []);
+});
+
+test("deploy.yml: the map is optional while deploys are off, required once DEPLOY_ENABLED is true", () => {
+  const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  // Condition first: `cond && '' || x` always gives x, because '' is falsy.
+  assert.ok(text.includes("MAP_MODE: ${{ vars.DEPLOY_ENABLED != 'true' && '--optional' || '' }}"), "fetch-map mode");
+  assert.ok(text.includes("MAPS: ${{ vars.DEPLOY_ENABLED != 'true' && 'optional' || 'required' }}"), "preflight maps");
+  assert.match(text, /node scripts\/fetch-map\.mjs \$MAP_MODE\s*$/m);
+  assert.match(text, /--maps "\$MAPS"/);
 });

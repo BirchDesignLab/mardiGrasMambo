@@ -100,12 +100,13 @@ test("deploy-site runs the checks in order and only prints the command", () => {
   assert.match(finalMessage({ hasMap: false }), /no map file/);
 });
 
-test("deploy workflow: started by hand only, skips without secrets", () => {
+test("deploy workflow: main only, nothing deployed until DEPLOY_ENABLED is true, skips without secrets", () => {
   const y = read(".github/workflows/deploy.yml");
-  assert.match(y, /^on:\n  workflow_dispatch:/m);
-  assert.doesNotMatch(y, /^\s+(push|pull_request|schedule):/m);
+  assert.match(y, /^on:\n  push:\n    branches: \[main\]\n  workflow_dispatch:/m);
+  assert.doesNotMatch(y, /^\s+(pull_request|schedule):/m);
+  assert.match(y, /if: vars\.DEPLOY_ENABLED == 'true' && \(github\.event_name == 'push' \|\| inputs\.action == 'deploy'\)/);
   assert.match(y, /CLOUDFLARE_API_TOKEN/);
   assert.match(y, /CLOUDFLARE_ACCOUNT_ID/);
-  assert.match(y, /secrets == 'true'/);
-  assert.match(y, /cannot publish the map/);
+  assert.match(y, /steps\.secrets\.outputs\.ok == 'true'/);
+  assert.doesNotMatch(y, /npx wrangler/);
 });
