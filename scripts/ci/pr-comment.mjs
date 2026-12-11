@@ -13,7 +13,9 @@ const JOBS = [
   { key: "SEASON", report: "season", title: "Season dashboard" },
   { key: "BUDGET", report: "budget", title: "Phone budget" },
   { key: "PHONE", report: "phone", title: "Real phone, real Chrome, then no signal" },
+  { key: "FLAGS", report: "flags", title: "Every flag on" },
   { key: "LIVE", report: "live", title: "Live features on a faked parade day" },
+  { key: "MIGRATIONS", report: "migrations", title: "Database migrations" },
   { key: "RECORD", report: "record", title: "Public record" },
 ];
 const ICON = { success: "🟢", failure: "🔴", cancelled: "⚪", skipped: "⚪" };

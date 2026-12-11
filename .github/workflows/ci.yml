@@ -1,8 +1,11 @@
-# Six checks run side by side on every pull request and every push to main. Each writes its own
+# Eight checks run side by side on every pull request and every push to main. Each writes its own
 # section to the run's summary page; on a pull request, one comment gathers them all and is edited
 # in place on each push. Nothing to install: Node and Chrome come with the runner.
 #
-# The map files are not in the repo, so the builds here show routes in words only.
+# The map comes from the release named in data/map-files.json, cached between runs. If the download
+# fails the builds go on with routes in words and say so. The site is built and tested twice: with
+# no flags (phone) and with every flag on (flags). The migrations check runs every database
+# migration on a local database.
 #
 # The private word list is optional: store it as the repository secret WORD_LIST (one regular
 # expression per line). Without it, the copy checks still catch em dashes, broken characters,
@@ -35,6 +38,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Map files, from the cache when the list has not changed
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
+      - name: Fetch the map (a failed download only means routes in words)
+        run: node scripts/fetch-map.mjs --optional
       - name: Word list
         env:
           WORD_LIST: ${{ secrets.WORD_LIST }}
@@ -95,6 +105,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Map files, from the cache when the list has not changed
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
+      - name: Fetch the map (a failed download only means routes in words)
+        run: node scripts/fetch-map.mjs --optional
       - name: Build this change and main
         run: |
           npm run build
@@ -124,6 +141,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Map files, from the cache when the list has not changed
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
+      - name: Fetch the map (a failed download only means routes in words)
+        run: node scripts/fetch-map.mjs --optional
       - name: Build
         run: npm run build
       - name: Slow 4G, four devices, then the server switched off
@@ -142,6 +166,52 @@ jobs:
           path: ci-out/report-phone.md
           if-no-files-found: ignore
 
+  flags:
+    name: Every flag on
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Map files, from the cache when the list has not changed
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
+      - name: Fetch the map (a failed download only means routes in words)
+        run: node scripts/fetch-map.mjs --optional
+      - name: Word list
+        env:
+          WORD_LIST: ${{ secrets.WORD_LIST }}
+        run: |
+          if [ -n "$WORD_LIST" ]; then
+            printf '%s\n' "$WORD_LIST" > "$RUNNER_TEMP/words.txt"
+          else
+            echo "::notice::WORD_LIST secret not set; word-list matches are not checked."
+            : > "$RUNNER_TEMP/words.txt"
+          fi
+          echo "WORD_LIST_FILE=$RUNNER_TEMP/words.txt" >> "$GITHUB_ENV"
+      - name: Build with every flag on
+        run: node scripts/build-site.mjs --flags=all
+      - name: Built site, go-live check
+        run: node scripts/check-dist.mjs "$WORD_LIST_FILE"
+      - name: Slow 4G, four devices, then the server switched off, every flag on
+        env:
+          REPORT: flags
+        run: node scripts/ci/phone.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: report-flags
+          path: ci-out/report-flags.md
+          if-no-files-found: ignore
+
   live:
     name: Live features on a faked parade day
     runs-on: ubuntu-latest
@@ -155,6 +225,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Map files, from the cache when the list has not changed
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
+      - name: Fetch the map (a failed download only means routes in words)
+        run: node scripts/fetch-map.mjs --optional
       - name: Build
         run: npm run build
       - name: Sightings and parking against the real worker code, backend down, no signal
@@ -164,6 +241,30 @@ jobs:
         with:
           name: report-live
           path: ci-out/report-live.md
+          if-no-files-found: ignore
+
+  migrations:
+    name: Database migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install the deploy tool
+        run: npm ci --prefix tools/deploy
+      - name: Every migration, in order, on a local database
+        run: node scripts/deploy/migrations-check.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: report-migrations
+          path: ci-out/report-migrations.md
           if-no-files-found: ignore
 
   record:
@@ -199,7 +300,7 @@ jobs:
   comment:
     name: Pull request comment
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    needs: [code, season, budget, phone, live, record]
+    needs: [code, season, budget, phone, flags, live, migrations, record]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -229,6 +330,8 @@ jobs:
           RESULT_SEASON: ${{ needs.season.result }}
           RESULT_BUDGET: ${{ needs.budget.result }}
           RESULT_PHONE: ${{ needs.phone.result }}
+          RESULT_FLAGS: ${{ needs.flags.result }}
           RESULT_LIVE: ${{ needs.live.result }}
+          RESULT_MIGRATIONS: ${{ needs.migrations.result }}
           RESULT_RECORD: ${{ needs.record.result }}
         run: node scripts/ci/pr-comment.mjs
