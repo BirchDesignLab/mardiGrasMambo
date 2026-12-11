@@ -6,7 +6,7 @@ The page is at mardigrasmambo.app and the backend at api.mardigrasmambo.app, bot
 
 ## The pipeline
 
-On every merge to `main`, the Deploy workflow (`.github/workflows/deploy.yml`) builds the site once, with the map files fetched and checked by hash, and runs the tests, the data check and the go-live check over the build. A preflight (`scripts/deploy/preflight.mjs`) checks that the build is a production build of that commit: every flag off, no preview, any map it carries matching its hash, and, once deploys are on, every region's map present. The offline drill then loads the build in headless Chrome and switches the server off (for now the same check as CI's no-signal phone run).
+On every merge to `main`, the Deploy workflow (`.github/workflows/deploy.yml`) builds the site once, with the map sources fetched and checked by hash, and runs the tests, the data check and the go-live check over the build. A preflight (`scripts/deploy/preflight.mjs`) checks that the build is a production build of that commit: every flag off, no preview, any map pack it carries matching its hash, and, once deploys are on, every map pack the build lists present. The offline drill then loads the build in headless Chrome, saves a parade, switches the server off, restarts the browser and reopens it.
 
 Then, if deploys are on, it applies the database migrations, deploys the backend, deploys the page, and smoke-tests both live addresses (`scripts/deploy/smoke.mjs`): the live page's `/build.json` names the merged commit, the backend's `/health` answers with the same commit, one live read works, and the page sends its security headers. The backend goes before the page: it must already serve the page phones saved days ago, and the new page then meets a backend that knows it.
 
@@ -25,7 +25,7 @@ Deploys stay off until the repository variable `DEPLOY_ENABLED` is `true`. The m
 1. **The map release exists.** Until it does, builds go without the map (routes in words), and the pipeline fetches the map as optional.
 2. **The rehearsal has passed.** Actions, Rehearsal, Run workflow. On scratch names it proves what a deploy relies on (below), then deletes everything it made, also after a failure. Its report is on the run's summary page.
 
-With `DEPLOY_ENABLED` set, the map becomes required: a merge whose build lacks a region's map, or carries one whose hash differs from `data/map-files.json`, fails before anything is deployed. The first deploy then records migration `0001_init.sql` over the tables that already exist (the adoption the rehearsal proves first on a scratch database) and replaces the hand-deployed build with `main`.
+With `DEPLOY_ENABLED` set, the map becomes required: a merge whose build lacks a map pack, or carries a source whose hash differs from `data/map-files.json`, fails before anything is deployed. The first deploy then records migration `0001_init.sql` over the tables that already exist (the adoption the rehearsal proves first on a scratch database) and replaces the hand-deployed build with `main`.
 
 `LIVE_PAUSED` set to `true` deploys the backend with a daily cap of 0 for sightings and parking reports ([runbook.md](runbook.md#pause-live-intake)).
 
@@ -69,11 +69,11 @@ A flag hides unfinished work. It never protects anything: whatever needs protect
 
 `dist/build.json` says what a build is: `version` (a hash of the build's contents and flags; a commit alone does not move it, so a docs-only merge does not make every phone download again), `commit` and `dirty` (from `MAMBO_COMMIT`, else `GITHUB_SHA`, else `git rev-parse HEAD`), `flags`, and `preview` on preview builds only. The smoke test and the drift check read `commit` from the live page.
 
-## The map files
+## The map sources
 
-The map files are not in the repository. `data/map-files.json` names a GitHub release on this repository (today `maps-2026-12-10`) holding each region's map file and the map glyphs, each with its size and SHA-256, plus the map library versions from npm with their integrity hashes. `node scripts/fetch-map.mjs` fetches them all and checks every hash; the build uses a map file only when its hash matches.
+The map sources are not in the repository. `data/map-files.json` names a GitHub release on this repository (today `maps-2026-12-10`) holding each region's map source and the map glyphs, each with its size and SHA-256, plus the map library versions from npm with their integrity hashes. `node scripts/fetch-map.mjs` fetches them all and checks every hash; the build cuts a route group's map only from a source whose hash matches.
 
-**The release named there is not published yet.** Until it is, `fetch-map.mjs` cannot fetch the map files, builds go without the map (each route shows in words), and deploys stay off.
+**The release named there is not published yet.** Until it is, `fetch-map.mjs` cannot fetch the map sources, builds go without maps (each route shows in words), and deploys stay off.
 
 Cutting a new map (only when a traced route changes): [site/map/README.md](../site/map/README.md) has the steps, ending with `scripts/maps/release-maps.mjs`, the release, and a pull request with the new `data/map-files.json`.
 
