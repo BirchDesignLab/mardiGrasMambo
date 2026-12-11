@@ -1,11 +1,7 @@
-import { test, after } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { withRuns, writtenRuns } from "../lib/occurrences.mjs";
-import { loadAt, seasonMarkdown } from "../scripts/ci/season-report.mjs";
+import { withRuns } from "../lib/occurrences.mjs";
+import { seasonMarkdown } from "../scripts/ci/season-report.mjs";
 import { notice, run, series, source } from "./fixtures/build.mjs";
 import { seasonLines } from "../scripts/season.mjs";
 import { calendar, gantt, pie, readiness, dataDiff, mermaidSafe, FAT_TUESDAY_MARK } from "../scripts/ci/season-lib.mjs";
@@ -138,55 +134,6 @@ test("dataDiff: a changed notice is named by its season", () => {
   const was = view([], [notice({ id: "n1", season: "2027", kind: "closure", text: "One." })]);
   const now = view([], [notice({ id: "n1", season: "2027", kind: "closure", text: "Two." })]);
   assert.deepEqual(dataDiff(was, now), ["Changed 2027 closure notice `n1`"]);
-});
-
-// A repository whose only parade data is the old single file, as main's is before the cut-over.
-const base = join(tmpdir(), `mambo-history-${process.pid}`);
-after(() => rmSync(base, { recursive: true, force: true }));
-
-function legacyRepo(parade) {
-  const dir = join(base, "legacy");
-  rmSync(dir, { recursive: true, force: true });
-  mkdirSync(join(dir, "data"), { recursive: true });
-  const git = (...args) => execFileSync("git", ["-c", "user.name=test", "-c", "user.email=", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", ...args], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-  git("init", "-q");
-  writeFileSync(join(dir, "data/parades.json"), JSON.stringify({
-    version: 1,
-    regions: { "ms-coast": { name: "Coast", shortName: "the Coast", title: "Every parade", slug: "coast", counties: ["Harrison"], bbox: [1, 2, 3, 4], osm: "ms.osm.pbf" } },
-    sources: { "wlox-1": { name: "WLOX list", kind: "news", url: "https://www.wlox.com/list" } },
-    parades: [parade],
-    notices: [],
-  }));
-  writeFileSync(join(dir, "data/site.json"), JSON.stringify({ name: "Mambo", shortName: "M", tagline: "T", origin: "https://x.example", corrections: null, live: null, turnstileSiteKey: null, timeZone: "America/Chicago" }));
-  git("add", "data");
-  git("commit", "-q", "-m", "legacy");
-  return dir;
-}
-
-test("loadAt reads the data and routes at a ref that has only data/parades.json, converted", () => {
-  const dir = legacyRepo({
-    id: "p1", name: "Parade one", region: "ms-coast", city: "Biloxi", counties: ["Harrison"], organiser: "Krewe One", tags: ["day"],
-    slot: { type: "offset", days: -3 }, usualTime: "12:00", follows: null, route: { status: "none", group: null, note: "" },
-    years: { 2027: { date: "2027-02-06", time: "12:00", status: "reported", sources: ["wlox-1"], checked: "2026-11-23" } },
-  });
-  const { data, routes } = loadAt("HEAD", dir);
-  assert.deepEqual(routes, []);
-  assert.deepEqual(data.events.map((e) => [e.id, e.place, writtenRuns(e, "2027").map((r) => [r.date, r.evidence])]), [["p1", "Biloxi", [["2027-02-06", "reported"]]]]);
-  assert.equal(data.organisers[data.events[0].organiser].name, "Krewe One");
-  assert.deepEqual(Object.keys(data.sources), ["wlox-1"]);
-});
-
-test("a base that still has data/parades.json diffs against a head in the new files", () => {
-  const dir = legacyRepo({
-    id: "p1", name: "Parade one", region: "ms-coast", city: "Biloxi", counties: ["Harrison"], organiser: "Krewe One", tags: ["day"],
-    slot: { type: "offset", days: -3 }, usualTime: "12:00", follows: null, route: { status: "none", group: null, note: "" },
-    years: { 2027: { date: "2027-02-06", time: "12:00", status: "reported", sources: ["wlox-1"], checked: "2026-11-23" } },
-  });
-  const was = loadAt("HEAD", dir).data;
-  const now = structuredClone(was);
-  now.events[0] = withRuns(now.events[0], "2027", [{ ...writtenRuns(now.events[0], "2027")[0], evidence: "confirmed" }]);
-  assert.deepEqual(dataDiff(was, now), ["**Parade one** 2027: `2027-02-06 12:00 reported` → `2027-02-06 12:00 confirmed`"]);
-  assert.deepEqual(dataDiff(was, was), []);
 });
 
 test("seasonMarkdown: the season's counts, and what a change does when a base is given", () => {

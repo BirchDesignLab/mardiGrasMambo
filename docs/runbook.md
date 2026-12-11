@@ -60,7 +60,7 @@ Reaches phones: the backend at once; the page as at the top of this page. A phon
 
 ## Post a status
 
-The interim way, until the status banner of the live protocol work exists: add a notice to the parade in `data/parades.json` (see [data-format.md](data-format.md#notices)) and open a pull request. The merge deploys it.
+The interim way, until the status banner of the live protocol work exists: add a notice for the parade to its region's `notices.json` under `data/regions/` (see [data-format.md](data-format.md#notices)) and open a pull request. The merge deploys it.
 
 Reaches phones: as a page change, the next time each phone opens with a signal (top of this page). Phones with no signal do not see it, so say the same thing wherever the parade's own source posts.
 
@@ -102,7 +102,7 @@ The commands use the backend's filled-in config, `worker/wrangler.local.jsonc` (
 3. Check the backend's health and one read. **Not yet run after a restore:** the rehearsal runs the smoke test after its deploys (step 5), never after its restore drill.
 
    ```sh
-   node scripts/deploy/smoke.mjs --page https://mardigrasmambo.app --api https://api.mardigrasmambo.app --commit "" --parade <a parade id from data/parades.json>
+   node scripts/deploy/smoke.mjs --page https://mardigrasmambo.app --api https://api.mardigrasmambo.app --commit "" --parade <a parade id from a region's events.json under data/regions/>
    ```
 
 Reaches phones: at once. Rows written after the restore time are gone (they are in the export).

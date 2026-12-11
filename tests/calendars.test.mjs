@@ -4,9 +4,6 @@ import { addDays, weekdayOf, daysBetween, isIso } from "../lib/calendars/dates.m
 import * as carnival from "../lib/calendars/carnival.mjs";
 import * as civil from "../lib/calendars/civil.mjs";
 import { resolveSlot } from "../lib/calendars/slots.mjs";
-import { slotDate } from "../lib/occurrences.mjs";
-import { resolveSlot as legacyResolveSlot } from "../lib/carnival.mjs";
-import { frozenData } from "./fixtures/data.mjs";
 
 const { fatTuesday, easter, yearFor, upcomingSeason } = carnival;
 
@@ -186,26 +183,4 @@ test("resolveSlot throws on bad shapes", () => {
 test("resolveSlot refuses an unknown calendar and a bad season", () => {
   assert.throws(() => resolveSlot({ type: "offset", days: 0 }, "2027", "lunar"), /unknown calendar: lunar/);
   assert.throws(() => resolveSlot({ type: "offset", days: 0 }, "27", "carnival"), /bad year/);
-});
-
-test("cross-check: every slot in the frozen data, seasons 1990 to 2100, equals lib/carnival.mjs", (t) => {
-  const slots = frozenData().parades.map((p) => p.slot);
-  const distinct = new Set(slots.map((s) => JSON.stringify(s))).size;
-  let seasons = 0;
-  let comparisons = 0;
-  const mismatches = [];
-  for (let y = 1990; y <= 2100; y++) {
-    seasons++;
-    for (const slot of slots) {
-      comparisons++;
-      const got = slotDate({ calendar: "carnival", slot }, String(y));
-      const want = legacyResolveSlot(slot, y);
-      if (got !== want) mismatches.push({ slot, season: y, got, want });
-    }
-  }
-  t.diagnostic(`slots checked ${slots.length} (${distinct} distinct), seasons ${seasons} (1990-2100), comparisons ${comparisons}, mismatches ${mismatches.length}`);
-  assert.ok(slots.length > 0);
-  assert.equal(seasons, 111);
-  assert.equal(comparisons, slots.length * 111);
-  assert.deepEqual(mismatches.slice(0, 5), []);
 });

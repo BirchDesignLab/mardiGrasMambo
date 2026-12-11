@@ -8,7 +8,8 @@ Each script says at the top what it is for and how to run it. They need only Nod
 |---|---|
 | `build-site.mjs` | `npm run build`: writes `dist/`. Copies the map files and the fonts from the local cache when present. |
 | `serve-site.mjs` | `npm run serve`: serves `dist/` on this machine only. |
-| `check-data.mjs` | `npm run check`: validates `data/parades.json` against the route definitions, traced lines and drive times. See `docs/data-format.md`. |
+| `check-data.mjs` | `npm run check`: validates the edition, every region's files, the ids and season ledgers, the layout of each data file, the route definitions, traced lines, drive times and the backend's slim rules. See `docs/data-format.md`. |
+| `format-data.mjs` | Rewrites the data files in their one layout (`lib/format-data.mjs`); `--check` only lists the files that are off. Scripts that write data use the same formatter. |
 | `season.mjs` | `npm run season`: prints a season, and lists parades with no closure, bus or tow notice for it. |
 | `check-public-copy.mjs` | Checks the files changed since a commit, new files, and `dist/` for em dashes, broken characters and, given the maintainers' private word list, words that must not appear in public. |
 | `serve-fake-backend.mjs` | Runs the real backend worker (reports, sightings, parking, admin) on this machine with everything outside it faked. Prints an admin key for that run. |
@@ -38,10 +39,10 @@ Run in this order after downloading the state street file (the top of `build-str
 
 | Script | What |
 |---|---|
-| `watch-sources.mjs` | Reads every source page in `data/parades.json`, one at a time, and reports which changed since the last run, which dates and times near a parade's name differ from the data for the coming season, and which could not be read (some city sites refuse scripts; those stay manual). Facts only: it never copies a page's text. Locally it prints Markdown and keeps its last reading in `.cache/source-watch/` (`--no-save` to leave it, `--year` for another season). The Source watch workflow runs it weekly with `--github`, which keeps one issue (label `source-watch`) up to date, with the last reading in a hidden comment in its body. It changes no data. |
+| `watch-sources.mjs` | Reads every source page in the regions' `sources.json` files, one at a time, and reports which changed since the last run, which dates and times near a parade's name differ from the data for the coming season, and which could not be read (some city sites refuse scripts; those stay manual). Facts only: it never copies a page's text. Locally it prints Markdown and keeps its last reading in `.cache/source-watch/` (`--no-save` to leave it, `--year` for another season). The Source watch workflow runs it weekly with `--github`, which keeps one issue (label `source-watch`) up to date, with the last reading in a hidden comment in its body. It changes no data. |
 | `parse-sources.mjs` | Reads the published schedules (`lib/parsers/`), turns each into candidate entries and matches them to parades. Report only; `--json` saves the reading. |
 | `agree-sources.mjs` | The agreement rules (`lib/agree.mjs`) over the same reading: prints which dates would be added, confirmed or moved, which times and notes change, and what is held for a person. `--write` makes the changes after the data checker passes on the result. `--seed` first adds the parades a schedule lists that the data lacks (`data/seed.json` maps places to towns). Never removes anything. |
-| `season-data-pr.mjs` | What the Season data workflow runs every Thursday: reads the schedules, applies the agreement rules to the season under way and later ones, writes `data/parades.json`, rebuilds `worker/src/parades.json`, runs the data checker, and writes a pull request body listing every change with its source, what is held for a person, and possible new parades for a yes or no (never added). The workflow pushes only the branch `bot/season-data` and opens or updates one pull request. `--dry-run` prints the body and leaves every file as it was. |
+| `season-data-pr.mjs` | What the Season data workflow runs every Thursday: reads the schedules, applies the agreement rules to the season under way and later ones, writes the region files, rebuilds `worker/src/rules.json`, runs the data checker, and writes a pull request body listing every change with its source, what is held for a person, and possible new parades for a yes or no (never added). The workflow pushes only the branch `bot/season-data` and opens or updates one pull request. `--dry-run` prints the body and leaves every file as it was. |
 
 ## The offline map
 
@@ -63,6 +64,8 @@ Each runs locally too. The root `README.md` says what each check covers.
 |---|---|
 | `ci/code.mjs` | Tests, data check, build and both copy checks, with a results table. |
 | `ci/season-report.mjs` | The season dashboard: calendar, timeline, readiness, and data changes against `BASE_REF`. |
+| `ci/model-rules.mjs` | The model's rules: nothing outside `lib/occurrences.mjs` reads a parade's seasons, no route history file that is on `main` goes missing, and no code names the old single-file data. |
+| `ci/equivalence.mjs` | The before-and-after comparison: snapshots every computed date, label, screen, calendar file and backend answer of a tree, and compares two snapshots. `check-fixtures` runs it on a small model in `tests/fixtures/equivalence/` in the code check. |
 | `ci/budget.mjs` | What a phone saves to work offline, gzipped, against the budget (and against `BASE_DIST`). Build first. |
 | `ci/phone.mjs` | The built site in headless Chrome: slow 4G, four devices, then the server switched off. Build first. Screenshots in `ci-out/`. |
 | `ci/live.mjs` | Sightings and parking on a parade page in headless Chrome, on a faked parade day against the fake backend: backend down, no signal, fading, and the map when the build has it. Build first. |
@@ -98,7 +101,8 @@ Run by the workflows; [docs/deploy.md](../docs/deploy.md) explains the pipeline 
 
 Kept as a record of what was run and why, in a folder by kind, most of them dated. They are not meant to be run again as they are.
 
-- `data-fixes/`: changes made to the data files.
+- `data-fixes/`: changes made to the data files. They ran against the old single parade file and no longer run: the files they edit are gone.
+- `migrations/`: the one-time conversion of that old file to the files described in `docs/data-format.md`. `node scripts/migrations/2026-12-events-with-runs.mjs --from-ref <ref>` still converts any ref that holds the old files (it reads the ref, never the working copy).
 - `research/`: probes and pulls made while researching.
 - `github/`: setting up and adjusting the issue board, and rewording issues when the repository went public.
 - `git/`: repository housekeeping, including the rewrite that put a no-reply address on every commit.

@@ -619,10 +619,3 @@ test("drive times: towns pair up within a region only", () => {
   const dt = { towns: {}, pairs: {} };
   assert.deepEqual(checkData(m, { driveTimes: dt }), []);
 });
-
-test("the legacy file is still checked as before, for the scripts not moved yet", () => {
-  const legacy = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
-  assert.deepEqual(checkData(legacy), []);
-  legacy.parades[0].tags = ["bogus"];
-  assert.ok(checkData(legacy).some((p) => p.problem.includes("unknown tag: bogus")));
-});

@@ -6,8 +6,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { convertAtRef, readPublisherTable, writeModel } from "../../lib/data-files.mjs";
+import { readPublisherTable, writeModel } from "../../lib/data-files.mjs";
 import { roundTripProblem, toModel } from "./2026-12-events-with-runs.lib.mjs";
+import { convertAtRef } from "./2026-12-events-with-runs.ref.mjs";
 
 const USAGE = `usage:
   node scripts/migrations/2026-12-events-with-runs.mjs --from-ref origin/main

@@ -5,14 +5,13 @@
 // test suite on the copy.
 //   node scripts/ci/data-change-check.mjs
 import { spawnSync, execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { addSource, appendIds, readModel, writeModel } from "../../lib/data-files.mjs";
 import { slotDate, writtenRuns } from "../../lib/occurrences.mjs";
 import { appendLedger, putRun, recheck } from "../../lib/runs-edit.mjs";
-import { toLegacy } from "../migrations/2026-12-events-with-runs.lib.mjs";
 
 const SEASON = "2027";
 const CHECKED = "2026-12-17";
@@ -79,9 +78,6 @@ function run() {
   if (!model.regions[COAST].sources["ci-fixture-news"]) console.warn("warning: no Coast series without a 2027 run; the added run was not tested");
   writeModel(copy, model);
   appendLedger(copy, SEASON, lines);
-  // Scripts not yet moved to the model still read the legacy file while it exists; keep it in step.
-  const legacy = join(copy, "data", "parades.json");
-  if (existsSync(legacy)) writeFileSync(legacy, `${JSON.stringify(toLegacy(model), null, 2)}\n`);
 
   const steps = [
     ["rebuild the worker rules", ["scripts/build-worker-data.mjs"]],

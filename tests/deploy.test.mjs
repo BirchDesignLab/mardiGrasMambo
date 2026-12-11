@@ -738,7 +738,7 @@ test("firstSeries reads the data's own events.json too, for the rollback that ha
   const yml = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
   const job = yml.slice(yml.indexOf("\n  rollback:\n"), yml.indexOf("\n  off:\n"));
   assert.ok(job.includes(`import { firstSeries } from "./scripts/deploy/smoke.mjs"; console.log(firstSeries("data/regions"))`));
-  assert.ok(!job.includes("parades.json"));
+  assert.doesNotMatch(job, /data\/[\w-]+\.json/);
   const r = spawnSync(process.execPath, ["--input-type=module", "-e", `import { firstSeries } from "./scripts/deploy/smoke.mjs"; console.log(firstSeries("data/regions"))`], { cwd: root, encoding: "utf8" });
   assert.equal(r.stdout.trim(), id);
 });

@@ -55,10 +55,9 @@ test("output paths", () => {
   assert.deepEqual(withMap.maps, ["r1"]);
 });
 
-test("the phone gets events.json per region and the edition, and no site.json", () => {
+test("the phone gets events.json per region and the edition", () => {
   const { files } = planBuild(input());
   assert.ok(files.has("data/r/r1/events.json") && files.has("data/edition.json"));
-  assert.ok(![...files.keys()].some((p) => p.endsWith("site.json") || p.endsWith("parades.json")));
   assert.deepEqual(JSON.parse(files.get("data/edition.json")), input().edition);
   const phone = JSON.parse(files.get("data/r/r1/events.json"));
   assert.deepEqual(Object.keys(phone), ["version", "region", "events", "notices", "sources", "organisers"]);

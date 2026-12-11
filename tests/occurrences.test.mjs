@@ -5,7 +5,6 @@ import {
   seasonsOf, writtenRuns, allWrittenRuns, withRuns, routeGroups, newestSeason, currentSeason, upcomingSeason, acceptsOn, isRolling,
 } from "../lib/occurrences.mjs";
 import { addDays } from "../lib/calendars/dates.mjs";
-import { currentSeasonYear } from "../lib/view-model.mjs";
 
 const HOUR = 3600000;
 const CHICAGO = "America/Chicago";
@@ -229,37 +228,20 @@ test("newestSeason", () => {
   assert.equal(newestSeason([]), null);
 });
 
-// A legacy dataset (`years`) and its twin with `seasons`. Last dates: 2026-02-22 (the
-// Sunday after Fat Tuesday), then 2027-02-20 (a written run after Fat Tuesday).
-const LEGACY = [
-  { id: "before-fat", slot: { type: "offset", days: -10 }, usualTime: "18:30",
-    years: { 2026: { date: "2026-02-07", time: "18:30", status: "confirmed", sources: ["city"], checked: "2026-01-10" },
-      2027: { date: "2027-02-20", time: "13:00", status: "reported", sources: ["tv"], checked: "2026-12-09", note: "Moved past Fat Tuesday." } } },
-  { id: "after-fat", slot: { type: "offset", days: 5 }, usualTime: null, years: {} },
-  { id: "twelfth-night", slot: { type: "date", month: 1, day: 6 }, usualTime: "19:00", years: {} },
-  { id: "first-sat", slot: { type: "nth-weekday", month: 1, n: 1, weekday: "sat" }, usualTime: "14:00",
-    years: { 2027: { date: "2027-01-02", time: null, status: "confirmed", sources: ["city"], checked: "2026-12-09" } } },
-  { id: "new-years-eve", slot: { type: "date", month: 12, day: 31 }, usualTime: "20:00", years: {} },
+// Last dates: 2026-02-22 (the Sunday after Fat Tuesday), then 2027-02-20 (a written run after Fat Tuesday).
+const written = (date, time, evidence, source, checked, note) => ({ runs: [{ date, time, evidence, sources: [source], checked, ...(note ? { note } : {}) }] });
+const twin = [
+  series({ id: "before-fat", slot: { type: "offset", days: -10 }, usualTime: "18:30", seasons: {
+    2026: written("2026-02-07", "18:30", "confirmed", "city", "2026-01-10"),
+    2027: written("2027-02-20", "13:00", "reported", "tv", "2026-12-09", "Moved past Fat Tuesday."),
+  } }),
+  series({ id: "after-fat", slot: { type: "offset", days: 5 }, usualTime: null, seasons: {} }),
+  series({ id: "twelfth-night", slot: { type: "date", month: 1, day: 6 }, usualTime: "19:00", seasons: {} }),
+  series({ id: "first-sat", slot: { type: "nth-weekday", month: 1, n: 1, weekday: "sat" }, usualTime: "14:00", seasons: { 2027: written("2027-01-02", null, "confirmed", "city", "2026-12-09") } }),
+  series({ id: "new-years-eve", slot: { type: "date", month: 12, day: 31 }, usualTime: "20:00", seasons: {} }),
 ];
-const legacyData = { parades: LEGACY.map((p) => ({ ...p, name: p.id, city: "Biloxi" })) };
-const twin = LEGACY.map((p) => series({
-  id: p.id, slot: p.slot, usualTime: p.usualTime,
-  seasons: Object.fromEntries(Object.entries(p.years).map(([season, e]) => [season, { runs: [{
-    date: e.date, time: e.time, evidence: e.status, sources: e.sources, checked: e.checked, ...(e.note ? { note: e.note } : {}),
-  }] }])),
-}));
 
-test("currentSeason equals currentSeasonYear for every day of 2026 and 2027", () => {
-  let days = 0;
-  const differ = [];
-  for (let d = "2026-01-01"; d <= "2027-12-31"; d = addDays(d, 1)) {
-    days++;
-    const want = String(currentSeasonYear(legacyData, d));
-    const got = currentSeason(twin, d);
-    if (got !== want) differ.push({ d, got, want });
-  }
-  assert.equal(days, 730);
-  assert.deepEqual(differ.slice(0, 5), []);
+test("currentSeason turns over the day after the season's last date", () => {
   assert.equal(currentSeason(twin, "2026-02-22"), "2026");
   assert.equal(currentSeason(twin, "2026-02-23"), "2027");
   assert.equal(currentSeason(twin, "2027-02-20"), "2027");

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { formatJson } from "../lib/format-data.mjs";
 import { readModel, writeModel, flat, readModelAtRef, appendIds, addSource, addEvent, modelFiles, readPublisherTable } from "../lib/data-files.mjs";
-import { toModel, ledgerFor } from "../scripts/migrations/2026-12-events-with-runs.lib.mjs";
+import { toModel } from "../scripts/migrations/2026-12-events-with-runs.lib.mjs";
 import { frozenData } from "./fixtures/data.mjs";
 import { frozenModel } from "./fixtures/model.mjs";
 
@@ -181,17 +181,6 @@ test("addSource and addEvent add to a region and refuse a second copy of an id",
   assert.throws(() => addEvent(model, { ...s, id: "z", region: "nowhere" }), /unknown region nowhere/);
 });
 
-const legacyFile = () => ({
-  version: 1,
-  regions: { "ms-coast": { name: "Coast", shortName: "the Coast", title: "Every parade", slug: "coast", counties: ["Harrison"], bbox: [1, 2, 3, 4], osm: "ms.osm.pbf" } },
-  sources: { "wlox-1": { name: "WLOX list", kind: "news", url: "https://www.wlox.com/list" } },
-  parades: [{
-    id: "p1", name: "Parade one", region: "ms-coast", city: "Biloxi", counties: ["Harrison"], organiser: "Krewe One", tags: ["day"],
-    slot: { type: "offset", days: -3 }, usualTime: "12:00", follows: null, route: { status: "none", group: null, note: "" },
-    years: { 2027: { date: "2027-02-06", time: "12:00", status: "reported", sources: ["wlox-1"], checked: "2026-11-23" } },
-  }],
-  notices: [],
-});
 const siteFile = () => ({ name: "Mambo", shortName: "M", tagline: "T", origin: "https://x.example", corrections: null, live: null, turnstileSiteKey: null, timeZone: "America/Chicago" });
 
 function gitRepo() {
@@ -205,30 +194,12 @@ function gitRepo() {
   return { dir, git };
 }
 
-test("readModelAtRef on a ref with only data/parades.json returns the converted model, ledger from its history", () => {
+test("readModelAtRef on a ref without the model files names the ref and the missing file", () => {
   const { dir, git } = gitRepo();
-  const first = legacyFile();
-  writeFileSync(join(dir, "data/parades.json"), JSON.stringify(first));
-  writeFileSync(join(dir, "data/site.json"), JSON.stringify(siteFile()));
+  writeFileSync(join(dir, "data/other.json"), "{}");
   git(["add", "data"], "2026-11-01");
-  git(["commit", "-q", "-m", "one"], "2026-11-01");
-  const second = legacyFile();
-  second.parades.push({ ...second.parades[0], id: "p2", organiser: null });
-  writeFileSync(join(dir, "data/parades.json"), JSON.stringify(second));
-  git(["commit", "-q", "-am", "two"], "2026-11-05");
-
-  const model = readModelAtRef("HEAD", dir);
-  const expected = toModel(second, siteFile(), { table: readPublisherTable(), routeDefs: { routes: {} } });
-  expected.ids = ledgerFor(expected, [{ date: "2026-11-01", data: first }, { date: "2026-11-05", data: second }], "2026-11-05");
-  assert.deepEqual(noTexts(model), expected);
-  assert.deepEqual(model.ids.filter((e) => e.kind === "series"), [
-    { kind: "series", id: "p1", appeared: "2026-11-01" },
-    { kind: "series", id: "p2", appeared: "2026-11-05" },
-  ]);
-  assert.equal(model.regions["ms-coast"].sources["wlox-1"].publisher, "wlox");
-
-  // The ref before p2 existed converts as it was then.
-  assert.deepEqual(readModelAtRef("HEAD~1", dir).regions["ms-coast"].events.map((e) => e.id), ["p1"]);
+  git(["commit", "-q", "-m", "other"], "2026-11-01");
+  assert.throws(() => readModelAtRef("HEAD", dir), /HEAD has no data\/edition\.json/);
 });
 
 test("frozenModel is the frozen parade file converted, flat, and a fresh copy each call", () => {

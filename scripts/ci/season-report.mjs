@@ -6,7 +6,8 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { fatTuesday } from "../../lib/calendars/carnival.mjs";
-import { flat, readModelAtRef } from "../../lib/data-files.mjs";
+import { flat } from "../../lib/data-files.mjs";
+import { readModelAtAnyRef } from "../migrations/2026-12-events-with-runs.ref.mjs";
 import { allWrittenRuns, currentSeason } from "../../lib/occurrences.mjs";
 import { eventsWithoutNotice } from "../../lib/notices.mjs";
 import { seasonRows } from "../../lib/season.mjs";
@@ -23,10 +24,10 @@ const routeSummary = (props) => ({
 });
 
 // The model at a git ref, flat, and the traced routes' summaries at that ref. A ref that still holds
-// data/parades.json is converted, so the base of a pull request before the cut-over compares too.
+// the old single-file layout is converted, so the base of a pull request before the cut-over compares too.
 export function loadAt(ref, dir = root) {
   const git = (...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
-  const data = flat(readModelAtRef(ref, dir));
+  const data = flat(readModelAtAnyRef(ref, dir));
   const routes = git("ls-tree", "--name-only", ref, "data/routes/").split("\n").filter((f) => f.endsWith(".geojson"))
     .map((f) => routeSummary(JSON.parse(git("show", `${ref}:${f}`)).properties));
   return { data, routes };

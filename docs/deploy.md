@@ -87,7 +87,7 @@ The backend's deploy config is `worker/wrangler.jsonc` with placeholders where t
 
 ## The page's headers
 
-The build writes `dist/_headers` from `site/_headers`: no-cache on the front page, the service worker and `build.json`; five minutes on the other files; a Content-Security-Policy that allows only what the page uses, with the report and sightings addresses taken from `data/site.json`; no referrer; no content sniffing; position allowed for the page itself only. Change the addresses in `data/site.json` and the policy follows on the next build.
+The build writes `dist/_headers` from `site/_headers`: no-cache on the front page, the service worker and `build.json`; five minutes on the other files; a Content-Security-Policy that allows only what the page uses, with the report and sightings addresses taken from `data/edition.json`; no referrer; no content sniffing; position allowed for the page itself only. Change the addresses in `data/edition.json` and the policy follows on the next build.
 
 ## Settings only the maintainer changes
 
@@ -112,5 +112,5 @@ If the rehearsal reports a missing token permission, Wrangler names it: add exac
 ## Each year
 
 - Recut the map and publish a new release only if a traced route changed ([site/map/README.md](../site/map/README.md)); the pull request with the new `data/map-files.json` deploys it on merge.
-- The backend's parade list (`worker/src/parades.json`) ships with every merge, like the page. Nothing is deployed by hand.
+- The backend's slim rules (`worker/src/rules.json`, built by `node scripts/build-worker-data.mjs`) ship with every merge, like the page. Nothing is deployed by hand.
 - Renew the Cloudflare tokens if they expire, and update the environments' secrets.

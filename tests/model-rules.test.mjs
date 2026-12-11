@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isAllowed, findReads, scanFiles, lostHistory } from "../scripts/ci/model-rules.mjs";
+import { isAllowed, findReads, scanFiles, lostHistory, isOldFilesAllowed, findOldFiles, scanOldFiles } from "../scripts/ci/model-rules.mjs";
 
 const dot = ".";
 const notCI = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== "CI" && k !== "GITHUB_ACTIONS"));
@@ -38,8 +38,8 @@ test("a builder object key, a spread of a local and a longer name are not reads"
 test("the allowed files are the occurrences module, the checker, migrations, one-off scripts and fixtures", () => {
   for (const f of ["lib/occurrences.mjs", "lib/check-data.mjs", "scripts/migrations/2026-12-10-model.mjs", "scripts/data-fixes/x.mjs",
     "scripts/research/y.mjs", "tests/occurrences.test.mjs", "tests/check-data.test.mjs", "tests/migration.test.mjs", "tests/fixtures/build.mjs",
-    "tests/fixtures/equivalence/model/data/edition.json", "scripts/ci/equivalence/adapter-legacy.mjs", "lib/season.mjs"]) assert.equal(isAllowed(f), true, f);
-  for (const f of ["lib/occurrences2.mjs", "scripts/ci/equivalence/adapter-model.mjs", "scripts/ci/season-report.mjs", "tests/season.test.mjs", "worker/src/index.mjs", "site/app.mjs"]) {
+    "tests/fixtures/equivalence/model/data/edition.json", "scripts/ci/equivalence/adapter-legacy.mjs"]) assert.equal(isAllowed(f), true, f);
+  for (const f of ["lib/occurrences2.mjs", "scripts/ci/equivalence/adapter-model.mjs", "scripts/ci/season-report.mjs", "tests/season.test.mjs", "lib/season.mjs", "worker/src/index.mjs", "site/app.mjs"]) {
     assert.equal(isAllowed(f), false, f);
   }
 });
@@ -55,6 +55,34 @@ test("scanFiles lists file:line for each read outside the allowed files and skip
     "lib/clean.mjs": "const x = 1;",
   };
   assert.deepEqual(scanFiles(Object.keys(files), (f) => files[f]), ["lib/a.mjs:2", "site/b.js:1", "site/b.js:2"]);
+});
+
+// Samples are built from pieces so this file holds no mention of the old files itself.
+const oldName = (dir = "") => `${dir}${["parades", "json"].join(".")}`;
+const oldSite = ["data/site", "json"].join(".");
+
+test("rule 3: a mention of an old data file is flagged with its line, comments included", () => {
+  assert.deepEqual(findOldFiles(`a\nconst f = "data/${oldName()}";\n// see ${oldSite}\n`), [2, 3]);
+  assert.deepEqual(findOldFiles(`fetch("/data/r/ms-coast/${oldName()}")`), [1]);
+  assert.deepEqual(findOldFiles("const f = 'data/edition.json'; const g = 'data/regions/ms-coast/series.json';"), []);
+});
+
+test("rule 3: one-off records, fixtures and the old-tree reader may name them; other code may not", () => {
+  for (const f of ["scripts/migrations/2026-12-events-with-runs.mjs", "scripts/data-fixes/x.mjs", "scripts/research/y.mjs", "scripts/fixtures/z.mjs",
+    "scripts/github/seed-issues.mjs", "tests/fixtures/build.mjs", "tests/migration.test.mjs", "scripts/ci/equivalence/adapter-legacy.mjs"]) assert.equal(isOldFilesAllowed(f), true, f);
+  for (const f of ["lib/view-model.mjs", "lib/data-files.mjs", "scripts/ci/phone.mjs", "scripts/season.mjs", "worker/src/index.mjs", "site/app.mjs", "tests/season.test.mjs"]) {
+    assert.equal(isOldFilesAllowed(f), false, f);
+  }
+});
+
+test("rule 3: scanOldFiles lists file:line outside the allowed files and skips other kinds", () => {
+  const files = {
+    "lib/a.mjs": `ok\nconst f = "${oldName("data/")}";\n`,
+    "scripts/data-fixes/x.mjs": oldName("data/"),
+    "docs/data-format.md": oldName("data/"),
+    "scripts/ci/b.mjs": `// ${oldSite}`,
+  };
+  assert.deepEqual(scanOldFiles(Object.keys(files), (f) => files[f]), ["lib/a.mjs:2", "scripts/ci/b.mjs:1"]);
 });
 
 test("lostHistory names each route history file the base had and the head lacks", () => {
@@ -85,6 +113,11 @@ test("the script passes on a clean tree, fails with file:line on a planted read,
     const planted = run();
     assert.equal(planted.code, 1);
     assert.match(planted.out, /lib\/a\.mjs:2/);
+    writeFileSync(join(dir, "lib", "a.mjs"), `export const a = "${oldName("data/")}";\n`);
+    git("add", "-A");
+    const oldFile = run();
+    assert.equal(oldFile.code, 1);
+    assert.match(oldFile.out, /lib\/a\.mjs:1: names an old data file/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

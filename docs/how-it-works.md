@@ -21,7 +21,7 @@ flowchart LR
   end
 
   subgraph everybuild["Every build"]
-    parades["data/parades.json<br/>dates, sources, notices"]
+    parades["data/regions/*<br/>dates, sources, notices"]
     code["site/ and lib/"]
     runbuild["npm run build"]
     dist[("dist/<br/>static files")]
@@ -62,6 +62,7 @@ There is no framework. `site/index.html` is a shell. `site/app.mjs` reads the ad
 
 The logic lives in `lib/`, split so it can be tested without a browser:
 
+- **Occurrences** (`lib/occurrences.mjs`, with the calendars in `lib/calendars/`): the one answer to "when does this parade roll". Every date on the page, in a calendar file, on the backend and in the scripts comes from it: the runs written in the data, or the date worked out from the parade's usual slot when nothing is written. Nothing else reads a parade's seasons; a CI check enforces it.
 - **View model** (`lib/view-model.mjs`, `lib/season.mjs`): data in, what the screen should say out. No HTML. This is where "Expected" and "Confirmed" are decided, and where every estimate gets its label.
 - **Views** (`lib/views.mjs`): what the screen should say in, HTML text out. Text goes through one escaping function, `esc`.
 - **Tools** (`lib/tools.mjs`, `lib/sun.mjs`, `lib/along.mjs`, `lib/walk-rings.mjs`, `lib/boxed-in.mjs`, `lib/qr.mjs`, `lib/ics.mjs`): pure functions for bingo, the parked spot, the sun, distances along the route, rings, how near you are to the route and to a boxed-in street, QR codes and calendar files.
@@ -133,7 +134,7 @@ The worker refuses other origins and oversized bodies, drops reports that filled
 
 ## The checks
 
-`npm run check` validates `data/parades.json` against the route definitions, the traced files and the drive times. [data-format.md](data-format.md) lists what it refuses.
+`npm run check` validates the edition, every region's files, the ledgers and the layout of each data file against the route definitions, the traced files and the drive times. [data-format.md](data-format.md) lists what it refuses.
 
 CI runs six checks side by side on every pull request: code and data, the season dashboard, the phone budget, a real-phone run with the server switched off, the live features on a faked parade day, and the public record. The root [README](../README.md#checks) says what each does and how to run it locally.
 
@@ -141,7 +142,7 @@ CI runs six checks side by side on every pull request: code and data, the season
 
 Routes barely change, so they are stored once with their year and carried forward. Each season needs:
 
-1. **Dates.** Reread each organiser's or city's page. Add the season's entry, mark it Confirmed when it was read there, and record the day it was checked. The weekly source watcher (`scripts/watch-sources.mjs`, run by the Source watch workflow) keeps one issue saying which source pages changed, which dates and times on them differ from the data, and which pages it could not read; start from that issue, and open by hand only the pages it flags or could not read.
+1. **Dates.** Reread each organiser's or city's page. Add the season's run, mark its evidence `confirmed` when it was read there, and record the day it was checked. A parade that moved, was postponed or was cancelled gets a `state` on its run (see [data-format.md](data-format.md#runs)). The weekly source watcher (`scripts/watch-sources.mjs`, run by the Source watch workflow) keeps one issue saying which source pages changed, which dates and times on them differ from the data, and which pages it could not read; start from that issue, and open by hand only the pages it flags or could not read.
 
    The Season data workflow (`scripts/season-data-pr.mjs`, every Thursday) goes one step further: it reads the published schedules, applies the agreement rules (`lib/agree.mjs`) to the season under way, and when the data would change, opens one pull request from the branch `bot/season-data` (or updates the one already open) with the edits. Each change names its source, the body says how many of the season's parades are still not confirmed, and possible new parades are listed for a yes or no, never added. A maintainer reviews and merges; nobody types dates. Future seasons stay Expected, worked out from each parade's usual slot, until a source publishes them. Two notes: a pull request opened with the workflow's built-in token does not start CI, so close and reopen it to run the checks; and the repository setting "Allow GitHub Actions to create and approve pull requests" must be on.
 2. **Notices.** Reread the closure, bus and tow pages. `npm run season` lists the parades with no closure, bus or tow notice for the season.
@@ -156,9 +157,10 @@ The page code names no place. To run it for another carnival region:
 
 | Change | Where |
 |---|---|
-| The region, its counties, address (`slug`), box and state file; its parades, sources and notices | `data/parades.json` (see [data-format.md](data-format.md)) |
+| The region, its counties, towns, address (`slug`), box and state file | `data/regions/<region>/region.json`, and the region's id in `regions` in `data/edition.json` (see [data-format.md](data-format.md)) |
+| Its parades, notices and sources | `events.json`, `notices.json` and `sources.json` in the same folder |
 | The routes in words | `data/route-defs.json` |
-| The name, short name, tagline and time zone | `data/site.json` |
+| The name, short name, tagline and time zone | `data/edition.json` |
 | The state street file's download address | The top of `scripts/build-street-extract.mjs`; the file name is the region's `osm` |
 | The area to cut streets from, as `[south, west, north, east]` | The region's `bbox`. Scripts tell a route's region by which box holds it (`lib/region-files.mjs`) |
 | The street extract, one per region (`.cache/osm/streets-<region>.json`) | `scripts/build-street-extract.mjs` writes it; tracing and `find-streets --region` read it |
@@ -172,11 +174,12 @@ Boxed-in streets and places to sit need no change: they read the area around the
 
 | Path | What |
 |---|---|
-| `data/parades.json` | The parades, one entry each, with sources, checked dates and notices. |
+| `data/regions/<region>/` | One folder per region: the region, its parades with their runs, its notices and its sources. |
+| `data/edition.json` | Name, short name, tagline, time zone, the page's address, the report form's settings, the calendars and kinds it knows, and the order of its regions. |
+| `data/publishers.json`, `data/organisers.json`, `data/ids.json` | Who publishes the sources, who runs the parades, and the ledger of ids that never change. |
 | `data/route-defs.json` | Each route written as a start corner and "along this street to that one". |
 | `data/routes/` | The traced lines, with boxed-in streets and places to sit. Generated; do not edit by hand. |
 | `data/drive-times.json` | Road distance and driving time between parade towns. Generated. |
-| `data/site.json` | Name, short name, tagline, time zone, the page's address and the report form's settings. |
 | `lib/` | The logic, as pure modules: dates, the view model, the screens as HTML text, offline helpers, map data, tracing, sun, distances, the report rules, the checkers. |
 | `site/` | The page shell, styles, service worker and map glue. |
 | `worker/` | The report service, its own small project. |

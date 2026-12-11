@@ -1,16 +1,22 @@
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   toModel, toLegacy, byRegion, roundTripProblem, publisherOf, organiserId, ledgerFrom, ledgerFor,
 } from "../scripts/migrations/2026-12-events-with-runs.lib.mjs";
-import { readPublisherTable } from "../lib/data-files.mjs";
+import { readModelAtRef, readPublisherTable } from "../lib/data-files.mjs";
+import { convertAtRef, readModelAtAnyRef } from "../scripts/migrations/2026-12-events-with-runs.ref.mjs";
+import { withRuns, writtenRuns } from "../lib/occurrences.mjs";
+import { loadAt } from "../scripts/ci/season-report.mjs";
+import { dataDiff } from "../scripts/ci/season-lib.mjs";
 import { frozenData } from "./fixtures/data.mjs";
 
 const readJson = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const table = readPublisherTable();
-const site = readJson("../data/site.json");
 const routeDefs = readJson("../data/route-defs.json");
 // The frozen copy, so the test pins the migration and not what the weekly bot has changed since.
 const inputs = { "tests/fixtures/parades-2026-12-10.json": frozenData };
@@ -69,10 +75,10 @@ const convert = (x = legacy(), over = {}) => toModel(x, SITE, { table: TABLE, ro
 for (const [name, read] of Object.entries(inputs)) {
   test(`the round trip is exact on ${name}: toLegacy(toModel(x)) is x, its lists grouped by region`, () => {
     const x = read();
-    const model = toModel(x, site, { table, routeDefs });
+    const model = toModel(x, SITE, { table, routeDefs });
     const back = toLegacy(model);
     assert.ok(isDeepStrictEqual(back, byRegion(x)));
-    assert.equal(roundTripProblem(x, site, model), null);
+    assert.equal(roundTripProblem(x, SITE, model), null);
     // Grouping by region moves items between regions only: inside each region the order is the file's.
     for (const key of ["parades", "notices"]) {
       assert.equal(back[key].length, x[key].length);
@@ -85,7 +91,7 @@ for (const [name, read] of Object.entries(inputs)) {
 
   test(`every source in ${name} maps to a publisher in the table, every organiser maps, and no id has two names`, () => {
     const x = read();
-    const model = toModel(x, site, { table, routeDefs });
+    const model = toModel(x, SITE, { table, routeDefs });
     for (const [id, s] of Object.entries(x.sources)) assert.ok(table.publishers[publisherOf(id, s, table)], id);
     const names = [...new Set(x.parades.map((p) => p.organiser).filter((o) => o != null))];
     assert.equal(Object.keys(model.organisers).length, names.length);
@@ -321,4 +327,84 @@ test("ledgerFor adds publishers and organisers at the first date a source or ser
   assert.deepEqual(ids.map((e) => e.kind), [...ids.map((e) => e.kind)].sort());
   // An id the model holds but no commit did gets the run's date.
   assert.deepEqual(ledgerFor(m, [], "2026-12-01").filter((e) => e.appeared !== "2026-12-01"), []);
+});
+
+// ---- a git ref still in the old single-file layout ----------------------------------------------------
+
+const base = join(tmpdir(), `mambo-migrate-ref-${process.pid}`);
+after(() => rmSync(base, { recursive: true, force: true }));
+let repos = 0;
+
+// A repository with one commit per entry of `versions` (each a parade file), dated as given.
+function oldLayoutRepo(versions) {
+  const dir = join(base, `r${++repos}`);
+  mkdirSync(join(dir, "data"), { recursive: true });
+  const git = (args, date) => execFileSync("git", ["-c", "user.name=test", "-c", "user.email=", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", ...args], {
+    cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, GIT_AUTHOR_DATE: `${date}T12:00:00Z`, GIT_COMMITTER_DATE: `${date}T12:00:00Z` },
+  });
+  git(["init", "-q"], "2026-01-01");
+  for (const [date, file] of versions) {
+    writeFileSync(join(dir, "data/parades.json"), JSON.stringify(file));
+    writeFileSync(join(dir, "data/site.json"), JSON.stringify(SITE));
+    git(["add", "data"], date);
+    git(["commit", "-q", "-m", `at ${date}`], date);
+  }
+  return dir;
+}
+
+const oldFile = () => ({
+  version: 1,
+  regions: { "ms-coast": { name: "Coast", shortName: "the Coast", title: "Every parade", slug: "coast", counties: ["Harrison"], bbox: [1, 2, 3, 4], osm: "ms.osm.pbf" } },
+  sources: { "wlox-1": { name: "WLOX list", kind: "news", url: "https://www.wlox.com/list" } },
+  parades: [{
+    id: "p1", name: "Parade one", region: "ms-coast", city: "Biloxi", counties: ["Harrison"], organiser: "Krewe One", tags: ["day"],
+    slot: { type: "offset", days: -3 }, usualTime: "12:00", follows: null, route: { status: "none", group: null, note: "" },
+    years: { 2027: { date: "2027-02-06", time: "12:00", status: "reported", sources: ["wlox-1"], checked: "2026-11-23" } },
+  }],
+  notices: [],
+});
+
+test("convertAtRef converts the old files at a ref, the ledger from the history of the parade file", () => {
+  const first = oldFile();
+  const second = oldFile();
+  second.parades.push({ ...second.parades[0], id: "p2", organiser: null });
+  const dir = oldLayoutRepo([["2026-11-01", first], ["2026-11-05", second]]);
+
+  const { model, omitted } = convertAtRef("HEAD", dir);
+  assert.deepEqual(omitted, []);
+  assert.deepEqual(model.ids.filter((e) => e.kind === "series"), [
+    { kind: "series", id: "p1", appeared: "2026-11-01" },
+    { kind: "series", id: "p2", appeared: "2026-11-05" },
+  ]);
+  assert.equal(model.regions["ms-coast"].sources["wlox-1"].publisher, "wlox");
+  // The ref before p2 existed converts as it was then.
+  assert.deepEqual(convertAtRef("HEAD~1", dir).model.regions["ms-coast"].events.map((e) => e.id), ["p1"]);
+  assert.equal(convertAtRef("HEAD", dir, { ledger: false }).model.ids, null);
+});
+
+test("readModelAtAnyRef converts a ref in the old layout, and readModelAtRef refuses it", () => {
+  const dir = oldLayoutRepo([["2026-11-01", oldFile()]]);
+  const model = readModelAtAnyRef("HEAD", dir);
+  assert.deepEqual(model.texts, {});
+  assert.deepEqual(model.regions["ms-coast"].events.map((e) => e.id), ["p1"]);
+  assert.throws(() => readModelAtRef("HEAD", dir), /HEAD has no data\/edition\.json/);
+});
+
+test("loadAt reads the data and routes at a ref still in the old layout, converted", () => {
+  const dir = oldLayoutRepo([["2026-11-01", oldFile()]]);
+  const { data, routes } = loadAt("HEAD", dir);
+  assert.deepEqual(routes, []);
+  assert.deepEqual(data.events.map((e) => [e.id, e.place, writtenRuns(e, "2027").map((r) => [r.date, r.evidence])]), [["p1", "Biloxi", [["2027-02-06", "reported"]]]]);
+  assert.equal(data.organisers[data.events[0].organiser].name, "Krewe One");
+  assert.deepEqual(Object.keys(data.sources), ["wlox-1"]);
+});
+
+test("a base in the old layout diffs against a head in the new files", () => {
+  const dir = oldLayoutRepo([["2026-11-01", oldFile()]]);
+  const was = loadAt("HEAD", dir).data;
+  const now = structuredClone(was);
+  now.events[0] = withRuns(now.events[0], "2027", [{ ...writtenRuns(now.events[0], "2027")[0], evidence: "confirmed" }]);
+  assert.deepEqual(dataDiff(was, now), ["**Parade one** 2027: `2027-02-06 12:00 reported` → `2027-02-06 12:00 confirmed`"]);
+  assert.deepEqual(dataDiff(was, was), []);
 });

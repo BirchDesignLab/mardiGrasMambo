@@ -78,10 +78,10 @@ Figures read 12-10-26 from developers.cloudflare.com, with the page for each.
 
 ## Go live
 
-Deployed by hand 12-10-26 without the inbox: no inbox repository, no inbox token, no `corrections` address, so the form stays off while sightings, parking and admin work. Deploys now run only through the pipeline ([docs/deploy.md](../docs/deploy.md)): there is no hand deploy, and the worker's parade list ships with every merge. What is left needs the maintainer's account and their yes:
+Deployed by hand 12-10-26 without the inbox: no inbox repository, no inbox token, no `corrections` address, so the form stays off while sightings, parking and admin work. Deploys now run only through the pipeline ([docs/deploy.md](../docs/deploy.md)): there is no hand deploy, and the worker's slim rules ship with every merge. What is left needs the maintainer's account and their yes:
 
 1. **The inbox.** Make a private repository to be the inbox, and a fine-grained token that can write issues on that one repository only. Set the token as the Worker's `GITHUB_TOKEN` secret, and, if wanted, make the bot check widget and set `TURNSTILE_SECRET`.
-2. **Turn the form on**, by pull request: `INBOX_REPO` in `wrangler.jsonc`, and `corrections` (the `/report` address, and `turnstileSiteKey` if used) in `data/site.json`. The merge deploys both. Then send one test report.
+2. **Turn the form on**, by pull request: `INBOX_REPO` in `wrangler.jsonc`, and `corrections` (the `/report` address, and `turnstileSiteKey` if used) in `data/edition.json`. The merge deploys both. Then send one test report.
 3. **The first admin key:** `node scripts/admin/new-key.mjs "<device name>"`, run the database command it prints, and paste the key at `#/admin` on that device. Later keys are made on the screen.
 
 New tables or columns go in a new numbered file in `migrations/`, which the deploy applies before the worker ([docs/deploy.md](../docs/deploy.md#the-database)).
