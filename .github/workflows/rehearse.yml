@@ -1,0 +1,86 @@
+# The rehearsal, started by hand (Actions tab, "Rehearsal") before deploys are turned on. On scratch
+# names ending with the run id (Workers mambo-rehearsal-page-<id> and mambo-rehearsal-backend-<id>,
+# database mambo-rehearsal-<id>) it proves the deploy token, migrations adopting a database made by
+# hand, rollback of both Workers, a preview alias and a Time Travel restore; it also checks, read
+# only, that the production schema equals the first migration. Everything it made is deleted at the
+# end, also after a failure, unless "keep" is ticked. The report is on the run's summary page.
+#
+# The production environment holds CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID,
+# CLOUDFLARE_D1_DATABASE_ID and CLOUDFLARE_KV_NAMESPACE_ID; with any missing, the job says so and stops.
+name: Rehearsal
+
+on:
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: "Keep the scratch Workers and database afterwards (then delete them by hand)."
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: rehearsal
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    name: Rehearse on scratch names
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Secrets present?
+        id: secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+          CLOUDFLARE_KV_NAMESPACE_ID: ${{ secrets.CLOUDFLARE_KV_NAMESPACE_ID }}
+        run: |
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_D1_DATABASE_ID CLOUDFLARE_KV_NAMESPACE_ID; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -z "$missing" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The production environment is missing$missing. Nothing was rehearsed."
+          fi
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.secrets.outputs.ok == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install the deploy tool
+        if: steps.secrets.outputs.ok == 'true'
+        run: npm ci --prefix tools/deploy --ignore-scripts
+      - name: Map files, from the cache when the list has not changed
+        if: steps.secrets.outputs.ok == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
+      - name: Fetch the map
+        if: steps.secrets.outputs.ok == 'true'
+        run: node scripts/fetch-map.mjs
+      - name: Rehearse
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+          CLOUDFLARE_KV_NAMESPACE_ID: ${{ secrets.CLOUDFLARE_KV_NAMESPACE_ID }}
+          KEEP: ${{ inputs.keep }}
+        run: |
+          if [ "$KEEP" = "true" ]; then
+            node scripts/deploy/rehearse.mjs --keep
+          else
+            node scripts/deploy/rehearse.mjs
+          fi
