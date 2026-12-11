@@ -6,6 +6,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { outDir } from "./publish.mjs";
+import { upsertMarkedComment } from "./preview-comment.mjs";
 
 const MARKER = "<!-- mambo-ci -->";
 const JOBS = [
@@ -61,10 +62,5 @@ if (env.DRY_RUN) {
   console.log(body);
 } else {
   const gh = (args, input) => execFileSync("gh", args, { encoding: "utf8", input, stdio: [input ? "pipe" : "ignore", "pipe", "inherit"] });
-  const mine = JSON.parse(gh(["api", "--paginate", "--slurp", `repos/${env.REPO}/issues/${env.PR}/comments`]))
-    .flat().find((c) => c.body?.startsWith(MARKER));
-  const payload = JSON.stringify({ body });
-  if (mine) gh(["api", "-X", "PATCH", `repos/${env.REPO}/issues/comments/${mine.id}`, "--input", "-"], payload);
-  else gh(["api", "-X", "POST", `repos/${env.REPO}/issues/${env.PR}/comments`, "--input", "-"], payload);
-  console.log(mine ? `Updated comment ${mine.id}` : "Posted a new comment");
+  console.log(upsertMarkedComment(MARKER, body, { gh, env }));
 }

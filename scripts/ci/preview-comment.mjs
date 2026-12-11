@@ -35,15 +35,18 @@ export function previewComment({ url, sha, pr }) {
   ].join("\n");
 }
 
-export function postPreviewComment(body, { gh, env = process.env }) {
+// Edits the pull request comment that starts with marker, or posts one. Shared with pr-comment.mjs.
+export function upsertMarkedComment(marker, body, { gh, env = process.env }) {
   for (const name of ["GH_TOKEN", "REPO", "PR"]) if (!env[name]) throw new Error(`${name} is not set`);
   const mine = JSON.parse(gh(["api", "--paginate", "--slurp", `repos/${env.REPO}/issues/${env.PR}/comments`]))
-    .flat().find((c) => c.body?.startsWith(MARKER));
+    .flat().find((c) => c.body?.startsWith(marker));
   const payload = JSON.stringify({ body });
   if (mine) gh(["api", "-X", "PATCH", `repos/${env.REPO}/issues/comments/${mine.id}`, "--input", "-"], payload);
   else gh(["api", "-X", "POST", `repos/${env.REPO}/issues/${env.PR}/comments`, "--input", "-"], payload);
   return mine ? `Updated comment ${mine.id}` : "Posted a new comment";
 }
+
+export const postPreviewComment = (body, deps) => upsertMarkedComment(MARKER, body, deps);
 
 const runGh = (args, input) => execFileSync("gh", args, { encoding: "utf8", input, stdio: [input ? "pipe" : "ignore", "pipe", "pipe"] });
 

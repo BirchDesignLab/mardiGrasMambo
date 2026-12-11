@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MARKER, findPreviewUrl, previewComment, postPreviewComment } from "../scripts/ci/preview-comment.mjs";
+import { MARKER, findPreviewUrl, previewComment, postPreviewComment, upsertMarkedComment } from "../scripts/ci/preview-comment.mjs";
 
 // Synthetic, in the shape `wrangler versions upload` prints (wrangler 4.173.1, wrangler-dist/cli.js,
 // uploadWorkerVersion): plain logger lines; the two preview lines appear only when the account's
@@ -71,4 +71,11 @@ test("postPreviewComment refuses without GH_TOKEN, REPO or PR", () => {
     assert.throws(() => postPreviewComment("b", { gh, env: { ...env, [missing]: "" } }), new RegExp(missing));
   }
   assert.equal(calls.length, 0);
+});
+
+test("upsertMarkedComment finds the comment by the marker it is given (shared with pr-comment.mjs)", () => {
+  const ci = "<!-- mambo-ci -->";
+  const { gh, calls } = fakeGh([{ id: 5, body: `${MARKER}\npreview` }, { id: 8, body: `${ci}\nchecks` }]);
+  assert.equal(upsertMarkedComment(ci, "new", { gh, env }), "Updated comment 8");
+  assert.deepEqual(calls[1].args, ["api", "-X", "PATCH", "repos/o/r/issues/comments/8", "--input", "-"]);
 });
