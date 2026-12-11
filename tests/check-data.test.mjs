@@ -168,7 +168,9 @@ test("projected publisher: a notice citing it is a problem", () => {
 
 test("projected publisher: a source on its site must name it", () => {
   const found = projectedProblems((m) => { m.regions.r.sources.org.url = "https://www.laid.example/news/"; });
-  assert.ok(found.some((p) => p.where === "sources.org" && p.problem === "org is on https://www.laid.example and must name that publisher"), JSON.stringify(found));
+  assert.ok(found.some((p) => p.where === "sources.org" && p.problem === "org is on laid.example and must name that publisher"), JSON.stringify(found));
+  const apex = projectedProblems((m) => { m.regions.r.sources.org.url = "https://laid.example/news/"; });
+  assert.ok(apex.some((p) => p.where === "sources.org" && p.problem === "org is on laid.example and must name that publisher"), JSON.stringify(apex));
   assert.deepEqual(projectedProblems((m) => { m.regions.r.sources.org.url = "https://other.example/"; }), []);
 });
 
