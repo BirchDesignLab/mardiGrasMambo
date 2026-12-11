@@ -15,13 +15,18 @@ export function wranglerPath(root = REPO_ROOT) {
 }
 
 // Returns { status, stdout }. stdout is "" unless capture is set; stderr always goes to the console.
-export function runWrangler(args, { capture = false, root = REPO_ROOT, spawn = spawnSync, exists = existsSync } = {}) {
+// stdin: "ignore" closes it, so a prompt cannot wait for an answer. Throws when wrangler could not run
+// or finish (for example a stdout over maxBuffer), rather than hiding that as a status.
+export function runWrangler(args, { capture = false, stdin = "inherit", root = REPO_ROOT, spawn = spawnSync, exists = existsSync } = {}) {
   if (!exists(wranglerPath(root))) throw new Error(MISSING_INSTALL);
+  const stdio = !capture && stdin === "inherit" ? "inherit" : [stdin, capture ? "pipe" : "inherit", "inherit"];
   const r = spawn(process.execPath, [wranglerPath(root), ...args], {
     cwd: root,
-    stdio: capture ? ["inherit", "pipe", "inherit"] : "inherit",
+    stdio,
     encoding: "utf8",
+    ...(capture && { maxBuffer: 256 * 1024 * 1024 }),
   });
+  if (r.error) throw new Error(`wrangler did not finish: ${r.error.message}`, { cause: r.error });
   return { status: r.status ?? 1, stdout: r.stdout ?? "" };
 }
 

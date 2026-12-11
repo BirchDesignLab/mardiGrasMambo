@@ -209,7 +209,7 @@ test("the D1 backing issues the right statements", async () => {
   assert.deepEqual(log[0][1], ["p", "end", 1, 5]);
   assert.match(log[2][0], /FROM sightings/);
   assert.match(log.at(-1)[1].join(" "), /DELETE FROM sightings.*DELETE FROM parking/);
-  const schema = readFileSync(new URL("../worker/schema.sql", import.meta.url), "utf8");
+  const schema = readFileSync(new URL("../worker/migrations/0001_init.sql", import.meta.url), "utf8");
   assert.match(schema, /CREATE TABLE IF NOT EXISTS sightings \(\s*parade/);
   assert.match(schema, /CREATE TABLE IF NOT EXISTS parking/);
   assert.match(schema, /INDEX IF NOT EXISTS sightings_parade_at ON sightings \(parade, at\)/);

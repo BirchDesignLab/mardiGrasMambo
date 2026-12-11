@@ -52,3 +52,25 @@ test("the deploy tool package pins wrangler exactly and has no scripts", () => {
   assert.equal(pkg.scripts, undefined);
   assert.equal(pkg.private, true);
 });
+
+test("stdin can be closed, with or without capture", () => {
+  const calls = [];
+  const spawn = (cmd, args, opts) => (calls.push(opts), { status: 0, stdout: "" });
+  runWrangler(["x"], { stdin: "ignore", root: "/r", exists: () => true, spawn });
+  runWrangler(["x"], { stdin: "ignore", capture: true, root: "/r", exists: () => true, spawn });
+  assert.deepEqual(calls[0].stdio, ["ignore", "inherit", "inherit"]);
+  assert.deepEqual(calls[1].stdio, ["ignore", "pipe", "inherit"]);
+});
+
+test("capture allows a large stdout", () => {
+  const calls = [];
+  const spawn = (cmd, args, opts) => (calls.push(opts), { status: 0, stdout: "" });
+  runWrangler(["x"], { capture: true, root: "/r", exists: () => true, spawn });
+  assert.ok(calls[0].maxBuffer >= 64 * 1024 * 1024);
+});
+
+test("a spawn error is thrown, not reported as a plain status", () => {
+  const error = Object.assign(new Error("spawnSync node ENOBUFS"), { code: "ENOBUFS" });
+  const spawn = () => ({ status: null, stdout: "partial", error });
+  assert.throws(() => runWrangler(["x"], { capture: true, root: "/r", exists: () => true, spawn }), /wrangler did not finish: spawnSync node ENOBUFS/);
+});
