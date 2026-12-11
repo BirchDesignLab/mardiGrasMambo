@@ -1,6 +1,7 @@
 // Fetches the map files into the local cache, each checked by hash against data/map-files.json:
 // each region's map file and the glyphs from the GitHub release named there, the map library
-// tarballs from the npm registry. Unpacks the tarballs with the system tar and writes
+// tarballs from the npm registry, and the tool that cuts a map pack (go-pmtiles, this platform's
+// archive from its own release, unpacked to <cache>/tool/). Unpacks the tarballs with the system tar and writes
 // <cache>/vendor/ as scripts/build-map-assets.mjs does. Anything already there with the right hash
 // is kept. A local map file or glyph with a different hash (a fresh cut not yet released) is moved
 // aside to <file>.replaced-<date>-<time>, never deleted.
@@ -9,10 +10,10 @@
 //   --cache     default .cache/map at the repository root
 //   --optional  a failed download prints a notice and exits 0 (a hash that does not match still fails)
 import { spawnSync } from "node:child_process";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { checkManifest, digest, downloadPlan, manifestItems } from "../lib/map-files.mjs";
+import { checkManifest, digest, downloadPlan, manifestItems, platformKey, toolItem } from "../lib/map-files.mjs";
 import { vendorCopies } from "../lib/map-vendor.mjs";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -21,9 +22,12 @@ const under = (p, dir) => p === dir || p.startsWith(dir + sep);
 const sameBytes = (a, b) => existsSync(b) && readFileSync(a).equals(readFileSync(b));
 
 // Unpacks with paths relative to the tarball's folder: GNU tar reads "C:" in a path as a remote host.
+// A zip needs the Windows system tar (bsdtar); the tar a shell may put first cannot read one.
 export function tarUnpack(file, dir) {
   mkdirSync(dir, { recursive: true });
-  const r = spawnSync("tar", ["-xzf", basename(file), "-C", relative(dirname(file), dir) || "."], { cwd: dirname(file), encoding: "utf8" });
+  const system = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe");
+  const tar = file.endsWith(".zip") && process.platform === "win32" && existsSync(system) ? system : "tar";
+  const r = spawnSync(tar, ["-xf", basename(file), "-C", relative(dirname(file), dir) || "."], { cwd: dirname(file), encoding: "utf8" });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(`tar exited ${r.status}: ${r.stderr.trim()}`);
 }
@@ -31,14 +35,15 @@ export function tarUnpack(file, dir) {
 // Returns the exit code. `fetch(url)` and `unpack(file, dir)` are injected; `now()` gives the clock.
 // `output(name, value)` gets complete=true|false (in Actions, a step output: the map cache is saved
 // only when every file is in place).
-export async function fetchMap({ manifest, cache, optional = false, fetch, unpack, now = () => new Date(), log = console.log, output = () => {} }) {
-  const items = manifestItems(checkManifest(manifest));
+export async function fetchMap({ manifest, cache, optional = false, platform = platformKey(), fetch, unpack, now = () => new Date(), log = console.log, output = () => {} }) {
+  const items = manifestItems(checkManifest(manifest), { platform });
+  if (manifest.tool && !toolItem(manifest, platform)) log(`notice: no go-pmtiles download for ${platform}: map packs are not cut here`);
   const have = {};
   for (const it of items) {
     const f = join(cache, it.path);
     if (existsSync(f)) have[it.path] = digest(it, readFileSync(f));
   }
-  const todo = downloadPlan(manifest, have);
+  const todo = downloadPlan(manifest, have, { platform });
   const failed = []; // { path, message, download: a failed download (not a wrong hash) }
   const fetched = new Set();
   for (const it of items) if (!todo.some((t) => t.path === it.path)) log(`have ${it.path}`);
@@ -115,6 +120,22 @@ export async function fetchMap({ manifest, cache, optional = false, fetch, unpac
       log(`unpacked ${it.path}`);
     } catch (e) {
       blocked.add(dir);
+      failed.push({ path: it.unpackTo, message: `${it.path}: could not unpack: ${e.message}` });
+    }
+  }
+
+  // The tool's archive is checked by hash; its binary is unpacked when the archive is new or the binary is gone.
+  for (const it of items.filter((i) => i.kind === "tool" && !failedPaths.has(i.path))) {
+    const dir = join(cache, it.unpackTo);
+    const binary = join(dir, it.binary);
+    try {
+      if (fetched.has(it.path) || !existsSync(binary)) {
+        await unpack(join(cache, it.path), dir);
+        if (!existsSync(binary)) throw new Error(`${it.binary} is missing from ${it.path}`);
+        chmodSync(binary, 0o755);
+        log(`unpacked ${it.path}`);
+      }
+    } catch (e) {
       failed.push({ path: it.unpackTo, message: `${it.path}: could not unpack: ${e.message}` });
     }
   }

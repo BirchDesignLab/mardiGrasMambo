@@ -42,7 +42,7 @@ const ON_ROUTE = { latitude: 30.39716, longitude: -88.88715, accuracy: 8 };
 const PHONE = { w: 390, h: 844, dpr: 3 };
 const build = JSON.parse(readFileSync(join(dist, "build.json"), "utf8"));
 const edition = JSON.parse(readFileSync(join(dist, "data", "edition.json"), "utf8"));
-const hasMap = build.map === true;
+const hasMap = Object.keys(build.packs ?? {}).some((id) => id.startsWith("map:"));
 
 // ---- the page server: dist/ as built, with "live" set to whatever this run needs ----
 let liveAddress = null;

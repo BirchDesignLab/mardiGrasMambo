@@ -93,7 +93,9 @@ export async function releaseMaps({ root, regions, tag, builds, upload = false, 
     if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
     npm[name] = { version, integrity: (await res.json())?.dist?.integrity };
   }
-  const manifest = checkManifest({ release: tag, base: BASE, bands, glyphs, npm });
+  // The cutting tool is pinned by hand, not made here: a new cut keeps the entry that is there.
+  const tool = existsSync(join(root, "data", "map-files.json")) ? JSON.parse(readFileSync(join(root, "data", "map-files.json"), "utf8")).tool : undefined;
+  const manifest = checkManifest({ release: tag, base: BASE, bands, glyphs, npm, ...(tool ? { tool } : {}) });
   const notes = releaseNotes(manifest, date);
   const command = ["gh", "release", "create", tag, ...files, "--title", `Map files ${date}`, "--notes-file", NOTES];
 

@@ -8,8 +8,11 @@
   X-Content-Type-Options: nosniff
   Permissions-Policy: geolocation=(self)
 
-# The page's own files are not named by version, so nothing here is kept long: a visitor with a
-# signal always asks again, and the service worker (not the browser cache) is what works offline.
+# The page's own files are not named by version, so nothing here is kept: a visitor with a signal always
+# asks again, and a phone installing right after a deploy gets that deploy's bytes (the worker checks
+# every file's hash, and a stale copy kept for a few minutes would fail the check). The service worker
+# (not the browser cache) is what works offline. Map packs carry their hash in the name, so they are kept.
+# A path under two rules would get both Cache-Control values, so no rule below overlaps another.
 /
   Cache-Control: no-cache
 /index.html
@@ -19,22 +22,30 @@
 /build.json
   Cache-Control: no-cache
 /app.css
-  Cache-Control: public, max-age=300
+  Cache-Control: no-cache
 /app.mjs
-  Cache-Control: public, max-age=300
+  Cache-Control: no-cache
 /map.mjs
-  Cache-Control: public, max-age=300
+  Cache-Control: no-cache
 /manifest.webmanifest
-  Cache-Control: public, max-age=300
+  Cache-Control: no-cache
 /icon.svg
-  Cache-Control: public, max-age=300
+  Cache-Control: no-cache
+/icons/*
+  Cache-Control: no-cache
 /lib/*
-  Cache-Control: public, max-age=300
+  Cache-Control: no-cache
 /data/*
-  Cache-Control: public, max-age=300
+  Cache-Control: no-cache
 /card/*
   Cache-Control: public, max-age=300
-/map/*
-  Cache-Control: public, max-age=300
+/map/g/*
+  Cache-Control: public, max-age=31536000, immutable
+/map/layers-light.json
+  Cache-Control: no-cache
+/map/layers-dark.json
+  Cache-Control: no-cache
+/map/no-fflate.mjs
+  Cache-Control: no-cache
 /vendor/*
-  Cache-Control: public, max-age=300
+  Cache-Control: no-cache

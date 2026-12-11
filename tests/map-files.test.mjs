@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { run, series } from "./fixtures/build.mjs";
-import { BASE, bandFileName, checkManifest, downloadPlan, drawnRegions, manifestItems, mapPlan, npmUrl, releaseUrl, sha256, sri } from "../lib/map-files.mjs";
+import { BASE, bandFileName, checkManifest, downloadPlan, drawnRegions, manifestItems, mapPlan, npmUrl, platformKey, releaseUrl, sha256, sri, toolItem, toolPath } from "../lib/map-files.mjs";
 import { GLYPH_RANGES, MAP_LIBS, vendorCopies } from "../lib/map-vendor.mjs";
 import { routesOffMap } from "../lib/map-coverage.mjs";
 import { fetchMap } from "../scripts/fetch-map.mjs";
@@ -127,14 +127,12 @@ test("mapPlan stops on a map file for a region not in the manifest", () => {
   assert.match(p.errors[0], /add it: node scripts\/maps\/release-maps\.mjs/);
 });
 
-test("mapPlan without the map file builds without it, says so, and keeps the manifest boxes for the route check", () => {
+test("mapPlan without the map source uses none and keeps the manifest boxes for the route check", () => {
   const p = mapPlan({ manifest: manifest(), drawn: ["ms-coast", "la-nola"], present: {} });
   assert.deepEqual(p.use, []);
   assert.deepEqual(p.errors, []);
   assert.deepEqual(p.boxes, { "ms-coast": [[-89, 30, -88, 31]] });
-  assert.equal(p.notices.length, 1);
-  assert.match(p.notices[0], /ms-coast/);
-  assert.match(p.notices[0], /node scripts\/fetch-map\.mjs/);
+  assert.ok(!("notices" in p));
 });
 
 test("the route-on-map check runs from the manifest boxes with no map file on the machine", () => {
@@ -542,5 +540,172 @@ test("fetchMap reports complete=true only when every map file is in place", asyn
     } finally {
       rmSync(cache, { recursive: true, force: true });
     }
+  }
+});
+
+// ---- the cutting tool (go-pmtiles), fetched like a map file
+
+const TOOL_URL = "https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/";
+const LINUX_URL = `${TOOL_URL}go-pmtiles_1.31.2_Linux_x86_64.tar.gz`;
+function withTool(m = fullManifest()) {
+  return {
+    ...m,
+    tool: {
+      name: "go-pmtiles",
+      version: "1.31.2",
+      assets: {
+        "linux-x86_64": { url: LINUX_URL, bytes: 10, sha256: sha256(B("linux tool")), binary: "pmtiles" },
+        "windows-x86_64": { url: `${TOOL_URL}go-pmtiles_1.31.2_Windows_x86_64.zip`, bytes: 8, sha256: sha256(B("win tool")), binary: "pmtiles.exe" },
+      },
+    },
+  };
+}
+
+test("checkManifest accepts a tool entry and refuses each malformed field of it", () => {
+  const m = withTool();
+  assert.equal(checkManifest(m), m);
+  const cases = [
+    [(t) => { t.name = "other"; }, /tool\.name/],
+    [(t) => { t.version = "1.31"; }, /tool\.version/],
+    [(t) => { t.assets = {}; }, /tool\.assets/],
+    [(t) => { t.assets["linux-x86_64"].url = "https://example.org/pmtiles.tar.gz"; }, /url/],
+    [(t) => { t.assets["linux-x86_64"].url = `${TOOL_URL.replace("v1.31.2", "v1.30.0")}go-pmtiles_1.30.0_Linux_x86_64.tar.gz`; }, /url/],
+    [(t) => { t.assets["linux-x86_64"].url = `${TOOL_URL}notes.txt`; }, /url/],
+    [(t) => { t.assets["linux-x86_64"].sha256 = "abc"; }, /sha256/],
+    [(t) => { t.assets["linux-x86_64"].bytes = 0; }, /bytes/],
+    [(t) => { t.assets["linux-x86_64"].binary = "bin/pmtiles"; }, /binary/],
+    [(t) => { t.assets["plan9-x86_64"] = t.assets["linux-x86_64"]; }, /platform/],
+  ];
+  for (const [change, message] of cases) {
+    const bad = withTool();
+    change(bad.tool);
+    assert.throws(() => checkManifest(bad), message);
+  }
+  assert.throws(() => checkManifest({ ...withTool(), tool: 5 }), /tool/);
+});
+
+test("toolItem names the archive for the platform, its hash and the binary it holds", () => {
+  const m = withTool();
+  assert.deepEqual(toolItem(m, "windows-x86_64"), { kind: "tool", path: "tool/pmtiles.zip", url: `${TOOL_URL}go-pmtiles_1.31.2_Windows_x86_64.zip`, algo: "sha256", want: sha256(B("win tool")), unpackTo: "tool", binary: "pmtiles.exe" });
+  assert.equal(toolItem(m, "linux-x86_64").path, "tool/pmtiles.tar.gz");
+  assert.equal(toolItem(m, "darwin-arm64"), null);
+  assert.equal(toolItem(fullManifest(), "linux-x86_64"), null);
+});
+
+test("manifestItems adds the tool only when a platform is asked for", () => {
+  const m = withTool();
+  assert.ok(!manifestItems(m).some((i) => i.kind === "tool"));
+  assert.equal(manifestItems(m, { platform: "linux-x86_64" }).filter((i) => i.kind === "tool").length, 1);
+  assert.ok(!manifestItems(m, { platform: "darwin-arm64" }).some((i) => i.kind === "tool"));
+  assert.ok(downloadPlan(m, {}, { platform: "linux-x86_64" }).some((i) => i.kind === "tool"));
+  assert.ok(!downloadPlan(m, { "tool/pmtiles.tar.gz": sha256(B("linux tool")) }, { platform: "linux-x86_64" }).some((i) => i.kind === "tool"));
+});
+
+test("platformKey and toolPath: the binary sits at <cache>/tool/pmtiles, with .exe on Windows", () => {
+  assert.equal(platformKey({ platform: "win32", arch: "x64" }), "windows-x86_64");
+  assert.equal(platformKey({ platform: "linux", arch: "x64" }), "linux-x86_64");
+  assert.equal(platformKey({ platform: "darwin", arch: "arm64" }), "darwin-arm64");
+  assert.equal(toolPath(join("c", "map"), "windows-x86_64"), join("c", "map", "tool", "pmtiles.exe"));
+  assert.equal(toolPath(join("c", "map"), "linux-x86_64"), join("c", "map", "tool", "pmtiles"));
+});
+
+test("the committed manifest pins go-pmtiles 1.31.2 for Linux and Windows by hash", () => {
+  const m = checkManifest(JSON.parse(readFileSync(new URL("../data/map-files.json", import.meta.url), "utf8")));
+  assert.equal(m.tool.version, "1.31.2");
+  assert.equal(m.tool.assets["linux-x86_64"].sha256, "3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f");
+  assert.equal(m.tool.assets["windows-x86_64"].sha256, "a658baa4d7e55020aef6ca17bd9ff9faa1582671266b36f58c52db0ac8e785a1");
+});
+
+// Unpacks the libraries as fakeUnpack does, and the tool archive to the binary it holds.
+const toolUnpack = (calls = [], binary = "pmtiles") => async (file, dir) => {
+  calls.push(file);
+  if (file.split(/[\\/]/).at(-2) !== "tool") return fakeUnpack()(file, dir);
+  mkdirSync(dir, { recursive: true });
+  if (binary) writeFileSync(join(dir, binary), "binary");
+};
+const toolResponses = (m) => responses(m).set(LINUX_URL, B("linux tool"));
+const toolArgs = (m, cache, over = {}) => ({ manifest: m, cache, platform: "linux-x86_64", fetch: fakeFetch(toolResponses(m)), unpack: toolUnpack(), now: NOW, log: () => {}, ...over });
+
+test("fetchMap fetches the tool for the platform, checks it, unpacks it to <cache>/tool/", async () => {
+  const cache = tempCache();
+  try {
+    const m = withTool();
+    const calls = [];
+    const unpacks = [];
+    assert.equal(await fetchMap(toolArgs(m, cache, { fetch: fakeFetch(toolResponses(m), calls), unpack: toolUnpack(unpacks) })), 0);
+    assert.ok(calls.includes(LINUX_URL));
+    assert.ok(!calls.some((u) => u.includes("Windows")), "only this platform's archive");
+    assert.equal(readFileSync(join(cache, "tool", "pmtiles.tar.gz"), "utf8"), "linux tool");
+    assert.equal(readFileSync(join(cache, "tool", "pmtiles"), "utf8"), "binary");
+    assert.ok(unpacks.includes(join(cache, "tool", "pmtiles.tar.gz")));
+  } finally {
+    rmSync(cache, { recursive: true, force: true });
+  }
+});
+
+test("fetchMap keeps a tool archive with the right hash and its binary, and unpacks again only when the binary is gone", async () => {
+  const cache = tempCache();
+  try {
+    const m = withTool();
+    await fetchMap(toolArgs(m, cache));
+    const calls = [];
+    const unpacks = [];
+    const again = () => fetchMap(toolArgs(m, cache, { fetch: fakeFetch(toolResponses(m), calls), unpack: toolUnpack(unpacks) }));
+    assert.equal(await again(), 0);
+    assert.deepEqual(calls, []);
+    assert.ok(!unpacks.some((f) => f.endsWith("pmtiles.tar.gz")));
+    rmSync(join(cache, "tool", "pmtiles"));
+    assert.equal(await again(), 0);
+    assert.deepEqual(calls, [], "the archive is still good, so nothing is downloaded");
+    assert.ok(unpacks.some((f) => f.endsWith("pmtiles.tar.gz")));
+    assert.ok(existsSync(join(cache, "tool", "pmtiles")));
+  } finally {
+    rmSync(cache, { recursive: true, force: true });
+  }
+});
+
+test("fetchMap: a tool download with the wrong hash is an error and leaves nothing; an unlisted platform is a notice", async () => {
+  const cache = tempCache();
+  const other = tempCache();
+  try {
+    const m = withTool();
+    const out = quiet();
+    const code = await fetchMap(toolArgs(m, cache, { fetch: fakeFetch(toolResponses(m).set(LINUX_URL, B("tampered"))), log: out.log }));
+    assert.equal(code, 1);
+    assert.match(out.lines.join("\n"), /tool\/pmtiles\.tar\.gz.*does not match/);
+    assert.ok(!existsSync(join(cache, "tool", "pmtiles.tar.gz")));
+    const notice = quiet();
+    assert.equal(await fetchMap(toolArgs(m, other, { platform: "darwin-arm64", log: notice.log })), 0);
+    assert.match(notice.lines.join("\n"), /notice: no go-pmtiles download for darwin-arm64/);
+  } finally {
+    rmSync(cache, { recursive: true, force: true });
+    rmSync(other, { recursive: true, force: true });
+  }
+});
+
+test("fetchMap: an archive that does not hold the binary is an error", async () => {
+  const cache = tempCache();
+  try {
+    const out = quiet();
+    const m = withTool();
+    const code = await fetchMap(toolArgs(m, cache, { unpack: toolUnpack([], null), log: out.log }));
+    assert.equal(code, 1);
+    assert.match(out.lines.join("\n"), /pmtiles is missing from tool\/pmtiles\.tar\.gz/);
+  } finally {
+    rmSync(cache, { recursive: true, force: true });
+  }
+});
+
+test("releaseMaps keeps the manifest's tool entry", async () => {
+  const root = releaseRoot();
+  try {
+    mkdirSync(join(root, "data"), { recursive: true });
+    const before = withTool();
+    writeFileSync(join(root, "data", "map-files.json"), JSON.stringify(before));
+    const r = await releaseMaps({ root, regions: ["ms-coast"], tag: "maps-2026-12-10", builds: { "ms-coast": "20261210" }, upload: false, fetch: registry(), spawn: () => ({ status: 0 }), now: NOW, log: () => {} });
+    assert.deepEqual(r.manifest.tool, before.tool);
+    assert.deepEqual(JSON.parse(readFileSync(join(root, "data", "map-files.json"), "utf8")).tool, before.tool);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

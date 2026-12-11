@@ -406,10 +406,16 @@ test("manifest names the app and the icon; index links it", () => {
   assert.match(files.get("index.html"), /name="theme-color"/);
 });
 
-test("map.mjs is copied when the site has one", () => {
-  const i = input();
+test("map.mjs is copied when there is a map pack, and left out (so no orphan mapcode pack) when there is none", () => {
+  const i = input({ mapPacks: { "a-group": Buffer.from([1]) } });
   i.siteFiles["map.mjs"] = "export const m = 1;\n";
   assert.equal(planBuild(i).files.get("map.mjs"), "export const m = 1;\n");
+  assert.deepEqual(JSON.parse(planBuild(i).files.get("build.json")).packs.mapcode.files.map((f) => f[0]), ["map.mjs"]);
+  const none = input();
+  none.siteFiles["map.mjs"] = "export const m = 1;\n";
+  const { files } = planBuild(none);
+  assert.ok(!files.has("map.mjs"));
+  assert.ok(!("mapcode" in packsOfBuild(files)));
 });
 
 test("the report rules ship to the browser, and the report service stays off until set", () => {

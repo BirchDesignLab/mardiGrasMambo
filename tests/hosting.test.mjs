@@ -124,3 +124,13 @@ test("wrangler.jsonc for the page: no workers.dev address and no preview address
   assert.equal(json.workers_dev, false);
   assert.equal(json.preview_urls, false);
 });
+
+test("map packs are kept a year under their hashed names; the page's other unversioned files are asked about every time", () => {
+  const text = build().files.get("_headers");
+  const rule = (path) => new RegExp(`^${path.replace(/[./*]/g, "\\$&")}\\n  Cache-Control: (.*)$`, "m").exec(text)?.[1];
+  assert.equal(rule("/map/g/*"), "public, max-age=31536000, immutable");
+  const unversioned = ["/app.css", "/app.mjs", "/map.mjs", "/manifest.webmanifest", "/icon.svg", "/lib/*", "/data/*", "/vendor/*", "/icons/*", "/map/layers-light.json", "/map/layers-dark.json", "/map/no-fflate.mjs"];
+  for (const path of unversioned) assert.equal(rule(path), "no-cache", path);
+  // A path under two rules would get both Cache-Control values joined: the broad /map/* rule must be gone.
+  assert.equal(rule("/map/*"), undefined);
+});
