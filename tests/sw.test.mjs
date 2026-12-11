@@ -111,12 +111,27 @@ test("sw 2: save-pack caches a pack, lists it, says progress then saved; a wrong
   world.server.set(r2.at(-1), { body: "wrong" });
   const before = savedSet(world);
   await save(sw, ["region:r2"], 2);
-  assert.deepEqual(world.said("save-failed"), [{ type: "save-failed", req: 2, pack: "region:r2", reason: "hash" }]);
+  assert.deepEqual(world.said("save-failed"), [{ type: "save-failed", req: 2, pack: "region:r2", reason: "hash", saved: [] }]);
   for (const path of r2) assert.equal(world.text(cacheOf(a), path), undefined, path);
   assert.deepEqual(savedSet(world), before);
 
   await save(sw, ["region:nowhere"], 3);
-  assert.deepEqual(world.page.filter((m) => m.req === 3), [{ type: "save-failed", req: 3, pack: "region:nowhere", reason: "unknown-pack" }]);
+  assert.deepEqual(world.page.filter((m) => m.req === 3), [{ type: "save-failed", req: 3, pack: "region:nowhere", reason: "unknown-pack", saved: [] }]);
+});
+
+test("sw 2b: one save ask gets exactly one closing reply; a failure stops the ask and names what did save", async () => {
+  const a = version();
+  const world = makeWorld();
+  const sw = await installed(world, a);
+  world.server.set(pathsOf(a, ["region:r2"]).at(-1), { body: "wrong" });
+  await save(sw, ["region:r1", "region:r2", "mapcode"], 7);
+  const closing = world.page.filter((m) => m.req === 7 && m.type !== "progress");
+  assert.deepEqual(closing, [{ type: "save-failed", req: 7, pack: "region:r2", reason: "hash", saved: ["region:r1"] }]);
+  assert.deepEqual(savedSet(world).packs, ["region:r1"]);
+  assert.ok(!world.page.some((m) => m.req === 7 && m.pack === "mapcode"), "nothing after the failure is tried");
+
+  await save(sw, ["region:r1", "mapcode"], 8);
+  assert.deepEqual(world.page.filter((m) => m.req === 8 && m.type !== "progress"), [{ type: "saved", req: 8, packs: ["region:r1", "mapcode"] }]);
 });
 
 test("sw 3: a save and the page asking for the same map file share one network request", async () => {

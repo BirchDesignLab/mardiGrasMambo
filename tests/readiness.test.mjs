@@ -532,3 +532,15 @@ test("page glue: no cache or key name is written as a literal in the offline cod
   const added = app.slice(app.indexOf("const readyOf") > 0 ? app.indexOf("function readyOf") : 0, app.indexOf("// `filtersOpen`"));
   assert.ok(!added.includes("mambo-"));
 });
+
+test("page: a failed save ask that names packs saved before the failure marks those saved", async (t) => {
+  const w = await world(t, { caches: goodCaches() });
+  const done = w.mod.savePacks(["region:ms-coast", "map:biloxi-main", "mapcode"]);
+  await flush();
+  const req = w.posted.find((m) => m.type === "save-pack").req;
+  w.send({ type: "save-failed", req, pack: "map:biloxi-main", reason: "network", saved: ["region:ms-coast"] });
+  const reply = await done;
+  assert.equal(reply.type, "save-failed");
+  assert.deepEqual(w.state.saved, ["region:ms-coast"]);
+  assert.deepEqual(w.state.saving, []);
+});

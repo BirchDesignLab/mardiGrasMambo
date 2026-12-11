@@ -152,7 +152,13 @@ function heard(m) {
     forget(named);
     if (mine) { state.saving = drop(state.saving); state.progress = null; }
   } else if (m.type === "save-failed") {
-    if (!mine) return;
+    // The packs of the ask saved before the failure are saved for the whole phone.
+    const kept = Array.isArray(m.saved) ? m.saved : [];
+    if (kept.length) {
+      state.saved = [...new Set([...state.saved, ...kept])];
+      forget(kept);
+    }
+    if (!mine) { if (kept.length) changed(m.type); return; }
     state.saving = drop(state.saving);
     state.progress = null;
   } else if (m.type === "removed") {
@@ -302,7 +308,7 @@ export function savePacks(ids, { explicit = true } = {}) {
     state.saving = state.saving.filter((id) => !ids.includes(id));
     if (state.progress && ids.includes(state.progress.pack)) state.progress = null;
     changed("saving");
-    if (reply?.type === "saved" && explicit) afterSave();
+    if (explicit && (reply?.type === "saved" || reply?.saved?.length)) afterSave();
     return reply;
   });
 }

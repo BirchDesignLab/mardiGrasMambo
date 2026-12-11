@@ -236,19 +236,24 @@ async function savePacks(ids, req) {
   const b = await ownBuild();
   const cache = await caches.open(CACHE);
   const done = [];
-  for (const id of ids) {
-    try {
-      if (!b || id === "core" || !Object.hasOwn(b.packs, id)) throw new Failed("unknown-pack");
-      await savePack(cache, b, id, req);
-      done.push(id);
-    } catch (err) {
-      const reason = err instanceof Failed ? err.reason : err?.name === "QuotaExceededError" ? "quota" : "network";
-      await broadcast({ type: "save-failed", req, pack: id, reason });
-    } finally {
-      saving.delete(id);
+  // One closing reply per ask: the first failure ends it (with no signal the rest would fail too),
+  // and names the packs that did save before it.
+  try {
+    for (const id of ids) {
+      try {
+        if (!b || id === "core" || !Object.hasOwn(b.packs, id)) throw new Failed("unknown-pack");
+        await savePack(cache, b, id, req);
+        done.push(id);
+      } catch (err) {
+        const reason = err instanceof Failed ? err.reason : err?.name === "QuotaExceededError" ? "quota" : "network";
+        await broadcast({ type: "save-failed", req, pack: id, reason, saved: done });
+        return;
+      }
     }
+    await broadcast({ type: "saved", req, packs: done });
+  } finally {
+    for (const id of ids) saving.delete(id);
   }
-  if (done.length) await broadcast({ type: "saved", req, packs: done });
 }
 
 // A region takes with it every map whose series are all in removed regions; the last map takes the
