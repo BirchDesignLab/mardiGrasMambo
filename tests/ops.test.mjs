@@ -189,6 +189,17 @@ const hanging = (calls = []) => (url, init) =>
     init?.signal?.addEventListener("abort", () => reject(init.signal.reason));
   });
 
+// AbortSignal.timeout's timer is unref'd, so while a test waits on a hung fetch nothing else
+// keeps the event loop alive and node can end the run early. A real socket holds it open.
+async function whileHeldOpen(work) {
+  const hold = setInterval(() => {}, 1000);
+  try {
+    return await work();
+  } finally {
+    clearInterval(hold);
+  }
+}
+
 test("uptime: every request carries an abort signal, so a hung site fails the line instead of the job", async () => {
   const { fetch, calls } = fakeFetch(healthy());
   await checkUptime({ fetch, sleep: sleeper().sleep, site });
@@ -198,7 +209,7 @@ test("uptime: every request carries an abort signal, so a hung site fails the li
 test("uptime: a fetch that never answers is aborted after the timeout and reported as a FAIL line", async () => {
   const calls = [];
   const { sleep, waits } = sleeper();
-  const result = await checkUptime({ fetch: hanging(calls), sleep, site, timeoutMs: 20 });
+  const result = await whileHeldOpen(() => checkUptime({ fetch: hanging(calls), sleep, site, timeoutMs: 20 }));
   assert.equal(result.ok, false);
   assert.deepEqual(waits, [60000]);
   assert.equal(calls.length, 6, "each address is asked, then asked again");
@@ -287,7 +298,7 @@ test("drift: an address that cannot be read is left to the uptime check, not cal
 test("drift: every request carries an abort signal, and a hung address is not checked rather than a hang", async () => {
   const { deps } = driftDeps();
   const calls = [];
-  const result = await checkDrift({ ...deps, fetch: hanging(calls), timeoutMs: 20 });
+  const result = await whileHeldOpen(() => checkDrift({ ...deps, fetch: hanging(calls), timeoutMs: 20 }));
   assert.ok(calls.length === 2 && calls.every((c) => c.init?.signal instanceof AbortSignal));
   assert.equal(result.ok, true);
   assert.equal(result.lines.filter((l) => /not checked/.test(l)).length, 2);
