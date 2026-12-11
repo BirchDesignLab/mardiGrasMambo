@@ -321,6 +321,8 @@ await scenario("The update", async (say, state) => {
   if (date) {
     await tab.eval(`location.hash = ${JSON.stringify(dayHash(date))}`);
     say("Day page, offline", await tab.waitFor(`document.querySelector('section.day h1')`, 10000), date);
+  } else {
+    say("Day page, offline", false, "no date found for the saved series' season");
   }
   await onlyCaches(tab, pick.prefix, b.build.version, say);
   if (b.build.flags?.["offline-ui"]) {

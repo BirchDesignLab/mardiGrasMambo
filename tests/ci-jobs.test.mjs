@@ -24,9 +24,9 @@ test("the pull request comment lists the flags and migrations checks", () => {
   assert.match(out, /1 of 10 checks failing/);
 });
 
-test("the pull request comment lists the offline drill in both flag modes", () => {
-  const env = { ...process.env, DRY_RUN: "1", RUN_URL: "https://example.test/run", SHA: "abcdef0123", RESULT_OFFLINE_DRILL: "success" };
+test("the pull request comment gives each offline drill build its own result", () => {
+  const env = { ...process.env, DRY_RUN: "1", RUN_URL: "https://example.test/run", SHA: "abcdef0123", RESULT_OFFLINE_DRILL: "success", RESULT_OFFLINE_DRILL_FLAGS: "failure" };
   const out = execFileSync(process.execPath, ["scripts/ci/pr-comment.mjs"], { cwd: root, env, encoding: "utf8" });
   assert.match(out, /\| 🟢 pass \| Offline drill \|/);
-  assert.match(out, /\| 🟢 pass \| Offline drill, every flag on \|/);
+  assert.match(out, /\| 🔴 \*\*fail\*\* \| Offline drill, every flag on \|/);
 });

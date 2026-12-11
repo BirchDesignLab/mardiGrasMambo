@@ -15,9 +15,8 @@ const JOBS = [
   { key: "BUDGET", report: "budget", title: "Phone budget" },
   { key: "PHONE", report: "phone", title: "Real phone, real Chrome, then no signal" },
   { key: "FLAGS", report: "flags", title: "Every flag on" },
-  // One job drills both builds; each files its own report (scripts/ci/drill-lib.mjs reportNameFor).
   { key: "OFFLINE_DRILL", report: "offline-drill", title: "Offline drill" },
-  { key: "OFFLINE_DRILL", report: "offline-drill-flags", title: "Offline drill, every flag on" },
+  { key: "OFFLINE_DRILL_FLAGS", report: "offline-drill-flags", title: "Offline drill, every flag on" },
   { key: "LIVE", report: "live", title: "Live features on a faked parade day" },
   { key: "MIGRATIONS", report: "migrations", title: "Database migrations" },
   { key: "RECORD", report: "record", title: "Public record" },
