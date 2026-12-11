@@ -5,11 +5,14 @@
 // `node scripts/trace-routes.mjs` (the review flag rides into the route files) and `npm run check`.
 //
 // Usage: MAMBO_ADMIN_KEY=<owner key> node scripts/admin/pull-notes.mjs --out <folder> [--apply] [--mark-used] [--api <address>]
-//   The backend address defaults to `live` in data/site.json. The key needs notes:read-all; with
+//   The backend address defaults to `live` in data/edition.json. The key needs notes:read-all; with
 //   --mark-used, notes:update too. Keep the folder out of the repo, or read the report before
 //   committing it: notes can hold anything typed on the ground.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { flat, readModel } from "../../lib/data-files.mjs";
+import { currentSeason, routeFor } from "../../lib/occurrences.mjs";
 import { buildReport } from "../../lib/admin-report.mjs";
 
 const args = process.argv.slice(2);
@@ -18,11 +21,12 @@ const value = (f) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : 
 const out = value("--out");
 const key = process.env.MAMBO_ADMIN_KEY;
 const repo = new URL("../../", import.meta.url);
-const site = JSON.parse(readFileSync(new URL("data/site.json", repo), "utf8"));
-const api = (value("--api") ?? site.live ?? "").replace(/\/+$/, "");
+const data = flat(readModel(fileURLToPath(repo)));
+const { edition } = data;
+const api = (value("--api") ?? edition.live ?? "").replace(/\/+$/, "");
 if (!out || !key || !api) {
   console.error("usage: MAMBO_ADMIN_KEY=<key> node scripts/admin/pull-notes.mjs --out <folder> [--apply] [--mark-used] [--api <address>]");
-  console.error(api ? "" : "No backend address: set `live` in data/site.json or pass --api.");
+  console.error(api ? "" : "No backend address: set `live` in data/edition.json or pass --api.");
   process.exit(1);
 }
 
@@ -39,18 +43,19 @@ const call = async (method, path, body) => {
 const { notes } = await (await call("GET", "notes?status=open&limit=500")).json();
 if (notes.length === 0) { console.log("No open notes."); process.exit(0); }
 
-const parades = JSON.parse(readFileSync(new URL("data/parades.json", repo), "utf8")).parades;
 const routes = {};
 for (const f of readdirSync(new URL("data/routes/", repo))) {
   if (f.endsWith(".geojson")) routes[f.replace(/\.geojson$/, "")] = JSON.parse(readFileSync(new URL(`data/routes/${f}`, repo), "utf8"));
 }
 const today = new Date().toISOString().slice(0, 10);
+const season = currentSeason(data.events, today);
+const parades = data.events.map((e) => ({ id: e.id, name: e.name, city: e.place, route: routeFor(e, season) }));
 mkdirSync(join(out, "photos"), { recursive: true });
 for (const n of notes.filter((x) => x.photo)) {
   const res = await call("GET", `notes/${n.id}/photo`);
   writeFileSync(join(out, "photos", `${n.id}.jpg`), Buffer.from(await res.arrayBuffer()));
 }
-const report = buildReport(notes, { parades, routes, timeZone: site.timeZone, today });
+const report = buildReport(notes, { parades, routes, timeZone: edition.timeZone, today });
 const file = join(out, `notes-${today}.md`);
 writeFileSync(file, report.markdown);
 console.log(`${notes.length} note(s) written to ${file}`);

@@ -1,10 +1,14 @@
 // Usage: node scripts/trace-routes.mjs [--online] [group...]
 // Looks each route in data/route-defs.json up in open street data, builds the line
-// and writes data/routes/<group>.geojson.
+// and writes data/routes/<group>.geojson. A line a newer season's line replaces is first kept under
+// data/routes/history/ (lib/route-history.mjs); a correction within one season just overwrites.
 // Street data comes from the local extract of the route's region (.cache/osm/streets-<region>.json, made by
 // scripts/build-street-extract.mjs; no network). With --online, or when there is no extract,
 // it asks the public street-data service instead (cached in .cache/street-data/).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { flat, readModel } from "../lib/data-files.mjs";
+import { keepRouteVersion, routeChangeLedger } from "../lib/route-history.mjs";
 import { buildLine } from "../lib/route-line.mjs";
 import { carryBoxedIn } from "../lib/boxed-in-build.mjs";
 import { carrySitDown } from "../lib/sit-down.mjs";
@@ -28,8 +32,8 @@ mkdirSync(outDir, { recursive: true });
 const args = process.argv.slice(2);
 const online = args.includes("--online");
 const wanted = args.filter((a) => a !== "--online");
-// Each route reads the extract of the region its box sits in (data/parades.json regions).
-const regions = JSON.parse(readFileSync(new URL("data/parades.json", root), "utf8")).regions;
+// Each route reads the extract of the region its box sits in (data/regions/<id>/region.json).
+const { regions } = flat(readModel(fileURLToPath(root)));
 const extractOf = extractReader(root);
 console.log(online ? "street data: public service" : "street data: local extract per region, public service where none");
 const streetsFor = async (def) => {
@@ -75,8 +79,10 @@ for (const group of groups) {
       }))),
       geometry: { type: "LineString", coordinates: line.coordinates },
     };
+    const kept = keepRouteVersion(fileURLToPath(root), group, feature);
     writeFileSync(outFile, JSON.stringify(feature, null, 2) + "\n");
-    console.log(`${group}: ${feature.properties.lengthMiles} miles`);
+    if (kept) routeChangeLedger(fileURLToPath(root), group, earlier, feature.properties, def["read from"] ?? [], new Date().toISOString());
+    console.log(`${group}: ${feature.properties.lengthMiles} miles${kept ? `; the ${earlier.year} line is kept in data/routes/history/` : ""}`);
     traced++;
   } catch (e) {
     console.log(`${group}: FAILED ${e.message}`);

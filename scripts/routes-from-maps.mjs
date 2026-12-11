@@ -3,7 +3,7 @@
 // streets its route line runs along are read off in order, the start and finish are the corners
 // nearest the map's START and FINISH marks, and the result is traced and checked against the map's
 // line. With --write, the routes that pass go into data/route-defs.json and the parades listed on
-// each map point at them (status map-seen). A route that fails is reported and stays as words.
+// each map point at them (status map-seen; one ledger line each in data/ledger/<season>.jsonl). A route that fails is reported and stays as words.
 // Then run `node scripts/trace-routes.mjs` for the lines, and the boxed-in, sit-down and lots scripts.
 //
 // The City of Mobile updates the same nine map files each year (one per route, A to I), so the
@@ -15,13 +15,16 @@
 //   node scripts/routes-from-maps.mjs --only A,B
 //   node scripts/routes-from-maps.mjs --write
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { pdfText } from "../lib/pdf-text.mjs";
 import { extractReader } from "../lib/region-files.mjs";
 import { streetsNamed, applyAliases, namesWithAliases, bridgeGaps, joinCorners } from "../lib/osm-pbf.mjs";
 import { routeStreetNames } from "../lib/street-data.mjs";
 import { buildLine } from "../lib/route-line.mjs";
 import { buildIndex, matchName } from "../lib/parsers/match.mjs";
-import { editData } from "../lib/data-edit.mjs";
+import { addSource, appendIds, flat as flatModel, readModel, readPublisherTable, writeModel } from "../lib/data-files.mjs";
+import { publisherOf } from "./migrations/2026-12-events-with-runs.lib.mjs";
+import { appendLedger, ledgerLine } from "../lib/runs-edit.mjs";
 import * as M from "../lib/route-from-map.mjs";
 
 const MAPS = {
@@ -62,11 +65,9 @@ const write = args.includes("--write");
 const cached = args.includes("--cached");
 const only = value("--only")?.toUpperCase().split(",");
 
-const dataFile = new URL("data/parades.json", root);
-const raw = readFileSync(dataFile, "utf8");
-const crlf = raw.includes("\r\n");
-const text = raw.replace(/\r\n/g, "\n");
-const data = JSON.parse(text);
+const rootPath = fileURLToPath(root);
+const model = readModel(rootPath);
+const data = flatModel(model);
 const aliases = JSON.parse(readFileSync(new URL("data/aliases.json", root), "utf8")).aliases;
 const defsFile = new URL("data/route-defs.json", root);
 const defs = JSON.parse(readFileSync(defsFile, "utf8"));
@@ -257,14 +258,14 @@ for (const [letter, id] of Object.entries(MAPS.routes)) {
 }
 
 const linked = [...links].filter(([, l]) => passed[l.group]);
-const onNoMap = only ? [] : data.parades.filter((p) => p.region === MAPS.region && !links.has(p.id)).map((p) => p.id);
+const onNoMap = only ? [] : data.events.filter((p) => p.region === MAPS.region && !links.has(p.id)).map((p) => p.id);
 console.log(`Routes from the ${MAPS.owner}'s maps, read ${read}:`);
 for (const r of report) console.log(`  ${r}`);
 console.log(`\n${linked.length} parades listed on maps that pass; ${links.size - linked.length} on maps that do not.`);
 if (onNoMap.length) console.log(`On no map (their routes stay as they are): ${onNoMap.join(", ")}`);
 // A parade on a different route letter than the schedule's note says is worth a look.
 for (const [pid, l] of links) {
-  const note = data.parades.find((p) => p.id === pid)?.route?.note ?? "";
+  const note = data.events.find((p) => p.id === pid)?.route?.note ?? "";
   const said = /Route ([A-I]) on/.exec(note)?.[1];
   if (said && said !== l.letter) console.log(`  ${pid}: the Route ${l.letter} map lists it; its note says Route ${said}`);
 }
@@ -273,25 +274,34 @@ if (!write) {
   process.exit(0);
 }
 
-const next = structuredClone(data);
+// A new map source is published by whoever published the same page in an earlier season, else by
+// the publisher the table of web addresses names (an unknown address stops the script).
+const publisherFor = (sid, source) => Object.values(data.sources).find((s) => s.url === source.url)?.publisher ?? publisherOf(sid, source, readPublisherTable());
 const newSources = [];
-for (const [group, def] of Object.entries(passed)) {
+for (const def of Object.values(passed)) {
   const sid = def["read from"][0];
-  if (!next.sources[sid]) {
-    next.sources[sid] = sources[sid];
-    newSources.push(sid);
-  }
+  if (data.sources[sid]) continue;
+  const { name, kind, url } = sources[sid];
+  addSource(model, MAPS.region, sid, { name, kind, url, publisher: publisherFor(sid, sources[sid]) });
+  newSources.push(sid);
 }
-const changed = [];
+const at = new Date().toISOString();
+const byId = new Map(data.events.map((e) => [e.id, e]));
+const lines = new Map();
 for (const [pid, l] of linked) {
-  const p = next.parades.find((x) => x.id === pid);
-  if (p.route.group === l.group && p.route.status === "map-seen") continue;
-  p.route = { status: "map-seen", group: l.group, note: "" };
-  changed.push(pid);
+  const series = byId.get(pid);
+  if (series.route.group === l.group && series.route.status === "map-seen") continue;
+  const from = series.route;
+  series.route = { status: "map-seen", group: l.group, note: "" };
+  const def = passed[l.group];
+  if (!lines.has(def.year)) lines.set(def.year, []);
+  lines.get(def.year).push(ledgerLine({ at, kind: "series", id: pid, field: "route", from, to: series.route, sources: def["read from"], by: "routes-from-maps" }));
 }
 for (const [group, def] of Object.entries(passed)) defs.routes[group] = def;
 writeFileSync(defsFile, JSON.stringify(defs, null, 2) + "\n");
-const out = editData(text, next, { sourceIds: newSources, routeParadeIds: changed });
-writeFileSync(dataFile, crlf ? out.replace(/\n/g, "\r\n") : out);
-console.log(`\nWrote ${Object.keys(passed).length} routes to data/route-defs.json, ${newSources.length} sources, and pointed ${changed.length} parades at them.`);
+appendIds(model, [...Object.keys(passed).map((id) => ({ kind: "group", id })), ...newSources.map((id) => ({ kind: "source", id }))], read);
+writeModel(rootPath, model);
+for (const [season, list] of lines) appendLedger(rootPath, String(season), list);
+const pointed = [...lines.values()].reduce((n, list) => n + list.length, 0);
+console.log(`\nWrote ${Object.keys(passed).length} routes to data/route-defs.json, ${newSources.length} sources, and pointed ${pointed} parades at them.`);
 console.log(`Next: node scripts/trace-routes.mjs ${Object.keys(passed).join(" ")}`);

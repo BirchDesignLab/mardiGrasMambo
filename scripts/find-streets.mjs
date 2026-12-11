@@ -3,13 +3,25 @@
 // Run: node scripts/find-streets.mjs [--region <id>] "<text or regular expression>" [south,west,north,east]
 //      (the region's extract, .cache/osm/streets-<id>.json; the Coast when none is given)
 //      node scripts/find-streets.mjs --near <lon>,<lat> [radius in metres]
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { flat, readModel } from "../lib/data-files.mjs";
 
 const argv = process.argv.slice(2);
 const at = argv.indexOf("--region");
 const region = at >= 0 ? argv[at + 1] : "ms-coast";
 const args = at >= 0 ? [...argv.slice(0, at), ...argv.slice(at + 2)] : argv;
-const extract = JSON.parse(readFileSync(new URL(`../.cache/osm/streets-${region}.json`, import.meta.url), "utf8"));
+const regions = flat(readModel(fileURLToPath(new URL("..", import.meta.url)))).regions;
+if (!regions[region]) {
+  console.error(`no region ${region}; the regions are ${Object.keys(regions).join(", ")}`);
+  process.exit(1);
+}
+const extractFile = new URL(`../.cache/osm/streets-${region}.json`, import.meta.url);
+if (!existsSync(extractFile)) {
+  console.error(`no street extract for ${region}; run node scripts/build-street-extract.mjs ${region}`);
+  process.exit(1);
+}
+const extract = JSON.parse(readFileSync(extractFile, "utf8"));
 
 function metres([lon1, lat1], [lon2, lat2]) {
   const k = Math.PI / 180;

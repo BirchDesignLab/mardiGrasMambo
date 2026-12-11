@@ -1,12 +1,16 @@
 // Usage: node scripts/trace-closures.mjs
-// Run it after typing or changing a notice's "draw" in data/parades.json (a closure's streets,
+// Run it after typing or changing a notice's "draw" in a region's notices.json (a closure's streets,
 // each { along, from, to } or { on, at }), and again after a new street extract.
 // Traces every notice that has a draw from the local street extract of its region (.cache/osm/streets-<region>.json,
 // made by scripts/build-street-extract.mjs; no network) and writes data/closures.json.
 // Street spellings, aliases and the search box come from the route definitions of the notice's
-// parades (data/route-defs.json). A review mark of developer-reviewed is kept while the draw is
+// series (data/route-defs.json). A review mark of developer-reviewed is kept while the draw is
 // unchanged. A notice that fails is reported and left out; the data check then flags it.
 import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { flat, readModel } from "../lib/data-files.mjs";
+import { noticeEvents } from "../lib/notices.mjs";
+import { routeFor } from "../lib/occurrences.mjs";
 import { traceClosure, readEarlierClosures } from "../lib/closure-line.mjs";
 import { defHash } from "../lib/street-data.mjs";
 import { applyAliases, bridgeGaps } from "../lib/osm-pbf.mjs";
@@ -14,20 +18,21 @@ import { regionOfBox, extractReader } from "../lib/region-files.mjs";
 
 const root = new URL("../", import.meta.url);
 const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, root), "utf8"));
-const data = readJson("data/parades.json");
+const data = flat(readModel(fileURLToPath(root)));
+const seriesById = new Map(data.events.map((e) => [e.id, e]));
 const defs = readJson("data/route-defs.json");
 const extractOf = extractReader(root);
 const earlier = readEarlierClosures(new URL("data/closures.json", root));
 
 const norm = (s) => s.trim().toLowerCase();
 
-// The ways one notice can use: its parades' route boxes and aliases, every street the draw names.
+// The ways one notice can use: its series' route boxes and aliases, every street the draw names.
 function waysFor(notice) {
-  const groups = notice.parades
-    .map((id) => data.parades.find((p) => p.id === id)?.route?.group)
+  const groups = noticeEvents(notice, data.events)
+    .map((id) => routeFor(seriesById.get(id), notice.season)?.group)
     .filter(Boolean);
   const routeDefs = [...new Set(groups)].map((g) => defs.routes?.[g]).filter(Boolean);
-  if (routeDefs.length === 0) throw new Error("no route definition for its parades, so no search box");
+  if (routeDefs.length === 0) throw new Error("no route definition for its series, so no search box");
   const south = Math.min(...routeDefs.map((d) => d.bbox[0]));
   const west = Math.min(...routeDefs.map((d) => d.bbox[1]));
   const north = Math.max(...routeDefs.map((d) => d.bbox[2]));
@@ -53,7 +58,7 @@ function waysFor(notice) {
 
 const closures = {};
 let failed = 0;
-for (const notice of data.notices ?? []) {
+for (const notice of data.notices) {
   if (!notice.draw) continue;
   try {
     const traced = traceClosure(notice.draw, waysFor(notice));
