@@ -150,14 +150,15 @@ async function install() {
       await cache.put(path, copy ?? (await download(path, want)));
     }
     await cache.put("build.json", new Response(text, { headers: { "content-type": "application/json" } }));
-    // An older version activating meanwhile deletes every other version's cache, this one included,
-    // while the held object still takes writes. Installing on would leave a version with no copy.
-    if (!(await caches.has(CACHE)) || !(await (await caches.open(CACHE)).match("build.json"))) throw new Error("this version's cache was deleted during the install");
     // Read again: the page may have saved a pack on the old version meanwhile; activation tops it up.
     const now = (await readSaved()) ?? { packs: [], savedAt: {} };
     const at = new Date().toISOString();
     const packs = [...now.packs, ...migrated].filter(known);
     await writeSaved(packs, Object.fromEntries(packs.map((id) => [id, now.savedAt?.[id] ?? at])));
+    // Checked last, after every await: an older version activating meanwhile deletes every other
+    // version's cache, this one included, while the held object still takes writes. Installing on
+    // would leave a version with no copy.
+    if (!(await caches.has(CACHE)) || !(await (await caches.open(CACHE)).match("build.json"))) throw new Error("this version's cache was deleted during the install");
   } catch (err) {
     await caches.delete(CACHE);
     throw err;
