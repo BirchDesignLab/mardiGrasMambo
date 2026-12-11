@@ -3,6 +3,7 @@
 // the build still succeeds and says so; the page then shows routes in words only. The two web
 // fonts are not in the repo either: fetch them with scripts/fetch-fonts.mjs; without them the page
 // uses system fonts.
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -76,6 +77,17 @@ if (hasFonts) {
   }
 }
 
+// The commit this build came from: MAMBO_COMMIT, else GITHUB_SHA, else git (no shell; null when git is missing).
+// A sha from git also says whether tracked files differ from it.
+const git = (...args) => {
+  const r = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+  return r.error || r.status !== 0 ? null : r.stdout.trim();
+};
+const envSha = process.env.MAMBO_COMMIT || process.env.GITHUB_SHA || null;
+const gitSha = envSha ? null : git("rev-parse", "HEAD") || null;
+const sha = envSha ?? gitSha;
+const commit = { sha, dirty: gitSha ? git("status", "--porcelain", "--untracked-files=no") !== "" : false };
+
 const plan = planBuild({
   siteFiles, libFiles, routeFeatures, extraFiles, fontFiles,
   driveTimes: existsSync(join(root, "data", "drive-times.json")) ? JSON.parse(read("data", "drive-times.json")) : undefined,
@@ -83,9 +95,11 @@ const plan = planBuild({
   parades,
   siteConfig: JSON.parse(read("data", "site.json")),
   builtIso: new Date().toISOString(),
+  commit,
 });
 writeBuild(plan, join(root, "dist"));
 const bytes = [...plan.files.values()].reduce((n, t) => n + Buffer.byteLength(t), 0);
 console.log(`dist/: ${plan.files.size} files, ${(bytes / 1048576).toFixed(1)} MB, version ${plan.version}`);
 if (!hasMap) console.log("no map file found: built without the map (see scripts/build-map-extract.mjs)");
 if (!hasFonts) console.log("no fonts found: built without them, the page uses system fonts (see scripts/fetch-fonts.mjs)");
+console.log(`commit ${sha ?? "unknown"}${commit.dirty ? " (dirty)" : ""}`);

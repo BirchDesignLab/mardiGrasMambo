@@ -45,10 +45,22 @@ test("output paths", () => {
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
-  assert.deepEqual(b, { version, built: "2026-11-23T12:00:00.000Z", map: false, maps: [] });
+  assert.deepEqual(b, { version, built: "2026-11-23T12:00:00.000Z", map: false, maps: [], commit: null, dirty: null });
   const withMap = JSON.parse(planBuild(input({ extraFiles: { "map/region-r1.pmtiles": Buffer.from([1, 2, 3]) } })).files.get("build.json"));
   assert.equal(withMap.map, true);
   assert.deepEqual(withMap.maps, ["r1"]);
+});
+
+test("the build records its commit, and the version does not move with it", () => {
+  const sha = "a".repeat(40);
+  const a = planBuild(input({ commit: { sha, dirty: false } }));
+  const b = planBuild(input({ commit: { sha: "b".repeat(40), dirty: true } }));
+  const none = planBuild(input());
+  assert.deepEqual(JSON.parse(a.files.get("build.json")), { version: a.version, built: "2026-11-23T12:00:00.000Z", map: false, maps: [], commit: sha, dirty: false });
+  assert.equal(JSON.parse(b.files.get("build.json")).dirty, true);
+  assert.equal(a.version, b.version);
+  assert.equal(a.version, none.version);
+  assert.equal(a.files.get("sw.js"), none.files.get("sw.js"));
 });
 
 test("placeholders filled and escaped", () => {
