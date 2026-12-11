@@ -119,3 +119,33 @@ test("the model passed in is not changed; sources without `seed` or with no date
   assert.equal(out.added.length, 0);
   assert.deepEqual(out.model, m);
 });
+
+// Two Mobile series share "Bogue", so that word alone picks no parade and only the slip is left to catch.
+function withBogue() {
+  const m = fixture();
+  const mobile = (id, name, days) => series({ id, name, region: "al-mobile", place: "Mobile", counties: ["Mobile"], slot: { type: "offset", days }, seasons: {} });
+  m.regions["al-mobile"].events.push(mobile("krewe-of-bogue-falaya", "Krewe of Bogue Falaya parade", -10), mobile("bogue-riders", "Bogue Riders parade", -9));
+  return m;
+}
+
+test("a name a small slip from an existing parade is held with the match named, not added", () => {
+  const m = withBogue();
+  const out = seedOn(m, [src("vm", [c("Krewe of Bogue Fayala", "2027-01-30"), c("Floral Parade", "2027-02-06")])]);
+  assert.deepEqual(out.added.map((a) => a.id), ["floral"]);
+  assert.deepEqual(out.held, [
+    {
+      source: "vm",
+      name: "Krewe of Bogue Fayala",
+      why: 'close to krewe-of-bogue-falaya ("Krewe of Bogue Falaya parade"): add an alias in data/aliases.json if it is the same parade, or put the name in skip in data/seed.json if it is not',
+    },
+  ]);
+});
+
+test("an alias for the slipped spelling makes it the same parade, and a skip clears it", () => {
+  const m = withBogue();
+  const results = [src("vm", [c("Krewe of Bogue Fayala", "2027-01-30")])];
+  const aliased = seedParades({ model: m, results, seed: SEED, aliases: { "krewe-of-bogue-falaya": ["Krewe of Bogue Fayala"] }, read: READ });
+  assert.deepEqual([aliased.added, aliased.held], [[], []]);
+  const skipped = seedOn(m, results, { ...SEED, skip: ["Krewe of Bogue Fayala"] });
+  assert.deepEqual([skipped.added, skipped.held], [[], []]);
+});

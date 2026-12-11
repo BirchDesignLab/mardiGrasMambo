@@ -34,7 +34,7 @@
       "Lacombe": { "city": "Lacombe", "county": "St. Tammany" }
     }
   },
-  "skip": ["Mardi Gras Indians"],
+  "skip": ["Mardi Gras Indians", "Krewe of the Pearl"],
   "names": {
     "Joe CainSociety": "Joe Cain Society"
   }

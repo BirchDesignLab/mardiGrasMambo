@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { flat, readModel } from "../lib/data-files.mjs";
-import { normaliseName, buildIndex, matchName, matchCandidates, checkAliases } from "../lib/parsers/match.mjs";
+import { normaliseName, buildIndex, matchName, matchCandidates, checkAliases, nearNames, nearWhy } from "../lib/parsers/match.mjs";
 
 const data = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
 const aliasFile = JSON.parse(readFileSync(new URL("../data/aliases.json", import.meta.url), "utf8"));
@@ -75,4 +75,45 @@ test("an organiser's name comes from the organisers file; a town's name from the
   const index = buildIndex(tiny, {});
   assert.deepEqual(matchName("Zephyr Carnival Club", "x", index), { id: "a", how: "name" });
   assert.deepEqual(matchName("Seahaven Dancers", "x", index), { id: null });
+});
+
+test("nearNames: one long word a small slip away from a parade in the same region", () => {
+  const tiny = {
+    events: [
+      { id: "bogue", name: "Krewe of Bogue Falaya parade", region: "x", place: "Town", organiser: null },
+      { id: "cavaliers", name: "Conde Cavaliers parade", region: "x", place: "Town", organiser: null },
+      { id: "iris", name: "Krewe of Iris parade", region: "x", place: "Town", organiser: null },
+      { id: "isis", name: "Krewe of Isis parade", region: "x", place: "Town", organiser: null },
+      { id: "elsewhere", name: "Krewe of Mystic Harbor parade", region: "y", place: "Town", organiser: null },
+    ],
+    organisers: {},
+  };
+  const index = buildIndex(tiny, {});
+  assert.deepEqual(nearNames("Krewe of Bogue Fayala", "x", index), [{ id: "bogue", word: "fayala", near: "falaya" }]);
+  assert.deepEqual(nearNames("Conde Explorers", "x", index), []);
+  assert.deepEqual(nearNames("Krewe of Ises", "x", index), []);
+  assert.deepEqual(nearNames("Krewe of Mystic Harbour", "x", index), []);
+  assert.deepEqual(nearNames("Krewe of Bogue Falaya", "x", index), []);
+  assert.deepEqual(nearNames("Krewe of Bogue Falaya", "nowhere", index), []);
+});
+
+test("nearNames: insert, delete, substitute or swap neighbours; two slips is the limit, and the word count must agree", () => {
+  const tiny = { events: [{ id: "p", name: "Krewe of Sample Harbor parade", region: "x", place: "Town", organiser: null }], organisers: {} };
+  const index = buildIndex(tiny, {});
+  const near = (n) => nearNames(n, "x", index).length > 0;
+  assert.ok(near("Sample Harbour"));
+  assert.ok(near("Sample Harbr"));
+  assert.ok(near("Sample Harbro"));
+  assert.ok(near("Sample Hrabor"));
+  assert.ok(!near("Sample Hxxxor"));
+  assert.ok(!near("Sample Harbor Point"));
+  assert.ok(!near("Sampel Harbro"));
+});
+
+test("nearNames also measures against a parade's aliases; nearWhy names every parade it is close to", () => {
+  const tiny = { events: [{ id: "p", name: "Krewe of Sample Harbor parade", region: "x", place: "Town", organiser: null }], organisers: {} };
+  const index = buildIndex(tiny, { p: ["Pelican Society"] });
+  const hit = nearNames("Pelicon Society", "x", index);
+  assert.deepEqual(hit, [{ id: "p", word: "pelicon", near: "pelican" }]);
+  assert.equal(nearWhy(hit, "x", index), 'close to p ("Krewe of Sample Harbor parade"): add an alias in data/aliases.json if it is the same parade, or put the name in skip in data/seed.json if it is not');
 });

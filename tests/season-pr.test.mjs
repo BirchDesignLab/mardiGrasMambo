@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { keepSeasonsFrom, dataChanges, checkedOnly, confirmedCount, newParadeCandidates, prBody, stateWords, MARKER } from "../lib/season-pr.mjs";
+import { keepSeasonsFrom, dataChanges, checkedOnly, confirmedCount, newParadeCandidates, prBody, stateWords, shouldOpen, MARKER } from "../lib/season-pr.mjs";
+import { agree } from "../lib/agree.mjs";
+import { flat } from "../lib/data-files.mjs";
 import { slotDate, withRuns, writtenRuns } from "../lib/occurrences.mjs";
+import { buildIndex } from "../lib/parsers/match.mjs";
 import { model, region, run as builtRun, series, source } from "./fixtures/build.mjs";
 
 const SLOT = { type: "offset", days: -3 };
@@ -122,6 +125,18 @@ test("prBody says each changed run's state in plain words", () => {
   }
 });
 
+test("newParadeCandidates: an unmatched name a small slip from a parade is held with the match named", () => {
+  const data = flat(model({ regions: [region({ id: "la-nola" })], events: [series({ id: "bogue", name: "Krewe of Bogue Falaya parade", region: "la-nola", place: "Covington" })] }));
+  const out = newParadeCandidates({
+    unmatched: [{ name: "Krewe of Bogue Fayala", source: "list" }, { name: "Krewe of Other Place", source: "list" }],
+    index: buildIndex(data, {}),
+    regionOf: { list: "la-nola" },
+  });
+  assert.equal(out[0].why, 'close to bogue ("Krewe of Bogue Falaya parade"): add an alias in data/aliases.json if it is the same parade, or put the name in skip in data/seed.json if it is not');
+  assert.equal(out[0].seedable, false);
+  assert.equal(out[1].why, "its list is not one that seeds parades");
+});
+
 test("prBody: marker, changes with sources, held, candidates, unread, the CI note; no em dash", () => {
   const before = fixture();
   const after = structuredClone(before);
@@ -153,4 +168,100 @@ test("prBody cuts long lists", () => {
   const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed: { total: 1, confirmed: 0, open: [{}] }, held });
   assert.match(body, /and 250 more held/);
   assert.ok(body.length < 65536);
+});
+
+const entry = (fields, extra = {}) => ({ id: "neptune", name: "Krewe of Neptune parade", season: "2027", index: 0, added: false, fields, sources: [{ id: "news-2027", name: "A news list", url: null }], ...extra });
+const moved = entry([{ field: "checked", old: "2026-12-01", new: "2026-12-08", from: "2026-12-01", to: "2026-12-08" }]);
+const none = { entries: [], newParades: [], newSources: [] };
+const change = (field, from, to) => entry([{ field, old: String(from ?? "none"), new: String(to ?? "none"), from, to }]);
+
+test("shouldOpen: a run where only checked moved opens nothing", () => {
+  assert.deepEqual(shouldOpen({ changes: { ...none, entries: [moved] }, today: "2026-12-15", refresh: true }), { open: false });
+  assert.deepEqual(shouldOpen({ changes: { ...none, entries: [moved] }, today: "2026-12-15", refresh: false }), { open: false });
+});
+
+test("shouldOpen: a date, time, evidence, state, sources or note change opens", () => {
+  for (const f of ["date", "time", "evidence", "state", "sources", "note"]) {
+    const changes = { ...none, entries: [moved, change(f, null, "x")] };
+    assert.deepEqual(shouldOpen({ changes, today: "2026-12-15", refresh: false }), { open: true, why: "changes" }, f);
+  }
+});
+
+test("shouldOpen: a new source or a new series alone opens", () => {
+  assert.deepEqual(shouldOpen({ changes: { ...none, newSources: [{ id: "s", name: "S", url: null }] }, today: "2026-12-15", refresh: false }), { open: true, why: "changes" });
+  assert.deepEqual(shouldOpen({ changes: { ...none, newParades: [{ id: "p", name: "P" }] }, today: "2026-12-15", refresh: false }), { open: true, why: "changes" });
+});
+
+test("shouldOpen: with the refresh on, checked-only runs open on days 1 to 7 of December, January and February", () => {
+  const changes = { ...none, entries: [moved] };
+  for (const today of ["2026-12-01", "2026-12-07", "2027-01-01", "2027-01-07", "2027-02-04"]) {
+    assert.deepEqual(shouldOpen({ changes, today, refresh: true }), { open: true, why: "refresh" }, today);
+  }
+  for (const today of ["2026-12-08", "2027-01-31", "2027-02-08", "2027-03-01", "2027-03-05", "2026-11-03", "2026-06-02"]) {
+    assert.deepEqual(shouldOpen({ changes, today, refresh: true }), { open: false }, today);
+  }
+});
+
+test("shouldOpen: with the refresh off, checked-only runs never open", () => {
+  for (const today of ["2026-12-01", "2027-01-03", "2027-02-04"]) assert.deepEqual(shouldOpen({ changes: { ...none, entries: [moved] }, today, refresh: false }), { open: false }, today);
+});
+
+test("shouldOpen: no entries at all opens nothing, whatever the day", () => {
+  for (const today of ["2026-12-01", "2027-01-03", "2027-03-01", "2027-07-20"]) assert.deepEqual(shouldOpen({ changes: none, today, refresh: true }), { open: false }, today);
+});
+
+test("shouldOpen: a real change wins over the refresh", () => {
+  const changes = { ...none, entries: [moved, change("date", "2027-02-01", "2027-02-02")] };
+  assert.deepEqual(shouldOpen({ changes, today: "2026-12-03", refresh: true }), { open: true, why: "changes" });
+});
+
+test("prBody with why refresh opens with one line and lists the runs under Checked again", () => {
+  const before = fixture();
+  const after = structuredClone(before);
+  patch(after, 0, { checked: "2026-12-08" });
+  const body = prBody({ read: "2026-12-08", year: "2027", changes: dataChanges(before, after), confirmed: confirmedCount(after, "2027"), why: "refresh" });
+  const lines = body.split("\n");
+  assert.equal(lines[0], MARKER);
+  assert.equal(lines[1], "No dates changed. This pull request moves the checked date on 1 runs whose sources were read again with the same date.");
+  assert.match(body, /## Checked again \(1\)\n\n- \*\*Krewe of Neptune parade\*\* \(`neptune`\) 2027/);
+  assert.ok(!body.includes("## Changes"));
+  assert.ok(!body.includes(String.fromCharCode(0x2014)));
+});
+
+// The agreement rules write the season ledger (through lib/runs-edit.mjs); these tie that to the
+// decision to open, as the weekly run does.
+const reading = (source) => ({
+  id: source, name: "A list", kind: source, url: `https://${source}.example/list`, publisher: source, region: "ms-coast", state: "read",
+  candidates: [{ name: "Krewe of Neptune", region: "ms-coast", date: DAY, time: null, place: null, note: null, match: { id: "neptune", how: "name" } }],
+});
+function agreeFixture() {
+  return model({
+    regions: [region({ id: "ms-coast", slug: "coast" })],
+    publishers: { news: { name: "News Co", url: "https://news.example" }, city: { name: "City of Biloxi", url: "https://city.example" } },
+    sources: { "news-2027": source({ name: "A news list", kind: "news", url: "https://news.example/list", publisher: "news" }) },
+    events: [series({ id: "neptune", name: "Krewe of Neptune parade", region: "ms-coast", place: "Biloxi", slot: SLOT, usualTime: "18:00", seasons: { 2027: { runs: [run()] } } })],
+  });
+}
+const agreeOn = (m, source) => agree({ model: m, results: [reading(source)], read: "2026-12-15", at: "2026-12-15T12:00:00Z", by: "season-data-pr" });
+
+test("the cited source read again: no ledger line, and the run opens nothing outside the refresh days", () => {
+  const before = agreeFixture();
+  const out = agreeOn(before, "news");
+  assert.deepEqual(out.lines, {});
+  const changes = dataChanges(before, out.model);
+  assert.equal(changes.entries.length, 1);
+  assert.ok(changes.entries.every(checkedOnly));
+  assert.deepEqual(shouldOpen({ changes, today: "2026-12-15", refresh: true }), { open: false });
+  assert.deepEqual(shouldOpen({ changes, today: "2026-12-03", refresh: false }), { open: false });
+  assert.deepEqual(shouldOpen({ changes, today: "2026-12-03", refresh: true }), { open: true, why: "refresh" });
+});
+
+test("a real change leaves season ledger lines in the S4 shape, and opens", () => {
+  const before = agreeFixture();
+  const out = agreeOn(before, "city");
+  assert.deepEqual(Object.keys(out.lines), ["2027"]);
+  const keys = ["at", "kind", "id", "field", "from", "to", "sources", "by"];
+  for (const l of out.lines["2027"]) assert.deepEqual(Object.keys(l), keys);
+  assert.ok(out.lines["2027"].some((l) => l.field === "evidence" && l.from === "reported" && l.to === "confirmed"));
+  assert.deepEqual(shouldOpen({ changes: dataChanges(before, out.model), today: "2026-12-15", refresh: false }), { open: true, why: "changes" });
 });
