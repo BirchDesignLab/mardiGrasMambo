@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 import { composeSubmission, validateReport, SUBMIT_FIELDS, PLACE_OFFERS, kindLabel, isSubmitKind } from "../lib/report.mjs";
 import { parseHash, fixHash } from "../lib/links.mjs";
 import { checkData } from "../lib/check-data.mjs";
+import { model, series, source } from "./fixtures/build.mjs";
 import { kreweCardInfo, placesInfo } from "../lib/view-model.mjs";
 import { fixView } from "../lib/views.mjs";
 import { handleReport } from "../worker/src/handle.mjs";
-import { frozenData } from "./fixtures/data.mjs";
+import { frozenModel } from "./fixtures/model.mjs";
 
-const frozen = frozenData();
+const frozen = frozenModel();
 const EM = String.fromCharCode(0x2014);
 
 test("composeSubmission: a krewe card becomes labeled lines; at least one line is needed", () => {
@@ -77,51 +78,68 @@ const withSubmitted = (over = {}) => {
   const d = structuredClone(frozen);
   d.sources["gcca-card"] = { name: "Gulf Coast Carnival Association card", kind: "krewe", url: "https://example.org/gcca" };
   d.sources["cafe-listing"] = { name: "Corner Cafe listing", kind: "business", url: "https://example.org/cafe" };
-  d.kreweCards = [{ parade: "gcca", year: 2027, theme: "Under the sea", floats: 24, sources: ["gcca-card"], checked: "2026-12-01" }];
-  d.places = [{ id: "corner-cafe-2027", name: "Corner Cafe", year: 2027, parades: ["gcca"], where: "Howard Avenue at Lameuse Street", offers: ["open", "restroom"], sources: ["cafe-listing"], checked: "2026-12-01" }];
+  d.kreweCards = [{ event: "gcca", season: "2027", theme: "Under the sea", floats: 24, sources: ["gcca-card"], checked: "2026-12-01" }];
+  d.openDuring = [{ id: "corner-cafe-2027", name: "Corner Cafe", season: "2027", events: ["gcca"], where: "Howard Avenue at Lameuse Street", offers: ["open", "restroom"], sources: ["cafe-listing"], checked: "2026-12-01" }];
   return Object.assign(d, over);
 };
 
-test("checkData: good cards and places pass; each bad shape is named", () => {
-  assert.deepEqual(checkData(withSubmitted()), checkData(frozen));
-  const bad = withSubmitted({
-    kreweCards: [
-      { parade: "nope", year: 27, floats: 0, sources: ["nope"], checked: "2026-13-01" },
-      { parade: "gcca", year: 2027, theme: "a", sources: ["gcca-card"], checked: "2026-12-01" },
-      { parade: "gcca", year: 2027, theme: "b", sources: ["gcca-card"], checked: "2026-12-01" },
-    ],
-    places: [{ id: "Bad Id", name: "", year: 2027, parades: ["nope"], where: "x".repeat(121), offers: ["free-beer"], sources: [], checked: "x" }],
+function withSubmittedModel(over = {}) {
+  const sources = {
+    org: source(), news: source({ name: "News", kind: "news", url: "https://example.com/" }),
+    card: source({ name: "Krewe card", kind: "krewe", url: "https://example.org/card" }),
+    cafe: source({ name: "Cafe listing", kind: "business", url: "https://example.org/cafe" }),
+  };
+  return model({
+    events: [series()],
+    sources,
+    submitted: {
+      kreweCards: [{ event: "p1", season: "2027", theme: "Under the sea", floats: 24, sources: ["card"], checked: "2026-12-01" }],
+      openDuring: [{ id: "corner-cafe-2027", name: "Corner Cafe", season: "2027", events: ["p1"], where: "Howard Avenue at Lameuse Street", offers: ["open", "restroom"], sources: ["cafe"], checked: "2026-12-01" }],
+      ...over,
+    },
   });
-  const got = checkData(bad).map((p) => `${p.where}: ${p.problem}`).filter((s) => /^(kreweCards|places)/.test(s));
-  for (const want of ["unknown parade: nope", "year must be", "floats must be", "unknown source: nope", "checked is not", "a second card", "needs at least one of",
+}
+
+test("submissions: good cards and businesses pass; each bad shape is named", () => {
+  assert.deepEqual(checkData(withSubmittedModel()), []);
+  const bad = withSubmittedModel({
+    kreweCards: [
+      { event: "nope", season: "27", floats: 0, sources: ["nope"], checked: "2026-13-01" },
+      { event: "p1", season: "2027", theme: "a", sources: ["card"], checked: "2026-12-01" },
+      { event: "p1", season: "2027", theme: "b", sources: ["card"], checked: "2026-12-01" },
+    ],
+    openDuring: [{ id: "Bad Id", name: "", season: "2027", events: ["nope"], where: "x".repeat(121), offers: ["free-beer"], sources: [], checked: "x" }],
+  });
+  const got = checkData(bad).map((p) => `${p.where}: ${p.problem}`).filter((s) => /^(kreweCards|openDuring)/.test(s));
+  for (const want of ["unknown event: nope", "season must be four digits", "floats must be", "unknown source: nope", "checked is not", "a second card", "needs at least one of",
     "id must be", "name must be", "where must be", "unknown offer: free-beer", "needs at least one source"]) {
     assert.ok(got.some((s) => s.includes(want)), want);
   }
-  assert.ok(checkData(withSubmitted({ places: "x" })).some((p) => p.where === "places" && p.problem === "must be a list"));
+  assert.ok(checkData(withSubmittedModel({ openDuring: "x" })).some((p) => p.where === "openDuring" && p.problem === "must be a list"));
 });
 
 const row = { id: "gcca", name: "Gulf Coast Carnival Association parade" };
 
 test("kreweCardInfo: newest card up to the season; an older one says its season", () => {
   const d = withSubmitted();
-  const k = kreweCardInfo(d, row, 2027);
+  const k = kreweCardInfo(d, row, "2027");
   assert.deepEqual(k.lines, [["Theme", "Under the sea"], ["Floats", "24"]]);
   assert.equal(k.lastSeasonYear, null);
   assert.equal(k.checkedText, "Tue, Dec 1, 2026");
-  const later = kreweCardInfo(d, row, 2028);
+  const later = kreweCardInfo(d, row, "2028");
   assert.equal(later.lastSeasonYear, 2027);
   assert.deepEqual(later.lines, [["Theme", "Under the sea (2027)"], ["Floats", "24 in 2027"]]);
-  assert.equal(kreweCardInfo(d, row, 2026), null, "a card from a later season is not shown early");
-  assert.equal(kreweCardInfo(frozen, row, 2027), null);
+  assert.equal(kreweCardInfo(d, row, "2026"), null, "a card from a later season is not shown early");
+  assert.equal(kreweCardInfo(frozen, row, "2027"), null);
 });
 
 test("placesInfo: this season only, sorted, offers in words", () => {
   const d = withSubmitted();
-  const p = placesInfo(d, row, 2027);
+  const p = placesInfo(d, row, "2027");
   assert.equal(p.year, 2027);
   assert.equal(p.items[0].offers, "Open during the parade, Restroom for customers");
-  assert.equal(placesInfo(d, row, 2028), null, "a place goes stale after its season");
-  assert.equal(placesInfo(d, { id: "neptune" }, 2027), null);
+  assert.equal(placesInfo(d, row, "2028"), null, "a place goes stale after its season");
+  assert.equal(placesInfo(d, { id: "neptune" }, "2027"), null);
 });
 
 const config = { name: "Mardi Gras Mambo", origin: "https://example.test", corrections: "https://example.test/report", timeZone: "America/Chicago" };

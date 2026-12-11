@@ -1,0 +1,12 @@
+{
+  "id": "fx",
+  "slug": "fx",
+  "name": "Fixture Coast",
+  "shortName": "the Fixture Coast",
+  "title": "Every parade on the Fixture Coast",
+  "counties": ["A"],
+  "bbox": [30.3, -89, 30.5, -88.8],
+  "osm": "mississippi-latest.osm.pbf",
+  "places": ["Biloxi", "Gulfport", "Ocean Springs"],
+  "steward": null
+}

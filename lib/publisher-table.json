@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "publishers": {
+    "bham-now": {
+      "name": "Bham Now",
+      "url": "https://bhamnow.com",
+      "hosts": ["bhamnow.com"]
+    },
+    "biloxi-second-liners": {
+      "name": "Biloxi Second Liners Mardi Gras Club",
+      "url": "https://www.biloxisecondliners.com",
+      "hosts": ["www.biloxisecondliners.com"]
+    },
+    "breaking-travel-news": {
+      "name": "Breaking Travel News",
+      "url": "https://www.breakingtravelnews.com",
+      "hosts": ["www.breakingtravelnews.com"]
+    },
+    "carnival-association-of-long-beach": {
+      "name": "Carnival Association of Long Beach",
+      "url": "https://www.longbeachcarnival.com",
+      "hosts": ["www.longbeachcarnival.com"]
+    },
+    "city-of-biloxi": {
+      "name": "City of Biloxi",
+      "url": "https://biloxi.ms.us",
+      "hosts": ["biloxi.ms.us"]
+    },
+    "city-of-covington": {
+      "name": "City of Covington",
+      "url": "https://www.covla.com",
+      "hosts": ["www.covla.com"]
+    },
+    "city-of-diamondhead": {
+      "name": "City of Diamondhead",
+      "url": "https://diamondhead.ms.gov",
+      "hosts": ["diamondhead.ms.gov"],
+      "sources": ["diamondhead-route-map"]
+    },
+    "city-of-gulf-shores": {
+      "name": "City of Gulf Shores",
+      "url": "https://gulfshoresal.gov",
+      "hosts": ["gulfshoresal.gov"]
+    },
+    "city-of-mobile": {
+      "name": "City of Mobile",
+      "url": "https://www.cityofmobile.gov",
+      "hosts": ["open-government-cityofmobile.hub.arcgis.com", "www.cityofmobile.gov"],
+      "sources": ["mobile-city-2027"]
+    },
+    "city-of-ocean-springs": {
+      "name": "City of Ocean Springs",
+      "url": "https://oceansprings-ms.gov",
+      "hosts": ["oceansprings-ms.gov"]
+    },
+    "city-of-orange-beach": {
+      "name": "City of Orange Beach",
+      "url": "https://orangebeachal.gov",
+      "hosts": ["orangebeachal.gov"]
+    },
+    "coast-transit-authority": {
+      "name": "Coast Transit Authority",
+      "url": "https://coasttransit.com",
+      "hosts": ["coasttransit.com"]
+    },
+    "coastal-mississippi": {
+      "name": "Coastal Mississippi",
+      "url": "https://www.coastalmississippi.com",
+      "hosts": ["www.coastalmississippi.com"]
+    },
+    "gazebo-gazette": {
+      "name": "The Gazebo Gazette",
+      "url": "https://thegazebogazette.com",
+      "hosts": ["thegazebogazette.com"]
+    },
+    "gulf-coast-carnival-association": {
+      "name": "Gulf Coast Carnival Association",
+      "url": "https://www.msgcca.org",
+      "hosts": ["www.msgcca.org"]
+    },
+    "gulf-coast-weekend": {
+      "name": "Gulf Coast Weekend",
+      "url": "https://www.gulfcoastweekend.com",
+      "hosts": ["www.gulfcoastweekend.com"]
+    },
+    "gulf-shores-orange-beach-tourism": {
+      "name": "Gulf Shores & Orange Beach Tourism",
+      "url": "https://www.gulfshores.com",
+      "hosts": ["www.gulfshores.com"]
+    },
+    "jefferson-parish": {
+      "name": "Jefferson Parish",
+      "url": "https://www.jeffparish.gov",
+      "hosts": ["www.jeffparish.gov"]
+    },
+    "jp-transit": {
+      "name": "JP Transit",
+      "url": "https://jptransit.org",
+      "hosts": ["jptransit.org"]
+    },
+    "krewe-of-neptune": {
+      "name": "Krewe of Neptune",
+      "url": "https://www.kreweofneptune.org",
+      "hosts": ["www.kreweofneptune.org"]
+    },
+    "krewe-of-nereids": {
+      "name": "Krewe of Nereids",
+      "url": "https://www.kreweofnereids.com",
+      "hosts": ["www.kreweofnereids.com"]
+    },
+    "krewe-of-shoe-be-boozie": {
+      "name": "Krewe of Shoe-Be-Boozie",
+      "url": "https://shoebeboozie.com",
+      "hosts": ["shoebeboozie.com"]
+    },
+    "mardigrasneworleans-com": {
+      "name": "MardiGrasNewOrleans.com",
+      "url": "https://www.mardigrasneworleans.com",
+      "hosts": ["www.mardigrasneworleans.com"]
+    },
+    "mobile-county": {
+      "name": "Mobile County",
+      "url": "https://www.mobilecountyal.gov",
+      "hosts": ["www.mobilecountyal.gov"]
+    },
+    "new-orleans-and-company": {
+      "name": "New Orleans & Company",
+      "url": "https://www.neworleans.com",
+      "hosts": ["www.neworleans.com"]
+    },
+    "new-orleans-city-council": {
+      "name": "New Orleans City Council",
+      "url": "https://council.nola.gov",
+      "hosts": ["council.nola.gov"]
+    },
+    "new-orleans-rta": {
+      "name": "New Orleans RTA",
+      "url": "https://www.norta.com",
+      "hosts": ["www.norta.com"]
+    },
+    "nola-ready": {
+      "name": "NOLA Ready, City of New Orleans",
+      "url": "https://ready.nola.gov",
+      "hosts": ["ready.nola.gov"]
+    },
+    "ocean-springs-carnival-association": {
+      "name": "Ocean Springs Carnival Association",
+      "url": "https://www.oscarnival.com",
+      "hosts": ["www.oscarnival.com"]
+    },
+    "st-bernard-sheriff": {
+      "name": "St. Bernard Parish Sheriff's Office",
+      "url": "https://sbso.org",
+      "hosts": ["sbso.org"]
+    },
+    "st-pauls-carnival-association": {
+      "name": "St. Paul's Carnival Association",
+      "url": "https://www.stpaulcarnival.com",
+      "hosts": ["www.stpaulcarnival.com"]
+    },
+    "visit-jefferson-parish": {
+      "name": "Visit Jefferson Parish",
+      "url": "https://www.visitjeffersonparish.com",
+      "hosts": ["www.visitjeffersonparish.com"]
+    },
+    "visit-mobile": {
+      "name": "Visit Mobile",
+      "url": "https://www.mobile.org",
+      "hosts": [],
+      "sources": ["visit-mobile-2027"]
+    },
+    "visit-the-northshore": {
+      "name": "Visit The Northshore",
+      "url": "https://www.visitthenorthshore.com",
+      "hosts": ["www.visitthenorthshore.com"]
+    },
+    "wafb": {
+      "name": "WAFB",
+      "url": "https://www.wafb.com",
+      "hosts": ["www.wafb.com"]
+    },
+    "wlox": {
+      "name": "WLOX",
+      "url": "https://www.wlox.com",
+      "hosts": ["www.wlox.com"]
+    },
+    "wxxv": {
+      "name": "WXXV",
+      "url": "https://www.wxxv25.com",
+      "hosts": ["www.wxxv25.com", "wxxv25.com"]
+    }
+  }
+}

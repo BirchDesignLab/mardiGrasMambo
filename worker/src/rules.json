@@ -1,0 +1,4181 @@
+{
+  "timeZone": "America/Chicago",
+  "box": {
+    "south": 29.817,
+    "west": -90.369,
+    "north": 30.801,
+    "east": -87.588
+  },
+  "groups": {
+    "abita-push-mow": {
+      "lengthMiles": 1.21
+    },
+    "biloxi-childrens": {
+      "lengthMiles": 0.46
+    },
+    "biloxi-main": {
+      "lengthMiles": 2.05
+    },
+    "chalmette-nemesis": {
+      "lengthMiles": 5.47
+    },
+    "covington-mardi-gras-day": {
+      "lengthMiles": 2.85
+    },
+    "covington-olympia": {
+      "lengthMiles": 3.56
+    },
+    "daphne-main": {
+      "lengthMiles": 1.45
+    },
+    "diamondhead": {
+      "lengthMiles": 1.88
+    },
+    "gautier": {
+      "lengthMiles": 1.49
+    },
+    "gemini": {
+      "lengthMiles": 1.72
+    },
+    "gulf-shores": {
+      "lengthMiles": 1.56
+    },
+    "jcca": {
+      "lengthMiles": 2.32
+    },
+    "jeep-a-gras": {
+      "lengthMiles": 0.32
+    },
+    "jefferson-kenner": {
+      "lengthMiles": 4.78
+    },
+    "jefferson-metairie": {
+      "lengthMiles": 4.92
+    },
+    "krewe-of-kids": {
+      "lengthMiles": 0.69
+    },
+    "little-rascals": {
+      "lengthMiles": 0.29
+    },
+    "lizana": {
+      "lengthMiles": 9.32
+    },
+    "long-beach": {
+      "lengthMiles": 1.17
+    },
+    "mobile-route-a": {
+      "lengthMiles": 3.23
+    },
+    "mobile-route-b": {
+      "lengthMiles": 5.04
+    },
+    "mobile-route-c": {
+      "lengthMiles": 3.07
+    },
+    "mobile-route-d": {
+      "lengthMiles": 3.07
+    },
+    "mobile-route-e": {
+      "lengthMiles": 3.71
+    },
+    "mobile-route-f": {
+      "lengthMiles": 2.61
+    },
+    "mobile-route-g": {
+      "lengthMiles": 3.12
+    },
+    "mobile-route-h": {
+      "lengthMiles": 3.57
+    },
+    "mobile-route-i": {
+      "lengthMiles": 3.14
+    },
+    "moss-point-main": {
+      "lengthMiles": 1.66
+    },
+    "nereids": {
+      "lengthMiles": 2.45
+    },
+    "nola-central-city": {
+      "lengthMiles": 4.24
+    },
+    "nola-mid-city": {
+      "lengthMiles": 5.02
+    },
+    "nola-uptown-a": {
+      "lengthMiles": 3.75
+    },
+    "nola-uptown-b": {
+      "lengthMiles": 4.01
+    },
+    "nola-uptown-c": {
+      "lengthMiles": 4.57
+    },
+    "nola-uptown-d": {
+      "lengthMiles": 3.68
+    },
+    "nola-uptown-e": {
+      "lengthMiles": 5.7
+    },
+    "nola-uptown-f": {
+      "lengthMiles": 4.13
+    },
+    "nola-uptown-g": {
+      "lengthMiles": 4.49
+    },
+    "north-bay": {
+      "lengthMiles": 3.66
+    },
+    "os-downtown": {
+      "lengthMiles": 2.07
+    },
+    "pawseidon": {
+      "lengthMiles": 0.37
+    },
+    "pine-island": {
+      "lengthMiles": 4
+    },
+    "real-people": {
+      "lengthMiles": 2.77
+    },
+    "seahorse": {
+      "lengthMiles": 1.8
+    },
+    "second-liners": {
+      "lengthMiles": 1.17
+    },
+    "second-street": {
+      "lengthMiles": 2.14
+    },
+    "slidell-gause": {
+      "lengthMiles": 4.48
+    },
+    "slidell-poseidon": {
+      "lengthMiles": 4.6
+    },
+    "slidell-selene": {
+      "lengthMiles": 4.3
+    },
+    "st-pauls": {
+      "lengthMiles": 2.14
+    }
+  },
+  "was": {},
+  "events": {
+    "moss-point-kings": {
+      "id": "moss-point-kings",
+      "calendar": "carnival",
+      "slot": {
+        "type": "nth-weekday",
+        "month": 1,
+        "n": 1,
+        "weekday": "sat"
+      },
+      "route": {
+        "group": "moss-point-main"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-03"
+            }
+          ]
+        }
+      }
+    },
+    "jeep-a-gras": {
+      "id": "jeep-a-gras",
+      "calendar": "carnival",
+      "slot": {
+        "type": "nth-weekday",
+        "month": 1,
+        "n": 2,
+        "weekday": "sat"
+      },
+      "route": {
+        "group": "jeep-a-gras"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09"
+            }
+          ]
+        }
+      }
+    },
+    "os-elks": {
+      "id": "os-elks",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": "os-downtown"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-31"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-unique": {
+      "id": "krewe-unique",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": "os-downtown"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-31"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23"
+            }
+          ]
+        }
+      }
+    },
+    "shoe-be-boozie": {
+      "id": "shoe-be-boozie",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23"
+            }
+          ]
+        }
+      }
+    },
+    "barkloxi": {
+      "id": "barkloxi",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-01"
+            }
+          ]
+        }
+      }
+    },
+    "lizana": {
+      "id": "lizana",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "route": {
+        "group": "lizana"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-01"
+            }
+          ]
+        }
+      }
+    },
+    "biloxi-childrens": {
+      "id": "biloxi-childrens",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "biloxi-childrens"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "long-beach": {
+      "id": "long-beach",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "long-beach"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "little-rascals": {
+      "id": "little-rascals",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "little-rascals"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "gautier": {
+      "id": "gautier",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "gautier"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "pine-island": {
+      "id": "pine-island",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "pine-island"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "nereids": {
+      "id": "nereids",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "route": {
+        "group": "nereids"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-kids": {
+      "id": "krewe-of-kids",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "krewe-of-kids"
+      },
+      "retired": null,
+      "seasons": {
+        "2025": {
+          "runs": [
+            {
+              "date": "2025-02-22"
+            }
+          ]
+        }
+      }
+    },
+    "os-night": {
+      "id": "os-night",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "route": {
+        "group": "os-downtown"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05"
+            }
+          ]
+        }
+      }
+    },
+    "second-liners": {
+      "id": "second-liners",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "second-liners"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "neptune": {
+      "id": "neptune",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "biloxi-main"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "gemini": {
+      "id": "gemini",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "gemini"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "jcca": {
+      "id": "jcca",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "jcca"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        }
+      }
+    },
+    "diamondhead": {
+      "id": "diamondhead",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "diamondhead"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "second-street": {
+      "id": "second-street",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "second-street"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15"
+            }
+          ]
+        }
+      }
+    },
+    "st-pauls": {
+      "id": "st-pauls",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "st-pauls"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "north-bay": {
+      "id": "north-bay",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "north-bay"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15"
+            }
+          ]
+        }
+      }
+    },
+    "seahorse": {
+      "id": "seahorse",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": "seahorse"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08"
+            }
+          ]
+        }
+      }
+    },
+    "gcca": {
+      "id": "gcca",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "biloxi-main"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "real-people": {
+      "id": "real-people",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "real-people"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "pawseidon": {
+      "id": "pawseidon",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 5
+      },
+      "route": {
+        "group": "pawseidon"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-22"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-14"
+            }
+          ]
+        }
+      }
+    },
+    "societe-des-champs-elysee": {
+      "id": "societe-des-champs-elysee",
+      "calendar": "carnival",
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 6
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-06"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-joan-of-arc": {
+      "id": "krewe-of-joan-of-arc",
+      "calendar": "carnival",
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 6
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-06"
+            }
+          ]
+        }
+      }
+    },
+    "phunny-phorty-phellows": {
+      "id": "phunny-phorty-phellows",
+      "calendar": "carnival",
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 6
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-06"
+            }
+          ]
+        }
+      }
+    },
+    "funky-uptown-krewe": {
+      "id": "funky-uptown-krewe",
+      "calendar": "carnival",
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 6
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-06"
+            }
+          ]
+        }
+      }
+    },
+    "fools-of-misrule": {
+      "id": "fools-of-misrule",
+      "calendar": "carnival",
+      "slot": {
+        "type": "nth-weekday",
+        "month": 1,
+        "n": 2,
+        "weekday": "sat"
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-10"
+            }
+          ]
+        }
+      }
+    },
+    "mande-kings-day": {
+      "id": "mande-kings-day",
+      "calendar": "carnival",
+      "slot": {
+        "type": "nth-weekday",
+        "month": 1,
+        "n": 2,
+        "weekday": "sat"
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-10"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-mosaique": {
+      "id": "krewe-mosaique",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-chewbacchus": {
+      "id": "krewe-of-chewbacchus",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-boheme": {
+      "id": "krewe-boheme",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -18
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-22"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-titans": {
+      "id": "krewe-of-titans",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -18
+      },
+      "route": {
+        "group": "slidell-gause"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-du-vieux": {
+      "id": "krewe-du-vieux",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23"
+            }
+          ]
+        }
+      }
+    },
+    "krewedelusion": {
+      "id": "krewedelusion",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-poseidon": {
+      "id": "krewe-of-poseidon",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": "slidell-poseidon"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-31"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-little-rascals": {
+      "id": "krewe-of-little-rascals",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "route": {
+        "group": "jefferson-metairie"
+      },
+      "retired": null,
+      "seasons": {}
+    },
+    "krewe-of-antheia": {
+      "id": "krewe-of-antheia",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "route": {
+        "group": "slidell-gause"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-01"
+            }
+          ]
+        }
+      }
+    },
+    "tit-rex": {
+      "id": "tit-rex",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24"
+            }
+          ]
+        }
+      }
+    },
+    "pearl-river-lions": {
+      "id": "pearl-river-lions",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-01"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-nefertiti": {
+      "id": "krewe-of-nefertiti",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-cork": {
+      "id": "krewe-of-cork",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-excalibur": {
+      "id": "krewe-of-excalibur",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "route": {
+        "group": "jefferson-metairie"
+      },
+      "retired": null,
+      "seasons": {}
+    },
+    "krewe-of-oshun": {
+      "id": "krewe-of-oshun",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "route": {
+        "group": "nola-uptown-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-06"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-cleopatra": {
+      "id": "krewe-of-cleopatra",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "route": {
+        "group": "nola-uptown-b"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-06"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-eve": {
+      "id": "krewe-of-eve",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "magical-krewe-of-mad-hatters": {
+      "id": "magical-krewe-of-mad-hatters",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "jefferson-metairie"
+      },
+      "retired": null,
+      "seasons": {}
+    },
+    "krewe-of-pontchartrain": {
+      "id": "krewe-of-pontchartrain",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "nola-uptown-b"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "legion-of-mars": {
+      "id": "legion-of-mars",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "nola-uptown-b"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-choctaw": {
+      "id": "krewe-of-choctaw",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "nola-uptown-b"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-freret": {
+      "id": "krewe-of-freret",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "nola-uptown-b"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "sparta-society": {
+      "id": "sparta-society",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "nola-uptown-c"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-pygmalion": {
+      "id": "krewe-of-pygmalion",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "nola-uptown-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-bilge": {
+      "id": "krewe-of-bilge",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-31"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-mona-lisa-and-moonpie": {
+      "id": "krewe-of-mona-lisa-and-moonpie",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-tchefuncte": {
+      "id": "krewe-of-tchefuncte",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-olympia": {
+      "id": "krewe-of-olympia",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "covington-olympia"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "knights-of-nemesis": {
+      "id": "knights-of-nemesis",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "chalmette-nemesis"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-barkus": {
+      "id": "krewe-of-barkus",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31"
+            }
+          ]
+        }
+      }
+    },
+    "mystic-krewe-of-femme-fatale": {
+      "id": "mystic-krewe-of-femme-fatale",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "route": {
+        "group": "nola-uptown-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-carrollton": {
+      "id": "krewe-of-carrollton",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "route": {
+        "group": "nola-uptown-c"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-king-arthur": {
+      "id": "krewe-of-king-arthur",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "route": {
+        "group": "nola-uptown-c"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-dionysus": {
+      "id": "krewe-of-dionysus",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "route": {
+        "group": "slidell-gause"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-push-mow": {
+      "id": "krewe-of-push-mow",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "abita-push-mow"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-symphony": {
+      "id": "krewe-of-symphony",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -7
+      },
+      "route": {
+        "group": "jefferson-metairie"
+      },
+      "retired": null,
+      "seasons": {}
+    },
+    "krewe-of-druids": {
+      "id": "krewe-of-druids",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -6
+      },
+      "route": {
+        "group": "nola-uptown-c"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-11"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-03"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-alla": {
+      "id": "krewe-of-alla",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -6
+      },
+      "route": {
+        "group": "nola-uptown-c"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-11"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-03"
+            }
+          ]
+        }
+      }
+    },
+    "knights-of-chaos": {
+      "id": "knights-of-chaos",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "route": {
+        "group": "nola-uptown-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-12"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-04"
+            }
+          ]
+        }
+      }
+    },
+    "knights-of-babylon": {
+      "id": "knights-of-babylon",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "route": {
+        "group": "nola-uptown-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-12"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-04"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-muses": {
+      "id": "krewe-of-muses",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "route": {
+        "group": "nola-uptown-c"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-12"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-04"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-bosom-buddies": {
+      "id": "krewe-of-bosom-buddies",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-hermes": {
+      "id": "krewe-of-hermes",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "route": {
+        "group": "nola-uptown-c"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-detat": {
+      "id": "krewe-detat",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "route": {
+        "group": "nola-uptown-c"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-morpheus": {
+      "id": "krewe-of-morpheus",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "route": {
+        "group": "nola-uptown-c"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-selene": {
+      "id": "krewe-of-selene",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "route": {
+        "group": "slidell-selene"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-iris": {
+      "id": "krewe-of-iris",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "nola-uptown-d"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-tucks": {
+      "id": "krewe-of-tucks",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "nola-uptown-b"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-endymion": {
+      "id": "krewe-of-endymion",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "nola-mid-city"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-bush": {
+      "id": "krewe-of-bush",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-isis": {
+      "id": "krewe-of-isis",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "jefferson-kenner"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-athena": {
+      "id": "krewe-of-athena",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "jefferson-metairie"
+      },
+      "retired": null,
+      "seasons": {}
+    },
+    "krewe-of-okeanos": {
+      "id": "krewe-of-okeanos",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "nola-uptown-c"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-mid-city": {
+      "id": "krewe-of-mid-city",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "nola-uptown-c"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-thoth": {
+      "id": "krewe-of-thoth",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "nola-uptown-e"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-bacchus": {
+      "id": "krewe-of-bacchus",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "nola-uptown-b"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-centurions": {
+      "id": "krewe-of-centurions",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": "jefferson-metairie"
+      },
+      "retired": null,
+      "seasons": {}
+    },
+    "krewe-of-atlas": {
+      "id": "krewe-of-atlas",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": "jefferson-metairie"
+      },
+      "retired": null,
+      "seasons": {}
+    },
+    "krewe-of-proteus": {
+      "id": "krewe-of-proteus",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": "nola-uptown-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-orpheus": {
+      "id": "krewe-of-orpheus",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": "nola-uptown-b"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-argus": {
+      "id": "krewe-of-argus",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "jefferson-metairie"
+      },
+      "retired": null,
+      "seasons": {}
+    },
+    "krewe-of-elks-jeffersonians": {
+      "id": "krewe-of-elks-jeffersonians",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "jefferson-metairie"
+      },
+      "retired": null,
+      "seasons": {}
+    },
+    "krewe-of-zulu": {
+      "id": "krewe-of-zulu",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "nola-central-city"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-rex": {
+      "id": "krewe-of-rex",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "nola-uptown-f"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-elks-orleans": {
+      "id": "krewe-of-elks-orleans",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "nola-uptown-g"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-crescent-city": {
+      "id": "krewe-of-crescent-city",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "nola-uptown-g"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "covington-lions-club": {
+      "id": "covington-lions-club",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "covington-mardi-gras-day"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-bogue-fayala": {
+      "id": "krewe-of-bogue-fayala",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "covington-mardi-gras-day"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-folsom": {
+      "id": "krewe-of-folsom",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        }
+      }
+    },
+    "nomtoc": {
+      "id": "nomtoc",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        }
+      }
+    },
+    "st-tammany-kids-krewe": {
+      "id": "st-tammany-kids-krewe",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16"
+            }
+          ]
+        }
+      }
+    },
+    "bogue-falaya-second-line": {
+      "id": "bogue-falaya-second-line",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16"
+            }
+          ]
+        }
+      }
+    },
+    "mardi-gras-in-olde-towne": {
+      "id": "mardi-gras-in-olde-towne",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-chahta": {
+      "id": "krewe-of-chahta",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        }
+      }
+    },
+    "mystic-krewe-of-mardi-paws": {
+      "id": "mystic-krewe-of-mardi-paws",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 5
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-22"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-nandi": {
+      "id": "krewe-of-nandi",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -6
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-11"
+            }
+          ]
+        }
+      }
+    },
+    "mystic-krewe-of-music": {
+      "id": "mystic-krewe-of-music",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -8
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "conde-cavaliers": {
+      "id": "conde-cavaliers",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -18
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-22"
+            }
+          ]
+        }
+      }
+    },
+    "bayport-parading-society": {
+      "id": "bayport-parading-society",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23"
+            }
+          ]
+        }
+      }
+    },
+    "mystic-dj-riders": {
+      "id": "mystic-dj-riders",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23"
+            }
+          ]
+        }
+      }
+    },
+    "pharaohs": {
+      "id": "pharaohs",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23"
+            }
+          ]
+        }
+      }
+    },
+    "conde-explorers": {
+      "id": "conde-explorers",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-polka-dots": {
+      "id": "order-of-polka-dots",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -12
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-28"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-inca": {
+      "id": "order-of-inca",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29"
+            }
+          ]
+        }
+      }
+    },
+    "mobile-mystics": {
+      "id": "mobile-mystics",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "mobile-mystical-revelers": {
+      "id": "mobile-mystical-revelers",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "mobile-mystical-friends": {
+      "id": "mobile-mystical-friends",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "maids-of-mirth": {
+      "id": "maids-of-mirth",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "mobile-route-g"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-butterfly-maidens": {
+      "id": "order-of-butterfly-maidens",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-marry-mates": {
+      "id": "krewe-of-marry-mates",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30"
+            }
+          ]
+        }
+      }
+    },
+    "neptunes-daughters": {
+      "id": "neptunes-daughters",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-isis": {
+      "id": "order-of-isis",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-venus": {
+      "id": "order-of-venus",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -8
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-01"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-many-faces": {
+      "id": "order-of-many-faces",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -8
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-01"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-lashes": {
+      "id": "order-of-lashes",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -7
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-02"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-olympia": {
+      "id": "order-of-olympia",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -7
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-02"
+            }
+          ]
+        }
+      }
+    },
+    "mystic-stripers-society": {
+      "id": "mystic-stripers-society",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-04"
+            }
+          ]
+        }
+      }
+    },
+    "crewe-of-columbus": {
+      "id": "crewe-of-columbus",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05"
+            }
+          ]
+        }
+      }
+    },
+    "floral": {
+      "id": "floral",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "mobile-route-i"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "knights-of-mobile": {
+      "id": "knights-of-mobile",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "mobile-mystical-ladies": {
+      "id": "mobile-mystical-ladies",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-angels": {
+      "id": "order-of-angels",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-saint-jude": {
+      "id": "krewe-of-saint-jude",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "mystics-of-time": {
+      "id": "mystics-of-time",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "mobile-route-h"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "king-elexis-i-motorcade": {
+      "id": "king-elexis-i-motorcade",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "mobile-route-e"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "joe-cain-marchers": {
+      "id": "joe-cain-marchers",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "joe-cain-society": {
+      "id": "joe-cain-society",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "le-krewe-de-bienville": {
+      "id": "le-krewe-de-bienville",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-de-secondline": {
+      "id": "krewe-de-secondline",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-kahos": {
+      "id": "order-of-kahos",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "king-felix-iii-and-floral": {
+      "id": "king-felix-iii-and-floral",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": "mobile-route-i"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08"
+            }
+          ]
+        }
+      }
+    },
+    "mlk-business-and-civic-organization": {
+      "id": "mlk-business-and-civic-organization",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": "mobile-route-d"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08"
+            }
+          ]
+        }
+      }
+    },
+    "mlk-monday-mystics": {
+      "id": "mlk-monday-mystics",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": "mobile-route-d"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08"
+            }
+          ]
+        }
+      }
+    },
+    "northside-merchants": {
+      "id": "northside-merchants",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": "mobile-route-d"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08"
+            }
+          ]
+        }
+      }
+    },
+    "infant-mystics": {
+      "id": "infant-mystics",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": "mobile-route-f"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-doves": {
+      "id": "order-of-doves",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": "mobile-route-f"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-athena": {
+      "id": "order-of-athena",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "knights-of-revelry": {
+      "id": "knights-of-revelry",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "king-felix-iii": {
+      "id": "king-felix-iii",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "comic-cowboys": {
+      "id": "comic-cowboys",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "mamga-mammoth": {
+      "id": "mamga-mammoth",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "mobile-route-b"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-myths": {
+      "id": "order-of-myths",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "mobile-route-c"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "joy-of-life": {
+      "id": "joy-of-life",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "mobile-route-a"
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-de-la-dauphine": {
+      "id": "krewe-de-la-dauphine",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-17"
+            }
+          ]
+        }
+      }
+    },
+    "dauphin-island-peoples-parade": {
+      "id": "dauphin-island-peoples-parade",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-24"
+            }
+          ]
+        }
+      }
+    },
+    "massacre-island-secret-society": {
+      "id": "massacre-island-secret-society",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-01"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-sparta-saraland": {
+      "id": "krewe-of-sparta-saraland",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-goats": {
+      "id": "krewe-of-goats",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        }
+      }
+    },
+    "prichard-carnival-association": {
+      "id": "prichard-carnival-association",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        }
+      }
+    },
+    "mystic-mutts-of-revelry": {
+      "id": "mystic-mutts-of-revelry",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "knights-of-ecor-rouge": {
+      "id": "knights-of-ecor-rouge",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07"
+            }
+          ]
+        }
+      }
+    },
+    "maids-of-jubilee": {
+      "id": "maids-of-jubilee",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-mullet-mates": {
+      "id": "krewe-of-mullet-mates",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-mystic-magnolias": {
+      "id": "order-of-mystic-magnolias",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16"
+            }
+          ]
+        }
+      }
+    },
+    "apollos-mystic-ladies": {
+      "id": "apollos-mystic-ladies",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "route": {
+        "group": "daphne-main"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "shadow-barons": {
+      "id": "shadow-barons",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": "daphne-main"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        }
+      }
+    },
+    "loyal-order-of-the-firetruck": {
+      "id": "loyal-order-of-the-firetruck",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": "daphne-main"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15"
+            }
+          ]
+        }
+      }
+    },
+    "mystics-of-pleasure": {
+      "id": "mystics-of-pleasure",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06"
+            }
+          ]
+        }
+      }
+    },
+    "moonpies-on-main": {
+      "id": "moonpies-on-main",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08"
+            }
+          ]
+        }
+      }
+    },
+    "orange-beach-mardi-gras": {
+      "id": "orange-beach-mardi-gras",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "gulf-shores-mardi-gras": {
+      "id": "gulf-shores-mardi-gras",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": "gulf-shores"
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17"
+            }
+          ]
+        }
+      }
+    },
+    "lulus-boat-parade": {
+      "id": "lulus-boat-parade",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09"
+            }
+          ]
+        }
+      }
+    },
+    "foley-mardi-gras": {
+      "id": "foley-mardi-gras",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14"
+            }
+          ]
+        }
+      }
+    },
+    "fort-morgan-parading-society": {
+      "id": "fort-morgan-parading-society",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

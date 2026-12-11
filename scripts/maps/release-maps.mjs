@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { BASE, checkManifest, drawnRegions, sha256 } from "../../lib/map-files.mjs";
+import { flat, readModel } from "../../lib/data-files.mjs";
 import { GLYPH_RANGES, MAP_LIBS, glyphFile } from "../../lib/map-vendor.mjs";
 import { bandBoxes } from "../../lib/map-coverage.mjs";
 
@@ -121,9 +122,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const tag = arg("--tag");
     if (tag !== undefined && !/^maps-\d{4}-\d{2}-\d{2}$/.test(tag)) throw new Error("--tag: expected maps-YYYY-MM-DD");
-    const parades = JSON.parse(readFileSync(join(root, "data", "parades.json"), "utf8"));
+    const data = flat(readModel(root));
     const groups = readdirSync(join(root, "data", "routes")).filter((f) => f.endsWith(".geojson")).map((f) => f.replace(/\.geojson$/, ""));
-    await releaseMaps({ root, regions: drawnRegions(parades, groups), tag, builds: parseBuilds(arg("--build")), upload: argv.includes("--upload"), fetch, spawn: spawnSync });
+    await releaseMaps({ root, regions: drawnRegions(data, groups), tag, builds: parseBuilds(arg("--build")), upload: argv.includes("--upload"), fetch, spawn: spawnSync });
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

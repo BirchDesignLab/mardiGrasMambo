@@ -1,0 +1,27 @@
+{
+  "id": "ms-coast",
+  "slug": "coast",
+  "name": "Mississippi Gulf Coast",
+  "shortName": "the Coast",
+  "title": "Every parade on the Coast",
+  "counties": ["Hancock", "Harrison", "Jackson"],
+  "bbox": [30.1, -89.75, 30.75, -88.35],
+  "osm": "mississippi-latest.osm.pbf",
+  "places": [
+    "Bay St. Louis",
+    "Biloxi",
+    "D'Iberville and St. Martin",
+    "Diamondhead",
+    "Gautier",
+    "Gulfport",
+    "Lizana",
+    "Long Beach",
+    "Moss Point",
+    "Ocean Springs",
+    "Pascagoula",
+    "Pass Christian",
+    "Vancleave",
+    "Waveland"
+  ],
+  "steward": null
+}

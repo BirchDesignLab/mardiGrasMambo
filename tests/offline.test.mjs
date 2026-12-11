@@ -128,8 +128,8 @@ async function buildVersion(change) {
       "sw.js": read("site/sw.js"), "manifest.webmanifest": read("site/manifest.webmanifest"),
     },
     libFiles: Object.fromEntries(BROWSER_LIBS.map((n) => [n, "export {};\n"])),
-    parades: { parades: [] }, routeFeatures: {},
-    siteConfig: { name: "Parade Day", tagline: "t", origin: null, corrections: null, timeZone: "America/Chicago" },
+    model: { regions: {}, events: [], notices: [], sources: {}, organisers: {} }, routeFeatures: {},
+    edition: { name: "Parade Day", tagline: "t", origin: null, corrections: null, timeZone: "America/Chicago" },
     builtIso: "2026-11-23T00:00:00.000Z",
     extraFiles: { "map/band.pmtiles": "the big map", "map/layers-light.json": "layers", "vendor/lib.mjs": "library" },
   };

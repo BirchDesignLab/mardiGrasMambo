@@ -1,0 +1,110 @@
+{
+  "date": "2028-02-25",
+  "dateText": "Fri, Feb 25, 2028",
+  "count": 2,
+  "towns": [
+    "Gulfport",
+    "Ocean Springs"
+  ],
+  "summaryText": "2 parades in 2 towns",
+  "timed": [
+    {
+      "id": "fx-postponed",
+      "name": "Krewe of Postponed",
+      "city": "Ocean Springs",
+      "date": "2028-02-25",
+      "time": "10:00",
+      "timeIsUsual": true,
+      "status": "expected",
+      "reported": false,
+      "dateText": "Fri, Feb 25, 2028",
+      "shortDateText": "Fri, Feb 25",
+      "isFatTuesday": false,
+      "timeText": "10:00 am",
+      "historicTimeText": null,
+      "statusLabel": "Expected",
+      "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+      "daysAway": 419,
+      "whenText": "In 419 days",
+      "sourceLinks": [],
+      "checkedText": null,
+      "checked": null,
+      "sources": [],
+      "note": "Expected from this parade's usual slot. Not yet published.",
+      "fatTuesdayOffset": -4,
+      "tags": [
+        "day"
+      ],
+      "counties": [
+        "A"
+      ],
+      "organiser": null,
+      "region": "fx",
+      "rollsBehind": null,
+      "followedBy": [],
+      "lastSeason": null,
+      "routeGroup": null,
+      "routeStatus": "none",
+      "routeNote": "",
+      "position": 0
+    },
+    {
+      "id": "fx-moved",
+      "name": "Krewe of Moved",
+      "city": "Gulfport",
+      "date": "2028-02-25",
+      "time": "13:00",
+      "timeIsUsual": true,
+      "status": "expected",
+      "reported": false,
+      "dateText": "Fri, Feb 25, 2028",
+      "shortDateText": "Fri, Feb 25",
+      "isFatTuesday": false,
+      "timeText": "1:00 pm",
+      "historicTimeText": null,
+      "statusLabel": "Expected",
+      "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+      "daysAway": 419,
+      "whenText": "In 419 days",
+      "sourceLinks": [],
+      "checkedText": null,
+      "checked": null,
+      "sources": [],
+      "note": "Expected from this parade's usual slot. Not yet published.",
+      "fatTuesdayOffset": -4,
+      "tags": [
+        "day"
+      ],
+      "counties": [
+        "A"
+      ],
+      "organiser": null,
+      "region": "fx",
+      "rollsBehind": null,
+      "followedBy": [],
+      "lastSeason": {
+        "year": 2027,
+        "dateText": "Sun, Feb 7, 2027",
+        "timeText": "1:00 pm",
+        "statusLabel": "Confirmed",
+        "sourceLinks": [
+          {
+            "name": "Org",
+            "url": "https://example.org/"
+          }
+        ],
+        "checkedText": "Wed, Dec 9, 2026"
+      },
+      "routeGroup": null,
+      "routeStatus": "none",
+      "routeNote": "",
+      "position": 0.75
+    }
+  ],
+  "untimed": [],
+  "axis": {
+    "startHour": 10,
+    "endHour": 14
+  },
+  "busy": true
+}

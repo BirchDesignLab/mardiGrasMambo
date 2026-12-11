@@ -1,0 +1,57 @@
+{
+  "date": "2028-02-29",
+  "dateText": "Tue, Feb 29, 2028",
+  "count": 1,
+  "towns": [
+    "Biloxi"
+  ],
+  "summaryText": "1 parade in 1 town",
+  "timed": [
+    {
+      "id": "fx-cancelled",
+      "name": "Krewe of Cancelled",
+      "city": "Biloxi",
+      "date": "2028-02-29",
+      "time": "11:00",
+      "timeIsUsual": true,
+      "status": "expected",
+      "reported": false,
+      "dateText": "Tue, Feb 29, 2028",
+      "shortDateText": "Tue, Feb 29",
+      "isFatTuesday": true,
+      "timeText": "11:00 am",
+      "historicTimeText": null,
+      "statusLabel": "Expected",
+      "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+      "daysAway": 423,
+      "whenText": "In 423 days",
+      "sourceLinks": [],
+      "checkedText": null,
+      "checked": null,
+      "sources": [],
+      "note": "Expected from this parade's usual slot. Not yet published.",
+      "fatTuesdayOffset": 0,
+      "tags": [
+        "day"
+      ],
+      "counties": [
+        "A"
+      ],
+      "organiser": null,
+      "region": "fx",
+      "rollsBehind": null,
+      "followedBy": [],
+      "lastSeason": null,
+      "routeGroup": null,
+      "routeStatus": "none",
+      "routeNote": "",
+      "position": 0
+    }
+  ],
+  "untimed": [],
+  "axis": {
+    "startHour": 11,
+    "endHour": 15
+  },
+  "busy": false
+}

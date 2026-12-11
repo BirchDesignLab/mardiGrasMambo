@@ -1,0 +1,50 @@
+{
+  "type": "Feature",
+  "properties": {
+    "group": "fx-route",
+    "town": "Biloxi",
+    "year": 2026,
+    "review": "unreviewed",
+    "directionKnown": true,
+    "lengthMiles": 0.62,
+    "legs": [
+      {
+        "along": "First Street",
+        "to": "Second Street",
+        "lengthMiles": 0.31
+      },
+      {
+        "along": "Second Street",
+        "to": "Third Street",
+        "lengthMiles": 0.31
+      }
+    ],
+    "defHash": "0000000000000000",
+    "attribution": "Made up for the test"
+  },
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        -88.9,
+        30.39
+      ],
+      [
+        -88.9,
+        30.395
+      ],
+      [
+        -88.895,
+        30.395
+      ],
+      [
+        -88.89,
+        30.395
+      ],
+      [
+        -88.89,
+        30.4
+      ]
+    ]
+  }
+}

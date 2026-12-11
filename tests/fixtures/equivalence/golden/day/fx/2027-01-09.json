@@ -1,0 +1,60 @@
+{
+  "date": "2027-01-09",
+  "dateText": "Sat, Jan 9, 2027",
+  "count": 1,
+  "towns": [
+    "Gulfport"
+  ],
+  "summaryText": "1 parade in 1 town",
+  "timed": [],
+  "untimed": [
+    {
+      "id": "fx-date",
+      "name": "Krewe of Date",
+      "city": "Gulfport",
+      "date": "2027-01-09",
+      "time": null,
+      "timeIsUsual": false,
+      "status": "confirmed",
+      "reported": false,
+      "dateText": "Sat, Jan 9, 2027",
+      "shortDateText": "Sat, Jan 9",
+      "isFatTuesday": false,
+      "timeText": "Time not published",
+      "historicTimeText": null,
+      "statusLabel": "Confirmed",
+      "statusMeaning": "Read on the organiser's or the city's page.",
+      "daysAway": 7,
+      "whenText": "In 7 days",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026",
+      "checked": "2026-12-09",
+      "sources": [
+        "org"
+      ],
+      "note": null,
+      "fatTuesdayOffset": -31,
+      "tags": [
+        "day"
+      ],
+      "counties": [
+        "A"
+      ],
+      "organiser": null,
+      "region": "fx",
+      "rollsBehind": null,
+      "followedBy": [],
+      "lastSeason": null,
+      "routeGroup": null,
+      "routeStatus": "none",
+      "routeNote": ""
+    }
+  ],
+  "axis": null,
+  "busy": false
+}

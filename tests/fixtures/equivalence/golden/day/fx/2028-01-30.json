@@ -1,0 +1,53 @@
+{
+  "date": "2028-01-30",
+  "dateText": "Sun, Jan 30, 2028",
+  "count": 1,
+  "towns": [
+    "Gulfport"
+  ],
+  "summaryText": "1 parade in 1 town",
+  "timed": [],
+  "untimed": [
+    {
+      "id": "fx-nearest",
+      "name": "Krewe of Nearest",
+      "city": "Gulfport",
+      "date": "2028-01-30",
+      "time": null,
+      "timeIsUsual": false,
+      "status": "expected",
+      "reported": false,
+      "dateText": "Sun, Jan 30, 2028",
+      "shortDateText": "Sun, Jan 30",
+      "isFatTuesday": false,
+      "timeText": "Time not published",
+      "historicTimeText": null,
+      "statusLabel": "Expected",
+      "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+      "daysAway": 393,
+      "whenText": "In 393 days",
+      "sourceLinks": [],
+      "checkedText": null,
+      "checked": null,
+      "sources": [],
+      "note": "Expected from this parade's usual slot. Not yet published.",
+      "fatTuesdayOffset": -30,
+      "tags": [
+        "day"
+      ],
+      "counties": [
+        "A"
+      ],
+      "organiser": null,
+      "region": "fx",
+      "rollsBehind": null,
+      "followedBy": [],
+      "lastSeason": null,
+      "routeGroup": null,
+      "routeStatus": "none",
+      "routeNote": ""
+    }
+  ],
+  "axis": null,
+  "busy": false
+}

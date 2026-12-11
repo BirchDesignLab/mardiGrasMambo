@@ -9,6 +9,8 @@ import { parseWlox } from "../lib/parsers/wlox.mjs";
 import { parseWxxv, parseWxxvLine } from "../lib/parsers/wxxv.mjs";
 import { parseTime, makeDate, htmlText, titleCase, bareTime } from "../lib/parsers/common.mjs";
 import { SOURCES, runParser } from "../lib/parsers/index.mjs";
+import { fileURLToPath } from "node:url";
+import { readModel } from "../lib/data-files.mjs";
 
 const pick = (list, keys) => list.map((c) => keys.map((k) => c[k]));
 
@@ -167,6 +169,14 @@ test("every source is listed with a kind, region and https address; unread ones 
   assert.equal(r.candidates.length, 3);
   assert.equal(r.routes.length, 2);
   assert.deepEqual(runParser(SOURCES.find((s) => !s.parse), ""), { candidates: [], routes: [] });
+});
+
+test("every source names a publisher in data/publishers.json and a region the data has", () => {
+  const model = readModel(fileURLToPath(new URL("..", import.meta.url)));
+  for (const s of SOURCES) {
+    assert.ok(Object.hasOwn(model.publishers, s.publisher), `${s.id}: publisher ${s.publisher}`);
+    assert.ok(Object.hasOwn(model.regions, s.region), `${s.id}: region ${s.region}`);
+  }
 });
 
 // ---------------------------------------------------------------- City of Mobile (StoryMap data)

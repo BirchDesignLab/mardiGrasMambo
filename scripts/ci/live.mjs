@@ -12,6 +12,11 @@
 // 4. Parking: "Full here" posts and shows; with no signal it is not sent; 31 minutes on, it fades.
 // 5. Backend down: both lists say they could not reach it, and the page still works.
 // 6. With the map in the build: sightings and parking reach the map at once. Skipped without it.
+// 7. The clock: a page left open moves to the next day at midnight, and on resume; a newer version
+//    served after the first load shows the update bar on the next resume.
+// 8. Same-day statuses: with the flag turned on for this device only, and the backend set to this
+//    check's own page server, a canned status reply shows as a line with its source and age, and a
+//    cancelled status takes the sighting buttons away. Without the device copy nothing is asked.
 //
 // Build first: npm run build
 //   node scripts/ci/live.mjs            (CHROME=path to pick the browser)
@@ -20,33 +25,48 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { addDays } from "../../lib/carnival.mjs";
-import { season } from "../../lib/season.mjs";
+import { addDays } from "../../lib/calendars/dates.mjs";
+import { runs } from "../../lib/occurrences.mjs";
+import { flat, readModel } from "../../lib/data-files.mjs";
 import { launch, sleep, tap } from "./chrome.mjs";
 import { publish } from "./publish.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const dist = resolve(root, "dist");
 const PARADE = "gcca";
-const YEAR = 2027;
+const SEASON = "2027";
 // The parade's own date from the data, so a date the weekly update moves cannot break this check.
-const DATE = season(JSON.parse(readFileSync(join(root, "data", "parades.json"), "utf8")), YEAR).find((r) => r.id === PARADE).date;
+const SERIES = flat(readModel(root)).events.find((e) => e.id === PARADE);
+const DATE = runs(SERIES, SEASON)[0].date;
 const ON_ROUTE = { latitude: 30.39716, longitude: -88.88715, accuracy: 8 };
 const PHONE = { w: 390, h: 844, dpr: 3 };
 const build = JSON.parse(readFileSync(join(dist, "build.json"), "utf8"));
-const siteConfig = JSON.parse(readFileSync(join(dist, "data", "site.json"), "utf8"));
+const edition = JSON.parse(readFileSync(join(dist, "data", "edition.json"), "utf8"));
 const hasMap = build.map === true;
 
 // ---- the page server: dist/ as built, with "live" set to whatever this run needs ----
 let liveAddress = null;
+let servedVersion = null; // when set, build.json answers with this version (section 7)
+let statusReply = null; // when set, /v1/status answers with it (section 8)
+const statusAsks = []; // every address asked at /v1/status, with its query
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json; charset=utf-8", ".svg": "image/svg+xml" };
 const page = createServer((req, res) => {
   let rel;
   try { rel = decodeURIComponent(new URL(req.url, "http://localhost").pathname); } catch { res.writeHead(400).end(); return; }
   if (rel.endsWith("/")) rel += "index.html";
   const headers = (file) => ({ "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
-  if (rel === "/data/site.json") {
-    res.writeHead(200, headers(rel)).end(JSON.stringify({ ...siteConfig, live: liveAddress }));
+  if (rel === "/data/edition.json") {
+    res.writeHead(200, headers(rel)).end(JSON.stringify({ ...edition, live: liveAddress }));
+    return;
+  }
+  if (rel === "/v1/status") {
+    statusAsks.push(req.url);
+    if (statusReply === null) { res.writeHead(404).end(); return; }
+    res.writeHead(200, headers(rel)).end(JSON.stringify(statusReply));
+    return;
+  }
+  if (rel === "/build.json" && servedVersion !== null) {
+    res.writeHead(200, headers(rel)).end(JSON.stringify({ ...build, version: servedVersion }));
     return;
   }
   const file = resolve(join(dist, rel));
@@ -92,11 +112,11 @@ try {
   // The page's clock: Date and Date.now moved to `local` (Central time) before the app runs, still ticking.
   let clockScript = null;
   const setClock = async (local) => {
-    const offset = Date.parse(`${local}:00-06:00`) - Date.now();
+    const offset = Date.parse(`${local}${/T\d\d:\d\d$/.test(local) ? ":00" : ""}-06:00`) - Date.now();
     if (clockScript) await tab.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: clockScript });
     ({ identifier: clockScript } = await tab.send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `(() => { const R = Date, off = ${offset};
-        class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); } static now() { return R.now() + off; } }
+      source: `(() => { const R = Date; globalThis.__mamboClockOffset = ${offset};
+        class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + globalThis.__mamboClockOffset); } static now() { return R.now() + globalThis.__mamboClockOffset; } }
         globalThis.Date = D; })();`,
     }));
   };
@@ -210,6 +230,105 @@ try {
     const yours = await text("[data-sightings-list]");
     check(A, "page still works: heading, route and your own sighting", h1 && /You saw/.test(yours) && await tab.eval(`!!document.querySelector('.sources a[href^="http"]')`), h1 || "no heading");
     await back("/mode/ok");
+  }
+
+  // 7. The clock: a page left open follows the day, and rechecks for a new version on resume.
+  {
+    const A = "The clock";
+    const DAY_MS = 86400000;
+    const link = `section.today a[href="#/p/${PARADE}"]`;
+    const has = (sel) => tab.eval(`!!document.querySelector(${JSON.stringify(sel)})`);
+    const resume = () => tab.eval(`document.dispatchEvent(new Event("visibilitychange"))`);
+    const openToday = async () => {
+      await tab.send("Page.navigate", { url: `${BASE}?load=${++loads}#/today` });
+      return tab.waitFor(`!!document.querySelector('section.today')`, 15000);
+    };
+    const tick = async (what, expr, ms) => {
+      const t0 = Date.now();
+      const ok = await tab.waitFor(expr, ms).catch(() => null);
+      return { ok, took: Date.now() - t0, what };
+    };
+
+    // (a) Left open across midnight: no touch, no reload.
+    await setClock(`${addDays(DATE, -1)}T23:59:50`);
+    const shown = await openToday();
+    check(A, "Today opens the day before the parade", shown, shown || await text("#app"));
+    check(A, "the parade is not on Today the day before", !(await has(link)));
+    const mid = await tick("midnight", `!!document.querySelector(${JSON.stringify(link)})`, 20000);
+    check(A, "left open past midnight, Today shows the parade within 20 s", mid.ok, mid.ok ? `after ${mid.took} ms` : "still not shown");
+
+    // (b) Two days pass while the phone sleeps; the page wakes.
+    await setClock(`${addDays(DATE, -2)}T12:00`);
+    await openToday();
+    check(A, "two days before: the parade is not on Today", !(await has(link)));
+    await tab.eval(`globalThis.__mamboClockOffset += ${2 * DAY_MS}`);
+    await resume();
+    const woke = await tick("resume", `!!document.querySelector(${JSON.stringify(link)})`, 2000);
+    check(A, "two days on, on resume Today shows the parade within 2 s", woke.ok, woke.ok ? `after ${woke.took} ms` : "still not shown");
+
+    // (c) A newer version is served after the first fetch; the next resume shows the update bar.
+    await setClock(`${addDays(DATE, -2)}T12:00`);
+    servedVersion = null;
+    await openToday();
+    await sleep(500);
+    check(A, "no update bar while the version is the same", !(await has("[data-action='reload']")));
+    servedVersion = "newer-than-this-page";
+    await resume();
+    const bar = await tick("update", `!!document.querySelector("[data-action='reload']")`, 4000);
+    check(A, "a newer version served: the next resume shows the update bar", bar.ok, bar.ok ? `after ${bar.took} ms` : "no update bar");
+    servedVersion = null;
+  }
+
+  // 8. Same-day statuses, behind the "status" flag.
+  {
+    const A = "Statuses";
+    const DEVICE = `${edition.storagePrefix}flags`;
+    const LINE = /Delayed\. "Floats are late\." From City of Biloxi, 1[23] minutes ago\./;
+    // One status for the parade, 12.5 minutes before the page's faked 13:30.
+    const reply = (state, note) => ({
+      ok: true, v: 1, region: SERIES.region, date: DATE, at: new Date().toISOString(),
+      statuses: { [`${PARADE}@${DATE}`]: { state, note, source: "City of Biloxi", at: new Date(Date.parse(`${DATE}T13:30:00-06:00`) - 12.5 * 60000).toISOString() } },
+    });
+    // The device copy of the flags, set before the page loads (null removes it).
+    let deviceScript = null;
+    const setDevice = async (value) => {
+      if (deviceScript) await tab.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: deviceScript });
+      const act = value === null ? `localStorage.removeItem(${JSON.stringify(DEVICE)})` : `localStorage.setItem(${JSON.stringify(DEVICE)}, ${JSON.stringify(JSON.stringify(value))})`;
+      ({ identifier: deviceScript } = await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: `try { ${act}; } catch {}` }));
+    };
+    liveAddress = ORIGIN; // this script's own page server answers /v1/status
+    statusReply = reply("delayed", "Floats are late.");
+    await both(`${DATE}T13:30`);
+
+    await setDevice(null);
+    statusAsks.length = 0;
+    await open();
+    await sleep(2500);
+    check(A, "without the device copy of the flag, nothing is asked at /v1/status", statusAsks.length === 0, `${statusAsks.length} ask(s)`);
+    check(A, "without the device copy, the page shows no status line", !(await tab.eval(`!!document.querySelector('[data-live-status]')`)));
+
+    await setDevice({ status: true });
+    statusAsks.length = 0;
+    await open();
+    const line = await waitText("[data-live-status]", LINE);
+    check(A, "parade page: the status line shows its words, source and age", line, line || await text("[data-live-status]") || "no line");
+    check(A, "the ask sends the region and the date, nothing else", statusAsks[0] === `/v1/status?region=${SERIES.region}&date=${DATE}`, statusAsks[0] ?? "no ask");
+    check(A, "a delayed run still has its sighting buttons", (await buttons()).sight === 2);
+
+    await tab.send("Page.navigate", { url: `${BASE}?load=${++loads}#/today` });
+    const row = await waitText(`a[href="#/p/${PARADE}"] .live-status`, LINE);
+    check(A, "Today: the row shows the same line under its name", row, row || "no line");
+
+    // A cancelled status, read on resume: the page redraws without the sighting buttons.
+    await open();
+    await waitText("[data-live-status]", /Delayed\./);
+    statusReply = reply("cancelled", null);
+    await tab.eval(`document.dispatchEvent(new Event("visibilitychange"))`);
+    const gone = await waitText("[data-live-status]", /^Cancelled\. From City of Biloxi, 1[23] minutes ago\./);
+    check(A, "on resume a cancelled status replaces the line", gone, gone || await text("[data-live-status]"));
+    check(A, "a cancelled run has no sighting buttons", (await buttons()).sight === 0, `${(await buttons()).sight} found`);
+    await setDevice(null);
+    statusReply = null;
   }
 
   if (!hasMap) skip("Map", "sightings and parking reach the map at once", "the map is not in this build (dist/build.json map is not true); see site/map/README.md");

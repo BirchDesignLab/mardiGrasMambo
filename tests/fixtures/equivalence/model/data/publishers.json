@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "publishers": {
+    "example": {
+      "name": "Example",
+      "url": "https://example.org"
+    }
+  }
+}

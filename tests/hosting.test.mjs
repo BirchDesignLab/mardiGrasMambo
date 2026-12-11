@@ -6,7 +6,7 @@ import { BROWSER_LIBS, planBuild, contentSecurityPolicy } from "../lib/build-sit
 
 // LF line endings, as on a checkout that does not turn them into CRLF (a Windows checkout does).
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
-const site = JSON.parse(read("data/site.json"));
+const site = JSON.parse(read("data/edition.json"));
 const IMPORTMAP = `{"imports":{"fflate":"./map/no-fflate.mjs"}}`;
 
 function build(config = site, headers = read("site/_headers")) {
@@ -17,7 +17,7 @@ function build(config = site, headers = read("site/_headers")) {
       "app.css": "", "app.mjs": "", "sw.js": "const VERSION = /*VERSION*/;\nconst PRECACHE = /*PRECACHE*/;\nconst EXTRA = /*EXTRA*/;\n",
       "manifest.webmanifest": "{}", "icon.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"/>", "_headers": headers,
     },
-    libFiles, parades: { parades: [] }, routeFeatures: {}, siteConfig: config, builtIso: "2026-11-30T00:00:00.000Z",
+    libFiles, model: { regions: {}, events: [], notices: [], sources: {}, organisers: {} }, routeFeatures: {}, edition: config, builtIso: "2026-11-30T00:00:00.000Z",
   });
 }
 const csp = (config) => build(config).files.get("_headers").match(/Content-Security-Policy: (.*)/)[1];
@@ -30,7 +30,7 @@ test("_headers is built, filled in, and never saved on the phone", () => {
   assert.ok(!files.get("sw.js").includes("_headers"), "the service worker must not list the hosting file");
 });
 
-test("the policy follows data/site.json: live and corrections addresses", () => {
+test("the policy follows data/edition.json: live and corrections addresses", () => {
   const none = csp({ ...site, live: null, corrections: null });
   assert.equal(directive(none, "connect-src"), "connect-src 'self'");
   const both = csp({ ...site, live: "https://live.example.org", corrections: "https://fix.example.net/report" });
@@ -85,7 +85,7 @@ test("wrangler.jsonc for the page: assets, the public address, no account", () =
   assert.equal(json.name, "mardi-gras-mambo");
   assert.equal(json.assets.directory, "./dist");
   assert.equal(json.assets.not_found_handling, "none");
-  assert.deepEqual(json.routes, [{ pattern: new URL(JSON.parse(read("data/site.json")).origin).host, custom_domain: true }]);
+  assert.deepEqual(json.routes, [{ pattern: new URL(JSON.parse(read("data/edition.json")).origin).host, custom_domain: true }]);
   assert.doesNotMatch(text, /account_id|"id"\s*:/);
 });
 

@@ -9,9 +9,10 @@
 // Usage: node scripts/build-boxed-in.mjs [state file]
 // The state file is the one scripts/build-street-extract.mjs describes. No network.
 // The area read is the traced routes' own extent plus the margin, so a new region needs no edit
-// here (data/parades.json regions carry no box).
+// here.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { flat, readModel } from "../lib/data-files.mjs";
 import { extractRoads } from "../lib/osm-pbf.mjs";
 import { readPerRegion } from "../lib/region-files.mjs";
 import { boxedInStreets } from "../lib/boxed-in-build.mjs";
@@ -20,7 +21,7 @@ const MARGIN_KM = 2;
 const root = fileURLToPath(new URL("..", import.meta.url));
 // A state file given on the command line is used for every region; otherwise each region's own.
 const input = process.argv[2] ?? null;
-const { regions } = JSON.parse(readFileSync(`${root}data/parades.json`, "utf8"));
+const { regions } = flat(readModel(root));
 const dir = `${root}data/routes/`;
 
 const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".geojson")).sort() : [];

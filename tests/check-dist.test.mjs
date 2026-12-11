@@ -73,6 +73,7 @@ test("rule 5: origin", () => {
     const r = withConfig({ origin });
     assert.equal(r.length, 1, String(origin));
     assert.match(r[0].problem, /origin/);
+    assert.equal(r[0].where, "data/edition.json");
   }
   assert.deepEqual(withConfig({ origin: null }, { allowUnsetOrigin: true }), []);
   assert.equal(withConfig({ origin: "http://x.test" }, { allowUnsetOrigin: true }).length, 1);
@@ -108,6 +109,6 @@ test("rule 5: live is null or an https address with no path", () => {
 });
 
 test("isTextFile: reads _headers, which has no extension, and skips binaries", () => {
-  for (const f of ["_headers", "index.html", "app.mjs", "data/site.json", "card/x.svg"]) assert.ok(isTextFile(f), f);
+  for (const f of ["_headers", "index.html", "app.mjs", "data/edition.json", "card/x.svg"]) assert.ok(isTextFile(f), f);
   for (const f of ["map/band.pmtiles", "vendor/fonts/a.pbf", "x_headers.png", "my_headers"]) assert.ok(!isTextFile(f), f);
 });

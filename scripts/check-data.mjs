@@ -1,64 +1,87 @@
-// Usage: node scripts/check-data.mjs [path-to-parades.json]
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+// Checks the data model against the route definitions, traced lines, route history, drive times,
+// traced closures and the season ledger.
+// Usage: node scripts/check-data.mjs [--root <dir>]
+//   --root   the folder that holds data/ (default: this checkout)
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { checkData } from "../lib/check-data.mjs";
-import { buildWorkerData, workerDataProblems } from "../lib/worker-data.mjs";
+import { flat, readModel } from "../lib/data-files.mjs";
+import { buildWorkerRules, workerRulesProblems } from "../lib/worker-data.mjs";
 
-const path = process.argv[2] ?? new URL("../data/parades.json", import.meta.url);
-let data;
-try {
-  data = JSON.parse(readFileSync(path, "utf8"));
-} catch (e) {
-  console.log(`file: ${e.message}`);
-  console.log("0 parades, 1 problems");
-  process.exit(1);
-}
-// Route definitions and traced files are checked once the definitions file exists.
-const defsUrl = new URL("../data/route-defs.json", import.meta.url);
-let extra;
-if (existsSync(defsUrl)) {
-  try {
-    const routeDefs = JSON.parse(readFileSync(defsUrl, "utf8"));
-    const dir = new URL("../data/routes/", import.meta.url);
-    const routeFiles = {};
-    for (const f of existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".geojson")) : []) {
-      routeFiles[f.slice(0, -".geojson".length)] = JSON.parse(readFileSync(new URL(f, dir), "utf8"));
-    }
-    extra = { routeDefs, routeFiles };
-  } catch (e) {
-    console.log(`route data: ${e.message}`);
-    console.log("0 parades, 1 problems");
+let root = fileURLToPath(new URL("../", import.meta.url));
+const args = process.argv.slice(2);
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === "--root" && args[i + 1]) root = args[++i];
+  else {
+    console.error("usage: node scripts/check-data.mjs [--root <dir>]");
     process.exit(1);
   }
 }
-// Drive times are checked once the file exists.
-const driveUrl = new URL("../data/drive-times.json", import.meta.url);
-if (existsSync(driveUrl)) {
+
+const at = (...parts) => join(root, "data", ...parts);
+const json = (path) => JSON.parse(readFileSync(path, "utf8"));
+// Each file in dir with this ending, by name without it.
+function filesIn(dir, ending, read) {
+  if (!existsSync(dir)) return {};
+  const names = readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile() && e.name.endsWith(ending)).map((e) => e.name).sort();
+  return Object.fromEntries(names.map((n) => [n.slice(0, -ending.length), read(join(dir, n))]));
+}
+function stop(what, e) {
+  console.log(`${what}: ${e.message}`);
+  console.log("0 series, 1 problems");
+  process.exit(1);
+}
+
+let model;
+try {
+  model = readModel(root);
+} catch (e) {
+  stop("file", e);
+}
+
+const extra = { seasonLedgers: {} };
+// Route definitions, traced files and route history are checked once the definitions file exists.
+if (existsSync(at("route-defs.json"))) {
   try {
-    extra = { ...extra, driveTimes: JSON.parse(readFileSync(driveUrl, "utf8")) };
+    extra.routeDefs = json(at("route-defs.json"));
+    extra.routeFiles = filesIn(at("routes"), ".geojson", json);
+    extra.history = filesIn(at("routes", "history"), ".geojson", json);
   } catch (e) {
-    console.log(`drive times: ${e.message}`);
-    console.log("0 parades, 1 problems");
-    process.exit(1);
+    stop("route data", e);
+  }
+}
+if (existsSync(at("drive-times.json"))) {
+  try {
+    extra.driveTimes = json(at("drive-times.json"));
+  } catch (e) {
+    stop("drive times", e);
   }
 }
 // Traced closure shapes: a missing file counts as no entries, so a draw without one is flagged.
-const closuresUrl = new URL("../data/closures.json", import.meta.url);
 try {
-  extra = { ...extra, closures: existsSync(closuresUrl) ? JSON.parse(readFileSync(closuresUrl, "utf8")) : { closures: {} } };
+  extra.closures = existsSync(at("closures.json")) ? json(at("closures.json")) : { closures: {} };
 } catch (e) {
-  console.log(`closures: ${e.message}`);
-  console.log("0 parades, 1 problems");
-  process.exit(1);
+  stop("closures", e);
 }
-const problems = checkData(data, extra);
+try {
+  extra.seasonLedgers = filesIn(at("ledger"), ".jsonl", (p) => readFileSync(p, "utf8"));
+} catch (e) {
+  stop("season ledger", e);
+}
+
+const problems = checkData(model, extra);
 // The slice of the data the backend worker bundles must match the data.
-if (extra?.routeFiles) {
-  const site = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
-  const haveUrl = new URL("../worker/src/parades.json", import.meta.url);
-  const have = existsSync(haveUrl) ? readFileSync(haveUrl, "utf8") : "";
-  problems.push(...workerDataProblems(buildWorkerData(data, extra.routeFiles, site), have));
+if (extra.routeFiles) {
+  try {
+    const haveUrl = join(root, "worker", "src", "rules.json");
+    const have = existsSync(haveUrl) ? readFileSync(haveUrl, "utf8") : "";
+    problems.push(...workerRulesProblems(buildWorkerRules(flat(model), extra.routeFiles), have));
+  } catch (e) {
+    problems.push({ where: "worker data", problem: e.message });
+  }
 }
 for (const p of problems) console.log(`${p.where}: ${p.problem}`);
-const count = Array.isArray(data?.parades) ? data.parades.length : 0;
-console.log(`${count} parades, ${problems.length} problems`);
+const count = Object.values(model.regions).reduce((n, r) => n + (Array.isArray(r?.events) ? r.events.length : 0), 0);
+console.log(`${count} series, ${problems.length} problems`);
 process.exit(problems.length ? 1 : 0);

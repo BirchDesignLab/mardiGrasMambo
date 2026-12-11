@@ -53,7 +53,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B bot/season-data
-          git add data worker/src/parades.json
+          git add data worker/src/rules.json
           git commit -m "Season data, read $today" -m "Made by the Season data workflow from the published schedules. Each change and its source is listed in the pull request."
           git push --force origin bot/season-data
           number=$(gh pr list --head bot/season-data --base main --state open --json number --jq '.[0].number // empty')

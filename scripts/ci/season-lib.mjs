@@ -1,6 +1,7 @@
 // Pure pieces of the CI season dashboard: a month calendar, a Mermaid timeline and pie, how
 // ready the season is, and what a change does to the data. No file or network access here.
-import { weekdayOf, addDays } from "../../lib/carnival.mjs";
+import { addDays, weekdayOf } from "../../lib/calendars/dates.mjs";
+import { seasonsOf, writtenRuns } from "../../lib/occurrences.mjs";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -79,32 +80,40 @@ export function readiness({ rows, routes, parades, noticeGaps }) {
   ];
 }
 
-const pick = (e) => (e ? `${e.date} ${e.time ?? "--:--"} ${e.status}` : null);
+const pick = (run) => `${run.date ?? "no date"} ${run.time ?? "--:--"} ${run.evidence}${run.state ? ` ${run.state}` : ""}${run.movedFrom ? ` from ${run.movedFrom}` : ""}`;
+const runsText = (series, season) => {
+  const written = series ? writtenRuns(series, season) : [];
+  return written.length ? written.map(pick).join("; ") : null;
+};
+const lastChecked = (series, season) => (series ? writtenRuns(series, season) : []).map((r) => r.checked).sort().at(-1) ?? null;
 
-// What changed between two copies of the data: parades, their dated entries, notices, sources, routes.
+// What changed between two copies of the data, each `flat(model)`: series, their written runs per
+// season, notices, sources, routes.
 export function dataDiff(before, after, beforeRoutes = [], afterRoutes = []) {
   const out = [];
-  const oldP = new Map(before.parades.map((p) => [p.id, p]));
-  const newP = new Map(after.parades.map((p) => [p.id, p]));
-  for (const [id, p] of newP) if (!oldP.has(id)) out.push(`Added parade **${p.name}** (${p.city})`);
-  for (const [id, p] of oldP) if (!newP.has(id)) out.push(`Removed parade **${p.name}** (${p.city})`);
+  const oldP = new Map(before.events.map((p) => [p.id, p]));
+  const newP = new Map(after.events.map((p) => [p.id, p]));
+  const organiserOf = (data, p) => (p.organiser === null ? null : data.organisers?.[p.organiser]?.name ?? p.organiser);
+  for (const [id, p] of newP) if (!oldP.has(id)) out.push(`Added parade **${p.name}** (${p.place})`);
+  for (const [id, p] of oldP) if (!newP.has(id)) out.push(`Removed parade **${p.name}** (${p.place})`);
   for (const [id, p] of newP) {
     const o = oldP.get(id);
     if (!o) continue;
-    const years = new Set([...Object.keys(o.years ?? {}), ...Object.keys(p.years ?? {})]);
-    for (const y of [...years].sort()) {
-      const a = pick(o.years?.[y]), b = pick(p.years?.[y]);
-      if (a !== b) out.push(`**${p.name}** ${y}: ${a ? `\`${a}\`` : "none"} → ${b ? `\`${b}\`` : "none"}`);
-      else if (o.years?.[y]?.checked !== p.years?.[y]?.checked) out.push(`**${p.name}** ${y}: rechecked ${p.years[y].checked}`);
+    for (const season of [...new Set([...seasonsOf(o), ...seasonsOf(p)])].sort()) {
+      const a = runsText(o, season), b = runsText(p, season);
+      if (a !== b) out.push(`**${p.name}** ${season}: ${a ? `\`${a}\`` : "none"} → ${b ? `\`${b}\`` : "none"}`);
+      else if (lastChecked(o, season) !== lastChecked(p, season)) out.push(`**${p.name}** ${season}: rechecked ${lastChecked(p, season)}`);
     }
     if (o.route?.status !== p.route?.status) out.push(`**${p.name}** route: ${o.route?.status ?? "none"} → ${p.route?.status ?? "none"}`);
-    for (const k of ["name", "city", "usualTime", "organiser"]) if (o[k] !== p[k]) out.push(`**${p.name}** ${k}: \`${o[k] ?? "none"}\` → \`${p[k] ?? "none"}\``);
+    const was = { name: o.name, place: o.place, usualTime: o.usualTime, organiser: organiserOf(before, o) };
+    const now = { name: p.name, place: p.place, usualTime: p.usualTime, organiser: organiserOf(after, p) };
+    for (const k of Object.keys(was)) if (was[k] !== now[k]) out.push(`**${p.name}** ${k}: \`${was[k] ?? "none"}\` → \`${now[k] ?? "none"}\``);
   }
   const keyed = (list) => new Map((list ?? []).map((n) => [n.id, n]));
   const oldN = keyed(before.notices), newN = keyed(after.notices);
-  for (const [id, n] of newN) if (!oldN.has(id)) out.push(`Added ${n.year} ${n.kind} notice \`${id}\``);
-  for (const [id, n] of oldN) if (!newN.has(id)) out.push(`Removed ${n.year} ${n.kind} notice \`${id}\``);
-  for (const [id, n] of newN) if (oldN.has(id) && JSON.stringify(oldN.get(id)) !== JSON.stringify(n)) out.push(`Changed ${n.year} ${n.kind} notice \`${id}\``);
+  for (const [id, n] of newN) if (!oldN.has(id)) out.push(`Added ${n.season} ${n.kind} notice \`${id}\``);
+  for (const [id, n] of oldN) if (!newN.has(id)) out.push(`Removed ${n.season} ${n.kind} notice \`${id}\``);
+  for (const [id, n] of newN) if (oldN.has(id) && JSON.stringify(oldN.get(id)) !== JSON.stringify(n)) out.push(`Changed ${n.season} ${n.kind} notice \`${id}\``);
   const oldS = Object.keys(before.sources ?? {}), newS = Object.keys(after.sources ?? {});
   for (const s of newS) if (!oldS.includes(s)) out.push(`Added source \`${s}\``);
   for (const s of oldS) if (!newS.includes(s)) out.push(`Removed source \`${s}\``);

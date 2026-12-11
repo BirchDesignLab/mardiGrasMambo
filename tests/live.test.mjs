@@ -1,13 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import {
   CLUSTER_MS, PARKING_WINDOW_MS, SIGHTING_WINDOW_MS,
   freshParking, poolSightings, validateParking, validateSighting,
 } from "../lib/live.mjs";
-import { addDays, resolveSlot } from "../lib/carnival.mjs";
-import { season } from "../lib/season.mjs";
-import { buildWorkerData, workerDataProblems } from "../lib/worker-data.mjs";
+import { addDays } from "../lib/calendars/dates.mjs";
+import { acceptsOn, routeGroups, slotDate } from "../lib/occurrences.mjs";
+import { flat, readModel } from "../lib/data-files.mjs";
+import { buildWorkerRules, workerRulesProblems } from "../lib/worker-data.mjs";
+import { frozenModel } from "./fixtures/model.mjs";
 import { handleLive } from "../worker/src/live.mjs";
 import { handleReport } from "../worker/src/handle.mjs";
 import worker from "../worker/src/index.mjs";
@@ -17,7 +20,15 @@ const ORIGIN = "https://parade.example.test";
 const MIN = 60_000;
 const NOW = Date.UTC(2027, 0, 2, 20, 0, 0); // Sat 2027-01-02, 2pm in Chicago
 const BOX = { south: 30.2, west: -89.5, north: 30.65, east: -88.4 };
-const DATA = { timeZone: "America/Chicago", box: BOX, parades: { "os-night": ["2027-01-02"], later: ["2027-02-01"] } };
+const ZONE = "America/Chicago";
+const SLOT = { type: "offset", days: -3 };
+const run = (date, extra = {}) => ({ date, time: null, evidence: "confirmed", ...extra, sources: ["src"], checked: "2026-12-01" });
+const series = (id, runs, extra = {}) => ({
+  id, was: [], kind: "parade", calendar: "carnival", name: id, slot: SLOT, usualTime: "14:00", route: { group: null }, retired: null,
+  seasons: runs === null ? {} : { 2027: { runs } }, ...extra,
+});
+const dataOf = (events) => ({ edition: { timeZone: ZONE }, events });
+const RULES = { ...buildWorkerRules(dataOf([series("os-night", [run("2027-01-02")], { was: ["os-old"] }), series("later", [run("2027-02-01")])]), {}), box: BOX };
 
 test("validateSighting: id, kind, miles 0 to 30 rounded to 0.05", () => {
   assert.deepEqual(validateSighting({ parade: "os-night", kind: "front", miles: 1.234 }).sighting, { parade: "os-night", kind: "front", miles: 1.25 });
@@ -70,11 +81,11 @@ test("freshParking: last 30 minutes, with age; the newest of full and spaces at 
 });
 
 // ---- the worker ----
-function rig({ env = {}, store = memoryStore(), now = NOW, data = DATA } = {}) {
+function rig({ env = {}, store = memoryStore(), now = NOW, rules = RULES } = {}) {
   const calls = { limit: [] };
   const limiter = (name) => ({ limit: async (o) => { calls.limit.push([name, o.key]); return { success: !env.limited }; } });
   const full = { ALLOWED_ORIGIN: ORIGIN, SIGHTING_LIMIT: limiter("sighting"), PARKING_LIMIT: limiter("parking"), ...env };
-  return { calls, store, run: (req) => handleLive(req, full, { store, data, now: () => now }) };
+  return { calls, store, run: (req) => handleLive(req, full, { store, rules, now: () => now }) };
 }
 function req(path, body, { method = "POST", origin = ORIGIN, type = "application/json" } = {}) {
   const headers = new Headers({ "cf-connecting-ip": "203.0.113.9" });
@@ -122,10 +133,10 @@ test("parking: stored, read back fresh with age, outside the box refused", async
   let now = NOW;
   const store = memoryStore();
   const env = { ALLOWED_ORIGIN: ORIGIN, PARKING_LIMIT: { limit: async () => ({ success: true }) } };
-  const a = await handleLive(req("/parking", SPOT), env, { store, data: DATA, now: () => now });
+  const a = await handleLive(req("/parking", SPOT), env, { store, rules: RULES, now: () => now });
   assert.equal(a.status, 201);
   now = NOW + 4 * MIN;
-  const g = await handleLive(req("/parking", null, { method: "GET" }), { ALLOWED_ORIGIN: ORIGIN }, { store, data: DATA, now: () => now });
+  const g = await handleLive(req("/parking", null, { method: "GET" }), { ALLOWED_ORIGIN: ORIGIN }, { store, rules: RULES, now: () => now });
   const body = await g.json();
   assert.deepEqual(body.spots.map((s) => [s.lat, s.lon, s.state, s.ageMinutes]), [[30.396, -88.885, "full", 4]]);
   const far = await rig().run(req("/parking", { ...SPOT, lat: 35 }));
@@ -231,82 +242,157 @@ test("index routes live paths to the live handler, the rest (and /) to the repor
   assert.equal(r.headers.get("cache-control"), "no-store");
 });
 
-// ---- the bundled slice of the data ----
-const SLOT = { type: "offset", days: -3 };
-const slotDate = (year) => resolveSlot(SLOT, year);
-const sortedUnique = (list) => [...new Set(list)].sort();
-const entry = (date) => ({ date, time: null, status: "confirmed", sources: [], checked: null, note: "" });
-const parade = (id, dates, group = null) => ({
-  id, name: id, city: "x", slot: SLOT, usualTime: "14:00", route: { group },
-  years: Object.fromEntries(Object.entries(dates).map(([y, d]) => [y, entry(d)])),
-});
-const fixture = () => ({ parades: [
-  parade("a", { 2026: "2026-02-01", 2027: "2027-01-30" }, "g"),
-  parade("b", { 2027: "2027-02-06" }),
-  parade("c", { 2026: "2026-02-08" }),
-] });
-const ZONE = { timeZone: "America/Chicago" };
-
-test("worker data is computed from the parade data: dates, zone, a box around the routes", () => {
-  const routes = { g: { geometry: { type: "LineString", coordinates: [[-89, 30.3], [-88.5, 30.5]] } } };
-  const out = buildWorkerData(fixture(), routes, ZONE);
-  assert.equal(out.timeZone, "America/Chicago");
-  assert.deepEqual(out.parades.a, sortedUnique(["2026-02-01", "2027-01-30", slotDate(2028)]));
-  assert.deepEqual(out.parades.b, sortedUnique(["2027-02-06", slotDate(2027), slotDate(2028)]));
-  assert.deepEqual(out.box, { south: 30.2, west: -89.1, north: 30.6, east: -88.4 });
-  assert.equal(buildWorkerData(fixture(), {}, { timeZone: "x" }).box, null);
+test("GET /sightings and sightings by a former id use the series' own id", async () => {
+  const { run: go } = rig();
+  assert.equal((await go(req("/sighting", { ...SIGHT, parade: "os-old" }))).status, 201);
+  const g = await (await go(req("/sightings?parade=os-night", null, { method: "GET" }))).json();
+  assert.equal(g.count, 1);
+  const old = await (await go(req("/sightings?parade=os-old", null, { method: "GET" }))).json();
+  assert.equal(old.count, 1);
 });
 
-test("a parade with no entry for the newest season gets its slot dates for that season and the next, sorted, no duplicates", () => {
-  const c = buildWorkerData(fixture(), {}, ZONE).parades.c;
-  assert.deepEqual(c, sortedUnique(["2026-02-08", slotDate(2027), slotDate(2028)]));
-  assert.equal(c.length, 3);
+// ---- the backend's slim rules ----
+const noon = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d, 18, 0, 0); }; // noon in Chicago in winter
+const sighting = (rules, id, iso) => rig({ rules, now: noon(iso) }).run(req("/sighting", { ...SIGHT, parade: id }));
+
+test("rules are the zone, the box, the group lengths, the former ids and each series' dates, exactly", () => {
+  const events = [
+    series("a", [run("2027-02-06")], { was: ["a-old", "a-older"], route: { group: "g" } }),
+    series("b", [run("2027-02-05", { state: "moved", movedFrom: "2027-02-04" }), run("2027-02-13", { slotException: "second" })], { route: { group: "g" } }),
+    series("c", [run("2027-02-06", { state: "cancelled" })]),
+    series("d", [run(null, { state: "postponed", movedFrom: "2027-02-06" })], { retired: { since: "2029", note: "n", sources: ["s"], checked: "2026-12-01" } }),
+    series("e", [run(null, { state: "not-held" })]),
+    series("f", null),
+    series("g", [], { seasons: { 2027: { runs: [], route: { group: "h" } } } }),
+  ];
+  const routes = {
+    g: { properties: { lengthMiles: 2.31 }, geometry: { type: "LineString", coordinates: [[-89, 30.3], [-88.5, 30.5]] } },
+    h: { properties: { lengthMiles: 1.5 }, geometry: { type: "LineString", coordinates: [[-89.2, 30.4], [-89, 30.4]] } },
+    unused: { properties: { lengthMiles: 9 }, geometry: { type: "LineString", coordinates: [[-80, 20], [-81, 21]] } },
+  };
+  const got = buildWorkerRules(dataOf(events), routes);
+  const row = (id, over, seasons) => ({ id, calendar: "carnival", slot: SLOT, route: { group: null }, retired: null, seasons, ...over });
+  assert.deepEqual(got, {
+    timeZone: ZONE,
+    box: { south: 30.2, west: -89.3, north: 30.6, east: -88.4 },
+    groups: { g: { lengthMiles: 2.31 }, h: { lengthMiles: 1.5 } },
+    was: { "a-old": "a", "a-older": "a" },
+    events: {
+      a: row("a", { route: { group: "g" } }, { 2027: { runs: [{ date: "2027-02-06" }] } }),
+      b: row("b", { route: { group: "g" } }, { 2027: { runs: [{ date: "2027-02-05", state: "moved", movedFrom: "2027-02-04" }, { date: "2027-02-13" }] } }),
+      c: row("c", {}, { 2027: { runs: [{ date: "2027-02-06", state: "cancelled" }] } }),
+      d: row("d", { retired: { since: "2029" } }, { 2027: { runs: [{ date: null, state: "postponed", movedFrom: "2027-02-06" }] } }),
+      e: row("e", {}, { 2027: { runs: [{ date: null, state: "not-held" }] } }),
+      f: row("f", {}, {}),
+      g: row("g", {}, {}),
+    },
+  });
+  assert.deepEqual(Object.keys(got), ["timeZone", "box", "groups", "was", "events"]);
 });
 
-test("the newest season is the largest year in the data, never the clock", () => {
-  const data = fixture();
-  data.parades[0].years[2029] = entry("2029-02-10");
-  const first = buildWorkerData(data, {}, ZONE);
-  assert.deepEqual(first, buildWorkerData(data, {}, ZONE));
-  assert.ok(first.parades.b.includes(slotDate(2029)));
-  assert.ok(first.parades.b.includes(slotDate(2030)));
-  assert.ok(!first.parades.b.includes(slotDate(2028)));
+test("rules never read the clock: two calls, same output; no route files, no box", () => {
+  const data = dataOf([series("a", [run("2027-02-06")])]);
+  const real = Date.now;
+  Date.now = () => { throw new Error("clock read"); };
+  try {
+    const first = buildWorkerRules(data, {});
+    assert.deepEqual(first, buildWorkerRules(data, {}));
+    assert.equal(first.box, null);
+    assert.deepEqual(first.groups, {});
+  } finally {
+    Date.now = real;
+  }
 });
 
-test("every parade's date for the newest season is in its worker list, in the real data", () => {
-  const real = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
-  const newest = Math.max(...real.parades.flatMap((p) => Object.keys(p.years).map(Number)));
-  const out = buildWorkerData(real, {}, ZONE);
-  for (const row of season(real, newest)) assert.ok(out.parades[row.id].includes(row.date), row.id);
+function* days(from, to) {
+  for (let d = from; d <= to; d = addDays(d, 1)) yield d;
+}
+
+test("for every series and day around two seasons, the rules accept what the series accepts", () => {
+  const model = frozenModel();
+  const rules = buildWorkerRules(model, {});
+  assert.equal(Object.keys(rules.events).length, model.events.length);
+  let accepted = 0;
+  for (const s of model.events) {
+    for (const [from, to] of [["2026-12-01", "2027-03-15"], ["2027-12-01", "2028-03-15"]]) {
+      for (const d of days(from, to)) {
+        const want = acceptsOn(s, d);
+        assert.equal(acceptsOn(rules.events[s.id], d), want, `${s.id} ${d}`);
+        if (want) accepted++;
+      }
+    }
+  }
+  assert.ok(accepted > 0);
 });
 
-test("a sighting is taken on a parade's Expected date and refused the day before", async () => {
-  const data = buildWorkerData(fixture(), {}, ZONE);
-  data.box = BOX;
-  const expected = slotDate(2027);
-  const noon = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d, 18, 0, 0); }; // noon in Chicago in winter
-  const body = { ...SIGHT, parade: "c" };
-  assert.equal((await rig({ data, now: noon(expected) }).run(req("/sighting", body))).status, 201);
-  const early = await rig({ data, now: noon(addDays(expected, -1)) }).run(req("/sighting", body));
+test("the rules accept the same days as the series for every state a run can be in", () => {
+  const events = [
+    series("exp", null),
+    series("w", [run("2027-02-06")]),
+    series("mv", [run("2027-02-05", { state: "moved", movedFrom: "2027-02-06" })]),
+    series("cx", [run("2027-02-06", { state: "cancelled" })]),
+    series("pp", [run(null, { state: "postponed", movedFrom: "2027-02-06" })]),
+    series("nh", [run(null, { state: "not-held" })]),
+    series("two", [run("2027-02-06"), run("2027-02-13", { slotException: "second" })]),
+    series("ret", null, { retired: { since: "2027", note: "n", sources: ["s"], checked: "2026-12-01" } }),
+  ];
+  const rules = buildWorkerRules(dataOf(events), {});
+  for (const s of events) for (const d of days("2026-12-01", "2028-03-15")) assert.equal(acceptsOn(rules.events[s.id], d), acceptsOn(s, d), `${s.id} ${d}`);
+});
+
+test("a sighting is taken on an Expected date and refused the day before", async () => {
+  const events = [series("c", null)];
+  const rules = { ...buildWorkerRules(dataOf(events), {}), box: BOX };
+  const expected = slotDate(events[0], "2027");
+  assert.equal((await sighting(rules, "c", expected)).status, 201);
+  const early = await sighting(rules, "c", addDays(expected, -1));
   assert.equal(early.status, 409);
   assert.equal((await early.json()).error, "not-today");
 });
 
-test("the committed worker/src/parades.json is current; a stale one is flagged", () => {
-  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-  const parades = JSON.parse(read("data/parades.json"));
-  const site = JSON.parse(read("data/site.json"));
-  const routes = {};
-  for (const p of parades.parades) {
-    const g = p.route?.group;
-    if (g && !routes[g]) routes[g] = JSON.parse(read(`data/routes/${g}.geojson`));
+test("a moved run is taken on its new date and refused on its old one", async () => {
+  const rules = buildWorkerRules(dataOf([series("m", [run("2027-02-05", { state: "moved", movedFrom: "2027-02-06" })])]), {});
+  assert.equal((await sighting(rules, "m", "2027-02-05")).status, 201);
+  assert.equal((await sighting(rules, "m", "2027-02-06")).status, 409);
+});
+
+test("a cancelled, a postponed and a not-held date are refused", async () => {
+  const rules = buildWorkerRules(dataOf([
+    series("cx", [run("2027-02-06", { state: "cancelled" })]),
+    series("pp", [run(null, { state: "postponed", movedFrom: "2027-02-06" })]),
+    series("nh", [run(null, { state: "not-held" })]),
+  ]), {});
+  for (const id of ["cx", "pp", "nh"]) {
+    const res = await sighting(rules, id, "2027-02-06");
+    assert.equal(res.status, 409, id);
+    assert.equal((await res.json()).error, "not-today", id);
   }
-  const expected = buildWorkerData(parades, routes, site);
-  const found = read("worker/src/parades.json");
-  assert.deepEqual(workerDataProblems(expected, found), [], "as checked out");
+});
+
+test("a former id is taken on its series' date; an unknown id is a 400", async () => {
+  assert.equal((await sighting(RULES, "os-old", "2027-01-02")).status, 201);
+  assert.equal((await sighting(RULES, "os-old", "2027-01-03")).status, 409);
+  for (const id of ["nobody", "toString", "__proto__"]) assert.equal((await sighting(RULES, id, "2027-01-02")).status, 400, id);
+});
+
+test("the committed worker/src/rules.json is current; a stale one is flagged", () => {
+  const root = new URL("../", import.meta.url);
+  const read = (p) => readFileSync(new URL(p, root), "utf8");
+  const data = flat(readModel(fileURLToPath(root)));
+  const routes = {};
+  for (const s of data.events) {
+    for (const g of routeGroups(s)) {
+      if (g && !routes[g]) routes[g] = JSON.parse(read(`data/routes/${g}.geojson`));
+    }
+  }
+  const expected = buildWorkerRules(data, routes);
+  const found = read("worker/src/rules.json");
+  assert.deepEqual(workerRulesProblems(expected, found), [], "as checked out");
   const file = found.replaceAll("\r\n", "\n"); // LF, so the CRLF case below starts from LF on any checkout
-  assert.deepEqual(workerDataProblems(expected, file), []);
-  assert.deepEqual(workerDataProblems(expected, file.split("\n").join("\r\n")), []);
-  assert.equal(workerDataProblems(expected, file.replace("2026", "2025")).length, 1);
-  assert.equal(workerDataProblems(expected, "").length, 1);
+  assert.deepEqual(workerRulesProblems(expected, file), []);
+  assert.deepEqual(workerRulesProblems(expected, file.split("\n").join("\r\n")), []);
+  assert.equal(workerRulesProblems(expected, file.replace("America", "Amerika")).length, 1);
+  const none = workerRulesProblems(expected, "");
+  assert.equal(none.length, 1);
+  assert.equal(none[0].where, "worker/src/rules.json");
 });

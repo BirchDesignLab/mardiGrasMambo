@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { run, series } from "./fixtures/build.mjs";
 import { BASE, bandFileName, checkManifest, downloadPlan, drawnRegions, manifestItems, mapPlan, npmUrl, releaseUrl, sha256, sri } from "../lib/map-files.mjs";
 import { GLYPH_RANGES, MAP_LIBS, vendorCopies } from "../lib/map-vendor.mjs";
 import { routesOffMap } from "../lib/map-coverage.mjs";
@@ -87,8 +88,18 @@ test("downloadPlan lists only what is missing or wrong", () => {
 });
 
 test("drawnRegions keeps the regions with a traced route, in region order", () => {
-  const parades = { regions: { a: {}, b: {}, c: {} }, parades: [{ region: "c", route: { group: "g1" } }, { region: "a", route: { group: "g2" } }, { region: "b", route: { group: "none" } }, { region: "b" }] };
-  assert.deepEqual(drawnRegions(parades, ["g1", "g2"]), ["a", "c"]);
+  const route = (group) => ({ status: "text", group, note: "" });
+  const data = { regions: { a: {}, b: {}, c: {} }, events: [
+    series({ id: "x", region: "c", route: route("g1") }), series({ id: "y", region: "a", route: route("g2") }),
+    series({ id: "z", region: "b", route: route("none") }), series({ id: "w", region: "b" }),
+  ] };
+  assert.deepEqual(drawnRegions(data, ["g1", "g2"]), ["a", "c"]);
+  // A season's own route counts too.
+  data.events[2] = series({ id: "z", region: "b", route: route("none"), seasons: { 2027: { runs: [run()], route: route("g1") } } });
+  assert.deepEqual(drawnRegions(data, ["g1", "g2"]), ["a", "b", "c"]);
+  // So does a season with no runs yet that carries its own route.
+  data.events[2] = series({ id: "z", region: "b", route: route("none"), seasons: { 2027: { runs: [], route: route("g1") } } });
+  assert.deepEqual(drawnRegions(data, ["g1", "g2"]), ["a", "b", "c"]);
 });
 
 // ---- the build's map choice (scripts/build-site.mjs)

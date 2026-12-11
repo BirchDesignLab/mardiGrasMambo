@@ -9,7 +9,7 @@
 //
 // Usage: node scripts/build-map-extract.mjs <build> [maxzoom] [padKm] [--region <id>] [--box s,w,n,e]
 //   <build> is a daily build name such as 20261123 (list: https://build-metadata.protomaps.dev/builds.json)
-//   --region: one region's routes (data/parades.json regions); the Coast when none is given.
+//   --region: one region's routes (data/regions/<id>); the Coast when none is given.
 //   --box: cut this box as well, for a region with no traced routes yet.
 // Writes .cache/map/band/region-<id>.geojson and .cache/map/band/region-<id>-z<maxzoom>.pmtiles and
 // prints the size. The build (scripts/build-site.mjs) ships each as map/region-<id>.pmtiles.
@@ -19,6 +19,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { flat, readModel } from "../lib/data-files.mjs";
 import { routeBox, MAP_PAD_KM } from "../lib/map-data.mjs";
 import { regionOfLine } from "../lib/region-files.mjs";
 
@@ -42,8 +43,8 @@ function bandFor(features, pad) {
   return { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: boxes } };
 }
 
-const { regions } = JSON.parse(readFileSync(new URL("data/parades.json", root), "utf8"));
-if (!regions[region]) { console.error(`no region ${region} in data/parades.json`); process.exit(1); }
+const { regions } = flat(readModel(fileURLToPath(root)));
+if (!regions[region]) { console.error(`no region ${region} in data/regions/`); process.exit(1); }
 const routesDir = new URL("data/routes/", root);
 const features = readdirSync(routesDir)
   .filter((f) => f.endsWith(".geojson"))

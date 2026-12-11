@@ -1,232 +1,517 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { checkData } from "../lib/check-data.mjs";
+import { readModel } from "../lib/data-files.mjs";
+import { formatJson } from "../lib/format-data.mjs";
+import { defHash } from "../lib/street-data.mjs";
+import { model, series, run, notice, source, region, addId } from "./fixtures/build.mjs";
 
-const real = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
-function fixture() {
-  return {
-    version: 1,
-    regions: { r: { name: "Region", counties: ["A", "B"] } },
-    sources: {
-      org: { name: "Org", kind: "organiser", url: "https://example.org/" },
-      news: { name: "News", kind: "news", url: "https://example.com/" },
-    },
-    parades: [
-      {
-        id: "p1",
-        name: "Parade one",
-        region: "r",
-        city: "Town",
-        counties: ["A"],
-        organiser: "Krewe One",
-        tags: ["day"],
-        slot: { type: "offset", days: -3 },
-        usualTime: "12:00",
-        follows: null,
-        route: { status: "none", group: null, note: "" },
-        years: {
-          2027: { date: "2027-02-06", time: "12:00", status: "confirmed", sources: ["org"], checked: "2026-11-23" },
-        },
-      },
-      {
-        id: "p2",
-        name: "Parade two",
-        region: "r",
-        city: "Town",
-        counties: ["B"],
-        organiser: null,
-        tags: ["night"],
-        slot: { type: "offset", days: 0 },
-        usualTime: null,
-        follows: "p1",
-        route: { status: "text", group: "g", note: "" },
-        years: {},
-      },
+// Two series in region r: p1 (Sat, Feb 6, 2027, confirmed) and p2 (Fat Tuesday, no written run).
+function base(over = {}) {
+  return model({
+    events: [
+      series(),
+      series({ id: "p2", name: "Parade two", counties: ["B"], tags: ["night"], slot: { type: "offset", days: 0 }, usualTime: null, follows: "p1",
+        route: { status: "text", group: "g", note: "" }, organiser: "krewe-one", seasons: {} }),
     ],
-  };
+    ...over,
+  });
 }
 
-function problems(mutate) {
-  const d = fixture();
-  mutate(d);
-  return checkData(d);
+const ev = (m, id = "p1") => Object.values(m.regions).flatMap((r) => r.events).find((e) => e.id === id);
+const runOf = (m, id = "p1", season = "2027", i = 0) => ev(m, id).seasons[season].runs[i];
+
+function problems(mutate, opts) {
+  const m = base();
+  if (mutate) mutate(m);
+  return checkData(m, opts);
 }
 
-function assertProblem(mutate, where, expected) {
-  const found = problems(mutate);
+function assertProblem(mutate, where, expected, opts) {
+  const found = problems(mutate, opts);
   assert.ok(
     found.some((p) => p.where.includes(where) && p.problem.includes(expected)),
     `expected "${expected}" at ${where}, got ${JSON.stringify(found)}`,
   );
 }
 
-test("fixture is clean", () => {
-  assert.deepEqual(checkData(fixture()), []);
+const assertClean = (mutate, opts) => assert.deepEqual(problems(mutate, opts), []);
+
+test("the built model is clean", () => {
+  assertClean();
 });
 
-test("real data passes the checker", () => {
-  assert.deepEqual(checkData(real), []);
+test("the real model passes the checker", () => {
+  assert.deepEqual(checkData(readModel(ROOT)), []);
 });
 
 test("never throws on junk", () => {
-  for (const junk of [null, 5, "x", [], {}, { version: 1, regions: [], sources: 3, parades: {} }]) {
-    assert.ok(checkData(junk).length > 0);
+  for (const junk of [null, 5, "x", [], {}, { edition: [], regions: [], publishers: 3, organisers: null }, { regions: { r: null } }, { regions: { r: { events: {}, notices: 5, sources: [] } } }]) {
+    assert.ok(checkData(junk).length > 0, JSON.stringify(junk));
   }
 });
 
-test("rule 1: version, regions, sources, parades", () => {
-  assertProblem((d) => { d.version = 2; }, "version", "must be 1");
-  assertProblem((d) => { delete d.regions; }, "regions", "must be an object");
-  assertProblem((d) => { d.sources = []; }, "sources", "must be an object");
-  assertProblem((d) => { d.parades = {}; }, "parades", "must be a list");
+// ---- edition ---------------------------------------------------------------------------------
+test("edition: S1 keys present", () => {
+  assertProblem((m) => { delete m.edition.timeZone; }, "edition", "missing key timeZone");
+  assertProblem((m) => { m.edition = []; }, "edition", "must be an object");
 });
 
-test("rule 2: sources", () => {
-  assertProblem((d) => { delete d.sources.org.name; }, "sources.org", "needs a name");
-  assertProblem((d) => { d.sources.org.kind = "blog"; }, "sources.org", "kind is not allowed");
-  assertProblem((d) => { d.sources.org.url = "http://example.org/"; }, "sources.org", "url must start with https://");
+test("edition: regions lists each region folder once, in display order", () => {
+  assertProblem((m) => { delete m.edition.regions; }, "edition", "missing key regions");
+  assertProblem((m) => { m.edition.regions = []; }, "edition", "regions must list each region folder once");
+  assertProblem((m) => { m.edition.regions = ["r", "r"]; }, "edition", "regions must list each region folder once");
+  assertProblem((m) => { m.edition.regions = ["r", "x"]; }, "edition", "regions must list each region folder once");
+  assertProblem((m) => { m.edition.regions = "r"; }, "edition", "regions must list each region folder once");
 });
 
-test("rule 3: ids unique and well formed", () => {
-  assertProblem((d) => { d.parades[1].id = "p1"; d.parades[1].follows = null; }, "p1", "duplicate id");
-  assertProblem((d) => { d.parades[1].id = "Bad_Id"; d.parades[1].follows = null; }, "Bad_Id", "id must be lowercase");
+test("edition: storagePrefix, calendars and kinds", () => {
+  for (const bad of ["Mambo-", "mambo", "-x-", "", 5]) assertProblem((m) => { m.edition.storagePrefix = bad; }, "edition", "storagePrefix");
+  assertProblem((m) => { m.edition.calendars = ["carnival", "lunar"]; }, "edition", "calendars");
+  assertProblem((m) => { m.edition.calendars = "carnival"; }, "edition", "calendars");
+  assertProblem((m) => { m.edition.kinds = []; }, "edition", "kinds must be a non-empty list");
 });
 
-test("rule 4: region and counties", () => {
-  assertProblem((d) => { d.parades[0].region = "nope"; }, "p1", "unknown region");
-  assertProblem((d) => { d.parades[0].counties = ["Z"]; }, "p1", "county not in region");
-  assertProblem((d) => { d.parades[0].counties = []; }, "p1", "counties must be a non-empty list");
+// ---- regions ---------------------------------------------------------------------------------
+test("regions: folder equals id, name and counties", () => {
+  assertProblem((m) => { m.regions.r.region.id = "x"; }, "regions.r", "id must equal the folder");
+  assertProblem((m) => { delete m.regions.r.region.name; }, "regions.r", "needs a name");
+  assertProblem((m) => { m.regions.r.region.counties = []; }, "regions.r", "counties");
+  assertProblem((m) => { m.regions.r.region.counties = ["A", 3]; }, "regions.r", "counties");
+  assertProblem((m) => { m.regions.r.region = "x"; }, "regions.r", "not an object");
 });
 
-test("rule 5: tags", () => {
-  assertProblem((d) => { d.parades[0].tags = ["day", "bogus"]; }, "p1", "unknown tag");
-  assertProblem((d) => { d.parades[0].tags = ["day", "night"]; }, "p1", "exactly one of day or night");
-  assertProblem((d) => { d.parades[0].tags = ["kids"]; }, "p1", "exactly one of day or night");
+test("regions: places a sorted list of unique non-empty names; steward null or a string", () => {
+  assertProblem((m) => { m.regions.r.region.places = ["Zed", "Town"]; }, "regions.r", "places must be sorted");
+  assertProblem((m) => { m.regions.r.region.places = ["Town", "Town"]; }, "regions.r", "places must be unique");
+  assertProblem((m) => { m.regions.r.region.places = ["", "Town"]; }, "regions.r", "places must be a list of names");
+  assertProblem((m) => { m.regions.r.region.places = "Town"; }, "regions.r", "places must be a list of names");
+  assertProblem((m) => { m.regions.r.region.steward = 5; }, "regions.r", "steward");
+  assertClean((m) => { m.regions.r.region.steward = "City of Biloxi"; });
 });
 
-test("rule 6: slot resolves", () => {
-  assertProblem((d) => { d.parades[0].slot = { type: "bogus" }; }, "p1", "slot does not resolve");
-  assertProblem((d) => { d.parades[0].slot = { type: "nth-weekday", month: 1, n: 9, weekday: "sat" }; }, "p1", "slot does not resolve");
+// ---- sources, publishers, organisers ---------------------------------------------------------
+test("sources: name, kind, https url and a known publisher", () => {
+  const src = (m) => m.regions.r.sources.org;
+  assertProblem((m) => { delete src(m).name; }, "sources.org", "needs a name");
+  assertProblem((m) => { src(m).kind = "blog"; }, "sources.org", "kind is not allowed");
+  assertProblem((m) => { src(m).url = "http://example.org/"; }, "sources.org", "url must start with https://");
+  assertProblem((m) => { src(m).publisher = "nobody"; }, "sources.org", "unknown publisher: nobody");
+  assertProblem((m) => { src(m).publisher = "__proto__"; }, "sources.org", "unknown publisher");
 });
 
-test("rule 7: times", () => {
-  assertProblem((d) => { d.parades[0].usualTime = "24:00"; }, "p1", "usualTime is not HH:MM");
-  assertProblem((d) => { d.parades[0].usualTime = "9:00"; }, "p1", "usualTime is not HH:MM");
-  assertProblem((d) => { d.parades[0].years["2027"].time = "12:60"; }, "p1", "time is not HH:MM");
+test("sources: an id lives in one region only", () => {
+  const two = model({ regions: [region(), region({ id: "s", slug: "s", places: [] })] });
+  two.regions.s.sources.org = source();
+  assert.ok(checkData(two).some((p) => p.where === "sources.org" && p.problem.includes("in two regions")));
 });
 
-test("rule 8: follows", () => {
-  assertProblem((d) => { d.parades[1].follows = "ghost"; }, "p2", "follows unknown parade");
-  assertProblem((d) => { d.parades[1].follows = "p2"; }, "p2", "follows itself");
+test("publishers { name, url https }; organisers { name }", () => {
+  assertProblem((m) => { delete m.publishers.example.name; }, "publishers.example", "needs a name");
+  assertProblem((m) => { m.publishers.example.url = "http://example.org"; }, "publishers.example", "url must start with https://");
+  assertProblem((m) => { m.publishers.example = "x"; }, "publishers.example", "not an object");
+  assertProblem((m) => { m.organisers["krewe-one"].name = ""; }, "organisers.krewe-one", "needs a name");
+  assertProblem((m) => { m.organisers = []; }, "organisers", "must be an object");
 });
 
-test("rule 9: route", () => {
-  assertProblem((d) => { d.parades[0].route.status = "bogus"; }, "p1", "route.status is not allowed");
-  assertProblem((d) => { d.parades[0].route.group = "g"; }, "p1", "route.group must be null");
-  assertProblem((d) => { d.parades[1].route.group = null; }, "p2", "route.group must be null");
+// ---- series ----------------------------------------------------------------------------------
+test("series: id pattern, unique among series in all regions, region equals the folder", () => {
+  assertProblem((m) => { ev(m, "p2").id = "p1"; ev(m, "p1").follows = null; }, "p1", "duplicate id");
+  assertProblem((m) => { ev(m, "p2").id = "Bad_Id"; }, "Bad_Id", "id must be lowercase");
+  const two = model({ regions: [region(), region({ id: "s", slug: "s" })], events: [series(), series({ region: "s" })] });
+  assert.ok(checkData(two).some((p) => p.where === "p1" && p.problem === "duplicate id"));
+  assertProblem((m) => { ev(m).region = "s"; }, "p1", "region must equal the folder: r");
 });
 
-test("rule 10: year entries", () => {
-  assertProblem((d) => { d.parades[0].years.abc = d.parades[0].years["2027"]; delete d.parades[0].years["2027"]; }, "p1", "year key is not four digits");
-  assertProblem((d) => { d.parades[0].years["2027"].date = "2027-13-40"; }, "p1", "date is not a valid ISO date");
-  assertProblem((d) => { d.parades[0].years["2027"].status = "maybe"; }, "p1", "status is not confirmed or reported");
-  assertProblem((d) => { d.parades[0].years["2027"].sources = []; }, "p1", "needs at least one source");
-  assertProblem((d) => { d.parades[0].years["2027"].sources = ["ghost"]; }, "p1", "unknown source");
-  assertProblem((d) => { d.parades[0].years["2027"].checked = "yesterday"; }, "p1", "checked is not a valid ISO date");
+test("series: was a list of ids, none present, none in two series", () => {
+  assertClean((m) => { ev(m).was = ["old-p1"]; addId(m, { kind: "series", id: "old-p1", appeared: "2026-11-23" }); });
+  assertProblem((m) => { ev(m).was = "old"; }, "p1", "was must be a list of ids");
+  assertProblem((m) => { ev(m).was = ["Bad Id"]; }, "p1", "was must be a list of ids");
+  assertProblem((m) => { ev(m).was = ["p2"]; }, "p1", "was names a present series: p2");
+  assertProblem((m) => { ev(m).was = ["old"]; ev(m, "p2").was = ["old"]; }, "p2", "was old is also in another series");
 });
 
-test("rule 11: confirmed needs a primary source", () => {
-  assertProblem((d) => { d.parades[0].years["2027"].sources = ["news"]; }, "p1", "confirmed needs");
-  assert.deepEqual(problems((d) => {
-    d.parades[0].years["2027"].sources = ["news"];
-    d.parades[0].years["2027"].status = "reported";
+test("series: kind in the edition's kinds; shape route; calendar in the edition's calendars", () => {
+  assertProblem((m) => { ev(m).kind = "concert"; }, "p1", "kind concert is not in the edition's kinds");
+  assertProblem((m) => { ev(m).shape = "area"; }, "p1", "shape area is not built yet");
+  assertProblem((m) => { ev(m).shape = "venues"; }, "p1", "shape venues is not built yet");
+  assertProblem((m) => { ev(m).shape = "blob"; }, "p1", "shape must be route");
+  assertProblem((m) => { m.edition.calendars = ["civil"]; }, "p1", "calendar carnival is not in the edition's calendars");
+  assertProblem((m) => { ev(m).calendar = "lunar"; }, "p1", "calendar lunar is not in the edition's calendars");
+});
+
+test("series: place in the region's places; organiser null or known", () => {
+  assertProblem((m) => { ev(m).place = "Elsewhere"; }, "p1", "place is not in the region's places: Elsewhere");
+  assertProblem((m) => { ev(m).organiser = "nobody"; }, "p1", "unknown organiser: nobody");
+  assertProblem((m) => { ev(m).organiser = "Krewe One"; }, "p1", "unknown organiser");
+});
+
+test("series: keys in the S3 order, none unknown", () => {
+  assertProblem((m) => { const e = ev(m); delete e.name; e.name = "Parade one"; }, "p1", "keys out of order");
+  assertProblem((m) => { ev(m).city = "Town"; }, "p1", "unknown key city");
+  assertProblem((m) => { delete ev(m).was; }, "p1", "missing key was");
+});
+
+test("series: counties and tags", () => {
+  assertProblem((m) => { ev(m).counties = ["Z"]; }, "p1", "county not in region");
+  assertProblem((m) => { ev(m).counties = []; }, "p1", "counties must be a non-empty list");
+  assertProblem((m) => { ev(m).tags = ["day", "bogus"]; }, "p1", "unknown tag");
+  assertProblem((m) => { ev(m).tags = ["day", "night"]; }, "p1", "exactly one of day or night");
+  assertProblem((m) => { ev(m).tags = ["kids"]; }, "p1", "exactly one of day or night");
+});
+
+test("series: the slot resolves in every season from 1990 to 2100", () => {
+  assertProblem((m) => { ev(m).slot = { type: "bogus" }; }, "p1", "slot does not resolve");
+  assertProblem((m) => { ev(m).slot = { type: "nth-weekday", month: 1, n: 9, weekday: "sat" }; }, "p1", "slot does not resolve");
+  // Feb 29 exists only in leap years; a fifth Saturday of February only some years.
+  assertProblem((m) => { ev(m).slot = { type: "date", month: 2, day: 29 }; ev(m).seasons = {}; }, "p1", "slot does not resolve in 1990");
+  assertProblem((m) => { ev(m).slot = { type: "nth-weekday", month: 2, n: 5, weekday: "sat" }; ev(m).seasons = {}; }, "p1", "slot does not resolve");
+  assertClean((m) => { ev(m).slot = { type: "nth-weekday", month: 1, n: 4, weekday: "sat" }; ev(m).seasons = {}; });
+});
+
+test("series: usual time, follows and route", () => {
+  assertProblem((m) => { ev(m).usualTime = "24:00"; }, "p1", "usualTime is not HH:MM");
+  assertProblem((m) => { ev(m).usualTime = "9:00"; }, "p1", "usualTime is not HH:MM");
+  assertProblem((m) => { ev(m, "p2").follows = "ghost"; }, "p2", "follows unknown series");
+  assertProblem((m) => { ev(m, "p2").follows = "p2"; }, "p2", "follows itself");
+  assertProblem((m) => { ev(m).route.status = "bogus"; }, "p1", "route.status is not allowed");
+  assertProblem((m) => { ev(m).route.group = "g"; }, "p1", "route.group must be null");
+  assertProblem((m) => { ev(m, "p2").route.group = null; }, "p2", "route.group must be null");
+  assertProblem((m) => { ev(m).route = null; }, "p1", "route must be an object");
+});
+
+// ---- seasons and runs -------------------------------------------------------------------------
+test("seasons: an object of four-digit seasons, each { runs, route?, follows? }", () => {
+  assertProblem((m) => { ev(m).seasons = []; }, "p1", "seasons must be an object");
+  assertProblem((m) => { ev(m).seasons.abc = ev(m).seasons["2027"]; delete ev(m).seasons["2027"]; }, "p1.seasons.abc", "season is not four digits");
+  assertProblem((m) => { ev(m).seasons["2027"].extra = 1; }, "p1.seasons.2027", "unknown key extra");
+  assertProblem((m) => { ev(m).seasons["2027"].runs = "x"; }, "p1.seasons.2027", "runs must be a list");
+  assertProblem((m) => { ev(m).seasons["2027"] = 5; }, "p1.seasons.2027", "season is not an object");
+});
+
+test("seasons: runs [] only on a season with its own route or follows", () => {
+  assertProblem((m) => { ev(m).seasons["2027"].runs = []; }, "p1.seasons.2027", "runs is empty");
+  assertClean((m) => { ev(m).seasons["2027"] = { runs: [], follows: "p2" }; });
+  assertClean((m) => { ev(m).seasons["2027"] = { runs: [], route: { status: "text", group: "g", note: "" } }; });
+  assertProblem((m) => { ev(m).seasons["2027"] = { runs: [], follows: "ghost" }; }, "p1.seasons.2027", "follows unknown series");
+  assertProblem((m) => { ev(m).seasons["2027"] = { runs: [], route: { status: "bogus", group: null } }; }, "p1.seasons.2027", "route.status is not allowed");
+});
+
+test("runs: keys in the S3 order, none unknown, the required ones present", () => {
+  const w = "p1.seasons.2027.runs[0]";
+  assertProblem((m) => { const r = runOf(m); delete r.date; r.date = "2027-02-06"; }, w, "keys out of order");
+  assertProblem((m) => { runOf(m).status = "confirmed"; }, w, "unknown key status");
+  assertProblem((m) => { delete runOf(m).time; }, w, "missing key time");
+  assertProblem((m) => { ev(m).seasons["2027"].runs[0] = 5; }, w, "run is not an object");
+});
+
+test("runs: a scheduled run", () => {
+  const w = "p1.seasons.2027.runs[0]";
+  assertProblem((m) => { runOf(m).date = "2027-13-40"; }, w, "date is not a valid ISO date");
+  assertProblem((m) => { runOf(m).date = null; }, w, "date is not a valid ISO date");
+  assertProblem((m) => { runOf(m).time = "12:60"; }, w, "time is not HH:MM or null");
+  assertProblem((m) => { runOf(m).evidence = "maybe"; }, w, "evidence is not confirmed or reported");
+  assertProblem((m) => { runOf(m).sources = []; }, w, "needs at least one source");
+  assertProblem((m) => { runOf(m).sources = ["ghost"]; }, w, "unknown source: ghost");
+  assertProblem((m) => { runOf(m).sources = ["__proto__"]; }, w, "unknown source");
+  assertProblem((m) => { runOf(m).checked = "yesterday"; }, w, "checked is not a valid ISO date");
+  assertProblem((m) => { ev(m).seasons["2027"].runs[0] = run({ movedFrom: "2027-02-05" }); }, w, "movedFrom is allowed only on a moved or postponed run");
+  assertClean((m) => { runOf(m).time = null; });
+});
+
+test("runs: confirmed needs an organiser, city or transit source", () => {
+  assertProblem((m) => { runOf(m).sources = ["news"]; }, "p1", "confirmed needs");
+  assertClean((m) => { runOf(m).sources = ["news"]; runOf(m).evidence = "reported"; });
+});
+
+test("runs: each state's rules", () => {
+  const w = "p1.seasons.2027.runs[0]";
+  const set = (over) => (m) => { ev(m).seasons["2027"].runs[0] = run(over); };
+  assertProblem(set({ state: "rained-out" }), w, "state is not cancelled, moved, postponed or not-held");
+  assertProblem(set({ state: "scheduled" }), w, "state is not cancelled, moved, postponed or not-held");
+  // moved: a new date, and the old one that matches the slot
+  assertClean(set({ date: "2027-02-07", state: "moved", movedFrom: "2027-02-06" }));
+  assertProblem(set({ date: "2027-02-07", state: "moved" }), w, "movedFrom is not a valid ISO date");
+  assertProblem(set({ date: "2027-02-06", state: "moved", movedFrom: "2027-02-06" }), w, "movedFrom must differ from date");
+  assertProblem(set({ date: null, state: "moved", movedFrom: "2027-02-06" }), w, "date is not a valid ISO date");
+  // postponed: no date, no time, the old date
+  assertClean(set({ date: null, time: null, state: "postponed", movedFrom: "2027-02-06" }));
+  assertProblem(set({ date: "2027-02-08", time: null, state: "postponed", movedFrom: "2027-02-06" }), w, "date must be null on a postponed run");
+  assertProblem(set({ date: null, time: "12:00", state: "postponed", movedFrom: "2027-02-06" }), w, "time must be null on a postponed run");
+  assertProblem(set({ date: null, time: null, state: "postponed" }), w, "movedFrom is not a valid ISO date");
+  // cancelled: the cancelled date
+  assertClean(set({ state: "cancelled" }));
+  assertProblem(set({ state: "cancelled", movedFrom: "2027-02-05" }), w, "movedFrom is allowed only on a moved or postponed run");
+  // not-held: no date, no time, the only run of its season
+  assertClean(set({ date: null, time: null, state: "not-held" }));
+  assertProblem(set({ time: null, state: "not-held" }), w, "date must be null on a not-held run");
+  assertProblem(set({ date: null, state: "not-held" }), w, "time must be null on a not-held run");
+  assertProblem((m) => {
+    ev(m).seasons["2027"].runs = [run({ date: null, time: null, state: "not-held" }), run({ date: "2027-02-13", slotException: "a second day" })];
+  }, "p1.seasons.2027", "a not-held run must be the only run of its season");
+});
+
+test("runs: the slot rule, the exception and the second-run rule", () => {
+  const w = "p1.seasons.2027.runs[0]";
+  assertProblem((m) => { runOf(m).date = "2027-02-07"; }, w, "date 2027-02-07 does not match slot (2027-02-06)");
+  assertClean((m) => { runOf(m).date = "2027-02-07"; runOf(m).slotException = "moved for weather"; });
+  assertProblem((m) => { ev(m).seasons["2027"].runs[0] = run({ state: "cancelled", date: "2027-02-07" }); }, w, "does not match slot");
+  assertProblem((m) => { ev(m).seasons["2027"].runs[0] = run({ date: "2027-02-08", state: "moved", movedFrom: "2027-02-07" }); }, w, "movedFrom 2027-02-07 does not match slot");
+  assertProblem((m) => { ev(m).seasons["2027"].runs[0] = run({ date: null, time: null, state: "postponed", movedFrom: "2027-02-07" }); }, w, "does not match slot");
+  for (const bad of ["", "   ", null, false, 0, true]) {
+    assertProblem((m) => { runOf(m).date = "2027-02-07"; runOf(m).slotException = bad; }, w, "does not match slot");
+    assertProblem((m) => { runOf(m).slotException = bad; }, w, "slotException must be a non-empty reason");
+  }
+  // a second run always carries a reason
+  assertProblem((m) => { ev(m).seasons["2027"].runs.push(run({ date: "2027-02-13" })); }, "p1.seasons.2027.runs[1]", "a second run in a season needs a slotException");
+  assertClean((m) => { ev(m).seasons["2027"].runs.push(run({ date: "2027-02-13", slotException: "a second day this year" })); });
+});
+
+test("retired: shape, and no written runs from its season on", () => {
+  const retired = { since: "2028", note: "The krewe disbanded.", sources: ["org"], checked: "2026-11-23" };
+  assertClean((m) => { ev(m).retired = retired; });
+  assertProblem((m) => { ev(m).retired = { ...retired, since: "2027" }; }, "p1", "retired since 2027 but has runs written in 2027");
+  assertProblem((m) => { ev(m).retired = { ...retired, since: "28" }; }, "p1", "retired.since is not four digits");
+  assertProblem((m) => { ev(m).retired = { ...retired, note: "" }; }, "p1", "retired.note must be a non-empty string");
+  assertProblem((m) => { ev(m).retired = { ...retired, sources: [] }; }, "p1", "retired needs at least one source");
+  assertProblem((m) => { ev(m).retired = { ...retired, sources: ["ghost"] }; }, "p1", "unknown source: ghost");
+  assertProblem((m) => { ev(m).retired = { ...retired, checked: "x" }; }, "p1", "retired.checked is not a valid ISO date");
+  assertProblem((m) => { ev(m).retired = "yes"; }, "p1", "retired must be null or an object");
+  assertProblem((m) => { ev(m).retired = { ...retired, extra: 1 }; }, "p1", "retired has an unknown key extra");
+});
+
+test("stray text is reported under the series id, or the item's own path", () => {
+  assertProblem((m) => { ev(m).name = "Parade \u2014 one"; }, "p1", "em dash");
+  assertProblem((m) => { ev(m).route.note = "word@word"; }, "p1", "@ sign");
+  assertProblem((m) => { runOf(m).note = "call 12345678901"; }, "p1", "ten or more digits");
+  assertProblem((m) => { m.regions.r.sources.org.name = "a \u2014 b"; }, "sources.org", "em dash");
+  assertProblem((m) => { m.edition.tagline = "a@b"; }, "edition", "@ sign");
+  assertClean((m) => { ev(m).route.note = "year 2027 and 123456789"; });
+});
+
+// ---- notices ---------------------------------------------------------------------------------
+const withNotice = (over = {}, more = []) => base({ notices: [notice(over), ...more] });
+const noticeProblems = (over, edit, opts) => {
+  const m = withNotice(over);
+  if (edit) edit(m);
+  return checkData(m, opts);
+};
+const hasNotice = (found, expected) => found.some((p) => p.where.startsWith("notices") && p.problem.includes(expected));
+const assertNotice = (over, expected, edit, opts) => {
+  const found = noticeProblems(over, edit, opts);
+  assert.ok(hasNotice(found, expected), `expected "${expected}", got ${JSON.stringify(found)}`);
+};
+
+test("notices: a good list is clean, and the list may be empty", () => {
+  assert.deepEqual(checkData(withNotice()), []);
+  assert.deepEqual(checkData(withNotice({ time: null })), []);
+  assert.deepEqual(checkData(withNotice({ time: undefined }, [notice({ id: "n2", kind: "tow", season: "2026", events: ["p1", "p2"], time: undefined, sources: ["news"] })])), []);
+});
+
+test("notices: a list of objects with unique ids, in all regions", () => {
+  assertNotice({}, "must be a list", (m) => { m.regions.r.notices = {}; });
+  assertNotice({}, "not an object", (m) => { m.regions.r.notices = [5]; });
+  assertNotice({ id: "Bad_Id" }, "id must be lowercase");
+  assertNotice({}, "duplicate id", (m) => { m.regions.r.notices.push(structuredClone(m.regions.r.notices[0])); });
+});
+
+test("notices: S4 keys in order, none unknown", () => {
+  assertNotice({}, "keys out of order", (m) => { const n = m.regions.r.notices[0]; delete n.kind; n.kind = "closure"; });
+  assertNotice({ year: 2027 }, "unknown key year");
+  assertNotice({ parades: ["p1"] }, "unknown key parades");
+  assertNotice({}, "missing key season", (m) => { delete m.regions.r.notices[0].season; });
+});
+
+test("notices: kind, season, region and events", () => {
+  assertNotice({ kind: "parking" }, "kind is not");
+  for (const bad of ["27", 2027, "2027a"]) assertNotice({ season: bad }, "season must be four digits");
+  assertNotice({}, "region must equal the folder: r", (m) => { m.regions.r.notices[0].region = "s"; });
+  assertNotice({ events: [] }, "events must be a non-empty list");
+  assertNotice({ events: ["nope"] }, "unknown event: nope");
+  assertNotice({ events: ["p1", "p1"] }, "repeats event: p1");
+  assertNotice({ events: ["__proto__"] }, "unknown event");
+});
+
+test("notices: places, in place of or beside events, each in the region's places", () => {
+  assert.deepEqual(checkData(withNotice({ kind: "rule", events: undefined, time: undefined, places: ["Town"] })), []);
+  assert.deepEqual(checkData(withNotice({ kind: "rule", time: undefined, places: ["Town"] })), []);
+  assertNotice({ places: [] }, "places must be a non-empty list");
+  const onlyTown = (m) => { m.regions.r.region.places = ["Town"]; };
+  assertNotice({ places: ["Nowhere"] }, "place is not in the region's places: Nowhere", onlyTown);
+  assertNotice({ places: ["Town", "Town"] }, "repeats place: Town");
+  assertNotice({ places: ["Town"], events: [] }, "events must be a non-empty list when given");
+});
+
+test("notices: text, sources and checked", () => {
+  assertNotice({ text: "" }, "text must be");
+  assertNotice({ text: 5 }, "text must be");
+  assertNotice({ text: "x".repeat(241) }, "text must be");
+  assert.deepEqual(checkData(withNotice({ text: "x".repeat(240) })), []);
+  assert.ok(checkData(withNotice({ text: `a ${String.fromCharCode(0x2014)} b` })).length > 0);
+  assertNotice({ sources: [] }, "needs at least one source");
+  assertNotice({ sources: ["nope"] }, "unknown source: nope");
+  assertNotice({ checked: "2026-02-30" }, "checked is not a valid ISO date");
+});
+
+test("notices: time only on a closure, HH:MM or null, and not after the run's start", () => {
+  assertNotice({ time: "25:00" }, "time is not HH:MM or null");
+  assertNotice({ time: 900 }, "time is not HH:MM or null");
+  assertNotice({ kind: "bus" }, "time is allowed only on a closure");
+  // p1 starts at 12:00 in 2027
+  assert.deepEqual(checkData(withNotice({ time: "12:00" })), []);
+  assertNotice({ time: "12:01" }, "closure time 12:01 is later than the start 12:00 for p1");
+  // p2 has no written run and no usual time: nothing to compare with
+  assert.deepEqual(checkData(withNotice({ events: ["p2"], time: "23:00" })), []);
+  // no written run: the usual time (p1 is 12:00)
+  assertNotice({ season: "2030", time: "13:00" }, "later than the start");
+  // a written run with no time: the usual time
+  assertNotice({ time: "13:00" }, "later than the start", (m) => { runOf(m).time = null; });
+  // a written time wins over the usual time
+  assertNotice({ time: "11:30" }, "later than the start 11:00", (m) => { runOf(m).time = "11:00"; });
+  // a season that does not run has no start to compare with
+  assert.deepEqual(noticeProblems({ time: "13:00" }, (m) => {
+    const r = runOf(m);
+    ev(m).seasons["2027"].runs = [{ date: null, time: null, evidence: r.evidence, state: "not-held", sources: r.sources, checked: r.checked }];
   }), []);
+  // a place reaches its series too
+  assertNotice({ events: undefined, places: ["Town"], time: "12:30" }, "later than the start 12:00 for p1");
 });
 
-test("rule 12: slot agreement and exception", () => {
-  assertProblem((d) => { d.parades[0].years["2027"].date = "2027-02-07"; }, "p1", "does not match slot");
-  assert.deepEqual(problems((d) => {
-    d.parades[0].years["2027"].date = "2027-02-07";
-    d.parades[0].years["2027"].slotException = "moved for weather";
-  }), []);
+// ---- the ledger of ids -------------------------------------------------------------------------
+test("ids: every id in the data has an entry of its kind", () => {
+  for (const [kind, id] of [["series", "p1"], ["group", "g"], ["region", "r"], ["source", "org"], ["publisher", "example"], ["organiser", "krewe-one"]]) {
+    assertProblem((m) => { m.ids = m.ids.filter((e) => !(e.kind === kind && e.id === id)); }, "ids", `${kind} ${id} has no entry`);
+  }
+  const m = withNotice();
+  m.ids = m.ids.filter((e) => e.kind !== "notice");
+  assert.ok(checkData(m).some((p) => p.problem.includes("notice n1 has no entry")));
+  assertProblem((m) => { m.ids = null; }, "ids", "data/ids.json is missing");
 });
 
-test("rule 13: stray text", () => {
-  assertProblem((d) => { d.parades[0].name = "Parade \u2014 one"; }, "name", "em dash");
-  assertProblem((d) => { d.parades[0].route.note = "word@word"; }, "note", "@ sign");
-  assertProblem((d) => { d.parades[0].years["2027"].note = "call 12345678901"; }, "note", "ten or more digits");
-  assert.deepEqual(problems((d) => { d.parades[0].route.note = "year 2027 and 123456789"; }), []);
+test("ids: every entry resolves", () => {
+  const add = addId;
+  assertProblem((m) => add(m, { kind: "series", id: "ghost", appeared: "2026-11-23" }), "ids", "series ghost does not resolve");
+  assertClean((m) => { ev(m).was = ["ghost"]; add(m, { kind: "series", id: "ghost", appeared: "2026-11-23" }); });
+  assertClean((m) => add(m, { kind: "series", id: "ghost", appeared: "2026-11-23", resolves: "p1" }));
+  assertProblem((m) => add(m, { kind: "series", id: "ghost", appeared: "2026-11-23", resolves: "nope" }), "ids", "series ghost does not resolve");
+  assertClean((m) => add(m, { kind: "notice", id: "old", appeared: "2026-11-23", gone: "2026-12-01" }));
+  assertClean((m) => add(m, { kind: "source", id: "old", appeared: "2026-11-23", gone: "2026-12-01" }));
 });
 
-// Rules 14 to 17: route definitions and traced files (only run when given).
-import { defHash } from "../lib/street-data.mjs";
+test("ids: gone only for notice and source; entries well formed, sorted and unique", () => {
+  assertProblem((m) => { m.ids.find((e) => e.kind === "series").gone = "2026-12-01"; }, "ids", "gone is allowed only for notice and source");
+  assertProblem((m) => { m.ids.find((e) => e.kind === "source").gone = "soon"; }, "ids", "gone is not a valid ISO date");
+  assertProblem((m) => { m.ids[0].appeared = "x"; }, "ids", "appeared is not a valid ISO date");
+  assertProblem((m) => { m.ids[0].kind = "thing"; }, "ids", "kind is not");
+  assertProblem((m) => { m.ids.reverse(); }, "ids", "not sorted by kind, then id");
+  assertProblem((m) => { m.ids.push(structuredClone(m.ids.at(-1))); }, "ids", "listed twice");
+  assertProblem((m) => { m.ids[0].extra = 1; }, "ids", "unknown key extra");
+});
 
+// ---- the season ledger ------------------------------------------------------------------------
+const line = (over = {}) => ({ at: "2026-12-17T13:41:00Z", kind: "series", id: "p1", field: "evidence", from: "reported", to: "confirmed", sources: ["org"], by: "season-data-pr", ...over });
+const jsonl = (...lines) => lines.map((l) => (typeof l === "string" ? l : JSON.stringify(l)) + "\n").join("");
+const ledgerProblems = (text, name = "2027") => checkData(base(), { seasonLedgers: { [name]: text } }).filter((p) => p.where.startsWith("data/ledger/"));
+const assertLedger = (text, where, expected, name) => {
+  const found = ledgerProblems(text, name);
+  assert.ok(found.some((p) => p.where === where && p.problem.includes(expected)), `expected "${expected}" at ${where}, got ${JSON.stringify(found)}`);
+};
+
+test("season ledger: good lines pass, and no file is fine", () => {
+  assert.deepEqual(ledgerProblems(jsonl(line(), line({ at: "2026-12-18T08:00:00-06:00", kind: "group", id: "g", field: "route", from: null, to: { status: "text" } }))), []);
+  assert.deepEqual(ledgerProblems(""), []);
+  assert.deepEqual(checkData(base(), { seasonLedgers: {} }), []);
+});
+
+test("season ledger: the file name is a four-digit season; the file ends with a newline", () => {
+  assertLedger(jsonl(line()), "data/ledger/27.jsonl", "file name is not a four-digit season", "27");
+  assertLedger(JSON.stringify(line()), "data/ledger/2027.jsonl", "does not end with a newline");
+});
+
+test("season ledger: each line is one JSON object with exactly the keys, in order", () => {
+  const { by, ...noBy } = line();
+  assertLedger(jsonl(noBy), "data/ledger/2027.jsonl:1", "keys must be exactly at, kind, id, field, from, to, sources, by");
+  const { at, ...rest } = line();
+  assertLedger(jsonl({ ...rest, at }), "data/ledger/2027.jsonl:1", "keys must be exactly");
+  assertLedger(jsonl(line(), { ...line(), extra: 1 }), "data/ledger/2027.jsonl:2", "keys must be exactly");
+  assertLedger(jsonl("{ not json"), "data/ledger/2027.jsonl:1", "not one JSON object");
+  assertLedger(jsonl("[1]"), "data/ledger/2027.jsonl:1", "not one JSON object");
+  assertLedger(jsonl(line(), ""), "data/ledger/2027.jsonl:2", "not one JSON object");
+});
+
+test("season ledger: at, kind, id, field, sources and by", () => {
+  assertLedger(jsonl(line({ at: "2026-12-17" })), "data/ledger/2027.jsonl:1", "at is not an ISO time");
+  assertLedger(jsonl(line(), line({ at: "2026-12-16T00:00:00Z" })), "data/ledger/2027.jsonl:2", "earlier than the line above");
+  assertLedger(jsonl(line({ kind: "parade" })), "data/ledger/2027.jsonl:1", "kind is not series, group or notice");
+  assertLedger(jsonl(line({ id: "ghost" })), "data/ledger/2027.jsonl:1", "series ghost has no entry in data/ids.json");
+  assertLedger(jsonl(line({ kind: "group", id: "p1" })), "data/ledger/2027.jsonl:1", "group p1 has no entry");
+  assertLedger(jsonl(line({ sources: ["ghost"] })), "data/ledger/2027.jsonl:1", "unknown source: ghost");
+  assertLedger(jsonl(line({ sources: "org" })), "data/ledger/2027.jsonl:1", "sources must be a list");
+  assertLedger(jsonl(line({ field: "" })), "data/ledger/2027.jsonl:1", "field must be a non-empty string");
+  assertLedger(jsonl(line({ by: 5 })), "data/ledger/2027.jsonl:1", "by must be a non-empty string");
+});
+
+// ---- layout -----------------------------------------------------------------------------------
+test("layout: each text equals formatJson of itself; CRLF line ends do not count", () => {
+  const good = formatJson({ version: 1, list: [1, 2] });
+  assert.deepEqual(checkData(base(), { texts: { "data/publishers.json": good } }), []);
+  assert.deepEqual(checkData(base(), { texts: { "data/publishers.json": good.replaceAll("\n", "\r\n") } }), []);
+  const found = checkData(base(), { texts: { "data/publishers.json": JSON.stringify({ version: 1 }) } });
+  assert.deepEqual(found, [{ where: "data/publishers.json", problem: "not in the canonical layout; run node scripts/format-data.mjs" }]);
+  assert.ok(checkData(base(), { texts: { "data/x.json": "{ bad" } }).some((p) => p.where === "data/x.json"));
+  const m = base();
+  m.texts = { "data/edition.json": "{}" };
+  assert.ok(checkData(m).some((p) => p.where === "data/edition.json"), "the model's own texts are checked by default");
+});
+
+// ---- route definitions and traced files --------------------------------------------------------
 function routeFixture() {
-  const d = fixture();
-  d.parades[1].route = { status: "map-seen", group: "g", note: "" };
+  const m = base();
+  ev(m, "p2").route = { status: "map-seen", group: "g", note: "" };
   const def = {
-    town: "Town",
-    bbox: [30.38, -88.86, 30.44, -88.76],
-    year: 2026,
-    review: "unreviewed",
-    directionKnown: true,
-    start: { street: "A Street", cross: "B Street" },
-    legs: [{ along: "A Street", to: "C Street" }],
-    "read from": ["org"],
-    note: "",
+    town: "Town", bbox: [30.38, -88.86, 30.44, -88.76], year: 2026, review: "unreviewed", directionKnown: true,
+    start: { street: "A Street", cross: "B Street" }, legs: [{ along: "A Street", to: "C Street" }], "read from": ["org"], note: "",
   };
   const file = {
     type: "Feature",
-    properties: { group: "g", defHash: defHash(def), lengthMiles: 1 },
+    properties: { group: "g", year: 2026, defHash: defHash(def), lengthMiles: 1 },
     geometry: { type: "LineString", coordinates: [[-88.8, 30.4], [-88.79, 30.41]] },
   };
-  return { d, routeDefs: { version: 1, routes: { g: def } }, routeFiles: { g: file } };
+  return { m, routeDefs: { version: 1, routes: { g: def } }, routeFiles: { g: file } };
 }
-
 function routeProblems(mutate) {
   const f = routeFixture();
   mutate(f);
-  return checkData(f.d, { routeDefs: f.routeDefs, routeFiles: f.routeFiles });
+  return checkData(f.m, { routeDefs: f.routeDefs, routeFiles: f.routeFiles });
 }
-
 function assertRouteProblem(mutate, where, expected) {
   const found = routeProblems(mutate);
-  assert.ok(
-    found.some((p) => p.where.includes(where) && p.problem.includes(expected)),
-    `expected "${expected}" at ${where}, got ${JSON.stringify(found)}`,
-  );
+  assert.ok(found.some((p) => p.where.includes(where) && p.problem.includes(expected)), `expected "${expected}" at ${where}, got ${JSON.stringify(found)}`);
 }
 
-test("rules 14 to 17: clean fixture, and skipped when not given", () => {
+test("routes: clean fixture, and skipped when not given", () => {
   assert.deepEqual(routeProblems(() => {}), []);
-  const f = routeFixture();
-  assert.deepEqual(checkData(f.d), []);
+  assert.deepEqual(checkData(routeFixture().m), []);
 });
 
-test("rule 14: map-seen group needs a definition unless pending", () => {
+test("routes: a map-seen group needs a definition unless pending", () => {
   assertRouteProblem((f) => { delete f.routeDefs.routes.g; delete f.routeFiles.g; }, "p2", "no route definition");
-  assert.deepEqual(routeProblems((f) => {
-    delete f.routeDefs.routes.g;
-    delete f.routeFiles.g;
-    f.routeDefs.pending = { g: "not traced yet" };
-  }), []);
-  // only map-seen needs one
-  assert.deepEqual(routeProblems((f) => {
-    f.d.parades[1].route.status = "text";
-    delete f.routeDefs.routes.g;
-    delete f.routeFiles.g;
-  }), []);
+  assert.deepEqual(routeProblems((f) => { delete f.routeDefs.routes.g; delete f.routeFiles.g; f.routeDefs.pending = { g: "not traced yet" }; }), []);
+  assert.deepEqual(routeProblems((f) => { ev(f.m, "p2").route.status = "text"; delete f.routeDefs.routes.g; delete f.routeFiles.g; }), []);
+  // a season's own route counts too
+  assertRouteProblem((f) => { ev(f.m).seasons["2027"].route = { status: "map-seen", group: "h", note: "" }; addId(f.m, { kind: "group", id: "h", appeared: "2026-11-23" }); }, "p1", "no route definition for group h");
 });
 
-test("rule 15: every definition is used by a parade", () => {
-  assertRouteProblem((f) => { f.routeDefs.routes.extra = { ...f.routeDefs.routes.g }; }, "extra", "not used by any parade");
+test("routes: every definition is used by a series", () => {
+  assertRouteProblem((f) => { f.routeDefs.routes.extra = { ...f.routeDefs.routes.g }; }, "extra", "not used by any series");
 });
 
-test("rule 16: definition shape", () => {
+test("routes: definition shape", () => {
   assertRouteProblem((f) => { f.routeDefs.routes.g.bbox = [30.5, -88.86, 30.44, -88.76]; }, "g", "bbox");
-  assertRouteProblem((f) => { f.routeDefs.routes.g.bbox = [30.38, -88.7, 30.44, -88.76]; }, "g", "bbox");
   assertRouteProblem((f) => { f.routeDefs.routes.g.bbox = [30.38, -88.86]; }, "g", "bbox");
   assertRouteProblem((f) => { delete f.routeDefs.routes.g.start; }, "g", "start");
   assertRouteProblem((f) => { f.routeDefs.routes.g.legs = []; }, "g", "at least one leg");
@@ -234,219 +519,103 @@ test("rule 16: definition shape", () => {
   assertRouteProblem((f) => { f.routeDefs.routes.g["read from"] = ["nope"]; }, "g", "unknown source: nope");
 });
 
-test("rule 17: traced file", () => {
+test("routes: traced file", () => {
   assertRouteProblem((f) => { f.routeFiles.g.properties.defHash = "old"; }, "g", "stale, run trace-routes");
   assertRouteProblem((f) => { f.routeFiles.g.geometry.coordinates = [[-88.8, 30.4]]; }, "g", "at least two points");
   assertRouteProblem((f) => { f.routeFiles.g.geometry.coordinates = [[-88.8, 30.4], [-87, 30.41]]; }, "g", "outside the bbox");
   assertRouteProblem((f) => { f.routeFiles.g.geometry.coordinates = [[-88.8, 30.4], [-88.8001, 30.4]]; }, "g", "length");
-  assertRouteProblem((f) => { f.routeFiles.g.geometry.coordinates = [[-88.86, 30.38], [-88.76, 30.44], [-88.86, 30.38], [-88.76, 30.44], [-88.86, 30.38], [-88.76, 30.44]]; }, "g", "length");
-});
-
-test("rule 17: bad coordinates do not throw, and a file needs a definition", () => {
   for (const bad of [[[-88.8, 30.4], null], [[-88.8, 30.4], [1]], [[-88.8, 30.4], ["a", "b"]], [[-88.8, 30.4], [NaN, 30.4]]]) {
     assertRouteProblem((f) => { f.routeFiles.g.geometry.coordinates = bad; }, "g", "coordinate");
   }
   assertRouteProblem((f) => { delete f.routeDefs.routes.g; }, "routes.g", "no definition for this route file");
-});
-
-// Rules 18 to 22: notices.
-function withNotice(over = {}) {
-  const d = fixture();
-  d.notices = [{
-    id: "n1", kind: "closure", year: 2027, parades: ["p1"], time: "10:00", text: "The route closes.",
-    sources: ["org"], checked: "2026-11-23", ...over,
-  }];
-  return d;
-}
-function noticeProblems(over, edit) {
-  const d = withNotice(over);
-  if (edit) edit(d);
-  return checkData(d);
-}
-const hasProblem = (found, expected) => found.some((p) => p.where.includes("notices") && p.problem.includes(expected));
-
-test("notices: a good list is clean, and the list is optional", () => {
-  assert.deepEqual(checkData(withNotice()), []);
-  assert.deepEqual(checkData(withNotice({ time: null })), []);
-  const d = withNotice();
-  delete d.notices[0].time;
-  d.notices.push({ id: "n2", kind: "tow", year: 2026, parades: ["p1", "p2"], text: "Tow rule.", sources: ["news"], checked: "2026-11-23" });
-  assert.deepEqual(checkData(d), []);
-});
-
-test("rule 18: notices is a list of objects with unique ids", () => {
-  assert.ok(hasProblem(noticeProblems({}, (d) => { d.notices = {}; }), "must be a list"));
-  assert.ok(hasProblem(noticeProblems({}, (d) => { d.notices = [5]; }), "not an object"));
-  assert.ok(hasProblem(noticeProblems({ id: "Bad_Id" }), "id must be lowercase"));
-  assert.ok(hasProblem(noticeProblems({}, (d) => { d.notices.push({ ...d.notices[0] }); }), "duplicate id"));
-});
-
-test("rule 19: kind, year and parades", () => {
-  assert.ok(hasProblem(noticeProblems({ kind: "parking" }), "kind is not"));
-  assert.ok(hasProblem(noticeProblems({ year: 27 }), "year must be"));
-  assert.ok(hasProblem(noticeProblems({ year: "2027" }), "year must be"));
-  assert.ok(hasProblem(noticeProblems({ year: 2027.5 }), "year must be"));
-  assert.ok(hasProblem(noticeProblems({ parades: [] }), "parades must be a non-empty list"));
-  assert.ok(hasProblem(noticeProblems({ parades: ["nope"] }), "unknown parade: nope"));
-  assert.ok(hasProblem(noticeProblems({ parades: ["p1", "p1"] }), "repeats parade: p1"));
-  assert.ok(hasProblem(noticeProblems({ parades: ["__proto__"] }), "unknown parade"));
-});
-
-test("rule 19: cities, in place of or beside parades", () => {
-  const city = fixture().parades.find((p) => p.id === "p1").city;
-  const d = withNotice({ kind: "rule", cities: [city] });
-  delete d.notices[0].parades;
-  delete d.notices[0].time;
-  assert.deepEqual(checkData(d), []);
-  assert.deepEqual(checkData(withNotice({ kind: "rule", time: undefined, cities: [city] })), []);
-  assert.ok(hasProblem(noticeProblems({ cities: [] }), "cities must be a non-empty list"));
-  assert.ok(hasProblem(noticeProblems({ cities: ["Nowhere"] }), "no parade is in the city: Nowhere"));
-  assert.ok(hasProblem(noticeProblems({ cities: [city, city] }), `repeats city: ${city}`));
-  assert.ok(hasProblem(noticeProblems({ cities: [city], parades: [] }), "parades must be a non-empty list when given"));
-});
-
-test("rule 20: text is a non-empty string of at most 240 characters", () => {
-  assert.ok(hasProblem(noticeProblems({ text: "" }), "text must be"));
-  assert.ok(hasProblem(noticeProblems({ text: 5 }), "text must be"));
-  assert.ok(hasProblem(noticeProblems({ text: "x".repeat(241) }), "text must be"));
-  assert.deepEqual(checkData(withNotice({ text: "x".repeat(240) })), []);
-  assert.ok(checkData(withNotice({ text: `a ${String.fromCharCode(0x2014)} b` })).length > 0);
-});
-
-test("rule 21: sources and checked", () => {
-  assert.ok(hasProblem(noticeProblems({ sources: [] }), "needs at least one source"));
-  assert.ok(hasProblem(noticeProblems({ sources: ["nope"] }), "unknown source: nope"));
-  assert.ok(hasProblem(noticeProblems({ sources: ["__proto__"] }), "unknown source"));
-  assert.ok(hasProblem(noticeProblems({ checked: "2026-02-30" }), "checked is not a valid ISO date"));
-  assert.ok(hasProblem(noticeProblems({ checked: undefined }), "checked is not a valid ISO date"));
-});
-
-test("rule 22: time only on a closure, HH:MM or null, and not after the start", () => {
-  assert.ok(hasProblem(noticeProblems({ time: "25:00" }), "time is not HH:MM or null"));
-  assert.ok(hasProblem(noticeProblems({ time: 900 }), "time is not HH:MM or null"));
-  assert.ok(hasProblem(noticeProblems({ kind: "bus", time: "10:00" }), "time is allowed only on a closure"));
-  assert.ok(hasProblem(noticeProblems({ kind: "tow", time: null }), "time is allowed only on a closure"));
-  // p1 starts at 12:00 in 2027
-  assert.deepEqual(checkData(withNotice({ time: "12:00" })), []);
-  assert.ok(hasProblem(noticeProblems({ time: "12:01" }), "later than the parade start"));
-  // p2 has no 2027 entry and no usual time: nothing to compare with
-  assert.deepEqual(checkData(withNotice({ parades: ["p2"], time: "23:00" })), []);
-  // no year entry: the usual time (p1 is 12:00)
-  assert.ok(hasProblem(noticeProblems({ year: 2030, time: "13:00" }), "later than the parade start"));
-});
-
-// ---- drive times ----------------------------------------------------------------------------
-function driveFixture() {
-  const d = fixture();
-  d.parades[1].city = "Other and Third";
-  const dt = {
-    built: "2026-11-24",
-    method: "Shortest road route at typical speeds, no traffic.",
-    attribution: "(c) OpenStreetMap contributors",
-    towns: { Town: [-89, 30], Other: [-88.9, 30.1] },
-    pairs: { "Other|Town": { miles: 12.3, minutes: 25 } },
-  };
-  return { d, dt };
-}
-const driveProblems = (mutate) => {
-  const { d, dt } = driveFixture();
-  mutate(dt, d);
-  return checkData(d, { driveTimes: dt });
-};
-
-test("drive times: absent file is fine, a full table is clean (a city written A and B uses A)", () => {
-  assert.deepEqual(checkData(driveFixture().d), []);
-  assert.deepEqual(driveProblems(() => {}), []);
-});
-
-test("drive times: a missing pair is reported by name", () => {
-  const found = driveProblems((dt) => delete dt.pairs["Other|Town"]);
-  assert.ok(found.some((p) => p.where === "drive-times.pairs" && p.problem.includes("Other|Town")), JSON.stringify(found));
-});
-
-test("drive times: entries need positive numbers", () => {
-  for (const bad of [{ miles: 0, minutes: 25 }, { miles: 3, minutes: -5 }, { miles: "3", minutes: 5 }, { miles: 3 }, null, { miles: NaN, minutes: 5 }]) {
-    const found = driveProblems((dt) => (dt.pairs["Other|Town"] = bad));
-    assert.ok(found.some((p) => p.where.includes("Other|Town")), JSON.stringify(bad));
-  }
-});
-
-test("drive times: a malformed table is reported, not thrown", () => {
-  assert.ok(checkData(driveFixture().d, { driveTimes: [] }).length > 0);
-  assert.ok(driveProblems((dt) => (dt.pairs = null)).length > 0);
-});
-
-test("rule 17: boxed-in streets shape, when present", () => {
-  const streets = [[[-88.8, 30.4], [-88.8, 30.41]], [[-88.79, 30.4], [-88.79, 30.41], [-88.78, 30.41]]];
-  const set = (over) => (f) => { f.routeFiles.g.properties.boxedIn = { streets, metres: 250, review: "unreviewed", ...over }; };
-  assert.deepEqual(routeProblems(set({})), []);
-  assert.deepEqual(routeProblems(set({ review: "developer-reviewed" })), []);
-  assertRouteProblem(set({ review: "maybe" }), "g", "boxedIn review");
-  assertRouteProblem(set({ streets: [] }), "g", "boxedIn streets");
-  assertRouteProblem(set({ streets: "x" }), "g", "boxedIn streets");
-  assertRouteProblem(set({ streets: [[[-88.8, 30.4]]] }), "g", "boxedIn streets");
-  assertRouteProblem(set({ streets: [[[-88.8, 30.4], [-88.8, "x"]]] }), "g", "boxedIn streets");
-  assertRouteProblem(set({ metres: 0 }), "g", "boxedIn metres");
-  assertRouteProblem(set({ metres: "5" }), "g", "boxedIn metres");
-  assertRouteProblem(set({ metres: Infinity }), "g", "boxedIn metres");
-  assertRouteProblem(set({ metres: NaN }), "g", "boxedIn metres");
-  assertRouteProblem((f) => { f.routeFiles.g.properties.boxedIn = "yes"; }, "g", "boxedIn must be an object");
-});
-
-test("rule 17: parking lots shape, when present", () => {
-  const list = [{ id: 1, at: [-88.8, 30.4], name: "City Lot", fee: "yes", capacity: 40, metres: 220 }];
-  const set = (over) => (f) => { f.routeFiles.g.properties.lots = { list, review: "unreviewed", ...over }; };
-  assert.deepEqual(routeProblems(set({})), []);
-  assert.deepEqual(routeProblems(set({ review: "developer-reviewed" })), []);
-  assertRouteProblem(set({ review: "maybe" }), "g", "lots review");
-  assertRouteProblem(set({ list: [] }), "g", "lots list");
-  assertRouteProblem(set({ list: "x" }), "g", "lots list");
-  assertRouteProblem(set({ list: [{ ...list[0], at: [-88.8] }] }), "g", "lots list");
-  assertRouteProblem(set({ list: [{ ...list[0], metres: 0 }] }), "g", "lots list");
-  assertRouteProblem(set({ list: [null] }), "g", "lots list");
-  assertRouteProblem((f) => { f.routeFiles.g.properties.lots = "yes"; }, "g", "lots must be an object");
-});
-
-test("rule 17: a route file with no properties is reported, not thrown", () => {
   assert.ok(routeProblems((f) => { delete f.routeFiles.g.properties; }).length > 0);
   assert.ok(routeProblems((f) => { f.routeFiles.g = {}; }).length > 0);
 });
 
-// Closure shapes (draw) and their traced file.
-const drawNotice = (draw) => withNotice({ draw });
-const hasDraw = (found, expected) => found.some((p) => p.where.includes("notices") && p.problem.includes(expected));
+test("routes: boxed-in streets and parking lots, when present", () => {
+  const streets = [[[-88.8, 30.4], [-88.8, 30.41]]];
+  const boxed = (over) => (f) => { f.routeFiles.g.properties.boxedIn = { streets, metres: 250, review: "unreviewed", ...over }; };
+  assert.deepEqual(routeProblems(boxed({})), []);
+  assertRouteProblem(boxed({ review: "maybe" }), "g", "boxedIn review");
+  assertRouteProblem(boxed({ streets: [] }), "g", "boxedIn streets");
+  assertRouteProblem(boxed({ metres: Infinity }), "g", "boxedIn metres");
+  assertRouteProblem((f) => { f.routeFiles.g.properties.boxedIn = "yes"; }, "g", "boxedIn must be an object");
+  const list = [{ id: 1, at: [-88.8, 30.4], name: "City Lot", metres: 220 }];
+  const lots = (over) => (f) => { f.routeFiles.g.properties.lots = { list, review: "unreviewed", ...over }; };
+  assert.deepEqual(routeProblems(lots({})), []);
+  assertRouteProblem(lots({ review: "maybe" }), "g", "lots review");
+  assertRouteProblem(lots({ list: [{ ...list[0], metres: 0 }] }), "g", "lots list");
+  assertRouteProblem((f) => { f.routeFiles.g.properties.lots = "yes"; }, "g", "lots must be an object");
+});
+
+// ---- route history ------------------------------------------------------------------------------
+const historyFile = (over = {}) => ({ type: "Feature", properties: { group: "g", year: 2026, ...over }, geometry: { type: "LineString", coordinates: [[-88.8, 30.4], [-88.79, 30.41]] } });
+const historyProblems = (history) => checkData(base(), { history }).filter((p) => p.where.startsWith("routes/history"));
+
+test("route history: a group in the ledger, the season in properties.year, a valid line", () => {
+  assert.deepEqual(historyProblems({ "g.2026": historyFile() }), []);
+  assert.ok(historyProblems({ "ghost.2026": historyFile({ group: "ghost" }) }).some((p) => p.problem.includes("group ghost has no entry")));
+  assert.ok(historyProblems({ "g.2025": historyFile() }).some((p) => p.problem.includes("properties.year must be 2025")));
+  assert.ok(historyProblems({ "g.26": historyFile() }).some((p) => p.problem.includes("name must be <group>.<season>")));
+  const short = historyFile();
+  short.geometry.coordinates = [[-88.8, 30.4]];
+  assert.ok(historyProblems({ "g.2026": short }).some((p) => p.problem.includes("at least two points")));
+  assert.ok(historyProblems({ "g.2026": null }).length > 0);
+});
+
+// ---- closure shapes -------------------------------------------------------------------------------
 const goodDraw = [{ along: "Beach Boulevard", from: "Porter Avenue", to: "Caillavet Street" }, { on: "Howard Avenue", at: "Bellman Street" }];
-function tracedFor(draw, over = {}) {
-  return { closures: { n1: { lines: [], points: [], defHash: defHash(draw), review: "unreviewed", ...over } } };
-}
+const tracedFor = (draw, over = {}) => ({ closures: { n1: { lines: [], points: [], defHash: defHash(draw), review: "unreviewed", ...over } } });
 
-test("draw: a good draw with a matching traced entry is clean", () => {
-  assert.deepEqual(checkData(drawNotice(goodDraw), { closures: tracedFor(goodDraw) }), []);
-});
-
-test("draw: only on a closure notice, a non-empty list of well-shaped items", () => {
-  assert.ok(hasDraw(checkData(withNotice({ kind: "tow", time: undefined, draw: goodDraw })), "draw is allowed only on a closure"));
-  assert.ok(hasDraw(checkData(drawNotice([])), "draw must be a non-empty list"));
-  assert.ok(hasDraw(checkData(drawNotice("x")), "draw must be a non-empty list"));
-  assert.ok(hasDraw(checkData(drawNotice([5])), "draw[0]"));
-  assert.ok(hasDraw(checkData(drawNotice([{ along: "A", from: "B" }])), "draw[0]"));
-  assert.ok(hasDraw(checkData(drawNotice([{ on: "A", at: "" }])), "draw[0]"));
-  assert.ok(hasDraw(checkData(drawNotice([{ on: "A", at: "B", to: "C" }])), "draw[0]"));
-  assert.ok(hasDraw(checkData(drawNotice([{ along: "A", from: "B", to: "C", on: "D", at: "E" }])), "draw[0]"));
-});
-
-test("draw: needs a traced entry whose hash matches", () => {
-  const missing = checkData(drawNotice(goodDraw), { closures: { closures: {} } });
-  assert.ok(missing.some((p) => p.where === "notices.n1" && p.problem.includes("scripts/trace-closures.mjs")));
-  const stale = checkData(drawNotice(goodDraw), { closures: tracedFor(goodDraw, { defHash: "0000" }) });
-  assert.ok(stale.some((p) => p.problem.includes("scripts/trace-closures.mjs")));
-  const noFile = checkData(drawNotice(goodDraw), { closures: { closures: {} } });
-  assert.ok(noFile.length > 0);
+test("draw: a good draw with a matching traced entry is clean; shape rules; a stale trace", () => {
+  assert.deepEqual(checkData(withNotice({ draw: goodDraw }), { closures: tracedFor(goodDraw) }), []);
+  assert.ok(hasNotice(checkData(withNotice({ kind: "tow", time: undefined, draw: goodDraw })), "draw is allowed only on a closure"));
+  assert.ok(hasNotice(checkData(withNotice({ draw: [] })), "draw must be a non-empty list"));
+  assert.ok(hasNotice(checkData(withNotice({ draw: [5] })), "draw[0]"));
+  assert.ok(hasNotice(checkData(withNotice({ draw: [{ on: "A", at: "B", to: "C" }] })), "draw[0]"));
+  assert.ok(hasNotice(checkData(withNotice({ draw: goodDraw }), { closures: { closures: {} } }), "scripts/trace-closures.mjs"));
+  assert.ok(hasNotice(checkData(withNotice({ draw: goodDraw }), { closures: tracedFor(goodDraw, { defHash: "0000" }) }), "scripts/trace-closures.mjs"));
 });
 
 test("the real notices that carry draw all have traced entries", () => {
   const closures = JSON.parse(readFileSync(new URL("../data/closures.json", import.meta.url), "utf8"));
-  const found = checkData(real, { closures });
-  assert.deepEqual(found.filter((p) => p.where.startsWith("notices")), []);
-  assert.ok(real.notices.some((n) => n.draw));
+  const real = readModel(ROOT);
+  assert.deepEqual(checkData(real, { closures }).filter((p) => p.where.startsWith("notices")), []);
+  assert.ok(Object.values(real.regions).some((r) => r.notices.some((n) => n.draw)));
+});
+
+// ---- drive times ----------------------------------------------------------------------------------
+function driveFixture() {
+  const m = base();
+  ev(m, "p2").place = "Other and Third";
+  m.regions.r.region.places = ["Other and Third", "Town"];
+  const dt = {
+    built: "2026-11-24", method: "Shortest road route at typical speeds, no traffic.", attribution: "(c) OpenStreetMap contributors",
+    towns: { Town: [-89, 30], Other: [-88.9, 30.1] }, pairs: { "Other|Town": { miles: 12.3, minutes: 25 } },
+  };
+  return { m, dt };
+}
+const driveProblems = (mutate) => {
+  const { m, dt } = driveFixture();
+  mutate(dt, m);
+  return checkData(m, { driveTimes: dt });
+};
+
+test("drive times: absent is fine, a full table is clean (a place written A and B uses A)", () => {
+  assert.deepEqual(checkData(driveFixture().m), []);
+  assert.deepEqual(driveProblems(() => {}), []);
+});
+
+test("drive times: a missing pair is named; entries need positive numbers; junk is reported", () => {
+  assert.ok(driveProblems((dt) => delete dt.pairs["Other|Town"]).some((p) => p.where === "drive-times.pairs" && p.problem.includes("Other|Town")));
+  for (const bad of [{ miles: 0, minutes: 25 }, { miles: "3", minutes: 5 }, null]) {
+    assert.ok(driveProblems((dt) => (dt.pairs["Other|Town"] = bad)).some((p) => p.where.includes("Other|Town")), JSON.stringify(bad));
+  }
+  assert.ok(checkData(driveFixture().m, { driveTimes: [] }).length > 0);
+});
+
+test("drive times: towns pair up within a region only", () => {
+  const m = model({ regions: [region(), region({ id: "s", slug: "s" })], events: [series(), series({ id: "q1", region: "s", place: "Far" })] });
+  const dt = { towns: {}, pairs: {} };
+  assert.deepEqual(checkData(m, { driveTimes: dt }), []);
 });

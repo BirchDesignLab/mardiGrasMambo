@@ -1,17 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { FLAG_NAME, DEVICE_KEY, readFlagList, resolveFlags, flagMode, effectiveFlags, makeOn, readDeviceFlags } from "../lib/flags.mjs";
+import { FLAG_NAME, deviceKey, readFlagList, resolveFlags, flagMode, effectiveFlags, makeOn, readDeviceFlags } from "../lib/flags.mjs";
 
-const store = (value) => ({ getItem: (k) => (k === DEVICE_KEY ? value : null) });
+const store = (value, key = "mambo-flags") => ({ getItem: (k) => (k === key ? value : null) });
 
 test("FLAG_NAME: lower case, starts with a letter, 2 to 40 characters", () => {
   for (const ok of ["preview-note", "ab", "a1-b2", "a".repeat(40)]) assert.ok(FLAG_NAME.test(ok), ok);
   for (const bad of ["a", "Preview", "1abc", "-ab", "a_b", "a b", "a".repeat(41), ""]) assert.ok(!FLAG_NAME.test(bad), bad);
 });
 
-test("DEVICE_KEY", () => {
-  assert.equal(DEVICE_KEY, "mambo-flags");
+test("deviceKey: the edition's storage prefix, then flags; today's prefix keeps the saved key", () => {
+  assert.equal(deviceKey("mambo-"), "mambo-flags");
+  assert.equal(deviceKey("other-"), "other-flags");
 });
 
 test("readFlagList: the names, in file order; throws on a bad name or an empty sentence", () => {
@@ -25,9 +26,12 @@ test("readFlagList: the names, in file order; throws on a bad name or an empty s
   assert.throws(() => readFlagList({ flags: ["a-b"] }), /flags/);
 });
 
-test("data/flags.json is valid and holds preview-note", () => {
-  const names = readFlagList(JSON.parse(readFileSync(new URL("../data/flags.json", import.meta.url), "utf8")));
+test("data/flags.json is valid and holds preview-note and events", () => {
+  const json = JSON.parse(readFileSync(new URL("../data/flags.json", import.meta.url), "utf8"));
+  const names = readFlagList(json);
   assert.ok(names.includes("preview-note"));
+  assert.equal(json.flags.events, "Shows kinds other than parades and the civil calendar.");
+  assert.ok(!("flags" in JSON.parse(readFileSync(new URL("../data/edition.json", import.meta.url), "utf8"))));
 });
 
 test("resolveFlags: none, all, and a list; an unknown name throws", () => {
@@ -63,11 +67,18 @@ test("makeOn: true or false for a known name; any other name throws, naming it",
 });
 
 test("readDeviceFlags: the device copy, safely", () => {
-  assert.deepEqual(readDeviceFlags(store(JSON.stringify({ "a-one": true, "b-two": false, c: "x" }))), { "a-one": true });
-  assert.deepEqual(readDeviceFlags(store(null)), {});
-  assert.deepEqual(readDeviceFlags(store("{not json")), {});
-  assert.deepEqual(readDeviceFlags(store("[true]")), {});
-  assert.deepEqual(readDeviceFlags(store("null")), {});
-  assert.deepEqual(readDeviceFlags(null), {});
-  assert.deepEqual(readDeviceFlags({ getItem() { throw new Error("blocked"); } }), {});
+  assert.deepEqual(readDeviceFlags(store(JSON.stringify({ "a-one": true, "b-two": false, c: "x" })), "mambo-"), { "a-one": true });
+  assert.deepEqual(readDeviceFlags(store(null), "mambo-"), {});
+  assert.deepEqual(readDeviceFlags(store("{not json"), "mambo-"), {});
+  assert.deepEqual(readDeviceFlags(store("[true]"), "mambo-"), {});
+  assert.deepEqual(readDeviceFlags(store("null"), "mambo-"), {});
+  assert.deepEqual(readDeviceFlags(null, "mambo-"), {});
+  assert.deepEqual(readDeviceFlags({ getItem() { throw new Error("blocked"); } }, "mambo-"), {});
+});
+
+test("readDeviceFlags reads <prefix>flags for the prefix given, and no other key", () => {
+  const saved = JSON.stringify({ "a-one": true });
+  assert.deepEqual(readDeviceFlags(store(saved, "other-flags"), "other-"), { "a-one": true });
+  assert.deepEqual(readDeviceFlags(store(saved, "other-flags"), "mambo-"), {});
+  assert.deepEqual(readDeviceFlags(store(saved, "mambo-flags"), "other-"), {});
 });

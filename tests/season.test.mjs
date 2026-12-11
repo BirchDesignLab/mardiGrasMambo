@@ -1,17 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { season, summary } from "../lib/season.mjs";
-import { weekdayOf } from "../lib/carnival.mjs";
-import { frozenData } from "./fixtures/data.mjs";
+import { seasonRows, summary } from "../lib/season.mjs";
+import { weekdayOf } from "../lib/calendars/dates.mjs";
+import { writtenRuns } from "../lib/occurrences.mjs";
+import { frozenModel } from "./fixtures/model.mjs";
+import { run, series } from "./fixtures/build.mjs";
 
 // The Coast's parades: these tests pin its dates and counts. The other regions come from parsed
 // schedules and change with them.
-const all = frozenData();
-const data = { ...all, parades: all.parades.filter((p) => p.region === "ms-coast") };
+const all = frozenModel();
+const data = { ...all, events: all.events.filter((e) => e.region === "ms-coast") };
 const byId = (rows, id) => rows.find((r) => r.id === id);
 
 test("2027 counts, first and last", () => {
-  const rows = season(data, 2027);
+  const rows = seasonRows(data, "2027");
   assert.equal(rows.length, 27);
   const s = summary(rows);
   assert.deepEqual(
@@ -27,18 +29,18 @@ test("2027 counts, first and last", () => {
 });
 
 test("2027 shared dates", () => {
-  const rows = season(data, 2027);
+  const rows = seasonRows(data, "2027");
   assert.equal(byId(rows, "os-elks").date, "2027-01-23");
   assert.equal(byId(rows, "krewe-unique").date, "2027-01-23");
   assert.equal(byId(rows, "gcca").date, "2027-02-09");
   assert.equal(byId(rows, "real-people").date, "2027-02-09");
 });
 
-test("2026 keeps entry dates; krewe-of-kids expected", () => {
-  const rows = season(data, 2026);
-  for (const p of data.parades) {
-    const e = p.years["2026"];
-    if (e) assert.equal(byId(rows, p.id).date, e.date, p.id);
+test("2026 keeps written dates; krewe-of-kids expected", () => {
+  const rows = seasonRows(data, "2026");
+  for (const e of data.events) {
+    const [r] = writtenRuns(e, "2026");
+    if (r) assert.equal(byId(rows, e.id).date, r.date, e.id);
   }
   const k = byId(rows, "krewe-of-kids");
   assert.equal(k.status, "expected");
@@ -49,8 +51,8 @@ test("2026 keeps entry dates; krewe-of-kids expected", () => {
 });
 
 test("2028 all expected, weekdays match 2026", () => {
-  const r28 = season(data, 2028);
-  const r26 = season(data, 2026);
+  const r28 = seasonRows(data, "2028");
+  const r26 = seasonRows(data, "2026");
   assert.equal(r28.length, 27);
   for (const r of r28) {
     assert.equal(r.status, "expected", r.id);
@@ -59,8 +61,8 @@ test("2028 all expected, weekdays match 2026", () => {
 });
 
 test("sorted by date then time, null times last, then id", () => {
-  for (const year of [2026, 2027, 2028]) {
-    const rows = season(data, year);
+  for (const s of ["2026", "2027", "2028"]) {
+    const rows = seasonRows(data, s);
     for (let i = 1; i < rows.length; i++) {
       const a = rows[i - 1];
       const b = rows[i];
@@ -76,52 +78,50 @@ test("sorted by date then time, null times last, then id", () => {
 });
 
 test("fatTuesdayOffset", () => {
-  const rows = season(data, 2027);
+  const rows = seasonRows(data, "2027");
   assert.equal(byId(rows, "pawseidon").fatTuesdayOffset, 5);
   assert.ok(byId(rows, "moss-point-kings").fatTuesdayOffset < 0);
 });
 
 test("reported neptune 2027 row keeps null time", () => {
-  const n = byId(season(data, 2027), "neptune");
+  const n = byId(seasonRows(data, "2027"), "neptune");
   assert.ok(n);
   assert.equal(n.time, null);
 });
 
 test("confirmed null time falls back to usualTime; reported does not", () => {
   const d = {
-    parades: [
-      { id: "a", name: "A", city: "X", usualTime: "12:00", slot: { type: "offset", days: -1 }, years: { 2027: { date: "2027-02-08", time: null, status: "confirmed", sources: ["s"], checked: "2026-01-01", note: "n" } } },
-      { id: "b", name: "B", city: "X", usualTime: "12:00", slot: { type: "offset", days: -1 }, years: { 2027: { date: "2027-02-08", time: null, status: "reported", sources: ["s"], checked: "2026-01-01", note: "n" } } },
+    events: [
+      series({ id: "a", name: "A", place: "X", slot: { type: "offset", days: -1 }, seasons: { 2027: { runs: [run({ date: "2027-02-08", time: null, note: "n" })] } } }),
+      series({ id: "b", name: "B", place: "X", slot: { type: "offset", days: -1 }, seasons: { 2027: { runs: [run({ date: "2027-02-08", time: null, evidence: "reported", note: "n" })] } } }),
     ],
   };
-  const rows = season(d, 2027);
+  const rows = seasonRows(d, "2027");
   assert.equal(rows[0].id, "a");
   assert.equal(rows[0].time, "12:00");
+  assert.equal(rows[0].timeIsUsual, true);
   assert.equal(rows[1].time, null);
+  assert.equal(rows[1].note, "n");
 });
 
-test("paradesWithoutNotice: the parades with no notice for that year", async () => {
-  const { paradesWithoutNotice } = await import("../lib/season.mjs");
-  const data = {
-    parades: [{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }],
-    notices: [
-      { id: "n1", year: 2027, kind: "closure", parades: ["a"] },
-      { id: "n2", year: 2026, kind: "tow", parades: ["b", "c"] },
-      { id: "n3", year: 2027, kind: "rule", parades: ["b"] }, // a posted rule is not a closure
-    ],
-  };
-  assert.deepEqual(paradesWithoutNotice(data, 2027).map((p) => p.id), ["b", "c"]);
-  assert.deepEqual(paradesWithoutNotice(data, 2026).map((p) => p.id), ["a"]);
-  assert.deepEqual(paradesWithoutNotice({ parades: data.parades }, 2027).map((p) => p.id), ["a", "b", "c"]);
+test("each row carries its occurrence: key, season, state, movedFrom, computed, index", () => {
+  const k = byId(seasonRows(data, "2027"), "jeep-a-gras");
+  assert.deepEqual([k.key, k.season, k.state, k.movedFrom, k.computed, k.index], ["jeep-a-gras@2027-01-09", "2027", "scheduled", null, false, 0]);
+  assert.equal(byId(seasonRows(data, "2027"), "moss-point-kings").computed, true);
 });
 
-test("noticeParades: the named parades and every parade in a named city", async () => {
-  const { noticeParades, paradesWithoutNotice } = await import("../lib/season.mjs");
-  const parades = [{ id: "a", city: "Mobile" }, { id: "b", city: "Mobile" }, { id: "c", city: "Fairhope" }];
-  assert.deepEqual(noticeParades({ parades: ["c"] }, parades), ["c"]);
-  assert.deepEqual(noticeParades({ cities: ["Mobile"] }, parades), ["a", "b"]);
-  assert.deepEqual(noticeParades({ parades: ["a"], cities: ["Mobile"] }, parades).sort(), ["a", "b"]);
-  assert.deepEqual(noticeParades({}, parades), []);
-  const data = { parades, notices: [{ id: "t", year: 2027, kind: "tow", cities: ["Mobile"] }] };
-  assert.deepEqual(paradesWithoutNotice(data, 2027).map((p) => p.id), ["c"]);
+test("a series with two runs in a season gives two rows with distinct keys, by date", () => {
+  const two = series({ seasons: { 2027: { runs: [
+    run({ date: "2027-02-13", slotException: "a second date" }),
+    run({ date: "2027-02-06" }),
+  ] } } });
+  const rows = seasonRows({ events: [two] }, "2027");
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows.map((r) => r.date), ["2027-02-06", "2027-02-13"]);
+  assert.deepEqual(rows.map((r) => r.key), ["p1@2027-02-06", "p1@2027-02-13"]);
+  assert.deepEqual(rows.map((r) => r.index), [0, 1]);
+});
+
+test("season ids are strings; a number reads the same", () => {
+  assert.deepEqual(seasonRows(data, 2027), seasonRows(data, "2027"));
 });

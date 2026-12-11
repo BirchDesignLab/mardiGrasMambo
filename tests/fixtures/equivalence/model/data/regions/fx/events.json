@@ -1,0 +1,552 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "fx-offset",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Offset",
+      "region": "fx",
+      "place": "Biloxi",
+      "counties": ["A"],
+      "organiser": "krewe-one",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "map-seen",
+        "group": "fx-route",
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fx-follows",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Followers",
+      "region": "fx",
+      "place": "Biloxi",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": "fx-offset",
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "14:30",
+              "evidence": "confirmed",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fx-date",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Date",
+      "region": "fx",
+      "place": "Gulfport",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "date",
+        "month": 1,
+        "day": 9
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fx-nth",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Nth",
+      "region": "fx",
+      "place": "Ocean Springs",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "nth-weekday",
+        "month": 1,
+        "n": 3,
+        "weekday": "sat"
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-17",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fx-nearest",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Nearest",
+      "region": "fx",
+      "place": "Gulfport",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "nearest-weekday",
+        "month": 2,
+        "day": 1,
+        "weekday": "sun"
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {}
+    },
+    {
+      "id": "fx-after",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of After",
+      "region": "fx",
+      "place": "Ocean Springs",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "weekday-on-or-after",
+        "month": 1,
+        "day": 20,
+        "weekday": "sat"
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fx-moved",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Moved",
+      "region": "fx",
+      "place": "Gulfport",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "state": "moved",
+              "movedFrom": "2027-02-05",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fx-cancelled",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Cancelled",
+      "region": "fx",
+      "place": "Biloxi",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "11:00",
+              "evidence": "confirmed",
+              "state": "cancelled",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fx-postponed",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Postponed",
+      "region": "fx",
+      "place": "Ocean Springs",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": null,
+              "time": null,
+              "evidence": "confirmed",
+              "state": "postponed",
+              "movedFrom": "2027-02-05",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fx-not-held",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Not Held",
+      "region": "fx",
+      "place": "Gulfport",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": null,
+              "time": null,
+              "evidence": "confirmed",
+              "state": "not-held",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fx-retired",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Retired",
+      "region": "fx",
+      "place": "Ocean Springs",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -7
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": null,
+      "retired": {
+        "since": "2027",
+        "note": "The krewe stopped parading.",
+        "sources": ["news"],
+        "checked": "2026-11-20"
+      },
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-10",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fx-two",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Two Runs",
+      "region": "fx",
+      "place": "Biloxi",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            },
+            {
+              "date": "2027-02-13",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["org"],
+              "checked": "2026-12-09",
+              "slotException": "a second run"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fx-december",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of December",
+      "region": "fx",
+      "place": "Gulfport",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "date",
+        "month": 12,
+        "day": 5
+      },
+      "usualTime": "17:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2026-12-05",
+              "time": "17:00",
+              "evidence": "confirmed",
+              "sources": ["org"],
+              "checked": "2026-12-09"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fx-civil",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "civil",
+      "name": "Saint Patrick walk",
+      "region": "fx",
+      "place": "Biloxi",
+      "counties": ["A"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "date",
+        "month": 3,
+        "day": 17
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": ""
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {}
+    }
+  ]
+}

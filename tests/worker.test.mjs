@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { handleReport } from "../worker/src/handle.mjs";
 import worker from "../worker/src/index.mjs";
+import rules from "../worker/src/rules.json" with { type: "json" };
 import { memoryStore, d1Store } from "../worker/src/store.mjs";
 
 const ORIGIN = "https://parade.example.test";
@@ -338,4 +339,13 @@ test("both stores have ping()", async () => {
   const db = healthDb();
   assert.equal(await d1Store(db).ping(), true);
   assert.deepEqual(db.sql, ["SELECT 1"]);
+});
+
+test("the worker bundles the rules: a series in them is known to the live route, one that is not is refused", async () => {
+  const [id] = Object.keys(rules.events);
+  const db = { prepare: () => ({ bind: () => ({ all: async () => ({ results: [] }) }) }) };
+  const env = { ALLOWED_ORIGIN: ORIGIN, DB: db };
+  const get = (parade) => worker.fetch(new Request(`https://api.example.test/sightings?parade=${parade}`, { headers: { origin: ORIGIN } }), env);
+  assert.equal((await get(id)).status, 200);
+  assert.equal((await get("nobody")).status, 400);
 });

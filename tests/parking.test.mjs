@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { series } from "./fixtures/build.mjs";
 import { paradeRows, parkingInfo } from "../lib/view-model.mjs";
 
 const EM = String.fromCharCode(0x2014);
@@ -12,33 +13,26 @@ const data = {
     news: { name: 'News <b>"x"</b>', kind: "news", url: "https://example.org/news" },
     tour: { name: "Tourism", kind: "tourism", url: "https://example.org/tour" },
   },
-  parades: [
-    {
-      id: "a", name: "A", city: "Biloxi", counties: ["Harrison"], organiser: null, tags: ["day"],
-      slot: { type: "offset", days: -10 }, usualTime: "13:00", follows: null,
-      route: { status: "none", group: null, note: "" }, years: {},
-    },
-    {
-      id: "b", name: "B", city: "Biloxi", counties: ["Harrison"], organiser: null, tags: ["day"],
-      slot: { type: "offset", days: -9 }, usualTime: "13:00", follows: null,
-      route: { status: "none", group: null, note: "" }, years: {},
-    },
+  organisers: {},
+  events: [
+    series({ id: "a", name: "A", region: "r", place: "Biloxi", slot: { type: "offset", days: -10 }, usualTime: "13:00", tags: ["day"], seasons: {} }),
+    series({ id: "b", name: "B", region: "r", place: "Biloxi", slot: { type: "offset", days: -9 }, usualTime: "13:00", tags: ["day"], seasons: {} }),
   ],
   notices: [],
 };
 const notice = (id, over) => ({
-  id, kind: "closure", year: 2027, parades: ["a"], time: null, text: `Text ${id}.`, sources: ["city"], checked: "2026-11-23", ...over,
+  id, kind: "closure", region: "r", season: "2027", events: ["a"], time: null, text: `Text ${id}.`, sources: ["city"], checked: "2026-11-23", ...over,
 });
-const rowA = () => paradeRows(data, 2027, "2026-11-23").find((r) => r.id === "a");
-const info = (notices, year = 2027) => parkingInfo({ ...data, notices }, rowA(), year);
+const rowA = () => paradeRows(data, "2027", "2026-11-23").find((r) => r.id === "a");
+const info = (notices, season = "2027") => parkingInfo({ ...data, notices }, rowA(), season);
 
 test("no notices at all: empty, no groups", () => {
-  assert.deepEqual(parkingInfo({ ...data, notices: undefined }, rowA(), 2027), { groups: [], empty: true, year: 2027 });
+  assert.deepEqual(parkingInfo({ ...data, notices: undefined }, rowA(), "2027"), { groups: [], empty: true, year: 2027 });
   assert.deepEqual(info([]), { groups: [], empty: true, year: 2027 });
 });
 
 test("a notice for another parade does not count", () => {
-  assert.equal(info([notice("x", { parades: ["b"] })]).empty, true);
+  assert.equal(info([notice("x", { events: ["b"] })]).empty, true);
 });
 
 test("groups come in the order closure, bus, tow, each with its heading", () => {
@@ -75,8 +69,8 @@ test("reported is true only when no source is a city, transit or organiser page"
 
 test("with none for this year, the most recent earlier year is used and marked", () => {
   const r = info([
-    notice("old", { year: 2025 }), notice("recent", { year: 2026 }), notice("recent2", { year: 2026, kind: "bus" }),
-    notice("later", { year: 2028 }),
+    notice("old", { season: "2025" }), notice("recent", { season: "2026" }), notice("recent2", { season: "2026", kind: "bus" }),
+    notice("later", { season: "2028" }),
   ]);
   const closure = r.groups.find((g) => g.kind === "closure");
   assert.deepEqual(closure.items.map((i) => i.text), ["Text recent."]);
@@ -86,8 +80,8 @@ test("with none for this year, the most recent earlier year is used and marked",
 
 test("this year's notices replace last season's, never both; per kind", () => {
   const r = info([
-    notice("now", { year: 2027 }), notice("then", { year: 2026 }),
-    notice("busthen", { year: 2026, kind: "bus" }),
+    notice("now", { season: "2027" }), notice("then", { season: "2026" }),
+    notice("busthen", { season: "2026", kind: "bus" }),
   ]);
   const closure = r.groups.find((g) => g.kind === "closure");
   assert.deepEqual(closure.items.map((i) => [i.text, i.lastSeasonYear]), [["Text now.", null]]);
@@ -96,7 +90,7 @@ test("this year's notices replace last season's, never both; per kind", () => {
 });
 
 test("a future-only notice is not shown", () => {
-  assert.equal(info([notice("later", { year: 2028 })]).empty, true);
+  assert.equal(info([notice("later", { season: "2028" })]).empty, true);
 });
 
 test("several notices of one kind keep their order", () => {
@@ -116,24 +110,24 @@ test("no em dash in any text it makes", () => {
 
 test("a news-only newest season also shows the newest older city, transit or organiser notice", () => {
   const r = info([
-    notice("n26", { year: 2026, sources: ["news"] }),
-    notice("c24", { year: 2024, sources: ["city"] }),
-    notice("c23", { year: 2023, sources: ["city"] }),
-    notice("n25", { year: 2025, sources: ["news"] }),
+    notice("n26", { season: "2026", sources: ["news"] }),
+    notice("c24", { season: "2024", sources: ["city"] }),
+    notice("c23", { season: "2023", sources: ["city"] }),
+    notice("n25", { season: "2025", sources: ["news"] }),
   ]);
   const items = r.groups.find((g) => g.kind === "closure").items;
   assert.deepEqual(items.map((i) => [i.text, i.lastSeasonYear, i.reported]), [["Text n26.", 2026, true], ["Text c24.", 2024, false]]);
 });
 
 test("a newest season with a city notice shows nothing older", () => {
-  const r = info([notice("c26", { year: 2026 }), notice("n26", { year: 2026, sources: ["news"] }), notice("c24", { year: 2024 })]);
+  const r = info([notice("c26", { season: "2026" }), notice("n26", { season: "2026", sources: ["news"] }), notice("c24", { season: "2024" })]);
   assert.deepEqual(r.groups[0].items.map((i) => i.text), ["Text c26.", "Text n26."]);
 });
 
 test("a notice for a later season than the one asked for is not shown", () => {
-  assert.equal(info([notice("later", { year: 2028 })]).empty, true);
+  assert.equal(info([notice("later", { season: "2028" })]).empty, true);
 });
 
 test("the result carries the season year asked for", () => {
-  assert.equal(info([], 2026).year, 2026);
+  assert.equal(info([], "2026").year, 2026);
 });

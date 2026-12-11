@@ -1,4 +1,4 @@
-# The source watcher, once a week: reads every source page in data/parades.json and keeps one issue
+# The source watcher, once a week: reads every source page in the data and keeps one issue
 # (label source-watch) up to date with what changed, which dates and times differ from the data,
 # and which pages could not be read. The last run's reading rides in a hidden comment in the issue
 # body, so nothing is cached or committed. Uses the built-in token only.

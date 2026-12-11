@@ -1,8 +1,8 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
-import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo } from "./lib/view-model.mjs";
+import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
 import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, seenHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, SUBMIT_FIELDS } from "./lib/report.mjs";
-import { paradeIcs, icsFileName } from "./lib/ics.mjs";
+import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { chooseRegion, regionById, pickable, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, previewNoteSafe, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload } from "./lib/offline.mjs";
@@ -12,11 +12,15 @@ import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, fetchCrowd, postCrowd, withoutYours, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
 import { fetchParking, reportParking, ageParking } from "./lib/parking-reports.mjs";
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
+import { currentSeason } from "./lib/occurrences.mjs";
+import { planClock, shouldRerender } from "./lib/clock.mjs";
+import { withStatus, planStatusPoll, statusWanted, statusSig, statusLine, shouldRedrawStatus, hidesSightings } from "./lib/status.mjs";
+import { fetchStatuses } from "./status.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
 const notices = document.getElementById("notices");
-const state = { region: null, regions: [], index: {}, drive: null, data: null, routes: null, config: null, build: null, flags: {}, on: makeOn({}), year: 0, today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
+const state = { region: null, regions: [], index: {}, drive: null, data: null, routes: null, config: null, build: null, flags: {}, on: makeOn({}), season: "", today: "", rows: [], statuses: {}, filters: { city: null, tags: [], showPast: false } };
 let current = null;
 let shownParking = null; // the parking info of the parade page on show
 let mapHandle = null; // the map on the page now, if any
@@ -54,35 +58,38 @@ const getJson = async (p) => {
   return res.json();
 };
 
-// What every region shares: the list of regions, the site config, the build.
+// What every region shares: the list of regions, the edition, the build.
 async function load() {
   let list;
-  [list, state.config, state.build] = await Promise.all(["data/regions.json", "data/site.json", "build.json"].map(getJson));
+  [list, state.config, state.build] = await Promise.all(["data/regions.json", "data/edition.json", "build.json"].map(getJson));
   // Flags: the build's, plus any this device turned on for itself. Page code asks state.on("<name>").
   let storage = null;
   try { storage = localStorage; } catch { /* storage blocked: the build's flags only */ }
-  state.flags = effectiveFlags(state.build.flags ?? {}, readDeviceFlags(storage));
+  state.flags = effectiveFlags(state.build.flags ?? {}, readDeviceFlags(storage, state.config.storagePrefix));
   state.on = makeOn(state.flags);
   state.regions = list.regions;
   state.index = list.index;
   state.today = todayIn(state.config.timeZone);
 }
 
-// One region's data: its parades, routes, drive times and drawn closures (lib/region-split.mjs).
+// One region's data: its series, routes, drive times and drawn closures (lib/region-split.mjs).
 // The worker is told to keep this region's files on the phone (sw.js).
 async function loadRegion(id) {
   const dir = `data/r/${id}/`;
-  const [data, routes] = await Promise.all([getJson(dir + "parades.json"), getJson(dir + "routes.json")]);
+  const [data, routes] = await Promise.all([getJson(dir + "events.json"), getJson(dir + "routes.json")]);
   // Drive times are optional: without the file the drive line is left out.
   const drive = await fetch(dir + "drive-times.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   // Drawn closures are optional too: without the file the closures stay in words.
   const closures = await fetch(dir + "closures.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   Object.assign(state, { region: id, data, routes, drive, closures });
-  state.year = currentSeasonYear(state.data, state.today);
-  state.rows = paradeRows(state.data, state.year, state.today);
+  state.season = currentSeason(state.data.events, state.today);
+  state.rows = paradeRows(state.data, state.season, state.today);
+  state.notRolling = notRolling(state.data, state.season);
   state.filters = { city: null, tags: [], showPast: false };
+  state.statuses = {};
   save(REGION_KEY, id);
   keepRegion(id);
+  armStatus();
 }
 
 function keepRegion(id) {
@@ -91,13 +98,17 @@ function keepRegion(id) {
   } catch { /* no worker: nothing is kept for offline */ }
 }
 
+// The rows as shown: with today's same-day statuses added when the flag is on (lib/status.mjs).
+const shownRows = () => (state.on("status") ? withStatus(state.rows, state.statuses, Date.now()) : state.rows);
+
 const regionHasMap = () => regionById(state.regions, state.region)?.map === true;
 
 // `filtersOpen`: keep the filter panel open while the person is choosing.
 function listHtml(filtersOpen = false) {
-  const rows = filterRows(state.rows, state.filters);
+  const all = shownRows();
+  const rows = filterRows(all, state.filters);
   const region = regionById(state.regions, state.region);
-  return listView({ rows, all: state.rows, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.year, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1 });
+  return listView({ rows, all, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.season, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1, notRolling: state.notRolling });
 }
 
 // The tab for the screen on show is marked as the current page.
@@ -213,42 +224,43 @@ function render() {
   let feature = null;
   let sightingsHtml = "";
   if (route.view === "about") {
-    const counts = { total: state.rows.length };
-    for (const k of ["confirmed", "expected"]) counts[k] = state.rows.filter((r) => r.status === k).length;
-    html = aboutView({ config: state.config, build: state.build, counts, year: state.year, region: regionById(state.regions, state.region), regions: pickable(state.regions) });
+    const counts = aboutCounts(state.rows);
+    html = aboutView({ config: state.config, build: state.build, counts, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions) });
   } else if (route.view === "first-time") {
-    html = firstTimerView({ posted: postedByCity(state.data, state.year), year: state.year });
+    html = firstTimerView({ posted: postedByCity(state.data, state.season), year: state.season });
   } else if (route.view === "bingo") {
     html = bingoView({ card: readCard(readSaved(BINGO_KEY)) });
   } else if (route.view === "parked") {
     html = parkedHtml();
   } else if (route.view === "today") {
-    html = todayView({ day: dayInfo(state.rows, state.today), nowMinutes: minutesNow(state.config.timeZone), next: state.rows.find((r) => r.daysAway > 0) ?? null });
+    html = todayView({ day: dayInfo(shownRows(), state.today), nowMinutes: minutesNow(state.config.timeZone), next: nextParade(state.rows, 1) });
   } else if (route.view === "day") {
     const day = dayInfo(state.rows, route.date);
     html = dayView({ day, config: state.config, pairBlock: dayPairBlock(day, route.pair) });
   } else if (route.view === "parade") {
-    row = state.rows.find((r) => r.id === route.id) ?? null;
+    // A series not rolling this season still has its page, which says why.
+    const rows = shownRows();
+    row = pageRow(rows, route.id) ?? state.notRolling.find((r) => r.id === route.id) ?? null;
     if (row) {
       current = row;
       feature = state.routes[row.routeGroup] ?? null;
       const withMap = feature !== null && regionHasMap(); // a build without the map file shows routes in words
-      const parking = parkingInfo(state.data, row, state.year, state.closures);
+      const parking = parkingInfo(state.data, row, state.season, state.closures);
       shownParking = parking;
       sightingsHtml = feature ? sightingsBlock(row, feature, route.seen) : "";
       html = paradeView({
-        row, routeInfo: routeInfo(row, feature, state.year, { hasMap: withMap, parking }), config: state.config, spot: route.spot,
+        row, routeInfo: routeInfo(row, feature, state.season, { hasMap: withMap, parking }), config: state.config, spot: route.spot,
         mapLegend: withMap ? mapLegend(feature, { closures: parking.closures != null }) : null,
-        parking, rules: rulesInfo(state.data, row, state.year), hasRings: withMap,
-        krewe: kreweCardInfo(state.data, row, state.year), places: placesInfo(state.data, row, state.year),
-        dayOthers: (dayCounts(state.rows)[row.date] ?? 1) - 1, sightings: sightingsHtml,
+        parking, rules: rulesInfo(state.data, row, state.season), hasRings: withMap,
+        krewe: kreweCardInfo(state.data, row, state.season), places: placesInfo(state.data, row, state.season),
+        dayOthers: othersOnDay(rows, row), sightings: sightingsHtml,
         parkLive: feature && crowdOn(row) ? parkingLive({ canReport: true, spots: parkFor(row).list, note: parkFor(row).note }) : "",
       });
     } else {
       html = notFoundView();
     }
   } else if (route.view === "sign") {
-    row = state.rows.find((r) => r.id === route.id) ?? null;
+    row = signRow(state.rows, route.id);
     const f = row ? state.routes[row.routeGroup] : null;
     if (row && f) {
       const p = f.properties;
@@ -263,7 +275,7 @@ function render() {
   } else if (route.view === "admin") {
     html = '<div id="admin-root"><h1>Admin</h1><p>Opening the admin screen...</p></div>';
   } else if (route.view === "fix") {
-    row = reportAddress(state.config) ? state.rows.find((r) => r.id === route.id) ?? null : null;
+    row = reportAddress(state.config) ? state.rows.find((r) => r.id === route.id) ?? state.notRolling.find((r) => r.id === route.id) ?? null : null;
     if (row) {
       fixUi = { row, form: route.form ?? "fix", draft: nextDraft ?? {}, errors: {}, status: null, busy: false, checkFailed: false };
       html = fixHtml();
@@ -289,6 +301,7 @@ function render() {
   if (row && route.view === "fix") mountCheck();
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();
   if (route.view === "admin") mountAdminScreen(turn);
+  statusDrawn = statusSig(state.statuses, Date.now());
 }
 
 // The admin screen is its own module (admin/app.mjs), fetched only when #/admin is opened.
@@ -688,8 +701,10 @@ function parkedOn(feature) {
 
 // The crowd's sightings for this parade (never kept on the phone), and the words for a failed ask.
 const crowdFor = (row) => (crowd.parade === row.id ? crowd : { list: [], note: "" });
+// Sightings only on the day of a run that rolls: never on a cancelled or postponed one.
+const canSee = (row) => row.rolling === true && row.date === state.today && !hidesSightings(row);
 // The backend is asked only when one is set, on the parade's date.
-const crowdOn = (row) => Boolean(state.config.live) && row.date === state.today;
+const crowdOn = (row) => Boolean(state.config.live) && canSee(row);
 
 function sightingItems(row, feature) {
   const now = Date.now();
@@ -705,7 +720,7 @@ function sightingsBlock(row, feature, seen) {
     if (got.old) note = "That text link is more than 6 hours old, so it is not shown or kept.";
     else if (got.sighting) keepSightingFor(row.id, got.sighting);
   }
-  return sightingsView({ items: sightingItems(row, feature), canSee: row.date === state.today, note, crowdNote: crowdFor(row).note, shared: crowdOn(row) });
+  return sightingsView({ items: sightingItems(row, feature), canSee: canSee(row), note, crowdNote: crowdFor(row).note, shared: crowdOn(row) });
 }
 
 function mapSightings(row, feature) {
@@ -722,7 +737,7 @@ function refreshSightings() {
   if (!current || !list) return;
   const feature = state.routes[current.routeGroup];
   if (!feature) return;
-  list.innerHTML = sightingsList({ items: sightingItems(current, feature), canSee: current.date === state.today, crowdNote: crowdFor(current).note });
+  list.innerHTML = sightingsList({ items: sightingItems(current, feature), canSee: canSee(current), crowdNote: crowdFor(current).note });
   mapHandle?.setSightings?.(mapSightings(current, feature));
 }
 
@@ -847,6 +862,75 @@ function showUpdateBar() {
   if (!notices.querySelector("[data-action='reload']")) addNotice(updateBarView());
 }
 
+// A page left open keeps up with the clock: on resume, every 15 minutes while it is in front, and
+// at midnight where the parades are. When the day or the season has changed the rows are
+// recomputed and the screen redrawn, unless a form or the admin screen is open. Each run also
+// asks again whether a newer version is waiting.
+let clockInterval = 0;
+let clockMidnight = 0;
+
+function armClock() {
+  clearInterval(clockInterval);
+  clearTimeout(clockMidnight);
+  const plan = planClock({ timeZone: state.config.timeZone, now: Date.now(), visible: document.visibilityState === "visible" });
+  clockInterval = plan.intervalMs ? setInterval(refreshClock, plan.intervalMs) : 0;
+  // A second past midnight, so a timer that fires a hair early still finds the new day.
+  clockMidnight = setTimeout(refreshClock, plan.midnightMs + 1000);
+}
+
+function refreshClock() {
+  if (!state.config) return;
+  checkForUpdate();
+  const before = { today: state.today, season: state.season };
+  state.today = todayIn(state.config.timeZone);
+  if (state.today !== before.today && state.data) {
+    state.season = currentSeason(state.data.events, state.today);
+    state.rows = paradeRows(state.data, state.season, state.today);
+    state.notRolling = notRolling(state.data, state.season);
+    state.statuses = {};
+    armStatus();
+  }
+  const after = { today: state.today, season: state.season };
+  if (shouldRerender({ before, after, view: parseHash(location.hash).view, busy: fixUi?.busy === true })) render();
+  armClock();
+}
+
+// Same-day statuses (flag "status"): asked for on open, on resume and every 10 minutes while the page
+// is in front, on a timer of its own. Kept in memory only. A change in what a line says draws the
+// list, Today or parade screen again (never over a form); a change of age alone is written in place.
+let statusTimer = 0;
+let statusDrawn = "";
+
+const wantsStatus = () => statusWanted({ flagOn: state.on("status"), live: state.config?.live, rows: state.rows, today: state.today });
+
+function armStatus() {
+  clearInterval(statusTimer);
+  statusTimer = 0;
+  if (!state.config || !wantsStatus()) return;
+  const plan = planStatusPoll({ visible: document.visibilityState === "visible" });
+  if (plan.intervalMs) statusTimer = setInterval(pollStatuses, plan.intervalMs);
+  if (plan.fetchNow) pollStatuses();
+}
+
+async function pollStatuses() {
+  if (!wantsStatus() || document.visibilityState === "hidden" || navigator.onLine === false) return;
+  const asked = { region: state.region, date: state.today };
+  const got = await fetchStatuses({ live: state.config.live, ...asked });
+  if (got.statuses === null || asked.region !== state.region || asked.date !== state.today) return;
+  state.statuses = got.statuses;
+  const now = Date.now();
+  if (shouldRedrawStatus({ before: statusDrawn, after: statusSig(state.statuses, now), view: parseHash(location.hash).view, busy: fixUi?.busy === true })) {
+    const y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+    return;
+  }
+  app.querySelectorAll("[data-live-status]").forEach((el) => {
+    const line = statusLine(state.statuses[el.dataset.liveStatus], now);
+    if (line) el.textContent = line.text; else el.remove();
+  });
+}
+
 async function checkForUpdate() {
   try {
     const res = await fetch("build.json", { cache: "no-store" });
@@ -940,7 +1024,7 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   say("");
   const action = el.dataset.action;
-  if (action === "calendar") download(current);
+  if (action === "calendar") { if (canDownload(current)) download(current); }
   else if (action === "share") share(new URL(paradeHash(current.id), location.href).href, current.name);
   else if (action === "share-spot") shareSpot(current);
   else if (action === "make-sign") makeSign(current);
@@ -973,6 +1057,10 @@ document.addEventListener("submit", (e) => {
 
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && current && crowdTimer && crowdOn(current)) pollCrowd(current); });
 
+document.addEventListener("visibilitychange", () => { if (state.config) { if (document.visibilityState === "visible") refreshClock(); else armClock(); } });
+
+document.addEventListener("visibilitychange", armStatus);
+
 window.addEventListener("hashchange", () => { say(""); if (state.config) render(); });
 
 setUpOffline();
@@ -987,7 +1075,7 @@ darkQuery?.addEventListener?.("change", () => {
 
 // One message whether the data could not be fetched or the first screen could not be drawn:
 // either way there is no list to show.
-load().then(() => { render(); showPreviewNote(); showInstallHint(); showUnsent(); checkForUpdate(); }).catch(() => {
+load().then(() => { render(); showPreviewNote(); showInstallHint(); showUnsent(); refreshClock(); }).catch(() => {
   const p = document.createElement("p");
   p.textContent = "Could not load the parade list. Check your connection and reload.";
   app.replaceChildren(p);

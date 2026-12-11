@@ -14,10 +14,10 @@ Once the page and its report service are live, every parade page will have a "So
 
 You do not need to install anything.
 
-1. Open [`data/parades.json`](data/parades.json) on GitHub and click the pencil to edit. GitHub makes you a copy.
+1. Open the region's folder under [`data/regions/`](data/regions/) on GitHub, open `events.json`, and click the pencil to edit. GitHub makes you a copy.
 2. Find the parade: search the file for its name.
-3. Add or change the season's entry under `years`. [docs/data-format.md](docs/data-format.md#quick-recipes) has the exact shape. Set `status` to `confirmed` only if you read it on the organiser's, city's or transit authority's page, and set `checked` to the day you read it.
-4. If that page is not already in `sources` at the top of the file, add it there.
+3. Add or change the season's entry under `seasons`: its `runs`, usually one. [docs/data-format.md](docs/data-format.md#quick-recipes) has the exact shape. Set `evidence` to `confirmed` only if you read it on the organiser's, city's or transit authority's page, and set `checked` to the day you read it. A parade that moved or was cancelled takes a `state` on its run; the same page says how.
+4. If that page is not already in the folder's `sources.json`, add it there, with its `publisher` (see [the recipe](docs/data-format.md#quick-recipes)).
 5. Click "Propose changes", then "Create pull request". CI checks the file and shows the result at the bottom of the pull request (on a first pull request, a maintainer may have to start the checks). A maintainer reads it before anything changes.
 
 ## Work on the code

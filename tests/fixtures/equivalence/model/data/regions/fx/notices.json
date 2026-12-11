@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "notices": [
+    {
+      "id": "fx-closure-offset-2027",
+      "kind": "closure",
+      "region": "fx",
+      "season": "2027",
+      "events": ["fx-offset"],
+      "time": "10:30",
+      "text": "The route closes at 10:30 am.",
+      "sources": ["org"],
+      "checked": "2026-12-09"
+    },
+    {
+      "id": "fx-tow-biloxi-2027",
+      "kind": "tow",
+      "region": "fx",
+      "season": "2027",
+      "places": ["Biloxi"],
+      "text": "Cars on the route are towed.",
+      "sources": ["org"],
+      "checked": "2026-12-09"
+    }
+  ]
+}

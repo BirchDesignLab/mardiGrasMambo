@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkManifest, drawnRegions, sha256 } from "../../lib/map-files.mjs";
+import { flat, readModel } from "../../lib/data-files.mjs";
 
 export function parseArgs(argv) {
   const arg = (name) => {
@@ -58,9 +59,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const { commit, dist, maps } = parseArgs(process.argv.slice(2));
     const manifest = JSON.parse(readFileSync(join(root, "data", "map-files.json"), "utf8"));
-    const parades = JSON.parse(readFileSync(join(root, "data", "parades.json"), "utf8"));
+    const data = flat(readModel(root));
     const groups = readdirSync(join(root, "data", "routes")).filter((f) => f.endsWith(".geojson")).map((f) => f.replace(/\.geojson$/, ""));
-    process.exitCode = runPreflight({ dist: resolve(dist), manifest, commit, maps, drawn: drawnRegions(parades, groups) });
+    process.exitCode = runPreflight({ dist: resolve(dist), manifest, commit, maps, drawn: drawnRegions(data, groups) });
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

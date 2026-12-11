@@ -1,7 +1,8 @@
 // Writes route definitions from a source's block ranges (the New Orleans City Council's parade
 // order), traces each one, checks the line against the named blocks (lib/route-checks.mjs) and,
 // with --write, keeps the routes that pass: their definitions go into data/route-defs.json and the
-// parades the source puts on them point at them. A route that fails is reported and stays as words.
+// series the source puts on them point at them (one line each in data/ledger/<season>.jsonl). A route
+// that fails is reported and stays as words.
 // Then run `node scripts/trace-routes.mjs` for the lines, and the boxed-in, sit-down and lots scripts.
 //
 // Needs the region's street extract (scripts/build-street-extract.mjs) and its state file, from
@@ -24,7 +25,8 @@ import { buildLine } from "../lib/route-line.mjs";
 import { defFromBlocks, streetKey } from "../lib/route-from-blocks.mjs";
 import { checkTrace } from "../lib/route-checks.mjs";
 import { slugOf } from "../lib/seed.mjs";
-import { editData } from "../lib/data-edit.mjs";
+import { appendIds, flat, readModel, writeModel } from "../lib/data-files.mjs";
+import { appendLedger, ledgerLine } from "../lib/runs-edit.mjs";
 
 const SOURCE_ID = "nola-council";
 const BRIDGE_METRES = 30;
@@ -37,11 +39,9 @@ const value = (name) => {
 };
 const write = args.includes("--write");
 
-const dataFile = new URL("data/parades.json", root);
-const raw = readFileSync(dataFile, "utf8");
-const crlf = raw.includes("\r\n");
-const text = raw.replace(/\r\n/g, "\n");
-const data = JSON.parse(text);
+const rootPath = fileURLToPath(root);
+const model = readModel(rootPath);
+const data = flat(model);
 const aliases = JSON.parse(readFileSync(new URL("data/aliases.json", root), "utf8")).aliases;
 const defsFile = new URL("data/route-defs.json", root);
 const defs = JSON.parse(readFileSync(defsFile, "utf8"));
@@ -65,7 +65,7 @@ const slug = data.regions[region].slug;
 // The data source the routes were read from: the one with the page's address.
 const sourceId = Object.entries(data.sources).find(([, s]) => s.url === result.url)?.[0];
 if (!sourceId) {
-  console.error(`no source in data/parades.json has the address ${result.url}; run scripts/agree-sources.mjs --write first`);
+  console.error(`no source in the data has the address ${result.url}; run scripts/agree-sources.mjs --write first`);
   process.exit(1);
 }
 const season = data.sources[sourceId].name.match(/\((\d{4})\)/)?.[1] ?? read.slice(0, 4);
@@ -161,17 +161,20 @@ if (!write) {
   process.exit(0);
 }
 
-const next = structuredClone(data);
-const changed = [];
+const at = new Date().toISOString();
+const byId = new Map(data.events.map((e) => [e.id, e]));
+const lines = [];
 for (const [id, group] of linked) {
-  const p = next.parades.find((x) => x.id === id);
-  if (p.route.group === group && p.route.status === "text") continue;
-  p.route = { status: "text", group, note: "" };
-  changed.push(id);
+  const series = byId.get(id);
+  if (series.route.group === group && series.route.status === "text") continue;
+  const from = series.route;
+  series.route = { status: "text", group, note: "" };
+  lines.push(ledgerLine({ at, kind: "series", id, field: "route", from, to: series.route, sources: [sourceId], by: "routes-from-blocks" }));
 }
 for (const [group, def] of Object.entries(passed)) defs.routes[group] = def;
 writeFileSync(defsFile, JSON.stringify(defs, null, 2) + "\n");
-const out = editData(text, next, { routeParadeIds: changed });
-writeFileSync(dataFile, crlf ? out.replace(/\n/g, "\r\n") : out);
-console.log(`\nWrote ${Object.keys(passed).length} routes to data/route-defs.json and pointed ${changed.length} parades at them.`);
+appendIds(model, Object.keys(passed).map((id) => ({ kind: "group", id })), read);
+writeModel(rootPath, model);
+appendLedger(rootPath, season, lines);
+console.log(`\nWrote ${Object.keys(passed).length} routes to data/route-defs.json and pointed ${lines.length} parades at them.`);
 console.log(`Next: node scripts/trace-routes.mjs ${Object.keys(passed).join(" ")}`);

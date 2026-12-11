@@ -4,6 +4,8 @@ import { routeCardSvg, cardFiles, cardLines } from "../lib/card.mjs";
 import { planBuild, BROWSER_LIBS } from "../lib/build-site.mjs";
 import { parseHash, cardHash } from "../lib/links.mjs";
 import { cardView, cardSnippet, paradeView, pageTitle } from "../lib/views.mjs";
+import { flat } from "../lib/data-files.mjs";
+import { edition, model, run, series } from "./fixtures/build.mjs";
 
 const EM = String.fromCharCode(0x2014);
 const feature = (over = {}) => ({
@@ -47,14 +49,27 @@ test("cardLines: a route written in words never claims a published map", () => {
   }
 });
 
-test("cardFiles: one card per parade with a traced route", () => {
-  const parades = { parades: [{ id: "a", name: "A", city: "Biloxi", route: { group: "g" } }, { id: "b", name: "B", city: "Gulfport", route: { group: "none" } }, { id: "c", name: "C", city: "Biloxi" }] };
-  assert.deepEqual(Object.keys(cardFiles({ parades, routeFeatures: { g: feature() }, siteName: "Parade Day" })), ["card/a.svg"]);
+test("cardFiles: one card per series with a traced route", () => {
+  const events = [
+    series({ id: "a", name: "A", place: "Biloxi", route: { status: "text", group: "g", note: "" } }),
+    series({ id: "b", name: "B", place: "Gulfport", route: { status: "text", group: "none", note: "" } }),
+    series({ id: "c", name: "C", place: "Biloxi" }),
+  ];
+  assert.deepEqual(Object.keys(cardFiles({ events, routeFeatures: { g: feature() }, siteName: "Parade Day", season: "2027" })), ["card/a.svg"]);
+});
+
+test("cardFiles: the season's own route wins over the series'", () => {
+  const own = series({ id: "a", place: "Biloxi", seasons: { 2027: { runs: [run()], route: { status: "map-seen", group: "g", note: "" } } } });
+  assert.deepEqual(Object.keys(cardFiles({ events: [own], routeFeatures: { g: feature() }, siteName: "P", season: "2027" })), ["card/a.svg"]);
+  assert.deepEqual(Object.keys(cardFiles({ events: [own], routeFeatures: { g: feature() }, siteName: "P", season: "2026" })), []);
 });
 
 test("cardFiles: each card says what its parade's route was traced from", () => {
-  const parades = { parades: [{ id: "m", name: "M", city: "Biloxi", route: { status: "map-seen", group: "g" } }, { id: "t", name: "T", city: "Biloxi", route: { status: "text", group: "g" } }] };
-  const files = cardFiles({ parades, routeFeatures: { g: feature() }, siteName: "Parade Day" });
+  const events = [
+    series({ id: "m", name: "M", place: "Biloxi", route: { status: "map-seen", group: "g", note: "" } }),
+    series({ id: "t", name: "T", place: "Biloxi", route: { status: "text", group: "g", note: "" } }),
+  ];
+  const files = cardFiles({ events, routeFeatures: { g: feature() }, siteName: "Parade Day", season: "2027" });
   assert.match(files["card/m.svg"], /Traced from the 2026 published map\./);
   assert.match(files["card/t.svg"], /as written in 2026, not from a published map\./);
   assert.doesNotMatch(files["card/t.svg"], /2026 published map/);
@@ -65,9 +80,9 @@ test("planBuild: cards are written but never saved by the phone", () => {
   const { files } = planBuild({
     siteFiles: { "index.html": "<p>{{name}}</p>", "app.css": "", "app.mjs": "", "sw.js": "const P = /*PRECACHE*/;", "manifest.webmanifest": "{}", "icon.svg": "<svg/>" },
     libFiles,
-    parades: { parades: [{ id: "a", name: "A", city: "Biloxi", route: { group: "g" } }] },
+    model: flat(model({ events: [series({ id: "a", name: "A", place: "Biloxi", route: { status: "text", group: "g", note: "" } })] })),
     routeFeatures: { g: feature() },
-    siteConfig: { name: "Parade Day", tagline: "t" },
+    edition: edition({ name: "Parade Day", tagline: "t" }),
     builtIso: "2026-11-24T00:00:00Z",
   });
   assert.ok(files.has("card/a.svg"));

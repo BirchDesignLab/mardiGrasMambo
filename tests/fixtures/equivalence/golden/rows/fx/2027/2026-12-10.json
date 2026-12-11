@@ -1,0 +1,560 @@
+[
+  {
+    "id": "fx-december",
+    "name": "Krewe of December",
+    "city": "Gulfport",
+    "date": "2026-12-05",
+    "time": "17:00",
+    "timeIsUsual": false,
+    "status": "confirmed",
+    "reported": false,
+    "dateText": "Sat, Dec 5, 2026",
+    "shortDateText": "Sat, Dec 5",
+    "isFatTuesday": false,
+    "timeText": "5:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Confirmed",
+    "statusMeaning": "Read on the organiser's or the city's page.",
+    "daysAway": -5,
+    "whenText": "Past",
+    "sourceLinks": [
+      {
+        "name": "Org",
+        "url": "https://example.org/"
+      }
+    ],
+    "checkedText": "Wed, Dec 9, 2026",
+    "checked": "2026-12-09",
+    "sources": [
+      "org"
+    ],
+    "note": null,
+    "fatTuesdayOffset": -66,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": null,
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-date",
+    "name": "Krewe of Date",
+    "city": "Gulfport",
+    "date": "2027-01-09",
+    "time": null,
+    "timeIsUsual": false,
+    "status": "confirmed",
+    "reported": false,
+    "dateText": "Sat, Jan 9, 2027",
+    "shortDateText": "Sat, Jan 9",
+    "isFatTuesday": false,
+    "timeText": "Time not published",
+    "historicTimeText": null,
+    "statusLabel": "Confirmed",
+    "statusMeaning": "Read on the organiser's or the city's page.",
+    "daysAway": 30,
+    "whenText": "In 30 days",
+    "sourceLinks": [
+      {
+        "name": "Org",
+        "url": "https://example.org/"
+      }
+    ],
+    "checkedText": "Wed, Dec 9, 2026",
+    "checked": "2026-12-09",
+    "sources": [
+      "org"
+    ],
+    "note": null,
+    "fatTuesdayOffset": -31,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": null,
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-nth",
+    "name": "Krewe of Nth",
+    "city": "Ocean Springs",
+    "date": "2027-01-16",
+    "time": "13:00",
+    "timeIsUsual": true,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Sat, Jan 16, 2027",
+    "shortDateText": "Sat, Jan 16",
+    "isFatTuesday": false,
+    "timeText": "1:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 37,
+    "whenText": "In 37 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -24,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": {
+      "year": 2026,
+      "dateText": "Sat, Jan 17, 2026",
+      "timeText": "1:00 pm",
+      "statusLabel": "Confirmed",
+      "sourceLinks": [
+        {
+          "name": "Org",
+          "url": "https://example.org/"
+        }
+      ],
+      "checkedText": "Wed, Dec 9, 2026"
+    },
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-after",
+    "name": "Krewe of After",
+    "city": "Ocean Springs",
+    "date": "2027-01-23",
+    "time": null,
+    "timeIsUsual": false,
+    "status": "expected",
+    "reported": true,
+    "dateText": "Sat, Jan 23, 2027",
+    "shortDateText": "Sat, Jan 23",
+    "isFatTuesday": false,
+    "timeText": "Time not published (historically 1:00 pm)",
+    "historicTimeText": "1:00 pm",
+    "statusLabel": "Expected",
+    "statusMeaning": "A news or tourism source gives this date. Not yet confirmed on the organiser's or the city's page.",
+    "daysAway": 44,
+    "whenText": "In 44 days",
+    "sourceLinks": [
+      {
+        "name": "Org",
+        "url": "https://example.org/"
+      }
+    ],
+    "checkedText": "Wed, Dec 9, 2026",
+    "checked": "2026-12-09",
+    "sources": [
+      "org"
+    ],
+    "note": null,
+    "fatTuesdayOffset": -17,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": null,
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-nearest",
+    "name": "Krewe of Nearest",
+    "city": "Gulfport",
+    "date": "2027-01-31",
+    "time": null,
+    "timeIsUsual": false,
+    "status": "expected",
+    "reported": false,
+    "dateText": "Sun, Jan 31, 2027",
+    "shortDateText": "Sun, Jan 31",
+    "isFatTuesday": false,
+    "timeText": "Time not published",
+    "historicTimeText": null,
+    "statusLabel": "Expected",
+    "statusMeaning": "Worked out from this parade's usual slot. Not yet published.",
+    "daysAway": 52,
+    "whenText": "In 52 days",
+    "sourceLinks": [],
+    "checkedText": null,
+    "checked": null,
+    "sources": [],
+    "note": "Expected from this parade's usual slot. Not yet published.",
+    "fatTuesdayOffset": -9,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": null,
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-postponed",
+    "name": "Krewe of Postponed",
+    "city": "Ocean Springs",
+    "date": "2027-02-05",
+    "time": null,
+    "timeIsUsual": false,
+    "status": "confirmed",
+    "reported": false,
+    "dateText": "Fri, Feb 5, 2027",
+    "shortDateText": "Fri, Feb 5",
+    "isFatTuesday": false,
+    "timeText": "Time not published",
+    "historicTimeText": null,
+    "statusLabel": "Confirmed",
+    "statusMeaning": "Read on the organiser's or the city's page.",
+    "daysAway": 57,
+    "whenText": "In 57 days",
+    "sourceLinks": [
+      {
+        "name": "Org",
+        "url": "https://example.org/"
+      }
+    ],
+    "checkedText": "Wed, Dec 9, 2026",
+    "checked": "2026-12-09",
+    "sources": [
+      "org"
+    ],
+    "note": null,
+    "fatTuesdayOffset": -4,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": null,
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-offset",
+    "name": "Krewe of Offset",
+    "city": "Biloxi",
+    "date": "2027-02-06",
+    "time": "12:00",
+    "timeIsUsual": false,
+    "status": "confirmed",
+    "reported": false,
+    "dateText": "Sat, Feb 6, 2027",
+    "shortDateText": "Sat, Feb 6",
+    "isFatTuesday": false,
+    "timeText": "12:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Confirmed",
+    "statusMeaning": "Read on the organiser's or the city's page.",
+    "daysAway": 58,
+    "whenText": "In 58 days",
+    "sourceLinks": [
+      {
+        "name": "Org",
+        "url": "https://example.org/"
+      }
+    ],
+    "checkedText": "Wed, Dec 9, 2026",
+    "checked": "2026-12-09",
+    "sources": [
+      "org"
+    ],
+    "note": null,
+    "fatTuesdayOffset": -3,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": "Krewe One",
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [
+      {
+        "id": "fx-follows",
+        "name": "Krewe of Followers"
+      }
+    ],
+    "lastSeason": null,
+    "routeGroup": "fx-route",
+    "routeStatus": "map-seen",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-follows",
+    "name": "Krewe of Followers",
+    "city": "Biloxi",
+    "date": "2027-02-06",
+    "time": "14:30",
+    "timeIsUsual": false,
+    "status": "confirmed",
+    "reported": false,
+    "dateText": "Sat, Feb 6, 2027",
+    "shortDateText": "Sat, Feb 6",
+    "isFatTuesday": false,
+    "timeText": "2:30 pm",
+    "historicTimeText": null,
+    "statusLabel": "Confirmed",
+    "statusMeaning": "Read on the organiser's or the city's page.",
+    "daysAway": 58,
+    "whenText": "In 58 days",
+    "sourceLinks": [
+      {
+        "name": "Org",
+        "url": "https://example.org/"
+      }
+    ],
+    "checkedText": "Wed, Dec 9, 2026",
+    "checked": "2026-12-09",
+    "sources": [
+      "org"
+    ],
+    "note": null,
+    "fatTuesdayOffset": -3,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": {
+      "id": "fx-offset",
+      "name": "Krewe of Offset"
+    },
+    "followedBy": [],
+    "lastSeason": null,
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-two",
+    "name": "Krewe of Two Runs",
+    "city": "Biloxi",
+    "date": "2027-02-06",
+    "time": "18:00",
+    "timeIsUsual": false,
+    "status": "confirmed",
+    "reported": false,
+    "dateText": "Sat, Feb 6, 2027",
+    "shortDateText": "Sat, Feb 6",
+    "isFatTuesday": false,
+    "timeText": "6:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Confirmed",
+    "statusMeaning": "Read on the organiser's or the city's page.",
+    "daysAway": 58,
+    "whenText": "In 58 days",
+    "sourceLinks": [
+      {
+        "name": "Org",
+        "url": "https://example.org/"
+      }
+    ],
+    "checkedText": "Wed, Dec 9, 2026",
+    "checked": "2026-12-09",
+    "sources": [
+      "org"
+    ],
+    "note": null,
+    "fatTuesdayOffset": -3,
+    "tags": [
+      "night"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": null,
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-moved",
+    "name": "Krewe of Moved",
+    "city": "Gulfport",
+    "date": "2027-02-07",
+    "time": "13:00",
+    "timeIsUsual": false,
+    "status": "confirmed",
+    "reported": false,
+    "dateText": "Sun, Feb 7, 2027",
+    "shortDateText": "Sun, Feb 7",
+    "isFatTuesday": false,
+    "timeText": "1:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Confirmed",
+    "statusMeaning": "Read on the organiser's or the city's page.",
+    "daysAway": 59,
+    "whenText": "In 59 days",
+    "sourceLinks": [
+      {
+        "name": "Org",
+        "url": "https://example.org/"
+      }
+    ],
+    "checkedText": "Wed, Dec 9, 2026",
+    "checked": "2026-12-09",
+    "sources": [
+      "org"
+    ],
+    "note": null,
+    "fatTuesdayOffset": -2,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": null,
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-cancelled",
+    "name": "Krewe of Cancelled",
+    "city": "Biloxi",
+    "date": "2027-02-09",
+    "time": "11:00",
+    "timeIsUsual": false,
+    "status": "confirmed",
+    "reported": false,
+    "dateText": "Tue, Feb 9, 2027",
+    "shortDateText": "Tue, Feb 9",
+    "isFatTuesday": true,
+    "timeText": "11:00 am",
+    "historicTimeText": null,
+    "statusLabel": "Confirmed",
+    "statusMeaning": "Read on the organiser's or the city's page.",
+    "daysAway": 61,
+    "whenText": "In 61 days",
+    "sourceLinks": [
+      {
+        "name": "Org",
+        "url": "https://example.org/"
+      }
+    ],
+    "checkedText": "Wed, Dec 9, 2026",
+    "checked": "2026-12-09",
+    "sources": [
+      "org"
+    ],
+    "note": null,
+    "fatTuesdayOffset": 0,
+    "tags": [
+      "day"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": null,
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  },
+  {
+    "id": "fx-two",
+    "name": "Krewe of Two Runs",
+    "city": "Biloxi",
+    "date": "2027-02-13",
+    "time": "12:00",
+    "timeIsUsual": false,
+    "status": "confirmed",
+    "reported": false,
+    "dateText": "Sat, Feb 13, 2027",
+    "shortDateText": "Sat, Feb 13",
+    "isFatTuesday": false,
+    "timeText": "12:00 pm",
+    "historicTimeText": null,
+    "statusLabel": "Confirmed",
+    "statusMeaning": "Read on the organiser's or the city's page.",
+    "daysAway": 65,
+    "whenText": "In 65 days",
+    "sourceLinks": [
+      {
+        "name": "Org",
+        "url": "https://example.org/"
+      }
+    ],
+    "checkedText": "Wed, Dec 9, 2026",
+    "checked": "2026-12-09",
+    "sources": [
+      "org"
+    ],
+    "note": null,
+    "fatTuesdayOffset": 4,
+    "tags": [
+      "night"
+    ],
+    "counties": [
+      "A"
+    ],
+    "organiser": null,
+    "region": "fx",
+    "rollsBehind": null,
+    "followedBy": [],
+    "lastSeason": null,
+    "routeGroup": null,
+    "routeStatus": "none",
+    "routeNote": ""
+  }
+]

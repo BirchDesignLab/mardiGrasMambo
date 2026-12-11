@@ -28,6 +28,6 @@
   ],
   "triggers": { "crons": ["17 * * * *"] },
   // The backend's own address, on the same domain as the page. Set `live` and `corrections` in
-  // data/site.json to it once deployed.
+  // data/edition.json to it once deployed.
   "routes": [{ "pattern": "api.mardigrasmambo.app", "custom_domain": true }]
 }

@@ -9,7 +9,7 @@ import { memoryStore } from "../worker/src/store.mjs";
 
 const ORIGIN = "https://parade.example.test";
 const NOW = Date.UTC(2027, 0, 2, 20, 0, 0);
-const DATA = { timeZone: "America/Chicago", box: null, parades: { "os-night": ["2027-01-02"] } };
+const RULES = { timeZone: "America/Chicago", box: null, groups: {}, was: {}, events: { "os-night": { id: "os-night", calendar: "carnival", slot: { type: "date", month: 1, day: 2 }, route: { group: null }, retired: null, seasons: {} } } };
 const okLimiter = { limit: async () => ({ success: true }) };
 const env = (extra = {}) => ({ ALLOWED_ORIGIN: ORIGIN, ADMIN_LIMIT: okLimiter, ...extra });
 
@@ -29,7 +29,7 @@ async function setup() {
     if (body !== undefined) headers["content-type"] = "application/json";
     if (raw !== undefined) headers["content-type"] = type;
     const req = new Request(`https://api.example.test${path}`, { method, headers, body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined) });
-    return handleAdmin(req, e ?? env(), { store, data: DATA, now: () => NOW });
+    return handleAdmin(req, e ?? env(), { store, rules: RULES, now: () => NOW });
   };
   return { store, keys, call };
 }
@@ -103,7 +103,7 @@ test("admin routes: fail closed without the store or the limiter, and when busy"
   const busy = { limit: async () => ({ success: false }) };
   assert.equal((await call("GET", "/admin/me", { key: keys.owner.key, env: env({ ADMIN_LIMIT: busy }) })).status, 429);
   const req = new Request("https://api.example.test/admin/me", { headers: { authorization: `Bearer ${keys.owner.key}` } });
-  assert.equal((await handleAdmin(req, env(), { store: null, data: DATA })).status, 503);
+  assert.equal((await handleAdmin(req, env(), { store: null, rules: RULES })).status, 503);
 });
 
 test("notes: sent twice, kept once; bad ones named; qa sees only its own", async () => {
@@ -175,6 +175,8 @@ import { adminView, noteFormHtml, notesListHtml, outboxHtml, keysHtml, paradeOpt
 import { buildReport } from "../lib/admin-report.mjs";
 import { ADMIN_LIBS, BROWSER_LIBS, planBuild, isExtra } from "../lib/build-site.mjs";
 import { parseHash } from "../lib/links.mjs";
+import { fileURLToPath } from "node:url";
+import { flat, readModel } from "../lib/data-files.mjs";
 
 const ROWS = [
   { id: "later", name: "Later Parade", city: "Biloxi", date: "2027-02-01" },
@@ -232,9 +234,8 @@ test("build: the admin screen goes under admin/, saved with the extras, never in
   assert.ok(isExtra("admin/app.mjs"));
   const libFiles = Object.fromEntries([...BROWSER_LIBS, ...ADMIN_LIBS].map((n) => [n, readFileSync(new URL(`../lib/${n}`, import.meta.url), "utf8")]));
   const siteFiles = Object.fromEntries(["index.html", "app.css", "app.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg"].map((n) => [n, readFileSync(new URL(`../site/${n}`, import.meta.url), "utf8")]));
-  const parades = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
-  const site = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
-  const { files } = planBuild({ siteFiles, libFiles, parades, routeFeatures: {}, siteConfig: site, builtIso: "2026-12-10T12:00:00.000Z" });
+  const model = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
+  const { files } = planBuild({ siteFiles, libFiles, model, routeFeatures: {}, edition: model.edition, builtIso: "2026-12-10T12:00:00.000Z" });
   for (const p of ["admin/app.mjs", ...ADMIN_LIBS.map((n) => `admin/lib/${n}`)]) assert.ok(files.has(p), p);
   const sw = files.get("sw.js");
   const precache = JSON.parse(/const PRECACHE = (.*);/.exec(sw)[1]);

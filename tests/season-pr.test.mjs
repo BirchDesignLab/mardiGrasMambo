@@ -1,45 +1,58 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { keepSeasonsFrom, dataChanges, checkedOnly, confirmedCount, newParadeCandidates, prBody, shouldOpen, ledgerLines, MARKER } from "../lib/season-pr.mjs";
-import { resolveSlot } from "../lib/carnival.mjs";
+import { keepSeasonsFrom, dataChanges, checkedOnly, confirmedCount, newParadeCandidates, prBody, stateWords, shouldOpen, MARKER } from "../lib/season-pr.mjs";
+import { agree } from "../lib/agree.mjs";
+import { flat } from "../lib/data-files.mjs";
+import { slotDate, withRuns, writtenRuns } from "../lib/occurrences.mjs";
 import { buildIndex } from "../lib/parsers/match.mjs";
+import { model, region, run as builtRun, series, source } from "./fixtures/build.mjs";
 
 const SLOT = { type: "offset", days: -3 };
-const DAY = resolveSlot(SLOT, 2027);
+const DAY = slotDate({ slot: SLOT, calendar: "carnival" }, "2027");
+const run = (over = {}) => builtRun({ date: DAY, time: null, evidence: "reported", sources: ["news-2027"], checked: "2026-12-01", ...over });
 
 function fixture() {
-  return {
-    version: 1,
-    regions: { "ms-coast": { name: "Coast" } },
-    sources: { "news-2027": { name: "A news list", kind: "news", url: "https://news.example/list" } },
-    parades: [
-      { id: "neptune", name: "Krewe of Neptune parade", region: "ms-coast", city: "Biloxi", slot: SLOT, usualTime: "18:00", years: { 2027: { date: DAY, time: null, status: "reported", sources: ["news-2027"], checked: "2026-12-01" } } },
-      { id: "gemini", name: "Krewe of Gemini parade", region: "ms-coast", city: "Gulfport", slot: SLOT, usualTime: "13:00", years: {} },
+  return model({
+    regions: [region({ id: "ms-coast", slug: "coast" })],
+    sources: { "news-2027": source({ name: "A news list", kind: "news", url: "https://news.example/list" }) },
+    events: [
+      series({ id: "neptune", name: "Krewe of Neptune parade", region: "ms-coast", place: "Biloxi", slot: SLOT, usualTime: "18:00", seasons: { 2027: { runs: [run()] } } }),
+      series({ id: "gemini", name: "Krewe of Gemini parade", region: "ms-coast", place: "Gulfport", slot: SLOT, usualTime: "13:00", seasons: {} }),
     ],
-  };
+  });
 }
+const events = (m) => m.regions["ms-coast"].events;
+// Sets fields on the first 2027 run of a series, or replaces that season's runs.
+const patch = (m, index, fields) => {
+  const runs = writtenRuns(events(m)[index], "2027");
+  Object.assign(runs[0], fields);
+  events(m)[index] = withRuns(events(m)[index], "2027", runs);
+};
+const setRuns = (m, index, runList) => { events(m)[index] = withRuns(events(m)[index], "2027", runList); };
+const NO_CHANGES = { entries: [], newParades: [], newSources: [] };
 
 test("keepSeasonsFrom drops readings for seasons already over, keeps failed sources as they are", () => {
   const results = [
     { id: "a", state: "read", candidates: [{ name: "x", date: "2026-02-14" }, { name: "y", date: "2026-12-30" }, { name: "z", date: null }] },
     { id: "b", state: "failed", why: "timed out" },
   ];
-  const kept = keepSeasonsFrom(results, 2027);
+  const kept = keepSeasonsFrom(results, "2027");
   assert.deepEqual(kept[0].candidates.map((c) => c.name), ["y", "z"]);
   assert.equal(kept[1].state, "failed");
   assert.equal(results[0].candidates.length, 3, "input untouched");
 });
 
-test("dataChanges lists each changed field with the sources the entry now cites", () => {
+test("dataChanges lists each changed run field with the sources the run now cites", () => {
   const before = fixture();
   const after = structuredClone(before);
-  after.sources["city-2027"] = { name: "City page", kind: "city", url: "https://city.example/parades" };
-  Object.assign(after.parades[0].years[2027], { time: "18:30", status: "confirmed", sources: ["city-2027", "news-2027"], checked: "2026-12-10" });
-  after.parades[1].years[2027] = { date: DAY, time: null, status: "confirmed", sources: ["city-2027"], checked: "2026-12-10" };
+  after.regions["ms-coast"].sources["city-2027"] = source({ name: "City page", kind: "city", url: "https://city.example/parades" });
+  patch(after, 0, { time: "18:30", evidence: "confirmed", sources: ["city-2027", "news-2027"], checked: "2026-12-10" });
+  setRuns(after, 1, [run({ evidence: "confirmed", sources: ["city-2027"], checked: "2026-12-10" })]);
   const c = dataChanges(before, after);
   assert.equal(c.entries.length, 2);
   const nep = c.entries.find((e) => e.id === "neptune");
-  assert.deepEqual(nep.fields.map((f) => f.field), ["time", "status", "sources", "checked"]);
+  assert.equal(nep.season, "2027");
+  assert.deepEqual(nep.fields.map((f) => f.field), ["time", "evidence", "sources", "checked"]);
   assert.deepEqual(nep.fields[0], { field: "time", old: "none", new: "18:30", from: null, to: "18:30" });
   assert.equal(nep.sources[0].url, "https://city.example/parades");
   assert.equal(c.entries.find((e) => e.id === "gemini").added, true);
@@ -47,28 +60,50 @@ test("dataChanges lists each changed field with the sources the entry now cites"
   assert.deepEqual(c.newParades, []);
 });
 
+test("dataChanges compares every run field, a state included, and lists new series", () => {
+  const before = fixture();
+  const after = structuredClone(before);
+  patch(after, 0, { state: "cancelled", note: "Called off." });
+  events(after).push(series({ id: "luna", name: "Luna parade", region: "ms-coast", place: "Biloxi", seasons: {} }));
+  const c = dataChanges(before, after);
+  assert.deepEqual(c.entries[0].fields.map((f) => [f.field, f.old, f.new]), [["state", "none", "cancelled"], ["note", "none", "Called off."]]);
+  assert.deepEqual(c.newParades, [{ id: "luna", name: "Luna parade" }]);
+});
+
 test("checkedOnly picks entries where only the checked day moved", () => {
   const before = fixture();
   const after = structuredClone(before);
-  after.parades[0].years[2027].checked = "2026-12-10";
+  patch(after, 0, { checked: "2026-12-10" });
   const [e] = dataChanges(before, after).entries;
   assert.equal(checkedOnly(e), true);
 });
 
-test("confirmedCount counts the season, slot-only parades as not confirmed", () => {
-  const data = fixture();
-  assert.deepEqual(confirmedCount(data, 2027).confirmed, 0);
-  data.parades[0].years[2027].status = "confirmed";
-  data.parades[1].years[2027] = { date: DAY, time: null, status: "confirmed", sources: ["news-2027"], checked: "2026-12-10" };
-  const c = confirmedCount(data, 2027);
+test("confirmedCount counts the season through its occurrences, slot-only series as not confirmed", () => {
+  const m = fixture();
+  assert.deepEqual(confirmedCount(m, "2027").confirmed, 0);
+  assert.equal(confirmedCount(m, "2027").total, 2);
+  patch(m, 0, { evidence: "confirmed" });
+  setRuns(m, 1, [run({ evidence: "confirmed", checked: "2026-12-10" })]);
+  const c = confirmedCount(m, "2027");
   assert.equal(c.confirmed, 2);
-  assert.match(prBody({ read: "2026-12-10", year: 2027, changes: { entries: [], newParades: [], newSources: [] }, confirmed: c }), /Every parade this season is confirmed\./);
+  assert.match(prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed: c }), /Every parade this season is confirmed\./);
+});
+
+test("confirmedCount counts rolling runs only: cancelled, postponed and not-held runs are not parades this season", () => {
+  const m = fixture();
+  setRuns(m, 0, [run({ evidence: "confirmed", state: "cancelled" })]);
+  setRuns(m, 1, [run({ date: null, evidence: "confirmed", state: "not-held" })]);
+  const c = confirmedCount(m, "2027");
+  assert.deepEqual([c.total, c.confirmed, c.open.length], [0, 0, 0]);
+  setRuns(m, 1, [run({ evidence: "confirmed" })]);
+  assert.deepEqual([confirmedCount(m, "2027").total, confirmedCount(m, "2027").confirmed], [1, 1]);
 });
 
 test("newParadeCandidates lists each name once and leaves out a projected list's dates", () => {
+  const seededData = model({ regions: [region({ id: "la-nola" })], events: [series({ id: "krewe-x", region: "la-nola", place: "Slidell" })] });
   const out = newParadeCandidates({
     seeded: { added: [{ id: "krewe-x", name: "Krewe X", source: "s1" }], held: [{ name: "Krewe Y", source: "s1", why: "the place is not in data/seed.json" }] },
-    seededData: { parades: [{ id: "krewe-x", city: "Slidell" }] },
+    seededData,
     unmatched: [{ name: "Krewe X", source: "s2" }, { name: "Krewe Z", source: "proj", date: "2027-02-01" }],
     projected: ["proj"],
   });
@@ -77,8 +112,31 @@ test("newParadeCandidates lists each name once and leaves out a projected list's
   assert.equal(out[2].date, null);
 });
 
+test("stateWords: each written state in plain words; a scheduled run has none", () => {
+  assert.equal(stateWords(run({ state: "cancelled" }), "2027"), "Cancelled.");
+  assert.equal(stateWords(run({ date: "2027-02-07", state: "moved", movedFrom: "2027-02-05" }), "2027"), "Moved from Fri, Feb 5, 2027.");
+  assert.equal(stateWords(run({ date: null, state: "postponed", movedFrom: "2027-02-05" }), "2027"), "Postponed from Fri, Feb 5, 2027. No new date published yet.");
+  assert.equal(stateWords(run({ date: null, state: "not-held" }), "2027"), "Not rolling in 2027.");
+  assert.equal(stateWords(run(), "2027"), null);
+});
+
+test("prBody says each changed run's state in plain words", () => {
+  const before = fixture();
+  for (const [state, extra, words] of [
+    ["cancelled", {}, /\n {2}- Cancelled\.\n/],
+    ["moved", { date: "2027-02-07", movedFrom: DAY }, /\n {2}- Moved from Sat, Feb 6, 2027\.\n/],
+    ["postponed", { date: null, movedFrom: DAY }, /\n {2}- Postponed from Sat, Feb 6, 2027\. No new date published yet\.\n/],
+    ["not-held", { date: null }, /\n {2}- Not rolling in 2027\.\n/],
+  ]) {
+    const after = structuredClone(before);
+    patch(after, 0, { state, ...extra });
+    const body = prBody({ read: "2026-12-10", year: "2027", changes: dataChanges(before, after), confirmed: confirmedCount(after, "2027") });
+    assert.match(body, words, state);
+  }
+});
+
 test("newParadeCandidates: an unmatched name a small slip from a parade is held with the match named", () => {
-  const data = { parades: [{ id: "bogue", name: "Krewe of Bogue Falaya parade", region: "la-nola", city: "Covington" }] };
+  const data = flat(model({ regions: [region({ id: "la-nola" })], events: [series({ id: "bogue", name: "Krewe of Bogue Falaya parade", region: "la-nola", place: "Covington" })] }));
   const out = newParadeCandidates({
     unmatched: [{ name: "Krewe of Bogue Fayala", source: "list" }, { name: "Krewe of Other Place", source: "list" }],
     index: buildIndex(data, {}),
@@ -92,13 +150,13 @@ test("newParadeCandidates: an unmatched name a small slip from a parade is held 
 test("prBody: marker, changes with sources, held, candidates, unread, the CI note; no em dash", () => {
   const before = fixture();
   const after = structuredClone(before);
-  after.parades[0].years[2027].time = "18:30";
+  patch(after, 0, { time: "18:30" });
   const body = prBody({
     read: "2026-12-10",
-    year: 2027,
+    year: "2027",
     changes: dataChanges(before, after),
-    confirmed: confirmedCount(after, 2027),
-    held: [{ id: "gemini", season: 2027, why: "sources of the same weight disagree" }],
+    confirmed: confirmedCount(after, "2027"),
+    held: [{ id: "gemini", season: "2027", why: "sources of the same weight disagree" }],
     candidates: [{ name: "Krewe X", source: "s1", seedable: true, id: "krewe-x", city: "Slidell" }],
     unread: [{ id: "jp", state: "failed", why: "timed out" }],
   });
@@ -116,13 +174,13 @@ test("prBody: marker, changes with sources, held, candidates, unread, the CI not
 });
 
 test("prBody cuts long lists", () => {
-  const held = Array.from({ length: 400 }, (_, i) => ({ id: `p${i}`, season: 2027, why: "x" }));
-  const body = prBody({ read: "2026-12-10", year: 2027, changes: { entries: [], newParades: [], newSources: [] }, confirmed: { total: 1, confirmed: 0, open: [{}] }, held });
+  const held = Array.from({ length: 400 }, (_, i) => ({ id: `p${i}`, season: "2027", why: "x" }));
+  const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed: { total: 1, confirmed: 0, open: [{}] }, held });
   assert.match(body, /and 250 more held/);
   assert.ok(body.length < 65536);
 });
 
-const entry = (fields, extra = {}) => ({ id: "neptune", name: "Krewe of Neptune parade", season: 2027, added: false, fields, sources: [{ id: "news-2027", name: "A news list", url: null }], ...extra });
+const entry = (fields, extra = {}) => ({ id: "neptune", name: "Krewe of Neptune parade", season: "2027", index: 0, added: false, fields, sources: [{ id: "news-2027", name: "A news list", url: null }], ...extra });
 const moved = entry([{ field: "checked", old: "2026-12-01", new: "2026-12-08", from: "2026-12-01", to: "2026-12-08" }]);
 const none = { entries: [], newParades: [], newSources: [] };
 const change = (field, from, to) => entry([{ field, old: String(from ?? "none"), new: String(to ?? "none"), from, to }]);
@@ -132,19 +190,19 @@ test("shouldOpen: a run where only checked moved opens nothing", () => {
   assert.deepEqual(shouldOpen({ changes: { ...none, entries: [moved] }, today: "2026-12-15", refresh: false }), { open: false });
 });
 
-test("shouldOpen: a date, time, status, sources or note change opens", () => {
-  for (const f of ["date", "time", "status", "sources", "note"]) {
+test("shouldOpen: a date, time, evidence, state, sources or note change opens", () => {
+  for (const f of ["date", "time", "evidence", "state", "sources", "note"]) {
     const changes = { ...none, entries: [moved, change(f, null, "x")] };
     assert.deepEqual(shouldOpen({ changes, today: "2026-12-15", refresh: false }), { open: true, why: "changes" }, f);
   }
 });
 
-test("shouldOpen: a new source or a new parade alone opens", () => {
+test("shouldOpen: a new source or a new series alone opens", () => {
   assert.deepEqual(shouldOpen({ changes: { ...none, newSources: [{ id: "s", name: "S", url: null }] }, today: "2026-12-15", refresh: false }), { open: true, why: "changes" });
-  assert.deepEqual(shouldOpen({ changes: { ...none, newParades: [{ id: "p", name: "P", seasons: [] }] }, today: "2026-12-15", refresh: false }), { open: true, why: "changes" });
+  assert.deepEqual(shouldOpen({ changes: { ...none, newParades: [{ id: "p", name: "P" }] }, today: "2026-12-15", refresh: false }), { open: true, why: "changes" });
 });
 
-test("shouldOpen: with the refresh on, checked-only entries open on days 1 to 7 of December, January and February", () => {
+test("shouldOpen: with the refresh on, checked-only runs open on days 1 to 7 of December, January and February", () => {
   const changes = { ...none, entries: [moved] };
   for (const today of ["2026-12-01", "2026-12-07", "2027-01-01", "2027-01-07", "2027-02-04"]) {
     assert.deepEqual(shouldOpen({ changes, today, refresh: true }), { open: true, why: "refresh" }, today);
@@ -154,7 +212,7 @@ test("shouldOpen: with the refresh on, checked-only entries open on days 1 to 7 
   }
 });
 
-test("shouldOpen: with the refresh off, checked-only entries never open", () => {
+test("shouldOpen: with the refresh off, checked-only runs never open", () => {
   for (const today of ["2026-12-01", "2027-01-03", "2027-02-04"]) assert.deepEqual(shouldOpen({ changes: { ...none, entries: [moved] }, today, refresh: false }), { open: false }, today);
 });
 
@@ -167,50 +225,53 @@ test("shouldOpen: a real change wins over the refresh", () => {
   assert.deepEqual(shouldOpen({ changes, today: "2026-12-03", refresh: true }), { open: true, why: "changes" });
 });
 
-test("prBody with why refresh opens with one line and lists the entries under Checked again", () => {
+test("prBody with why refresh opens with one line and lists the runs under Checked again", () => {
   const before = fixture();
   const after = structuredClone(before);
-  after.parades[0].years[2027].checked = "2026-12-08";
-  const body = prBody({ read: "2026-12-08", year: 2027, changes: dataChanges(before, after), confirmed: confirmedCount(after, 2027), why: "refresh" });
+  patch(after, 0, { checked: "2026-12-08" });
+  const body = prBody({ read: "2026-12-08", year: "2027", changes: dataChanges(before, after), confirmed: confirmedCount(after, "2027"), why: "refresh" });
   const lines = body.split("\n");
   assert.equal(lines[0], MARKER);
-  assert.equal(lines[1], "No dates changed. This pull request moves the checked date on 1 entries whose sources were read again with the same date.");
+  assert.equal(lines[1], "No dates changed. This pull request moves the checked date on 1 runs whose sources were read again with the same date.");
   assert.match(body, /## Checked again \(1\)\n\n- \*\*Krewe of Neptune parade\*\* \(`neptune`\) 2027/);
   assert.ok(!body.includes("## Changes"));
   assert.ok(!body.includes(String.fromCharCode(0x2014)));
 });
 
-test("ledgerLines: one line per real change, keys in order, grouped by season, none for checked", () => {
-  const before = fixture();
-  const after = structuredClone(before);
-  after.sources["city-2027"] = { name: "City page", kind: "city", url: "https://city.example/parades" };
-  Object.assign(after.parades[0].years[2027], { time: "18:30", sources: ["city-2027", "news-2027"], checked: "2026-12-10" });
-  after.parades[1].years[2027] = { date: DAY, time: null, status: "confirmed", sources: ["city-2027"], checked: "2026-12-10" };
-  const out = ledgerLines(dataChanges(before, after), { at: "2026-12-10T13:41:00.000Z", by: "season-data-pr" });
-  assert.deepEqual(Object.keys(out), ["2027"]);
-  const lines = out[2027];
+// The agreement rules write the season ledger (through lib/runs-edit.mjs); these tie that to the
+// decision to open, as the weekly run does.
+const reading = (source) => ({
+  id: source, name: "A list", kind: source, url: `https://${source}.example/list`, publisher: source, region: "ms-coast", state: "read",
+  candidates: [{ name: "Krewe of Neptune", region: "ms-coast", date: DAY, time: null, place: null, note: null, match: { id: "neptune", how: "name" } }],
+});
+function agreeFixture() {
+  return model({
+    regions: [region({ id: "ms-coast", slug: "coast" })],
+    publishers: { news: { name: "News Co", url: "https://news.example" }, city: { name: "City of Biloxi", url: "https://city.example" } },
+    sources: { "news-2027": source({ name: "A news list", kind: "news", url: "https://news.example/list", publisher: "news" }) },
+    events: [series({ id: "neptune", name: "Krewe of Neptune parade", region: "ms-coast", place: "Biloxi", slot: SLOT, usualTime: "18:00", seasons: { 2027: { runs: [run()] } } })],
+  });
+}
+const agreeOn = (m, source) => agree({ model: m, results: [reading(source)], read: "2026-12-15", at: "2026-12-15T12:00:00Z", by: "season-data-pr" });
+
+test("the cited source read again: no ledger line, and the run opens nothing outside the refresh days", () => {
+  const before = agreeFixture();
+  const out = agreeOn(before, "news");
+  assert.deepEqual(out.lines, {});
+  const changes = dataChanges(before, out.model);
+  assert.equal(changes.entries.length, 1);
+  assert.ok(changes.entries.every(checkedOnly));
+  assert.deepEqual(shouldOpen({ changes, today: "2026-12-15", refresh: true }), { open: false });
+  assert.deepEqual(shouldOpen({ changes, today: "2026-12-03", refresh: false }), { open: false });
+  assert.deepEqual(shouldOpen({ changes, today: "2026-12-03", refresh: true }), { open: true, why: "refresh" });
+});
+
+test("a real change leaves season ledger lines in the S4 shape, and opens", () => {
+  const before = agreeFixture();
+  const out = agreeOn(before, "city");
+  assert.deepEqual(Object.keys(out.lines), ["2027"]);
   const keys = ["at", "kind", "id", "field", "from", "to", "sources", "by"];
-  for (const l of lines) assert.deepEqual(Object.keys(l), keys);
-  assert.ok(!lines.some((l) => l.field === "checked"));
-  const nep = lines.filter((l) => l.id === "neptune");
-  assert.deepEqual(nep.map((l) => l.field), ["time", "sources"]);
-  assert.deepEqual(nep[0], { at: "2026-12-10T13:41:00.000Z", kind: "series", id: "neptune", field: "time", from: null, to: "18:30", sources: ["city-2027", "news-2027"], by: "season-data-pr" });
-  assert.deepEqual(nep[1].from, ["news-2027"]);
-  assert.deepEqual(nep[1].to, ["city-2027", "news-2027"]);
-  const gem = lines.filter((l) => l.id === "gemini");
-  assert.deepEqual(gem.map((l) => l.field), ["date", "status", "sources"]);
-  assert.equal(gem[0].from, null);
-  assert.equal(gem[0].to, DAY);
-});
-
-test("ledgerLines: checked-only changes give nothing", () => {
-  assert.deepEqual(ledgerLines({ ...none, entries: [moved] }, { at: "t", by: "b" }), {});
-});
-
-test("ledgerLines: a new parade leaves a line in each season it has an entry for", () => {
-  const before = fixture();
-  const after = structuredClone(before);
-  after.parades.push({ id: "krewe-x", name: "Krewe X", region: "ms-coast", city: "Slidell", slot: SLOT, usualTime: null, years: { 2027: { date: DAY, time: null, status: "reported", sources: ["news-2027"], checked: "2026-12-10" } } });
-  const out = ledgerLines(dataChanges(before, after), { at: "t", by: "season-data-pr" });
-  assert.deepEqual(out[2027], [{ at: "t", kind: "series", id: "krewe-x", field: "parade", from: null, to: "Krewe X", sources: ["news-2027"], by: "season-data-pr" }]);
+  for (const l of out.lines["2027"]) assert.deepEqual(Object.keys(l), keys);
+  assert.ok(out.lines["2027"].some((l) => l.field === "evidence" && l.from === "reported" && l.to === "confirmed"));
+  assert.deepEqual(shouldOpen({ changes: dataChanges(before, out.model), today: "2026-12-15", refresh: false }), { open: true, why: "changes" });
 });

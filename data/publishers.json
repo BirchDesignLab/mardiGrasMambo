@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "publishers": {
+    "bham-now": {
+      "name": "Bham Now",
+      "url": "https://bhamnow.com"
+    },
+    "biloxi-second-liners": {
+      "name": "Biloxi Second Liners Mardi Gras Club",
+      "url": "https://www.biloxisecondliners.com"
+    },
+    "breaking-travel-news": {
+      "name": "Breaking Travel News",
+      "url": "https://www.breakingtravelnews.com"
+    },
+    "carnival-association-of-long-beach": {
+      "name": "Carnival Association of Long Beach",
+      "url": "https://www.longbeachcarnival.com"
+    },
+    "city-of-biloxi": {
+      "name": "City of Biloxi",
+      "url": "https://biloxi.ms.us"
+    },
+    "city-of-covington": {
+      "name": "City of Covington",
+      "url": "https://www.covla.com"
+    },
+    "city-of-diamondhead": {
+      "name": "City of Diamondhead",
+      "url": "https://diamondhead.ms.gov"
+    },
+    "city-of-gulf-shores": {
+      "name": "City of Gulf Shores",
+      "url": "https://gulfshoresal.gov"
+    },
+    "city-of-mobile": {
+      "name": "City of Mobile",
+      "url": "https://www.cityofmobile.gov"
+    },
+    "city-of-ocean-springs": {
+      "name": "City of Ocean Springs",
+      "url": "https://oceansprings-ms.gov"
+    },
+    "city-of-orange-beach": {
+      "name": "City of Orange Beach",
+      "url": "https://orangebeachal.gov"
+    },
+    "coast-transit-authority": {
+      "name": "Coast Transit Authority",
+      "url": "https://coasttransit.com"
+    },
+    "coastal-mississippi": {
+      "name": "Coastal Mississippi",
+      "url": "https://www.coastalmississippi.com"
+    },
+    "gazebo-gazette": {
+      "name": "The Gazebo Gazette",
+      "url": "https://thegazebogazette.com"
+    },
+    "gulf-coast-carnival-association": {
+      "name": "Gulf Coast Carnival Association",
+      "url": "https://www.msgcca.org"
+    },
+    "gulf-coast-weekend": {
+      "name": "Gulf Coast Weekend",
+      "url": "https://www.gulfcoastweekend.com"
+    },
+    "gulf-shores-orange-beach-tourism": {
+      "name": "Gulf Shores & Orange Beach Tourism",
+      "url": "https://www.gulfshores.com"
+    },
+    "jefferson-parish": {
+      "name": "Jefferson Parish",
+      "url": "https://www.jeffparish.gov"
+    },
+    "jp-transit": {
+      "name": "JP Transit",
+      "url": "https://jptransit.org"
+    },
+    "krewe-of-neptune": {
+      "name": "Krewe of Neptune",
+      "url": "https://www.kreweofneptune.org"
+    },
+    "krewe-of-nereids": {
+      "name": "Krewe of Nereids",
+      "url": "https://www.kreweofnereids.com"
+    },
+    "krewe-of-shoe-be-boozie": {
+      "name": "Krewe of Shoe-Be-Boozie",
+      "url": "https://shoebeboozie.com"
+    },
+    "mardigrasneworleans-com": {
+      "name": "MardiGrasNewOrleans.com",
+      "url": "https://www.mardigrasneworleans.com"
+    },
+    "mobile-county": {
+      "name": "Mobile County",
+      "url": "https://www.mobilecountyal.gov"
+    },
+    "new-orleans-and-company": {
+      "name": "New Orleans & Company",
+      "url": "https://www.neworleans.com"
+    },
+    "new-orleans-city-council": {
+      "name": "New Orleans City Council",
+      "url": "https://council.nola.gov"
+    },
+    "new-orleans-rta": {
+      "name": "New Orleans RTA",
+      "url": "https://www.norta.com"
+    },
+    "nola-ready": {
+      "name": "NOLA Ready, City of New Orleans",
+      "url": "https://ready.nola.gov"
+    },
+    "ocean-springs-carnival-association": {
+      "name": "Ocean Springs Carnival Association",
+      "url": "https://www.oscarnival.com"
+    },
+    "st-bernard-sheriff": {
+      "name": "St. Bernard Parish Sheriff's Office",
+      "url": "https://sbso.org"
+    },
+    "st-pauls-carnival-association": {
+      "name": "St. Paul's Carnival Association",
+      "url": "https://www.stpaulcarnival.com"
+    },
+    "visit-jefferson-parish": {
+      "name": "Visit Jefferson Parish",
+      "url": "https://www.visitjeffersonparish.com"
+    },
+    "visit-mobile": {
+      "name": "Visit Mobile",
+      "url": "https://www.mobile.org"
+    },
+    "visit-the-northshore": {
+      "name": "Visit The Northshore",
+      "url": "https://www.visitthenorthshore.com"
+    },
+    "wafb": {
+      "name": "WAFB",
+      "url": "https://www.wafb.com"
+    },
+    "wlox": {
+      "name": "WLOX",
+      "url": "https://www.wlox.com"
+    },
+    "wxxv": {
+      "name": "WXXV",
+      "url": "https://www.wxxv25.com"
+    }
+  }
+}
