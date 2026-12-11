@@ -11,7 +11,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ADMIN_LIBS, BROWSER_LIBS, FONT_FILES, FONT_LICENCES, planBuild, resolveCommit, writeBuild } from "../lib/build-site.mjs";
-import { bandBoxes, routesOffMap } from "../lib/map-coverage.mjs";
+import { routesOffMap } from "../lib/map-coverage.mjs";
 import { tintDark } from "../lib/map-tint.mjs";
 import { bandFileName, checkManifest, drawnRegions, mapPlan, sha256 } from "../lib/map-files.mjs";
 import { flagMode, readFlagList, resolveFlags } from "../lib/flags.mjs";
@@ -56,14 +56,11 @@ for (const f of readdirSync(join(root, "data", "routes")).filter((f) => f.endsWi
 const manifest = checkManifest(JSON.parse(read("data", "map-files.json")));
 const drawn = drawnRegions(parades, Object.keys(routeFeatures));
 const present = {};
-const geojsonBoxes = {};
 for (const id of drawn) {
   const file = join(BAND, bandFileName(manifest, id));
   if (existsSync(file)) present[id] = sha256(readFileSync(file));
-  const bandFile = join(BAND, `region-${id}.geojson`);
-  if (existsSync(bandFile)) geojsonBoxes[id] = bandBoxes(JSON.parse(readFileSync(bandFile, "utf8")));
 }
-const maps = mapPlan({ manifest, drawn, present, geojsonBoxes });
+const maps = mapPlan({ manifest, drawn, present });
 for (const e of maps.errors) console.error(e);
 if (maps.errors.length > 0) process.exit(1);
 const mapFiles = maps.use.map((id) => [id, join(BAND, bandFileName(manifest, id))]);

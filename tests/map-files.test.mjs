@@ -93,18 +93,15 @@ test("drawnRegions keeps the regions with a traced route, in region order", () =
 
 // ---- the build's map choice (scripts/build-site.mjs)
 
-test("mapPlan uses a map file whose hash matches, with its band boxes when the band file is there", () => {
-  const m = manifest();
-  const p = mapPlan({ manifest: m, drawn: ["ms-coast"], present: { "ms-coast": sha256(B("band")) }, geojsonBoxes: { "ms-coast": [[-90, 29, -87, 32]] } });
+test("mapPlan uses a map file whose hash matches, with the manifest's boxes", () => {
+  const p = mapPlan({ manifest: manifest(), drawn: ["ms-coast"], present: { "ms-coast": sha256(B("band")) } });
   assert.deepEqual(p.use, ["ms-coast"]);
-  assert.deepEqual(p.boxes, { "ms-coast": [[-90, 29, -87, 32]] });
+  assert.deepEqual(p.boxes, { "ms-coast": [[-89, 30, -88, 31]] });
   assert.deepEqual(p.errors, []);
-  const q = mapPlan({ manifest: m, drawn: ["ms-coast"], present: { "ms-coast": sha256(B("band")) }, geojsonBoxes: {} });
-  assert.deepEqual(q.boxes, { "ms-coast": [[-89, 30, -88, 31]] });
 });
 
 test("mapPlan stops on a map file whose hash differs from the manifest", () => {
-  const p = mapPlan({ manifest: manifest(), drawn: ["ms-coast"], present: { "ms-coast": sha256(B("recut")) }, geojsonBoxes: {} });
+  const p = mapPlan({ manifest: manifest(), drawn: ["ms-coast"], present: { "ms-coast": sha256(B("recut")) } });
   assert.deepEqual(p.use, []);
   assert.equal(p.errors.length, 1);
   assert.match(p.errors[0], /ms-coast/);
@@ -112,7 +109,7 @@ test("mapPlan stops on a map file whose hash differs from the manifest", () => {
 });
 
 test("mapPlan stops on a map file for a region not in the manifest", () => {
-  const p = mapPlan({ manifest: manifest(), drawn: ["ms-coast", "la-nola"], present: { "ms-coast": sha256(B("band")), "la-nola": sha256(B("x")) }, geojsonBoxes: {} });
+  const p = mapPlan({ manifest: manifest(), drawn: ["ms-coast", "la-nola"], present: { "ms-coast": sha256(B("band")), "la-nola": sha256(B("x")) } });
   assert.deepEqual(p.use, ["ms-coast"]);
   assert.equal(p.errors.length, 1);
   assert.match(p.errors[0], /la-nola/);
@@ -120,7 +117,7 @@ test("mapPlan stops on a map file for a region not in the manifest", () => {
 });
 
 test("mapPlan without the map file builds without it, says so, and keeps the manifest boxes for the route check", () => {
-  const p = mapPlan({ manifest: manifest(), drawn: ["ms-coast", "la-nola"], present: {}, geojsonBoxes: {} });
+  const p = mapPlan({ manifest: manifest(), drawn: ["ms-coast", "la-nola"], present: {} });
   assert.deepEqual(p.use, []);
   assert.deepEqual(p.errors, []);
   assert.deepEqual(p.boxes, { "ms-coast": [[-89, 30, -88, 31]] });
@@ -130,7 +127,7 @@ test("mapPlan without the map file builds without it, says so, and keeps the man
 });
 
 test("the route-on-map check runs from the manifest boxes with no map file on the machine", () => {
-  const p = mapPlan({ manifest: manifest(), drawn: ["ms-coast"], present: {}, geojsonBoxes: {} });
+  const p = mapPlan({ manifest: manifest(), drawn: ["ms-coast"], present: {} });
   const far = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[-87.5, 30.5], [-87.4, 30.5]] } };
   const off = routesOffMap({ routeFeatures: { g: far }, regionOfGroup: { g: "ms-coast" }, bandsByRegion: p.boxes });
   assert.deepEqual(off.map((o) => [o.group, o.outside]), [["g", 81]]);
