@@ -37,8 +37,8 @@ test("a builder object key, a spread of a local and a longer name are not reads"
 test("the allowed files are the occurrences module, the checker, migrations, one-off scripts and fixtures", () => {
   for (const f of ["lib/occurrences.mjs", "lib/check-data.mjs", "scripts/migrations/2026-12-10-model.mjs", "scripts/data-fixes/x.mjs",
     "scripts/research/y.mjs", "tests/occurrences.test.mjs", "tests/check-data.test.mjs", "tests/migration.test.mjs", "tests/fixtures/build.mjs",
-    "tests/fixtures/equivalence/model/data/edition.json"]) assert.equal(isAllowed(f), true, f);
-  for (const f of ["lib/season.mjs", "lib/occurrences2.mjs", "scripts/ci/season-report.mjs", "tests/season.test.mjs", "worker/src/index.mjs", "site/app.mjs"]) {
+    "tests/fixtures/equivalence/model/data/edition.json", "scripts/ci/equivalence/adapter-legacy.mjs", "lib/season.mjs"]) assert.equal(isAllowed(f), true, f);
+  for (const f of ["lib/occurrences2.mjs", "scripts/ci/equivalence/adapter-model.mjs", "scripts/ci/season-report.mjs", "tests/season.test.mjs", "worker/src/index.mjs", "site/app.mjs"]) {
     assert.equal(isAllowed(f), false, f);
   }
 });

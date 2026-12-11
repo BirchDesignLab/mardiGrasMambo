@@ -17,6 +17,10 @@ const ALLOWED = [
   /^scripts\/(migrations|data-fixes|research)\//,
   /^tests\/(occurrences|check-data|migration)\.test\.mjs$/,
   /^tests\/fixtures\//,
+  // Snapshots old git trees, whose data is the legacy `years` shape (permanent, like the migrations).
+  /^scripts\/ci\/equivalence\/adapter-legacy\.mjs$/,
+  // The legacy season shim; goes when it is deleted (E14).
+  /^lib\/season\.mjs$/,
 ];
 const HISTORY = "data/routes/history/";
 
