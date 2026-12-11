@@ -1,41 +1,64 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkData } from "../lib/check-data.mjs";
+import { readModel } from "../lib/data-files.mjs";
+import { slotDate, writtenRuns } from "../lib/occurrences.mjs";
+import { ledgerText } from "../lib/runs-edit.mjs";
 import { mutateLikeTheBot } from "../scripts/ci/data-change-check.mjs";
-import { frozenData } from "./fixtures/data.mjs";
+import { MODEL_ROOT } from "./fixtures/model.mjs";
+import { idsOf } from "./fixtures/build.mjs";
 
-const entries = (data) => data.parades.map((p) => [p.id, p.years["2027"]]);
+const AT = "2026-12-17T12:00:00Z";
+const CHECKED = "2026-12-17";
+const eventsOf = (m) => Object.values(m.regions).flatMap((r) => r.events);
+// The frozen model, with an ids ledger that holds every id it has (its folder has no ids.json).
+const frozen = () => {
+  const m = readModel(MODEL_ROOT);
+  m.ids = idsOf(m);
+  return m;
+};
+const runs2027 = (m) => new Map(eventsOf(m).map((s) => [s.id, writtenRuns(s, "2027")]));
 
-test("the bot-like change confirms one reported date, adds one, and moves every checked date", () => {
-  const before = frozenData();
-  const after = mutateLikeTheBot(before);
-  const was = new Map(entries(before));
-  const changed = entries(after).filter(([id, e]) => JSON.stringify(e) !== JSON.stringify(was.get(id)));
-  assert.equal(changed.length, entries(before).filter(([, e]) => e).length + 1, "every 2027 entry moves, plus the one added");
+test("the bot-like change confirms one reported Coast run, adds one on its slot date, and moves every other checked date", () => {
+  const before = frozen();
+  const { model: after, lines } = mutateLikeTheBot(before, AT);
+  const was = runs2027(before);
+  const now = runs2027(after);
+  const changed = [...now].filter(([id, r]) => JSON.stringify(r) !== JSON.stringify(was.get(id)));
+  assert.equal(changed.length, [...was.values()].filter((r) => r.length).length + 1, "every 2027 run moves, plus the one added");
 
-  const confirmed = after.parades.filter((p) => p.years["2027"]?.sources.includes("ci-fixture-city"));
-  assert.equal(confirmed.length, 1);
-  assert.equal(confirmed[0].region, "ms-coast");
-  assert.equal(was.get(confirmed[0].id).status, "reported");
-  assert.deepEqual({ ...confirmed[0].years["2027"] }, { ...was.get(confirmed[0].id), status: "confirmed", sources: ["ci-fixture-city"], checked: "2026-12-17" });
-  assert.deepEqual(after.sources["ci-fixture-city"], { name: "Fixture city page", kind: "city", url: "https://example.test/city" });
-
-  const added = after.parades.filter((p) => p.years["2027"]?.sources.includes("ci-fixture-news"));
-  assert.equal(added.length, 1);
-  assert.equal(was.get(added[0].id), undefined);
-  assert.deepEqual(added[0].years["2027"], { date: added[0].years["2027"].date, time: null, status: "reported", sources: ["ci-fixture-news"], checked: "2026-12-17" });
-  assert.equal(after.sources["ci-fixture-news"].kind, "news");
-
-  for (const [id, e] of entries(after)) if (e && !e.sources.some((s) => s.startsWith("ci-fixture"))) {
-    assert.equal(e.checked, "2026-12-17", id);
-    assert.deepEqual({ ...e, checked: null }, { ...was.get(id), checked: null }, id);
+  const coast = after.regions["ms-coast"];
+  assert.deepEqual(coast.sources["ci-fixture-city"], { name: "Fixture city page", kind: "city", url: "https://example.test/city", publisher: "ci-fixture" });
+  assert.deepEqual(after.publishers["ci-fixture"], { name: "Fixture publisher", url: "https://example.test" });
+  for (const [kind, id] of [["publisher", "ci-fixture"], ["source", "ci-fixture-city"], ["source", "ci-fixture-news"]]) {
+    assert.ok(after.ids.some((e) => e.kind === kind && e.id === id), `${kind} ${id} in the ids ledger`);
   }
+
+  const confirmed = coast.events.filter((s) => now.get(s.id)[0]?.sources.includes("ci-fixture-city"));
+  assert.equal(confirmed.length, 1);
+  const [old] = was.get(confirmed[0].id);
+  assert.equal(old.evidence, "reported");
+  assert.deepEqual(now.get(confirmed[0].id), [{ ...old, evidence: "confirmed", sources: ["ci-fixture-city"], checked: CHECKED }]);
+
+  const added = coast.events.filter((s) => now.get(s.id)[0]?.sources.includes("ci-fixture-news"));
+  assert.equal(added.length, 1);
+  assert.deepEqual(was.get(added[0].id), []);
+  assert.deepEqual(now.get(added[0].id), [{ date: slotDate(added[0], "2027"), time: null, evidence: "reported", sources: ["ci-fixture-news"], checked: CHECKED }]);
+
+  for (const [id, r] of now) if (r.length && !r[0].sources.some((s) => s.startsWith("ci-fixture"))) {
+    assert.ok(r.every((x) => x.checked === CHECKED), id);
+    assert.deepEqual(r.map((x) => ({ ...x, checked: null })), was.get(id).map((x) => ({ ...x, checked: null })), id);
+  }
+
+  // The ledger holds the two real changes only; moved checked dates leave no line.
+  assert.deepEqual([...new Set(lines.map((l) => l.id))].sort(), [confirmed[0].id, added[0].id].sort());
+  assert.ok(lines.every((l) => l.at === AT && l.by === "data-change-check"));
 });
 
-test("the bot-like change leaves its input alone and the checker finds nothing", () => {
-  const before = frozenData();
+test("the bot-like change leaves its input alone and the checker finds nothing, ledger included", () => {
+  const before = frozen();
   const snapshot = JSON.stringify(before);
-  const after = mutateLikeTheBot(before);
+  const { model: after, lines } = mutateLikeTheBot(before, AT);
   assert.equal(JSON.stringify(before), snapshot);
-  assert.deepEqual(checkData(after), []);
+  assert.deepEqual(checkData(after, { seasonLedgers: { 2027: ledgerText(lines) } }), []);
 });

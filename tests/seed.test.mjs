@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { seedParades, slotFor, slugOf, displayName } from "../lib/seed.mjs";
-import { resolveSlot } from "../lib/carnival.mjs";
-import { editData } from "../lib/data-edit.mjs";
+import { resolveSlot } from "../lib/calendars/slots.mjs";
+import { model, region, series } from "./fixtures/build.mjs";
 
+const READ = "2026-12-20";
 const SEED = {
   towns: { "al-mobile": { Mobile: { city: "Mobile", county: "Mobile" } }, "la-nola": { "Uptown New Orleans": { city: "New Orleans", county: "Orleans" } } },
   skip: ["Mardi Gras Indians"],
@@ -11,31 +12,28 @@ const SEED = {
 };
 
 function fixture() {
-  return {
-    version: 1,
-    regions: {
-      "al-mobile": { name: "Mobile", slug: "mobile", counties: ["Mobile", "Baldwin"] },
-      "la-nola": { name: "New Orleans", slug: "nola", counties: ["Orleans", "Jefferson"] },
-    },
-    sources: {},
-    parades: [{ id: "order-of-inca", name: "Order of Inca parade", region: "ms-coast", city: "Biloxi", counties: ["Harrison"], slot: { type: "offset", days: -11 }, years: {} }],
-  };
+  return model({
+    regions: [
+      region({ id: "al-mobile", slug: "mobile", name: "Mobile", counties: ["Mobile", "Baldwin"], places: ["Daphne"] }),
+      region({ id: "la-nola", slug: "nola", name: "New Orleans", counties: ["Orleans", "Jefferson"], places: [] }),
+      region({ id: "ms-coast", slug: "coast", name: "Coast", counties: ["Harrison"] }),
+    ],
+    events: [series({ id: "order-of-inca", name: "Order of Inca parade", region: "ms-coast", place: "Biloxi", counties: ["Harrison"], slot: { type: "offset", days: -11 }, seasons: {} })],
+  });
 }
 
 const c = (name, date, fields = {}) => ({ name, date, time: null, place: "Mobile", route: null, follows: null, note: null, region: "al-mobile", ...fields });
 const src = (id, candidates, fields = {}) => ({ id, name: id, kind: "tourism", region: "al-mobile", url: `https://${id}.example/`, state: "read", seed: 2, candidates, ...fields });
+const seedOn = (m, results, seed = SEED) => seedParades({ model: m, results, seed, read: READ });
+const eventsOf = (m) => Object.values(m.regions).flatMap((r) => r.events);
+const find = (m, id) => eventsOf(m).find((s) => s.id === id);
 
 test("slotFor: Twelfth Night keeps January 6; other dates count from Fat Tuesday", () => {
   assert.deepEqual(slotFor("2027-01-06"), { type: "date", month: 1, day: 6 });
   assert.deepEqual(slotFor("2027-02-09"), { type: "offset", days: 0 });
   assert.deepEqual(slotFor("2027-01-22"), { type: "offset", days: -18 });
-  assert.equal(resolveSlot(slotFor("2027-01-22"), 2027), "2027-01-22");
-});
-
-test("a date slot resolves to that day each season; December belongs to the season after", () => {
-  assert.equal(resolveSlot({ type: "date", month: 1, day: 6 }, 2028), "2028-01-06");
-  assert.equal(resolveSlot({ type: "date", month: 12, day: 31 }, 2028), "2027-12-31");
-  assert.throws(() => resolveSlot({ type: "date", month: 2, day: 30 }, 2027));
+  assert.deepEqual(slotFor("2026-12-31"), { type: "offset", days: -40 });
+  assert.equal(resolveSlot(slotFor("2027-01-22"), "2027", "carnival"), "2027-01-22");
 });
 
 test("ids and titles", () => {
@@ -48,85 +46,76 @@ test("ids and titles", () => {
   assert.equal(displayName("King Elexis I Motorcade"), "King Elexis I Motorcade");
 });
 
-test("a schedule seeds one parade per name, with town, county, slot, time and day or night", () => {
-  const out = seedParades({
-    data: fixture(),
-    results: [src("vm", [c("Conde Cavaliers Parade", "2027-01-22", { time: "18:30", route: "A" }), c("Conde Explorers Parade", "2027-01-23", { time: "19:00" }), c("Floral Parade", "2027-02-06", { time: "12:00" })])],
-    seed: SEED,
-  });
+test("a schedule seeds one series per name, in the S3 template with no seasons", () => {
+  const out = seedOn(fixture(), [src("vm", [c("Conde Cavaliers Parade", "2027-01-22", { time: "18:30", route: "A" }), c("Conde Explorers Parade", "2027-01-23", { time: "19:00" }), c("Floral Parade", "2027-02-06", { time: "12:00" })])]);
   assert.deepEqual(out.added.map((a) => a.id), ["conde-cavaliers", "conde-explorers", "floral"]);
-  const p = out.data.parades.find((x) => x.id === "conde-cavaliers");
-  assert.deepEqual(
-    { name: p.name, region: p.region, city: p.city, counties: p.counties, tags: p.tags, slot: p.slot, usualTime: p.usualTime, years: p.years },
-    { name: "Conde Cavaliers parade", region: "al-mobile", city: "Mobile", counties: ["Mobile"], tags: ["night"], slot: { type: "offset", days: -18 }, usualTime: "18:30", years: {} },
-  );
-  assert.deepEqual(p.route, { status: "none", group: null, note: "Route A on the published schedule. Not drawn here yet." });
-  assert.deepEqual(out.data.parades.find((x) => x.id === "floral").tags, ["day"]);
+  const s = find(out.model, "conde-cavaliers");
+  assert.deepEqual(s, {
+    id: "conde-cavaliers", was: [], kind: "parade", shape: "route", calendar: "carnival", name: "Conde Cavaliers parade",
+    region: "al-mobile", place: "Mobile", counties: ["Mobile"], organiser: null, tags: ["night"], slot: { type: "offset", days: -18 },
+    usualTime: "18:30", route: { status: "none", group: null, note: "Route A on the published schedule. Not drawn here yet." },
+    follows: null, retired: null, seasons: {},
+  });
+  assert.deepEqual(find(out.model, "floral").tags, ["day"]);
+  assert.deepEqual(out.model.regions["al-mobile"].events.map((e) => e.id), ["conde-cavaliers", "conde-explorers", "floral"]);
+});
+
+test("seeding a new town adds it to its region's places, sorted, and each new id to the ledger", () => {
+  const m = fixture();
+  const out = seedOn(m, [src("vm", [c("Conde Cavaliers Parade", "2027-01-22")])]);
+  assert.deepEqual(out.model.regions["al-mobile"].region.places, ["Daphne", "Mobile"]);
+  assert.deepEqual(out.model.ids.filter((e) => e.kind === "series").map((e) => e.id), ["conde-cavaliers", "order-of-inca"]);
+  assert.deepEqual(out.model.ids.find((e) => e.id === "conde-cavaliers"), { kind: "series", id: "conde-cavaliers", appeared: READ });
+  const again = seedOn(out.model, [src("vm", [c("Conde Explorers Parade", "2027-01-23")])]);
+  assert.deepEqual(again.model.regions["al-mobile"].region.places, ["Daphne", "Mobile"], "a known town is not added twice");
 });
 
 test("names sharing a word are not taken for each other inside one schedule", () => {
-  const out = seedParades({ data: fixture(), results: [src("vm", [c("Mobile Mystics Parade", "2027-01-30"), c("Mobile Mystical Revelers Parade", "2027-01-30"), c("Mobile Mystical Friends Parade", "2027-01-30"), c("Infant Mystics Parade", "2027-02-08")])], seed: SEED });
+  const out = seedOn(fixture(), [src("vm", [c("Mobile Mystics Parade", "2027-01-30"), c("Mobile Mystical Revelers Parade", "2027-01-30"), c("Mobile Mystical Friends Parade", "2027-01-30"), c("Infant Mystics Parade", "2027-02-08")])]);
   assert.equal(out.added.length, 4);
 });
 
 test("a later source matches into what an earlier one seeded; the stronger source's time and route win", () => {
   const proj = src("proj", [c("Krewe of Druids", "2027-02-03", { time: "17:00", place: "Uptown New Orleans", region: "la-nola" })], { region: "la-nola", seed: 1, projected: true });
   const city = src("city", [c("Druids", "2026-02-11", { time: "18:15", place: "New Orleans", route: "Uptown C", region: "la-nola" })], { region: "la-nola", kind: "city", seed: 2 });
-  const out = seedParades({ data: fixture(), results: [city, proj], seed: SEED });
+  const out = seedOn(fixture(), [city, proj]);
   assert.deepEqual(out.added.map((a) => a.id), ["krewe-of-druids"]);
-  const p = out.data.parades.find((x) => x.id === "krewe-of-druids");
-  assert.equal(p.usualTime, "18:15");
-  assert.match(p.route.note, /^The Uptown C route/);
-  assert.deepEqual(p.slot, { type: "offset", days: -6 });
+  const s = find(out.model, "krewe-of-druids");
+  assert.equal(s.usualTime, "18:15");
+  assert.match(s.route.note, /^The Uptown C route/);
+  assert.deepEqual(s.slot, { type: "offset", days: -6 });
+  assert.deepEqual(out.model.regions["la-nola"].region.places, ["New Orleans"]);
 });
 
 test("follows and day or night from the parade followed", () => {
-  const out = seedParades({ data: fixture(), results: [src("vm", [c("Krewe of Hermes", "2027-02-05", { time: "17:30" }), c("Krewe of Morpheus", "2027-02-05", { follows: "Hermes" })])], seed: SEED });
-  const m = out.data.parades.find((x) => x.id === "krewe-of-morpheus");
-  assert.equal(m.follows, "krewe-of-hermes");
-  assert.deepEqual(m.tags, ["night"]);
+  const out = seedOn(fixture(), [src("vm", [c("Krewe of Hermes", "2027-02-05", { time: "17:30" }), c("Krewe of Morpheus", "2027-02-05", { follows: "Hermes" })])]);
+  const s = find(out.model, "krewe-of-morpheus");
+  assert.equal(s.follows, "krewe-of-hermes");
+  assert.deepEqual(s.tags, ["night"]);
 });
 
 test("held, not guessed: an unknown place, a county outside the region, an ambiguous name; skipped names and fixed spellings", () => {
   const seed = { ...SEED, towns: { "al-mobile": { Mobile: { city: "Mobile", county: "Mobile" }, Pensacola: { city: "Pensacola", county: "Escambia" } } } };
-  const out = seedParades({
-    data: fixture(),
-    results: [src("vm", [c("Krewe of Westbank", "2027-02-01", { place: "Westbank" }), c("Krewe of Florida", "2027-02-01", { place: "Pensacola" }), c("Mardi Gras Indians", "2027-02-09"), c("Joe CainSociety", "2027-02-07")])],
-    seed,
-  });
+  const out = seedOn(fixture(), [src("vm", [c("Krewe of Westbank", "2027-02-01", { place: "Westbank" }), c("Krewe of Florida", "2027-02-01", { place: "Pensacola" }), c("Mardi Gras Indians", "2027-02-09"), c("Joe CainSociety", "2027-02-07")])], seed);
   assert.deepEqual(out.added.map((a) => a.id), ["joe-cain-society"]);
   assert.match(out.held[0].why, /"Westbank" is not in data\/seed\.json/);
   assert.match(out.held[1].why, /Escambia is not in the region's counties/);
 });
 
-test("an id already taken in another region gets the region's slug", () => {
-  const out = seedParades({ data: fixture(), results: [src("vm", [c("Order of Inca Parade", "2027-01-29")])], seed: SEED });
+test("an id already taken in another region, or once in the ledger, gets the region's slug", () => {
+  let out = seedOn(fixture(), [src("vm", [c("Order of Inca Parade", "2027-01-29")])]);
   assert.deepEqual(out.added.map((a) => a.id), ["order-of-inca-mobile"]);
+  const m = fixture();
+  m.ids.push({ kind: "series", id: "pharaohs", appeared: "2025-01-01" });
+  out = seedOn(m, [src("vm", [c("Pharaohs Parade", "2027-01-23")])]);
+  assert.deepEqual(out.added.map((a) => a.id), ["pharaohs-mobile"]);
 });
 
-test("the data passed in is not changed; sources without `seed` or with no date add nothing", () => {
-  const data = fixture();
-  const before = JSON.stringify(data);
-  const out = seedParades({ data, results: [src("vm", [c("Pharaohs Parade", "2027-01-23")], { seed: null }), src("vm2", [c("Krewe of Nobody", null)])], seed: SEED });
-  assert.equal(JSON.stringify(data), before);
+test("the model passed in is not changed; sources without `seed` or with no date add nothing", () => {
+  const m = fixture();
+  const before = JSON.stringify(m);
+  const out = seedOn(m, [src("vm", [c("Pharaohs Parade", "2027-01-23")], { seed: null }), src("vm2", [c("Krewe of Nobody", null)])]);
+  assert.equal(JSON.stringify(m), before);
   assert.equal(out.added.length, 0);
-});
-
-test("editData appends new parades whole, keeping the rest of the file", () => {
-  const file = `{\n  "version": 1,\n  "sources": {\n    "a": { "name": "A", "kind": "news", "url": "https://a.example/" }\n  },\n  "parades": [\n    {\n      "id": "x",\n      "years": {}\n    }\n  ]\n}\n`;
-  const next = JSON.parse(file);
-  next.parades.push({ id: "y", years: { 2027: { date: "2027-02-09" } } });
-  const out = editData(file, next, { newParadeIds: ["y"], paradeIds: ["y"] });
-  assert.deepEqual(JSON.parse(out), next);
-  assert.match(out, /"a": \{ "name": "A", "kind": "news", "url": "https:\/\/a\.example\/" \}/);
-  assert.match(out, /\n    \},\n    \{\n      "id": "y",/);
-});
-
-test("editData appends new notices whole", () => {
-  const file = `{\n  "version": 1,\n  "notices": [\n    { "id": "a", "kind": "rule" }\n  ]\n}\n`;
-  const next = JSON.parse(file);
-  next.notices.push({ id: "b", kind: "tow", cities: ["Mobile"] });
-  const out = editData(file, next, { newNoticeIds: ["b"] });
-  assert.deepEqual(JSON.parse(out), next);
-  assert.match(out, /\{ "id": "a", "kind": "rule" \},\n    \{\n      "id": "b",/);
+  assert.deepEqual(out.model, m);
 });

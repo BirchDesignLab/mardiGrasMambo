@@ -12,7 +12,8 @@ const readJson = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "ut
 const table = readPublisherTable();
 const site = readJson("../data/site.json");
 const routeDefs = readJson("../data/route-defs.json");
-const inputs = { "data/parades.json": () => readJson("../data/parades.json"), "tests/fixtures/parades-2026-12-10.json": frozenData };
+// The frozen copy, so the test pins the migration and not what the weekly bot has changed since.
+const inputs = { "tests/fixtures/parades-2026-12-10.json": frozenData };
 
 const TABLE = {
   version: 1,
