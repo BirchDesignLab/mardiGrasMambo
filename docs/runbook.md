@@ -82,13 +82,13 @@ Reaches phones: a revoked key is refused on its next request to the backend.
 
 ## Restore the database
 
-**Not yet rehearsed.** These are the commands the rehearsal's restore drill runs (`scripts/deploy/rehearse.mjs`, step 8) on a scratch database, written for the production one. Until the rehearsal has passed once, treat them as untested.
+**Not yet rehearsed.** Only the restore command (step 2 below) is the one the rehearsal's restore drill runs (`scripts/deploy/rehearse.mjs`, step 8) on a scratch database, written here for the production one. Until the rehearsal has passed once, treat it as untested. The export (step 1) and the health check (step 3) are not part of the rehearsal at all; each carries its own note, which stays when the rehearsal passes.
 
 Time Travel keeps 7 days of the database on the free plan. Never restore or export during a parade: an export blocks the database's requests while it runs.
 
 The commands use the backend's filled-in config, `worker/wrangler.local.jsonc` (not in the repository; `node scripts/deploy/worker-config.mjs` writes it from `CLOUDFLARE_D1_DATABASE_ID` and `CLOUDFLARE_KV_NAMESPACE_ID`).
 
-1. Export first, to a file outside the repository:
+1. Export first, to a file outside the repository. **Not yet run:** the rehearsal does not run this command; nothing has proved it yet.
 
    ```sh
    node scripts/deploy/wrangler.mjs d1 export DB --remote --config worker/wrangler.local.jsonc --output <file outside the repository>.sql
@@ -100,7 +100,7 @@ The commands use the backend's filled-in config, `worker/wrangler.local.jsonc` (
    node scripts/deploy/wrangler.mjs d1 time-travel restore DB --timestamp=<time> --json --config worker/wrangler.local.jsonc
    ```
 
-3. Check the backend's health and one read:
+3. Check the backend's health and one read. **Not yet run after a restore:** the rehearsal runs the smoke test after its deploys (step 5), never after its restore drill.
 
    ```sh
    node scripts/deploy/smoke.mjs --page https://mardigrasmambo.app --api https://api.mardigrasmambo.app --commit "" --parade <a parade id from data/parades.json>
