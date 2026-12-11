@@ -241,3 +241,27 @@ test("no S12 text holds an em dash, a clock time or the word estimate", () => {
     assert.doesNotMatch(t, /\b\d{1,2}:\d{2}\b|estimate/i, t);
   }
 });
+
+test("not-rolling parade page: no window sign or route card (their screens list rolling rows); the fix links stay", () => {
+  const line = { kind: "line", heading: "Route", lines: [], legs: [], lengthText: null, boxedIn: null };
+  const withFix = { ...config, corrections: "https://example.org/report" };
+  const tools = (r) => paradeView({ row: r, routeInfo: line, config: withFix, parking: null, rules: null });
+  assert.ok(tools(row("sched")).includes('data-action="make-sign"'));
+  for (const r of [offRow("nh"), offRow("ret")]) {
+    const h = tools(r);
+    assert.ok(!h.includes('data-action="make-sign"'), r.id);
+    assert.ok(!h.includes("card-link"), r.id);
+    assert.ok(h.includes(`#/fix/${r.id}`) || h.includes("Something wrong?"), r.id);
+  }
+});
+
+test("postponed parade page: Postponed in the Time row and no countdown to a date it will not roll on", () => {
+  const h = page(row("post"));
+  const timeRow = h.split('<p class="fact-name">Time</p>')[1].split("</div>")[0];
+  assert.ok(timeRow.includes(S12.postponed), timeRow);
+  assert.ok(!timeRow.includes("Time not published"), timeRow);
+  const rel = h.split('<p class="rel">')[1].split("</p>")[0];
+  assert.ok(!rel.includes(row("post").whenText), rel);
+  const c = page(row("canc")).split('<p class="fact-name">Time</p>')[1].split("</div>")[0];
+  assert.ok(c.includes(S12.cancelled), c);
+});

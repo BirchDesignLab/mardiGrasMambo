@@ -266,7 +266,7 @@ function render() {
   } else if (route.view === "admin") {
     html = '<div id="admin-root"><h1>Admin</h1><p>Opening the admin screen...</p></div>';
   } else if (route.view === "fix") {
-    row = reportAddress(state.config) ? state.rows.find((r) => r.id === route.id) ?? null : null;
+    row = reportAddress(state.config) ? state.rows.find((r) => r.id === route.id) ?? state.notRolling.find((r) => r.id === route.id) ?? null : null;
     if (row) {
       fixUi = { row, form: route.form ?? "fix", draft: nextDraft ?? {}, errors: {}, status: null, busy: false, checkFailed: false };
       html = fixHtml();
