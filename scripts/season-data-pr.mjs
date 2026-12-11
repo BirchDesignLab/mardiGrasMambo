@@ -18,7 +18,8 @@
 //                                                       date, the last run's health in a hidden comment in its
 //                                                       body; needs GITHUB_TOKEN and GITHUB_REPOSITORY
 //
-// Without --github, the last run's health is kept in .cache/season-data/health.json.
+// Without --github, the last run's health is kept in .cache/season-data/health.json. With --github, an
+// issues API that fails is one line on stderr and the run carries on: the issue never stops the PR.
 //
 // The result is written and checked in a scratch copy of data/ first, so a refused result or a
 // dry run leaves the checkout untouched. Prints `changed=true` or `changed=false` last, and writes
@@ -43,7 +44,7 @@ import { currentSeason } from "../lib/occurrences.mjs";
 import { appendLedger, ledgerText } from "../lib/runs-edit.mjs";
 import { buildWorkerRules } from "../lib/worker-data.mjs";
 import { keepSeasonsFrom, dataChanges, confirmedCount, newParadeCandidates, prBody, shouldOpen, MONTHLY_REFRESH } from "../lib/season-pr.mjs";
-import { healthOf, healthMarkdown, healthSnapshot, isHealthSnapshot, loud, readHealthSnapshot, writeHealthSnapshot } from "../lib/source-health.mjs";
+import { findHealthIssue, healthOf, healthMarkdown, healthSnapshot, isHealthSnapshot, keepHealthIssue, loud, writeHealthSnapshot } from "../lib/source-health.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -103,13 +104,13 @@ async function gh(path, { method = "GET", body } = {}) {
 }
 
 let issue = null;
+let issueKnown = false;
 let previous = null;
+const warn = (line) => console.error(line);
 if (github) {
   if (!process.env.GITHUB_TOKEN || !process.env.GITHUB_REPOSITORY) fail("--github needs GITHUB_TOKEN and GITHUB_REPOSITORY");
   if (dryRun) console.error("--github with --dry-run: the health issue is read, not written.");
-  const open = (await gh(`/issues?labels=${LABEL}&state=open&per_page=10`)) ?? [];
-  issue = open.filter((i) => !i.pull_request).sort((a, b) => a.number - b.number)[0] ?? null;
-  previous = issue ? readHealthSnapshot(issue.body) : null;
+  ({ ok: issueKnown, issue, previous } = await findHealthIssue(gh, { label: LABEL, warn }));
 } else if (existsSync(HEALTH_FILE)) {
   try {
     const saved = JSON.parse(readText(HEALTH_FILE));
@@ -228,22 +229,19 @@ if (open) {
   }
 }
 
+const isChanged = changed.length > 0;
+const healthState = failing.length ? "fail" : "ok";
+console.log(`\n${isChanged ? `Files${dryRun ? " that would change" : " changed"}: ${changed.join(", ")}\n` : ""}health=${healthState}\nchanged=${isChanged}${dryRun ? " (dry run: nothing written)" : ""}`);
+// Written before the health issue, so an issues API that fails cannot cost the pull request.
+if (process.env.GITHUB_OUTPUT && !dryRun) appendFileSync(process.env.GITHUB_OUTPUT, `health=${healthState}\nhealth_failing=${failing.map((r) => r.id).join(",")}\nchanged=${isChanged}\n`);
+
 // The health is kept on every run, whether or not a pull request opens.
 if (!dryRun) {
   if (github) {
-    const issueBody = `${healthText}\n${writeHealthSnapshot(health, today)}\n`;
-    if (issue) await gh(`/issues/${issue.number}`, { method: "PATCH", body: { body: issueBody } });
-    else {
-      if (!(await gh(`/labels/${LABEL}`))) await gh("/labels", { method: "POST", body: { name: LABEL, color: "c5def5", description: "The season data run's source health" } });
-      await gh("/issues", { method: "POST", body: { title: TITLE, body: issueBody, labels: [LABEL] } });
-    }
+    if (issueKnown) await keepHealthIssue(gh, { issue, body: `${healthText}\n${writeHealthSnapshot(health, today)}\n`, label: LABEL, title: TITLE, warn });
+    else warn("Health issue not written: it could not be read, and a second one would be opened.");
   } else {
     mkdirSync(join(root, ".cache/season-data"), { recursive: true });
     writeFileSync(HEALTH_FILE, `${JSON.stringify(healthSnapshot(health, today), null, 1)}\n`);
   }
 }
-
-const isChanged = changed.length > 0;
-const healthState = failing.length ? "fail" : "ok";
-console.log(`\n${isChanged ? `Files${dryRun ? " that would change" : " changed"}: ${changed.join(", ")}\n` : ""}health=${healthState}\nchanged=${isChanged}${dryRun ? " (dry run: nothing written)" : ""}`);
-if (process.env.GITHUB_OUTPUT && !dryRun) appendFileSync(process.env.GITHUB_OUTPUT, `health=${healthState}\nhealth_failing=${failing.map((r) => r.id).join(",")}\nchanged=${isChanged}\n`);

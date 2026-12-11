@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { healthOf, inSeason, loud, healthMarkdown, readHealthSnapshot, writeHealthSnapshot, HEALTH_START, HEALTH_END } from "../lib/source-health.mjs";
+import { healthOf, inSeason, loud, healthMarkdown, readHealthSnapshot, writeHealthSnapshot, findHealthIssue, keepHealthIssue, HEALTH_START, HEALTH_END } from "../lib/source-health.mjs";
 
 const cand = (date) => ({ name: "Krewe of Test parade", date, time: null, place: null, note: null });
 const result = (id, state, candidates = [], why = null) => ({ id, state, why, candidates });
@@ -130,4 +130,44 @@ test("readHealthSnapshot: null for a missing, broken or foreign comment", () => 
   assert.equal(readHealthSnapshot(`<!-- source-watch-snapshot {"sources":{}} -->`), null);
   assert.equal(readHealthSnapshot(`${HEALTH_START} {"version":2,"rows":[]} ${HEALTH_END}`), null);
   assert.equal(readHealthSnapshot(`${HEALTH_START} {"version":1} ${HEALTH_END}`), null);
+});
+
+test("findHealthIssue: the oldest open labelled issue and its snapshot", async () => {
+  const body = `## Source health\n${writeHealthSnapshot([], "2026-12-03")}\n`;
+  const gh = async () => [{ number: 9, body: "" }, { number: 4, body }, { number: 2, pull_request: {}, body: "" }];
+  const found = await findHealthIssue(gh, { label: "season-data", warn: () => assert.fail("no warning") });
+  assert.equal(found.ok, true);
+  assert.equal(found.issue.number, 4);
+  assert.equal(found.previous.at, "2026-12-03");
+});
+
+test("findHealthIssue: a failing issues API warns once and gives no issue and no previous", async () => {
+  const warned = [];
+  const gh = async () => {
+    throw new Error("GitHub GET /issues: HTTP 410 issues are off");
+  };
+  const found = await findHealthIssue(gh, { label: "season-data", warn: (l) => warned.push(l) });
+  assert.deepEqual(found, { ok: false, issue: null, previous: null });
+  assert.equal(warned.length, 1);
+  assert.ok(warned[0].includes("HTTP 410"));
+});
+
+test("keepHealthIssue: patches the kept issue, or creates the label and the issue", async () => {
+  const calls = [];
+  const gh = async (path, opts = {}) => (calls.push(`${opts.method ?? "GET"} ${path}`), null);
+  assert.equal(await keepHealthIssue(gh, { issue: { number: 4 }, body: "b", label: "season-data", title: "t", warn: () => {} }), true);
+  assert.equal(await keepHealthIssue(gh, { issue: null, body: "b", label: "season-data", title: "t", warn: () => {} }), true);
+  assert.deepEqual(calls, ["PATCH /issues/4", "GET /labels/season-data", "POST /labels", "POST /issues"]);
+});
+
+test("keepHealthIssue: a failing issues API warns once and does not throw", async () => {
+  for (const issue of [{ number: 4 }, null]) {
+    const warned = [];
+    const gh = async () => {
+      throw new Error("GitHub POST /labels: HTTP 422");
+    };
+    assert.equal(await keepHealthIssue(gh, { issue, body: "b", label: "season-data", title: "t", warn: (l) => warned.push(l) }), false);
+    assert.equal(warned.length, 1);
+    assert.ok(warned[0].includes("HTTP 422"));
+  }
 });
