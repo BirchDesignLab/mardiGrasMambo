@@ -414,3 +414,11 @@ test("preview over the real site/_headers: one noindex line inside /*, with LF o
     assert.match(h, /Permissions-Policy: [^\r\n]*\r?\n  X-Robots-Tag: noindex\r?\n\r?\n/);
   }
 });
+
+test("an unknown argument stops the build before writing dist", () => {
+  for (const bad of ["--flags", "--flag=all", "all"]) {
+    const r = spawnSync(process.execPath, [BUILD_SCRIPT, bad, "all"], { encoding: "utf8" });
+    assert.notEqual(r.status, 0, bad);
+    assert.match(r.stderr, /unknown argument/, bad);
+  }
+});

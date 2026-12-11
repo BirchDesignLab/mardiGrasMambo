@@ -45,15 +45,14 @@ When a deploy went out and the live site is wrong:
 
 A failed deploy rolls itself back: the Deploy run puts each Worker it changed back on the version it noted before it started and opens the `deploy-failed` issue.
 
-By hand, only if Actions is down, from the maintainer's machine (once for each Worker, `mardi-gras-mambo` and `mardi-gras-mambo-backend`):
+By hand, only if Actions is down, or the automatic rollback or its smoke test failed, from the maintainer's machine. Roll back only the Workers the `deploy-failed` issue lists under Problems (`mardi-gras-mambo` is the page, `mardi-gras-mambo-backend` the backend). Use the version ids the Deploy run printed in its "Note the live versions" step (`Live: page <id>, backend <id>`), not `previous`: a Worker that already rolled back has the good version newest, so `previous` would return the bad one.
 
 ```sh
-npm ci --prefix tools/deploy
-node scripts/deploy/versions.mjs previous --name <worker>
-node scripts/deploy/versions.mjs rollback --name <worker> --to <id> --message "<why>"
+npm ci --prefix tools/deploy --ignore-scripts
+node scripts/deploy/versions.mjs rollback --name <worker> --to <id from the run> --message "<why>"
 ```
 
-The first prints the version id deployed before the current one; the second puts it back without a prompt. Then revert the bad commit by pull request.
+This puts that version back without a prompt. If Actions is down and no run printed ids, `node scripts/deploy/versions.mjs previous --name <worker>` prints the version deployed before the current one; use it only for a Worker that has not been rolled back. Then revert the bad commit by pull request.
 
 The database is never rolled back: migrations only add tables, columns and indexes, so the earlier versions still work with it.
 
@@ -112,6 +111,6 @@ Reaches phones: at once. Rows written after the restore time are gone (they are 
 
 | Label | What it means | First thing to look at |
 |---|---|---|
-| `deploy-failed` | A Deploy run failed. The issue names the commit, the step that failed, the run, and whether the rollback and its smoke test passed. A hand rollback adds a comment. The next good deploy closes it. | The run linked in the issue. If the rollback or its smoke test failed, roll back by hand (above). |
+| `deploy-failed` | A Deploy run failed. The issue names the commit, the step that failed, the run, and whether the rollback and its smoke test passed. A hand rollback adds a comment. The next good deploy closes it. | The run linked in the issue. If the rollback or its smoke test failed, roll back by hand (above), only the Workers listed under Problems, with the ids from the run. |
 | `drift` | Live is not running the commit at the head of `main`: the page's `/build.json` or the backend's `/health` names another commit, and no Deploy run is under way or finished in the last 20 minutes. "Live was deployed by hand before the pipeline" means the page or the backend reports no commit at all. With deploys off, the issue says so. | The Deploy runs on `main`. If the last one failed, see `deploy-failed`; if none ran, run Deploy with action `deploy`. |
 | `uptime` | The page, its `/build.json` or the backend's `/health` did not answer as expected, twice, 60 seconds apart. `/health` answers 503 when the database does not answer. The issue closes when a later check passes. | Open the three addresses. Then the provider's status page, and the last Deploy run. |

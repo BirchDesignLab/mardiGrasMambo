@@ -109,3 +109,15 @@ test("parseArgs: --commit is needed, --dist defaults to dist, --maps to required
   assert.throws(() => parseArgs(["--commit", ""]), /--commit/);
   assert.throws(() => parseArgs(["--commit", SHA, "--maps", "maybe"]), /--maps/);
 });
+
+test("only drawn regions need a map: a manifest band with no drawn route is skipped", () => {
+  const dist = fakeDist({ maps: { "ms-coast": "coast" } });
+  try {
+    const r = run(dist, { drawn: ["ms-coast"] });
+    assert.equal(r.code, 0, r.text);
+    assert.doesNotMatch(r.text, /la-nola/);
+    assert.equal(run(dist, { drawn: ["ms-coast", "la-nola"] }).code, 1);
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
+  }
+});

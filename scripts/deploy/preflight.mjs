@@ -4,10 +4,10 @@
 // missing map is a notice only. A map that is there must match the manifest's hash in both modes.
 //
 // Usage: node scripts/deploy/preflight.mjs --commit <sha> [--dist dist] [--maps required|optional]
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { checkManifest, sha256 } from "../../lib/map-files.mjs";
+import { checkManifest, drawnRegions, sha256 } from "../../lib/map-files.mjs";
 
 export function parseArgs(argv) {
   const arg = (name) => {
@@ -22,7 +22,8 @@ export function parseArgs(argv) {
 }
 
 // Returns the exit code.
-export function runPreflight({ dist, manifest, commit, maps = "required", log = console.log }) {
+// drawn: the regions the build draws (a map each); omitted means every band in the manifest.
+export function runPreflight({ dist, manifest, commit, maps = "required", drawn, log = console.log }) {
   const errors = [];
   const notices = [];
   const buildFile = join(dist, "build.json");
@@ -37,6 +38,7 @@ export function runPreflight({ dist, manifest, commit, maps = "required", log = 
   else for (const [name, on] of Object.entries(flags)) if (on !== false) errors.push(`flag ${name} is on: a production build has every flag off`);
   if ("preview" in build) errors.push("build.json is a preview build");
   for (const [id, band] of Object.entries(checkManifest(manifest).bands)) {
+    if (drawn && !drawn.includes(id)) continue;
     const file = join(dist, "map", `region-${id}.pmtiles`);
     if (!existsSync(file)) {
       (maps === "required" ? errors : notices).push(`no map for ${id} in ${join(dist, "map")}`);
@@ -56,7 +58,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const { commit, dist, maps } = parseArgs(process.argv.slice(2));
     const manifest = JSON.parse(readFileSync(join(root, "data", "map-files.json"), "utf8"));
-    process.exitCode = runPreflight({ dist: resolve(dist), manifest, commit, maps });
+    const parades = JSON.parse(readFileSync(join(root, "data", "parades.json"), "utf8"));
+    const groups = readdirSync(join(root, "data", "routes")).filter((f) => f.endsWith(".geojson")).map((f) => f.replace(/\.geojson$/, ""));
+    process.exitCode = runPreflight({ dist: resolve(dist), manifest, commit, maps, drawn: drawnRegions(parades, groups) });
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

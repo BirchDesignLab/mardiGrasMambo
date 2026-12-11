@@ -22,6 +22,14 @@ const BAND = join(root, ".cache", "map", "band");
 
 // --preview <n> or --preview=<n>: a positive integer, checked before anything is read or written.
 const argv = process.argv.slice(2);
+// Only --flags=<v>, --preview <n> and --preview=<n> exist; anything else (--flags all, --flag=all) stops the build.
+for (let i = 0; i < argv.length; i++) {
+  if (argv[i] === "--preview") i++;
+  else if (!argv[i].startsWith("--flags=") && !argv[i].startsWith("--preview=")) {
+    console.error(`unknown argument ${JSON.stringify(argv[i])}: use --flags=<list>, --preview <n> or --preview=<n>`);
+    process.exit(1);
+  }
+}
 const pi = argv.findIndex((a) => a === "--preview" || a.startsWith("--preview="));
 let preview;
 if (pi >= 0) {
