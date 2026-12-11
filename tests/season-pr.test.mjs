@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { keepSeasonsFrom, dataChanges, checkedOnly, confirmedCount, newParadeCandidates, prBody, shouldOpen, ledgerLines, MARKER } from "../lib/season-pr.mjs";
 import { resolveSlot } from "../lib/carnival.mjs";
+import { buildIndex } from "../lib/parsers/match.mjs";
 
 const SLOT = { type: "offset", days: -3 };
 const DAY = resolveSlot(SLOT, 2027);
@@ -74,6 +75,18 @@ test("newParadeCandidates lists each name once and leaves out a projected list's
   assert.deepEqual(out.map((c) => c.name), ["Krewe X", "Krewe Y", "Krewe Z"]);
   assert.equal(out[0].city, "Slidell");
   assert.equal(out[2].date, null);
+});
+
+test("newParadeCandidates: an unmatched name a small slip from a parade is held with the match named", () => {
+  const data = { parades: [{ id: "bogue", name: "Krewe of Bogue Falaya parade", region: "la-nola", city: "Covington" }] };
+  const out = newParadeCandidates({
+    unmatched: [{ name: "Krewe of Bogue Fayala", source: "list" }, { name: "Krewe of Other Place", source: "list" }],
+    index: buildIndex(data, {}),
+    regionOf: { list: "la-nola" },
+  });
+  assert.equal(out[0].why, 'close to bogue ("Krewe of Bogue Falaya parade"): add an alias in data/aliases.json if it is the same parade, or put the name in skip in data/seed.json if it is not');
+  assert.equal(out[0].seedable, false);
+  assert.equal(out[1].why, "its list is not one that seeds parades");
 });
 
 test("prBody: marker, changes with sources, held, candidates, unread, the CI note; no em dash", () => {

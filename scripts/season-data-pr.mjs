@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync } from "node:fs"
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { SOURCES } from "../lib/parsers/index.mjs";
-import { checkAliases, matchCandidates } from "../lib/parsers/match.mjs";
+import { buildIndex, checkAliases, matchCandidates } from "../lib/parsers/match.mjs";
 import { readSources } from "../lib/read-sources.mjs";
 import { agree } from "../lib/agree.mjs";
 import { seedParades } from "../lib/seed.mjs";
@@ -91,7 +91,7 @@ const outcome = agree({ data: before, results, read });
 outcome.unmatched = outcome.unmatched.filter((u) => !(table.skip ?? []).includes(u.name));
 // What seeding would do, for the list in the body only: nothing it adds is written.
 const seeded = seedParades({ data: before, results, seed: table, aliases });
-const candidates = newParadeCandidates({ unmatched: outcome.unmatched, seeded, seededData: seeded.data, projected: SOURCES.filter((s) => s.projected).map((s) => s.id) });
+const candidates = newParadeCandidates({ unmatched: outcome.unmatched, seeded, seededData: seeded.data, projected: SOURCES.filter((s) => s.projected).map((s) => s.id), index: buildIndex(before, aliases), regionOf: Object.fromEntries(results.map((r) => [r.id, r.region])) });
 
 const restore = () => {
   writeFileSync(dataFile, rawBefore);
