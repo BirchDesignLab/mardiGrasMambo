@@ -15,6 +15,7 @@ function checkDeployment(d, i) {
   const bad = (what) => new Error(`deployment ${i} is not in the deployments list shape: ${what}`);
   if (!d || typeof d !== "object") throw bad("not an object");
   if (typeof d.created_on !== "string") throw bad("no created_on");
+  if (Number.isNaN(Date.parse(d.created_on))) throw bad(`created_on ${JSON.stringify(d.created_on)} is not a date`);
   if (!Array.isArray(d.versions)) throw bad("no versions array");
   for (const v of d.versions) {
     if (typeof v?.version_id !== "string" || !VERSION_ID.test(v.version_id)) throw bad(`version_id ${JSON.stringify(v?.version_id)}`);
@@ -32,7 +33,7 @@ export function pickVersions(json) {
   if (!Array.isArray(json)) throw new Error("expected an array of deployments from wrangler deployments list --json");
   if (!json.length) throw new Error("no deployments");
   json.forEach(checkDeployment);
-  const newestFirst = [...json].sort((a, b) => b.created_on.localeCompare(a.created_on));
+  const newestFirst = [...json].sort((a, b) => Date.parse(b.created_on) - Date.parse(a.created_on));
   const current = stable(newestFirst[0]);
   if (!current) throw new Error("the newest deployment serves no version at 100 percent");
   const previous = newestFirst.slice(1).map(stable).find((v) => v && v !== current) ?? null;
