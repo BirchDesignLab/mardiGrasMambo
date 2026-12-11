@@ -1,6 +1,6 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -269,4 +269,32 @@ test("putRun with a real series' own run gives no lines and an equal series", ()
   const out = putRun(target, season, 0, target.seasons[season].runs[0], ctx);
   assert.deepEqual(out.lines, []);
   assert.deepEqual(out.series, target);
+});
+
+test("cleanRun refuses a date that is not on the calendar", () => {
+  assert.throws(() => cleanRun(run({ checked: "2026-02-30" })), /checked/);
+  assert.throws(() => cleanRun(run({ date: "2027-13-01" })), /date/);
+  assert.throws(() => cleanRun(run({ state: "moved", date: "2027-02-06", movedFrom: "2027-02-29" })), /movedFrom/);
+});
+
+test("putRun and appendLedger refuse a season id that is not a season id", () => {
+  for (const season of ["", "__proto__", "20 27", "../x"]) {
+    assert.throws(() => putRun(madeUp(), season, 0, run(), ctx), /season/, season);
+  }
+  assert.throws(() => appendLedger(fresh(), 2027, [ledgerLine({ ...ctx, kind: "series", id: "x", field: "date", from: null, to: null, sources: [] })]), /season/);
+});
+
+test("appendLedger starts a new line when the file lacks a trailing newline", () => {
+  const root = fresh();
+  const line = (at) => ledgerLine({ at, kind: "notice", id: "made-up-notice", field: "text", from: "a", to: "b", sources: ["made-up-paper"], by: "made-up-script" });
+  mkdirSync(join(root, "data", "ledger"), { recursive: true });
+  const path = join(root, "data", "ledger", "2027.jsonl");
+  const first = JSON.stringify(line("2026-12-11T15:00:00Z"));
+  writeFileSync(path, first);
+  appendLedger(root, "2027", [line("2026-12-11T16:00:00Z")]);
+  const lines = readFileSync(path, "utf8").split("\n");
+  assert.equal(lines.length, 3);
+  assert.equal(lines[0], first);
+  assert.equal(JSON.parse(lines[1]).at, "2026-12-11T16:00:00Z");
+  assert.equal(lines[2], "");
 });
