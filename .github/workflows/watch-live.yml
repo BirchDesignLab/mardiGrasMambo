@@ -13,6 +13,10 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: watch-live
+  cancel-in-progress: false
+
 jobs:
   uptime:
     name: Uptime
@@ -36,7 +40,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-        run: node scripts/ops/keep-issue.mjs --label uptime --title "Live site is not answering" --open --body-file ci-out/watch-uptime.md
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body=ci-out/watch-uptime.md
+          if [ ! -s "$body" ]; then
+            mkdir -p ci-out
+            printf 'The uptime check stopped before writing its report. See the run: %s\n' "$RUN_URL" > "$body"
+          fi
+          node scripts/ops/keep-issue.mjs --label uptime --title "Live site is not answering" --open --body-file "$body"
       - name: Close the uptime issue
         if: steps.watch.outcome == 'success'
         env:
@@ -55,6 +66,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main # a run started from another branch still compares with main
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -70,7 +82,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-        run: node scripts/ops/keep-issue.mjs --label drift --title "Live is not running main" --open --body-file ci-out/watch-drift.md
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body=ci-out/watch-drift.md
+          if [ ! -s "$body" ]; then
+            mkdir -p ci-out
+            printf 'The drift check stopped before writing its report. See the run: %s\n' "$RUN_URL" > "$body"
+          fi
+          node scripts/ops/keep-issue.mjs --label drift --title "Live is not running main" --open --body-file "$body"
       - name: Close the drift issue
         if: steps.watch.outcome == 'success'
         env:
