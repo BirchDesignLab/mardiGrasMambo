@@ -8,14 +8,15 @@
 //     [--state moved --moved-from YYYY-MM-DD] [--slot-exception "<reason>"] [--dry-run] [--root <dir>]
 // An organiser, city or transit source makes the run confirmed; tourism and news make it reported.
 // --checked defaults to today in the edition's time zone; --root to this checkout.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { addRun, addSource, newProblems, parseSourceSpec, todo, todoLine } from "../lib/data-entry.mjs";
 import { addSource as putSource, appendIds, flat, readModel, writeModel } from "../lib/data-files.mjs";
 import { today } from "../lib/occurrences.mjs";
 import { appendLedger } from "../lib/runs-edit.mjs";
+import { buildWorkerRules } from "../lib/worker-data.mjs";
 
 const fail = (message) => {
   console.error(message);
@@ -93,8 +94,20 @@ try {
     appendLedger(root, out.season, out.lines);
     written.push(`data/ledger/${out.season}.jsonl`);
   }
+  // The backend bundles the written runs, so its slice is rebuilt with them.
+  const routesDir = join(root, "data", "routes");
+  const routeFiles = existsSync(routesDir)
+    ? Object.fromEntries(readdirSync(routesDir).filter((n) => n.endsWith(".geojson")).map((n) => [n.slice(0, -".geojson".length), JSON.parse(readFileSync(join(routesDir, n), "utf8"))]))
+    : {};
+  const rulesPath = join(root, "worker", "src", "rules.json");
+  const rulesText = `${JSON.stringify(buildWorkerRules(flat(after), routeFiles), null, 2)}\n`;
+  if (!existsSync(rulesPath) || readFileSync(rulesPath, "utf8").replaceAll("\r\n", "\n") !== rulesText) {
+    mkdirSync(dirname(rulesPath), { recursive: true });
+    writeFileSync(rulesPath, rulesText);
+    written.push("worker/src/rules.json");
+  }
   console.log(out.change);
-  console.log(`Wrote ${written.join(", ")}. Then: node scripts/build-worker-data.mjs, and npm run check.`);
+  console.log(`Wrote ${written.join(", ")}. Then: npm run check.`);
 } catch (e) {
   fail(e.message);
 }

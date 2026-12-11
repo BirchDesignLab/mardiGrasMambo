@@ -274,6 +274,7 @@ test("add-run --dry-run prints the change and writes nothing", () => {
   assert.match(r.stdout, /dry run/);
   assert.deepEqual(snapshot(root), had);
   assert.equal(existsSync(join(root, "data", "ledger")), false);
+  assert.equal(existsSync(join(root, "worker")), false);
 });
 
 test("add-run writes the run, a new source with its id entry, and the ledger line", () => {
@@ -290,6 +291,8 @@ test("add-run writes the run, a new source with its id entry, and the ledger lin
   assert.equal(ledger.length, 1);
   assert.equal(ledger[0].id, "krewe-of-new");
   assert.deepEqual(checkData(m, { seasonLedgers: { 2027: readFileSync(join(root, "data", "ledger", "2027.jsonl"), "utf8") } }), []);
+  assert.match(readFileSync(join(root, "worker", "src", "rules.json"), "utf8"), /2027-02-04/);
+  assert.match(r.stdout, /worker\/src\/rules\.json/);
 });
 
 test("add-run refuses a date off the slot with no --slot-exception and writes nothing", () => {
@@ -302,6 +305,7 @@ test("add-run refuses a date off the slot with no --slot-exception and writes no
   assert.deepEqual(snapshot(root), had);
   const ok = cli("add-run.mjs", root, ["--series", "krewe-of-new", "--date", "2027-02-03", "--source", "made-up-org", "--slot-exception", "The krewe rolls a day early."]);
   assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(writtenRuns(pick(readModel(root).regions.nowhere.events, "krewe-of-new"), "2027")[0].slotException, "The krewe rolls a day early.");
 });
 
 test("add-notice writes the notice and its id entry; --dry-run writes nothing", () => {
