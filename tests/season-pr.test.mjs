@@ -182,6 +182,32 @@ test("prBody puts the health section after the season section; none given prints
   for (const h of [undefined, ""]) assert.ok(!prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, health: h }).includes("Source health"));
 });
 
+test("prBody lists the times an echo gives, with the usual time; nothing when empty", () => {
+  const confirmed = { total: 1, confirmed: 1, open: [] };
+  const echoTimes = [
+    { source: "tourism-list", id: "neptune", name: "Krewe of Neptune parade", date: "2027-02-06", time: "19:30", usual: "18:00" },
+    { source: "tourism-list", id: "gemini", name: "Krewe of Gemini parade", date: "2027-02-05", time: "11:00", usual: null },
+  ];
+  const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, echoTimes });
+  assert.ok(body.includes("## Times from a list that repeats computed dates"));
+  assert.ok(body.includes("- **Krewe of Neptune parade** (`neptune`), Sat, Feb 6, 2027: 7:30 pm from `tourism-list`, usual 6:00 pm"));
+  assert.ok(body.includes("- **Krewe of Gemini parade** (`gemini`), Fri, Feb 5, 2027: 11:00 am from `tourism-list`, no usual time"));
+  assert.ok(!body.includes(String.fromCharCode(0x2014)));
+  for (const t of [undefined, []]) assert.ok(!prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, echoTimes: t }).includes("repeats computed dates"));
+});
+
+test("prBody says a source no longer repeats the computed dates, at the top of the health section", () => {
+  const confirmed = { total: 1, confirmed: 1, open: [] };
+  const health = "## Source health\n\n| Source | State | Read | Newest season | Last run | Flags |\n";
+  const echoEnded = [{ id: "tourism-list", same: 40, rows: 46 }];
+  const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, health, echoEnded });
+  const line = "tourism-list no longer repeats the computed dates (40 of 46); its dates count again.";
+  assert.ok(body.includes(line));
+  assert.ok(body.indexOf("## Source health") < body.indexOf(line));
+  assert.ok(body.indexOf(line) < body.indexOf("| Source |"));
+  assert.ok(prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, echoEnded: [] }).indexOf("no longer repeats") < 0);
+});
+
 test("prBody cuts long lists", () => {
   const held = Array.from({ length: 400 }, (_, i) => ({ id: `p${i}`, season: "2027", why: "x" }));
   const body = prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed: { total: 1, confirmed: 0, open: [{}] }, held });

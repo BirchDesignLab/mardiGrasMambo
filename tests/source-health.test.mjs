@@ -171,3 +171,27 @@ test("keepHealthIssue: a failing issues API warns once and does not throw", asyn
     assert.ok(warned[0].includes("HTTP 422"));
   }
 });
+
+test("healthOf: an echo gets the flag and its counts; the markdown cell says them", () => {
+  const rows = healthOf([result("t", "read", [cand("2027-02-01")]), result("u", "read", [cand("2027-02-01")])], { year: "2027", previous: null, echoes: [{ id: "t", rows: 46, same: 46, share: 1 }] });
+  assert.deepEqual(rows[0].flags, ["echo"]);
+  assert.deepEqual(rows[0].echo, { same: 46, rows: 46 });
+  assert.equal("echo" in rows[1], false);
+  assert.ok(healthMarkdown(rows, { today: "2027-03-01", loud: [] }).includes("| t | read | 1 | 2027 | none | echo, 46 of 46 on the computed date |"));
+});
+
+test("healthOf: echo-ended when the last run's row had echo and the source is not an echo now", () => {
+  const now = [result("t", "read", [cand("2027-02-01")])];
+  const last = snapshot([prev("t", 1, "2027", { flags: ["echo"] })]);
+  assert.deepEqual(healthOf(now, { year: "2027", previous: last, echoes: [] })[0].flags, ["echo-ended"]);
+  assert.deepEqual(healthOf(now, { year: "2027", previous: last })[0].flags, ["echo-ended"]);
+  assert.deepEqual(healthOf(now, { year: "2027", previous: last, echoes: [{ id: "t", rows: 12, same: 12, share: 1 }] })[0].flags, ["echo"]);
+});
+
+test("healthOf: the snapshot keeps the echo flag so echo-ended works on the next run", () => {
+  const echoes = [{ id: "t", rows: 12, same: 12, share: 1 }];
+  const rows = healthOf([result("t", "read", [cand("2027-02-01")])], { year: "2027", previous: null, echoes });
+  const back = readHealthSnapshot(writeHealthSnapshot(rows, "2026-12-03"));
+  assert.deepEqual(back.rows[0].flags, ["echo"]);
+  assert.deepEqual(healthOf([result("t", "read", [cand("2027-02-01")])], { year: "2027", previous: back, echoes: [] })[0].flags, ["echo-ended"]);
+});

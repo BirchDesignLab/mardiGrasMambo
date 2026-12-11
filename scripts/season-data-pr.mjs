@@ -6,7 +6,10 @@
 // (apart from the monthly refresh); a moved `checked` leaves no ledger line. Never adds a series:
 // names that match none are listed in the body for a person to say yes or no. The Season data
 // workflow runs it on Mondays and Thursdays. Every run also states each source's health
-// (lib/source-health.mjs), measured on the readings before older seasons are dropped.
+// (lib/source-health.mjs), measured on the readings before older seasons are dropped. A tourism
+// list that only repeats the computed dates (lib/echo.mjs) is treated like a projected list: its
+// dates are not written and do not move `checked`, its names still match and seed, and its times
+// are listed in the body.
 //
 // Usage:
 //   node scripts/season-data-pr.mjs                     write the changes, print the body
@@ -44,6 +47,7 @@ import { currentSeason } from "../lib/occurrences.mjs";
 import { appendLedger, ledgerText } from "../lib/runs-edit.mjs";
 import { buildWorkerRules } from "../lib/worker-data.mjs";
 import { keepSeasonsFrom, dataChanges, confirmedCount, newParadeCandidates, prBody, shouldOpen, MONTHLY_REFRESH } from "../lib/season-pr.mjs";
+import { echoEnded, echoSources, echoTimes, markEchoes } from "../lib/echo.mjs";
 import { findHealthIssue, healthOf, healthMarkdown, healthSnapshot, isHealthSnapshot, keepHealthIssue, loud, writeHealthSnapshot } from "../lib/source-health.mjs";
 
 const args = process.argv.slice(2);
@@ -137,15 +141,22 @@ if (from) {
   read = today;
   results = await readSources({ sources: SOURCES, data, aliases, today, log: (l) => console.error(l) });
 }
-const health = healthOf(results, { year, previous });
-const failing = loud(health, today);
-const healthText = healthMarkdown(health, { today, loud: failing });
+// Health sees every season, so it is built from the reading as it came, once the echoes are known.
+const asRead = results;
 results = keepSeasonsFrom(results, year);
 for (const r of results) {
   if (r.state !== "read") continue;
   const fixed = r.candidates.map(({ match, ...c }) => ({ ...c, name: table.names?.[c.name] ?? c.name }));
   Object.assign(r, matchCandidates(fixed, data, aliases));
 }
+// A tourism list that only repeats the computed dates is read like a projected one: names and
+// times still count, its dates do not.
+const echoes = echoSources(results, data.events, { year });
+const ended = echoEnded(results, data.events, { year, previous, echoes });
+results = markEchoes(results, echoes);
+const health = healthOf(asRead, { year, previous, echoes });
+const failing = loud(health, today);
+const healthText = healthMarkdown(health, { today, loud: failing });
 const unread = results.filter((r) => r.state !== "read").map((r) => ({ id: r.id, state: r.state, why: r.why }));
 
 const outcome = agree({ model: before, results, read, at: new Date().toISOString(), by: BY });
@@ -219,6 +230,8 @@ const body = prBody({
   townsChanged,
   workerChanged: rulesChanged,
   health: healthText,
+  echoEnded: ended,
+  echoTimes: echoTimes(results, data.events),
 });
 if (bodyFile) writeFileSync(bodyFile, body);
 if (!open) console.log(changes.entries.length ? "Nothing to propose: only checked dates moved.\n" : "Nothing to propose: nothing changed.\n");
