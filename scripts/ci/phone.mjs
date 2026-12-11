@@ -9,12 +9,14 @@
 //    and reload; save a parked spot, fake a walk away with an emulated
 //    position and expect it to point back.
 // 4. No signal: stop the web server outright, reload, and walk the list, a parade page, a day
-//    page, throw bingo, the first-timer card and the About page from what the phone saved on the first visit.
+//    page, throw bingo, the first-timer card and the About page from what the phone saved. A build
+//    that lists packs saves its region the new way first: pick the Coast on #/regions with a tap,
+//    open a parade that has a map, and wait until the worker's pack-status lists the region.
 //
 // Screenshots go to ci-out/ for the workflow to upload. Build first: npm run build
 //   node scripts/ci/phone.mjs            (CHROME=path to pick the browser; REPORT=name files the report as report-<name>.md, default phone)
 import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { launch, sleep, tap } from "./chrome.mjs";
 import { CONTRAST } from "./contrast.mjs";
@@ -23,7 +25,7 @@ import { reportName } from "./report-name.mjs";
 import { seasonRows } from "../../lib/season.mjs";
 import { currentSeason } from "../../lib/occurrences.mjs";
 import { flat, readModel } from "../../lib/data-files.mjs";
-import { dayHash } from "../../lib/links.mjs";
+import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const PORT = 4199;
@@ -32,6 +34,9 @@ const BASE = `http://localhost:${PORT}/`;
 const COAST = `${BASE}#/r/coast`;
 const SLOW_BUDGET_MS = 6000; // list on screen, slow 4G, 4x slower CPU
 const data = flat(readModel(root));
+// A build from before packs has no `packs` in build.json: the walk is then the old one.
+const build = JSON.parse(readFileSync(`${root}dist/build.json`, "utf8"));
+const packed = Boolean(build.packs);
 // The Coast's series: the region this check opens, and the only one the phone saves.
 const coastId = Object.values(data.regions).find((r) => r.slug === "coast").id;
 const parades = data.events.filter((e) => e.region === coastId);
@@ -109,6 +114,27 @@ function screenProblems(f) {
     f.lowContrast?.length > 0 && `${f.lowContrast.length} text(s) below contrast AA, first "${f.lowContrast[0].text}" at ${f.lowContrast[0].ratio}:1 (needs ${f.lowContrast[0].need})`,
   ].filter(Boolean);
 }
+
+// Posts `msg` to the worker that answers the page; resolves the first reply of one of `types`
+// carrying its req id, or null after `ms`.
+const ask = (tab, msg, types, ms) => tab.eval(`(async () => {
+  const c = navigator.serviceWorker;
+  c.startMessages();
+  const w = c.controller ?? (await Promise.race([c.ready, new Promise((r) => setTimeout(() => r(null), 2000))]))?.active;
+  if (!w) return null;
+  const req = 'phone-' + Math.random().toString(36).slice(2);
+  return await new Promise((done) => {
+    const on = (e) => {
+      if (!e.data || e.data.req !== req || !${JSON.stringify(types)}.includes(e.data.type)) return;
+      clearTimeout(timer);
+      c.removeEventListener('message', on);
+      done(e.data);
+    };
+    const timer = setTimeout(() => { c.removeEventListener('message', on); done(null); }, ${ms});
+    c.addEventListener('message', on);
+    w.postMessage({ ...${JSON.stringify(msg)}, req });
+  });
+})()`);
 
 const results = { slow: null, devices: [], tools: null, offline: null };
 let server = await startServer();
@@ -227,6 +253,33 @@ try {
   // 3. No signal. Wait until the phone has saved the site, then pull the plug on the server.
   {
     const tab = keep;
+    const how = { path: packed ? "packs" : "old worker lists", notes: [], problems: [] };
+    if (packed) {
+      const region = `region:${coastId}`;
+      await tab.send("Page.navigate", { url: `${BASE}#/regions` });
+      const card = `a.region-pick[href="${regionHash("coast")}"]`;
+      if (!(await tab.waitFor(`!!document.querySelector(${JSON.stringify(card)})`, 15000))) how.problems.push("the region picker did not show the Coast card");
+      else {
+        await tap(tab, card, true);
+        if (!(await tab.waitFor(LIST_READY, 15000))) how.problems.push("tapping the Coast card did not show its list");
+      }
+      // A parade with a map, when the build has map packs: opening it saves its map.
+      const withMap = parades.find((e) => build.needs?.[e.id]?.some((id) => id.startsWith("map:")));
+      if (withMap) {
+        await tab.eval(`location.hash = ${JSON.stringify(paradeHash(withMap.id))}`);
+        if (!(await tab.waitFor(`document.querySelector('article.parade h1')`, 10000))) how.problems.push(`the parade with a map (${withMap.id}) did not open`);
+      } else how.notes.push("the build has no map packs, so no parade with a map was opened");
+      const listed = async () => (await ask(tab, { type: "pack-status" }, ["status"], 5000))?.saved?.includes(region);
+      let isSaved = false;
+      for (const until = Date.now() + 10000; !isSaved && Date.now() < until; await sleep(500)) isSaved = await listed();
+      if (!isSaved) {
+        how.notes.push(`pack-status did not list ${region} 10 s after the tap; asked the worker to save it (save-pack)`);
+        await ask(tab, { type: "save-pack", packs: [region] }, ["saved", "save-failed"], 60000);
+        isSaved = await listed();
+      }
+      if (!isSaved) how.problems.push(`pack-status never listed ${region}`);
+      await tab.eval(`location.hash = '#/'`);
+    }
     const saved = await tab.waitFor(`navigator.serviceWorker.ready.then(async () => {
       if (!navigator.serviceWorker.controller) return false;
       const names = (await caches.keys()).filter((k) => k.startsWith('mambo-'));
@@ -256,7 +309,7 @@ try {
     await step("First-timer card", () => tab.eval(`location.hash = '#/first-time'`), `document.querySelector('section.first-timer h1')`, "offline-first-time");
     await step("About", () => tab.eval(`location.hash = '#/about'`), `document.querySelector('section.about h1')`, null);
     const errors = tab.errors.filter((e) => !/Failed to load resource|ERR_INTERNET_DISCONNECTED|ERR_CONNECTION_REFUSED/.test(e));
-    results.offline = { saved: saved || 0, gone, steps, errors, problems: [!saved && "site was never saved for offline use", !gone && "the network was still reachable", ...steps.flatMap((s) => s.problems.map((p) => `${s.label}: ${p}`)), ...errors.map((e) => `console: ${e}`)].filter(Boolean) };
+    results.offline = { saved: saved || 0, gone, steps, errors, how, problems: [...how.problems, !saved && "site was never saved for offline use", !gone && "the network was still reachable", ...steps.flatMap((s) => s.problems.map((p) => `${s.label}: ${p}`)), ...errors.map((e) => `console: ${e}`)].filter(Boolean) };
     await tab.close();
   }
 } finally {
@@ -303,7 +356,9 @@ const md = [
   "",
   "### No signal",
   "",
-  `After one visit the phone had saved **${o.saved} files**. Then the web server was **stopped** and the phone set offline${o.gone ? " (confirmed: a fresh request failed)" : ""}.`,
+  `Saved by: **${o.how.path}**${o.how.path === "packs" ? " (the Coast picked with a tap, then a parade with a map when the build has one, until the worker listed the region)" : ""}.${o.how.notes.length ? " " + o.how.notes.join("; ") + "." : ""}`,
+  "",
+  `The phone had saved **${o.saved} files**. Then the web server was **stopped** and the phone set offline${o.gone ? " (confirmed: a fresh request failed)" : ""}.`,
   "",
   "| Screen, offline | Result |",
   "|---|---|",

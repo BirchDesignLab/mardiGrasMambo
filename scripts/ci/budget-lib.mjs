@@ -1,0 +1,76 @@
+// The budget check's pure parts. A build is measured from build.json's packs; a build from before
+// packs is read the old way, from the lists in sw.js, for the first line only.
+export const CORE_BUDGET_KB = 150; // line 1: the core and the largest region, gzipped
+export const PARADE_BUDGET_BYTES = 5 * 1024 * 1024; // line 2: one parade with its map, transfer bytes
+
+// Already compressed, so the wire carries them as they are.
+const COMPRESSED = /\.(pmtiles|pbf|woff2|png)$/;
+export const transferBytes = (path, size) => (COMPRESSED.test(path) ? size.raw : size.gz);
+
+// `sizeOf(path)` gives { raw, gz }, or null for a file that is not there.
+function sized(sizeOf, path) {
+  const s = sizeOf(path);
+  if (!s) throw new Error(`the build lists ${path}, which is not in the folder`);
+  return { path, raw: s.raw, gz: s.gz, transfer: transferBytes(path, s) };
+}
+const sum = (files, k) => files.reduce((n, f) => n + f[k], 0);
+
+// The largest pack by `key` among those whose id starts with `prefix` (ties: the first by id).
+function largest(packs, prefix, key, sizeOf) {
+  const all = Object.keys(packs)
+    .filter((id) => id.startsWith(prefix))
+    .sort()
+    .map((id) => ({ id, files: packs[id].files.map(([p]) => sized(sizeOf, p)) }));
+  return all.sort((a, b) => sum(b.files, key) - sum(a.files, key))[0] ?? null;
+}
+
+const line1 = (core) => ({ core, raw: sum(core, "raw"), gz: sum(core, "gz"), ok: sum(core, "gz") / 1024 <= CORE_BUDGET_KB });
+
+// What a measure of `{ build, sw, sizeOf }` gives: { mode, core, raw, gz, ok, region, extra, parade }.
+// parade: { none: true, reason, ok: true } or { none: false, files, bytes, map, ok }.
+export function measureBuild({ build, sw, sizeOf }) {
+  if (build?.packs) return measurePacks(build.packs, sizeOf);
+  if (!sw) throw new Error("the build has no packs and no sw.js to read");
+  return measureOld(sw, sizeOf);
+}
+
+function measurePacks(packs, sizeOf) {
+  const core = (packs.core?.files ?? []).map(([p]) => sized(sizeOf, p));
+  const region = largest(packs, "region:", "gz", sizeOf);
+  const m = { mode: "packs", region: region?.id ?? null, extra: [], ...line1([...core, ...(region?.files ?? [])]) };
+  const maps = Object.keys(packs).some((id) => id.startsWith("map:"));
+  if (!maps) return { ...m, parade: { none: true, reason: "the build has no map packs", ok: true } };
+  const regionT = largest(packs, "region:", "transfer", sizeOf);
+  const map = largest(packs, "map:", "transfer", sizeOf);
+  const mapcode = (packs.mapcode?.files ?? []).map(([p]) => sized(sizeOf, p));
+  const files = [...core, ...(regionT?.files ?? []), ...mapcode, ...map.files];
+  const bytes = sum(files, "transfer");
+  return { ...m, parade: { none: false, files, bytes, map: map.id, region: regionT?.id ?? null, ok: bytes <= PARADE_BUDGET_BYTES } };
+}
+
+function measureOld(sw, sizeOf) {
+  const list = (marker) => JSON.parse(sw.match(new RegExp(`const ${marker} = (\\[.*?\\]);`, "s"))[1]);
+  const pre = list("PRECACHE"); // "./" is index.html, so it is counted once
+  const regionMatch = sw.match(/const REGIONS = (\{.*?\});\r?\n/s);
+  const regions = regionMatch ? JSON.parse(regionMatch[1]) : {};
+  const have = (p) => sizeOf(p) !== null;
+  const data = Object.values(regions).map((files) => files.map(([p]) => p).filter((p) => p.startsWith("data/") && have(p)).map((p) => sized(sizeOf, p)));
+  const biggest = data.sort((x, y) => sum(y, "gz") - sum(x, "gz"))[0] ?? [];
+  const names = pre.filter((p) => !(p === "index.html" && pre.includes("./"))).map((p) => (p === "./" ? "index.html" : p));
+  const extra = list("EXTRA").map(([p]) => p).filter(have).map((p) => sized(sizeOf, p));
+  return {
+    mode: "sw",
+    region: null,
+    extra,
+    ...line1([...names.map((p) => sized(sizeOf, p)), ...biggest]),
+    parade: { none: true, reason: "the build lists no packs, so its parade-with-map line cannot be measured", ok: true },
+  };
+}
+
+// How `now` differs from `base`, per line, in bytes (negative is smaller); a line a build cannot
+// measure is null. Null when there is no base.
+export function compareBuilds(now, base) {
+  if (!base) return null;
+  const both = !now.parade.none && !base.parade.none;
+  return { core: now.gz - base.gz, parade: both ? now.parade.bytes - base.parade.bytes : null };
+}
