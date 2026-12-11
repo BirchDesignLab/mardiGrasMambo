@@ -1,5 +1,6 @@
 {
   "flags": {
-    "preview-note": "Shows a line on every screen saying this is a preview of a proposed change, not the live page."
+    "preview-note": "Shows a line on every screen saying this is a preview of a proposed change, not the live page.",
+    "events": "Shows kinds other than parades and the civil calendar."
   }
 }

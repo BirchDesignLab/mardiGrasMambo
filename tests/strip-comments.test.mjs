@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { stripCommentLines } from "../lib/strip-comments.mjs";
 import { BROWSER_LIBS } from "../lib/build-site.mjs";
+import { flat, readModel } from "../lib/data-files.mjs";
 
 const lib = (n) => readFileSync(new URL(`../lib/${n}`, import.meta.url), "utf8");
 
@@ -76,24 +77,27 @@ test("every browser module keeps its templates and strings when stripped", () =>
 test("stripped modules load and render the same pages", async () => {
   const dir = mkdtempSync(join(tmpdir(), "strip-"));
   try {
-    for (const n of BROWSER_LIBS) writeFileSync(join(dir, n), stripCommentLines(lib(n)));
+    for (const n of BROWSER_LIBS) {
+      mkdirSync(dirname(join(dir, n)), { recursive: true });
+      writeFileSync(join(dir, n), stripCommentLines(lib(n)));
+    }
     const vmA = await import("../lib/view-model.mjs");
     const vA = await import("../lib/views.mjs");
     const vmB = await import(pathToFileURL(join(dir, "view-model.mjs")).href);
     const vB = await import(pathToFileURL(join(dir, "views.mjs")).href);
     for (const n of BROWSER_LIBS) await import(pathToFileURL(join(dir, n)).href);
 
-    const data = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
-    const config = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
+    const data = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
+    const config = JSON.parse(readFileSync(new URL("../data/edition.json", import.meta.url), "utf8"));
     const filters = { city: null, tags: [], showPast: false };
     const render = (vm, v) => {
-      const rows = vm.paradeRows(data, 2027, "2026-12-09");
+      const rows = vm.paradeRows(data, "2027", "2026-12-09");
       const pages = [v.listView({ rows, cities: vm.cityList(rows), tags: vm.tagList(rows), filters, year: 2027, config })];
       for (const d of [...new Set(rows.map((r) => r.date))]) pages.push(v.dayView({ day: vm.dayInfo(rows, d), config }));
       for (const row of rows) {
         const file = readdirSync(new URL("../data/routes/", import.meta.url)).find((f) => f === `${row.routeGroup}.geojson`);
         const feature = file ? JSON.parse(readFileSync(new URL(`../data/routes/${file}`, import.meta.url), "utf8")) : null;
-        pages.push(v.paradeView({ row, routeInfo: vm.routeInfo(row, feature, 2027), config, spot: null }));
+        pages.push(v.paradeView({ row, routeInfo: vm.routeInfo(row, feature, "2027"), config, spot: null }));
         pages.push(v.fixView({ row, config }));
       }
       pages.push(v.aboutView({ config, build: { version: "x", builtIso: "2026-12-09T00:00:00.000Z" }, counts: { parades: rows.length } , year: 2027 }));

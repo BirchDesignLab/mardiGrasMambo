@@ -124,19 +124,22 @@ export function smokeReport({ ok, lines, page, api, commit }) {
   ].join("\n");
 }
 
-// The first parade of the first region (by folder name) in the built page.
-export function defaultParade(dist) {
-  const base = join(dist, "data", "r");
+// The first series of the first region (by folder name) under `base`, whose folders each hold an
+// events.json: the built page's dist/data/r, or the data's data/regions where there is no build.
+export function firstSeries(base) {
   let regions = [];
-  try { regions = readdirSync(base).sort(); } catch { /* no build: reported below */ }
+  try { regions = readdirSync(base).sort(); } catch { /* no folder: reported below */ }
   for (const region of regions) {
     try {
-      const id = JSON.parse(readFileSync(join(base, region, "parades.json"), "utf8")).parades?.[0]?.id;
+      const id = JSON.parse(readFileSync(join(base, region, "events.json"), "utf8")).events?.[0]?.id;
       if (typeof id === "string" && id) return id;
     } catch { /* not a region folder */ }
   }
   throw new Error(`no parade found under ${base}; pass --parade`);
 }
+
+// The first parade of the first region (by folder name) in the built page.
+export const defaultParade = (dist) => firstSeries(join(dist, "data", "r"));
 
 function origin(value, flag) {
   let url;

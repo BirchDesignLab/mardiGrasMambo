@@ -6,6 +6,8 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { BROWSER_LIBS, planBuild, resolveCommit } from "../lib/build-site.mjs";
 import { readFlagList, resolveFlags } from "../lib/flags.mjs";
+import { flat, readModel } from "../lib/data-files.mjs";
+import { edition, model as buildModel, notice, region, run, series, source } from "./fixtures/build.mjs";
 
 const EM = String.fromCharCode(0x2014);
 const BUILD_SCRIPT = fileURLToPath(new URL("../scripts/build-site.mjs", import.meta.url));
@@ -27,16 +29,14 @@ const PRECACHE = /*PRECACHE*/;
       "icon.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3"/></svg>`,
     },
     libFiles,
-    parades: {
-      version: 1,
-      regions: { r1: { name: "Region One", slug: "one", counties: ["X"] }, r2: { name: "Region Two", slug: "two", counties: ["Y"] } },
-      sources: { s1: { name: "S", kind: "city", url: "https://example.org/s" }, s2: { name: "T", kind: "city", url: "https://example.org/t" } },
-      parades: [{ id: "p1", name: "P1", region: "r1", city: "A", counties: ["X"], tags: ["day"], slot: { type: "offset", days: -3 }, usualTime: null, follows: null,
-        route: { status: "text", group: "a-group", note: "" }, years: { 2027: { date: "2027-02-06", time: null, status: "confirmed", sources: ["s1"], checked: "2026-11-23" } } }],
-      notices: [],
-    },
+    model: flat(buildModel({
+      regions: [region({ id: "r1", name: "Region One", slug: "one", counties: ["X"] }), region({ id: "r2", name: "Region Two", slug: "two", counties: ["Y"] })],
+      sources: { s1: source({ name: "S", kind: "city", url: "https://example.org/s" }), s2: source({ name: "T", kind: "city", url: "https://example.org/t" }) },
+      events: [series({ id: "p1", name: "P1", region: "r1", place: "A", counties: ["X"], usualTime: null,
+        route: { status: "text", group: "a-group", note: "" }, seasons: { 2027: { runs: [run({ date: "2027-02-06", time: null, sources: ["s1"] })] } } })],
+    })),
     routeFeatures: { "a-group": feature("a-group") },
-    siteConfig: { name: "Parade Day", tagline: "Not official.", origin: null, corrections: null, timeZone: "America/Chicago" },
+    edition: (({ shortName, ...e }) => e)(edition({ name: "Parade Day", tagline: "Not official.", origin: null })),
     builtIso: "2026-11-23T12:00:00.000Z",
     ...over,
   };
@@ -45,7 +45,7 @@ const PRECACHE = /*PRECACHE*/;
 test("output paths", () => {
   const { files, version } = planBuild(input());
   const want = ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg", ...BROWSER_LIBS.map((n) => `lib/${n}`),
-    "data/regions.json", "data/r/r1/parades.json", "data/r/r1/routes.json", "one/index.html", "card/p1.svg", "data/site.json", "build.json"].sort();
+    "data/regions.json", "data/r/r1/events.json", "data/r/r1/routes.json", "one/index.html", "card/p1.svg", "data/edition.json", "build.json"].sort();
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
@@ -53,6 +53,41 @@ test("output paths", () => {
   const withMap = JSON.parse(planBuild(input({ extraFiles: { "map/region-r1.pmtiles": Buffer.from([1, 2, 3]) } })).files.get("build.json"));
   assert.equal(withMap.map, true);
   assert.deepEqual(withMap.maps, ["r1"]);
+});
+
+test("the phone gets events.json per region and the edition, and no site.json", () => {
+  const { files } = planBuild(input());
+  assert.ok(files.has("data/r/r1/events.json") && files.has("data/edition.json"));
+  assert.ok(![...files.keys()].some((p) => p.endsWith("site.json") || p.endsWith("parades.json")));
+  assert.deepEqual(JSON.parse(files.get("data/edition.json")), input().edition);
+  const phone = JSON.parse(files.get("data/r/r1/events.json"));
+  assert.deepEqual(Object.keys(phone), ["version", "region", "events", "notices", "sources", "organisers"]);
+  assert.equal(phone.version, 1);
+  assert.equal(phone.region.id, "r1");
+  assert.deepEqual(phone.events.map((e) => e.id), ["p1"]);
+});
+
+test("flag events: a series of another kind reaches the phone only with the flag on", () => {
+  const talk = series({ id: "t1", name: "Talk", kind: "talk", region: "r1", place: "A", seasons: { 2027: { runs: [run({ date: "2027-02-06", sources: ["s1"] })] } } });
+  const i = (events) => {
+    const x = input({ flags: { events } });
+    x.model = { ...x.model, events: [...x.model.events, talk], edition: { ...x.model.edition, kinds: ["parade", "talk"] } };
+    x.model.notices = [notice({ id: "n-talk", region: "r1", events: ["t1"], sources: ["s2"] })];
+    return x;
+  };
+  const off = planBuild(i(false)).files;
+  assert.deepEqual(JSON.parse(off.get("data/r/r1/events.json")).events.map((e) => e.id), ["p1"]);
+  assert.deepEqual(JSON.parse(off.get("data/r/r1/events.json")).notices, []);
+  assert.deepEqual(Object.keys(JSON.parse(off.get("data/regions.json")).index), ["p1"]);
+  const on = planBuild(i(true)).files;
+  assert.deepEqual(JSON.parse(on.get("data/r/r1/events.json")).events.map((e) => e.id), ["p1", "t1"]);
+  assert.deepEqual(JSON.parse(on.get("data/r/r1/events.json")).notices.map((n) => n.id), ["n-talk"]);
+  // A civil-calendar parade is held back the same way.
+  const civil = input({ flags: { events: false } });
+  civil.model = { ...civil.model, events: [...civil.model.events, { ...talk, kind: "parade", calendar: "civil" }] };
+  assert.deepEqual(JSON.parse(planBuild(civil).files.get("data/r/r1/events.json")).events.map((e) => e.id), ["p1"]);
+  // Data with only carnival parades needs no events flag; other data without one is refused.
+  assert.throws(() => planBuild({ ...i(false), flags: {} }), /unknown flag: events/);
 });
 
 test("the build records its commit, and the version does not move with it", () => {
@@ -96,7 +131,7 @@ test("MAMBO_FLAGS is the default when --flags is absent", () => {
 
 test("placeholders filled and escaped", () => {
   const cfg = { name: 'A <b> "q"', tagline: "T & U", origin: null, corrections: null, timeZone: "America/Chicago" };
-  const html = planBuild(input({ siteConfig: cfg })).files.get("index.html");
+  const html = planBuild(input({ edition: cfg })).files.get("index.html");
   assert.ok(html.includes("<title>A &lt;b&gt; &quot;q&quot;</title>"));
   assert.ok(html.includes("T &amp; U"));
   assert.ok(!html.includes("{{"));
@@ -134,6 +169,25 @@ test("a lib importing a listed file is fine", () => {
   planBuild(i);
 });
 
+test("the import guard reads each specifier against the importing file's folder", () => {
+  const i = input();
+  i.libFiles["occurrences.mjs"] = `import { fatTuesday } from "./calendars/carnival.mjs";\n`;
+  i.libFiles["calendars/slots.mjs"] = `import { addDays } from "./dates.mjs";\nimport * as c from "../calendars/civil.mjs";\n`;
+  const { files } = planBuild(i);
+  assert.ok(files.has("lib/calendars/carnival.mjs") && files.has("lib/calendars/dates.mjs"));
+  i.libFiles["occurrences.mjs"] = `import { x } from "../x.mjs";\n`;
+  assert.throws(() => planBuild(i), /lib\/occurrences\.mjs imports \.\.\/x\.mjs/);
+  i.libFiles["occurrences.mjs"] = `import { x } from "./dates.mjs";\n`;
+  assert.throws(() => planBuild(i), /imports \.\/dates\.mjs/);
+  i.libFiles["occurrences.mjs"] = `import { x } from "calendars/dates.mjs";\n`;
+  assert.throws(() => planBuild(i), /imports calendars\/dates\.mjs/);
+});
+
+test("the browser gets the occurrences, the notices and the calendars, and no carnival.mjs", () => {
+  for (const n of ["occurrences.mjs", "notices.mjs", "calendars/dates.mjs", "calendars/slots.mjs", "calendars/carnival.mjs", "calendars/civil.mjs"]) assert.ok(BROWSER_LIBS.includes(n), n);
+  assert.ok(!BROWSER_LIBS.includes("carnival.mjs"));
+});
+
 test("a leftover placeholder throws", () => {
   const i = input();
   i.siteFiles["index.html"] += "{{other}}";
@@ -148,12 +202,13 @@ test("routes.json is keyed by group, per region, with only the groups its parade
 test("regions: the list, each parade's region, a short address, and no files for an empty region", () => {
   const { files } = planBuild(input());
   const idx = JSON.parse(files.get("data/regions.json"));
-  assert.equal(idx.year, 2027);
+  assert.equal(idx.season, "2027");
+  assert.ok(!("year" in idx));
   assert.deepEqual(idx.index, { p1: "r1" });
   assert.deepEqual(idx.regions.map((r) => [r.id, r.slug, r.count, r.first]), [["r1", "one", 1, "2027-02-06"], ["r2", "two", 0, null]]);
   assert.ok(![...files.keys()].some((p) => p.startsWith("data/r/r2/") || p.startsWith("two/")));
   assert.match(files.get("one/index.html"), /url=\.\.\/#\/r\/one/);
-  const data = JSON.parse(files.get("data/r/r1/parades.json"));
+  const data = JSON.parse(files.get("data/r/r1/events.json"));
   assert.deepEqual(Object.keys(data.sources), ["s1"]); // only the sources its parades cite
 });
 
@@ -166,7 +221,7 @@ test("region files stay out of the core precache and are listed per region for t
   assert.ok(!grab("PRECACHE").some((p) => p.startsWith("data/r/") || p.startsWith("map/")));
   assert.ok(grab("PRECACHE").includes("data/regions.json"));
   assert.deepEqual(grab("EXTRA").map(([p]) => p), ["map/layers-light.json"]);
-  assert.deepEqual(grab("REGIONS").r1.map(([p]) => p), ["data/r/r1/parades.json", "data/r/r1/routes.json", "map/region-r1.pmtiles"]);
+  assert.deepEqual(grab("REGIONS").r1.map(([p]) => p), ["data/r/r1/events.json", "data/r/r1/routes.json", "map/region-r1.pmtiles"]);
 });
 
 test("every relative href and src in index.html names a planned file", () => {
@@ -188,8 +243,8 @@ test("a build from the real repo files succeeds", () => {
   }
   const { files, version } = planBuild({
     siteFiles, libFiles, routeFeatures,
-    parades: JSON.parse(read("data/parades.json")),
-    siteConfig: JSON.parse(read("data/site.json")),
+    model: flat(readModel(fileURLToPath(new URL("..", import.meta.url)))),
+    edition: JSON.parse(read("data/edition.json")),
     builtIso: "2026-11-23T12:00:00.000Z",
   });
   assert.match(version, /^[0-9a-f]{12}$/);
@@ -283,7 +338,7 @@ test("map.mjs is copied when the site has one", () => {
 
 test("the report rules ship to the browser, and the report service stays off until set", () => {
   assert.ok(BROWSER_LIBS.includes("report.mjs"));
-  const site = JSON.parse(read("data/site.json"));
+  const site = JSON.parse(read("data/edition.json"));
   assert.equal(site.corrections, null);
   assert.equal(site.turnstileSiteKey, null);
 });
@@ -297,7 +352,7 @@ test("drive-times.json keeps the region's towns, and is left out when not given"
 
 test("the manifest's short name is the site's shortName when it has one", () => {
   const i = input();
-  i.siteConfig.shortName = "Short";
+  i.edition.shortName = "Short";
   const m = JSON.parse(planBuild(i).files.get("manifest.webmanifest"));
   assert.equal(m.short_name, "Short");
   assert.equal(m.name, "Parade Day");
@@ -307,12 +362,12 @@ test("closures.json keeps the region's notices without the build key, and is lef
   assert.equal(planBuild(input()).files.has("data/r/r1/closures.json"), false);
   const c = { closures: { n1: { lines: [[[-88.9, 30.39], [-88.89, 30.39]]], points: [], defHash: "abc", review: "unreviewed" }, n2: { lines: [], points: [], review: "unreviewed" } } };
   const i = input({ closures: c });
-  i.parades.notices = [{ id: "n1", kind: "closure", year: 2027, parades: ["p1"], text: "x", sources: ["s2"], checked: "2026-11-23" }];
+  i.model.notices = [notice({ id: "n1", region: "r1", season: "2027", events: ["p1"], text: "x", sources: ["s2"] })];
   const { files } = planBuild(i);
   const out = JSON.parse(files.get("data/r/r1/closures.json"));
   assert.deepEqual(Object.keys(out.closures), ["n1"]);
   assert.equal(out.closures.n1.defHash, undefined);
-  assert.deepEqual(Object.keys(JSON.parse(files.get("data/r/r1/parades.json")).sources), ["s1", "s2"]);
+  assert.deepEqual(Object.keys(JSON.parse(files.get("data/r/r1/events.json")).sources), ["s1", "s2"]);
 });
 
 const fakeGit = (answers, calls = []) => (...args) => { calls.push(args.join(" ")); return answers[args.join(" ")] ?? null; };
@@ -343,13 +398,13 @@ test("resolveCommit: git missing gives no sha and not dirty", () => {
 const HEADERS = "/*\n  Content-Security-Policy: {{csp}}\n  Referrer-Policy: no-referrer\n\n/sw.js\n  Cache-Control: no-cache\n";
 const withHeaders = (over = {}) => { const i = input(over); i.siteFiles["_headers"] = HEADERS; return i; };
 
-test("preview: build.json, flags, site.json and headers", () => {
+test("preview: build.json, flags, edition.json and headers", () => {
   const cfg = { name: "N", tagline: "T", origin: null, live: "https://api.example.org/", corrections: "https://r.example.org/", turnstileSiteKey: "k", timeZone: "America/Chicago" };
-  const p = planBuild(withHeaders({ siteConfig: cfg, flags: { a: false, b: false }, preview: { pr: 12 } }));
+  const p = planBuild(withHeaders({ edition: cfg, flags: { a: false, b: false }, preview: { pr: 12 } }));
   const b = JSON.parse(p.files.get("build.json"));
   assert.deepEqual(b.preview, { pr: 12 });
   assert.deepEqual(b.flags, { a: true, b: true });
-  const site = JSON.parse(p.files.get("data/site.json"));
+  const site = JSON.parse(p.files.get("data/edition.json"));
   assert.equal(site.live, null);
   assert.equal(site.corrections, null);
   assert.equal(site.turnstileSiteKey, null);

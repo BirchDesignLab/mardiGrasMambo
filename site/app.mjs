@@ -1,5 +1,5 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
-import { currentSeasonYear, paradeRows, filterRows, dayInfo, dayCounts, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo } from "./lib/view-model.mjs";
+import { paradeRows, filterRows, dayInfo, dayCounts, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo } from "./lib/view-model.mjs";
 import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, seenHash, reportAddress } from "./lib/links.mjs";
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, SUBMIT_FIELDS } from "./lib/report.mjs";
 import { paradeIcs, icsFileName } from "./lib/ics.mjs";
@@ -12,11 +12,12 @@ import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, fetchCrowd, postCrowd, withoutYours, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
 import { fetchParking, reportParking, ageParking } from "./lib/parking-reports.mjs";
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
+import { currentSeason } from "./lib/occurrences.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
 const notices = document.getElementById("notices");
-const state = { region: null, regions: [], index: {}, drive: null, data: null, routes: null, config: null, build: null, flags: {}, on: makeOn({}), year: 0, today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
+const state = { region: null, regions: [], index: {}, drive: null, data: null, routes: null, config: null, build: null, flags: {}, on: makeOn({}), season: "", today: "", rows: [], filters: { city: null, tags: [], showPast: false } };
 let current = null;
 let shownParking = null; // the parking info of the parade page on show
 let mapHandle = null; // the map on the page now, if any
@@ -54,32 +55,32 @@ const getJson = async (p) => {
   return res.json();
 };
 
-// What every region shares: the list of regions, the site config, the build.
+// What every region shares: the list of regions, the edition, the build.
 async function load() {
   let list;
-  [list, state.config, state.build] = await Promise.all(["data/regions.json", "data/site.json", "build.json"].map(getJson));
+  [list, state.config, state.build] = await Promise.all(["data/regions.json", "data/edition.json", "build.json"].map(getJson));
   // Flags: the build's, plus any this device turned on for itself. Page code asks state.on("<name>").
   let storage = null;
   try { storage = localStorage; } catch { /* storage blocked: the build's flags only */ }
-  state.flags = effectiveFlags(state.build.flags ?? {}, readDeviceFlags(storage));
+  state.flags = effectiveFlags(state.build.flags ?? {}, readDeviceFlags(storage, state.config.storagePrefix));
   state.on = makeOn(state.flags);
   state.regions = list.regions;
   state.index = list.index;
   state.today = todayIn(state.config.timeZone);
 }
 
-// One region's data: its parades, routes, drive times and drawn closures (lib/region-split.mjs).
+// One region's data: its series, routes, drive times and drawn closures (lib/region-split.mjs).
 // The worker is told to keep this region's files on the phone (sw.js).
 async function loadRegion(id) {
   const dir = `data/r/${id}/`;
-  const [data, routes] = await Promise.all([getJson(dir + "parades.json"), getJson(dir + "routes.json")]);
+  const [data, routes] = await Promise.all([getJson(dir + "events.json"), getJson(dir + "routes.json")]);
   // Drive times are optional: without the file the drive line is left out.
   const drive = await fetch(dir + "drive-times.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   // Drawn closures are optional too: without the file the closures stay in words.
   const closures = await fetch(dir + "closures.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   Object.assign(state, { region: id, data, routes, drive, closures });
-  state.year = currentSeasonYear(state.data, state.today);
-  state.rows = paradeRows(state.data, state.year, state.today);
+  state.season = currentSeason(state.data.events, state.today);
+  state.rows = paradeRows(state.data, state.season, state.today);
   state.filters = { city: null, tags: [], showPast: false };
   save(REGION_KEY, id);
   keepRegion(id);
@@ -97,7 +98,7 @@ const regionHasMap = () => regionById(state.regions, state.region)?.map === true
 function listHtml(filtersOpen = false) {
   const rows = filterRows(state.rows, state.filters);
   const region = regionById(state.regions, state.region);
-  return listView({ rows, all: state.rows, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.year, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1 });
+  return listView({ rows, all: state.rows, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.season, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1 });
 }
 
 // The tab for the screen on show is marked as the current page.
@@ -215,9 +216,9 @@ function render() {
   if (route.view === "about") {
     const counts = { total: state.rows.length };
     for (const k of ["confirmed", "expected"]) counts[k] = state.rows.filter((r) => r.status === k).length;
-    html = aboutView({ config: state.config, build: state.build, counts, year: state.year, region: regionById(state.regions, state.region), regions: pickable(state.regions) });
+    html = aboutView({ config: state.config, build: state.build, counts, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions) });
   } else if (route.view === "first-time") {
-    html = firstTimerView({ posted: postedByCity(state.data, state.year), year: state.year });
+    html = firstTimerView({ posted: postedByCity(state.data, state.season), year: state.season });
   } else if (route.view === "bingo") {
     html = bingoView({ card: readCard(readSaved(BINGO_KEY)) });
   } else if (route.view === "parked") {
@@ -233,14 +234,14 @@ function render() {
       current = row;
       feature = state.routes[row.routeGroup] ?? null;
       const withMap = feature !== null && regionHasMap(); // a build without the map file shows routes in words
-      const parking = parkingInfo(state.data, row, state.year, state.closures);
+      const parking = parkingInfo(state.data, row, state.season, state.closures);
       shownParking = parking;
       sightingsHtml = feature ? sightingsBlock(row, feature, route.seen) : "";
       html = paradeView({
-        row, routeInfo: routeInfo(row, feature, state.year, { hasMap: withMap, parking }), config: state.config, spot: route.spot,
+        row, routeInfo: routeInfo(row, feature, state.season, { hasMap: withMap, parking }), config: state.config, spot: route.spot,
         mapLegend: withMap ? mapLegend(feature, { closures: parking.closures != null }) : null,
-        parking, rules: rulesInfo(state.data, row, state.year), hasRings: withMap,
-        krewe: kreweCardInfo(state.data, row, state.year), places: placesInfo(state.data, row, state.year),
+        parking, rules: rulesInfo(state.data, row, state.season), hasRings: withMap,
+        krewe: kreweCardInfo(state.data, row, state.season), places: placesInfo(state.data, row, state.season),
         dayOthers: (dayCounts(state.rows)[row.date] ?? 1) - 1, sightings: sightingsHtml,
         parkLive: feature && crowdOn(row) ? parkingLive({ canReport: true, spots: parkFor(row).list, note: parkFor(row).note }) : "",
       });

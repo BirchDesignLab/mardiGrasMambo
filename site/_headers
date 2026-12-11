@@ -1,5 +1,5 @@
 # Read by Cloudflare Workers static assets (the build copies this file into dist/ and fills in the
-# policy line from data/site.json). Not part of the page: the phone never saves it.
+# policy line from data/edition.json). Not part of the page: the phone never saves it.
 # A header named under two matching rules is joined, so each header is set under one rule only.
 
 /*

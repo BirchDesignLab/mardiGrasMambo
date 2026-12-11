@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { BROWSER_LIBS, FONT_CSS, FONT_FILES, FONT_LICENCES, planBuild } from "../lib/build-site.mjs";
 import { checkDist } from "../lib/check-dist.mjs";
+import { fileURLToPath } from "node:url";
+import { flat, readModel } from "../lib/data-files.mjs";
 import { FONTS, LICENCES, latinWoff2Url } from "../scripts/fetch-fonts.mjs";
 
 const EM = String.fromCharCode(0x2014);
@@ -64,8 +66,8 @@ function build(fontFiles) {
   }
   return planBuild({
     siteFiles, libFiles, routeFeatures, fontFiles,
-    parades: JSON.parse(read("data/parades.json")),
-    siteConfig: JSON.parse(read("data/site.json")),
+    model: flat(readModel(fileURLToPath(new URL("..", import.meta.url)))),
+    edition: JSON.parse(read("data/edition.json")),
     builtIso: "2026-12-10T12:00:00.000Z",
   });
 }

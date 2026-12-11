@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { keepIssue, parseKeepArgs } from "../scripts/ops/keep-issue.mjs";
-import { checkDrift, checkUptime, runWatch } from "../scripts/ops/watch-live.mjs";
+import { checkDrift, checkUptime, readSite, runWatch } from "../scripts/ops/watch-live.mjs";
 
 // keep-issue: a fake gh that records its calls and answers from a table.
 function fakeGh(answers = {}) {
@@ -96,6 +98,20 @@ test("arguments: one of --open or --close, with what each needs", () => {
 
 // watch-live: a fake fetch keyed by URL, a fake clock, a fake sleep.
 const site = { name: "Mardi Gras Mambo", origin: "https://mardigrasmambo.app", live: "https://api.mardigrasmambo.app" };
+
+test("the uptime check reads the page's name, address and backend from data/edition.json", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mambo-watch-"));
+  try {
+    mkdirSync(join(dir, "data"));
+    writeFileSync(join(dir, "data", "edition.json"), JSON.stringify({ name: "Elsewhere", origin: "https://e.example", live: null }));
+    assert.deepEqual(readSite(dir), { name: "Elsewhere", origin: "https://e.example", live: null });
+    const real = readSite();
+    assert.deepEqual(real, JSON.parse(readFileSync(new URL("../data/edition.json", import.meta.url), "utf8")));
+    assert.equal(real.name, "Mardi Gras Mambo");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 const SHA = "a".repeat(40);
 const OLD = "b".repeat(40);
 const PAGE = "https://mardigrasmambo.app/";

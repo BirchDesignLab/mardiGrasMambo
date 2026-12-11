@@ -6,15 +6,17 @@ import { cpSync, mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { addDays, weekdayOf, fatTuesday, resolveSlot } from "../lib/carnival.mjs";
+import { addDays, weekdayOf } from "../lib/calendars/dates.mjs";
+import { fatTuesday } from "../lib/calendars/carnival.mjs";
+import { resolveSlot } from "../lib/calendars/slots.mjs";
 import { checkData } from "../lib/check-data.mjs";
-import { season, summary } from "../lib/season.mjs";
+import { seasonRows, summary } from "../lib/season.mjs";
+import { flat, readModel } from "../lib/data-files.mjs";
 import { formatJson } from "../lib/format-data.mjs";
 import { model } from "./fixtures/build.mjs";
 import { MODEL_ROOT } from "./fixtures/model.mjs";
 
-const realPath = fileURLToPath(new URL("../data/parades.json", import.meta.url));
-const real = () => JSON.parse(readFileSync(realPath, "utf8"));
+const real = () => flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
 const script = (name) => fileURLToPath(new URL(`../scripts/${name}`, import.meta.url));
 const run = (name, ...args) => spawnSync(process.execPath, [script(name), ...args], { encoding: "utf8" });
 
@@ -38,9 +40,9 @@ test("dates: impossible calendar dates are refused", () => {
 });
 
 test("dates: a bad year is named as a bad year", () => {
-  for (const y of [1.5, "2027", NaN, undefined, 0, 99999]) {
+  for (const y of [1.5, "27", "20x7", NaN, undefined, 0, 99999]) {
     assert.throws(() => fatTuesday(y), /year/);
-    assert.throws(() => resolveSlot({ type: "offset", days: 0 }, y), /year/);
+    assert.throws(() => resolveSlot({ type: "offset", days: 0 }, y, "carnival"), /year/);
   }
 });
 
@@ -114,7 +116,7 @@ test("check-data script: a missing or broken file exits 1 with a summary", () =>
 test("season: rows do not share arrays with the data", () => {
   const data = real();
   const before = JSON.stringify(data);
-  for (const row of season(data, 2027)) row.sources.push("tampered");
+  for (const row of seasonRows(data, "2027")) row.sources.push("tampered");
   assert.equal(JSON.stringify(data), before);
 });
 
@@ -130,6 +132,6 @@ test("season script: a bad year exits 1 and says so on stderr", () => {
 test("season script: a good year prints the season", () => {
   const r = run("season.mjs", "2027");
   assert.equal(r.status, 0);
-  const s = summary(season(real(), 2027));
+  const s = summary(seasonRows(real(), "2027"));
   assert.ok(r.stdout.includes(`2027: ${s.total} parades (${s.confirmed} confirmed, ${s.reported} reported, ${s.expected} expected)`), r.stdout);
 });

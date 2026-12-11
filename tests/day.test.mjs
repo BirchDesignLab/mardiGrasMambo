@@ -1,18 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { paradeRows, dayInfo, dayCounts } from "../lib/view-model.mjs";
+import { run, series } from "./fixtures/build.mjs";
 
-function parade(id, city, date, time, over = {}) {
-  return {
-    id, name: `P ${id}`, region: "r", city, counties: ["Harrison"], organiser: "Krewe X",
+function parade(id, place, date, time, over = {}) {
+  return series({
+    id, name: `P ${id}`, region: "r", place, counties: ["Harrison"], organiser: "krewe-x",
     tags: ["day"], slot: { type: "offset", days: -10 }, usualTime: null, follows: null,
     route: { status: "text", group: null, note: "" },
-    years: { "2027": { date, time, status: "confirmed", sources: ["s1"], checked: "2026-11-02" } }, ...over,
-  };
+    seasons: { "2027": { runs: [run({ date, time, evidence: "confirmed", sources: ["s1"], checked: "2026-11-02" })] } }, ...over,
+  });
 }
 const data = {
   sources: { s1: { name: "Src", url: "https://example.org/1" } },
-  parades: [
+  organisers: { "krewe-x": { name: "Krewe X" } },
+  events: [
     parade("late", "Gulfport", "2027-01-30", "18:30"),
     parade("early", "Biloxi", "2027-01-30", "11:00"),
     parade("mid", "Biloxi", "2027-01-30", "14:00"),
@@ -21,7 +23,7 @@ const data = {
     parade("solo", "Pass Christian", "2027-01-31", "12:00"),
   ],
 };
-const rows = paradeRows(data, 2027, "2026-11-23");
+const rows = paradeRows(data, "2027", "2026-11-23");
 
 test("dayInfo: summary, towns, order", () => {
   const d = dayInfo(rows, "2027-01-30");
@@ -157,7 +159,7 @@ test("pairBlock: heading, selects, result, notes, escaping", () => {
 test("pairBlock: not busy or no result gives nothing; values are escaped", () => {
   assert.equal(pairBlock({ day: dayInfo(rows, "2027-01-31"), pair: null, result: null }), "");
   const evil = { ...parade("ev", 'X <b>"q"</b>', "2027-01-30", "12:00"), name: 'N <i>"q"</i>' };
-  const r2 = paradeRows({ ...data, parades: [...data.parades, evil] }, 2027, "2026-11-23");
+  const r2 = paradeRows({ ...data, events: [...data.events, evil] }, "2027", "2026-11-23");
   const d = dayInfo(r2, "2027-01-30");
   const ev = r2.find((r) => r.id === "ev");
   const h = pairBlock({ day: d, pair: ["early", "ev"], result: doubleHeader(r2.find((r) => r.id === "early"), ev, drive) });
@@ -181,7 +183,7 @@ test("pairBlock: usual times are marked, and a gap between two of them says so",
 import { dayView } from "../lib/views.mjs";
 
 test("dayView: a late parade's timeline shows its own times, and one roll time gives no NaN", () => {
-  const late = paradeRows({ ...data, parades: [parade("l1", "Biloxi", "2027-02-06", "21:00"), parade("l2", "Gulfport", "2027-02-06", "23:30")] }, 2027, "2026-11-23");
+  const late = paradeRows({ ...data, events: [parade("l1", "Biloxi", "2027-02-06", "21:00"), parade("l2", "Gulfport", "2027-02-06", "23:30")] }, "2027", "2026-11-23");
   const html = dayView({ day: dayInfo(late, "2027-02-06"), config: { name: "N" } });
   assert.ok(html.includes("9:00 pm") && html.includes("11:30 pm"));
   const one = dayView({ day: dayInfo(late.slice(0, 1), "2027-02-06"), config: { name: "N" } });

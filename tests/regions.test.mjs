@@ -1,13 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { chooseRegion, pickable, regionSpan, regionBySlug } from "../lib/regions.mjs";
 import { regionData, regionRoutes, regionDriveTimes, regionClosures, regionsIndex } from "../lib/region-split.mjs";
 import { regionAt, regionOfBox, regionOfLine, extractUrl, stateFileUrl } from "../lib/region-files.mjs";
 import { parseHash, regionHash } from "../lib/links.mjs";
 import { regionsView, listView } from "../lib/views.mjs";
 import { checkData } from "../lib/check-data.mjs";
-import { model, region } from "./fixtures/build.mjs";
+import { model, notice, region, run, series } from "./fixtures/build.mjs";
+import { flat, readModel } from "../lib/data-files.mjs";
 
 const regions = [
   { id: "ms-coast", slug: "coast", name: "Mississippi Gulf Coast", count: 27, first: "2027-01-02", last: "2027-02-14" },
@@ -55,43 +56,65 @@ test("views: the picker lists places with counts and spans; the list takes the r
   assert.match(l, /href="#\/regions"/);
 });
 
-const data = {
-  version: 1,
-  regions: { a: { name: "A", counties: ["X"], slug: "a" }, b: { name: "B", counties: ["Y"], slug: "b" } },
+const data = flat(model({
+  regions: [region({ id: "a", name: "A", counties: ["X"], slug: "a", title: undefined }), region({ id: "b", name: "B", counties: ["Y"], slug: "b", title: undefined })],
   sources: { s1: { name: "1" }, s2: { name: "2" }, s3: { name: "3" } },
-  parades: [
-    { id: "p1", region: "a", city: "Town", route: { group: "g1" }, slot: { type: "offset", days: -3 }, usualTime: null, years: { 2027: { date: "2027-02-06", time: null, status: "confirmed", sources: ["s1"], checked: "2026-12-09" } } },
-    { id: "p2", region: "b", city: "Other", route: { group: "g2" }, slot: { type: "offset", days: -1 }, usualTime: null, years: { 2027: { date: "2027-02-08", time: null, status: "reported", sources: ["s2"], checked: "2026-12-09" } } },
+  organisers: { k1: { name: "Krewe One" }, k2: { name: "Krewe Two" } },
+  events: [
+    series({ id: "p1", region: "a", place: "Town", organiser: "k1", route: { status: "text", group: "g1", note: "" }, usualTime: null, seasons: { 2027: { runs: [run({ date: "2027-02-06", time: null, sources: ["s1"], checked: "2026-12-09" })] } } }),
+    series({ id: "p2", region: "b", place: "Other", organiser: "k2", slot: { type: "offset", days: -1 }, route: { status: "text", group: "g2", note: "" }, usualTime: null, seasons: { 2027: { runs: [run({ date: "2027-02-08", time: null, evidence: "reported", sources: ["s2"], checked: "2026-12-09" })] } } }),
   ],
-  notices: [{ id: "n1", parades: ["p1"], sources: ["s3"] }, { id: "n2", parades: ["p2"], sources: [] }],
-};
+  notices: [notice({ id: "n1", region: "a", events: ["p1"], sources: ["s3"] }), notice({ id: "n2", region: "b", events: ["p2"], sources: [] })],
+}));
 
-test("regionData keeps the region's parades, the notices naming them and only the sources they cite", () => {
+test("regionData keeps the region's series, the notices naming them and only the sources and organisers they cite", () => {
   const a = regionData(data, "a");
-  assert.deepEqual(a.parades.map((p) => p.id), ["p1"]);
+  assert.deepEqual(Object.keys(a), ["version", "region", "events", "notices", "sources", "organisers"]);
+  assert.equal(a.version, 1);
+  assert.equal(a.region.id, "a");
+  assert.deepEqual(a.events.map((p) => p.id), ["p1"]);
   assert.deepEqual(a.notices.map((n) => n.id), ["n1"]);
   assert.deepEqual(Object.keys(a.sources), ["s1", "s3"]);
-  assert.deepEqual(Object.keys(a.regions), ["a"]);
-  assert.deepEqual(Object.keys(regionRoutes({ g1: {}, g2: {} }, a.parades)), ["g1"]);
-  assert.deepEqual(regionDriveTimes({ towns: { Town: [0, 0], Other: [1, 1] }, pairs: { "Other|Town": {} } }, a.parades).towns, { Town: [0, 0] });
-  assert.equal(regionDriveTimes({ towns: { Other: [1, 1] }, pairs: {} }, a.parades), undefined);
+  assert.deepEqual(a.organisers, { k1: { name: "Krewe One" } });
+  assert.deepEqual(Object.keys(regionRoutes({ g1: {}, g2: {} }, a.events)), ["g1"]);
+  assert.deepEqual(regionDriveTimes({ towns: { Town: [0, 0], Other: [1, 1] }, pairs: { "Other|Town": {} } }, a.events).towns, { Town: [0, 0] });
+  assert.equal(regionDriveTimes({ towns: { Other: [1, 1] }, pairs: {} }, a.events), undefined);
   assert.deepEqual(Object.keys(regionClosures({ closures: { n1: {}, n2: {} } }, a.notices).closures), ["n1"]);
 });
 
-test("regionData: a notice for a city reaches the phone as that city's parades in the region", () => {
-  const d = { ...data, notices: [{ id: "c1", cities: ["Town"], sources: ["s3"] }, { id: "c2", cities: ["Other"], sources: [] }] };
+test("regionData: a notice for a place reaches the phone as that place's series in the region", () => {
+  const d = { ...data, notices: [notice({ id: "c1", region: "a", events: undefined, places: ["Town"], sources: ["s3"] }), notice({ id: "c2", region: "b", events: undefined, places: ["Other"], sources: [] })] };
   const a = regionData(d, "a");
-  assert.deepEqual(a.notices, [{ id: "c1", parades: ["p1"], sources: ["s3"] }]);
+  assert.deepEqual(a.notices.map(({ id, events, places }) => ({ id, events, places })), [{ id: "c1", events: ["p1"], places: undefined }]);
 });
 
-test("regionsIndex: every region with its count and span, and each parade's region", () => {
-  const idx = regionsIndex(data, 2027, ["a"]);
+test("regionData: krewe cards and business entries go with their series; sources they cite come too", () => {
+  const d = {
+    ...data,
+    kreweCards: [{ event: "p1", season: "2027", sources: ["s2"] }, { event: "p2", season: "2027", sources: [] }],
+    openDuring: [{ id: "cafe", season: "2027", events: ["p2", "p1"], sources: [] }, { id: "bar", season: "2027", events: ["p2"], sources: [] }],
+  };
+  const a = regionData(d, "a");
+  assert.deepEqual(a.kreweCards.map((c) => c.event), ["p1"]);
+  assert.deepEqual(a.openDuring.map((o) => o.id), ["cafe"]);
+  assert.deepEqual(Object.keys(a.sources), ["s1", "s2", "s3"]);
+  assert.ok(!("kreweCards" in regionData(data, "a")));
+});
+
+test("regionRoutes: every route group any season of a series uses", () => {
+  const own = { ...data.events[0], seasons: { ...data.events[0].seasons, 2026: { runs: [run({ date: "2026-02-14" })], route: { status: "text", group: "g-old", note: "" } } } };
+  assert.deepEqual(Object.keys(regionRoutes({ g1: {}, g2: {}, "g-old": {} }, [own])), ["g1", "g-old"]);
+});
+
+test("regionsIndex: every region with its count and span, and each series' region", () => {
+  const idx = regionsIndex(data, "2027", ["a"]);
+  assert.equal(idx.season, "2027");
   assert.deepEqual(idx.index, { p1: "a", p2: "b" });
   assert.deepEqual(idx.regions.map((r) => [r.id, r.count, r.first, r.map, r.title]), [["a", 1, "2027-02-06", true, "Every parade in A"], ["b", 1, "2027-02-08", false, "Every parade in B"]]);
 });
 
 test("region-files: a box, a point or a line belongs to the region holding it", () => {
-  const real = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8")).regions;
+  const real = flat(readModel(fileURLToPath(new URL("..", import.meta.url)))).regions;
   assert.equal(regionAt([30.396, -88.885], real), "ms-coast"); // Biloxi
   assert.equal(regionAt([29.951, -90.071], real), "la-nola"); // New Orleans
   assert.equal(regionAt([30.694, -88.043], real), "al-mobile"); // Mobile

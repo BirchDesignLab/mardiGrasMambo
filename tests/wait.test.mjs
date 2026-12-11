@@ -6,6 +6,8 @@ import { sliceAlong, legSpans } from "../lib/along.mjs";
 import { waitLayers } from "../lib/map-data.mjs";
 import { paradeRows, routeInfo } from "../lib/view-model.mjs";
 import { paradeView } from "../lib/views.mjs";
+import { fileURLToPath } from "node:url";
+import { flat, readModel } from "../lib/data-files.mjs";
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
 const biloxi = read("data/routes/biloxi-main.geojson");
@@ -60,9 +62,9 @@ test("waitLayers: one wide pale line coloured by stretch, light and dark", () =>
 });
 
 test("parade page: the fold says it is an estimate", () => {
-  const data = read("data/parades.json");
-  const row = paradeRows(data, 2027, "2026-11-30").find((r) => r.id === "gcca");
-  const h = paradeView({ row, routeInfo: routeInfo(row, biloxi, 2027, { hasMap: true }), config: read("data/site.json"), spot: null, mapLegend: "x" });
+  const data = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
+  const row = paradeRows(data, "2027", "2026-11-30").find((r) => r.id === "gcca");
+  const h = paradeView({ row, routeInfo: routeInfo(row, biloxi, "2027", { hasMap: true }), config: read("data/edition.json"), spot: null, mapLegend: "x" });
   assert.match(h, /Shortest wait[\s\S]*An estimate/);
   assert.match(h, /data-wait-map/);
   assert.match(h, /<li class="k-wait1" data-wait-map>Shortest wait<\/li><li class="k-wait2" data-wait-map>Most time if late/);

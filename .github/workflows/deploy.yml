@@ -363,7 +363,7 @@ jobs:
         id: smoke
         if: steps.secrets.outputs.ok == 'true'
         run: |
-          parade=$(node -p 'JSON.parse(require("fs").readFileSync("data/parades.json", "utf8")).parades[0].id')
+          parade=$(node --input-type=module -e 'import { firstSeries } from "./scripts/deploy/smoke.mjs"; console.log(firstSeries("data/regions"))')
           node scripts/deploy/smoke.mjs --page https://mardigrasmambo.app --api https://api.mardigrasmambo.app --commit "" --parade "$parade"
       - name: Note it on the deploy-failed issue
         if: always() && steps.secrets.outputs.ok == 'true'

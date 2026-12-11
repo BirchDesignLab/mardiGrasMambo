@@ -3,11 +3,13 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { expectedSchema, liveSchema, diffSchemas, main as schemaDiffMain } from "../scripts/deploy/schema-diff.mjs";
 import { renderWorkerConfig, main as workerConfigMain } from "../scripts/deploy/worker-config.mjs";
 import { pickVersions, main as versionsMain } from "../scripts/deploy/versions.mjs";
 import {
-  checkBuild, checkHeaders, checkHealth, checkRead, checkHttps, checkHsts, runSmoke, defaultParade, main as smokeMain,
+  checkBuild, checkHeaders, checkHealth, checkRead, checkHttps, checkHsts, runSmoke, defaultParade, firstSeries, main as smokeMain,
 } from "../scripts/deploy/smoke.mjs";
 
 const init = readFileSync(new URL("../worker/migrations/0001_init.sql", import.meta.url), "utf8");
@@ -712,7 +714,7 @@ function smokeDir({ regions = { "ms-coast": ["zulu-krewe"], "al-mobile": ["krewe
   const cwd = mkdtempSync(join(tmpdir(), "mambo-smoke-"));
   for (const [region, ids] of Object.entries(regions)) {
     mkdirSync(join(cwd, "dist", "data", "r", region), { recursive: true });
-    writeFileSync(join(cwd, "dist", "data", "r", region, "parades.json"), JSON.stringify({ version: 1, parades: ids.map((id) => ({ id })) }));
+    writeFileSync(join(cwd, "dist", "data", "r", region, "events.json"), JSON.stringify({ version: 1, region: { id: region }, events: ids.map((id) => ({ id })) }));
   }
   writeFileSync(join(cwd, "summary.md"), "earlier\n");
   return { cwd, done: () => rmSync(cwd, { recursive: true, force: true }) };
@@ -726,6 +728,19 @@ test("defaultParade is the first parade of the first region, by folder name, in 
   } finally {
     done();
   }
+});
+
+test("firstSeries reads the data's own events.json too, for the rollback that has no dist/", () => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const id = firstSeries(join(root, "data", "regions"));
+  const first = readdirSync(join(root, "data", "regions")).sort()[0];
+  assert.equal(id, JSON.parse(readFileSync(join(root, "data", "regions", first, "events.json"), "utf8")).events[0].id);
+  const yml = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const job = yml.slice(yml.indexOf("\n  rollback:\n"), yml.indexOf("\n  off:\n"));
+  assert.ok(job.includes(`import { firstSeries } from "./scripts/deploy/smoke.mjs"; console.log(firstSeries("data/regions"))`));
+  assert.ok(!job.includes("parades.json"));
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", `import { firstSeries } from "./scripts/deploy/smoke.mjs"; console.log(firstSeries("data/regions"))`], { cwd: root, encoding: "utf8" });
+  assert.equal(r.stdout.trim(), id);
 });
 
 test("smoke CLI writes ci-out/report-smoke.md, appends it to GITHUB_STEP_SUMMARY, and exits 0 or 1", async () => {

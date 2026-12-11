@@ -8,7 +8,7 @@ const base = {
   id: "os-night", name: "Night Parade", city: "Ocean Springs", date: "2027-02-06", time: "18:30",
   status: "confirmed", statusLabel: "Confirmed", statusMeaning: "Read on the organiser's page.",
   sourceLinks: [{ name: "City page", url: "https://example.test/city" }],
-  checkedText: "Mon, Jan 4, 2027",
+  checkedText: "Mon, Jan 4, 2027", season: "2027", index: 0,
 };
 const BS = String.fromCharCode(92);
 const unfold = (t) => t.replace(/\r\n /g, "");
@@ -64,6 +64,14 @@ test("season: order kept, none skipped, file name", () => {
   const uids = t.split("\r\n").filter((l) => l.startsWith("UID:"));
   assert.deepEqual(uids, ["UID:os-night-2027@mambo", "UID:b-day-2027@mambo", "UID:c-2027@mambo"]);
   assert.equal(icsFileName(base), "os-night-2027.ics");
+});
+
+test("file name and UID come from the row's season; a second and third run by date add -2 and -3", () => {
+  const december = { ...base, date: "2027-12-31", season: "2028" };
+  assert.equal(icsFileName(december), "os-night-2028.ics");
+  assert.ok(paradeIcs(december, config, { stamp }).includes("\r\nUID:os-night-2028@mambo\r\n"));
+  const t = seasonIcs([base, { ...base, date: "2027-02-13", index: 1 }, { ...base, date: "2027-02-20", index: 2 }], config, { stamp });
+  assert.deepEqual(t.split("\r\n").filter((l) => l.startsWith("UID:")), ["UID:os-night-2027@mambo", "UID:os-night-2027-2@mambo", "UID:os-night-2027-3@mambo"]);
 });
 
 test("no em dash in output", () => {

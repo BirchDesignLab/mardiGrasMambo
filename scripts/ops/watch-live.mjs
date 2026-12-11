@@ -5,6 +5,7 @@
 // ci-out/watch-<mode>.md for keep-issue --body-file, appends them to GITHUB_STEP_SUMMARY, exits 1 on failure.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join as pathJoin } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -126,6 +127,9 @@ export async function checkDrift({ fetch: rawFetch, site, now, git, gh, env = pr
 
 const MODES = ["uptime", "drift"];
 
+// The page's name, address and backend, from the edition in the checkout at `root`.
+export const readSite = (root = ROOT) => JSON.parse(readFileSync(pathJoin(root, "data", "edition.json"), "utf8"));
+
 export async function runWatch(
   mode,
   { fetch, sleep, now = Date.now, git, gh, site, env = process.env, mkdir = mkdirSync, writeFile = writeFileSync, appendFile = appendFileSync, log = console.log },
@@ -143,7 +147,7 @@ export async function runWatch(
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
     const run = (cmd) => (args) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8" });
-    const site = JSON.parse(readFileSync(new URL("../../data/site.json", import.meta.url), "utf8"));
+    const site = readSite();
     const argv = process.argv.slice(2);
     if (argv.length !== 1) throw new Error("usage: watch-live.mjs uptime|drift");
     process.exit(

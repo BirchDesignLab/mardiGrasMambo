@@ -37,12 +37,12 @@ for (const f of readdirSync(dist, { recursive: true })) {
   files.set(rel, readFileSync(join(dist, rel), "utf8"));
 }
 
-const sitePath = join(dist, "data", "site.json");
-if (!existsSync(sitePath)) {
-  console.error("dist/data/site.json not found. Run `npm run build` first.");
+const editionPath = join(dist, "data", "edition.json");
+if (!existsSync(editionPath)) {
+  console.error("dist/data/edition.json not found. Run `npm run build` first.");
   process.exit(1);
 }
-const config = JSON.parse(readFileSync(sitePath, "utf8"));
+const config = JSON.parse(readFileSync(editionPath, "utf8"));
 
 const problems = checkDist({ files, patterns, config, allowUnsetOrigin });
 for (const { where, problem } of problems) console.log(`${where}: ${problem}`);

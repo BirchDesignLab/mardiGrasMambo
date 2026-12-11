@@ -14,14 +14,15 @@
 // Screenshots go to ci-out/ for the workflow to upload. Build first: npm run build
 //   node scripts/ci/phone.mjs            (CHROME=path to pick the browser; REPORT=name files the report as report-<name>.md, default phone)
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { launch, sleep, tap } from "./chrome.mjs";
 import { CONTRAST } from "./contrast.mjs";
 import { outDir, publish, kb } from "./publish.mjs";
 import { reportName } from "./report-name.mjs";
-import { season } from "../../lib/season.mjs";
-import { currentSeasonYear } from "../../lib/view-model.mjs";
+import { seasonRows } from "../../lib/season.mjs";
+import { currentSeason } from "../../lib/occurrences.mjs";
+import { flat, readModel } from "../../lib/data-files.mjs";
 import { dayHash } from "../../lib/links.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -30,11 +31,13 @@ const BASE = `http://localhost:${PORT}/`;
 // The Coast by its address: with three regions listed, the bare address shows the picker first.
 const COAST = `${BASE}#/r/coast`;
 const SLOW_BUDGET_MS = 6000; // list on screen, slow 4G, 4x slower CPU
-const data = JSON.parse(readFileSync(`${root}data/parades.json`, "utf8"));
-const parades = data.parades;
+const data = flat(readModel(root));
+// The Coast's series: the region this check opens, and the only one the phone saves.
+const coastId = Object.values(data.regions).find((r) => r.slug === "coast").id;
+const parades = data.events.filter((e) => e.region === coastId);
 // The season's busiest day: the day page has the most to draw there.
-const seasonRows = season(data, currentSeasonYear(data, new Date().toISOString().slice(0, 10)));
-const perDay = Object.groupBy(seasonRows, (r) => r.date);
+const rowsNow = seasonRows({ events: parades }, currentSeason(parades, new Date().toISOString().slice(0, 10)));
+const perDay = Object.groupBy(rowsNow, (r) => r.date);
 const busiestDay = Object.keys(perDay).sort((a, b) => perDay[b].length - perDay[a].length || (a < b ? -1 : 1))[0];
 
 const DEVICES = [

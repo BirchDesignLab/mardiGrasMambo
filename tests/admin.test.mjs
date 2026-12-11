@@ -175,6 +175,8 @@ import { adminView, noteFormHtml, notesListHtml, outboxHtml, keysHtml, paradeOpt
 import { buildReport } from "../lib/admin-report.mjs";
 import { ADMIN_LIBS, BROWSER_LIBS, planBuild, isExtra } from "../lib/build-site.mjs";
 import { parseHash } from "../lib/links.mjs";
+import { fileURLToPath } from "node:url";
+import { flat, readModel } from "../lib/data-files.mjs";
 
 const ROWS = [
   { id: "later", name: "Later Parade", city: "Biloxi", date: "2027-02-01" },
@@ -232,9 +234,8 @@ test("build: the admin screen goes under admin/, saved with the extras, never in
   assert.ok(isExtra("admin/app.mjs"));
   const libFiles = Object.fromEntries([...BROWSER_LIBS, ...ADMIN_LIBS].map((n) => [n, readFileSync(new URL(`../lib/${n}`, import.meta.url), "utf8")]));
   const siteFiles = Object.fromEntries(["index.html", "app.css", "app.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg"].map((n) => [n, readFileSync(new URL(`../site/${n}`, import.meta.url), "utf8")]));
-  const parades = JSON.parse(readFileSync(new URL("../data/parades.json", import.meta.url), "utf8"));
-  const site = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
-  const { files } = planBuild({ siteFiles, libFiles, parades, routeFeatures: {}, siteConfig: site, builtIso: "2026-12-10T12:00:00.000Z" });
+  const model = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
+  const { files } = planBuild({ siteFiles, libFiles, model, routeFeatures: {}, edition: model.edition, builtIso: "2026-12-10T12:00:00.000Z" });
   for (const p of ["admin/app.mjs", ...ADMIN_LIBS.map((n) => `admin/lib/${n}`)]) assert.ok(files.has(p), p);
   const sw = files.get("sw.js");
   const precache = JSON.parse(/const PRECACHE = (.*);/.exec(sw)[1]);

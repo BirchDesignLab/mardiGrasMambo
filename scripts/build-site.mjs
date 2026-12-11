@@ -15,6 +15,8 @@ import { regionOfGroups, routesOffMap } from "../lib/map-coverage.mjs";
 import { tintDark } from "../lib/map-tint.mjs";
 import { bandFileName, checkManifest, drawnRegions, mapPlan, sha256 } from "../lib/map-files.mjs";
 import { flagMode, readFlagList, resolveFlags } from "../lib/flags.mjs";
+import { flat, readModel } from "../lib/data-files.mjs";
+import { groupsOf } from "../lib/region-split.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (...p) => readFileSync(join(root, ...p), "utf8");
@@ -51,7 +53,7 @@ try {
   console.error(err.message);
   process.exit(1);
 }
-const parades = JSON.parse(read("data", "parades.json"));
+const model = flat(readModel(root));
 const siteFiles = Object.fromEntries(["index.html", "theme.js", "app.css", "app.mjs", "map.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"].map((n) => [n, read("site", n)]));
 const libFiles = Object.fromEntries([...BROWSER_LIBS, ...ADMIN_LIBS].map((n) => [n, read("lib", n)]));
 const routeFeatures = {};
@@ -62,7 +64,7 @@ for (const f of readdirSync(join(root, "data", "routes")).filter((f) => f.endsWi
 // Only regions with a traced route: a phone that picks a region with nothing to draw is spared
 // its map file. Each map file is used only when its SHA-256 matches data/map-files.json.
 const manifest = checkManifest(JSON.parse(read("data", "map-files.json")));
-const drawn = drawnRegions(parades, Object.keys(routeFeatures));
+const drawn = drawnRegions(model, Object.keys(routeFeatures));
 const present = {};
 for (const id of drawn) {
   const file = join(BAND, bandFileName(manifest, id));
@@ -77,7 +79,7 @@ const mapFiles = maps.use.map((id) => [id, join(BAND, bandFileName(manifest, id)
 // The boxes come from the manifest when the band file is not here, so this runs in CI too.
 let regionOfGroup;
 try {
-  regionOfGroup = regionOfGroups(parades.parades);
+  regionOfGroup = regionOfGroups(model.events.flatMap((e) => groupsOf(e).map((group) => ({ region: e.region, route: { group } }))));
 } catch (err) {
   console.error(err.message);
   process.exit(1);
@@ -130,8 +132,8 @@ const plan = planBuild({
   siteFiles, libFiles, routeFeatures, extraFiles, fontFiles,
   driveTimes: existsSync(join(root, "data", "drive-times.json")) ? JSON.parse(read("data", "drive-times.json")) : undefined,
   closures: existsSync(join(root, "data", "closures.json")) ? JSON.parse(read("data", "closures.json")) : undefined,
-  parades,
-  siteConfig: JSON.parse(read("data", "site.json")),
+  model,
+  edition: model.edition,
   builtIso: new Date().toISOString(),
   commit,
   flags,

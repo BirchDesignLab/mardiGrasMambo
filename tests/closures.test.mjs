@@ -1,26 +1,24 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { series } from "./fixtures/build.mjs";
 import { paradeRows, parkingInfo, closureShapes } from "../lib/view-model.mjs";
 import { paradeView, esc } from "../lib/views.mjs";
 import { mapLegend, closureMarks, closureLayers, dropClosureLegend } from "../lib/map-data.mjs";
 
 const data = {
   sources: { city: { name: "City page", kind: "city", url: "https://example.org/city" } },
-  parades: [{
-    id: "a", name: "A", city: "Biloxi", counties: ["Harrison"], organiser: null, tags: ["day"],
-    slot: { type: "offset", days: -10 }, usualTime: "13:00", follows: null,
-    route: { status: "none", group: null, note: "" }, years: {},
-  }],
+  organisers: {},
+  events: [series({ id: "a", name: "A", region: "r", place: "Biloxi", slot: { type: "offset", days: -10 }, usualTime: "13:00", tags: ["day"], seasons: {} })],
   notices: [],
 };
-const notice = (id, over = {}) => ({ id, kind: "closure", year: 2027, parades: ["a"], time: null, text: `Text ${id}.`, sources: ["city"], checked: "2026-11-23", ...over });
-const row = () => paradeRows(data, 2027, "2026-11-23").find((r) => r.id === "a");
+const notice = (id, over = {}) => ({ id, kind: "closure", region: "r", season: "2027", events: ["a"], time: null, text: `Text ${id}.`, sources: ["city"], checked: "2026-11-23", ...over });
+const row = () => paradeRows(data, "2027", "2026-11-23").find((r) => r.id === "a");
 const file = { closures: {
   n1: { lines: [[[-88.9, 30.39], [-88.89, 30.39]]], points: [], defHash: "x", review: "unreviewed" },
   n2: { lines: [], points: [[-88.88, 30.4]], review: "developer-reviewed" },
   n9: { lines: [[[-88.9, 30.3], [-88.8, 30.3]]], points: [], review: "unreviewed" },
 } };
-const info = (notices, closures = file, year = 2027) => parkingInfo({ ...data, notices }, row(), year, closures);
+const info = (notices, closures = file, season = "2027") => parkingInfo({ ...data, notices }, row(), season, closures);
 
 test("a shown closure notice with a shape is drawn, with its source, checked date and review state", () => {
   const r = info([notice("n1")]);
@@ -41,9 +39,9 @@ test("reviewed shapes are not marked unreviewed; the page note follows the shape
 });
 
 test("a shape whose notice the page does not show is not drawn (year rules unchanged)", () => {
-  const r = info([notice("n1", { year: 2028 }), notice("n9", { kind: "bus" })]);
+  const r = info([notice("n1", { season: "2028" }), notice("n9", { kind: "bus" })]);
   assert.equal(r.closures, undefined);
-  const older = info([notice("n1", { year: 2026 }), notice("n2")]);
+  const older = info([notice("n1", { season: "2026" }), notice("n2")]);
   assert.deepEqual(older.closures.shapes.map((s) => s.id), ["n2"]); // the newest season only
 });
 

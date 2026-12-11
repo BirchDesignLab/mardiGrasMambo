@@ -7,9 +7,9 @@ import { model, series, source } from "./fixtures/build.mjs";
 import { kreweCardInfo, placesInfo } from "../lib/view-model.mjs";
 import { fixView } from "../lib/views.mjs";
 import { handleReport } from "../worker/src/handle.mjs";
-import { frozenData } from "./fixtures/data.mjs";
+import { frozenModel } from "./fixtures/model.mjs";
 
-const frozen = frozenData();
+const frozen = frozenModel();
 const EM = String.fromCharCode(0x2014);
 
 test("composeSubmission: a krewe card becomes labeled lines; at least one line is needed", () => {
@@ -78,8 +78,8 @@ const withSubmitted = (over = {}) => {
   const d = structuredClone(frozen);
   d.sources["gcca-card"] = { name: "Gulf Coast Carnival Association card", kind: "krewe", url: "https://example.org/gcca" };
   d.sources["cafe-listing"] = { name: "Corner Cafe listing", kind: "business", url: "https://example.org/cafe" };
-  d.kreweCards = [{ parade: "gcca", year: 2027, theme: "Under the sea", floats: 24, sources: ["gcca-card"], checked: "2026-12-01" }];
-  d.places = [{ id: "corner-cafe-2027", name: "Corner Cafe", year: 2027, parades: ["gcca"], where: "Howard Avenue at Lameuse Street", offers: ["open", "restroom"], sources: ["cafe-listing"], checked: "2026-12-01" }];
+  d.kreweCards = [{ event: "gcca", season: "2027", theme: "Under the sea", floats: 24, sources: ["gcca-card"], checked: "2026-12-01" }];
+  d.openDuring = [{ id: "corner-cafe-2027", name: "Corner Cafe", season: "2027", events: ["gcca"], where: "Howard Avenue at Lameuse Street", offers: ["open", "restroom"], sources: ["cafe-listing"], checked: "2026-12-01" }];
   return Object.assign(d, over);
 };
 
@@ -122,24 +122,24 @@ const row = { id: "gcca", name: "Gulf Coast Carnival Association parade" };
 
 test("kreweCardInfo: newest card up to the season; an older one says its season", () => {
   const d = withSubmitted();
-  const k = kreweCardInfo(d, row, 2027);
+  const k = kreweCardInfo(d, row, "2027");
   assert.deepEqual(k.lines, [["Theme", "Under the sea"], ["Floats", "24"]]);
   assert.equal(k.lastSeasonYear, null);
   assert.equal(k.checkedText, "Tue, Dec 1, 2026");
-  const later = kreweCardInfo(d, row, 2028);
+  const later = kreweCardInfo(d, row, "2028");
   assert.equal(later.lastSeasonYear, 2027);
   assert.deepEqual(later.lines, [["Theme", "Under the sea (2027)"], ["Floats", "24 in 2027"]]);
-  assert.equal(kreweCardInfo(d, row, 2026), null, "a card from a later season is not shown early");
-  assert.equal(kreweCardInfo(frozen, row, 2027), null);
+  assert.equal(kreweCardInfo(d, row, "2026"), null, "a card from a later season is not shown early");
+  assert.equal(kreweCardInfo(frozen, row, "2027"), null);
 });
 
 test("placesInfo: this season only, sorted, offers in words", () => {
   const d = withSubmitted();
-  const p = placesInfo(d, row, 2027);
+  const p = placesInfo(d, row, "2027");
   assert.equal(p.year, 2027);
   assert.equal(p.items[0].offers, "Open during the parade, Restroom for customers");
-  assert.equal(placesInfo(d, row, 2028), null, "a place goes stale after its season");
-  assert.equal(placesInfo(d, { id: "neptune" }, 2027), null);
+  assert.equal(placesInfo(d, row, "2028"), null, "a place goes stale after its season");
+  assert.equal(placesInfo(d, { id: "neptune" }, "2027"), null);
 });
 
 const config = { name: "Mardi Gras Mambo", origin: "https://example.test", corrections: "https://example.test/report", timeZone: "America/Chicago" };

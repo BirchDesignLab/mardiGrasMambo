@@ -6,44 +6,48 @@ import {
   esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, fixView, unsentBarView, previewNote, previewNoteSafe,
 } from "../lib/views.mjs";
 import { makeOn } from "../lib/flags.mjs";
+import { run, series } from "./fixtures/build.mjs";
 
 const EM = String.fromCharCode(0x2014);
-const config = JSON.parse(readFileSync(new URL("../data/site.json", import.meta.url), "utf8"));
+const config = JSON.parse(readFileSync(new URL("../data/edition.json", import.meta.url), "utf8"));
 
+// One written run per season.
+const written = (seasons) => Object.fromEntries(Object.entries(seasons).map(([s, r]) => [s, { runs: [run(r)] }]));
 function parade(id, over = {}) {
-  return {
-    id, name: `P ${id}`, region: "r", city: "Biloxi", counties: ["Harrison"], organiser: "Krewe X",
+  return series({
+    id, name: `P ${id}`, region: "r", place: "Biloxi", counties: ["Harrison"], organiser: "krewe-x",
     tags: ["day"], slot: { type: "offset", days: -10 }, usualTime: "13:00", follows: null,
-    route: { status: "text", group: "g1", note: "A note." }, years: {}, ...over,
-  };
+    route: { status: "text", group: "g1", note: "A note." }, seasons: {}, ...over,
+  });
 }
 const data = {
+  organisers: { "krewe-x": { name: "Krewe X" } },
   sources: {
     s1: { name: 'Src <b>"One"</b>', url: "https://example.org/1" },
     s2: { name: "Source Two", url: "https://example.org/2" },
   },
-  parades: [
+  events: [
     parade("a", {
       name: 'Bad <i>"name"</i>',
-      years: {
-        "2026": { date: "2026-01-31", time: "12:00", status: "confirmed", sources: ["s2", "s1"], checked: "2026-11-01" },
-        "2027": { date: "2027-01-30", time: "12:00", status: "confirmed", sources: ["s1", "s2"], checked: "2026-11-02", note: "Rain date applies." },
-      },
+      seasons: written({
+        "2026": { date: "2026-01-31", time: "12:00", evidence: "confirmed", sources: ["s2", "s1"], checked: "2026-11-01" },
+        "2027": { date: "2027-01-30", time: "12:00", evidence: "confirmed", sources: ["s1", "s2"], checked: "2026-11-02", note: "Rain date applies." },
+      }),
     }),
     parade("b", {
-      follows: "a", city: "Gulfport", tags: ["night", "kids"],
-      years: {
-        "2026": { date: "2026-02-01", time: "18:00", status: "confirmed", sources: ["s2"], checked: "2026-11-01" },
-        "2027": { date: "2027-01-31", time: null, status: "reported", sources: ["s2"], checked: "2026-11-03" },
-      },
+      follows: "a", place: "Gulfport", tags: ["night", "kids"],
+      seasons: written({
+        "2026": { date: "2026-02-01", time: "18:00", evidence: "confirmed", sources: ["s2"], checked: "2026-11-01" },
+        "2027": { date: "2027-01-31", time: null, evidence: "reported", sources: ["s2"], checked: "2026-11-03" },
+      }),
     }),
     parade("c", {
-      city: "Ocean Springs", tags: ["day", "pets"],
-      years: { "2026": { date: "2026-02-07", time: "11:00", status: "confirmed", sources: ["s2"], checked: "2026-11-01" } },
+      place: "Ocean Springs", tags: ["day", "pets"],
+      seasons: written({ "2026": { date: "2026-02-07", time: "11:00", evidence: "confirmed", sources: ["s2"], checked: "2026-11-01" } }),
     }),
   ],
 };
-const rows = paradeRows(data, 2027, "2026-11-23");
+const rows = paradeRows(data, "2027", "2026-11-23");
 const byId = (id) => rows.find((r) => r.id === id);
 const filters = { city: null, tags: [], showPast: false };
 const list = (over = {}) => listView({ rows, cities: cityList(rows), tags: tagList(rows), filters, year: 2027, config, ...over });
@@ -445,14 +449,15 @@ test("fixView and unsentBarView: no em dash, no claim of live tracking", () => {
 
 const dayData = {
   sources: { s1: { name: "Src", url: "https://example.org/1" } },
-  parades: [
-    parade("x1", { name: 'Evil <b>"x"</b>', city: 'Bay <i>"St"</i>', years: { "2027": { date: "2027-02-06", time: "11:00", status: "confirmed", sources: ["s1"], checked: "2026-11-02" } } }),
-    parade("x2", { name: "Second", city: "Gulfport", years: { "2027": { date: "2027-02-06", time: "16:00", status: "reported", sources: ["s1"], checked: "2026-11-02" } } }),
-    parade("x3", { name: "Third", city: "Biloxi", usualTime: null, years: { "2027": { date: "2027-02-06", time: null, status: "expected", sources: [], checked: null } } }),
-    parade("x4", { name: "Lonely", city: "Biloxi", years: { "2027": { date: "2027-02-07", time: "10:00", status: "confirmed", sources: ["s1"], checked: "2026-11-02" } } }),
+  organisers: {},
+  events: [
+    parade("x1", { name: 'Evil <b>"x"</b>', place: 'Bay <i>"St"</i>', seasons: written({ "2027": { date: "2027-02-06", time: "11:00", evidence: "confirmed", sources: ["s1"], checked: "2026-11-02" } }) }),
+    parade("x2", { name: "Second", place: "Gulfport", seasons: written({ "2027": { date: "2027-02-06", time: "16:00", evidence: "reported", sources: ["s1"], checked: "2026-11-02" } }) }),
+    parade("x3", { name: "Third", place: "Biloxi", usualTime: null, slot: { type: "date", month: 2, day: 6 } }),
+    parade("x4", { name: "Lonely", place: "Biloxi", seasons: written({ "2027": { date: "2027-02-07", time: "10:00", evidence: "confirmed", sources: ["s1"], checked: "2026-11-02" } }) }),
   ],
 };
-const dayRows = paradeRows(dayData, 2027, "2026-11-23");
+const dayRows = paradeRows(dayData, "2027", "2026-11-23");
 
 test("dayView: heading, summary, strip as a list, untimed, closing lines", () => {
   const day = dayInfo(dayRows, "2027-02-06");
@@ -488,7 +493,7 @@ test("dayView: no pair block by default, escaping, no em dash", () => {
 });
 
 test("dayView: parades at the same roll time sit together, with no gap and no bar", () => {
-  const same = paradeRows({ ...dayData, parades: [...dayData.parades, parade("x5", { name: "Twin", city: "Gulfport", years: { "2027": { date: "2027-02-06", time: "11:00", status: "confirmed", sources: ["s1"], checked: "2026-11-02" } } })] }, 2027, "2026-11-23");
+  const same = paradeRows({ ...dayData, events: [...dayData.events, parade("x5", { name: "Twin", place: "Gulfport", seasons: written({ "2027": { date: "2027-02-06", time: "11:00", evidence: "confirmed", sources: ["s1"], checked: "2026-11-02" } }) })] }, "2027", "2026-11-23");
   const h = dayView({ day: dayInfo(same, "2027-02-06"), config });
   assert.equal((h.match(/margin-top:/g) ?? []).length, 1);
   assert.doesNotMatch(h, /width:|track/);
@@ -504,7 +509,7 @@ test("dayView: a day with no parades, a day with no times", () => {
 });
 
 test("dayView: a reported parade with no time says when it has rolled before", () => {
-  const rows = paradeRows({ ...dayData, parades: [parade("x6", { name: "Sixth", years: { "2027": { date: "2027-02-06", time: null, status: "reported", sources: ["s1"], checked: "2026-11-02" } } })] }, 2027, "2026-11-23");
+  const rows = paradeRows({ ...dayData, events: [parade("x6", { name: "Sixth", seasons: written({ "2027": { date: "2027-02-06", time: null, evidence: "reported", sources: ["s1"], checked: "2026-11-02" } }) })] }, "2027", "2026-11-23");
   const h = dayView({ day: dayInfo(rows, "2027-02-06"), config });
   assert.match(h, /Time not published:/);
   assert.match(h, /<small>Time not published<\/small><span class="t-plain">historically 1:00 pm<\/span>/);

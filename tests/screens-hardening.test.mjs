@@ -2,21 +2,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { season, daysBetween } from "../lib/season.mjs";
-import { currentSeasonYear, paradeRows } from "../lib/view-model.mjs";
+import { seasonRows, daysBetween } from "../lib/season.mjs";
+import { paradeRows } from "../lib/view-model.mjs";
+import { currentSeason } from "../lib/occurrences.mjs";
 import { installHint } from "../lib/offline.mjs";
 import { listView, paradeView } from "../lib/views.mjs";
 import { BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
-import { frozenData } from "./fixtures/data.mjs";
+import { frozenModel } from "./fixtures/model.mjs";
+import { run, series } from "./fixtures/build.mjs";
 
-const frozen = frozenData();
+const frozen = frozenModel();
 const BT = String.fromCharCode(96);
 
-const parade = (over = {}) => ({
-  id: "a", name: "A", region: "r", city: "C", counties: [], organiser: null, tags: ["day"],
-  slot: { type: "offset", days: -3 }, usualTime: "13:00", follows: null,
-  route: { status: "none", group: null, note: "" }, years: {}, ...over,
-});
+const parade = (over = {}) => series({ id: "a", name: "A", place: "C", counties: [], usualTime: "13:00", seasons: {}, ...over });
+// One written run in 2027.
+const in2027 = (over) => ({ 2027: { runs: [run({ date: "2027-02-06", sources: ["s"], checked: "2026-11-23", ...over })] } });
 
 test("daysBetween is one function, shared", () => {
   assert.equal(daysBetween("2027-02-06", "2027-02-09"), 3);
@@ -24,19 +24,20 @@ test("daysBetween is one function, shared", () => {
   assert.ok(!readFileSync(new URL("../lib/view-model.mjs", import.meta.url), "utf8").includes("function daysBetween"));
 });
 
-test("currentSeasonYear: with no parades it is today's year", () => {
-  assert.equal(currentSeasonYear({ sources: {}, parades: [] }, "2030-06-01"), 2030);
+test("currentSeason: with no series it is today's year", () => {
+  assert.equal(currentSeason([], "2030-06-01"), "2030");
 });
 
 test("a confirmed date with no published time shows the usual time, marked as usual", () => {
   const data = {
     sources: { s: { name: "S", url: "https://example.test/s" } },
-    parades: [parade({ years: { 2027: { date: "2027-02-06", time: null, status: "confirmed", sources: ["s"], checked: "2026-11-23" } } })],
+    organisers: {},
+    events: [parade({ seasons: in2027({ time: null }) })],
   };
-  const [raw] = season(data, 2027);
+  const [raw] = seasonRows(data, "2027");
   assert.equal(raw.time, "13:00");
   assert.equal(raw.timeIsUsual, true);
-  const [row] = paradeRows(data, 2027, "2027-01-01");
+  const [row] = paradeRows(data, "2027", "2027-01-01");
   assert.equal(row.timeText, "1:00 pm");
   assert.equal(row.timeIsUsual, true);
 });
@@ -44,12 +45,13 @@ test("a confirmed date with no published time shows the usual time, marked as us
 test("a published time is never marked usual; a reported date with no time stays without one", () => {
   const data = {
     sources: { s: { name: "S", url: "https://example.test/s" } },
-    parades: [
-      parade({ id: "p", years: { 2027: { date: "2027-02-06", time: "14:00", status: "confirmed", sources: ["s"], checked: "2026-11-23" } } }),
-      parade({ id: "q", years: { 2027: { date: "2027-02-06", time: null, status: "reported", sources: ["s"], checked: "2026-11-23" } } }),
+    organisers: {},
+    events: [
+      parade({ id: "p", seasons: in2027({ time: "14:00" }) }),
+      parade({ id: "q", seasons: in2027({ time: null, evidence: "reported" }) }),
     ],
   };
-  const rows = paradeRows(data, 2027, "2027-01-01");
+  const rows = paradeRows(data, "2027", "2027-01-01");
   assert.equal(rows.find((r) => r.id === "p").timeIsUsual, false);
   const q = rows.find((r) => r.id === "q");
   assert.equal(q.timeText, "Time not published (historically 1:00 pm)");
@@ -60,14 +62,15 @@ test("a published time is never marked usual; a reported date with no time stays
 test("a source id the data does not define is left out of the links", () => {
   const data = {
     sources: { s: { name: "S", url: "https://example.test/s" } },
-    parades: [parade({ years: { 2027: { date: "2027-02-06", time: "14:00", status: "confirmed", sources: ["nope", "s"], checked: "2026-11-23" } } })],
+    organisers: {},
+    events: [parade({ seasons: in2027({ time: "14:00", sources: ["nope", "s"] }) })],
   };
-  const [row] = paradeRows(data, 2027, "2027-01-01");
+  const [row] = paradeRows(data, "2027", "2027-01-01");
   assert.deepEqual(row.sourceLinks, [{ name: "S", url: "https://example.test/s" }]);
 });
 
 test("a real expected 2027 row carries last season's date, label and sources", () => {
-  const row = paradeRows(frozen, 2027, "2026-11-23").find((r) => r.id === "moss-point-kings");
+  const row = paradeRows(frozen, "2027", "2026-11-23").find((r) => r.id === "moss-point-kings");
   assert.equal(row.status, "expected");
   assert.equal(row.lastSeason.year, 2026);
   assert.equal(row.lastSeason.dateText, "Sat, Jan 3, 2026");
@@ -77,7 +80,7 @@ test("a real expected 2027 row carries last season's date, label and sources", (
 });
 
 test("listView shows each row's date and how far off it is", () => {
-  const rows = paradeRows(frozen, 2027, "2026-11-23").slice(0, 3);
+  const rows = paradeRows(frozen, "2027", "2026-11-23").slice(0, 3);
   const h = listView({ rows, cities: [], tags: [], filters: {}, year: 2027, config: { name: "N" } });
   for (const r of rows) {
     // each day's heading gives the date; the year is in the list's h1
@@ -88,7 +91,7 @@ test("listView shows each row's date and how far off it is", () => {
 });
 
 test("paradeView: the calendar control is a button, and a bad spot is not shown", () => {
-  const row = paradeRows(frozen, 2027, "2026-11-23")[0];
+  const row = paradeRows(frozen, "2027", "2026-11-23")[0];
   const info = { kind: "none", heading: "Route", lines: [], legs: [], lengthText: null };
   const h = paradeView({ row, routeInfo: info, config: { name: "N", corrections: null }, spot: { lat: NaN, lon: "x" } });
   assert.match(h, /<button type="button" data-action="calendar">Add to calendar<\/button>/);
@@ -98,7 +101,7 @@ test("paradeView: the calendar control is a button, and a bad spot is not shown"
 });
 
 test("paradeView: a map block only when a legend is given for a route line", () => {
-  const row = paradeRows(frozen, 2027, "2026-11-23")[0];
+  const row = paradeRows(frozen, "2027", "2026-11-23")[0];
   const line = { kind: "line", heading: "Route", lines: ["x"], legs: [], lengthText: "1.00 miles" };
   const none = { kind: "none", heading: "Route", lines: [], legs: [], lengthText: null };
   const config = { name: "N", corrections: null };
@@ -135,8 +138,8 @@ function buildInput() {
       "manifest.webmanifest": JSON.stringify({ name: "Left in the base file", short_name: "Old", start_url: "./" }),
     },
     libFiles: Object.fromEntries(BROWSER_LIBS.map((n) => [n, "export {};\n"])),
-    parades: { parades: [] }, routeFeatures: {},
-    siteConfig: { name: "Parade Day", tagline: "t", origin: null, corrections: null, timeZone: "America/Chicago" },
+    model: { regions: {}, events: [], notices: [], sources: {}, organisers: {} }, routeFeatures: {},
+    edition: { name: "Parade Day", tagline: "t", origin: null, corrections: null, timeZone: "America/Chicago" },
     builtIso: "2026-11-23T00:00:00.000Z",
   };
 }

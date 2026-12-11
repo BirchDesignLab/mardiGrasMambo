@@ -20,21 +20,22 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { addDays } from "../../lib/carnival.mjs";
-import { season } from "../../lib/season.mjs";
+import { addDays } from "../../lib/calendars/dates.mjs";
+import { runs } from "../../lib/occurrences.mjs";
+import { flat, readModel } from "../../lib/data-files.mjs";
 import { launch, sleep, tap } from "./chrome.mjs";
 import { publish } from "./publish.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const dist = resolve(root, "dist");
 const PARADE = "gcca";
-const YEAR = 2027;
+const SEASON = "2027";
 // The parade's own date from the data, so a date the weekly update moves cannot break this check.
-const DATE = season(JSON.parse(readFileSync(join(root, "data", "parades.json"), "utf8")), YEAR).find((r) => r.id === PARADE).date;
+const DATE = runs(flat(readModel(root)).events.find((e) => e.id === PARADE), SEASON)[0].date;
 const ON_ROUTE = { latitude: 30.39716, longitude: -88.88715, accuracy: 8 };
 const PHONE = { w: 390, h: 844, dpr: 3 };
 const build = JSON.parse(readFileSync(join(dist, "build.json"), "utf8"));
-const siteConfig = JSON.parse(readFileSync(join(dist, "data", "site.json"), "utf8"));
+const edition = JSON.parse(readFileSync(join(dist, "data", "edition.json"), "utf8"));
 const hasMap = build.map === true;
 
 // ---- the page server: dist/ as built, with "live" set to whatever this run needs ----
@@ -45,8 +46,8 @@ const page = createServer((req, res) => {
   try { rel = decodeURIComponent(new URL(req.url, "http://localhost").pathname); } catch { res.writeHead(400).end(); return; }
   if (rel.endsWith("/")) rel += "index.html";
   const headers = (file) => ({ "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
-  if (rel === "/data/site.json") {
-    res.writeHead(200, headers(rel)).end(JSON.stringify({ ...siteConfig, live: liveAddress }));
+  if (rel === "/data/edition.json") {
+    res.writeHead(200, headers(rel)).end(JSON.stringify({ ...edition, live: liveAddress }));
     return;
   }
   const file = resolve(join(dist, rel));
