@@ -44,7 +44,10 @@ function run() {
     copyFileSync(join(root, f), join(copy, f));
   }
   const file = join(copy, "data", "parades.json");
-  writeFileSync(file, `${JSON.stringify(mutateLikeTheBot(JSON.parse(readFileSync(file, "utf8"))), null, 2)}\n`);
+  const mutated = mutateLikeTheBot(JSON.parse(readFileSync(file, "utf8")));
+  if (!mutated.sources["ci-fixture-city"]) console.warn("warning: no reported Coast entry to confirm; that change was not tested");
+  if (!mutated.sources["ci-fixture-news"]) console.warn("warning: no Coast parade without a 2027 entry; the added date was not tested");
+  writeFileSync(file, `${JSON.stringify(mutated, null, 2)}\n`);
 
   const steps = [
     ["rebuild the worker data", ["scripts/build-worker-data.mjs"]],

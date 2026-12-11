@@ -35,7 +35,7 @@ test("a region with no band is skipped", () => {
   assert.deepEqual(off, []);
 });
 
-test("a group in another region is not judged against this region's band", () => {
+test("a band that misses the route box entirely reports all 81 points", () => {
   const far = [10, 10, 11, 11];
   const off = routesOffMap({ routeFeatures: { a: feature(line) }, regionOfGroup: { a: "r" }, bandsByRegion: { r: [far] } });
   assert.deepEqual(off, [{ group: "a", region: "r", outside: 81 }]);
