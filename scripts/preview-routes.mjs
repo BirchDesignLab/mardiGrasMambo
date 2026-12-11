@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { flat, readModel } from "../lib/data-files.mjs";
+import { routeFor, seasonsOf } from "../lib/occurrences.mjs";
 import { previewHtml } from "../lib/preview.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -11,7 +12,7 @@ const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".geoj
 const routes = files.map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")));
 // One entry per series and route group it uses: its own, and any a season gives it for itself.
 const parades = flat(readModel(fileURLToPath(root))).events.flatMap((e) => {
-  const groups = new Set([e.route, ...Object.values(e.seasons).map((s) => s.route)].map((route) => route?.group).filter(Boolean));
+  const groups = new Set([e.route, ...seasonsOf(e).map((s) => routeFor(e, s))].map((route) => route?.group).filter(Boolean));
   return [...groups].map((group) => ({ id: e.id, name: e.name, route: { group } }));
 });
 

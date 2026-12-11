@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { flat, readModel } from "../lib/data-files.mjs";
-import { keepRouteVersion } from "../lib/route-history.mjs";
+import { keepRouteVersion, routeChangeLedger } from "../lib/route-history.mjs";
 import { buildLine } from "../lib/route-line.mjs";
 import { carryBoxedIn } from "../lib/boxed-in-build.mjs";
 import { carrySitDown } from "../lib/sit-down.mjs";
@@ -81,6 +81,7 @@ for (const group of groups) {
     };
     const kept = keepRouteVersion(fileURLToPath(root), group, feature);
     writeFileSync(outFile, JSON.stringify(feature, null, 2) + "\n");
+    if (kept) routeChangeLedger(fileURLToPath(root), group, earlier, feature.properties, def["read from"] ?? [], new Date().toISOString());
     console.log(`${group}: ${feature.properties.lengthMiles} miles${kept ? `; the ${earlier.year} line is kept in data/routes/history/` : ""}`);
     traced++;
   } catch (e) {

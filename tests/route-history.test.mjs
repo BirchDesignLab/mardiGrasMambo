@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { keepRouteVersion } from "../lib/route-history.mjs";
+import { keepRouteVersion, routeChangeLedger } from "../lib/route-history.mjs";
 
 const base = join(tmpdir(), `mambo-history-${process.pid}`);
 after(() => rmSync(base, { recursive: true, force: true }));
@@ -81,4 +81,25 @@ test("an existing history file does not refuse a write that keeps nothing", () =
 test("a group name that is not a file name is refused", () => {
   const dir = root(line(2026));
   assert.throws(() => keepRouteVersion(dir, "../made-up", line(2027)), /not a route group/);
+});
+
+test("a kept line appends one group ledger line for the new season, from the old line to the new", () => {
+  const dir = root(line(2026));
+  const old = { ...line(2026), properties: { ...line(2026).properties, defHash: "aaa" } };
+  const next = { ...line(2027, [[-89.1, 30.2], [-89.0, 30.4]]), properties: { ...line(2027).properties, defHash: "bbb" } };
+  const at = routeChangeLedger(dir, "made-up", old.properties, next.properties, ["src-one"], "2027-01-05T10:00:00Z");
+  assert.equal(at, join(dir, "data", "ledger", "2027.jsonl"));
+  const lines = readFileSync(at, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  assert.deepEqual(lines, [{ at: "2027-01-05T10:00:00Z", kind: "group", id: "made-up", field: "line", from: { year: 2026, defHash: "aaa" }, to: { year: 2027, defHash: "bbb" }, sources: ["src-one"], by: "trace-routes" }]);
+});
+
+test("trace-routes writes the ledger line when it keeps a line", () => {
+  const src = readFileSync(new URL("../scripts/trace-routes.mjs", import.meta.url), "utf8");
+  assert.match(src, /routeChangeLedger\(/);
+});
+
+test("preview-routes reads seasons only through occurrences", () => {
+  const src = readFileSync(new URL("../scripts/preview-routes.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /\.seasons\b/);
+  assert.match(src, /routeFor\(/);
 });
