@@ -61,6 +61,14 @@ test("edition: S1 keys present", () => {
   assertProblem((m) => { m.edition = []; }, "edition", "must be an object");
 });
 
+test("edition: regions lists each region folder once, in display order", () => {
+  assertProblem((m) => { delete m.edition.regions; }, "edition", "missing key regions");
+  assertProblem((m) => { m.edition.regions = []; }, "edition", "regions must list each region folder once");
+  assertProblem((m) => { m.edition.regions = ["r", "r"]; }, "edition", "regions must list each region folder once");
+  assertProblem((m) => { m.edition.regions = ["r", "x"]; }, "edition", "regions must list each region folder once");
+  assertProblem((m) => { m.edition.regions = "r"; }, "edition", "regions must list each region folder once");
+});
+
 test("edition: storagePrefix, calendars and kinds", () => {
   for (const bad of ["Mambo-", "mambo", "-x-", "", 5]) assertProblem((m) => { m.edition.storagePrefix = bad; }, "edition", "storagePrefix");
   assertProblem((m) => { m.edition.calendars = ["carnival", "lunar"]; }, "edition", "calendars");

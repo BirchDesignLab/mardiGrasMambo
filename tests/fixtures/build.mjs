@@ -86,6 +86,7 @@ export function model({
   organisers = { "krewe-one": { name: "Krewe One" } }, regions = [region()], edition: ed = edition(), ids, submitted = null,
 } = {}) {
   const out = { edition: structuredClone(ed), regions: {}, publishers: structuredClone(publishers), organisers: structuredClone(organisers), ids: null, texts: {} };
+  if (!Object.hasOwn(out.edition, "regions")) out.edition.regions = regions.map((r) => r.id);
   const list = [...regions].sort((a, b) => (a.id < b.id ? -1 : 1));
   for (const r of list) out.regions[r.id] = { region: structuredClone(r), events: [], notices: [], sources: {}, submitted: null };
   const home = (id) => {

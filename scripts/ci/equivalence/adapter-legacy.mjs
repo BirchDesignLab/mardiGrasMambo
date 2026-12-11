@@ -36,8 +36,6 @@ export async function snapshotFiles({ repo, model }) {
   const config = fetched("data/site.json");
   const buildInfo = fetched("build.json");
   const list = fetched("data/regions.json");
-  // In region id order, as the model keeps regions; the legacy file's own order is not kept.
-  list.regions.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
   const seasons = seasonsFor(parades.parades.flatMap((p) => Object.keys(p.years ?? {})));
   if (seasons.length === 0) throw new Error("no season is written in data/parades.json");

@@ -9,5 +9,6 @@
   "timeZone": "America/Chicago",
   "storagePrefix": "mambo-",
   "calendars": ["carnival", "civil"],
-  "kinds": ["parade"]
+  "kinds": ["parade"],
+  "regions": ["ms-coast", "la-nola", "al-mobile"]
 }

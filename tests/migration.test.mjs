@@ -137,8 +137,9 @@ test("regions, notices, sources, publishers and the edition take their new shape
   });
   assert.deepEqual(m.regions["r-two"].sources, { "city-1": { name: "City page", kind: "city", url: "https://city.example/page", publisher: "city" } });
   assert.deepEqual(m.publishers, { city: { name: "City of Town", url: "https://city.example" }, news: { name: "News Co", url: "https://news.example" }, spare: { name: "Spare", url: "https://spare.example" } });
-  assert.deepEqual(m.edition, { ...SITE, storagePrefix: "mambo-", calendars: ["carnival", "civil"], kinds: ["parade"] });
-  assert.deepEqual(Object.keys(m.edition), ["name", "shortName", "tagline", "origin", "live", "corrections", "turnstileSiteKey", "timeZone", "storagePrefix", "calendars", "kinds"]);
+  // regions keep the legacy file's order, the order the page lists them in
+  assert.deepEqual(m.edition, { ...SITE, storagePrefix: "mambo-", calendars: ["carnival", "civil"], kinds: ["parade"], regions: ["r-two", "r-one"] });
+  assert.deepEqual(Object.keys(m.edition), ["name", "shortName", "tagline", "origin", "live", "corrections", "turnstileSiteKey", "timeZone", "storagePrefix", "calendars", "kinds", "regions"]);
   assert.equal(m.regions["r-one"].submitted, null);
   assert.equal(m.ids, null);
   assert.equal(roundTripProblem(legacy(), SITE, m), null);

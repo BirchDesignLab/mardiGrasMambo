@@ -143,6 +143,16 @@ test("flat merges sources and keeps region order, sorted by region id", () => {
   assert.throws(() => flat(smallModel(), ["nowhere"]), /unknown region nowhere/);
 });
 
+test("flat follows the edition's region order when it has one", () => {
+  const m = smallModel();
+  m.edition.regions = ["r-b", "r-a"];
+  const f = flat(m);
+  assert.deepEqual(Object.keys(f.regions), ["r-b", "r-a"]);
+  assert.deepEqual(f.events.map((e) => e.id), ["b1", "b2", "a1"]);
+  assert.deepEqual(Object.keys(f.sources), ["s-r-b", "s-r-a"]);
+  assert.deepEqual(Object.keys(flat(m, ["r-a", "r-b"]).regions), ["r-b", "r-a"]);
+});
+
 test("appendIds adds missing entries with the given date and never removes", () => {
   const model = smallModel();
   model.ids.push({ kind: "source", id: "gone-one", appeared: "2026-10-01", gone: "2026-10-09" });

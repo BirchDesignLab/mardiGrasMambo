@@ -182,7 +182,7 @@ export function toModel(input, siteInput, { table, routeDefs = { routes: {} } })
     return [id, { name, url }];
   }));
   return {
-    edition: { ...pick(site, EDITION_KEYS), ...structuredClone(EDITION_ADDS) },
+    edition: { ...pick(site, EDITION_KEYS), ...structuredClone(EDITION_ADDS), regions: Object.keys(legacy.regions) },
     regions,
     publishers,
     organisers: Object.fromEntries([...organisers.keys()].sort().map((id) => [id, { name: organisers.get(id) }])),
