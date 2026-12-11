@@ -43,7 +43,7 @@ When a deploy went out and the live site is wrong:
 1. Actions, Deploy, Run workflow, branch `main`, action `rollback`. Both the page and the backend go back to the deployment before the current one, then the smoke test runs and the result is noted on the `deploy-failed` issue.
 2. Revert the bad commit by pull request, so the next merge does not ship it again.
 
-A failed deploy rolls itself back: the Deploy run puts both Workers back on the versions it noted before it started and opens the `deploy-failed` issue.
+A failed deploy rolls itself back: the Deploy run puts each Worker it changed back on the version it noted before it started and opens the `deploy-failed` issue.
 
 By hand, only if Actions is down, from the maintainer's machine (once for each Worker, `mardi-gras-mambo` and `mardi-gras-mambo-backend`):
 
