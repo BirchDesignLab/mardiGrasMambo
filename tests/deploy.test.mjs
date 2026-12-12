@@ -672,12 +672,26 @@ test("runSmoke passes when every check passes; the read sends the page's Origin 
   for (const c of sites.calls.filter((x) => x.url.startsWith("http:"))) assert.equal(c.init.redirect, "manual");
 });
 
-test("runSmoke: two live reads with different times fail the edge cache check, and only warn against a workers.dev backend", async () => {
-  const answers = () => [jsonAnswer(LIVE), jsonAnswer({ ...LIVE, at: LIVE.at + 2000 })];
+test("runSmoke: the edge cache check passes when a later pair of reads matches, after a first pair that differs", async () => {
+  const at = (n) => jsonAnswer({ ...LIVE, at: LIVE.at + n });
+  const sites = fakeSites({ [`${API}/v1/live?o=krewe-one%402027-02-06`]: [at(0), at(1), at(2)] });
+  const { opts, sleeps } = smokeOpts(sites);
+  const r = await runSmoke(opts);
+  assert.equal(r.ok, true, r.lines.join("\n"));
+  assert.equal(r.lines[4], "ok   backend /v1/live edge cache");
+  assert.deepEqual(sleeps, [2000, 2000], "a fresh pair of reads, 2 s apart, for the second try");
+  assert.equal(sites.calls.filter((c) => c.url.includes("/v1/live")).length, 4);
+});
+
+test("runSmoke: three pairs of live reads that all differ fail the edge cache check, and only warn against a workers.dev backend", async () => {
+  const answers = () => [0, 1, 2, 3, 4, 5].map((n) => jsonAnswer({ ...LIVE, at: LIVE.at + n * 2000 }));
   const sites = fakeSites({ [`${API}/v1/live?o=krewe-one%402027-02-06`]: answers() });
-  const r = await runSmoke(smokeOpts(sites).opts);
+  const { opts, sleeps } = smokeOpts(sites);
+  const r = await runSmoke(opts);
   assert.equal(r.ok, false);
-  assert.equal(r.lines[4], `FAIL backend /v1/live edge cache: two reads 2 s apart gave at ${LIVE.at} and ${LIVE.at + 2000}; the edge cache is not answering`);
+  assert.equal(r.lines[4], `FAIL backend /v1/live edge cache: 3 pairs of reads 2 s apart all gave different at, last ${LIVE.at + 8000} and ${LIVE.at + 10000}; the edge cache is not answering`);
+  assert.deepEqual(sleeps, [2000, 2000, 2000]);
+  assert.equal(sites.calls.filter((c) => c.url.includes("/v1/live")).length, 6);
   const DEV = "https://backend-77.example.workers.dev";
   const dev = fakeSites({
     [`${DEV}/v1/health`]: [jsonAnswer({ ok: true, db: true, commit: "abc" })],
@@ -686,7 +700,7 @@ test("runSmoke: two live reads with different times fail the edge cache check, a
   });
   const w = await runSmoke(smokeOpts(dev, { api: DEV }).opts);
   assert.equal(w.ok, true, w.lines.join("\n"));
-  assert.match(w.lines[4], /^warn backend \/v1\/live edge cache: two reads 2 s apart gave at/);
+  assert.match(w.lines[4], /^warn backend \/v1\/live edge cache: 3 pairs of reads 2 s apart all gave different at/);
 });
 
 test("runSmoke retries the commit checks --tries times, --wait seconds apart, until they pass", async () => {

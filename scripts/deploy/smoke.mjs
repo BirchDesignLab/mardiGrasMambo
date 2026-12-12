@@ -13,6 +13,7 @@ import { nextRun } from "../../lib/occurrences.mjs";
 const TIMEOUT_MS = 15000;
 const NO_CACHE = { "cache-control": "no-cache" };
 const CACHE_GAP_MS = 2000;
+const CACHE_TRIES = 3;
 const OLDER = "an older backend, without /v1";
 
 export function checkBuild(json, commit) {
@@ -164,11 +165,21 @@ export async function runSmoke({ page, api, commit, occurrence, tries = 12, wait
     } else {
       // A workers.dev backend (the rehearsal) has no edge cache, so a miss there is only a warning.
       const onMiss = new URL(api).hostname.endsWith(".workers.dev") ? warn : fail;
+      // The cached read expires after 20 s and every accepted post drops it, so one differing pair proves nothing.
       await once("backend /v1/live edge cache", async () => {
-        await sleep(CACHE_GAP_MS);
-        const second = await read();
-        if (second.problem) return second.problem;
-        return second.at === first.at ? null : `two reads ${CACHE_GAP_MS / 1000} s apart gave at ${first.at} and ${second.at}; the edge cache is not answering`;
+        let before = first;
+        let second;
+        for (let i = 1; i <= CACHE_TRIES; i++) {
+          if (i > 1) {
+            before = await read();
+            if (before.problem) return before.problem;
+          }
+          await sleep(CACHE_GAP_MS);
+          second = await read();
+          if (second.problem) return second.problem;
+          if (second.at === before.at) return null;
+        }
+        return `${CACHE_TRIES} pairs of reads ${CACHE_GAP_MS / 1000} s apart all gave different at, last ${before.at} and ${second.at}; the edge cache is not answering`;
       }, onMiss);
     }
   }
