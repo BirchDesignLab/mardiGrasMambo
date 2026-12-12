@@ -50,7 +50,7 @@ The December date pass and the January notices. `docs/season-checklist.md` gives
 
 | Script | What |
 |---|---|
-| `add-run.mjs` | The date pass by hand. `--todo <region>` lists each parade with no Confirmed date for the coming season, by date, with the organiser or city pages it cited last season. Otherwise adds one run read from a page (`--series`, `--date`, `--source` or `--new-source`); the source's kind sets Confirmed or Reported. Writes only when the data checker finds nothing new; `--dry-run` prints the change and writes nothing. |
+| `add-run.mjs` | The date pass by hand. `--todo <region>` lists each parade with no Confirmed date for the coming season, by date, with the organizer or city pages it cited last season. Otherwise adds one run read from a page (`--series`, `--date`, `--source` or `--new-source`); the source's kind sets Confirmed or Reported. Writes only when the data checker finds nothing new; `--dry-run` prints the change and writes nothing. |
 | `add-notice.mjs` | Adds one closure, bus, tow, rule or help notice to a region (`--region`, `--kind`, `--text`, `--season`, `--source`), with the same check and `--dry-run`. |
 
 ## The offline map

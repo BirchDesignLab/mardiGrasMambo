@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkDist, isTextFile } from "../lib/check-dist.mjs";
+import { checkDist, isTextFile, jsStrings, docsProblems } from "../lib/check-dist.mjs";
 
 const DASH = String.fromCharCode(0x2014);
 const goodConfig = { name: "Parade Day", origin: "https://example.test", corrections: null, turnstileSiteKey: null };
@@ -175,4 +175,22 @@ test("the map style's tile schema values are not words a person reads, but a not
   const style = JSON.stringify({ layers: [{ id: "places_subplace", filter: ["in", "kind", "neighbourhood", "macrohood"] }] });
   assert.deepEqual(units({ "map/layers-light.json": style, "map/layers-dark.json": style }), []);
   assert.equal(units({ "data/notice.json": style }).length, 1);
+});
+
+test("jsStrings: nested template literals, comments, regex literals and holes", () => {
+  const code = 'const a = `x ${b ? `nested ${c} m` : "q"} y`; // "no"\nconst r = /a"b/g, s = \'z\'; /* "no" */';
+  assert.deepEqual(jsStrings(code).map((t) => t.text), ["`x \u0001 y`", "`nested \u0001 m`", '"q"', "'z'"]);
+});
+
+test("units rule: a nested template and a number glued to m are read; plain minutes are not", () => {
+  assert.equal(units({ "app.mjs": "const s = `You are ${far ? `about ${n} m` : 'close'} away`;" }).length, 1);
+  assert.equal(units({ "app.mjs": 'const s = "good to 5m";' }).length, 1);
+  assert.equal(units({ "app.mjs": 'const s = "about 12.5m from the route";' }).length, 1);
+  assert.deepEqual(units({ "app.mjs": 'const a = "12m ago", b = "5m left", c = "1h30m", d = `${h}h${m}m`, e = "r2m", f = "step-3m";' }), []);
+});
+
+test("docsProblems: the spelling rule on hand-written prose, not on code spans, fences or addresses", () => {
+  const md = ["The organiser publishes it.", "Use `organiser` or `data/organisers.json`: [x](https://example.org/organiser)", "```", "organiser", "```", "Summarise it."].join("\n");
+  assert.deepEqual(docsProblems("README.md", md).map((p) => p.where), ["README.md:1", "README.md:6"]);
+  assert.deepEqual(docsProblems("README.md", "The organizer publishes it."), []);
 });

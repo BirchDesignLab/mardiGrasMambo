@@ -11,7 +11,7 @@ Every fact the page shows lives in JSON files in `data/`. People edit most of th
 | `data/regions/<region>/sources.json` | Hand, or scripts | The pages the facts were read from, each naming its publisher. |
 | `data/regions/<region>/submitted.json` | Hand | Optional. Krewe cards and places open during the parade, once checked. |
 | `data/publishers.json` | Hand | Who publishes the sources: a name and a home page. |
-| `data/organisers.json` | Hand | Who runs the parades: a name for each organiser id. |
+| `data/organisers.json` | Hand | Who runs the parades: a name for each organizer id. |
 | `data/ids.json` | Hand, or scripts | The ledger of ids: every id ever used, with the day it first appeared. |
 | `data/ledger/<season>.jsonl` | Scripts | The season ledger: one line for each change a script made. |
 | `data/route-defs.json` | Hand | Each route in words. |
@@ -46,7 +46,7 @@ In the edition, region, event, notice, source and publisher files, the checker r
 }
 ```
 
-**A date got confirmed.** In that run, change `evidence` to `confirmed`, add the organiser's, city's or transit page to `sources`, and set `checked` to the day you read it. The checker refuses `confirmed` without one of those three kinds of source. If the page gives no time, leave `time` as `null`; the page then shows the usual time and says so.
+**A date got confirmed.** In that run, change `evidence` to `confirmed`, add the organizer's, city's or transit page to `sources`, and set `checked` to the day you read it. The checker refuses `confirmed` without one of those three kinds of source. If the page gives no time, leave `time` as `null`; the page then shows the usual time and says so.
 
 **A parade moved, was postponed or was cancelled.** Edit the run, not the slot. Set `state` and give your source:
 
@@ -146,7 +146,7 @@ Flags are not here: `data/flags.json` holds each switch with one sentence on wha
 | `bbox` | Optional. `[south, west, north, east]`: the box street data is cut from, and how scripts tell which region a route is in. |
 | `osm` | Optional. The Geofabrik state file that holds the region, saved under `.cache/osm/` (see `scripts/build-street-extract.mjs`). |
 | `places` | The towns the region's parades and notices use, sorted, each once. A series' `place` and every town a notice names must be listed. |
-| `steward` | `null`, or the organisation that looks after the region (a krewe, club or city office, never a person). |
+| `steward` | `null`, or the organization that looks after the region (a krewe, club or city office, never a person). |
 
 A region with no parades is not listed on the page. The build writes each listed region's data on its own, so a phone saves only the region it picks.
 
@@ -221,7 +221,7 @@ A slot says when a parade usually rolls, so a season with no published date stil
 
 A run is one time a parade rolls (or was to roll) in a season. `seasons.<season>.runs` is a list, usually of one. Each run carries two separate facts, and the page never mixes them up:
 
-1. **How sure the date is: `evidence`.** `confirmed` means it was read on an organiser's, city's or transit page, and at least one of the run's `sources` is of one of those kinds. `reported` means another source, such as news or tourism, gives it; the page shows it as Expected and says who reports it. A season with no run at all is Expected too, worked out from the slot.
+1. **How sure the date is: `evidence`.** `confirmed` means it was read on an organizer's, city's or transit page, and at least one of the run's `sources` is of one of those kinds. `reported` means another source, such as news or tourism, gives it; the page shows it as Expected and says who reports it. A season with no run at all is Expected too, worked out from the slot.
 2. **What is happening: `state`.** Absent means the parade is scheduled for that date. Otherwise `moved`, `postponed`, `cancelled` or `not-held`. A state says what is happening, and `evidence` still says how sure the source is of it.
 
 ```json
@@ -300,13 +300,13 @@ The page never shows an estimate it cannot back: a state is shown only because a
 | `places` | Optional. A non-empty list of towns from the region's `places`. The notice covers every parade in those towns, including ones added later, so a rule a city posts for its whole season needs no edit when a parade is added. |
 | `time` | Closures only, and optional. When the streets close, `HH:MM` or `null`. Must not be later than the parade's start. |
 | `draw` | Closures only, and optional. Where to draw the closure on the map: stretches `{ "along", "from", "to" }` or corners `{ "on", "at" }`. Run `node scripts/trace-closures.mjs` after changing it; `npm run check` reports a drawing that is not up to date. |
-| `text` | At most 240 characters. Summarise in your own words; do not paste the city's text. |
+| `text` | At most 240 characters. Summarize in your own words; do not paste the city's text. |
 | `sources` | At least one source id. |
 | `checked` | The ISO date the source was last read. |
 
 `npm run season` counts only `closure`, `bus` and `tow` when it lists the parades without a notice.
 
-## Sources, publishers and organisers
+## Sources, publishers and organizers
 
 `data/regions/<region>/sources.json` is `{ "version": 1, "sources": { "<id>": { ... } } }`.
 
@@ -322,7 +322,7 @@ The page never shows an estimate it cannot back: a state is shown only because a
 | `url` | Must start with `https://`. |
 | `publisher` | An id in `data/publishers.json`: the site this page is on. |
 
-`data/publishers.json` is `{ "version": 1, "publishers": { "<id>": { "name", "url", "projected"? } } }`, the `url` being the site's home page. `data/organisers.json` is `{ "version": 1, "organisers": { "<id>": { "name" } } }`. Several sources can share a publisher, and several parades an organiser; naming them once keeps a rename to one edit.
+`data/publishers.json` is `{ "version": 1, "publishers": { "<id>": { "name", "url", "projected"? } } }`, the `url` being the site's home page. `data/organisers.json` is `{ "version": 1, "organisers": { "<id>": { "name" } } }`. Several sources can share a publisher, and several parades an organizer; naming them once keeps a rename to one edit.
 
 A publisher marked `"projected": true` lays dates out from usual days: its pages may be cited for route words (a route definition's `read from`), never for a date or a notice. The checker fails a run or a notice that cites one of its sources, and a source on its site that names another publisher.
 
@@ -459,7 +459,7 @@ Most names need no alias: before comparing, the parser takes out case, accents, 
 
 `scripts/agree-sources.mjs` turns the parsed schedules into runs by rule (`lib/agree.mjs`), so a posted schedule needs no hand copying:
 
-- An organiser, city or transit source makes a date `confirmed`; tourism or news makes it `reported`. A list that lays dates out from each parade's usual day (marked `projected` in `lib/parsers/index.mjs`) never writes a date.
+- An organizer, city or transit source makes a date `confirmed`; tourism or news makes it `reported`. A list that lays dates out from each parade's usual day (marked `projected` in `lib/parsers/index.mjs`) never writes a date.
 - Sources that disagree: the stronger one is kept and the other goes in the run's `note` ("A news list gives Saturday, February 6, 2027."). Two sources of the same weight that disagree are held for a person; the data is left as it is.
 - A source the season already cites, read again with a new date or time, means the parade moved: the new reading replaces the old one.
 - A time is taken only from a source that gave the date, at the date's weight, and never when it was written without am or pm. Different times from sources of the same weight leave the time out, and the note says so.
