@@ -784,7 +784,7 @@ test("runSmoke: with no occurrence to read, the live checks are skipped with a w
   assert.equal(r.ok, true);
   assert.deepEqual(r.lines.slice(3, 5), [
     "warn backend /v1/live read: no occurrence of the parade today or ahead to read",
-    "skip backend /v1/live edge cache: the first read failed",
+    "skip backend /v1/live edge cache: no occurrence to read",
   ]);
 });
 
