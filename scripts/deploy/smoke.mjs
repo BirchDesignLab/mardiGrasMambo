@@ -137,10 +137,16 @@ export async function runSmoke({ page, api, commit, occurrence, tries = 12, wait
   let older = false;
   await retried("backend /v1/health", async () => {
     let res = await get(`${api}/v1/health`, { headers: NO_CACHE });
-    older = res.status === 404;
-    if (older) res = await get(`${api}/health`, { headers: NO_CACHE });
+    let json = await body(res);
+    // The backend before /v1 sends unknown paths to its report handler, which refuses a GET with
+    // 405 { ok: false, error: "method" }; a /v1 backend always answers its health with a db field.
+    older = [404, 405].includes(res.status) && !Object.hasOwn(Object(json), "db");
+    if (older) {
+      res = await get(`${api}/health`, { headers: NO_CACHE });
+      json = await body(res);
+    }
     apiHeaders = res.headers;
-    return (older ? checkLegacyHealth : checkHealth)(await body(res), commit);
+    return (older ? checkLegacyHealth : checkHealth)(json, commit);
   }, () => (older ? `backend /health (${OLDER})` : "backend /v1/health"));
   if (older) {
     say(`skip backend /v1/live read: ${OLDER}`);

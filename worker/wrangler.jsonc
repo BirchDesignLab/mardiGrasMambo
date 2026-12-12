@@ -31,7 +31,7 @@
     { "name": "ADMIN_LIMIT", "namespace_id": "1004", "simple": { "limit": 120, "period": 60 } }
   ],
   "triggers": { "crons": ["17 * * * *"] },
-  // The backend's own address, on the same domain as the page. Set `live` and `corrections` in
-  // data/edition.json to it once deployed.
+  // The backend's own address, on the same domain as the page. Set `live` in data/edition.json to
+  // it once deployed.
   "routes": [{ "pattern": "api.mardigrasmambo.app", "custom_domain": true }]
 }

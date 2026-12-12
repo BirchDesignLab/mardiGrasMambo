@@ -738,7 +738,7 @@ test("runSmoke with an empty --commit skips the build.json check and does not co
 
 test("runSmoke: a backend without /v1 (the one before it, after a rollback) is checked on /health, and the live checks are skipped", async () => {
   const sites = fakeSites({
-    [`${API}/v1/health`]: [jsonAnswer({ ok: false, error: "route" }, 404)],
+    [`${API}/v1/health`]: [jsonAnswer({ ok: false, error: "method" }, 405)],
     [`${API}/health`]: [jsonAnswer({ ok: true, commit: "abc" })],
   });
   const { opts } = smokeOpts(sites);
@@ -751,12 +751,25 @@ test("runSmoke: a backend without /v1 (the one before it, after a rollback) is c
   ]);
   assert.equal(sites.calls.some((c) => c.url.includes("/v1/live")), false);
   const stale = fakeSites({
-    [`${API}/v1/health`]: [jsonAnswer({ ok: false, error: "route" }, 404)],
+    [`${API}/v1/health`]: [jsonAnswer({ ok: false, error: "method" }, 405)],
     [`${API}/health`]: [jsonAnswer({ ok: true, commit: "old" })],
   });
   const s = await runSmoke(smokeOpts(stale, { tries: 2 }).opts);
   assert.equal(s.ok, false);
   assert.equal(s.lines[2], "FAIL backend /v1/health: /health commit is old, expected abc (after 2 tries)");
+  const notFound = fakeSites({
+    [`${API}/v1/health`]: [jsonAnswer({ ok: false, error: "route" }, 404)],
+    [`${API}/health`]: [jsonAnswer({ ok: true, commit: "abc" })],
+  });
+  const n = await runSmoke(smokeOpts(notFound).opts);
+  assert.equal(n.ok, true, n.lines.join("\n"));
+  assert.equal(n.lines[2], "ok   backend /health (an older backend, without /v1)");
+  // A /v1 backend refusing with a db field is not the older one.
+  const refused = fakeSites({ [`${API}/v1/health`]: [jsonAnswer({ ok: false, db: false, commit: "abc" }, 405)] });
+  const f = await runSmoke(smokeOpts(refused, { tries: 1 }).opts);
+  assert.equal(f.ok, false);
+  assert.match(f.lines[2], /^FAIL backend \/v1\/health: \/v1\/health is not/);
+  assert.equal(refused.calls.some((c) => c.url === `${API}/health`), false);
 });
 
 test("runSmoke fails on missing headers, a bad health answer and a refused read; headers and read are not retried", async () => {

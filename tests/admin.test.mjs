@@ -501,7 +501,7 @@ test("new-key: the plan holds the three files, add-key.txt with the seven inputs
   assert.deepEqual(lines.map((l) => l.split(": ")[0]), ["hash", "id", "name", "label", "capabilities", "scope", "expires"]);
   const input = Object.fromEntries(lines.map((l) => [l.slice(0, l.indexOf(": ")), l.slice(l.indexOf(": ") + 2)]));
   assert.equal(input.hash, await keyHash(k));
-  assert.match(input.id, /^[a-z0-9]{8,32}$/);
+  assert.match(input.id, /^[a-f0-9]{32}$/);
   assert.deepEqual([input.name, input.label, input.capabilities, input.scope, input.expires], ["Test device", "city", "live:status,live:hide,reports:read", "{}", dayAfter(30)]);
   assert.equal(plan.files["add-key.txt"].includes(k), false, "the key is never in the inputs");
   assert.equal(plan.shown.includes(k), false, "nor in what is printed");

@@ -14,7 +14,7 @@ on:
         required: true
         type: string
       id:
-        description: "The key's id, 8 to 32 lowercase letters and digits."
+        description: "The key's id, 32 lowercase hex characters."
         required: true
         type: string
       name:

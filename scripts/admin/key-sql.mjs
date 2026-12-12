@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 import { LABELS, validCapabilities, validExpires, validName, validScope } from "../../lib/admin.mjs";
 
 const HASH = /^[0-9a-f]{64}$/;
-const ID = /^[a-z0-9]{8,32}$/;
+// The shape lib/admin.mjs newId makes, and the only one the v1 revoke route accepts.
+const ID = /^[a-f0-9]{32}$/;
 
 // A text value for SQL: single quotes doubled, so nothing inside can end the string.
 export const sqlText = (v) => `'${String(v).replaceAll("'", "''")}'`;
@@ -30,7 +31,7 @@ export function keySql(env, now) {
   const hash = HASH.test(get("KEY_HASH")) ? get("KEY_HASH") : null;
   if (hash === null) errors.KEY_HASH = "64 lowercase hex characters.";
   const id = ID.test(get("KEY_ID")) ? get("KEY_ID") : null;
-  if (id === null) errors.KEY_ID = "8 to 32 lowercase letters and digits.";
+  if (id === null) errors.KEY_ID = "32 lowercase hex characters.";
   const name = validName(get("KEY_NAME"));
   if (name === null) errors.KEY_NAME = "A device name: letters, numbers, spaces, dots, dashes; up to 40.";
   const label = Object.hasOwn(LABELS, get("KEY_LABEL")) ? get("KEY_LABEL") : null;

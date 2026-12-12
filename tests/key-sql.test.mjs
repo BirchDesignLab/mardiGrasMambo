@@ -17,11 +17,13 @@ after(() => rmSync(base, { recursive: true, force: true }));
 const DAY_MS = 86_400_000;
 const NOW = Date.UTC(2027, 0, 2, 15, 0, 0);
 const dayAfter = (n, from = NOW) => new Date(from + n * DAY_MS).toISOString().slice(0, 10);
+// The shape lib/admin.mjs newId makes and the v1 revoke route accepts.
+const ID_OK = "0123456789abcdef".repeat(2);
 const FIELDS = ["KEY_HASH", "KEY_ID", "KEY_NAME", "KEY_LABEL", "KEY_CAPABILITIES", "KEY_SCOPE", "KEY_EXPIRES"];
 
 const good = (from = NOW) => ({
   KEY_HASH: "ab".repeat(32),
-  KEY_ID: "testkey01",
+  KEY_ID: ID_OK,
   KEY_NAME: "Float 12 phone",
   KEY_LABEL: "organiser",
   KEY_CAPABILITIES: "live:status,live:hide,reports:read",
@@ -58,7 +60,7 @@ function run(vars) {
 test("a good set of inputs makes one insert into keys, with made set to now", () => {
   const r = keySql(good(), NOW);
   assert.equal(r.ok, true, JSON.stringify(r.errors));
-  assert.equal(r.id, "testkey01");
+  assert.equal(r.id, ID_OK);
   assert.match(r.sql, /^INSERT INTO keys \(id, hash, name, label, capabilities, scope, expires, made\) VALUES \(.*\);\n$/s);
   assert.equal(r.sql.split(";").length - 1, 1, "one ; and it ends the insert");
   assert.equal(r.sql.match(/\bkeys\b/g).length, 1);
@@ -71,9 +73,9 @@ test("the insert runs on the migrated schema and adds one key row, touching no o
   const before = rowCounts(db);
   db.exec(keySql(good(), NOW).sql);
   assert.deepEqual(rowCounts(db), { ...before, keys: before.keys + 1 });
-  const row = db.prepare("SELECT * FROM keys WHERE id = 'testkey01'").get();
+  const row = db.prepare("SELECT * FROM keys WHERE id = ?").get(ID_OK);
   assert.deepEqual({ ...row }, {
-    id: "testkey01",
+    id: ID_OK,
     hash: "ab".repeat(32),
     name: "Float 12 phone",
     label: "organiser",
@@ -111,8 +113,11 @@ const BAD = [
   ["KEY_HASH", "AB".repeat(32), "upper case"],
   ["KEY_HASH", "", "empty"],
   ["KEY_ID", "short", "under 8"],
-  ["KEY_ID", "a".repeat(33), "over 32"],
-  ["KEY_ID", "Testkey01", "upper case"],
+  ["KEY_ID", "a".repeat(31), "31 characters"],
+  ["KEY_ID", "a".repeat(33), "33 characters"],
+  ["KEY_ID", "testkey01", "not 32 hex"],
+  ["KEY_ID", ID_OK.slice(0, 31) + "g", "a letter that is not hex"],
+  ["KEY_ID", ID_OK.toUpperCase(), "upper case"],
   ["KEY_NAME", "", "empty"],
   ["KEY_NAME", "x".repeat(41), "over 40"],
   ["KEY_LABEL", "mayor", "not a label"],
@@ -152,7 +157,7 @@ test("the script writes ci-out/add-key.sql and prints the id and the count, neve
   const r = run(good(Date.now()));
   assert.equal(r.status, 0, r.stderr);
   assert.match(readFileSync(r.out, "utf8"), /^INSERT INTO keys /);
-  assert.match(r.stdout, /testkey01/);
+  assert.match(r.stdout, new RegExp(ID_OK));
   assert.match(r.stdout, /1 key to add/);
   assert.doesNotMatch(r.stdout + r.stderr, /INSERT|VALUES/);
 });
@@ -165,6 +170,13 @@ test("the script exits 1 naming the field for each bad input, and writes nothing
     assert.equal(r.status, 1, field);
     assert.match(r.stderr, new RegExp(`\\b${field}\\b`), field);
     assert.equal(existsSync(r.out), false, field);
+  }
+  // An id the revoke route would not accept: 31 or 33 characters, or a letter that is not hex.
+  for (const id of [ID_OK.slice(1), ID_OK + "a", ID_OK.slice(0, 31) + "z"]) {
+    const r = run({ ...good(now), KEY_ID: id });
+    assert.equal(r.status, 1, id);
+    assert.match(r.stderr, /\bKEY_ID\b/, id);
+    assert.equal(existsSync(r.out), false, id);
   }
   const none = run({});
   assert.equal(none.status, 1);
