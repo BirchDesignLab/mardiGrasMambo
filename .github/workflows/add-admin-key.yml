@@ -79,4 +79,4 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/deploy/wrangler.mjs d1 execute DB --remote --config worker/wrangler.local.jsonc --file ci-out/add-key.sql
+        run: node scripts/deploy/wrangler.mjs d1 execute DB --remote --config worker/wrangler.local.jsonc --file ci-out/add-key.sql --yes

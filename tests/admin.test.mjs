@@ -745,7 +745,8 @@ test("this device: storage that throws on the mere access reads as no flags, and
   const storage = { getItem: (x) => store.get(x) ?? null, setItem: (x, v) => store.set(x, v), removeItem: (x) => store.delete(x) };
   const saved = {};
   // Some private modes throw on reading `localStorage` itself; here only where the device section reads it.
-  const blocked = { get() { if (/showDevice/.test(new Error().stack)) throw new Error("SecurityError"); return storage; }, configurable: true };
+  let refused = 0;
+  const blocked = { get() { if (/showDevice/.test(new Error().stack)) { refused += 1; throw new Error("SecurityError"); } return storage; }, configurable: true };
   const fakes = {
     location: { hash: "#/admin", reload() {} },
     history: { replaceState() {} },
@@ -766,6 +767,7 @@ test("this device: storage that throws on the mere access reads as no flags, and
     });
     const html = sections["adm-device"]?.innerHTML ?? "";
     assert.match(html, /value="alpha-map">/, "listed, not ticked: the copy could not be read");
+    assert.ok(refused >= 1, "the device section reached the blocked storage, so the guard was tested");
   } finally {
     for (const name of ["localStorage", ...Object.keys(fakes)]) {
       if (saved[name]) Object.defineProperty(globalThis, name, saved[name]); else delete globalThis[name];

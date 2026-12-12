@@ -86,8 +86,14 @@ test("the insert runs on the migrated schema and adds one key row, touching no o
   });
 });
 
-test("every text value is single-quote escaped, and comes back as it went in", { skip: noSqlite }, () => {
+test("sqlText doubles every single quote and wraps the value in quotes", () => {
   assert.equal(sqlText("it's"), "'it''s'");
+  assert.equal(sqlText("''"), "''''''");
+  assert.equal(sqlText("'); DROP TABLE keys; --"), "'''); DROP TABLE keys; --'");
+  assert.equal(sqlText("plain"), "'plain'");
+});
+
+test("every text value is single-quote escaped, and comes back as it went in", { skip: noSqlite }, () => {
   const db = new DatabaseSync(":memory:");
   for (const v of ["it's", "''", "'); DROP TABLE keys; --", "a\nb", "plain"]) {
     assert.equal(db.prepare(`SELECT ${sqlText(v)} AS v`).get().v, v);

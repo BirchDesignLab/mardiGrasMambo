@@ -238,7 +238,7 @@ test("add-admin-key.yml: started by hand only, in production, never beside a dep
   const at = (re) => runs.findIndex((r) => re.test(r.text));
   const sql = at(/node scripts\/admin\/key-sql\.mjs/);
   const config = at(/node scripts\/deploy\/worker-config\.mjs/);
-  const execute = at(/d1 execute DB --remote --config worker\/wrangler\.local\.jsonc --file ci-out\/add-key\.sql/);
+  const execute = at(/d1 execute DB --remote --config worker\/wrangler\.local\.jsonc --file ci-out\/add-key\.sql --yes\b/);
   assert.ok(sql >= 0 && config >= 0 && execute >= 0, "the three steps");
   assert.ok(sql < execute && config < execute, "the inputs are checked and the config written before the database is touched");
   assert.equal(runs.filter((r) => /--remote/.test(r.text)).length, 1, "one remote call");
