@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { BROWSER_LIBS, planBuild, contentSecurityPolicy } from "../lib/build-site.mjs";
+import { outsideHosts } from "../lib/wire.mjs";
 
 // LF line endings, as on a checkout that does not turn them into CRLF (a Windows checkout does).
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const site = JSON.parse(read("data/edition.json"));
 const IMPORTMAP = `{"imports":{"fflate":"./map/no-fflate.mjs"}}`;
 
-function build(config = site, headers = read("site/_headers")) {
+function build(config = site, headers = read("site/_headers"), flags = {}) {
   const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, `export const x = "${n}";\n`]));
   return planBuild({
     siteFiles: {
@@ -17,10 +18,10 @@ function build(config = site, headers = read("site/_headers")) {
       "app.css": "", "app.mjs": "", "sw.js": "const VERSION = /*VERSION*/;\nconst PRECACHE = /*PRECACHE*/;\nconst EXTRA = /*EXTRA*/;\n",
       "manifest.webmanifest": "{}", "icon.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"/>", "_headers": headers,
     },
-    libFiles, model: { regions: {}, events: [], notices: [], sources: {}, organisers: {} }, routeFeatures: {}, edition: config, builtIso: "2026-11-30T00:00:00.000Z",
+    libFiles, model: { regions: {}, events: [], notices: [], sources: {}, organisers: {} }, routeFeatures: {}, edition: config, builtIso: "2026-11-30T00:00:00.000Z", flags,
   });
 }
-const csp = (config) => build(config).files.get("_headers").match(/Content-Security-Policy: (.*)/)[1];
+const csp = (config, flags) => build(config, undefined, flags).files.get("_headers").match(/Content-Security-Policy: (.*)/)[1];
 const directive = (policy, name) => policy.split("; ").find((d) => d.startsWith(`${name} `));
 
 test("_headers is built, filled in, and never saved on the phone", () => {
@@ -30,11 +31,11 @@ test("_headers is built, filled in, and never saved on the phone", () => {
   assert.ok(!files.get("sw.js").includes("_headers"), "the service worker must not list the hosting file");
 });
 
-test("the policy follows data/edition.json: live and corrections addresses", () => {
+test("the policy follows data/edition.json: the live address is the one origin the page may call", () => {
   const none = csp({ ...site, live: null, corrections: null });
   assert.equal(directive(none, "connect-src"), "connect-src 'self'");
-  const both = csp({ ...site, live: "https://live.example.org", corrections: "https://fix.example.net/report" });
-  assert.equal(directive(both, "connect-src"), "connect-src 'self' https://live.example.org https://fix.example.net");
+  const live = csp({ ...site, live: "https://live.example.org", corrections: "https://fix.example.net/report" });
+  assert.equal(directive(live, "connect-src"), "connect-src 'self' https://live.example.org", "the old corrections address is not allowed");
 });
 
 test("the policy allows the inline import map by hash, and no unsafe script", () => {
@@ -44,11 +45,21 @@ test("the policy allows the inline import map by hash, and no unsafe script", ()
   assert.doesNotMatch(directive(p, "script-src"), /unsafe/);
 });
 
-test("the form's check is allowed only when it is turned on", () => {
-  assert.doesNotMatch(csp({ ...site, corrections: null, turnstileSiteKey: null }), /challenges\.cloudflare\.com/);
-  const on = csp({ ...site, corrections: "https://fix.example.net", turnstileSiteKey: "k" });
+test("the form's check is allowed only when a site key is set and the reports flag is on", () => {
+  const on = csp({ ...site, turnstileSiteKey: "k" }, { reports: true });
   assert.match(directive(on, "script-src"), /https:\/\/challenges\.cloudflare\.com/);
   assert.equal(directive(on, "frame-src"), "frame-src https://challenges.cloudflare.com");
+  for (const [config, flags] of [[{ turnstileSiteKey: null }, { reports: true }], [{ turnstileSiteKey: "k" }, { reports: false }], [{ turnstileSiteKey: "k" }, {}]]) {
+    assert.doesNotMatch(csp({ ...site, ...config }, flags), /challenges\.cloudflare\.com/);
+  }
+});
+
+test("the hosts the policy lets the page call are the wire's, under its conditions", () => {
+  const policy = csp({ ...site, live: "https://live.example.org", turnstileSiteKey: "k" }, { reports: true });
+  const hosts = [...policy.matchAll(/https:\/\/[a-z.]+/g)].map((m) => m[0]);
+  assert.deepEqual([...new Set(hosts)].sort(), ["https://challenges.cloudflare.com", "https://live.example.org"]);
+  assert.deepEqual(outsideHosts({ flags: { reports: true }, botCheck: true }), ["https://challenges.cloudflare.com"]);
+  assert.deepEqual(outsideHosts({ flags: { reports: true }, botCheck: false }), []);
 });
 
 test("the map's blob worker and data images are allowed", () => {

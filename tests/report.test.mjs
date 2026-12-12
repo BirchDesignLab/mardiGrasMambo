@@ -1,8 +1,20 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import { REPORT_KINDS, LIMITS, validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport } from "../lib/report.mjs";
+import { test, after } from "node:test";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { REPORT_KINDS, LIMITS, validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, queueFrom } from "../lib/report.mjs";
+import { validate } from "../lib/wire.mjs";
 
-const good = { parade: "os-night", kind: "route", text: "  The turn is wrong.  ", source: "", trap: "", token: "t" };
+// site/report.mjs imports "./lib/...", the layout of dist/, so it is run from a copy laid out that way.
+const dist = mkdtempSync(join(tmpdir(), "report-"));
+cpSync(new URL("../lib", import.meta.url), join(dist, "lib"), { recursive: true });
+writeFileSync(join(dist, "report.mjs"), readFileSync(new URL("../site/report.mjs", import.meta.url)));
+const page = await import(pathToFileURL(join(dist, "report.mjs")).href);
+after(() => rmSync(dist, { recursive: true, force: true }));
+
+const good = { event: "os-night", kind: "route", text: "  The turn is wrong.  ", source: "", trap: "", token: "t" };
 
 test("kinds and limits", () => {
   assert.deepEqual(REPORT_KINDS.map((k) => k.id), ["date-time", "route", "parking", "cancelled", "other"]);
@@ -14,16 +26,17 @@ test("a good report", () => {
   const r = validateReport(good);
   assert.equal(r.ok, true);
   assert.deepEqual(r.errors, {});
-  assert.deepEqual(r.report, { parade: "os-night", kind: "route", text: "The turn is wrong.", source: "", trapped: false, token: "t" });
+  assert.deepEqual(r.report, { event: "os-night", parade: "os-night", kind: "route", text: "The turn is wrong.", source: "", trapped: false, token: "t" });
 });
 
-test("parade and kind", () => {
-  for (const parade of ["", "Bad", "a_b", "x".repeat(41), 5, undefined]) {
-    const r = validateReport({ ...good, parade });
-    assert.equal(r.ok, false, String(parade));
-    assert.ok(r.errors.parade);
+test("event and kind", () => {
+  for (const event of ["", "Bad", "a_b", "x".repeat(41), 5, undefined]) {
+    const r = validateReport({ ...good, event });
+    assert.equal(r.ok, false, String(event));
+    assert.ok(r.errors.event);
   }
-  assert.equal(validateReport({ ...good, parade: "x".repeat(40) }).ok, true);
+  assert.equal(validateReport({ ...good, event: "x".repeat(40) }).ok, true);
+  assert.equal(validateReport({ ...good, event: undefined, parade: "os-night" }).report.event, "os-night", "a saved entry from before the rename still reads");
   assert.ok(validateReport({ ...good, kind: "nope" }).errors.kind);
   assert.ok(validateReport({ ...good, kind: undefined }).errors.kind);
 });
@@ -65,7 +78,7 @@ test("other keys are ignored; bad input does not throw", () => {
 });
 
 test("queue helpers", () => {
-  const mk = (i) => ({ parade: "a", kind: "other", text: String(i), source: "", token: "secret" });
+  const mk = (i) => ({ event: "a", kind: "other", text: String(i), source: "", token: "secret" });
   let q = [];
   const frozen = Object.freeze([]);
   addToQueue(frozen, mk(0));
@@ -92,8 +105,73 @@ test("sendOutcome: what an answer from the worker means for the form", () => {
   assert.equal(sendOutcome({}), "saved");
 });
 
-test("sameReport: parade, kind, text and source decide; token and trap do not", () => {
-  const a = { parade: "p", kind: "route", text: "t", source: "" };
+test("sameReport: event, kind, text and source decide; token and trap do not", () => {
+  const a = { event: "p", kind: "route", text: "t", source: "" };
   assert.equal(sameReport(a, { ...a, token: "x", trapped: true }), true);
-  for (const k of ["parade", "kind", "text", "source"]) assert.equal(sameReport(a, { ...a, [k]: "other" }), false, k);
+  for (const k of ["event", "kind", "text", "source"]) assert.equal(sameReport(a, { ...a, [k]: "other" }), false, k);
+});
+
+test("queueFrom: an entry saved with parade becomes one with event, and only once", () => {
+  const old = [{ parade: "os-night", kind: "route", text: "The turn is wrong.", source: "" }, { event: "gcca", kind: "other", text: "Hi", source: "https://example.org/a" }, { kind: "route" }];
+  const first = queueFrom(old);
+  assert.deepEqual(first.list, [{ event: "os-night", kind: "route", text: "The turn is wrong.", source: "" }, { event: "gcca", kind: "other", text: "Hi", source: "https://example.org/a" }]);
+  assert.equal(first.changed, true);
+  const again = queueFrom(JSON.parse(JSON.stringify(first.list)));
+  assert.deepEqual(again.list, first.list);
+  assert.equal(again.changed, false, "nothing is rewritten the second time");
+  for (const bad of [null, undefined, "x", 5, {}]) assert.deepEqual(queueFrom(bad), { list: [], changed: false });
+});
+
+// The page: site/report.mjs with a fake phone around it (storage, a backend that keeps what it is sent).
+function phone({ flags = { reports: true }, live = "https://api.example.test", saved } = {}) {
+  const store = new Map(saved === undefined ? [] : [["t-unsent", JSON.stringify(saved)]]);
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) };
+  const sent = [];
+  globalThis.fetch = async (url, init) => { sent.push({ url, init, body: JSON.parse(init.body) }); return new Response("{}", { status: 200 }); };
+  const bar = [];
+  const notices = { querySelector: () => null };
+  const state = { config: { live, storagePrefix: "t-", turnstileSiteKey: null }, on: (n) => flags[n] === true, rows: [{ id: "os-night", name: "Night" }], notRolling: [] };
+  page.mount({ app: {}, notices, state, say: () => {}, render: () => {}, addNotice: (html) => bar.push(html) });
+  return { store, sent, bar };
+}
+
+test("the form opens only with the reports flag on and the backend set", () => {
+  phone();
+  assert.equal(page.open({ id: "os-night" })?.row.id, "os-night");
+  assert.equal(page.open({ id: "nope" }), null);
+  phone({ flags: {} });
+  assert.equal(page.open({ id: "os-night" }), null, "flag off");
+  phone({ live: null });
+  assert.equal(page.open({ id: "os-night" }), null, "no backend");
+  assert.equal(page.enabled(), false);
+});
+
+test("a queued report goes to /v1/report with event, never parade, and no trap, token or empty link", async () => {
+  const { sent, store, bar } = phone({ saved: [{ parade: "os-night", kind: "route", text: "The turn is wrong.", source: "" }] });
+  page.showUnsent();
+  assert.equal(bar.length, 1, "the unsent bar shows");
+  assert.deepEqual(JSON.parse(store.get("t-unsent")), [{ event: "os-night", kind: "route", text: "The turn is wrong.", source: "" }], "rewritten once, under the edition's prefix");
+  await page.sendQueued();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].url, "https://api.example.test/v1/report");
+  assert.equal(sent[0].init.method, "POST");
+  assert.deepEqual(sent[0].body, { event: "os-night", kind: "route", text: "The turn is wrong." });
+  assert.equal(validate("report", { body: sent[0].body }).ok, true, "the wire accepts what the page sent");
+  assert.equal(store.get("t-unsent"), "[]", "sent, so it leaves the queue");
+});
+
+test("the body: a link and a token go when there are some; trap only when the trap was filled", () => {
+  const base = { event: "os-night", kind: "other", text: "Hi", source: "https://example.org/a" };
+  assert.deepEqual(JSON.parse(page.reportBody(base)), base);
+  assert.deepEqual(JSON.parse(page.reportBody({ ...base, trapped: false, token: undefined })), base);
+  assert.deepEqual(JSON.parse(page.reportBody({ ...base, trapped: true, token: "one-time" })), { ...base, trap: "1", token: "one-time" });
+  assert.equal(JSON.parse(page.reportBody({ ...base, parade: "os-night" })).parade, undefined, "an old field never travels");
+});
+
+test("no unsent bar, and nothing sent, while the form is off", async () => {
+  const { sent, bar } = phone({ flags: {}, saved: [{ event: "os-night", kind: "route", text: "x", source: "" }] });
+  page.showUnsent();
+  assert.equal(bar.length, 0);
+  await page.sendQueued();
+  assert.equal(sent.length, 0);
 });

@@ -6,6 +6,7 @@ import {
   esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, previewNote, previewNoteSafe, readyStripView, savedView, regionsView,
 } from "../lib/views.mjs";
 import { fixView, unsentBarView } from "../lib/live-views.mjs";
+import { CALLS, privacyLine } from "../lib/wire.mjs";
 import { makeOn } from "../lib/flags.mjs";
 import { run, series } from "./fixtures/build.mjs";
 
@@ -187,19 +188,19 @@ test("paradeView: expected row shows last season", () => {
   assert.match(h, /Expected/);
 });
 
-test("paradeView: spot, and corrections link", () => {
+test("paradeView: spot, and the corrections link only when the form is on", () => {
   const row = byId("a");
   const ri = routeInfo(row, null, 2027);
   const h = paradeView({ row, routeInfo: ri, config, spot: { lat: 30.41123, lon: -88.82789 } });
   assert.match(h, /Someone shared a spot with you: 30\.4112, -88\.8279\./);
   assert.doesNotMatch(h, /Something wrong\?/);
-  const cfg = { ...config, corrections: "https://example.org/fix" };
-  const h2 = paradeView({ row, routeInfo: ri, config: cfg, spot: null });
+  const h2 = paradeView({ row, routeInfo: ri, config, spot: null, reports: true });
   assert.match(h2, /<a href="#\/p\/a\/fix"[^>]*>Something wrong\?<\/a>/);
 });
 
 test("aboutView and notFoundView", () => {
-  const h = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 26, confirmed: 7, expected: 19 }, year: 2027 });
+  const privacy = privacyLine({ flags: { reports: true } });
+  const h = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 26, confirmed: 7, expected: 19 }, year: 2027, privacy });
   assert.match(h, /Mardi Gras Mambo/);
   // moved here from the list (developer, 11-29-26)
   assert.match(h, /2027 season\. Dates marked Expected are not yet confirmed on the organiser&#39;s or the city&#39;s page\./);
@@ -210,8 +211,8 @@ test("aboutView and notFoundView", () => {
   assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
   assert.match(h, /Either another source gives the date, or it is worked out from the parade&#39;s usual slot\./);
   assert.doesNotMatch(h, /Reported/);
-  assert.match(h, /Your position never leaves your phone unless you tap to send a sighting or a parking report\./);
-  assert.match(h, /both are deleted within a day\./);
+  assert.ok(h.includes(`<p>${esc(privacy)}</p>`), "the privacy line is the generated one, whole");
+  assert.doesNotMatch(aboutView({ config, build: { built: "x" }, counts: { total: 1, confirmed: 1, expected: 0 } }), /Your position never leaves/, "no line of its own to fall back on");
   assert.match(h, /Data built Mon, Nov 23, 2026/);
   assert.match(h, /26 parades: 7 confirmed, 19 expected/);
   assert.match(h, /&copy; <a href="https:\/\/www\.openstreetmap\.org\/copyright"/);
@@ -238,10 +239,9 @@ test("pageTitle", () => {
 
 test("no em dash and no claim of live tracking in any output", () => {
   const row = byId("c");
-  const cfg = { ...config, corrections: "https://example.org/fix" };
   const outs = [
     list(), list({ rows: [] }),
-    paradeView({ row, routeInfo: routeInfo(row, feature, 2027), config: cfg, spot: { lat: 1, lon: 2 } }),
+    paradeView({ row, routeInfo: routeInfo(row, feature, 2027), config, spot: { lat: 1, lon: 2 }, reports: true }),
     paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config, spot: null }),
     aboutView({ config, build: { built: "x" }, counts: { total: 1, confirmed: 1, expected: 0 } }),
     notFoundView(),
@@ -401,7 +401,7 @@ test("the map block carries the rings legend in its own removable paragraph", as
 });
 
 // Something wrong?
-const fixCfg = { ...config, corrections: "https://example.org/fix", turnstileSiteKey: null };
+const fixCfg = { ...config, turnstileSiteKey: null };
 const fix = (over = {}) => fixView({ row: byId("a"), config: fixCfg, draft: {}, errors: {}, status: null, ...over });
 
 test("fixView: words, fields and the trap", () => {
@@ -421,7 +421,7 @@ test("fixView: words, fields and the trap", () => {
   assert.match(h, /<div class="trap" aria-hidden="true">[\s\S]*<input[^>]*name="website"[^>]*tabindex="-1"[^>]*autocomplete="off"/);
   assert.doesNotMatch(h, /display:\s*none/);
   assert.match(h, />Send report<\/button>/);
-  assert.match(h, /What is sent: the parade, your choice, your words and your link\. Nothing about you or your phone is added\. This page does not keep your network address\./);
+  assert.match(h, /What is sent: the parade, the kind of mistake, your words and your link\. Nothing about you or your phone is added\. This page does not keep your network address\./);
 });
 
 test("fixView: the bot check slot only with a site key", () => {
@@ -429,6 +429,14 @@ test("fixView: the bot check slot only with a site key", () => {
   const h = fix({ config: { ...fixCfg, turnstileSiteKey: "k" } });
   assert.match(h, /<div data-turnstile><\/div>/);
   assert.match(h, /This check comes from Cloudflare and needs a signal\./);
+  assert.match(h, /What is sent: the parade, the kind of mistake, your words, your link and a one-time token from the bot check\./);
+});
+
+test("fixView: what is sent is the wire's own words for the correction call", () => {
+  const words = Object.values(CALLS.report.body).filter((f) => f.words && !f.when).map((f) => f.words);
+  const line = /What is sent: ([^.]*)\./.exec(fix())[1];
+  for (const w of words) assert.ok(line.includes(w), w);
+  for (const form of ["krewe-card", "open-place"]) assert.ok(fix({ form }).includes(`What is sent: ${line}.`), form);
 });
 
 test("fixView: draft refills and is escaped; errors sit by their field", () => {
@@ -465,7 +473,7 @@ test("unsentBarView", () => {
   assert.match(one, /data-action="discard-queued"[^>]*>Discard/);
 });
 
-test("no link on the parade page when corrections is null", () => {
+test("no link on the parade page when the form is off", () => {
   const h = paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config: { name: "N", corrections: null }, spot: null });
   assert.doesNotMatch(h, /Something wrong\?|\/fix/);
 });
@@ -593,15 +601,15 @@ test("paradeView: the krewe's card and places open during the parade, each with 
   const row = byId("a");
   const krewe = { lines: [["Theme", "Under <the> sea"], ["Floats", "24"]], lastSeasonYear: null, sourceLinks: [{ name: "Krewe page", url: "https://example.org/k" }], checkedText: "Tue, Dec 1, 2026" };
   const places = { year: 2027, items: [{ name: "Corner Cafe", where: "Howard Avenue at Lameuse Street", offers: "Open during the parade, Restroom for customers", hours: null, sourceLinks: [{ name: "Listing", url: "https://example.org/c" }], checkedText: "Tue, Dec 1, 2026" }] };
-  const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config: { ...config, corrections: "https://example.org/report" }, spot: null, krewe, places });
+  const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null, krewe, places, reports: true });
   assert.match(h, /<h2>The krewe<\/h2>[\s\S]*From the krewe:[\s\S]*<dt>Theme<\/dt><dd>Under &lt;the&gt; sea<\/dd>/);
   assert.match(h, /<h2>Open during the parade<\/h2>[\s\S]*Each business sent this in for 2027\. Hours change on the day: check with them\./);
   assert.match(h, /<strong>Corner Cafe<\/strong> Howard Avenue at Lameuse Street\.<br>Open during the parade, Restroom for customers\./);
   assert.match(h, /Checked Tue, Dec 1, 2026\./);
   assert.match(h, /<a href="#\/p\/a\/krewe-card">Is this your krewe\? Send its card<\/a>/);
   assert.match(h, /<a href="#\/p\/a\/add-place">Open on the route\? Add your business<\/a>/);
-  const plain = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config: { ...config, corrections: null }, spot: null });
-  assert.doesNotMatch(plain, /The krewe<\/h2>|Open during the parade<\/h2>|krewe-card|add-place/, "nothing without data, no forms without an inbox");
+  const plain = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
+  assert.doesNotMatch(plain, /The krewe<\/h2>|Open during the parade<\/h2>|krewe-card|add-place/, "nothing without data, no forms with the flag off");
   const old = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null, krewe: { ...krewe, lastSeasonYear: 2026 } });
   assert.match(old, /From the krewe, for the 2026 season:/);
 });

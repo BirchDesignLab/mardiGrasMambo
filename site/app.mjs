@@ -10,6 +10,7 @@ import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
 import { currentSeason } from "./lib/occurrences.mjs";
+import { privacyLine } from "./lib/wire.mjs";
 import { planClock, shouldRerender } from "./lib/clock.mjs";
 import { withStatus, planStatusPoll, statusWanted, statusSig, statusParts, statusIndex, shouldRedrawStatus } from "./lib/status.mjs";
 import { fetchStatuses } from "./status.mjs";
@@ -284,7 +285,7 @@ function render() {
   readyScope = null;
   if (route.view === "about") {
     const counts = aboutCounts(state.rows);
-    html = aboutView({ config: state.config, build: state.build, counts, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions), offlineUi: state.on("offline-ui") });
+    html = aboutView({ config: state.config, build: state.build, counts, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions), offlineUi: state.on("offline-ui"), privacy: privacyLine({ flags: state.flags, botCheck: Boolean(state.config.turnstileSiteKey) }) });
   } else if (route.view === "saved") {
     html = savedHtml();
   } else if (route.view === "first-time") {
@@ -320,7 +321,7 @@ function render() {
         parking, rules: rulesInfo(state.data, row, state.season), hasRings: withMap,
         krewe: kreweCardInfo(state.data, row, state.season), places: placesInfo(state.data, row, state.season),
         dayOthers: othersOnDay(rows, row), sightings: liveBlocks.sightings, ready: readyHtml(),
-        parkLive: liveBlocks.parkLive,
+        parkLive: liveBlocks.parkLive, reports: report.enabled(),
       });
     } else {
       html = notFoundView();

@@ -1,10 +1,11 @@
 // Something wrong? The form, the unsent queue (one key in localStorage) and the optional bot check.
 // The glue (site/app.mjs) mounts it once and asks it for the form's screen and the unsent bar.
-import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, SUBMIT_FIELDS } from "./lib/report.mjs";
-import { reportAddress, fixHash } from "./lib/links.mjs";
+import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, queueFrom, SUBMIT_FIELDS } from "./lib/report.mjs";
+import { fixHash } from "./lib/links.mjs";
 import { fixView, unsentBarView } from "./lib/live-views.mjs";
+import { callLive, liveBase } from "./lib/sightings.mjs";
+import { pack } from "./lib/wire.mjs";
 
-const QUEUE_KEY = "mambo-unsent";
 const CHECK_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js";
 const SEND_LIMIT_MS = 10000;
 
@@ -14,9 +15,12 @@ let state = null;
 let say = () => {};
 let render = () => {};
 let addNotice = () => {};
-let fixUi = null; // the open form: its parade, what was typed, the sentences beside fields, the status line
-let nextDraft = null; // a queued report to put back in the form when it opens
-let checkWidget = null; // the bot check on the open form, if any
+// The open form: its parade, what was typed, the sentences beside fields, the status line.
+let fixUi = null;
+// A queued report to put back in the form when it opens.
+let nextDraft = null;
+// The bot check on the open form, if any.
+let checkWidget = null;
 
 export function mount({ app: root, notices: bar, state: page, say: tell, render: draw, addNotice: add }) {
   app = root;
@@ -27,18 +31,24 @@ export function mount({ app: root, notices: bar, state: page, say: tell, render:
   addNotice = add;
 }
 
+// The form shows only with the reports flag on and a backend to send to.
+export const enabled = () => state.on("reports") && Boolean(state.config.live);
+
+const queueKey = () => `${state.config.storagePrefix}unsent`;
+
 // A report is on its way, so the clock and the status poll must not draw the screen over the form.
 export const busy = () => fixUi?.busy === true;
 
 function readQueue() {
   try {
-    const list = JSON.parse(localStorage.getItem(QUEUE_KEY) ?? "[]");
-    return Array.isArray(list) ? list.map(validateReport).filter((v) => v.ok).map((v) => v.report) : [];
+    const { list, changed } = queueFrom(JSON.parse(localStorage.getItem(queueKey()) ?? "[]"));
+    if (changed) writeQueue(list);
+    return list;
   } catch { return []; }
 }
 
 function writeQueue(list) {
-  try { localStorage.setItem(QUEUE_KEY, JSON.stringify(list)); return true; } catch { return false; }
+  try { localStorage.setItem(queueKey(), JSON.stringify(list)); return true; } catch { return false; }
 }
 
 function queueReport(report) {
@@ -55,8 +65,8 @@ function dropQueued(report) {
 
 export function showUnsent() {
   notices.querySelector("[data-unsent]")?.remove();
-  const count = readQueue().length;
-  if (count > 0 && reportAddress(state.config)) addNotice(`<div data-unsent>${unsentBarView(count)}</div>`);
+  const count = enabled() ? readQueue().length : 0;
+  if (count > 0) addNotice(`<div data-unsent>${unsentBarView(count)}</div>`);
 }
 
 export function discardQueued() {
@@ -65,31 +75,29 @@ export function discardQueued() {
   showUnsent();
 }
 
+// Only the wire's declared fields go out; an empty link or trap and a missing token are left off.
+export const reportBody = (r) => pack("report", { event: r.event, kind: r.kind, text: r.text, source: r.source, trap: r.trapped ? "1" : "", token: r.token });
+
 // "sent", "busy", "refused", "check" or "saved" (no signal, a timeout or a 5xx).
 async function postReport(r) {
-  const body = JSON.stringify({ parade: r.parade, kind: r.kind, text: r.text, source: r.source, trap: r.trapped ? "1" : "", token: r.token });
-  // A plain timer, not AbortSignal.timeout: older phones do not have it.
-  const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), SEND_LIMIT_MS);
+  const init = { method: "POST", headers: { "content-type": "application/json" }, body: reportBody(r) };
   try {
-    const res = await fetch(reportAddress(state.config), {
-      method: "POST", headers: { "content-type": "application/json" }, body, signal: stop.signal,
-    });
+    const res = await callLive(`${liveBase(state.config.live)}/v1/report`, init, fetch, SEND_LIMIT_MS);
     let error = "";
     if (res.status >= 400 && res.status < 500 && res.status !== 429) {
       try { error = (await res.json()).error; } catch { /* no body: a plain refusal */ }
     }
     return sendOutcome({ status: res.status, error });
-  } catch { return sendOutcome({ status: 0 }); } finally { clearTimeout(timer); }
+  } catch { return sendOutcome({ status: 0 }); }
 }
 
 function fixHtml() {
   return fixView({ row: fixUi.row, config: state.config, draft: fixUi.draft, errors: fixUi.errors, status: fixUi.status, form: fixUi.form });
 }
 
-// The form's screen for the address: { row, html }, or null when there is no such parade or nowhere to send.
+// The form's screen for the address: { row, html }, or null when there is no such parade or the form is off.
 export function open(route) {
-  const row = reportAddress(state.config) ? state.rows.find((r) => r.id === route.id) ?? state.notRolling.find((r) => r.id === route.id) ?? null : null;
+  const row = enabled() ? state.rows.find((r) => r.id === route.id) ?? state.notRolling.find((r) => r.id === route.id) ?? null : null;
   let html = "";
   if (row) {
     fixUi = { row, form: route.form ?? "fix", draft: nextDraft ?? {}, errors: {}, status: null, busy: false, checkFailed: false };
@@ -146,7 +154,8 @@ export async function submitFix(form) {
   if (fixUi.form === "fix") {
     draft = { kind: f.get("kind"), text: f.get("text"), source: f.get("source") };
     send = draft;
-  } else { // a krewe card or a business: the fields become the report's text
+  } else {
+    // A krewe card or a business: the fields become the report's text.
     draft = { source: f.get("source"), offers: f.getAll("offers") };
     for (const fl of SUBMIT_FIELDS[fixUi.form]) draft[fl.name] = f.get(fl.name) ?? "";
     const composed = composeSubmission(fixUi.form, draft, draft.offers);
@@ -154,9 +163,10 @@ export async function submitFix(form) {
     send = { kind: fixUi.form, text: composed.text, source: draft.source };
   }
   const token = checkWidget !== null ? window.turnstile?.getResponse(checkWidget) : undefined;
-  const checked = validateReport({ parade: fixUi.row.id, ...send, trap: f.get("website"), token: token || undefined });
+  const checked = validateReport({ event: fixUi.row.id, ...send, trap: f.get("website"), token: token || undefined });
   const errors = { ...checked.errors, ...fieldErrors };
-  if (Object.keys(fieldErrors).length > 0) delete errors.text; // the fields say what is missing
+  // The fields say what is missing.
+  if (Object.keys(fieldErrors).length > 0) delete errors.text;
   const ok = Object.keys(errors).length === 0;
   const report = checked.report;
   fixUi.draft = draft;
@@ -173,19 +183,23 @@ export async function submitFix(form) {
   if (result === "sent") { mine.draft = {}; dropQueued(report); }
   else if ((result === "busy" || result === "saved") && !queueReport(report)) mine.status = "unsaved";
   showUnsent();
-  if (fixUi !== mine || !form.isConnected) return; // the person moved on while it sent
-  redrawFix(); // a fresh bot check each time: a token is single use
+  // The person moved on while it sent.
+  if (fixUi !== mine || !form.isConnected) return;
+  // A fresh bot check each time: a token is single use.
+  redrawFix();
 }
 
-let sendingQueued = false; // a second tap while reports are going must not send them twice
+// A second tap while reports are going must not send them twice.
+let sendingQueued = false;
 export async function sendQueued() {
-  if (sendingQueued) return;
+  if (sendingQueued || !enabled()) return;
   const list = readQueue();
   if (list.length === 0) return showUnsent();
-  if (state.config.turnstileSiteKey) { // the check has to run, so the person sends it from the form
+  if (state.config.turnstileSiteKey) {
+    // The check has to run, so the person sends it from the form.
     const first = list[0];
     nextDraft = { kind: first.kind, text: first.text, source: first.source };
-    const target = fixHash(first.parade);
+    const target = fixHash(first.event);
     if (location.hash === target) render(); else location.hash = target;
     return;
   }
