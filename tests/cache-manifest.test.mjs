@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -98,4 +98,21 @@ test("the CLI writes to --out and prints without it", () => {
     assert.equal(wrote.stdout, "");
     assert.equal(JSON.parse(readFileSync(out, "utf8")).files.length, 1);
   } finally { rmSync(dir, { recursive: true }); rmSync(out, { force: true }); }
+});
+
+test("manifest hashes a file larger than one read whole, and walks a linked folder", () => {
+  const big = Buffer.alloc(2.5 * 1048576, 7);
+  const dir = cache({ "osm/big.osm.pbf": big });
+  const outside = cache({ "x.json": "{}" });
+  try {
+    symlinkSync(outside, join(dir, "linked"), "junction");
+    const rows = manifest(dir, { known: [] });
+    assert.deepEqual(rows.map((r) => r.path), ["linked/x.json", "osm/big.osm.pbf"]);
+    assert.equal(rows[1].bytes, big.length);
+    assert.equal(rows[1].sha256, createHash("sha256").update(big).digest("hex"));
+  } finally {
+    rmSync(join(dir, "linked"));
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(outside, { recursive: true, force: true });
+  }
 });
