@@ -128,7 +128,7 @@ async function keepIssue(issue, run) {
     number = issue.number;
   } else {
     if (!(await gh(`/labels/${LABEL}`))) {
-      await gh("/labels", { method: "POST", body: { name: LABEL, color: "c5def5", description: "The weekly source watcher's report" } });
+      await gh("/labels", { method: "POST", body: { name: LABEL, color: "c5def5", description: "The source watcher's report" } });
     }
     number = (await gh("/issues", { method: "POST", body: { title: TITLE, body, labels: [LABEL] } })).number;
   }
