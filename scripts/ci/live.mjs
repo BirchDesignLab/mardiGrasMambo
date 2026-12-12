@@ -220,6 +220,9 @@ try {
   const waitText = (sel, re, ms = 10000) => tab.waitFor(`(() => { const t = document.querySelector(${JSON.stringify(sel)})?.textContent.replace(/\\s+/g, ' ') ?? ''; return ${re}.test(t) && t.trim(); })()`, ms);
   const buttons = () => tab.eval(`({ sight: document.querySelectorAll('[data-action="see-front"], [data-action="see-end"]').length, park: document.querySelectorAll('[data-action="park-report"]').length })`);
   const status = (re, ms = 10000) => waitText("#status", re, ms);
+  // Cutting the network while the map is still starting makes its worker fail to load: wait for a
+  // reading on the map (drawn only after the map's load event) first. Without one this only waits.
+  const mapSettled = () => (hasMap ? tab.waitFor(`document.querySelectorAll('.map-sight').length`, 15000) : true);
   const LIST = "[data-sightings-list]";
   const PARK = "[data-park-list]";
 
@@ -353,11 +356,20 @@ try {
     const agreed = await waitText(PARK, /2 reports: full/);
     check(A, "two agreeing: 2 reports: full", agreed, agreed || await text(PARK));
 
+    await mapSettled();
     await network(true);
     await tab.waitFor(`navigator.onLine === false`, 3000);
-    await tap(tab, '[data-action="park-report"][data-state="full"]', true);
-    const nosignal = await status(/No signal, so the report was not sent\./, 4000);
-    check(A, "with no signal: No signal, so the report was not sent.", nosignal, nosignal || await text("#status"));
+    // The page says these words in the click itself (site/live.mjs reportParkingHere), on #status, which
+    // sits outside the re-rendered page, so an empty line means the touch reached no button: a slow runner
+    // can still be laying out the map. That one case is tapped again; any other words still fail.
+    const PARK_OFF = '[data-action="park-report"][data-state="full"]';
+    await tap(tab, PARK_OFF, true);
+    let nosignal = await status(/No signal, so the report was not sent\./, 4000);
+    if (!nosignal && !(await text("#status"))) {
+      await tap(tab, PARK_OFF, true);
+      nosignal = await status(/No signal, so the report was not sent\./, 4000);
+    }
+    check(A, "with no signal: No signal, so the report was not sent.", nosignal, nosignal || await text("#status") || "the status line stayed empty after two taps");
     await network(false);
 
     await both(`${DATE}T14:05`);
@@ -437,6 +449,7 @@ try {
   {
     const A = "Late sighting";
     await open();
+    await mapSettled();
     await network(true);
     await tab.waitFor(`navigator.onLine === false`, 3000);
     await tap(tab, '[data-action="see-front"]', true);
