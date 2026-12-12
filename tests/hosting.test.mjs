@@ -102,9 +102,9 @@ test("wrangler.jsonc for the page: assets, the public address, no account", () =
 
 test("deploy workflow: main only, nothing deployed until DEPLOY_ENABLED is true, skips without secrets", () => {
   const y = read(".github/workflows/deploy.yml");
-  assert.match(y, /^on:\n  push:\n    branches: \[main\]\n  workflow_dispatch:/m);
+  assert.match(y, /^on:\n  workflow_run:\n    workflows: \[CI\]\n    types: \[completed\]\n    branches: \[main\]\n  workflow_dispatch:/m);
   assert.doesNotMatch(y, /^\s+(pull_request|schedule):/m);
-  assert.match(y, /if: vars\.DEPLOY_ENABLED == 'true' && \(github\.event_name == 'push' \|\| inputs\.action == 'deploy'\)/);
+  assert.match(y, /if: vars\.DEPLOY_ENABLED == 'true' && \(github\.event_name == 'workflow_run' \|\| inputs\.action == 'deploy'\)/);
   assert.match(y, /CLOUDFLARE_API_TOKEN/);
   assert.match(y, /CLOUDFLARE_ACCOUNT_ID/);
   assert.match(y, /steps\.secrets\.outputs\.ok == 'true'/);

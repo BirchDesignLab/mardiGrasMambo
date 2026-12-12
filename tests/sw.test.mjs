@@ -13,6 +13,23 @@ const SW = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8");
 const sha = (body) => createHash("sha256").update(body).digest("hex");
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
+// Resolves once `world.asked` holds `path` (the helper world pushes before it awaits the hold, so the
+// request is then open). Wraps the push of that same array; a timeout is only a safety net.
+function askedFor(world, path, ms = 30_000) {
+  const asked = world.asked;
+  if (asked.includes(path)) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const push = asked.push;
+    const done = () => { clearTimeout(timer); delete asked.push; };
+    const timer = setTimeout(() => { done(); reject(new Error(`never asked for ${path} within ${ms} ms`)); }, ms);
+    asked.push = function (...paths) {
+      const n = push.apply(this, paths);
+      if (paths.includes(path)) { done(); resolve(); }
+      return n;
+    };
+  });
+}
+
 const line = (group, lat) => ({
   type: "Feature",
   properties: { group, town: "A", year: 2026, review: "unreviewed", directionKnown: true, lengthMiles: 0.6, legs: [{ along: "A Street", to: "B Street", lengthMiles: 0.6 }] },
@@ -142,7 +159,8 @@ test("sw 3: a save and the page asking for the same map file share one network r
   const release = world.hold(map);
   const saving = save(sw, ["map:g1", "mapcode"]);
   const page = sw.get(map);
-  for (let i = 0; i < 50; i++) await new Promise((r) => setImmediate(r)); // both now wait on the network
+  await askedFor(world, map); // the first caller is on the network
+  for (let i = 0; i < 50; i++) await new Promise((r) => setImmediate(r)); // grace for the second caller to join it
   assert.equal(world.asked.filter((p) => p === map).length, 1);
   release();
   assert.equal(await page, "map g1");
@@ -272,7 +290,7 @@ async function saveDuringInstall(world, swA, b, swB) {
   const release = world.hold(held);
   world.asked.length = 0;
   const installing = swB.install();
-  while (!world.asked.includes(held)) await new Promise((r) => setImmediate(r));
+  await askedFor(world, held);
   await save(swA, ["region:r2"]);
   release();
   await installing;
@@ -341,7 +359,7 @@ test("sw 8b: an install that fails its deleted-cache check leaves the saved set 
   const release = world.hold(held);
   world.asked.length = 0;
   const installing = swB.install();
-  while (!world.asked.includes(held)) await new Promise((r) => setImmediate(r));
+  await askedFor(world, held);
   world.stores.delete(cacheOf(b));
   release();
   await assert.rejects(installing);
@@ -503,8 +521,7 @@ test("sw 15: B activating while C installs deletes C's cache under it, so C's in
   const release = world.hold("data/r/r1/events.json");
   world.asked.length = 0;
   const installing = swC.install().then(() => null, (e) => e);
-  for (let i = 0; i < 2000 && !world.asked.includes("data/r/r1/events.json"); i++) await new Promise((r) => setImmediate(r));
-  assert.ok(world.asked.includes("data/r/r1/events.json"), "C is mid-install");
+  await askedFor(world, "data/r/r1/events.json"); // C is mid-install
   await swB.activate();
   release();
   const err = await installing;
