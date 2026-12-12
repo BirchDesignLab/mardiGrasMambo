@@ -238,7 +238,7 @@ test("index routes live paths to the live handler, the rest (and /) to the repor
   await worker.scheduled({}, {}); // no database: nothing to do
   let ran = null;
   await worker.scheduled({}, { DB: { prepare: (sql) => ({ bind: () => ({ sql }) }), batch: async (l) => { ran = l.map((s) => s.sql); } } });
-  assert.equal(ran.length, 2);
+  assert.equal(ran.length, 8, "the version 1 purge: every table with a keeping time");
   const r = await handleReport(req("/report", null, { method: "GET" }), env);
   assert.equal(r.headers.get("cache-control"), "no-store");
 });
@@ -546,6 +546,13 @@ test("pollFor: busy with a fresh reading or status, quiet otherwise, closed outs
   assert.equal(pollFor({ ...base, now: win.pollFrom - 1, lastReading: win.pollFrom - 1 }), POLL.closed);
   assert.equal(pollFor({ ...base, now: win.until, lastReading: win.until }), POLL.closed);
   assert.equal(pollFor({ ...base, now: win.pollFrom }), POLL.quiet);
+});
+
+test("pollFor: closed for a run the data says is cancelled or postponed, with or without a status row", () => {
+  const win = liveWindow({ date: "2027-02-06", time: "18:30" }, "America/Chicago");
+  const base = { now: win.pollFrom + 1, win, lastReading: win.pollFrom, status: null };
+  for (const runState of ["cancelled", "postponed"]) assert.equal(pollFor({ ...base, runState }), POLL.closed, runState);
+  for (const runState of ["scheduled", "moved", undefined]) assert.equal(pollFor({ ...base, runState }), POLL.busy, String(runState));
 });
 
 test("pollFor: never below the minimum when one is set", () => {

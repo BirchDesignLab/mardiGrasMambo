@@ -7,7 +7,24 @@ export function liveCacheKey(request, o) {
   return `https://${new URL(request.url).host}/v1/live?o=${o}`;
 }
 
-const urlOf = (key) => (typeof key === "string" ? key : key.url);
+// Same rule for the region's status read: the validated region and date only.
+export function statusCacheKey(request, region, date) {
+  return `https://${new URL(request.url).host}/v1/status?region=${region}&date=${date}`;
+}
+
+// The cache only saves work, so a failure in it is a miss: logged once, never a failed read or post.
+// Answers { ok: true, value }, or { ok: false } (also when no cache is bound, quietly).
+export async function viaCache(deps, route, use) {
+  if (!deps.cache) return { ok: false };
+  try {
+    return { ok: true, value: await use(deps.cache) };
+  } catch (error) {
+    deps.log({ route, code: "cache", error });
+    return { ok: false };
+  }
+}
+
+const urlOf =(key) => (typeof key === "string" ? key : key.url);
 
 // `now` gives ms. A response without a max-age is not kept, as on the edge.
 export function ttlCache(now) {

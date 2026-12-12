@@ -20,6 +20,11 @@ export function failReply(env, code, extra = {}) {
   return reply(env, status, body);
 }
 
+// A cacheable JSON answer already in text form (a cache hit, or one just built), public with its max-age.
+export function cachedReply(env, text, cacheControl) {
+  return new Response(text, { status: 200, headers: { ...corsHeaders(env), "content-type": "application/json", "cache-control": cacheControl } });
+}
+
 // Reads a JSON object body of at most `max` bytes: `{ input }`, or `{ error }` naming a wire code.
 export async function readJson(request, max) {
   if (!/^application\/json\b/i.test(request.headers.get("content-type") ?? "")) return { error: "type" };
@@ -31,6 +36,7 @@ export async function readJson(request, max) {
     if (input === null || typeof input !== "object" || Array.isArray(input)) return { error: "json" };
     return { input };
   } catch {
+    // The sender's mistake, not a failure: and the parse message can quote the body, so it is never logged.
     return { error: "json" };
   }
 }

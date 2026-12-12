@@ -1,22 +1,26 @@
 {
-  // Placeholders only. No secret belongs in this file: GITHUB_TOKEN and TURNSTILE_SECRET are set
-  // as secrets on the account. The deploy fills the ids in from an untracked copy.
+  // Placeholders only. No secret belongs in this file: TURNSTILE_SECRET is set as a secret on the
+  // account. The deploy fills the ids in from an untracked copy.
   "name": "mardi-gras-mambo-backend",
   "main": "src/index.mjs",
   "compatibility_date": "2026-11-01",
   "vars": {
     "ALLOWED_ORIGIN": "https://mardigrasmambo.app",
-    "INBOX_REPO": "REPLACE-OWNER/REPLACE-PRIVATE-INBOX-REPO",
-    "DAILY_CAP": "50",
+    // Only lowers a kind's daily cap (never raises it); "0" pauses live readings. LIVE_POLL_MIN, a
+    // number of seconds the page must wait at least, is not set; add it here to slow every poll down.
     "LIVE_DAILY_CAP": "5000",
     "TURNSTILE_HOSTNAMES": "mardigrasmambo.app",
     "COMMIT": ""
   },
   "workers_dev": false,
   "preview_urls": false,
-  "kv_namespaces": [
-    { "binding": "COUNTS", "id": "REPLACE-WITH-THE-NAMESPACE-ID" }
-  ],
+  // Errors are logged by the worker itself, one line each with no address and no body; the host's own
+  // per-request invocation log is off, since it records the request.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
   "d1_databases": [
     { "binding": "DB", "database_name": "mardi-gras-mambo", "database_id": "REPLACE-WITH-THE-DATABASE-ID", "migrations_dir": "migrations" }
   ],

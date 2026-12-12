@@ -2,7 +2,8 @@
 // secrets. Never prints an id.
 // Usage: node scripts/deploy/worker-config.mjs [--out worker/wrangler.local.jsonc] [--force]
 //          [--rehearsal <run id> --page-origin <https origin>]
-// Production reads CLOUDFLARE_D1_DATABASE_ID and CLOUDFLARE_KV_NAMESPACE_ID; a rehearsal reads MAMBO_REHEARSAL_D1_ID.
+// Production reads CLOUDFLARE_D1_DATABASE_ID, and CLOUDFLARE_KV_NAMESPACE_ID while the tracked config still names a
+// key-value namespace; a rehearsal reads MAMBO_REHEARSAL_D1_ID.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -18,7 +19,7 @@ function placeholders(value, path = "") {
   return [];
 }
 
-// text: worker/wrangler.jsonc. Production: { d1Id, kvId }. Rehearsal: { rehearsal: { suffix, d1Id, pageOrigin } }.
+// text: worker/wrangler.jsonc. Production: { d1Id, kvId } (kvId is used only if the config names a namespace). Rehearsal: { rehearsal: { suffix, d1Id, pageOrigin } }.
 export function renderWorkerConfig(text, { d1Id, kvId, rehearsal } = {}) {
   const c = JSON.parse(text.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"));
   const db = c.d1_databases[0];
@@ -40,7 +41,7 @@ export function renderWorkerConfig(text, { d1Id, kvId, rehearsal } = {}) {
     c.ratelimits = c.ratelimits.map((r, i) => ({ ...r, namespace_id: String(REHEARSAL_RATE_LIMIT_IDS + i) }));
   } else {
     if (d1Id) db.database_id = d1Id;
-    if (kvId) c.kv_namespaces[0].id = kvId;
+    if (kvId && c.kv_namespaces?.[0]) c.kv_namespaces[0].id = kvId;
   }
   const left = placeholders(c);
   if (left.length) throw new Error(`placeholder left: ${left.join(", ")}`);

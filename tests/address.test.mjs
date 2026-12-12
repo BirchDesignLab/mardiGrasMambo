@@ -36,6 +36,5 @@ test("share links, calendar file, route card text and sign code use the real ori
 test("worker config is filled from the origin; ids stay placeholders", () => {
   assert.match(wrangler, new RegExp(`"ALLOWED_ORIGIN": "${ORIGIN}"`));
   assert.match(wrangler, /"TURNSTILE_HOSTNAMES": "mardigrasmambo\.app"/);
-  assert.match(wrangler, /REPLACE-WITH-THE-NAMESPACE-ID/);
-  assert.match(wrangler, /REPLACE-OWNER/);
+  assert.match(wrangler, /REPLACE-WITH-THE-DATABASE-ID/);
 });

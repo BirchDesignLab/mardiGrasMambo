@@ -7,8 +7,9 @@ import {
   inWindow, insideBox, liveWindow, pollFor, poolKind, poolLive, senderKey,
 } from "../../../lib/live.mjs";
 import { isRolling, keyOf, occurrencesOn, routeFor, runs, seasonOf, today } from "../../../lib/occurrences.mjs";
-import { corsHeaders, failReply, readJson, reply } from "./http.mjs";
-import { liveCacheKey } from "./cache.mjs";
+import { cachedReply, failReply, readJson, reply } from "./http.mjs";
+import { liveCacheKey, viaCache } from "./cache.mjs";
+import { statusOut } from "./status.mjs";
 
 const BODY_MAX = 1024;
 const LIVE_CACHE_CONTROL = "public, max-age=20";
@@ -29,10 +30,15 @@ function keyParts(rules, o) {
   return { series: rules.events[seriesId], date, o: keyOf(seriesId, date) };
 }
 
+// The status row saying the series' run moved to `date`, found by its new date; null when none does.
+async function moveStatus(store, series, date) {
+  const rows = await store.statusesFor(series.region, date);
+  return rows.find((s) => s.series === series.id && s.state === "moved" && s.newDate === date) ?? null;
+}
+
 // A same-day move: a status on the series' run says it moved to `date`. Answers the moved run's time and season.
 async function movedTo(store, series, date) {
-  const rows = await store.statusesFor(series.region, date);
-  const moved = rows.find((s) => s.series === series.id && s.state === "moved" && s.newDate === date);
+  const moved = await moveStatus(store, series, date);
   if (!moved) return null;
   const from = occurrencesOn(moved.date, [series]).find((x) => x.key === keyOf(series.id, moved.date));
   return { time: from?.time ?? series.usualTime ?? null, season: from?.season ?? seasonOf(date, series.calendar) };
@@ -55,10 +61,15 @@ async function realOccurrence(store, rules, o, now) {
   const current = Number(seasonOf(today(rules.timeZone, now), k.series.calendar));
   for (const season of [current, current + 1]) {
     const run = runs(k.series, String(season)).find((x) => x.key === k.o);
-    if (run) return { ...k, time: run.time ?? k.series.usualTime ?? null, season: run.season };
+    if (run) return { ...k, time: run.time ?? k.series.usualTime ?? null, season: run.season, state: run.state };
   }
   const moved = await movedTo(store, k.series, k.date);
   return moved ? { ...k, ...moved } : null;
+}
+
+// The status the live read shows: a row under the asked key, else the move that brought the series to that date.
+async function statusFor(store, occ) {
+  return (await store.status(occ.o)) ?? (await moveStatus(store, occ.series, occ.date));
 }
 
 function routeGroup(rules, occ) {
@@ -127,7 +138,7 @@ async function intake(deps, input, { trusted, kind, request, env }) {
   if (kind === "sighting") await store.addSighting({ o: occ.o, what: value.what, miles: value.miles, at, trusted });
   else await store.addParking({ o: occ.o, cell: value.cell, state: value.state, at });
   // The reading is kept either way; a cached read left behind expires within 20 seconds.
-  if (request && deps.cache) await deps.cache.delete(liveCacheKey(request, occ.o)).catch(() => false);
+  if (request) await viaCache(deps, `/v1/${kind}`, (cache) => cache.delete(liveCacheKey(request, occ.o)));
   return { ok: true, o: occ.o, at };
 }
 
@@ -147,38 +158,29 @@ export async function acceptReading(deps, input, options) {
   }
 }
 
-// Events' status shape: the source's name as a string, its link apart, the time as ISO.
-function statusOut(row) {
-  return {
-    state: row.state, note: row.note, newDate: row.newDate ?? null, source: row.source.name,
-    ...(row.source.url ? { sourceUrl: row.source.url } : {}), at: new Date(row.at).toISOString(),
-  };
-}
-
-const liveReply = (env, text) =>
-  new Response(text, { status: 200, headers: { ...corsHeaders(env), "content-type": "application/json", "cache-control": LIVE_CACHE_CONTROL } });
+const liveReply = (env, text) => cachedReply(env, text, LIVE_CACHE_CONTROL);
 
 async function readLive(request, env, deps) {
   const v = validate("live", { query: new URL(request.url).searchParams });
   if (!v.ok) return failReply(env, v.error, { errors: v.errors });
-  const { store, rules, cache } = deps;
+  const { store, rules } = deps;
   if (!store) return failReply(env, "resting");
   try {
     const now = deps.now();
     const occ = await realOccurrence(store, rules, v.value.query.o, now);
     if (!occ) return failReply(env, "none");
     const key = liveCacheKey(request, occ.o);
-    const hit = cache ? await cache.match(key) : undefined;
-    if (hit) return liveReply(env, await hit.text());
+    const hit = await viaCache(deps, "/v1/live", async (cache) => (await cache.match(key))?.text());
+    if (hit.ok && hit.value !== undefined) return liveReply(env, hit.value);
 
     const [sightings, parking, status, holds] = await Promise.all([
-      store.sightings(occ.o, now - KEEP_MS), store.parking(occ.o, now - PARK_MS), store.status(occ.o), store.holdsFor([occ.o, "*"], now),
+      store.sightings(occ.o, now - KEEP_MS), store.parking(occ.o, now - PARK_MS), statusFor(store, occ), store.holdsFor([occ.o, "*"], now),
     ]);
     const pooled = poolLive(sightings, parking, now, { routeMiles: routeGroup(rules, occ)?.lengthMiles });
     const rest = holds.length ? "paused" : null;
     const times = [...sightings, ...parking].map((r) => r.at).filter((at) => at <= now);
     const poll = pollFor({
-      now, win: liveWindow(occ, rules.timeZone), lastReading: times.length ? Math.max(...times) : null, status,
+      now, win: liveWindow(occ, rules.timeZone), lastReading: times.length ? Math.max(...times) : null, status, runState: occ.state,
       min: Number.parseInt(env.LIVE_POLL_MIN, 10),
     });
     const text = JSON.stringify({
@@ -186,7 +188,8 @@ async function readLive(request, env, deps) {
       front: rest ? null : pooled.front, end: rest ? null : pooled.end, parking: rest ? null : pooled.parking,
       poll, rest, at: now,
     });
-    if (cache) await cache.put(key, new Response(text, { headers: { "content-type": "application/json", "cache-control": LIVE_CACHE_CONTROL } }));
+    // A failed match is not retried as a put: a cache that is down stays down for this request.
+    if (hit.ok) await viaCache(deps, "/v1/live", (cache) => cache.put(key, new Response(text, { headers: { "content-type": "application/json", "cache-control": LIVE_CACHE_CONTROL } })));
     return liveReply(env, text);
   } catch (error) {
     deps.log({ route: "/v1/live", code: "resting", error });

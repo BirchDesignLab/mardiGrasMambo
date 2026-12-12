@@ -130,7 +130,8 @@ export function memoryStore() {
       return had;
     },
 
-    async purge({ readingsBefore, statusBefore, countsBefore, now }) {
+    async purge({ readingsBefore, statusBefore, countsBefore, reportsBefore, now }) {
+      for (let i = reports.length - 1; i >= 0; i--) if (reports[i].received < reportsBefore) reports.splice(i, 1);
       for (const list of [sightings, parking]) {
         for (let i = list.length - 1; i >= 0; i--) if (list[i].at < readingsBefore) list.splice(i, 1);
       }
@@ -268,7 +269,8 @@ export function d1Store(db) {
 
     // The readings delete also covers the old tables' rows (the tables stay), so the promise to
     // delete within about a day holds for anything the backend before this one wrote.
-    async purge({ readingsBefore, statusBefore, countsBefore, now }) {
+    // Unread reports go at `reportsBefore`; a closed one is already deleted by the admin route.
+    async purge({ readingsBefore, statusBefore, countsBefore, reportsBefore, now }) {
       await db.batch([
         db.prepare("DELETE FROM sighting_reports WHERE at < ?").bind(readingsBefore),
         db.prepare("DELETE FROM parking_reports WHERE at < ?").bind(readingsBefore),
@@ -277,6 +279,7 @@ export function d1Store(db) {
         db.prepare("DELETE FROM statuses WHERE at < ?").bind(statusBefore),
         db.prepare("DELETE FROM counts WHERE day < ?").bind(countsBefore),
         db.prepare("DELETE FROM holds WHERE until <= ?").bind(now),
+        db.prepare("DELETE FROM reports WHERE received < ?").bind(reportsBefore),
       ]);
     },
   };

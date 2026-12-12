@@ -2,6 +2,8 @@
 // (request, env, deps), where deps is { store, cache, rules, now, log, ctx, env, request }. Which methods and
 // headers a path takes comes from the wire's call list, so a preflight and a 405 cannot drift from it.
 import { CALLS } from "../../../lib/wire.mjs";
+import { RETAIN_COUNTS_MS, RETAIN_READINGS_MS, RETAIN_REPORTS_MS, RETAIN_STATUS_MS } from "../../../lib/live.mjs";
+import { today } from "../../../lib/occurrences.mjs";
 import { PREFLIGHT_MAX_AGE, failReply, reply } from "./http.mjs";
 import { handleAdmin } from "./admin.mjs";
 import { handleHealth } from "./health.mjs";
@@ -52,4 +54,15 @@ export function makeHandler({ storeFor, cache, rules, now, log, slots = {} }) {
       return failReply(env, "store");
     }
   };
+}
+
+// The hourly delete: every table with a keeping time. Counts are per local day, so their cut is a day.
+export function purgeOld({ store, rules, now }) {
+  return store.purge({
+    readingsBefore: now - RETAIN_READINGS_MS,
+    statusBefore: now - RETAIN_STATUS_MS,
+    countsBefore: today(rules.timeZone, now - RETAIN_COUNTS_MS),
+    reportsBefore: now - RETAIN_REPORTS_MS,
+    now,
+  });
 }

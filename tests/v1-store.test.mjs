@@ -287,7 +287,9 @@ for (const { name, skip, make } of BACKINGS) {
     await store.bump("2027-01-02", "", "sighting");
     await store.setHold({ target: "gone", kinds: "all", until: 1000, note: "", keyId: "k1", at: 1 });
     await store.setHold({ target: "kept", kinds: "all", until: 1001, note: "", keyId: "k1", at: 1 });
-    await store.purge({ readingsBefore: 100, statusBefore: 200, countsBefore: "2027-01-02", now: 1000 });
+    for (const received of [299, 300, 301]) await store.addReport({ id: `r${received}`, event: "os-night", kind: "wrong-time", text: "t", source: "", received });
+    await store.purge({ readingsBefore: 100, statusBefore: 200, countsBefore: "2027-01-02", reportsBefore: 300, now: 1000 });
+    assert.deepEqual((await store.reports()).map((r) => r.received), [300, 301], "an unread report is kept at its cut and deleted when older");
     assert.deepEqual((await store.sightings(O, 0)).map((r) => r.at), [101, 100]);
     assert.deepEqual((await store.parking(O, 0)).map((r) => r.at), [101, 100]);
     assert.deepEqual((await store.statusesSince(0)).map((s) => s.at), [200]);
@@ -299,7 +301,7 @@ for (const { name, skip, make } of BACKINGS) {
   t("purge leaves keys and notes alone", async ({ store }) => {
     await store.addKey(KEY);
     await store.addNotes([note("n1")], "k1", 1);
-    await store.purge({ readingsBefore: 1e15, statusBefore: 1e15, countsBefore: "9999-12-31", now: 1e15 });
+    await store.purge({ readingsBefore: 1e15, statusBefore: 1e15, countsBefore: "9999-12-31", reportsBefore: 0, now: 1e15 });
     assert.equal((await store.listKeys()).length, 1);
     assert.equal((await store.notes()).length, 1);
   });
@@ -318,7 +320,7 @@ test("d1: purge is one batch and also clears old-shape readings, keeping the old
   db.exec("INSERT INTO sightings (parade, kind, miles, at) VALUES ('p', 'front', 1, 99), ('p', 'front', 1, 100)");
   db.exec("INSERT INTO parking (lat, lon, state, at) VALUES (30.4, -88.9, 'full', 99), (30.4, -88.9, 'full', 100)");
   const before = d1.batches;
-  await store.purge({ readingsBefore: 100, statusBefore: 0, countsBefore: "0000-00-00", now: 0 });
+  await store.purge({ readingsBefore: 100, statusBefore: 0, countsBefore: "0000-00-00", reportsBefore: 0, now: 0 });
   assert.equal(d1.batches, before + 1);
   assert.deepEqual(db.prepare("SELECT at FROM sightings").all().map((r) => r.at), [100]);
   assert.deepEqual(db.prepare("SELECT at FROM parking").all().map((r) => r.at), [100]);

@@ -1,6 +1,6 @@
-import { test } from "node:test";
+import { test, mock } from "node:test";
 import assert from "node:assert/strict";
-import { makeHandler } from "../worker/src/v1/index.mjs";
+import { makeHandler, purgeOld } from "../worker/src/v1/index.mjs";
 import { memoryStore } from "../worker/src/v1/store.mjs";
 import { acceptReading } from "../worker/src/v1/live.mjs";
 import worker from "../worker/src/index.mjs";
@@ -150,4 +150,58 @@ test("the worker sends /v1/* to the v1 router and leaves the old paths to the ol
   assert.equal(pre.headers.get("access-control-max-age"), null, "the old handler's own preflight");
   const report = await worker.fetch(ask("/report", { method: "GET" }), env, {});
   assert.equal(report.status, 405);
+});
+
+// ---- the hourly purge ----
+const HOUR = 3_600_000;
+const DAY_MS = 24 * HOUR;
+const PURGE_NOW = Date.UTC(2027, 1, 10, 18, 0); // noon on 2027-02-10 in Chicago
+
+test("purgeOld cuts readings at 23 hours, statuses at 7 days, counts at 2 days and unread reports at 90 days; each cut keeps its boundary", async () => {
+  const store = memoryStore();
+  const O = "os-night@2027-02-10";
+  for (const at of [PURGE_NOW - 23 * HOUR - 1, PURGE_NOW - 23 * HOUR]) {
+    await store.addSighting({ o: O, what: "front", miles: 1, at });
+    await store.addParking({ o: O, cell: "30.396,-88.885", state: "full", at });
+  }
+  for (const at of [PURGE_NOW - 7 * DAY_MS - 1, PURGE_NOW - 7 * DAY_MS]) {
+    await store.setStatus({ o: `s${at}@2027-02-03`, series: "s", region: "r", date: "2027-02-03", state: "rolled", note: "", source: { name: "x" }, keyId: "k", at });
+  }
+  for (const day of ["2027-02-07", "2027-02-08"]) await store.bump(day, "", "sighting");
+  for (const received of [PURGE_NOW - 90 * DAY_MS - 1, PURGE_NOW - 90 * DAY_MS]) {
+    await store.addReport({ id: `r${received}`, event: "os-night", kind: "wrong-time", text: "t", source: "", received });
+  }
+  await store.setHold({ target: "gone", kinds: "all", until: PURGE_NOW, note: "", keyId: "k", at: 1 });
+  await purgeOld({ store, rules: { timeZone: "America/Chicago" }, now: PURGE_NOW });
+  assert.deepEqual((await store.sightings(O, 0)).map((r) => r.at), [PURGE_NOW - 23 * HOUR]);
+  assert.deepEqual((await store.parking(O, 0)).map((r) => r.at), [PURGE_NOW - 23 * HOUR]);
+  assert.deepEqual((await store.statusesSince(0)).map((s) => s.at), [PURGE_NOW - 7 * DAY_MS]);
+  assert.deepEqual(await store.counts("2027-02-07"), []);
+  assert.equal((await store.counts("2027-02-08")).length, 1);
+  assert.deepEqual((await store.reports()).map((r) => r.received), [PURGE_NOW - 90 * DAY_MS]);
+  assert.deepEqual(await store.holdsFor(["gone"], 0), []);
+});
+
+test("scheduled runs the version 1 purge in one batch, covering the old tables and reports, and does nothing with no database", async () => {
+  await worker.scheduled({}, {});
+  const ran = [];
+  const db = { prepare: (sql) => ({ bind: (...args) => ({ sql, args }) }), batch: async (list) => { ran.push(...list); } };
+  await worker.scheduled({}, { DB: db });
+  const sql = ran.map((s) => s.sql).join("\n");
+  for (const table of ["sighting_reports", "parking_reports", "sightings", "parking", "statuses", "counts", "holds", "reports"]) assert.match(sql, new RegExp(`DELETE FROM ${table} `), table);
+  assert.equal(ran.length, 8);
+  assert.doesNotMatch(sql, /DROP/);
+});
+
+test("a purge that fails is logged as one line and does not throw out of scheduled", async () => {
+  const lines = [];
+  const spy = mock.method(console, "error", (line) => lines.push(line));
+  try {
+    const db = { prepare: () => ({ bind: () => ({}) }), batch: async () => { throw new Error("database is gone"); } };
+    await worker.scheduled({}, { DB: db });
+  } finally {
+    spy.mock.restore();
+  }
+  assert.equal(lines.length, 1);
+  assert.deepEqual(JSON.parse(lines[0]), { route: "scheduled", code: "store", name: "Error", message: "database is gone" });
 });

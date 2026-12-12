@@ -268,11 +268,27 @@ const D1_ID = "d1-test-id-0123456789";
 const KV_ID = "kv-test-id-9876543210";
 const REHEARSAL_D1_ID = "d1-rehearsal-id-5555";
 
-test("renderWorkerConfig, production: strips comment lines and fills only the D1 and KV ids", () => {
+// A copy of the tracked config as it was while it still named the key-value namespace.
+const withKv = workerText.replace('"d1_databases"', '"kv_namespaces": [{ "binding": "COUNTS", "id": "REPLACE-WITH-THE-NAMESPACE-ID" }], "d1_databases"');
+const withKvJson = JSON.parse(withKv.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"));
+
+test("the tracked config names no key-value namespace", () => {
+  assert.equal(Object.hasOwn(workerJson, "kv_namespaces"), false);
+});
+
+test("renderWorkerConfig, production: strips comment lines and fills only the D1 id; a key-value id given is ignored", () => {
   const want = structuredClone(workerJson);
   want.d1_databases[0].database_id = D1_ID;
+  assert.deepEqual(renderWorkerConfig(workerText, { d1Id: D1_ID }), want);
+  assert.deepEqual(renderWorkerConfig(workerText, { d1Id: D1_ID, kvId: KV_ID }), want, "the deploy may still pass one");
+});
+
+test("renderWorkerConfig, production: a config that still names the key-value namespace gets its id, and throws without one", () => {
+  const want = structuredClone(withKvJson);
+  want.d1_databases[0].database_id = D1_ID;
   want.kv_namespaces[0].id = KV_ID;
-  assert.deepEqual(renderWorkerConfig(workerText, { d1Id: D1_ID, kvId: KV_ID }), want);
+  assert.deepEqual(renderWorkerConfig(withKv, { d1Id: D1_ID, kvId: KV_ID }), want);
+  assert.throws(() => renderWorkerConfig(withKv, { d1Id: D1_ID }), /placeholder left: kv_namespaces\[0\]\.id/);
 });
 
 test("renderWorkerConfig, rehearsal: scratch names, no KV, cron or routes, workers.dev on, origins from the page", () => {
@@ -292,11 +308,10 @@ test("renderWorkerConfig, rehearsal: scratch names, no KV, cron or routes, worke
   assert.equal(c.compatibility_date, workerJson.compatibility_date);
 });
 
-test("renderWorkerConfig throws naming where a REPLACE-WITH- placeholder remains, never the ids; REPLACE-OWNER is allowed", () => {
-  assert.match(workerJson.vars.INBOX_REPO, /^REPLACE-OWNER\//);
-  assert.throws(() => renderWorkerConfig(workerText, { d1Id: D1_ID }), (e) => /placeholder left: kv_namespaces\[0\]\.id/.test(e.message) && !e.message.includes(D1_ID));
+test("renderWorkerConfig throws naming where a REPLACE-WITH- placeholder remains, never the ids", () => {
+  assert.throws(() => renderWorkerConfig(withKv, { d1Id: D1_ID }), (e) => /placeholder left: kv_namespaces\[0\]\.id/.test(e.message) && !e.message.includes(D1_ID));
   assert.throws(() => renderWorkerConfig(workerText, { kvId: KV_ID, d1Id: "" }), (e) => /placeholder left: d1_databases\[0\]\.database_id/.test(e.message) && !e.message.includes(KV_ID));
-  const extra = workerText.replace(`"DAILY_CAP": "50",`, `"DAILY_CAP": "50", "OTHER": "REPLACE-WITH-SOMETHING",`);
+  const extra = workerText.replace(`"LIVE_DAILY_CAP": "5000",`, `"LIVE_DAILY_CAP": "5000", "OTHER": "REPLACE-WITH-SOMETHING",`);
   assert.throws(() => renderWorkerConfig(extra, { d1Id: D1_ID, kvId: KV_ID }), /placeholder left: vars\.OTHER/);
   assert.throws(() => renderWorkerConfig(workerText, { rehearsal: { suffix: "1", pageOrigin: "https://p.example.dev" } }), /placeholder left: d1_databases\[0\]\.database_id/);
 });
@@ -328,7 +343,7 @@ test("worker-config CLI writes the production config to worker/wrangler.local.js
     assert.equal(workerConfigMain([], { env: PROD_ENV, root, cwd: root, log, error: log }), 0);
     const written = JSON.parse(readFileSync(join(root, "worker", "wrangler.local.jsonc"), "utf8"));
     assert.equal(written.d1_databases[0].database_id, D1_ID);
-    assert.equal(written.kv_namespaces[0].id, KV_ID);
+    assert.equal(written.kv_namespaces, undefined, "the tracked config names none, so none is added");
     assert.equal(written.main, "src/index.mjs");
     assert.equal(written.d1_databases[0].migrations_dir, "migrations");
     assert.deepEqual(out, [`wrote ${join("worker", "wrangler.local.jsonc")} (production)`]);
@@ -348,7 +363,7 @@ test("worker-config CLI refuses to overwrite --out without --force, and overwrit
     assert.equal(readFileSync(target, "utf8"), "keep me");
     assert.match(out.join("\n"), /exists; pass --force to overwrite it/);
     assert.equal(workerConfigMain(["--force"], { env: PROD_ENV, root, cwd: root, log, error: log }), 0);
-    assert.equal(JSON.parse(readFileSync(target, "utf8")).kv_namespaces[0].id, KV_ID);
+    assert.equal(JSON.parse(readFileSync(target, "utf8")).d1_databases[0].database_id, D1_ID);
     noIds(out);
   } finally {
     done();
@@ -378,7 +393,7 @@ test("worker-config CLI exits 1 on missing ids or a half-given rehearsal, printi
   const { root, done } = workerRoot();
   try {
     const cases = [
-      [[], { CLOUDFLARE_D1_DATABASE_ID: D1_ID }, /placeholder left: kv_namespaces\[0\]\.id/],
+      [[], {}, /placeholder left: d1_databases\[0\]\.database_id/],
       [["--rehearsal", "77"], PROD_ENV, /--rehearsal needs --page-origin/],
       [["--page-origin", "https://page.example.dev"], PROD_ENV, /--page-origin needs --rehearsal/],
       [["--rehearsal", "77", "--page-origin", "https://page.example.dev"], PROD_ENV, /placeholder left: d1_databases\[0\]\.database_id/],

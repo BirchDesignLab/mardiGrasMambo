@@ -30,6 +30,7 @@ const RULES = buildWorkerRules({
     series("cx", [run(DAY, { state: "cancelled", time: "18:30" })]),
     series("nr", [run(DAY, { time: "18:30" })], { route: { group: null } }),
     series("mv", [run(DAY, { time: "14:00" })]),
+    series("pp", [run(DAY, { date: null, movedFrom: DAY, state: "postponed" })]),
   ],
 }, ROUTES);
 const WIN = liveWindow({ date: DAY, time: "18:30" }, ZONE);
@@ -393,4 +394,88 @@ test("ttlCache: honours max-age, never keeps what has none, and delete answers w
   await cache.put("https://a.example.test/x", new Response("three", { headers: { "cache-control": "max-age=5" } }));
   assert.equal(await cache.delete("https://a.example.test/x"), true);
   assert.equal(await cache.delete("https://a.example.test/x"), false);
+});
+
+// ---- a failing cache ----
+const throwing = () => { throw new Error("cache is gone"); };
+const rejecting = async () => { throw new Error("cache is gone"); };
+
+test("a cache whose match and put throw is a miss: the read still answers, and one line is logged", async () => {
+  for (const op of [throwing, rejecting]) {
+    const r = rig();
+    const handler = makeHandler({ ...r.deps, storeFor: () => r.store, cache: { match: op, put: op, delete: op } });
+    await r.store.addSighting({ o: O, what: "front", miles: 1.2, at: NOW });
+    const res = await handler(read(), r.env, {});
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).front.miles, 1.2);
+    assert.deepEqual(r.logged.map((l) => [l.route, l.code]), [["/v1/live", "cache"]], "once, not once per cache call");
+  }
+});
+
+test("a cache whose put alone throws still answers the read and logs once", async () => {
+  const r = rig();
+  const handler = makeHandler({ ...r.deps, storeFor: () => r.store, cache: { match: async () => undefined, put: rejecting, delete: async () => true } });
+  const res = await handler(read(), r.env, {});
+  assert.equal(res.status, 200);
+  assert.deepEqual(r.logged.map((l) => l.code), ["cache"]);
+});
+
+test("a cache whose delete throws or rejects does not turn a post into resting: the reading is kept and one line is logged", async () => {
+  for (const op of [throwing, rejecting]) {
+    const r = rig();
+    const handler = makeHandler({ ...r.deps, storeFor: () => r.store, cache: { match: async () => undefined, put: async () => {}, delete: op } });
+    const res = await handler(sight(), r.env, {});
+    assert.equal(res.status, 201);
+    assert.equal((await r.store.sightings(O, 0)).length, 1);
+    assert.deepEqual(r.logged.map((l) => [l.route, l.code]), [["/v1/sighting", "cache"]]);
+  }
+});
+
+test("a hit that cannot be read is a miss too", async () => {
+  const r = rig();
+  const broken = { text: rejecting };
+  const handler = makeHandler({ ...r.deps, storeFor: () => r.store, cache: { match: async () => broken, put: async () => {}, delete: async () => true } });
+  assert.equal((await handler(read(), r.env, {})).status, 200);
+  assert.deepEqual(r.logged.map((l) => l.code), ["cache"]);
+});
+
+// ---- polling closes for what the data or a status says is over ----
+const pollOf = async (r, o) => (await (await r.send(read(o))).json()).poll;
+
+test("the live read's poll is closed for a run the data marks cancelled or postponed, status row or not", async () => {
+  for (const o of ["cx@2027-02-06", "pp@2027-02-06"]) {
+    const r = rig();
+    await r.store.addSighting({ o, what: "front", miles: 1, at: NOW });
+    assert.equal(await pollOf(r, o), POLL.closed, o);
+  }
+  assert.notEqual(await pollOf(rig(), O), POLL.closed, "a scheduled run in its window still polls");
+});
+
+test("a moved status is the status of the new date's key: the live read shows it, and a later ended there closes polling", async () => {
+  const at = Date.UTC(2027, 1, 7, 21, 0);
+  const r = rig({ now: at });
+  await r.store.setStatus(status("mv@2027-02-06", "moved", { newDate: "2027-02-07", at: at - 10 * MIN }));
+  const moved = await (await r.send(read("mv@2027-02-07"))).json();
+  assert.equal(moved.status.state, "moved");
+  assert.equal(moved.status.newDate, "2027-02-07");
+  assert.equal(moved.poll, POLL.busy, "a status in the last 2 hours");
+  const own = await (await r.send(read("mv@2027-02-06"))).json();
+  assert.equal(own.status.state, "moved", "the old key still has its own row");
+  r.clock.now = at + 1000;
+  await r.store.setStatus(status("mv@2027-02-07", "ended", { at: at + 1000 }));
+  r.clock.now = at + 22_000; // past the cached read
+  const ended = await (await r.send(read("mv@2027-02-07"))).json();
+  assert.equal(ended.status.state, "ended", "a row under the asked key wins");
+  assert.equal(ended.poll, POLL.closed);
+  r.clock.now = at + 23_000;
+  assert.equal((await r.send(sight({ o: "mv@2027-02-07" }))).status, 201, "intake still sees the move");
+});
+
+test("each moved key shows its own series' move, never another series' move to the same date", async () => {
+  const at = Date.UTC(2027, 1, 7, 21, 0);
+  const r = rig({ now: at });
+  await r.store.setStatus(status("night-krewe@2027-02-06", "moved", { newDate: "2027-02-07", note: "Night krewe moved." }));
+  await r.store.setStatus(status("mv@2027-02-06", "moved", { newDate: "2027-02-07", note: "Mv moved." }));
+  assert.equal((await (await r.send(read("mv@2027-02-07"))).json()).status.note, "Mv moved.");
+  assert.equal((await (await r.send(read("night-krewe@2027-02-07"))).json()).status.note, "Night krewe moved.");
 });
