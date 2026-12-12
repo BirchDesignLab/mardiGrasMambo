@@ -235,7 +235,7 @@ test("uptime: a fetch that never answers is aborted after the timeout and report
 // drift
 const NOW = Date.parse("2026-12-10T12:00:00Z");
 const minutesAgo = (n) => new Date(NOW - n * 60000).toISOString();
-function driftDeps({ table = healthy(), runs = [], head = SHA, deployEnabled = "true" } = {}) {
+function driftDeps({ table = healthy(), runs = [], ciRuns = [], head = SHA, deployEnabled = "true" } = {}) {
   const { fetch } = fakeFetch(table);
   const ghCalls = [];
   return {
@@ -245,7 +245,7 @@ function driftDeps({ table = healthy(), runs = [], head = SHA, deployEnabled = "
       site,
       now: () => NOW,
       git: (args) => (args.join(" ") === "rev-parse HEAD" ? `${head}\n` : ""),
-      gh: (args) => (ghCalls.push(args.join(" ")), JSON.stringify(runs)),
+      gh: (args) => (ghCalls.push(args.join(" ")), JSON.stringify(args.includes("ci.yml") ? ciRuns : runs)),
       env: { DEPLOY_ENABLED: deployEnabled },
     },
   };
@@ -264,7 +264,10 @@ test("drift: a stale page is drift naming the page, and gh is asked for the late
   assert.equal(result.ok, false);
   assert.match(drifting(result), /page/);
   assert.doesNotMatch(drifting(result), /backend/);
-  assert.deepEqual(ghCalls, ["run list --workflow deploy.yml --branch main --limit 1 --json status,updatedAt,headSha"]);
+  assert.deepEqual(ghCalls, [
+    "run list --workflow deploy.yml --branch main --limit 1 --json status,updatedAt,headSha",
+    "run list --workflow ci.yml --branch main --limit 1 --json status,headSha",
+  ]);
 });
 
 test("drift: a stale backend is drift naming the backend", async () => {
@@ -283,6 +286,20 @@ test("drift: not drift while a Deploy run on main is running, or finished under 
   assert.equal((await checkDrift(driftDeps({ table: behind(HEALTH), runs: recent }).deps)).ok, true);
   const old = [{ status: "completed", updatedAt: minutesAgo(21), headSha: SHA }];
   assert.equal((await checkDrift(driftDeps({ table: behind(HEALTH), runs: old }).deps)).ok, false);
+});
+
+test("drift: not drift while CI is running on main's tip, or its green Deploy awaits approval; no run at all is drift", async () => {
+  const table = behind(HEALTH);
+  const running = [{ status: "in_progress", headSha: SHA }];
+  assert.equal((await checkDrift(driftDeps({ table, ciRuns: running }).deps)).ok, true);
+  const queued = [{ status: "queued", headSha: SHA }];
+  assert.equal((await checkDrift(driftDeps({ table, ciRuns: queued }).deps)).ok, true);
+  const waiting = [{ status: "waiting", updatedAt: minutesAgo(300), headSha: SHA }];
+  const green = [{ status: "completed", headSha: SHA }];
+  assert.equal((await checkDrift(driftDeps({ table, runs: waiting, ciRuns: green }).deps)).ok, true);
+  assert.equal((await checkDrift(driftDeps({ table }).deps)).ok, false);
+  const other = [{ status: "in_progress", headSha: OLD }];
+  assert.equal((await checkDrift(driftDeps({ table, ciRuns: other }).deps)).ok, false);
 });
 
 test("drift: a live build with no commit was deployed by hand, and that is drift", async () => {
