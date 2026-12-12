@@ -39,7 +39,8 @@ export function keySql(env, now) {
   const capabilities = validCapabilities(get("KEY_CAPABILITIES").split(",").map((c) => c.trim()));
   if (capabilities === null) errors.KEY_CAPABILITIES = "A comma list of known capabilities.";
   const parsed = parseJson(get("KEY_SCOPE"));
-  const scope = parsed ? validScope(parsed.value) : null;
+  // The developer running this workflow has no maker key, so no maker scope limits it.
+  const scope = parsed ? validScope(parsed.value, {}) : null;
   if (scope === null) errors.KEY_SCOPE = "JSON: null or {} for every parade, or regions, events and organisers lists.";
   const expires = validExpires(get("KEY_EXPIRES"), now);
   if (expires === null) errors.KEY_EXPIRES = "A date, YYYY-MM-DD, from today to 400 days ahead.";

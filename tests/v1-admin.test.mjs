@@ -206,6 +206,17 @@ test("notes: marking needs notes:write and the note in reach", async () => {
   assert.deepEqual(Object.fromEntries(list.notes.map((n) => [n.id, n.status])), { [a.id]: "used", [others.id]: "set-aside" });
 });
 
+test("notes: a scoped writer gets none for the status or photo of its own note once it lies outside its scope", async () => {
+  const r = await rig();
+  const writer = await r.addKey({ capabilities: ["notes:write"], scope: { regions: ["ms-coast"] } });
+  const nola = note({ parade: "nola-krewe", region: "la-nola" });
+  await r.store.addNotes([nola], writer.id, NOW);
+  await r.store.putPhoto(nola.id, "image/jpeg", JPEG);
+  assert.deepEqual(await errorOf(await r.call("PATCH", `/v1/admin/notes/${nola.id}`, { key: writer.key, body: { status: "used" } })), [404, "none"], "status");
+  assert.deepEqual(await errorOf(await r.call("DELETE", `/v1/admin/notes/${nola.id}/photo`, { key: writer.key })), [404, "none"], "photo");
+  assert.notEqual(await r.store.photo(nola.id), null, "the photo stays");
+});
+
 test("photos: put, get and delete; the delete clears the note's photo", async () => {
   const r = await rig();
   const a = note();
@@ -276,7 +287,9 @@ test("keys: a qa key cannot make keys; a maker cannot give more than it holds; a
   const scoped = await r.addKey({ capabilities: ["keys:manage"], scope: { regions: ["ms-coast"] } });
   assert.deepEqual(await errorOf(await r.call("GET", "/v1/admin/keys", { key: scoped.key })), [403, "scope"]);
   assert.deepEqual(await errorOf(await r.call("POST", "/v1/admin/keys", { key: scoped.key, body })), [403, "scope"]);
+  assert.deepEqual(await errorOf(await r.call("POST", `/v1/admin/keys/${r.status.id}/revoke`, { key: scoped.key })), [403, "scope"], "a scoped key cannot revoke");
   assert.equal((await r.store.listKeys()).length, 5, "nothing made");
+  assert.equal((await r.store.keyByHash(await keyHash(r.status.key))).revoked ?? null, null, "nothing revoked");
 });
 
 // ---- status ----

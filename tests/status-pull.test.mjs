@@ -1,6 +1,6 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -291,7 +291,6 @@ test("pull-status needs the key and says so", async () => {
   assert.match(r.stderr, /MAMBO_ADMIN_KEY/);
 });
 
-import { spawnSync } from "node:child_process";
 function spawnScript() {
   const env = { ...process.env };
   delete env.MAMBO_ADMIN_KEY;
