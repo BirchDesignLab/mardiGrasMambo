@@ -21,7 +21,7 @@ function build(config = site, headers = read("site/_headers"), flags = {}) {
     libFiles, model: { regions: {}, events: [], notices: [], sources: {}, organisers: {} }, routeFeatures: {}, edition: config, builtIso: "2026-11-30T00:00:00.000Z", flags,
   });
 }
-const csp = (config, flags) => build(config, undefined, flags).files.get("_headers").match(/Content-Security-Policy: (.*)/)[1];
+const csp = (config) => build(config).files.get("_headers").match(/Content-Security-Policy: (.*)/)[1];
 const directive = (policy, name) => policy.split("; ").find((d) => d.startsWith(`${name} `));
 
 test("_headers is built, filled in, and never saved on the phone", () => {
@@ -146,7 +146,7 @@ test("map packs are kept a year under their hashed names; the page's other unver
 
 test("every page module at the root is asked for fresh, so a phone never runs a stale copy beside a new app.mjs", () => {
   const headers = read("site/_headers");
-  for (const name of ["app.mjs", "map.mjs", "offline.mjs", "live.mjs", "report.mjs", "status.mjs"]) {
+  for (const name of ["app.mjs", "map.mjs", "offline.mjs", "live.mjs", "location-help.mjs", "report.mjs", "status.mjs"]) {
     assert.match(headers, new RegExp(`^/${name.replace(".", "\\.")}\\r?\\n  Cache-Control: no-cache`, "m"), name);
   }
 });

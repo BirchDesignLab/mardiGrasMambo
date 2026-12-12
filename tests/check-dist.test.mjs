@@ -98,7 +98,7 @@ test("rule 5: a bot check key needs the backend address", () => {
   assert.equal(withConfig({ live: null, turnstileSiteKey: "k" }).length, 1, "no build.json: still a finding");
 });
 
-test("rule 5: an unreadable build.json is a finding, never read as no flags on", () => {
+test("rule 5: an unreadable build.json is a finding, never read as a preview build", () => {
   const found = withConfig({ live: null }, {}, "{ not json");
   assert.equal(found.length, 1);
   assert.equal(found[0].where, "build.json");

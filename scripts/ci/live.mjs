@@ -21,7 +21,7 @@
 // 10. Late sighting: tapped with no signal, sent 5 minutes later with its age; after 25 minutes not sent.
 // 11. Focus: "Send it by text" keeps the focus through a local refresh.
 // 12. Wire capture: every request the page makes to any host, checked against lib/wire.mjs.
-// 13. About: the line on screen is the privacy line for the build's flags.
+// 13. About: the line on screen is the generated privacy line.
 // 14. With the map in the build: readings and parking reach the map at once. Skipped without it.
 // Also: a scanned key link opens the admin screen and leaves the address; and the clock: a page left
 // open moves to the next day at midnight and on resume, and a newer version shows the update bar.
@@ -117,7 +117,7 @@ function wireProblem(req, { ours, fake }) {
   try { url = new URL(req.url); } catch { return `an address that does not parse: ${req.url}`; }
   if (!["http:", "https:"].includes(url.protocol)) return null;
   if (url.origin === ours) return null;
-  if (url.origin !== fake) return outsideHosts({ flags: FLAGS, botCheck: BOT_CHECK }).includes(url.origin) ? null : `${req.method} to ${url.host}, a host the wire does not list`;
+  if (url.origin !== fake) return outsideHosts({ botCheck: BOT_CHECK }).includes(url.origin) ? null : `${req.method} to ${url.host}, a host the wire does not list`;
   const matches = CALL_LIST.filter((c) => c.re.test(url.pathname));
   if (req.method === "OPTIONS") return matches.length ? null : `OPTIONS ${url.pathname}, no call of the wire`;
   const hit = matches.find((c) => c.call.method === req.method);
@@ -508,9 +508,9 @@ try {
   {
     const A = "About";
     await go("#/about", `!!document.querySelector('section.about')`);
-    const want = privacyLine({ flags: FLAGS, botCheck: BOT_CHECK });
+    const want = privacyLine({ botCheck: BOT_CHECK });
     const shown = await tab.eval(`[...document.querySelectorAll('section.about p')].map((p) => p.textContent.replace(/\\s+/g, ' ').trim()).find((t) => t.startsWith('Your position never leaves')) ?? ''`);
-    check(A, `the line equals privacyLine for flags ${flagsOn.join(", ") || "none"}`, shown === want, shown || "no line");
+    check(A, `the line equals privacyLine`, shown === want, shown || "no line");
   }
 
   // The clock: a page left open follows the day, and rechecks for a new version on resume.

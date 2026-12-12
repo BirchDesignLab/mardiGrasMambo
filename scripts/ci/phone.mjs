@@ -229,6 +229,35 @@ try {
     if (!savedSpot) problems.push("saving the spot did not work");
     if (!back) problems.push("walking away did not point back north with a distance");
 
+    // Location refused, then unavailable, then granted: the help panel shows each time, and Try again
+    // works with no reload. (No override at all reads as a position that cannot be found.)
+    const origin = BASE.slice(0, -1);
+    const panel = `document.querySelector('[data-loc-help]') && /Location is off for this page/.test(document.querySelector('[data-loc-help]').textContent)`;
+    await tab.send("Browser.setPermission", { permission: { name: "geolocation" }, setting: "denied", origin }).catch(() => {});
+    await tab.send("Page.navigate", { url: `${BASE}#/saved` });
+    await tab.send("Page.navigate", { url: `${BASE}#/parked` });
+    const deniedPanel = await tab.waitFor(panel, 8000);
+    await tab.send("Browser.setPermission", { permission: { name: "geolocation" }, setting: "granted", origin }).catch(() => {});
+    await tab.send("Emulation.setGeolocationOverride", {});
+    await tap(tab, `[data-action="locate-retry"]`, true);
+    const unavailablePanel = await tab.waitFor(panel, 8000);
+    await tab.send("Emulation.setGeolocationOverride", { ...car, latitude: car.latitude - 0.005 });
+    await tap(tab, `[data-action="locate-retry"]`, true);
+    const retried = await tab.waitFor(`!document.querySelector('[data-loc-help]') && /north/.test(document.querySelector('.parked-far')?.textContent ?? '')`, 8000);
+    await save(tab, "tools-location-help");
+    // Back from settings: refused again, then allowed, then the page comes to the foreground by itself.
+    await tab.send("Browser.setPermission", { permission: { name: "geolocation" }, setting: "denied", origin }).catch(() => {});
+    await tab.send("Page.navigate", { url: `${BASE}#/saved` });
+    await tab.send("Page.navigate", { url: `${BASE}#/parked` });
+    const deniedAgain = await tab.waitFor(panel, 8000);
+    await tab.send("Browser.setPermission", { permission: { name: "geolocation" }, setting: "granted", origin }).catch(() => {});
+    await tab.eval(`document.dispatchEvent(new Event("visibilitychange"))`);
+    const backFromSettings = await tab.waitFor(`!document.querySelector('[data-loc-help]') && /north/.test(document.querySelector('.parked-far')?.textContent ?? '')`, 8000);
+    if (!deniedAgain || !backFromSettings) problems.push("coming back to the page did not ask for the position again");
+    if (!deniedPanel) problems.push("a refused location did not show the help panel");
+    if (!unavailablePanel) problems.push("an unavailable position did not show the help panel");
+    if (!retried) problems.push("Try again did not find the position once it was allowed");
+
     problems.push(...tab.errors.map((e) => `console: ${e}`));
     results.tools = { theme, bingo, back, problems };
     await tab.close();
@@ -336,7 +365,7 @@ const md = [
   "|---|---|---|",
   `| Light and dark switch | tapped it on the list: ${t.theme ? "dark, kept after a reload, then light again" : "did not switch"} | ${verdict(t.problems.filter((p) => /switch|dark/.test(p)))} |`,
   `| Throw bingo | tapped the top row: ${t.bingo || "no bingo"}; still ticked after a reload | ${verdict(t.problems.filter((p) => /bingo/.test(p)))} |`,
-  `| Where I parked | saved the spot, then a faked walk 550 m south: ${t.back || "no direction"} | ${verdict(t.problems.filter((p) => /spot|walking/.test(p)))} |`,
+  `| Where I parked | saved the spot, then a faked walk 550 m south: ${t.back || "no direction"} | ${verdict(t.problems.filter((p) => /spot|walking|location|Try again|position/.test(p)))} |`,
   ...(t.problems.some((p) => p.startsWith("console")) ? ["", `Console errors: ${t.problems.filter((p) => p.startsWith("console")).join("; ")}`] : []),
   "",
   "### No signal",

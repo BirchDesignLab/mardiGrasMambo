@@ -4,19 +4,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { aboutView, esc } from "../lib/views.mjs";
 import { CALLS, OUTSIDE, outsideHosts, pack, privacyLine } from "../lib/wire.mjs";
-import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const config = JSON.parse(read("data/edition.json"));
-const names = readFlagList(JSON.parse(read("data/flags.json")));
 const about = (privacy) => aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 1, confirmed: 1, expected: 0 }, privacy });
 
-test("the About page shows exactly the generated line, for every flag on and every flag off", () => {
-  for (const mode of ["all", "none"]) {
-    for (const botCheck of [false, true]) {
-      const line = privacyLine({ flags: resolveFlags(names, mode), botCheck });
-      assert.ok(about(line).includes(`<p>${esc(line)}</p>`), `${mode}, bot check ${botCheck}`);
-    }
+test("the About page shows exactly the generated line, with and without the bot check", () => {
+  for (const botCheck of [false, true]) {
+    const line = privacyLine({ botCheck });
+    assert.ok(about(line).includes(`<p>${esc(line)}</p>`), `bot check ${botCheck}`);
   }
 });
 
@@ -28,9 +24,9 @@ test("the line carries the correction clause, and the bot check only with a site
   assert.match(privacyLine({ botCheck: true }), /a one-time token from the bot check/);
 });
 
-test("the page asks the wire for the line, from the flags it runs with", () => {
+test("the page asks the wire for the line, for the bot check it runs with", () => {
   const app = read("site/app.mjs");
-  assert.match(app, /privacy: privacyLine\(\{ flags: state\.flags, botCheck: Boolean\(state\.config\.turnstileSiteKey\) \}\)/);
+  assert.match(app, /privacy: privacyLine\(\{ botCheck: Boolean\(state\.config\.turnstileSiteKey\) \}\)/);
 });
 
 test("the policy and the line name the same outside hosts, each only under its condition", () => {

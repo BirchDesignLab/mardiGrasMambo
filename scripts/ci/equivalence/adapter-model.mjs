@@ -124,7 +124,7 @@ export async function snapshotFiles({ repo, model }) {
       put(FILES.seasonIcs(region.id, season), ics.seasonIcs(rows, config, { stamp: STAMP }));
       put(FILES.firstTime(region.id, season), views.firstTimerView({ posted: vm.postedByCity(data, season), year: season }));
       const counts = vm.aboutCounts ? vm.aboutCounts(rows) : aboutCountsOld(rows);
-      put(FILES.about(region.id, season), views.aboutView({ config, build: buildInfo, counts, year: season, region: regionsLib.regionById(list.regions, region.id), regions: pickable, privacy: wire ? wire.privacyLine({ flags, botCheck: Boolean(config.turnstileSiteKey) }) : undefined }));
+      put(FILES.about(region.id, season), views.aboutView({ config, build: buildInfo, counts, year: season, region: regionsLib.regionById(list.regions, region.id), regions: pickable, privacy: wire ? wire.privacyLine({ botCheck: Boolean(config.turnstileSiteKey) }) : undefined }));
     }
 
     // The route card and window sign pages, for the newest season; the sign stands at the route's start.
