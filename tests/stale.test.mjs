@@ -1,0 +1,65 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { STALE_DAYS, newestChecked, staleLine, oldestFirst } from "../lib/stale.mjs";
+import { run, series } from "./fixtures/build.mjs";
+
+const at = (id, ...checked) => series({ id, seasons: { 2027: { runs: checked.map((c, i) => run({ date: `2027-02-0${i + 1}`, checked: c })) } } });
+const open = { inSeason: () => true };
+
+test("a region is stale after two weeks", () => {
+  assert.equal(STALE_DAYS, 14);
+});
+
+test("newestChecked: the newest checked among the written runs of the season", () => {
+  const events = [at("a", "2026-11-20", "2026-12-01"), at("b", "2026-11-25")];
+  assert.equal(newestChecked(events, "2027"), "2026-12-01");
+});
+
+test("newestChecked: computed runs and other seasons carry nothing, so none is null", () => {
+  const computedOnly = series({ id: "c", seasons: {} });
+  const other = series({ id: "d", seasons: { 2026: { runs: [run({ checked: "2026-01-05" })] } } });
+  assert.equal(newestChecked([computedOnly, other], "2027"), null);
+  assert.equal(newestChecked([], "2027"), null);
+  assert.equal(newestChecked([computedOnly, at("a", "2026-11-20")], "2027"), "2026-11-20");
+});
+
+test("staleLine: says when the newest checked date is older than the limit", () => {
+  assert.equal(staleLine("2026-11-23", "2026-12-12", open), "Dates in this region were last checked Nov 23, 19 days ago. Check the source on the day.");
+  assert.equal(staleLine("2026-12-01", "2026-12-16", open), "Dates in this region were last checked Dec 1, 15 days ago. Check the source on the day.");
+});
+
+test("staleLine: nothing at the limit or newer, with nothing to go on, or out of season", () => {
+  assert.equal(staleLine("2026-12-01", "2026-12-15", open), null);
+  assert.equal(staleLine("2026-12-14", "2026-12-15", open), null);
+  assert.equal(staleLine(null, "2026-12-15", open), null);
+  assert.equal(staleLine("2026-11-23", "2026-12-12", { inSeason: () => false }), null);
+});
+
+test("staleLine: the season decides when no answer is given", () => {
+  assert.match(staleLine("2026-11-23", "2026-12-12"), /^Dates in this region were last checked Nov 23, 19 days ago/);
+  assert.equal(staleLine("2027-01-01", "2027-02-09"), "Dates in this region were last checked Jan 1, 39 days ago. Check the source on the day.");
+  assert.equal(staleLine("2027-01-01", "2027-02-10"), null);
+  assert.equal(staleLine("2026-06-01", "2026-11-30"), null);
+});
+
+test("staleLine: plain words, no dash and no clock time", () => {
+  const line = staleLine("2026-11-23", "2026-12-12", open);
+  assert.doesNotMatch(line, /\u2014|\u2013|\d:\d\d|\bcancel/i);
+});
+
+test("oldestFirst: each series past the limit, oldest first, ties by id", () => {
+  const events = [
+    at("c", "2026-11-23"), at("a", "2026-11-23"), at("old", "2026-11-01", "2026-11-10"), at("fresh", "2026-12-10"),
+    at("edge", "2026-11-28"), series({ id: "none", seasons: {} }),
+  ];
+  assert.deepEqual(oldestFirst(events, "2027", "2026-12-12"), [
+    { id: "old", checked: "2026-11-10", days: 32 },
+    { id: "a", checked: "2026-11-23", days: 19 },
+    { id: "c", checked: "2026-11-23", days: 19 },
+  ]);
+});
+
+test("oldestFirst: a series is judged by its newest written run in that season only", () => {
+  const events = [series({ id: "x", seasons: { 2026: { runs: [run({ checked: "2026-01-01" })] }, 2027: { runs: [run({ checked: "2026-12-10" })] } } })];
+  assert.deepEqual(oldestFirst(events, "2027", "2026-12-12"), []);
+});

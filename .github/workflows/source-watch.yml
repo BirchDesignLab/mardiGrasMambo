@@ -1,12 +1,20 @@
-# The source watcher, once a week: reads every source page in the data and keeps one issue
-# (label source-watch) up to date with what changed, which dates and times differ from the data,
-# and which pages could not be read. The last run's reading rides in a hidden comment in the issue
-# body, so nothing is cached or committed. Uses the built-in token only.
+# The source watcher, every day: reads every source page in the data and keeps one issue (label
+# source-watch) up to date with what changed, which dates and times differ from the data, and which
+# pages could not be read. The last run's reading rides in a hidden comment in the issue body.
+# In season (December 1 to Fat Tuesday) it also writes data/watch.json, a note for each parade in
+# the next 14 days whose source page changed, and when the notes change puts them on the branch
+# bot/source-watch and opens one pull request to main, or updates the one already open. Out of
+# season it runs only on Mondays and opens nothing. Never pushes to main, never merges.
+# Logic: scripts/watch-sources.mjs.
+#
+# As with the Season data workflow: a pull request opened with the built-in token does not start
+# other workflows, so close and reopen it to run CI; and the repository setting "Allow GitHub
+# Actions to create and approve pull requests" must be on, or the step that opens it fails.
 name: Source watch
 
 on:
   schedule:
-    - cron: "17 13 * * 1"
+    - cron: "17 13 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -21,16 +29,48 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: read
+      contents: write
+      pull-requests: write
       issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Read the pages and update the issue
+      # The issue's reading moves on daily, so notes not yet merged live only on the open pull request's branch.
+      - name: Read the notes waiting in the open pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          number=$(gh pr list --head bot/source-watch --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            git fetch --no-tags --depth=1 origin bot/source-watch
+            git show FETCH_HEAD:data/watch.json > "$RUNNER_TEMP/source-watch-pending.json"
+          fi
+      - name: Read the pages, update the issue and the notes
+        id: run
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/watch-sources.mjs --github
+        run: node scripts/watch-sources.mjs --daily --github --body "$RUNNER_TEMP/source-watch-body.md" --notes "$RUNNER_TEMP/source-watch-pending.json"
+      - name: Push the branch and open or update the pull request
+        if: steps.run.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BODY: ${{ runner.temp }}/source-watch-body.md
+        run: |
+          set -euo pipefail
+          today=$(date -u +%F)
+          bot="github-actions[bot]"
+          git config user.name "$bot"
+          git config user.email "41898282+${bot}@users.noreply.github.com"
+          git checkout -B bot/source-watch
+          git add data/watch.json
+          git commit -m "Source watch notes, $today" -m "Made by the Source watch workflow: a note for each parade in the next 14 days whose source page changed."
+          git push --force origin bot/source-watch
+          number=$(gh pr list --head bot/source-watch --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "Source watch notes, $today" --body-file "$BODY"
+          else
+            gh pr create --base main --head bot/source-watch --title "Source watch notes, $today" --body-file "$BODY"
+          fi

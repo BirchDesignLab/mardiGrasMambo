@@ -2,6 +2,7 @@
 // ready the season is, and what a change does to the data. No file or network access here.
 import { addDays, weekdayOf } from "../../lib/calendars/dates.mjs";
 import { seasonsOf, writtenRuns } from "../../lib/occurrences.mjs";
+import { STALE_DAYS } from "../../lib/stale.mjs";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -129,6 +130,14 @@ export function dataDiff(before, after, beforeRoutes = [], afterRoutes = []) {
   }
   for (const g of oldR.keys()) if (!newR.has(g)) out.push(`Removed traced route \`${g}\``);
   return out;
+}
+
+// The warning for parades checked longest ago, from oldestFirst (lib/stale.mjs); [] when none.
+export function staleWarning(list, names, limit = 40) {
+  if (!list.length) return [];
+  const line = (s) => `> - **${names.get(s.id) ?? s.id}**: checked ${s.checked}, ${s.days} days ago`;
+  return [`### Checked more than ${STALE_DAYS} days ago`, "", "> [!WARNING]", `> ${list.length} ${list.length === 1 ? "parade was" : "parades were"} last checked more than ${STALE_DAYS} days ago, oldest first.`, ">",
+    ...list.slice(0, limit).map(line), ...(list.length > limit ? [`> - and ${list.length - limit} more`] : []), ""];
 }
 
 // The days from one ISO date to another.

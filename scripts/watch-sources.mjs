@@ -7,15 +7,28 @@
 //   node scripts/watch-sources.mjs [--year 2027] [--no-save]
 //     Prints the report as Markdown. The last run's reading is kept in .cache/source-watch/.
 //   node scripts/watch-sources.mjs --github
-//     What the weekly workflow runs: keeps one issue (label source-watch) up to date, with the last
-//     run's reading in a hidden comment in its body. Needs GITHUB_TOKEN and GITHUB_REPOSITORY.
+//     Keeps one issue (label source-watch) up to date, with the last run's reading in a hidden
+//     comment in its body. Needs GITHUB_TOKEN and GITHUB_REPOSITORY.
+//   node scripts/watch-sources.mjs --daily [--github] [--today 2027-02-01] [--body <file>] [--notes <file>] [--dry-run]
+//     What the daily workflow runs. Out of season (lib/source-health.mjs inSeason) it does nothing
+//     but on a Monday, when it runs the watch as above. In season it runs the watch, keeps the
+//     reading (the issue, or the local file), and writes data/watch.json from the notes
+//     (lib/source-watch.mjs watchNotes); the pull request's body is printed and written to --body.
+//     --notes names the open pull request's data/watch.json, whose notes the run builds on and is
+//     compared with in place of main's; a missing or unreadable file falls back to main's.
+//     Prints `changed=true` or `changed=false` last (whether the notes changed) and writes it to
+//     GITHUB_OUTPUT; the workflow opens or updates the pull request. --dry-run writes nothing: no
+//     data/watch.json, no reading kept, no issue written.
 //
-// Pages are read one at a time, with a timeout each. Commits nothing; changes no data.
+// Pages are read one at a time, with a timeout each. Commits nothing; only --daily writes a data file.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { weekdayOf } from "../lib/calendars/dates.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
+import { formatJson } from "../lib/format-data.mjs";
 import { upcomingSeason } from "../lib/occurrences.mjs";
-import { buildRun, reportMarkdown, changeComment, readSnapshot, normaliseText, hashText } from "../lib/source-watch.mjs";
+import { inSeason } from "../lib/source-health.mjs";
+import { buildRun, reportMarkdown, changeComment, readSnapshot, normaliseText, hashText, watchNotes, watchBody, baseNotes } from "../lib/source-watch.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -25,13 +38,19 @@ const value = (name) => {
 };
 
 const data = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
-const today = new Date().toISOString().slice(0, 10);
+const today = value("--today") ?? new Date().toISOString().slice(0, 10);
+if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) {
+  console.error(`bad day: ${JSON.stringify(today)} (use YYYY-MM-DD)`);
+  process.exit(1);
+}
 const yearArg = value("--year");
 if (yearArg !== undefined && !/^\d{4}$/.test(yearArg)) {
   console.error(`bad year: ${JSON.stringify(yearArg)} (use four digits, for example 2027)`);
   process.exit(1);
 }
 const season = yearArg ?? upcomingSeason(today, "carnival");
+const github = flag("--github");
+const dryRun = flag("--dry-run");
 
 const USER_AGENT = "MardiGrasMambo-source-watch/1 (+https://github.com/BirchDesignLab/mardiGrasMambo)";
 const TIMEOUT_MS = 25000;
@@ -91,15 +110,17 @@ async function gh(path, { method = "GET", body } = {}) {
   return res.status === 204 ? null : res.json();
 }
 
-async function runGithub() {
+async function readIssue() {
   if (!process.env.GITHUB_TOKEN || !process.env.GITHUB_REPOSITORY) {
     console.error("--github needs GITHUB_TOKEN and GITHUB_REPOSITORY");
     process.exit(1);
   }
   const open = (await gh(`/issues?labels=${LABEL}&state=open&per_page=10`)) ?? [];
   const issue = open.filter((i) => !i.pull_request).sort((a, b) => a.number - b.number)[0] ?? null;
-  const previous = issue ? readSnapshot(issue.body) : null;
-  const run = buildRun(data, season, await readAll(), previous);
+  return { issue, previous: issue ? readSnapshot(issue.body) : null };
+}
+
+async function keepIssue(issue, run) {
   const body = reportMarkdown(run, { today, withSnapshot: true });
   let number;
   if (issue) {
@@ -107,7 +128,7 @@ async function runGithub() {
     number = issue.number;
   } else {
     if (!(await gh(`/labels/${LABEL}`))) {
-      await gh("/labels", { method: "POST", body: { name: LABEL, color: "c5def5", description: "The weekly source watcher's report" } });
+      await gh("/labels", { method: "POST", body: { name: LABEL, color: "c5def5", description: "The source watcher's report" } });
     }
     number = (await gh("/issues", { method: "POST", body: { title: TITLE, body, labels: [LABEL] } })).number;
   }
@@ -117,25 +138,82 @@ async function runGithub() {
   console.log(`issue #${number} ${issue ? "updated" : "opened"}${comment ? ", change comment posted" : ""}`);
 }
 
+async function runGithub() {
+  const { issue, previous } = await readIssue();
+  await keepIssue(issue, buildRun(data, season, await readAll(), previous));
+}
+
 // ---------------------------------------------------------------- local mode
 
-async function runLocal() {
-  const dir = new URL("../.cache/source-watch/", import.meta.url);
-  const file = new URL("snapshot.json", dir);
-  let previous = null;
-  if (existsSync(file)) {
-    try {
-      previous = JSON.parse(readFileSync(file, "utf8"));
-    } catch {
-      previous = null;
-    }
-  }
-  const run = buildRun(data, season, await readAll(), previous);
-  process.stdout.write(reportMarkdown(run, { today }));
-  if (!flag("--no-save")) {
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(file, JSON.stringify(run.snapshot, null, 1) + "\n");
+const SNAPSHOT_DIR = new URL("../.cache/source-watch/", import.meta.url);
+const SNAPSHOT_FILE = new URL("snapshot.json", SNAPSHOT_DIR);
+
+function readLocalSnapshot() {
+  if (!existsSync(SNAPSHOT_FILE)) return null;
+  try {
+    return JSON.parse(readFileSync(SNAPSHOT_FILE, "utf8"));
+  } catch {
+    return null;
   }
 }
 
-await (flag("--github") ? runGithub() : runLocal());
+function keepLocalSnapshot(run) {
+  if (flag("--no-save")) return;
+  mkdirSync(SNAPSHOT_DIR, { recursive: true });
+  writeFileSync(SNAPSHOT_FILE, JSON.stringify(run.snapshot, null, 1) + "\n");
+}
+
+async function runLocal() {
+  const run = buildRun(data, season, await readAll(), readLocalSnapshot());
+  process.stdout.write(reportMarkdown(run, { today }));
+  keepLocalSnapshot(run);
+}
+
+// ---------------------------------------------------------------- daily mode
+
+const WATCH_FILE = new URL("../data/watch.json", import.meta.url);
+
+function readPending() {
+  const path = value("--notes");
+  if (!path || !existsSync(path)) return null;
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function sayChanged(changed) {
+  console.log(`changed=${changed}${dryRun ? " (dry run: nothing written)" : ""}`);
+  if (process.env.GITHUB_OUTPUT && !dryRun) appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
+}
+
+async function runDaily() {
+  if (!inSeason(today)) {
+    const monday = weekdayOf(today) === "mon";
+    if (monday && !dryRun) await (github ? runGithub() : runLocal());
+    else console.log(`${today} is out of season${monday ? "" : " and not a Monday"}: no watch run, no notes.`);
+    return sayChanged(false);
+  }
+  const { issue, previous } = github ? await readIssue() : { issue: null, previous: readLocalSnapshot() };
+  const pages = await readAll();
+  const run = buildRun(data, season, pages, previous);
+  if (!dryRun) await (github ? keepIssue(issue, run) : keepLocalSnapshot(run));
+  const base = baseNotes(JSON.parse(readFileSync(WATCH_FILE, "utf8")), readPending());
+  const notes = watchNotes({ snapshot: previous, run, events: data.events, today, pages, notes: base });
+  // Only the notes count: a new `generated` alone opens no pull request.
+  const changed = JSON.stringify(notes) !== JSON.stringify(base);
+  const body = watchBody(notes, { data, today });
+  if (value("--body")) writeFileSync(value("--body"), body);
+  if (changed) {
+    const text = formatJson({ version: 1, generated: new Date().toISOString(), notes });
+    if (!dryRun) writeFileSync(WATCH_FILE, text);
+    console.log(`data/watch.json${dryRun ? ", as it would be written" : ""}:\n${text}`);
+  } else {
+    console.log("The notes did not change.\n");
+  }
+  console.log(`Pull request body:\n${body}`);
+  sayChanged(changed);
+}
+
+await (flag("--daily") ? runDaily() : github ? runGithub() : runLocal());

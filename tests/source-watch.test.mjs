@@ -14,6 +14,9 @@ import {
   sourceParades,
   sourceSeason,
   formatTime,
+  watchNotes,
+  watchBody,
+  baseNotes,
 } from "../lib/source-watch.mjs";
 
 const realData = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
@@ -278,4 +281,137 @@ test("sourceParades: sources of every written run, a retirement and the notices 
   };
   const cites = sourceParades(model);
   assert.deepEqual(Object.fromEntries([...cites].map(([k, v]) => [k, [...v]])), { s1: ["a"], s2: ["a"], s3: ["b"], s4: ["b"] });
+});
+
+// The rain-out watch. Today is Sat, Jan 30, 2027; the window runs to Sat, Feb 13.
+const W_TODAY = "2027-01-30";
+const watchData = {
+  sources: {
+    near: { name: "Near page", kind: "organiser", url: "https://example.org/near" },
+    far: { name: "Far page", kind: "organiser", url: "https://example.org/far" },
+    gone: { name: "Gone page", kind: "organiser", url: "https://example.org/gone" },
+    nobody: { name: "Nobody's page", kind: "news", url: "https://example.org/nobody" },
+  },
+  organisers: {},
+  notices: [],
+  events: [
+    series("neptune", "Krewe of Neptune", { seasons: { 2027: { runs: [written("2027-02-06", "18:00", ["near"])] } } }),
+    series("gemini", "Krewe of Gemini", { seasons: { 2027: { runs: [written("2027-02-20", "13:00", ["far"])] } } }),
+    series("early", "Krewe of Early", { seasons: { 2027: { runs: [written("2027-01-23", "13:00", ["gone"])] } } }),
+  ],
+};
+const watchPages = (nearText = "Krewe of Neptune rolls Feb 6.") => ({
+  near: { ok: true, kind: "text", text: nearText },
+  far: { ok: true, kind: "text", text: "Krewe of Gemini rolls Feb 20." },
+  gone: { ok: true, kind: "text", text: "Krewe of Early rolled." },
+  nobody: { ok: true, kind: "text", text: "Nothing here." },
+});
+// The snapshot a run is compared with: every page as it reads now, except the ones named, which read otherwise before.
+const before = (pages, altered = []) => {
+  const run = buildRun(watchData, "2027", pages, null);
+  for (const id of altered) run.snapshot.sources[id] = { ...run.snapshot.sources[id], hash: "0000000000000000" };
+  return run.snapshot;
+};
+const watch = ({ altered, nearText, notes, today = W_TODAY } = {}) => {
+  const pages = watchPages(nearText);
+  const snapshot = before(pages, altered);
+  const run = buildRun(watchData, "2027", pages, snapshot);
+  return watchNotes({ snapshot, run, events: watchData.events, today, pages, notes });
+};
+
+test("watchNotes: a note for a parade in the next 14 days whose source page changed", () => {
+  assert.deepEqual(watch({ altered: ["near"] }), [
+    { key: "neptune@2027-02-06", source: "near", url: "https://example.org/near", changed: W_TODAY, words: "changed" },
+  ]);
+});
+
+test("watchNotes: none for an unchanged page, a parade outside the 14 days, or a page no upcoming parade cites", () => {
+  assert.deepEqual(watch(), []);
+  assert.deepEqual(watch({ altered: ["far", "nobody", "gone"] }), []);
+});
+
+test("watchNotes: no note on the first reading, with nothing to compare", () => {
+  const pages = watchPages();
+  const run = buildRun(watchData, "2027", pages, null);
+  assert.deepEqual(watchNotes({ snapshot: null, run, events: watchData.events, today: W_TODAY, pages }), []);
+});
+
+test("watchNotes: cancel only when the name and a cancel word sit within 300 characters", () => {
+  const words = (nearText) => watch({ altered: ["near"], nearText })[0].words;
+  assert.equal(words("Krewe of Neptune is cancelled this year."), "cancel");
+  assert.equal(words("Neptune: postponed to a later date."), "cancel");
+  assert.equal(words("Krewe of Neptune will be rescheduled."), "cancel");
+  assert.equal(words(`Krewe of Neptune rolls Feb 6.${" x".repeat(200)} Another parade is cancelled.`), "changed");
+  assert.equal(words("The Gemini parade is cancelled. Neptune rolls Feb 6."), "cancel", "a word close to the name counts, whatever it is about");
+  assert.equal(words("Everything is cancelled."), "changed");
+});
+
+test("watchNotes: a kept note whose page has not changed again keeps its date; a new change moves it", () => {
+  const old = { key: "neptune@2027-02-06", source: "near", url: "https://example.org/near", changed: "2027-01-28", words: "cancel" };
+  assert.deepEqual(watch({ notes: [old] }), [old]);
+  assert.deepEqual(watch({ altered: ["near"], notes: [old] }), [{ ...old, changed: W_TODAY, words: "changed" }]);
+});
+
+test("baseNotes: the open pull request's notes win over main's; without one, main's", () => {
+  const pending = { key: "neptune@2027-02-06", source: "near", url: "https://example.org/near", changed: "2027-01-28", words: "changed" };
+  const main = { version: 1, generated: null, notes: [] };
+  assert.deepEqual(baseNotes(main, { version: 1, generated: "2027-01-28T13:20:00.000Z", notes: [pending] }), [pending]);
+  assert.deepEqual(baseNotes(main, null), []);
+  assert.deepEqual(baseNotes(main, { notes: "broken" }), []);
+});
+
+test("watchNotes: a note waiting in the unmerged pull request survives a day its page did not change, when another page did", () => {
+  const two = { ...watchData, events: [
+    ...watchData.events,
+    series("other", "Other Parade", { seasons: { 2027: { runs: [written("2027-02-03", "18:00", ["nobody"])] } } }),
+  ] };
+  const pending = { key: "neptune@2027-02-06", source: "near", url: "https://example.org/near", changed: "2027-01-28", words: "changed" };
+  const pages = watchPages();
+  const snapshot = buildRun(two, "2027", pages, null).snapshot;
+  snapshot.sources.nobody = { ...snapshot.sources.nobody, hash: "0" };
+  const run = buildRun(two, "2027", pages, snapshot);
+  const main = { version: 1, generated: null, notes: [] };
+  const open = { version: 1, generated: "2027-01-28T13:20:00.000Z", notes: [pending] };
+  const notes = watchNotes({ snapshot, run, events: two.events, today: W_TODAY, pages, notes: baseNotes(main, open) });
+  assert.deepEqual(notes.map((n) => `${n.key} ${n.source} ${n.changed}`), [`neptune@2027-02-06 near 2027-01-28`, `other@2027-02-03 nobody ${W_TODAY}`]);
+});
+
+test("watchNotes: a note for a date already past is dropped", () => {
+  const old = { key: "neptune@2027-02-06", source: "near", url: "https://example.org/near", changed: "2027-02-01", words: "changed" };
+  assert.deepEqual(watch({ notes: [old], today: "2027-02-07" }), []);
+  const past = { key: "early@2027-01-23", source: "gone", url: "https://example.org/gone", changed: "2027-01-20", words: "changed" };
+  assert.deepEqual(watch({ notes: [past] }), []);
+});
+
+test("watchNotes: notes come sorted by key, then source", () => {
+  const two = { ...watchData, events: [
+    series("zeta", "Zeta Parade", { seasons: { 2027: { runs: [written("2027-02-01", "18:00", ["near", "far"])] } } }),
+    series("alpha", "Alpha Parade", { seasons: { 2027: { runs: [written("2027-02-02", "18:00", ["near"])] } } }),
+  ] };
+  const pages = watchPages();
+  const snapshot = buildRun(two, "2027", pages, null).snapshot;
+  snapshot.sources.near = { ...snapshot.sources.near, hash: "0" };
+  snapshot.sources.far = { ...snapshot.sources.far, hash: "0" };
+  const notes = watchNotes({ snapshot, run: buildRun(two, "2027", pages, snapshot), events: two.events, today: W_TODAY, pages });
+  assert.deepEqual(notes.map((n) => `${n.key} ${n.source}`), ["alpha@2027-02-02 near", "zeta@2027-02-01 far", "zeta@2027-02-01 near"]);
+});
+
+test("watchBody: each note with its parade, date and source link; never that a parade is cancelled", () => {
+  const notes = [
+    { key: "neptune@2027-02-06", source: "near", url: "https://example.org/near", changed: W_TODAY, words: "cancel" },
+    { key: "gemini@2027-02-20", source: "far", url: "https://example.org/far", changed: "2027-01-29", words: "changed" },
+  ];
+  const body = watchBody(notes, { data: watchData, today: W_TODAY });
+  assert.match(body, /^# Source watch notes, 2027-01-30$/m);
+  assert.match(body, /^- Krewe of Neptune, Sat Feb 6 2027: \[Near page\]\(https:\/\/example\.org\/near\) changed on Sat Jan 30 2027 and now mentions a cancellation or a new date\.$/m);
+  assert.match(body, /^- Krewe of Gemini, Sat Feb 20 2027: \[Far page\]\(https:\/\/example\.org\/far\) changed on Fri Jan 29 2027\.$/m);
+  assert.match(body, /close and reopen/);
+  assert.doesNotMatch(body.replace("never says a parade is cancelled", ""), /cancelled/);
+  assert.ok(!body.includes(EM_DASH));
+  assert.match(watchBody([], { data: watchData, today: W_TODAY }), /No parade in the next 14 days has a source page that changed/);
+});
+
+test("watchBody: brackets in an address do not break the link", () => {
+  const notes = [{ key: "neptune@2027-02-06", source: "near", url: "https://example.org/a_(b)", changed: W_TODAY, words: "changed" }];
+  assert.match(watchBody(notes, { data: watchData, today: W_TODAY }), /\]\(https:\/\/example\.org\/a_%28b%29\) changed/);
 });
