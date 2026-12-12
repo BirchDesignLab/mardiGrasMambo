@@ -35,7 +35,7 @@
 // ids) to GITHUB_OUTPUT too; a red health leaves the exit code alone, the workflow's last step
 // fails the run. Exits 1 when the data checker refuses the result. A source that cannot be read
 // is reported in the body and the run carries on.
-import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -50,7 +50,7 @@ import { checkData } from "../lib/check-data.mjs";
 import { flat, readModel, writeModel } from "../lib/data-files.mjs";
 import { currentSeason } from "../lib/occurrences.mjs";
 import { appendLedger, ledgerText } from "../lib/runs-edit.mjs";
-import { buildWorkerRules } from "../lib/worker-data.mjs";
+import { RULES_FILE, rulesStale, rulesText as rulesFor, writeRules } from "../lib/rules-file.mjs";
 import { keepSeasonsFrom, dataChanges, confirmedCount, newParadeCandidates, prBody, shouldOpen, MONTHLY_REFRESH } from "../lib/season-pr.mjs";
 import { echoEnded, echoSources, echoTimes, markEchoes } from "../lib/echo.mjs";
 import { findHealthIssue, healthOf, healthMarkdown, healthSnapshot, isHealthSnapshot, keepHealthIssue, loud, writeHealthSnapshot } from "../lib/source-health.mjs";
@@ -67,7 +67,6 @@ const fail = (msg) => {
 };
 
 const BY = "season-data-pr";
-const RULES = "worker/src/rules.json";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const readText = (p) => readFileSync(p, "utf8");
 
@@ -178,19 +177,15 @@ const seeded = seedParades({ model: before, results, seed: table, aliases, read 
 const candidates = newParadeCandidates({ unmatched: outcome.unmatched, seeded, seededData: seeded.model, projected: SOURCES.filter((s) => s.projected).map((s) => s.id), index: buildIndex(data, aliases), regionOf: Object.fromEntries(results.map((r) => [r.id, r.region])) });
 
 const after = outcome.changes.length ? outcome.model : before;
-// Line ends do not count: a Windows checkout may hold CRLF where the writers write LF.
-const same = (a, b) => a.replace(/\r\n/g, "\n") === b.replace(/\r\n/g, "\n");
-const routeFiles = Object.fromEntries(readdirSync(join(root, "data/routes")).filter((n) => n.endsWith(".geojson"))
-  .map((n) => [n.slice(0, -".geojson".length), JSON.parse(readText(join(root, "data/routes", n)))]));
-const rulesText = `${JSON.stringify(buildWorkerRules(flat(after), routeFiles), null, 2)}\n`;
-const rulesChanged = !same(rulesText, readText(join(root, RULES)));
+const rulesText = rulesFor(root, flat(after));
+const rulesChanged = rulesStale(root, rulesText);
 
 // Writes the result under `dir` (the scratch copy, then the checkout); returns the paths changed.
 function write(dir) {
   const changed = writeModel(dir, after);
   if (rulesChanged) {
-    writeFileSync(join(dir, RULES), rulesText);
-    changed.push(RULES);
+    writeRules(dir, rulesText);
+    changed.push(RULES_FILE);
   }
   for (const [season, lines] of Object.entries(outcome.lines)) {
     appendLedger(dir, season, lines);
@@ -225,7 +220,7 @@ if (open) {
     rmSync(scratch, { recursive: true, force: true });
     cpSync(join(root, "data"), join(scratch, "data"), { recursive: true });
     mkdirSync(join(scratch, "worker/src"), { recursive: true });
-    cpSync(join(root, RULES), join(scratch, RULES));
+    cpSync(join(root, RULES_FILE), join(scratch, RULES_FILE));
     changed = write(scratch);
     const checked = spawnSync(process.execPath, [join(root, "scripts/check-data.mjs"), "--root", scratch], { encoding: "utf8" });
     if (checked.status !== 0) throw new Error(`npm run check failed:\n${checked.stdout}${checked.stderr}`);

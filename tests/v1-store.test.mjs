@@ -213,18 +213,20 @@ for (const { name, skip, make } of BACKINGS) {
     assert.deepEqual(await store.holdsFor([O], 0), []);
   });
 
-  t("reports are stored, listed oldest first since a time up to a limit, and deleted by id", async ({ store }) => {
+  t("reports are stored, listed newest first up to a limit from an offset, and deleted by id", async ({ store }) => {
     const r = (id, received, extra = {}) => ({ id, event: "os-night", kind: "wrong-time", text: "it is at 7", source: "", received, ...extra });
     await store.addReport(r("r2", 200));
     await store.addReport(r("r1", 100, { source: "https://example.test/a" }));
     await store.addReport(r("r3", 300));
-    assert.deepEqual((await store.reports()).map((x) => x.id), ["r1", "r2", "r3"]);
-    assert.deepEqual((await store.reports({ since: 200 })).map((x) => x.id), ["r2", "r3"]);
-    assert.deepEqual((await store.reports({ limit: 1 })).map((x) => x.id), ["r1"]);
-    assert.deepEqual((await store.reports())[0], r("r1", 100, { source: "https://example.test/a" }));
+    await store.addReport(r("r4", 300));
+    assert.deepEqual((await store.reports()).map((x) => x.id), ["r4", "r3", "r2", "r1"], "the same time: the later id first");
+    assert.deepEqual((await store.reports({ limit: 2 })).map((x) => x.id), ["r4", "r3"]);
+    assert.deepEqual((await store.reports({ limit: 2, offset: 2 })).map((x) => x.id), ["r2", "r1"]);
+    assert.deepEqual((await store.reports({ offset: 4 })).map((x) => x.id), []);
+    assert.deepEqual((await store.reports()).at(-1), r("r1", 100, { source: "https://example.test/a" }));
     assert.equal(await store.deleteReport("r2"), true);
     assert.equal(await store.deleteReport("r2"), false);
-    assert.deepEqual((await store.reports()).map((x) => x.id), ["r1", "r3"]);
+    assert.deepEqual((await store.reports()).map((x) => x.id), ["r4", "r3", "r1"]);
   });
 
   t("keys: stored by hash with their capabilities and scope, listed without the hash, revoked once", async ({ store }) => {
@@ -289,7 +291,7 @@ for (const { name, skip, make } of BACKINGS) {
     await store.setHold({ target: "kept", kinds: "all", until: 1001, note: "", keyId: "k1", at: 1 });
     for (const received of [299, 300, 301]) await store.addReport({ id: `r${received}`, event: "os-night", kind: "wrong-time", text: "t", source: "", received });
     await store.purge({ readingsBefore: 100, statusBefore: 200, countsBefore: "2027-01-02", reportsBefore: 300, now: 1000 });
-    assert.deepEqual((await store.reports()).map((r) => r.received), [300, 301], "an unread report is kept at its cut and deleted when older");
+    assert.deepEqual((await store.reports()).map((r) => r.received), [301, 300], "an unread report is kept at its cut and deleted when older");
     assert.deepEqual((await store.sightings(O, 0)).map((r) => r.at), [101, 100]);
     assert.deepEqual((await store.parking(O, 0)).map((r) => r.at), [101, 100]);
     assert.deepEqual((await store.statusesSince(0)).map((s) => s.at), [200]);

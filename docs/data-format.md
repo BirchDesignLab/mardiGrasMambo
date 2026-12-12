@@ -108,7 +108,7 @@ Every file the table marks as hand-edited or script-written, from `data/edition.
 | `tagline` | One line, shown on the page and in its description. |
 | `origin` | The page's public address, `https://` with no path. Share links, calendar files, the window sign's code and route cards use it. The go-live check (`scripts/check-dist.mjs`) fails while it is `null`. |
 | `live` | The backend's address (sightings and parking reports), `https://` with no path. `null` hides the send buttons and sends and fetches nothing; your own sightings and text links still work. |
-| `corrections` | The report worker's address. `null` hides the "Something wrong?" form. |
+| `corrections` | Kept as `null`; nothing reads it. Corrections go to the backend at `live` (`POST /v1/report`), and the "Something wrong?" form shows while the `reports` flag is on and `live` is set. |
 | `turnstileSiteKey` | The bot check's site key, or `null` for no bot check. |
 | `timeZone` | An IANA zone name. Calendar files need its rules in `lib/ics.mjs`; the sun side assumes US Central time (see [how-it-works.md](how-it-works.md#use-it-for-another-region)). |
 | `storagePrefix` | What the page's saved settings are named after: lowercase letters, digits and dashes, ending in a dash. |
@@ -328,7 +328,7 @@ A publisher marked `"projected": true` lays dates out from usual days: its pages
 
 ## Krewe cards and places open during the parade
 
-Both come in through the page's forms ("Is this your krewe? Send its card", "Open on the route? Add your business"). They arrive in the reports inbox labeled `submission`. Nothing shows until someone checks the link and copies the entry in by hand, into the region's `submitted.json`. Give each its own source of kind `krewe` or `business`, pointing at the link that was checked. The file and both lists are optional.
+Both come in through the page's forms ("Is this your krewe? Send its card", "Open on the route? Add your business"). They arrive with the corrections, in the admin screen's Reports section, under their own kind. Nothing shows until someone checks the link and copies the entry in by hand, into the region's `submitted.json`. Give each its own source of kind `krewe` or `business`, pointing at the link that was checked. The file and both lists are optional.
 
 ```json
 {

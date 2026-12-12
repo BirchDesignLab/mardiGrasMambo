@@ -191,3 +191,12 @@ test("the worker takes a correction at /v1/report and rests when no database is 
   assert.equal(res.status, 503);
   assert.equal(await errorOf(res), "resting");
 });
+
+test("a submission and a correction both land at /v1/report, each under its own kind; a submission without its link is refused", async () => {
+  const r = rig();
+  assert.equal((await r.send(post({ event: "gcca", kind: "krewe-card", text: "Theme: Under the sea", source: "https://example.org/k" }))).status, 201);
+  assert.equal((await r.send(post({ event: "gcca", kind: "route", text: "The turn is wrong." }))).status, 201);
+  assert.equal((await r.send(post({ event: "gcca", kind: "open-place", text: "Name: A shop", source: "" }))).status, 400);
+  assert.deepEqual((await r.store.reports()).map((x) => x.kind).sort(), ["krewe-card", "route"]);
+  assert.equal(r.fetched.length, 0);
+});

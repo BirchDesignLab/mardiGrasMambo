@@ -9,15 +9,15 @@
 //   The key needs live:status. The backend address defaults to `live` in data/edition.json.
 //   --kind and --publisher fill a new source's two fields that a status cannot give; a page already
 //   in the sources is reused. --checked defaults to today in the edition's time zone.
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { flat, readModel, writeModel } from "../../lib/data-files.mjs";
 import { today } from "../../lib/occurrences.mjs";
 import { appendLedger } from "../../lib/runs-edit.mjs";
 import { planPull } from "../../lib/status-pull.mjs";
-import { buildWorkerRules } from "../../lib/worker-data.mjs";
+import { RULES_FILE, updateRules } from "../../lib/rules-file.mjs";
 
 const usage = "usage: MAMBO_ADMIN_KEY=<key> node scripts/admin/pull-status.mjs [--since YYYY-MM-DD] [--apply] [--kind <kind> --publisher <id>] [--api <address>]";
 const fail = (message) => {
@@ -86,16 +86,6 @@ for (const [season, lines] of Object.entries(plan.lines)) {
   if (lines.length) written.push(`data/ledger/${season}.jsonl`);
 }
 // The backend bundles the written runs, so its slice is rebuilt with them.
-const routesDir = join(root, "data", "routes");
-const routeFiles = existsSync(routesDir)
-  ? Object.fromEntries(readdirSync(routesDir).filter((n) => n.endsWith(".geojson")).map((n) => [n.slice(0, -".geojson".length), JSON.parse(readFileSync(join(routesDir, n), "utf8"))]))
-  : {};
-const rulesPath = join(root, "worker", "src", "rules.json");
-const rulesText = `${JSON.stringify(buildWorkerRules(flat(plan.after), routeFiles), null, 2)}\n`;
-if (!existsSync(rulesPath) || readFileSync(rulesPath, "utf8").replaceAll("\r\n", "\n") !== rulesText) {
-  mkdirSync(dirname(rulesPath), { recursive: true });
-  writeFileSync(rulesPath, rulesText);
-  written.push("worker/src/rules.json");
-}
+if (updateRules(root, flat(plan.after))) written.push(RULES_FILE);
 console.log(written.length ? `Wrote ${written.join(", ")}.` : "Nothing changed: the data already says this.");
 console.log("Nothing is committed. Next: npm run check, then open a branch and a pull request with these changes.");

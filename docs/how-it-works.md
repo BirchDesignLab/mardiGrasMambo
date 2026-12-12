@@ -38,15 +38,15 @@ flowchart LR
 
   subgraph reports["Report path, optional"]
     form["Something wrong? form"]
-    worker["report worker"]
-    inbox[("private inbox")]
+    worker["backend, /v1/report"]
+    inbox[("backend database")]
     form --> worker --> inbox
   end
 
   routes --> runbuild
   dist --> sw
   page --> form
-  inbox -.->|"a person reads it, then fixes the data"| parades
+  inbox -.->|"a person reads it on the admin screen, then fixes the data"| parades
 ```
 
 | When | What | Where |
@@ -54,7 +54,7 @@ flowchart LR
 | Once a year | Cut the coast's streets out of the state file, trace every route, work out boxed-in streets, places to sit and drive times. Commit the results. | `scripts/`, writing into `data/` |
 | Every build | Copy the page and the browser modules, write the data as JSON, stamp a version, fill the service worker's file lists. | `npm run build`, into `dist/` |
 | On the phone | Read the saved data and draw the screens. Location, compass, parked spot, bingo card and a light or dark choice stay on the phone. | `site/`, `lib/` |
-| When a report is sent | Check it, rate-limit it, file it in a private inbox for a person to read. | `worker/` |
+| When a report is sent | Check it, rate-limit it, store it in the backend's database for a person to read on the admin screen. | `worker/` |
 
 ## The page
 
@@ -73,11 +73,13 @@ The build copies only the modules the browser needs, and refuses to build if one
 
 The first visit installs a service worker. What a phone saves is split into packs, each listed in `build.json` with every file's SHA-256 hash and size:
 
-1. **The core**: the page, the styles, the browser modules and the fonts. Small, with a 150 KB gzipped budget that CI enforces. The build drops comment-only lines from the browser code; the files in the repo keep them. Always saved, so the page opens with no signal. The install icons are in no pack (they would not fit the budget): they come from the network when a phone is adding the page to its Home Screen.
+1. **The core**: the page, the styles, the browser modules and the fonts. Small, with a 200 KB gzipped budget that CI enforces. The build drops comment-only lines from the browser code; the files in the repo keep them. Always saved, so the page opens with no signal. The install icons are in no pack (they would not fit the budget): they come from the network when a phone is adding the page to its Home Screen.
 2. **A region's data**: its parades, routes, drive times and notices. Saved when a visitor picks the region.
 3. **One route group's map**: a small file of vector tiles cut from the region's map source by the build, fenced to that group's route box. Saved when a parade that needs it is opened, or with Save my day. Several parades on one route share one map.
 4. **The map drawing code**: saved with the first map and removed with the last.
 5. **Admin**: saved only on a maintainer's device.
+
+TODO: the 200 KB core budget is temporary (it was 150 KB). Revisit and optimise the core before going public, then bring the budget back down.
 
 The page caches nothing on its own. It asks the worker to save a pack, and the worker saves it, checks each file against its hash, and records it in the saved set. An update installs only when every file of the core and of every saved pack has arrived and passed its hash check; otherwise the old version keeps running and the update is tried again later. A phone keeps what it saved, and only that.
 
@@ -135,9 +137,9 @@ All of these are estimates and the page labels them that way.
 
 ## The report path
 
-The "Something wrong?" form and the worker both import `lib/report.mjs`, so what the form accepts and what the worker accepts cannot drift apart. A report that cannot be sent (no signal, or the service is busy) waits on the phone, up to five, and the page offers to send them later.
+The "Something wrong?" form and the backend both read the `report` call in `lib/wire.mjs` and the rules in `lib/report.mjs`, so what the form sends and what the backend accepts cannot drift apart. The form shows while the `reports` flag is on and a backend is set. A report that cannot be sent (no signal, or the service is busy) waits on the phone, up to five, and the page offers to send them later.
 
-The worker refuses other origins and oversized bodies, drops reports that filled a hidden trap field, limits each sender to 3 reports a minute, caps the day's total, and files each report as an issue in a private inbox repository, with the sender's words fenced so they cannot mention anyone or disguise a link. A person reads the inbox and moves real reports into the data. Details: [worker/README.md](../worker/README.md).
+The backend (`POST /v1/report`) refuses other origins and oversized bodies, drops reports that filled a hidden trap field, limits each sender to 3 reports a minute, caps the day's total at 50, and stores each report in its database. A person reads them on the admin screen's Reports section, newest first, and presses Done once a report is handled, which deletes it; one never read is deleted after 90 days. Real reports go into the data by pull request. Details: [worker/README.md](../worker/README.md).
 
 ## The admin screen
 

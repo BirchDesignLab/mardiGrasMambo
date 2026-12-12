@@ -432,6 +432,24 @@ test("reports: listed and closed with reports:read, by an unscoped key only", as
   assert.deepEqual(await errorOf(await r.call("DELETE", `/v1/admin/reports/${id}`, { key: r.status.key })), [404, "none"]);
 });
 
+test("reports: newest first, 200 a page; ?page=2 is the next 200; a page that is not a whole number from 1 is invalid", async () => {
+  const r = await rig();
+  for (let i = 0; i < 201; i++) {
+    await r.store.addReport({ id: String(i).padStart(32, "0"), event: "night-krewe", kind: "route", text: `report ${i}`, source: "", received: NOW - (201 - i) * MIN });
+  }
+  const first = await answer(await r.call("GET", "/v1/admin/reports", { key: r.status.key }));
+  assert.equal(first.reports.length, 200);
+  assert.equal(first.reports[0].text, "report 200", "newest first");
+  assert.equal(first.reports.at(-1).text, "report 1");
+  assert.deepEqual((await answer(await r.call("GET", "/v1/admin/reports?page=1", { key: r.status.key }))).reports, first.reports);
+  const second = await answer(await r.call("GET", "/v1/admin/reports?page=2", { key: r.status.key }));
+  assert.deepEqual(second.reports.map((x) => x.text), ["report 0"]);
+  assert.deepEqual((await answer(await r.call("GET", "/v1/admin/reports?page=3", { key: r.status.key }))).reports, []);
+  for (const bad of ["0", "-1", "1.5", "x"]) {
+    assert.deepEqual(await errorOf(await r.call("GET", `/v1/admin/reports?page=${bad}`, { key: r.status.key })), [400, "invalid"], bad);
+  }
+});
+
 // ---- counts ----
 test("counts: today's for any valid key, or a given day's", async () => {
   const r = await rig();

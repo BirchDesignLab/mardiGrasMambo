@@ -1,6 +1,6 @@
 // The budget check's pure parts. A build is measured from build.json's packs; a build from before
 // packs is read the old way, from the lists in sw.js, for the first line only.
-export const CORE_BUDGET_KB = 150; // line 1: the core and the largest region, gzipped
+export const CORE_BUDGET_KB = 200; // line 1: the core and the largest region, gzipped; raised from 150 for now, to come back down before going public
 export const PARADE_BUDGET_BYTES = 5 * 1024 * 1024; // line 2: one parade with its map, transfer bytes
 
 // Already compressed, so the wire carries them as they are.

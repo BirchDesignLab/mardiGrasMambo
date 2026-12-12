@@ -7,7 +7,6 @@ import { model, series, source } from "./fixtures/build.mjs";
 import { kreweCardInfo, placesInfo } from "../lib/view-model.mjs";
 import { fixView } from "../lib/live-views.mjs";
 import { validate as wireValidate } from "../lib/wire.mjs";
-import { handleReport } from "../worker/src/handle.mjs";
 import { frozenModel } from "./fixtures/model.mjs";
 
 const frozen = frozenModel();
@@ -59,27 +58,6 @@ test("a submission and a correction are both a call the wire accepts, so the pag
   assert.equal(validateReport(body).ok, true);
   assert.equal(wireValidate("report", { body }).ok, true);
   assert.equal(wireValidate("report", { body: { ...body, kind: "open-place" } }).ok, true);
-});
-
-test("worker: a submission is labeled apart from a report, and needs its link", async () => {
-  const ORIGIN = "https://parade.example.test";
-  const sent = [];
-  const env = {
-    ALLOWED_ORIGIN: ORIGIN, INBOX_REPO: "owner/inbox", DAILY_CAP: "50", GITHUB_TOKEN: "not-a-token",
-    SENDER_LIMIT: { limit: async () => ({ success: true }) },
-    COUNTS: { get: async () => null, put: async () => {} },
-  };
-  const fetchFn = async (url, init) => { sent.push(JSON.parse(init.body)); return new Response("{}", { status: 201 }); };
-  const post = (body) => handleReport(new Request("https://worker.example.test/", {
-    method: "POST", headers: { origin: ORIGIN, "content-type": "application/json" }, body: JSON.stringify(body),
-  }), env, { fetch: fetchFn });
-  assert.equal((await post({ parade: "gcca", kind: "krewe-card", text: "Theme: Under the sea", source: "https://example.org/k" })).status, 201);
-  assert.deepEqual(sent[0].labels, ["submission", "krewe-card"]);
-  assert.equal(sent[0].title, "gcca: A card from the krewe");
-  assert.equal((await post({ parade: "gcca", kind: "route", text: "The turn is wrong." })).status, 201);
-  assert.deepEqual(sent[1].labels, ["report"]);
-  assert.equal((await post({ parade: "gcca", kind: "open-place", text: "Name: A shop", source: "" })).status, 400);
-  assert.equal(sent.length, 2);
 });
 
 const withSubmitted = (over = {}) => {

@@ -15,6 +15,8 @@ const JSON_MAX = 64 * 1024;
 const ID = /^[a-f0-9]{32}$/;
 const HOUR_MS = 3_600_000;
 const NOTES_PAGE = 200;
+// Newest first, this many a page: the screen reads the newest, a later page reaches older ones.
+const REPORTS_PAGE = 200;
 const NOTES_PAGE_MAX = 500;
 
 const decoded = (raw) => {
@@ -267,7 +269,8 @@ const ROUTES = {
   // A report names a parade only in the visitor's words until it is read, so it is never in a scope.
   async "admin.reports.list"(c) {
     if (!c.allowed("reports:read")) return c.refuse("reports:read");
-    return c.ok({ reports: await c.store.reports() });
+    const page = c.query.page ?? 1;
+    return c.ok({ reports: await c.store.reports({ limit: REPORTS_PAGE, offset: (page - 1) * REPORTS_PAGE }) });
   },
 
   async "admin.reports.done"(c) {

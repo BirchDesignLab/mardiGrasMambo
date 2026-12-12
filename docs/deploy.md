@@ -8,13 +8,13 @@ The page is at mardigrasmambo.app and the backend at api.mardigrasmambo.app, bot
 
 On every merge to `main`, the Deploy workflow (`.github/workflows/deploy.yml`) builds the site once, with the map sources fetched and checked by hash, and runs the tests, the data check and the go-live check over the build. A preflight (`scripts/deploy/preflight.mjs`) checks that the build is a production build of that commit: every flag off, no preview, any map pack it carries matching its hash, and, once deploys are on, every map pack the build lists present. The offline drill then loads the build in headless Chrome, saves a parade, switches the server off, restarts the browser and reopens it.
 
-Then, if deploys are on, it applies the database migrations, deploys the backend, deploys the page, and smoke-tests both live addresses (`scripts/deploy/smoke.mjs`): the live page's `/build.json` names the merged commit, the backend's `/health` answers with the same commit, one live read works, and the page sends its security headers. The backend goes before the page: it must already serve the page phones saved days ago, and the new page then meets a backend that knows it.
+Then, if deploys are on, it applies the database migrations, deploys the backend, deploys the page, and smoke-tests both live addresses (`scripts/deploy/smoke.mjs`): the live page's `/build.json` names the merged commit, the backend's `/v1/health` answers with the same commit and a database that answers, one live read (`/v1/live`, a parade's occurrence today or the next one) works and is answered again from the edge cache two seconds later, and the page sends its security headers. After an automatic rollback to a backend from before `/v1`, the smoke test checks that backend's `/health` instead and skips the live read. The backend goes before the page: it must already serve the page phones saved days ago, and the new page then meets a backend that knows it.
 
 If anything fails after the live versions are noted, each Worker the run changed goes back to its noted version, the smoke test runs again, and one issue labelled `deploy-failed` says which step failed and whether the rollback passed. Migrations are not undone: they only add. One run goes at a time; a newer merge waits for the one before it.
 
 Started by hand (Actions, Deploy, Run workflow), the same workflow deploys `main` again (action `deploy`) or rolls both Workers back to the deployment before the current one (action `rollback`).
 
-Every 30 minutes the Watch live workflow checks that the page, its `/build.json` and the backend's `/health` answer (`uptime`), and that both run the commit at the head of `main` (`drift`). Each keeps one issue, closed again when the check passes.
+Every 30 minutes the Watch live workflow checks that the page, its `/build.json` and the backend's `/v1/health` answer (`uptime`), and that both run the commit at the head of `main` (`drift`). Each keeps one issue, closed again when the check passes.
 
 The deploy tool is Wrangler 4.173.1, pinned with a lockfile in `tools/deploy/` and run through `node scripts/deploy/wrangler.mjs <args>`. The workflows install it with `npm ci --prefix tools/deploy --ignore-scripts`. The page and the repository root have no dependencies.
 
@@ -83,7 +83,7 @@ Migrations are numbered files in `worker/migrations/` (`0001_init.sql` is the sc
 
 The Deploy workflow applies them with `d1 migrations apply DB --remote --force` before the backend deploys. To add one, write the next numbered file and run `node scripts/deploy/migrations-check.mjs`, which needs no account. CI's "Database migrations" check runs the same.
 
-The backend's deploy config is `worker/wrangler.jsonc` with placeholders where the ids go; `node scripts/deploy/worker-config.mjs` writes the filled-in copy, `worker/wrangler.local.jsonc` (ignored by git), from the `CLOUDFLARE_D1_DATABASE_ID` and `CLOUDFLARE_KV_NAMESPACE_ID` secrets.
+The backend's deploy config is `worker/wrangler.jsonc` with placeholders where the ids go; `node scripts/deploy/worker-config.mjs` writes the filled-in copy, `worker/wrangler.local.jsonc` (ignored by git), from the `CLOUDFLARE_D1_DATABASE_ID` secret.
 
 ## The page's headers
 
@@ -101,7 +101,7 @@ Done:
 
 Still to do:
 
-- `CLOUDFLARE_KV_NAMESPACE_ID` in `production` (the backend still binds a key-value namespace).
+- Delete the `CLOUDFLARE_KV_NAMESPACE_ID` secret, if it was ever set: the backend binds no key-value namespace and the deploy no longer asks for it. The rehearsal's own secrets check (`.github/workflows/rehearse.yml`) still names it, so delete it once that check no longer does.
 - The account's workers.dev subdomain, with previews on (previews and the rehearsal use it).
 - A `preview` environment with a narrower token (Workers scripts and account settings only, no zone, no database) and `CLOUDFLARE_ACCOUNT_ID`.
 - After the map release and the rehearsal: the repository variables `DEPLOY_ENABLED` (`true`) and `LIVE_PAUSED` (`false`).

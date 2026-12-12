@@ -5,15 +5,16 @@
 //
 // Usage: node scripts/serve-fake-backend.mjs [port] [page origin]
 //   default port 8787, default page origin http://localhost:4174
-// Then set "corrections" to http://127.0.0.1:8787/v1/report and "live" to http://127.0.0.1:8787 in
-// dist/data/edition.json (not in data/edition.json) and open a parade page.
+// Then set "live" to http://127.0.0.1:8787 in dist/data/edition.json (not in data/edition.json) and
+// open a parade page. The corrections form posts there too, with the reports flag on.
 // To act broken: GET /mode/down (no store bound), /mode/busy (the sender limits trip), /mode/resting
 // (every store call throws), /mode/ok.
 // Sightings are only taken on a parade's own date; GET /day/<YYYY-MM-DD> pretends it is noon that day
 // in Central time, GET /day/<YYYY-MM-DD>T<HH:MM> a given local time. The pretend clock keeps ticking,
-// so fading can be watched. GET /day/off goes back to the real clock.
-// The admin routes run too: an owner key for this run only (every capability, no scope, good for 30
-// days) is printed at start. Paste it at #/admin.
+// so fading can be watched. GET /day/off goes back to the real clock. A mode or day switch empties the
+// edge cache, so the next read answers for the new mode or time at once.
+// The admin routes run too: an owner key for this run only (every capability, no scope, good for a
+// year, so a pretend day in the coming season still finds it valid) is printed at start. Paste it at #/admin.
 import { createServer } from "node:http";
 import { makeHandler } from "../worker/src/v1/index.mjs";
 import { memoryStore } from "../worker/src/v1/store.mjs";
@@ -71,13 +72,14 @@ const ownerKey = newKey();
 const ownerHash = await keyHash(ownerKey);
 await store.addKey({
   id: newId(), hash: ownerHash, name: "this machine", label: "volunteer", capabilities: CAPABILITIES, scope: {},
-  expires: Date.now() + 30 * DAY_MS, made: Date.now(), madeBy: null,
+  expires: Date.now() + 366 * DAY_MS, made: Date.now(), madeBy: null,
 });
 
 createServer(async (req, res) => {
   const parts = (req.url ?? "").split("/");
   if (req.method === "GET" && parts[1] === "mode" && MODES.includes(parts[2])) {
     mode = parts[2];
+    cached.clear();
     res.end(`mode ${mode}\n`);
     return;
   }
@@ -85,6 +87,7 @@ createServer(async (req, res) => {
   if (req.method === "GET" && parts[1] === "day" && (parts[2] === "off" || day)) {
     const at = day ? Date.parse(`${day[1]}T${day[2] ?? "12:00"}:00-06:00`) : NaN;
     pretend = Number.isFinite(at) ? { label: `${day[1]} ${day[2] ?? "12:00"}`, offset: at - Date.now() } : null;
+    cached.clear();
     res.end(`day ${pretend?.label ?? "real clock"}\n`);
     return;
   }

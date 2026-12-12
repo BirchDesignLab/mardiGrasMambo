@@ -34,7 +34,7 @@ Every call, field and error is declared once in [`lib/wire.mjs`](../lib/wire.mjs
 | `POST /v1/admin/status`, `DELETE /v1/admin/status/<o>`, `GET /v1/admin/status?since=` | `live:status` | Post, clear and list same-day statuses. |
 | `POST /v1/admin/sighting` | `live:post` | A reading that shows as trusted. |
 | `POST /v1/admin/hold`, `DELETE /v1/admin/hold/<target>`, `POST /v1/admin/clear` | `live:hide` | Pause readings for one occurrence or all of them; delete one occurrence's readings. |
-| `GET /v1/admin/reports`, `DELETE /v1/admin/reports/<id>` | `reports:read` | Read corrections, and close one once handled. |
+| `GET /v1/admin/reports?page=`, `DELETE /v1/admin/reports/<id>` | `reports:read` | Read corrections, newest first, 200 a page (`page` from 1), and close one once handled. |
 | `GET /v1/admin/counts?day=` | any key | The day's counters, for the caps. |
 
 The three public reads need no `Origin` (the answer is the same for everyone, and the rate-limit rule below guards the quota). The posts need the page's origin. A browser must come from `ALLOWED_ORIGIN` for the admin routes too; a script sends no origin and relies on its key. A body must be JSON and small (a sighting or parking report at most 1 KB). Every answer that is not a cached read carries `Cache-Control: no-store`. CORS allows `ALLOWED_ORIGIN` only, and a preflight is cached for two hours.

@@ -282,7 +282,7 @@ async function loadKeys() {
   }
 }
 
-// The backend answers its oldest reports first and in pages of this many; the screen sorts what it got.
+// The backend answers its newest reports first and in pages of this many; the screen shows the first page.
 const REPORTS_PAGE = 200;
 
 // What the Reports panel shows for the backend's reply: { html } for a list, { words } for a refusal.

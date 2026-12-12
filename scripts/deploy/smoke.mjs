@@ -1,15 +1,19 @@
 // Smoke-tests the live page and backend after a deploy or a rollback.
 // Usage: node scripts/deploy/smoke.mjs --page <origin> --api <origin> --commit <sha or empty>
-//          [--parade <id>] [--tries 12] [--wait 10]
+//          [--parade <series id>] [--tries 12] [--wait 10]
 // Failures exit 1; warnings do not. The commit checks are retried, since a new version takes a moment
-// to reach every edge. Writes ci-out/report-smoke.md and appends it to GITHUB_STEP_SUMMARY when set.
+// to reach every edge. The live read asks for the parade's occurrence today or the next one, found in
+// worker/src/rules.json. Writes ci-out/report-smoke.md and appends it to GITHUB_STEP_SUMMARY when set.
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { nextRun } from "../../lib/occurrences.mjs";
 
 const TIMEOUT_MS = 15000;
 const NO_CACHE = { "cache-control": "no-cache" };
+const CACHE_GAP_MS = 2000;
+const OLDER = "an older backend, without /v1";
 
 export function checkBuild(json, commit) {
   if (!commit || json?.commit === commit) return null;
@@ -31,13 +35,45 @@ export function checkHeaders(headers) {
 }
 
 export function checkHealth(json, commit) {
+  if (json?.ok !== true || json.db !== true) return `/v1/health is not { ok: true, db: true }: ${JSON.stringify(json ?? null)}`;
+  if (commit && json.commit !== commit) return `/v1/health commit is ${json.commit ?? "none"}, expected ${commit}`;
+  return null;
+}
+
+// The backend before /v1, which an automatic rollback can put back.
+export function checkLegacyHealth(json, commit) {
   if (json?.ok !== true) return `/health is not { ok: true }: ${JSON.stringify(json ?? null)}`;
   if (commit && json.commit !== commit) return `/health commit is ${json.commit ?? "none"}, expected ${commit}`;
   return null;
 }
 
-export function checkRead(status, json) {
-  return status === 200 && json?.ok === true ? null : `/sightings answered ${status}: ${JSON.stringify(json ?? null)}`;
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const nullOr = (test) => (v) => v === null || test(v);
+const LIVE_SHAPE = {
+  v: (v) => v === 1,
+  o: (v) => typeof v === "string",
+  poll: Number.isFinite,
+  at: Number.isFinite,
+  front: nullOr(isObject),
+  end: nullOr(isObject),
+  parking: nullOr(Array.isArray),
+  rest: nullOr((v) => typeof v === "string"),
+  status: nullOr(isObject),
+};
+
+export function checkLive(status, json) {
+  if (status !== 200 || json?.ok !== true) return `/v1/live answered ${status}: ${JSON.stringify(json ?? null)}`;
+  for (const [field, good] of Object.entries(LIVE_SHAPE)) {
+    if (!good(json[field])) return `/v1/live reply has a bad ${field}: ${JSON.stringify(json[field] ?? null)}`;
+  }
+  return null;
+}
+
+// The occurrence key of `id` (a series or a former id) today or next, from the worker's rules; null when none.
+export function occurrenceFor(rules, id, now) {
+  const current = Object.hasOwn(rules.was ?? {}, id) ? rules.was[id] : id;
+  if (!Object.hasOwn(rules.events ?? {}, current)) return null;
+  return nextRun(rules.events[current], now, rules.timeZone)?.key ?? null;
 }
 
 // Warning. response: a plain http request made with redirect: "manual". host: the host that was asked (URL.host);
@@ -54,8 +90,9 @@ export function checkHsts(headers) {
   return headers.get("strict-transport-security") ? null : "no Strict-Transport-Security header";
 }
 
-// Returns { ok, lines }: one line per check, "ok", "FAIL", "warn" or "skip".
-export async function runSmoke({ page, api, commit, parade, tries = 12, wait = 10, fetch = globalThis.fetch, sleep, log = console.log }) {
+// Returns { ok, lines }: one line per check, "ok", "FAIL", "warn" or "skip". `occurrence` is the key the
+// live read asks for, or null when the parade has none today or ahead.
+export async function runSmoke({ page, api, commit, occurrence, tries = 12, wait = 10, fetch = globalThis.fetch, sleep, log = console.log }) {
   const lines = [];
   let ok = true;
   const say = (line) => { lines.push(line); log(line); };
@@ -69,11 +106,12 @@ export async function runSmoke({ page, api, commit, parade, tries = 12, wait = 1
     if (problem) onProblem(label, problem);
     else say(`ok   ${label}`);
   };
-  const retried = async (label, fn) => {
+  // `passed` names the check in its ok line, when that differs from `label`.
+  const retried = async (label, fn, passed = () => label) => {
     let problem;
     for (let i = 1; i <= tries; i++) {
       problem = await attempt(fn);
-      if (!problem) return say(`ok   ${label}`);
+      if (!problem) return say(`ok   ${passed()}`);
       if (i < tries) await sleep(wait * 1000);
     }
     fail(label, `${problem} (after ${tries} tries)`);
@@ -95,19 +133,49 @@ export async function runSmoke({ page, api, commit, parade, tries = 12, wait = 1
     pageHeaders = res.headers;
     return res.ok ? checkHeaders(res.headers) : `/ answered ${res.status}`;
   });
-  await retried("backend /health", async () => {
-    const res = await get(`${api}/health`, { headers: NO_CACHE });
+  let older = false;
+  await retried("backend /v1/health", async () => {
+    let res = await get(`${api}/v1/health`, { headers: NO_CACHE });
+    older = res.status === 404;
+    if (older) res = await get(`${api}/health`, { headers: NO_CACHE });
     apiHeaders = res.headers;
-    return checkHealth(await body(res), commit);
-  });
-  await once("backend /sightings read", async () => {
-    const res = await get(`${api}/sightings?parade=${encodeURIComponent(parade)}`, { headers: { origin: page } });
-    return checkRead(res.status, await body(res));
-  });
+    return (older ? checkLegacyHealth : checkHealth)(await body(res), commit);
+  }, () => (older ? `backend /health (${OLDER})` : "backend /v1/health"));
+  if (older) {
+    say(`skip backend /v1/live read: ${OLDER}`);
+    say(`skip backend /v1/live edge cache: ${OLDER}`);
+  } else {
+    const read = async () => {
+      const res = await get(`${api}/v1/live?o=${encodeURIComponent(occurrence)}`, { headers: { origin: page } });
+      const json = await body(res);
+      return { problem: checkLive(res.status, json), at: json?.at };
+    };
+    let first = null;
+    if (occurrence) {
+      await once("backend /v1/live read", async () => {
+        first = await read();
+        return first.problem;
+      });
+    } else {
+      warn("backend /v1/live read", "no occurrence of the parade today or ahead to read");
+    }
+    if (!first || first.problem) {
+      say("skip backend /v1/live edge cache: the first read failed");
+    } else {
+      // A workers.dev backend (the rehearsal) has no edge cache, so a miss there is only a warning.
+      const onMiss = new URL(api).hostname.endsWith(".workers.dev") ? warn : fail;
+      await once("backend /v1/live edge cache", async () => {
+        await sleep(CACHE_GAP_MS);
+        const second = await read();
+        if (second.problem) return second.problem;
+        return second.at === first.at ? null : `two reads ${CACHE_GAP_MS / 1000} s apart gave at ${first.at} and ${second.at}; the edge cache is not answering`;
+      }, onMiss);
+    }
+  }
   await once("page http:// redirects to https://", async () => checkHttps(await get(`${plainHttp(page)}/`, { redirect: "manual" }), new URL(page).host), warn);
   await once("page Strict-Transport-Security", () => (pageHeaders ? checkHsts(pageHeaders) : "no answer from /"), warn);
-  await once("backend http:// redirects to https://", async () => checkHttps(await get(`${plainHttp(api)}/health`, { redirect: "manual" }), new URL(api).host), warn);
-  await once("backend Strict-Transport-Security", () => (apiHeaders ? checkHsts(apiHeaders) : "no answer from /health"), warn);
+  await once("backend http:// redirects to https://", async () => checkHttps(await get(`${plainHttp(api)}/v1/health`, { redirect: "manual" }), new URL(api).host), warn);
+  await once("backend Strict-Transport-Security", () => (apiHeaders ? checkHsts(apiHeaders) : "no answer from /v1/health"), warn);
   return { ok, lines };
 }
 
@@ -157,6 +225,7 @@ function whole(value, flag, min, what) {
 export async function main(argv, {
   fetch = globalThis.fetch,
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  now = Date.now,
   env = process.env,
   cwd = process.cwd(),
   log = console.log,
@@ -180,7 +249,9 @@ export async function main(argv, {
     const tries = whole(values.tries, "--tries", 1, "a whole number of at least 1");
     const wait = whole(values.wait, "--wait", 0, "a whole number of seconds");
     const parade = values.parade ?? defaultParade(join(cwd, "dist"));
-    const result = await runSmoke({ page, api, commit: values.commit, parade, tries, wait, fetch, sleep, log });
+    const rules = JSON.parse(readFileSync(join(cwd, "worker", "src", "rules.json"), "utf8"));
+    const occurrence = occurrenceFor(rules, parade, now());
+    const result = await runSmoke({ page, api, commit: values.commit, occurrence, tries, wait, fetch, sleep, log });
     const report = smokeReport({ ...result, page, api, commit: values.commit });
     mkdirSync(join(cwd, "ci-out"), { recursive: true });
     writeFileSync(join(cwd, "ci-out", "report-smoke.md"), report);

@@ -94,7 +94,7 @@ export function memoryStore() {
     async holdsFor(targets, now) { return [...holds.values()].filter((h) => targets.includes(h.target) && h.until > now).map((h) => ({ ...h })); },
 
     async addReport(r) { reports.push({ id: r.id, event: r.event, kind: r.kind, text: r.text, source: r.source ?? "", received: r.received }); },
-    async reports({ since = 0, limit = 200 } = {}) { return reports.filter((r) => r.received >= since).sort(byWhen).slice(0, limit).map((r) => ({ ...r })); },
+    async reports({ limit = 200, offset = 0 } = {}) { return [...reports].sort(byWhen).reverse().slice(offset, offset + limit).map((r) => ({ ...r })); },
     async deleteReport(id) {
       const i = reports.findIndex((r) => r.id === id);
       if (i >= 0) reports.splice(i, 1);
@@ -218,8 +218,8 @@ export function d1Store(db) {
     async addReport(r) {
       await run("INSERT INTO reports (id, event, kind, text, source, received) VALUES (?, ?, ?, ?, ?, ?)", r.id, r.event, r.kind, r.text, r.source ?? "", r.received);
     },
-    async reports({ since = 0, limit = 200 } = {}) {
-      return (await all("SELECT id, event, kind, text, source, received FROM reports WHERE received >= ? ORDER BY received, id LIMIT ?", since, limit)).map(reportOut);
+    async reports({ limit = 200, offset = 0 } = {}) {
+      return (await all("SELECT id, event, kind, text, source, received FROM reports ORDER BY received DESC, id DESC LIMIT ? OFFSET ?", limit, offset)).map(reportOut);
     },
     async deleteReport(id) { return changed(await run("DELETE FROM reports WHERE id = ?", id)); },
 

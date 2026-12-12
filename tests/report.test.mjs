@@ -26,7 +26,7 @@ test("a good report", () => {
   const r = validateReport(good);
   assert.equal(r.ok, true);
   assert.deepEqual(r.errors, {});
-  assert.deepEqual(r.report, { event: "os-night", parade: "os-night", kind: "route", text: "The turn is wrong.", source: "", trapped: false, token: "t" });
+  assert.deepEqual(r.report, { event: "os-night", kind: "route", text: "The turn is wrong.", source: "", trapped: false, token: "t" });
 });
 
 test("event and kind", () => {

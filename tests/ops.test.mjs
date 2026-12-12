@@ -116,7 +116,7 @@ const SHA = "a".repeat(40);
 const OLD = "b".repeat(40);
 const PAGE = "https://mardigrasmambo.app/";
 const BUILD = "https://mardigrasmambo.app/build.json";
-const HEALTH = "https://api.mardigrasmambo.app/health";
+const HEALTH = "https://api.mardigrasmambo.app/v1/health";
 
 function reply(status, body) {
   return {

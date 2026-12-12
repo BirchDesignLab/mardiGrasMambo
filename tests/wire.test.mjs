@@ -33,7 +33,7 @@ const GOOD = {
   "admin.hold.set": { body: { target: "*", kinds: "all", hours: 3 } },
   "admin.hold.clear": {},
   "admin.clear": { body: { o: O } },
-  "admin.reports.list": {},
+  "admin.reports.list": { query: { page: "2" } },
   "admin.reports.done": {},
   "admin.counts": { query: { day: "2027-02-06" } },
 };

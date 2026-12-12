@@ -224,20 +224,20 @@ test("admin screen: key form first", () => {
 });
 
 test("admin screen: sections appear only for a key that can use them", () => {
-  const COUNTS = "Today's counts";
-  assert.deepEqual(headings(screen(ME())), ["New note", "Waiting to send", "Notes", "Live", "Reports", "Device keys", "This device", COUNTS]);
-  assert.deepEqual(headings(screen(ME({ capabilities: PRESETS.qa }))), ["New note", "Waiting to send", "Sent from this key", COUNTS]);
-  assert.deepEqual(headings(screen(ME({ capabilities: PRESETS.status }))), ["Live", "Reports", COUNTS]);
-  assert.deepEqual(headings(screen(ME({ capabilities: ["notes:read"] }))), ["Notes", COUNTS]);
-  assert.deepEqual(headings(screen(ME({ capabilities: ["notes:read", "notes:write"] }))), ["New note", "Waiting to send", "Notes", COUNTS]);
-  assert.deepEqual(headings(screen(ME({ capabilities: ["live:hide"] }))), ["Live", COUNTS]);
-  assert.deepEqual(headings(screen(ME({ capabilities: ["live:post"] }))), [COUNTS], "a trusted sighting has no section here");
-  assert.deepEqual(headings(screen(ME({ capabilities: ["keys:manage"] }))), ["Device keys", COUNTS]);
+  const TALLY = "Today's counts";
+  assert.deepEqual(headings(screen(ME())), ["New note", "Waiting to send", "Notes", "Live", "Reports", "Device keys", "This device", TALLY]);
+  assert.deepEqual(headings(screen(ME({ capabilities: PRESETS.qa }))), ["New note", "Waiting to send", "Sent from this key", TALLY]);
+  assert.deepEqual(headings(screen(ME({ capabilities: PRESETS.status }))), ["Live", "Reports", TALLY]);
+  assert.deepEqual(headings(screen(ME({ capabilities: ["notes:read"] }))), ["Notes", TALLY]);
+  assert.deepEqual(headings(screen(ME({ capabilities: ["notes:read", "notes:write"] }))), ["New note", "Waiting to send", "Notes", TALLY]);
+  assert.deepEqual(headings(screen(ME({ capabilities: ["live:hide"] }))), ["Live", TALLY]);
+  assert.deepEqual(headings(screen(ME({ capabilities: ["live:post"] }))), [TALLY], "a trusted sighting has no section here");
+  assert.deepEqual(headings(screen(ME({ capabilities: ["keys:manage"] }))), ["Device keys", TALLY]);
   const scoped = screen(ME({ scope: { regions: ["ms-coast"] } }));
-  assert.deepEqual(headings(scoped), ["New note", "Waiting to send", "Notes", "Live", "This device", COUNTS], "a scoped key never opens reports or keys");
-  assert.deepEqual(headings(screen(null)), ["New note", "Waiting to send", "Sent from this key", COUNTS], "before the backend has said");
-  assert.deepEqual(headings(screen(ME({ capabilities: ["flags:device"] }))), ["This device", COUNTS]);
-  assert.deepEqual(headings(screen(ME({ capabilities: ["flags:device"], scope: { regions: ["ms-coast"] } }))), ["This device", COUNTS], "flags change this phone only, so scope does not matter");
+  assert.deepEqual(headings(scoped), ["New note", "Waiting to send", "Notes", "Live", "This device", TALLY], "a scoped key never opens reports or keys");
+  assert.deepEqual(headings(screen(null)), ["New note", "Waiting to send", "Sent from this key", TALLY], "before the backend has said");
+  assert.deepEqual(headings(screen(ME({ capabilities: ["flags:device"] }))), ["This device", TALLY]);
+  assert.deepEqual(headings(screen(ME({ capabilities: ["flags:device"], scope: { regions: ["ms-coast"] } }))), ["This device", TALLY], "flags change this phone only, so scope does not matter");
   assert.doesNotMatch(screen(ME({ capabilities: PRESETS.qa })), /This device|adm-device/);
   assert.match(screen(ME()), /id="adm-keys"/);
   assert.doesNotMatch(screen(ME({ capabilities: PRESETS.qa })), /adm-keys|adm-live|adm-reports/);
@@ -453,7 +453,7 @@ test("reports panel: a refusal or a reply that is not a list says what failed, n
   assert.match(empty.html, /No reports\./, "a real empty list still says so");
 });
 
-test("reports panel: newest first, and a full page says the newer ones wait behind the oldest", async () => {
+test("reports panel: newest first, and a full page says the older ones wait behind the newest", async () => {
   const { reportsPanel } = await loadScreen();
   const opts = { timeZone: "America/Chicago", names: {} };
   const some = [
@@ -462,10 +462,10 @@ test("reports panel: newest first, and a full page says the newer ones wait behi
   ];
   const few = await reportsPanel(reply(true, { ok: true, reports: some }), opts);
   assert.ok(few.html.indexOf("Newer one") < few.html.indexOf("Older one"));
-  assert.doesNotMatch(few.html, /oldest/);
+  assert.doesNotMatch(few.html, /newest 200/);
   const page = Array.from({ length: 200 }, (_, i) => ({ id: String(i).padStart(32, "0"), event: "os-night", kind: "other", text: `r${i}`, source: "", received: NOW - (200 - i) * 1000 }));
   const full = await reportsPanel(reply(true, { ok: true, reports: page }), opts);
-  assert.match(full.html, /oldest 200[^<]*Done/);
+  assert.match(full.html, /newest 200[^<]*Done[^<]*older/);
   assert.ok(full.html.indexOf("r199") < full.html.indexOf("r0<"), "newest of the page first");
 });
 

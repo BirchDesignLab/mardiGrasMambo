@@ -74,13 +74,16 @@ export async function launch({ profile: given } = {}) {
     ws.send(JSON.stringify({ id, method, params, sessionId }));
   });
 
-  // A fresh tab, with console errors and uncaught exceptions collected into `errors`.
+  // A fresh tab, with console errors and uncaught exceptions collected into `errors`. `on(method, fn)`
+  // hears the tab's own protocol events, such as Network.requestWillBeSent.
   async function newTab() {
     const { targetId } = await send("Target.createTarget", { url: "about:blank" });
     const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
     const errors = [];
+    const heard = new Map();
     const onMessage = (m) => {
       if (m.sessionId !== sessionId) return;
+      for (const fn of heard.get(m.method) ?? []) fn(m.params);
       if (m.method === "Runtime.exceptionThrown") {
         const d = m.params.exceptionDetails;
         errors.push(d.exception?.description?.split("\n")[0] ?? d.text);
@@ -96,6 +99,10 @@ export async function launch({ profile: given } = {}) {
     const tab = {
       errors,
       send: (method, params) => send(method, params, sessionId),
+      on(method, fn) {
+        if (!heard.has(method)) heard.set(method, []);
+        heard.get(method).push(fn);
+      },
       async eval(expression) {
         const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId);
         if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
