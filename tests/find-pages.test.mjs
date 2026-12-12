@@ -110,6 +110,19 @@ test("findProposals: a source whose page was not fetched is left out", () => {
   assert.deepEqual(findProposals(SOURCES, {}, { year: "2027" }), []);
 });
 
+test("readIndexPages: a finder's `also` pages are read after its index and joined to it; any failure fails the finder", async () => {
+  const listing = { id: "listing", url: "https://city.example/news/old/", finder: { index: "https://city.example/news/", also: ["https://city.example/news/?page=2"], words: ["parade"] } };
+  const asked = [];
+  const pages = await readIndexPages([listing], async (url) => (asked.push(url), url.endsWith("page=2") ? "<a href='/news/parade-2027/'>Parade 2027</a>" : "<a href='/news/budget/'>Budget</a>"));
+  assert.deepEqual(asked, ["https://city.example/news/", "https://city.example/news/?page=2"]);
+  assert.deepEqual(findProposals([listing], pages, { year: "2027" })[0].proposals, ["https://city.example/news/parade-2027/"]);
+  const broken = await readIndexPages([listing], async (url) => {
+    if (url.endsWith("page=2")) throw new Error("HTTP 500");
+    return "";
+  });
+  assert.equal(broken.listing.message, "HTTP 500");
+});
+
 test("readIndexPages: fetches each finder's index with the given fetcher; a failure is an Error with a short why", async () => {
   const asked = [];
   const fetcher = async (url, format) => {

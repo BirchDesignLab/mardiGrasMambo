@@ -199,10 +199,23 @@ function write(dir) {
   return changed;
 }
 
+// The health is kept on every run, whether or not a pull request opens, and before a refusal exits.
+async function keepHealth() {
+  if (dryRun) return;
+  if (github) {
+    if (issueKnown) await keepHealthIssue(gh, { issue, body: `${issueText}\n${writeHealthSnapshot(health, today)}\n`, label: LABEL, title: TITLE, warn });
+    else warn("Health issue not written: it could not be read, and a second one would be opened.");
+  } else {
+    mkdirSync(join(root, ".cache/season-data"), { recursive: true });
+    writeFileSync(HEALTH_FILE, `${JSON.stringify(healthSnapshot(health, today), null, 1)}\n`);
+  }
+}
+
 const changes = dataChanges(before, after);
 const { open, why } = shouldOpen({ changes, today, refresh: MONTHLY_REFRESH });
 const scratch = join(tmpdir(), `mambo-data-change-${process.pid}`);
 let changed = [];
+let refused = null;
 if (open) {
   try {
     if (outcome.changes.length) {
@@ -217,9 +230,13 @@ if (open) {
     const checked = spawnSync(process.execPath, [join(root, "scripts/check-data.mjs"), "--root", scratch], { encoding: "utf8" });
     if (checked.status !== 0) throw new Error(`npm run check failed:\n${checked.stdout}${checked.stderr}`);
   } catch (e) {
-    fail(`Not written: ${e.message}`);
+    refused = e;
   } finally {
     rmSync(scratch, { recursive: true, force: true });
+  }
+  if (refused) {
+    await keepHealth();
+    fail(`Not written: ${refused.message}`);
   }
   if (!dryRun) write(root);
 }
@@ -261,13 +278,4 @@ console.log(`\n${isChanged ? `Files${dryRun ? " that would change" : " changed"}
 // Written before the health issue, so an issues API that fails cannot cost the pull request.
 if (process.env.GITHUB_OUTPUT && !dryRun) appendFileSync(process.env.GITHUB_OUTPUT, `health=${healthState}\nhealth_failing=${failing.map((r) => r.id).join(",")}\nchanged=${isChanged}\n`);
 
-// The health is kept on every run, whether or not a pull request opens.
-if (!dryRun) {
-  if (github) {
-    if (issueKnown) await keepHealthIssue(gh, { issue, body: `${issueText}\n${writeHealthSnapshot(health, today)}\n`, label: LABEL, title: TITLE, warn });
-    else warn("Health issue not written: it could not be read, and a second one would be opened.");
-  } else {
-    mkdirSync(join(root, ".cache/season-data"), { recursive: true });
-    writeFileSync(HEALTH_FILE, `${JSON.stringify(healthSnapshot(health, today), null, 1)}\n`);
-  }
-}
+await keepHealth();
