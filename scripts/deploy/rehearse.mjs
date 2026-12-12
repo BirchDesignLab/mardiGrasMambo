@@ -26,6 +26,8 @@ const GONE = /not found|does not exist|could(?:n't| not) find/i;
 const ALIAS_TRIES = 6;
 const ALIAS_WAIT_MS = 10_000;
 const DRILL_WAIT_MS = 10_000;
+const COUNT_TRIES = 8; // the restore returns before it applies: poll about 30 s
+const COUNT_WAIT_MS = 4_000;
 
 export function names(suffix) {
   return { page: `mambo-rehearsal-page-${suffix}`, backend: `mambo-rehearsal-backend-${suffix}`, db: `mambo-rehearsal-${suffix}` };
@@ -281,11 +283,16 @@ export function plan(suffix) {
         { kind: "mark", key: "T", record: "Restore drill: the time to restore to" },
         { kind: "sleep", ms: DRILL_WAIT_MS },
         sql("DELETE FROM notes WHERE id LIKE 'rehearsal-mark-%'", { record: "Restore drill: delete them" }),
+        w((ctx) => ["d1", "time-travel", "info", "DB", `--timestamp=${ctx.T}`, "--json", "--config", REHEARSAL_CONFIG], {
+          record: "Restore drill: d1 time-travel info --json (the bookmark T maps to)",
+        }),
         w((ctx) => ["d1", "time-travel", "restore", "DB", `--timestamp=${ctx.T}`, "--json", "--config", REHEARSAL_CONFIG], {
           record: "Restore drill: d1 time-travel restore --json",
         }),
         sql("SELECT COUNT(*) AS n FROM notes WHERE id LIKE 'rehearsal-mark-%'", {
           json: true,
+          tries: COUNT_TRIES,
+          waitMs: COUNT_WAIT_MS,
           record: "Restore drill: count them (d1 execute --json)",
           check: (out) => expectCount(out, 3, "rows back after the restore"),
         }),
@@ -339,19 +346,28 @@ async function runCommand(cmd, ctx, deps, calls, raw, step) {
   call.args = resolve(cmd.args, ctx);
   const env = resolve(cmd.env, ctx);
   if (env) call.env = env;
-  const res = await deps[cmd.kind](call.args, env ? { env } : {});
-  call.code = res.code;
-  call.stdout = res.stdout;
+  let res;
+  let problem = null;
+  for (let i = 1; i <= (cmd.tries ?? 1); i++) {
+    res = await deps[cmd.kind](call.args, env ? { env } : {});
+    call.code = res.code;
+    call.stdout = res.stdout;
+    problem = null;
+    if (res.code !== 0 && cmd.goneOk && GONE.test(`${res.stderr}\n${res.stdout}`)) break;
+    if (res.code !== 0) problem = `${shown(call)} exited ${res.code}\n${tail(res.stderr)}\n${tail(res.stdout)}`.trimEnd();
+    else {
+      try {
+        cmd.check?.(res.stdout, ctx);
+      } catch (err) {
+        problem = `${shown(call)}: ${err.message}`;
+      }
+    }
+    if (!problem) break;
+    if (i < (cmd.tries ?? 1)) await deps.sleep(cmd.waitMs);
+  }
   if (cmd.record) raw.push({ label: cmd.record, command: shown(call), output: res.stdout });
   if (cmd.save && res.code === 0) deps.writeFile(cmd.save, res.stdout);
-  if (res.code !== 0 && cmd.goneOk && GONE.test(`${res.stderr}\n${res.stdout}`)) return null;
-  if (res.code !== 0) return `${shown(call)} exited ${res.code}\n${tail(res.stderr)}\n${tail(res.stdout)}`.trimEnd();
-  try {
-    cmd.check?.(res.stdout, ctx);
-  } catch (err) {
-    return `${shown(call)}: ${err.message}`;
-  }
-  return null;
+  return problem;
 }
 
 export function renderReport(results, raw, keep) {

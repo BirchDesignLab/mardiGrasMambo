@@ -99,7 +99,7 @@ The commands use the backend's filled-in config, `worker/wrangler.local.jsonc` (
    node scripts/deploy/wrangler.mjs d1 export DB --remote --config worker/wrangler.local.jsonc --output <file outside the repository>.sql
    ```
 
-2. Restore to a minute before the damage (UTC, ISO 8601, for example `2027-02-06T19:30:00Z`):
+2. Restore to a minute before the damage. The restore returns before it applies: poll a count for up to 30 seconds before calling it failed. `d1 time-travel info DB --timestamp=<time>` shows the bookmark a time maps to (UTC, ISO 8601, for example `2027-02-06T19:30:00Z`):
 
    ```sh
    node scripts/deploy/wrangler.mjs d1 time-travel restore DB --timestamp=<time> --json --config worker/wrangler.local.jsonc
