@@ -226,6 +226,7 @@ function paint() {
   const form = $("#adm-form");
   if (form) form.innerHTML = noteFormHtml({ rows: ctx.rows, today: ctx.today });
   showLive();
+  showDevice();
   showOutbox();
 }
 

@@ -672,5 +672,54 @@ test("this device: save writes only ticked, known names under the prefix key; tu
     globalThis.fetch = realFetch;
   }
   assert.equal(asked, 0);
-  assert.equal(typeof mountAdmin, "function");
+});
+
+test("this device: the mounted screen fills the section from the build and saves the ticked boxes", async () => {
+  const { mountAdmin, storageKeys } = await loadScreen();
+  const store = new Map();
+  const sections = {};
+  let tickedNow = [];
+  let onClick = null;
+  const root = {
+    set innerHTML(html) { this.html = html; this.has = (id) => html.includes(`id="${id}"`); },
+    querySelector(sel) {
+      const id = sel.slice(1);
+      if (!this.has?.(id)) return null;
+      return sections[id] ??= { set innerHTML(v) { this.html = v; }, get innerHTML() { return this.html; } };
+    },
+    querySelectorAll: () => tickedNow.map((value) => ({ value })),
+    contains: () => true,
+  };
+  const prefix = "made-up-";
+  const k = storageKeys(prefix);
+  store.set(k.key, newKey());
+  store.set(k.me, JSON.stringify({ name: "phone", label: "volunteer", capabilities: ["flags:device"], scope: {}, expires: Date.now() + 90 * DAY_MS }));
+  store.set(`${prefix}flags`, JSON.stringify({ "alpha-map": true }));
+  const saved = {};
+  for (const [name, value] of Object.entries({
+    localStorage: { getItem: (x) => store.get(x) ?? null, setItem: (x, v) => store.set(x, v), removeItem: (x) => store.delete(x) },
+    location: { hash: "#/admin", reload: () => { saved.reloaded = true; } },
+    history: { replaceState() {} },
+    confirm: () => false,
+    document: { body: { contains: () => true }, addEventListener: (t, f) => { if (t === "click") onClick = f; } },
+    window: { addEventListener() {} },
+  })) { saved[name] = Object.getOwnPropertyDescriptor(globalThis, name); Object.defineProperty(globalThis, name, { value, configurable: true, writable: true }); }
+  try {
+    await mountAdmin({
+      root, config: { storagePrefix: prefix, timeZone: "America/Chicago" }, rows: [], region: { name: "Coast" }, today: "2027-01-02",
+      build: { flags: { "alpha-map": false, "beta-two": false }, flagWords: { "alpha-map": "Shows the new map.", "beta-two": "Tries two." } },
+    });
+    const html = sections["adm-device"]?.innerHTML ?? "";
+    assert.match(html, /value="alpha-map" checked/, "the section is filled, ticked from this phone's copy");
+    assert.match(html, /value="beta-two">/);
+    tickedNow = ["beta-two"];
+    const button = { dataset: { adm: "device-save" }, tagName: "BUTTON" };
+    await onClick({ target: { closest: () => button } });
+    assert.deepEqual(JSON.parse(store.get(`${prefix}flags`)), { "beta-two": true }, "only the ticked names are kept");
+    assert.equal(saved.reloaded, true);
+  } finally {
+    for (const name of ["localStorage", "location", "history", "confirm", "document", "window"]) {
+      if (saved[name]) Object.defineProperty(globalThis, name, saved[name]); else delete globalThis[name];
+    }
+  }
 });
