@@ -381,6 +381,11 @@ test("deploy.yml: the first deploy step checks main's tip and the live commit, o
   assert.match(first, /is no longer the head of main/);
   assert.match(first, /already live; nothing to deploy/);
   assert.match(first, /CLOUDFLARE_D1_DATABASE_ID/);
+  // Fail closed: an unread head of main stops the run red; never deploy blind.
+  assert.match(first, /--jq \.sha\) \|\| \{ echo "::error::[^"]*"; exit 1; \}/);
+  assert.match(first, /if \[ "\$DEPLOY_SHA" != "\$tip" \]; then\n\s+echo "ok=false"/);
+  assert.match(first, /if \[ "\$live" = "\$DEPLOY_SHA" \]; then\n\s+echo "ok=false"/);
+  assert.ok(first.trimEnd().endsWith('echo "ok=true" >> "$GITHUB_OUTPUT"'), "ok=true only after every check");
 });
 
 test("deploy.yml: only a real deploy takes the production queue; cancel-in-progress stays false", () => {
