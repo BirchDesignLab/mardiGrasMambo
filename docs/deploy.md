@@ -96,7 +96,7 @@ Sessions and workflows never change the account or the repository's settings. Th
 Done:
 
 - Cloudflare, on the `mardigrasmambo.app` zone: Always Use HTTPS, and HTTP Strict Transport Security including subdomains.
-- GitHub: a `production` environment, limited to `main`, with `CLOUDFLARE_API_TOKEN` (the deploy token), `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_D1_DATABASE_ID`. No required reviewers: the merge is the approval.
+- GitHub: a `production` environment, limited to `main` (a custom branch policy), with one required reviewer who approves each deploy, and with `CLOUDFLARE_API_TOKEN` (the deploy token), `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_D1_DATABASE_ID`.
 - GitHub Actions may open pull requests (the weekly season data pull request needs it).
 
 Still to do:

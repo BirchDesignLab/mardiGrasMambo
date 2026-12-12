@@ -161,7 +161,7 @@ export async function runSmoke({ page, api, commit, occurrence, tries = 12, wait
       warn("backend /v1/live read", "no occurrence of the parade today or ahead to read");
     }
     if (!first || first.problem) {
-      say("skip backend /v1/live edge cache: the first read failed");
+      say(`skip backend /v1/live edge cache: ${first ? "the first read failed" : "no occurrence to read"}`);
     } else {
       // A workers.dev backend (the rehearsal) has no edge cache, so a miss there is only a warning.
       const onMiss = new URL(api).hostname.endsWith(".workers.dev") ? warn : fail;
