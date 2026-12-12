@@ -8,7 +8,7 @@
 //   with: npm ci --prefix tools/deploy
 //   Paste the key at #/admin on that device. Keep it out of chats, notes and commits.
 import { existsSync, readFileSync } from "node:fs";
-import { keyHash, newId, newKey, validateNewKey } from "../../lib/admin.mjs";
+import { keyHash, newId, newKey, validateRoleKey as validateNewKey } from "../../lib/admin.mjs";
 
 const [name, role = "owner"] = process.argv.slice(2);
 const v = validateNewKey({ name, role });

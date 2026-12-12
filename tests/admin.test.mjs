@@ -1,40 +1,29 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { bearer, can, keyHash, newId, newKey, validateNewKey, ROLES, CAPABILITIES, KEY_PATTERN } from "../lib/admin.mjs";
-import { KINDS, validateNote, noteSummary, photoOk, PHOTO_MAX_BYTES } from "../lib/admin-notes.mjs";
-import { handleAdmin } from "../worker/src/admin.mjs";
+import {
+  bearer, can, keyHash, newId, newKey, validateNewKey, validName, validCapabilities, validScope, validExpires,
+  CAPABILITIES, KEY_PATTERN, LABELS, PRESETS,
+} from "../lib/admin.mjs";
+import { KINDS, validateNote, noteSummary, photoOk, PHOTO_EDGE, PHOTO_MAX_BYTES } from "../lib/admin-notes.mjs";
 import worker from "../worker/src/index.mjs";
-import { memoryStore } from "../worker/src/store.mjs";
 
 const ORIGIN = "https://parade.example.test";
 const NOW = Date.UTC(2027, 0, 2, 20, 0, 0);
-const RULES = { timeZone: "America/Chicago", box: null, groups: {}, was: {}, events: { "os-night": { id: "os-night", calendar: "carnival", slot: { type: "date", month: 1, day: 2 }, route: { group: null }, retired: null, seasons: {} } } };
+const DAY_MS = 86_400_000;
 const okLimiter = { limit: async () => ({ success: true }) };
 const env = (extra = {}) => ({ ALLOWED_ORIGIN: ORIGIN, ADMIN_LIMIT: okLimiter, ...extra });
-
-async function setup() {
-  const store = memoryStore();
-  const keys = {};
-  for (const [name, role] of [["owner phone", "owner"], ["helper", "qa"]]) {
-    const key = newKey();
-    const id = newId();
-    await store.addKey({ id, hash: await keyHash(key), name, role, made: NOW });
-    keys[role] = { key, id };
-  }
-  const call = (method, path, { key, body, origin = ORIGIN, type, raw, env: e } = {}) => {
-    const headers = {};
-    if (origin) headers.origin = origin;
-    if (key) headers.authorization = `Bearer ${key}`;
-    if (body !== undefined) headers["content-type"] = "application/json";
-    if (raw !== undefined) headers["content-type"] = type;
-    const req = new Request(`https://api.example.test${path}`, { method, headers, body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined) });
-    return handleAdmin(req, e ?? env(), { store, rules: RULES, now: () => NOW });
-  };
-  return { store, keys, call };
-}
+// The UTC date n days from NOW, and the first instant after it.
+const dayAfter = (n) => new Date(NOW + n * DAY_MS).toISOString().slice(0, 10);
+const endOf = (date) => Date.parse(`${date}T00:00:00Z`) + DAY_MS;
 
 const note = (extra = {}) => ({ id: newId(), kind: "route-ok", parade: "os-night", region: "ms-coast", at: NOW - 60_000, lat: 30.4, lon: -88.8, acc: 12, text: "", fields: {}, ...extra });
+const ALL = Object.keys(CAPABILITIES);
+const key = (over = {}) => ({
+  id: "a".repeat(32), hash: "b".repeat(64), name: "phone", label: "volunteer", capabilities: [...ALL], scope: {},
+  expires: NOW + 30 * DAY_MS, made: NOW - DAY_MS, madeBy: null, revoked: null, ...over,
+});
+const TARGET = { region: "ms-coast", event: "night-krewe", organiser: "krewe-of-night" };
 
 test("keys: format, hash, bearer header", async () => {
   const k = newKey();
@@ -46,18 +35,128 @@ test("keys: format, hash, bearer header", async () => {
   for (const bad of [null, "", k, `Basic ${k}`, "Bearer mk_short"]) assert.equal(bearer(bad), null);
 });
 
-test("roles: owner can do everything, qa only adds and reads its own notes", () => {
-  for (const c of Object.keys(CAPABILITIES)) assert.ok(can("owner", c));
-  assert.deepEqual(ROLES.qa, ["notes:add", "notes:read"]);
-  assert.equal(can("qa", "keys:manage"), false);
+test("capabilities: contract 8's list in plain words, flags:device kept, no flags:set", () => {
+  assert.deepEqual(ALL, ["live:post", "live:status", "live:hide", "reports:read", "notes:read", "notes:write", "flags:device", "keys:manage"]);
   assert.equal(CAPABILITIES["flags:device"], "Turn unfinished features on for this device");
-  assert.equal(can("owner", "flags:device"), true);
-  assert.equal(can("qa", "flags:device"), false);
-  assert.equal(can("nobody", "notes:add"), false);
-  assert.equal(can("__proto__", "notes:add"), false);
-  assert.equal(validateNewKey({ name: "spare phone", role: "qa" }).ok, true);
-  assert.equal(validateNewKey({ name: "<b>", role: "qa" }).ok, false);
-  assert.equal(validateNewKey({ name: "x", role: "boss" }).ok, false);
+  assert.equal(Object.hasOwn(CAPABILITIES, "flags:set"), false);
+  for (const words of Object.values(CAPABILITIES)) assert.match(words, /^[A-Z][^.]+$/);
+});
+
+test("presets: owner, status and qa; no float preset", () => {
+  assert.deepEqual(Object.keys(PRESETS), ["owner", "status", "qa"]);
+  assert.deepEqual(PRESETS.owner, ALL);
+  assert.deepEqual(PRESETS.status, ["live:status", "live:hide", "reports:read"]);
+  assert.deepEqual(PRESETS.qa, ["notes:write"]);
+  assert.equal(Object.hasOwn(PRESETS, "float"), false);
+  assert.deepEqual(LABELS, { organiser: "From the parade's organisers", city: "From a city source", volunteer: "From a volunteer on the route" });
+});
+
+test("can: a missing, revoked or expired key, or a capability not held, is refused", () => {
+  assert.equal(can(key(), "live:status", null, NOW), true);
+  for (const missing of [null, undefined, "owner", []]) assert.equal(can(missing, "live:status", null, NOW), false, String(missing));
+  assert.equal(can(key({ revoked: NOW - 1 }), "live:status", null, NOW), false, "revoked");
+  assert.equal(can(key({ expires: NOW }), "live:status", null, NOW), false, "expired at its expiry");
+  assert.equal(can(key({ expires: NOW - 1 }), "live:status", null, NOW), false, "expired");
+  assert.equal(can(key({ expires: null }), "live:status", null, NOW), false, "no expiry fails closed");
+  assert.equal(can(key({ capabilities: ["notes:write"] }), "live:status", null, NOW), false, "not held");
+  assert.equal(can(key({ capabilities: ["flags:set"] }), "flags:set", null, NOW), false, "not a capability");
+  assert.equal(can(key({ capabilities: "live:status" }), "live:status", null, NOW), false);
+});
+
+test("can: with a target, any one listed scope dimension reaches it", () => {
+  assert.equal(can(key(), "live:post", TARGET, NOW), true, "no scope reaches every target");
+  for (const [scope, reaches] of [
+    [{ regions: ["ms-coast"] }, true], [{ regions: ["la-nola"] }, false],
+    [{ events: ["night-krewe"] }, true], [{ events: ["day-krewe"] }, false],
+    [{ organisers: ["krewe-of-night"] }, true], [{ organisers: ["city-of-biloxi"] }, false],
+    [{ regions: ["la-nola"], events: ["night-krewe"] }, true],
+    [{ regions: [] }, false],
+    [{ cities: ["biloxi"] }, false],
+  ]) assert.equal(can(key({ scope }), "live:post", TARGET, NOW), reaches, JSON.stringify(scope));
+  assert.equal(can(key({ scope: { events: ["night-krewe"] } }), "live:post", { region: "ms-coast" }, NOW), false, "a dimension the target lacks");
+  assert.equal(can(key({ scope: { organisers: ["krewe-of-night"] } }), "live:post", { ...TARGET, organiser: null }, NOW), false);
+  assert.equal(can(key({ scope: null }), "live:post", TARGET, NOW), false, "a broken scope fails closed");
+  assert.equal(can(key({ scope: { regions: ["ms-coast"] }, capabilities: ["live:status"] }), "live:post", TARGET, NOW), false);
+});
+
+test("can: a scoped key never passes a capability asked with no target", () => {
+  const scoped = key({ scope: { regions: ["ms-coast"] } });
+  for (const c of ["keys:manage", "flags:device", "notes:read", "reports:read", "live:hide"]) {
+    assert.equal(can(scoped, c, null, NOW), false, c);
+    assert.equal(can(key(), c, null, NOW), true, c);
+  }
+});
+
+const NEW = { name: "spare phone", label: "city", capabilities: ["notes:write"], scope: null, expires: null };
+
+test("validateNewKey: the stored shape; no scope is {}, no expiry is 120 days capped at the maker's", () => {
+  const long = key({ expires: NOW + 365 * DAY_MS });
+  assert.deepEqual(validateNewKey(NEW, long, NOW), {
+    ok: true, errors: {}, value: { name: "spare phone", label: "city", capabilities: ["notes:write"], scope: {}, expires: NOW + 120 * DAY_MS },
+  });
+  assert.equal(validateNewKey(NEW, key(), NOW).value.expires, NOW + 30 * DAY_MS, "never outlives its maker");
+  assert.equal(validateNewKey({ ...NEW, expires: dayAfter(10) }, long, NOW).value.expires, endOf(dayAfter(10)), "a date runs to its end");
+  assert.equal(validateNewKey({ ...NEW, expires: dayAfter(30) }, key(), NOW).value.expires, NOW + 30 * DAY_MS, "the maker's own last day, capped");
+  const both = validateNewKey({ ...NEW, name: "  spare  ", capabilities: ["notes:write", "live:post", "notes:write"], scope: { regions: ["ms-coast"], events: [] } }, long, NOW);
+  assert.deepEqual([both.value.name, both.value.capabilities, both.value.scope], ["spare", ["live:post", "notes:write"], { regions: ["ms-coast"] }]);
+});
+
+test("validateNewKey: name, label and capabilities each refused in their own words", () => {
+  const errs = (over) => validateNewKey({ ...NEW, ...over }, key(), NOW).errors;
+  assert.ok(errs({ name: "<b>" }).name);
+  assert.ok(errs({ name: "" }).name);
+  assert.ok(errs({ label: "boss" }).label);
+  assert.ok(errs({ label: "__proto__" }).label);
+  assert.ok(errs({ capabilities: [] }).capabilities, "at least one");
+  assert.ok(errs({ capabilities: ["flags:set"] }).capabilities);
+  assert.ok(errs({ capabilities: "notes:write" }).capabilities);
+  assert.equal(validateNewKey(null, key(), NOW).ok, false);
+});
+
+test("validateNewKey: no escalation past the maker's capabilities, scope or expiry", () => {
+  const maker = key({ capabilities: ["keys:manage", "notes:write"] });
+  assert.ok(validateNewKey({ ...NEW, capabilities: ["live:status"] }, maker, NOW).errors.capabilities, "a capability the maker lacks");
+  assert.equal(validateNewKey(NEW, maker, NOW).ok, true);
+
+  const scoped = key({ scope: { regions: ["ms-coast"], events: ["night-krewe"] } });
+  const scopeOk = (scope) => validateNewKey({ ...NEW, scope }, scoped, NOW).ok;
+  assert.equal(scopeOk({ regions: ["ms-coast"] }), true);
+  assert.equal(scopeOk({ events: ["night-krewe"] }), true);
+  assert.equal(scopeOk({ regions: ["la-nola"] }), false, "a wider region");
+  assert.equal(scopeOk({ regions: ["ms-coast", "la-nola"] }), false);
+  assert.equal(scopeOk({ organisers: ["krewe-of-night"] }), false, "a dimension the maker has no list for");
+  assert.equal(scopeOk(null), false, "no scope is everything");
+  assert.equal(scopeOk({}), false);
+  assert.equal(scopeOk({ regions: [] }), false, "an empty list is no scope");
+  assert.equal(validateNewKey({ ...NEW, scope: { regions: ["la-nola"] } }, key(), NOW).ok, true, "an unscoped maker sets any scope");
+  for (const bad of [[], "ms-coast", { regions: "ms-coast" }, { regions: ["MS coast"] }, { cities: ["biloxi"] }]) {
+    assert.ok(validateNewKey({ ...NEW, scope: bad }, key(), NOW).errors.scope, JSON.stringify(bad));
+  }
+
+  assert.ok(validateNewKey({ ...NEW, expires: dayAfter(31) }, key(), NOW).errors.expires, "past the maker's expiry");
+  const long = key({ expires: NOW + 500 * DAY_MS });
+  assert.equal(validateNewKey({ ...NEW, expires: dayAfter(400) }, long, NOW).ok, true);
+  assert.ok(validateNewKey({ ...NEW, expires: dayAfter(401) }, long, NOW).errors.expires, "401 days");
+  assert.ok(validateNewKey({ ...NEW, expires: dayAfter(-1) }, long, NOW).errors.expires, "in the past");
+  for (const bad of ["2027-02-30", "06-30-2027", NOW + DAY_MS, ""]) assert.ok(validateNewKey({ ...NEW, expires: bad }, long, NOW).errors.expires, String(bad));
+});
+
+test("the new key's pieces stand alone for the workflow's script, with no maker", () => {
+  assert.equal(validName(" phone 2 "), "phone 2");
+  assert.equal(validName("a".repeat(41)), null);
+  assert.deepEqual(validCapabilities(["keys:manage", "live:post"]), ["live:post", "keys:manage"]);
+  assert.equal(validCapabilities(["live:post"], ["notes:write"]), null);
+  assert.deepEqual(validScope({ events: ["night-krewe"] }), { events: ["night-krewe"] });
+  assert.deepEqual(validScope({}), {});
+  assert.equal(validScope({ regions: ["la-nola"] }, { regions: ["ms-coast"] }), null);
+  assert.equal(validExpires("2027-06-30", NOW), endOf("2027-06-30"));
+  assert.equal(validExpires(dayAfter(401), NOW), null);
+  assert.equal(validExpires(dayAfter(10), NOW, NOW + DAY_MS), null, "past a given cap");
+});
+
+test("photos: capped near 300 KB and 1200 pixels on the long side", () => {
+  assert.equal(PHOTO_MAX_BYTES, 300 * 1024);
+  assert.equal(PHOTO_EDGE, 1200);
 });
 
 test("validateNote: kinds, parade, time, spot, fields", () => {
@@ -82,84 +181,6 @@ test("validateNote: kinds, parade, time, spot, fields", () => {
   assert.equal(photoOk("image/jpeg", 1000), true);
   assert.equal(photoOk("image/png", 1000), false);
   assert.equal(photoOk("image/jpeg", PHOTO_MAX_BYTES + 1), false);
-});
-
-test("admin routes: no key, a wrong key, a revoked key, the wrong origin", async () => {
-  const { store, keys, call } = await setup();
-  assert.equal((await call("GET", "/admin/me")).status, 401);
-  assert.equal((await call("GET", "/admin/me", { key: newKey() })).status, 401);
-  assert.equal((await call("GET", "/admin/me", { key: keys.owner.key, origin: "https://elsewhere.test" })).status, 403);
-  const me = await (await call("GET", "/admin/me", { key: keys.qa.key })).json();
-  assert.deepEqual([me.name, me.role, me.can], ["helper", "qa", ["notes:add", "notes:read"]]);
-  assert.equal((await call("GET", "/admin/me", { key: keys.owner.key, origin: null })).status, 200, "scripts send no origin");
-  await store.revokeKey(keys.qa.id, NOW);
-  assert.equal((await call("GET", "/admin/me", { key: keys.qa.key })).status, 401);
-  assert.equal((await call("OPTIONS", "/admin/me")).status, 204);
-});
-
-test("admin routes: fail closed without the store or the limiter, and when busy", async () => {
-  const { keys, call } = await setup();
-  assert.equal((await call("GET", "/admin/me", { key: keys.owner.key, env: { ALLOWED_ORIGIN: ORIGIN } })).status, 503);
-  const busy = { limit: async () => ({ success: false }) };
-  assert.equal((await call("GET", "/admin/me", { key: keys.owner.key, env: env({ ADMIN_LIMIT: busy }) })).status, 429);
-  const req = new Request("https://api.example.test/admin/me", { headers: { authorization: `Bearer ${keys.owner.key}` } });
-  assert.equal((await handleAdmin(req, env(), { store: null, rules: RULES })).status, 503);
-});
-
-test("notes: sent twice, kept once; bad ones named; qa sees only its own", async () => {
-  const { keys, call } = await setup();
-  const a = note();
-  const b = note({ kind: "sign", parade: null, fields: { says: "Tow away zone 4 pm to midnight" } });
-  const bad = note({ kind: "nope" });
-  let out = await (await call("POST", "/admin/notes", { key: keys.qa.key, body: { notes: [a, b, bad] } })).json();
-  assert.deepEqual(out.kept, [a.id, b.id]);
-  assert.deepEqual(out.saved, [a.id, b.id]);
-  assert.ok(out.errors[bad.id].kind);
-  out = await (await call("POST", "/admin/notes", { key: keys.qa.key, body: { notes: [a] } })).json();
-  assert.deepEqual([out.kept, out.saved], [[a.id], []]);
-  await call("POST", "/admin/notes", { key: keys.owner.key, body: { notes: [note()] } });
-  const qaList = await (await call("GET", "/admin/notes", { key: keys.qa.key })).json();
-  assert.equal(qaList.notes.length, 2);
-  const all = await (await call("GET", "/admin/notes?status=open", { key: keys.owner.key })).json();
-  assert.equal(all.notes.length, 3);
-  assert.equal(all.notes.find((n) => n.id === a.id).by, "helper");
-  assert.deepEqual(all.notes.find((n) => n.id === b.id).fields, { says: "Tow away zone 4 pm to midnight" });
-  assert.equal((await call("POST", "/admin/notes", { key: keys.qa.key, body: { notes: [] } })).status, 400);
-  assert.equal((await call("POST", "/admin/notes", { key: keys.qa.key, body: { notes: Array.from({ length: 21 }, () => note()) } })).status, 400);
-});
-
-test("notes: status needs notes:update; photos need the note's own key or read-all", async () => {
-  const { keys, call } = await setup();
-  const a = note();
-  await call("POST", "/admin/notes", { key: keys.qa.key, body: { notes: [a] } });
-  assert.equal((await call("PATCH", `/admin/notes/${a.id}`, { key: keys.qa.key, body: { status: "used" } })).status, 403);
-  assert.equal((await call("PATCH", `/admin/notes/${a.id}`, { key: keys.owner.key, body: { status: "gone" } })).status, 400);
-  assert.equal((await call("PATCH", `/admin/notes/${a.id}`, { key: keys.owner.key, body: { status: "used" } })).status, 200);
-  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3]);
-  assert.equal((await call("PUT", `/admin/notes/${a.id}/photo`, { key: keys.qa.key, raw: jpeg, type: "image/png" })).status, 413);
-  assert.equal((await call("PUT", `/admin/notes/${a.id}/photo`, { key: keys.qa.key, raw: jpeg, type: "image/jpeg" })).status, 200);
-  assert.equal((await call("PUT", `/admin/notes/${newId()}/photo`, { key: keys.qa.key, raw: jpeg, type: "image/jpeg" })).status, 404);
-  const got = await call("GET", `/admin/notes/${a.id}/photo`, { key: keys.owner.key });
-  assert.equal(got.headers.get("content-type"), "image/jpeg");
-  assert.deepEqual(new Uint8Array(await got.arrayBuffer()), jpeg);
-  const list = await (await call("GET", "/admin/notes", { key: keys.owner.key })).json();
-  assert.equal(list.notes[0].photo, true);
-  assert.equal(list.notes[0].status, "used");
-});
-
-test("keys: only an owner makes and revokes; the key shows once; no key revokes itself", async () => {
-  const { keys, call } = await setup();
-  assert.equal((await call("GET", "/admin/keys", { key: keys.qa.key })).status, 403);
-  const made = await (await call("POST", "/admin/keys", { key: keys.owner.key, body: { name: "spare", role: "qa" } })).json();
-  assert.match(made.key, KEY_PATTERN);
-  assert.equal((await call("GET", "/admin/me", { key: made.key })).status, 200);
-  const list = await (await call("GET", "/admin/keys", { key: keys.owner.key })).json();
-  assert.equal(list.keys.length, 3);
-  assert.ok(list.keys.every((k) => !("hash" in k) && !("key" in k)));
-  assert.equal((await call("POST", `/admin/keys/${keys.owner.id}/revoke`, { key: keys.owner.key })).status, 409);
-  assert.equal((await call("POST", `/admin/keys/${made.id}/revoke`, { key: keys.owner.key })).status, 200);
-  assert.equal((await call("GET", "/admin/me", { key: made.key })).status, 401);
-  assert.equal((await call("POST", `/admin/keys/${made.id}/revoke`, { key: keys.owner.key })).status, 404);
 });
 
 test("the worker no longer answers /admin, and the schema keeps notes", async () => {
