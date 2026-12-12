@@ -1,7 +1,8 @@
 // Before a deploy: checks that dist/ is a production build of this commit. Fails unless
 // dist/build.json has that commit, every flag off and no preview, and, with --maps required (the
-// default), every region in data/map-files.json has its map in dist/map/. With --maps optional a
-// missing map is a notice only. A map that is there must match the manifest's hash in both modes.
+// default), every region in data/map-files.json has at least one map pack. With --maps optional a
+// region without one is a notice only. Every map pack that build.json lists must be in dist/ with its
+// listed hash in both modes.
 //
 // Usage: node scripts/deploy/preflight.mjs --commit <sha> [--dist dist] [--maps required|optional]
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -38,15 +39,22 @@ export function runPreflight({ dist, manifest, commit, maps = "required", drawn,
   if (flags === null || typeof flags !== "object" || Array.isArray(flags)) errors.push("build.json has no flags");
   else for (const [name, on] of Object.entries(flags)) if (on !== false) errors.push(`flag ${name} is on: a production build has every flag off`);
   if ("preview" in build) errors.push("build.json is a preview build");
-  for (const [id, band] of Object.entries(checkManifest(manifest).bands)) {
-    if (drawn && !drawn.includes(id)) continue;
-    const file = join(dist, "map", `region-${id}.pmtiles`);
-    if (!existsSync(file)) {
-      (maps === "required" ? errors : notices).push(`no map for ${id} in ${join(dist, "map")}`);
-      continue;
+  const packs = build.packs ?? {};
+  for (const [id, pack] of Object.entries(packs)) {
+    if (!id.startsWith("map:")) continue;
+    for (const [path, hash] of pack.files) {
+      const file = join(dist, path);
+      if (!existsSync(file)) errors.push(`${id}: ${path} is not in ${dist}`);
+      else if (sha256(readFileSync(file)) !== hash) errors.push(`${id}: ${path}: SHA-256 differs from build.json (${hash})`);
     }
-    const got = sha256(readFileSync(file));
-    if (got !== band.sha256) errors.push(`map for ${id}: SHA-256 ${got} differs from data/map-files.json (${band.sha256})`);
+  }
+  const mapped = new Set();
+  for (const needed of Object.values(build.needs ?? {})) {
+    if (needed.some((p) => p.startsWith("map:") && Object.hasOwn(packs, p))) for (const p of needed) if (p.startsWith("region:")) mapped.add(p.slice("region:".length));
+  }
+  for (const id of Object.keys(checkManifest(manifest).bands)) {
+    if (drawn && !drawn.includes(id)) continue;
+    if (!mapped.has(id)) (maps === "required" ? errors : notices).push(`no map pack for ${id} in ${join(dist, "build.json")}`);
   }
   for (const n of notices) log(`notice: ${n}`);
   for (const e of errors) log(`error: ${e}`);

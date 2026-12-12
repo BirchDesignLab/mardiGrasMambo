@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
-import { chooseRegion, pickable, regionSpan, regionBySlug } from "../lib/regions.mjs";
+import { regionChoice, pickable, regionSpan, regionBySlug } from "../lib/regions.mjs";
 import { regionData, regionRoutes, regionDriveTimes, regionClosures, regionsIndex } from "../lib/region-split.mjs";
 import { regionAt, regionOfBox, regionOfLine, extractUrl, stateFileUrl } from "../lib/region-files.mjs";
 import { parseHash, regionHash } from "../lib/links.mjs";
@@ -17,17 +17,36 @@ const regions = [
 ];
 const index = { "second-liners": "ms-coast", rex: "la-nola" };
 
-test("chooseRegion: the address, then a parade's region, then the saved pick, then the only one", () => {
-  assert.equal(chooseRegion({ route: { view: "list", region: "nola" }, index, regions, saved: "ms-coast" }), "la-nola");
-  assert.equal(chooseRegion({ route: { view: "parade", id: "rex" }, index, regions, saved: "ms-coast" }), "la-nola");
-  assert.equal(chooseRegion({ route: { view: "list" }, index, regions, saved: "ms-coast" }), "ms-coast");
-  assert.equal(chooseRegion({ route: { view: "list" }, index, regions }), null); // two to pick from: the picker
-  assert.equal(chooseRegion({ route: { view: "list" }, index, regions: regions.slice(0, 1) }), "ms-coast");
+test("regionChoice: the address, then a parade's region, then home, then the only one", () => {
+  assert.deepEqual(regionChoice({ route: { view: "list", region: "nola" }, index, regions, home: "la-nola" }), { id: "la-nola", via: "home" });
+  assert.deepEqual(regionChoice({ route: { view: "parade", id: "rex" }, index, regions, home: "la-nola" }), { id: "la-nola", via: "home" });
+  assert.deepEqual(regionChoice({ route: { view: "list" }, index, regions, home: "ms-coast" }), { id: "ms-coast", via: "home" });
+  assert.equal(regionChoice({ route: { view: "list" }, index, regions }), null); // two to pick from: the picker
+  assert.deepEqual(regionChoice({ route: { view: "list" }, index, regions: regions.slice(0, 1) }), { id: "ms-coast", via: "only" });
+  assert.deepEqual(regionChoice({ route: { view: "list" }, index, regions: regions.slice(0, 1), home: "ms-coast" }), { id: "ms-coast", via: "home" });
 });
 
-test("chooseRegion: a region with no parades, or an unknown name, does not count", () => {
-  assert.equal(chooseRegion({ route: { view: "list", region: "mobile" }, index, regions, saved: "ms-coast" }), "ms-coast");
-  assert.equal(chooseRegion({ route: { view: "list", region: "nowhere" }, index, regions, saved: "al-mobile" }), null);
+test("regionChoice: a tap in the picker is a pick, even of the home region", () => {
+  assert.deepEqual(regionChoice({ route: { view: "list", region: "nola" }, index, regions, home: "ms-coast", picked: "nola" }), { id: "la-nola", via: "pick" });
+  assert.deepEqual(regionChoice({ route: { view: "list", region: "coast" }, index, regions, home: "ms-coast", picked: "coast" }), { id: "ms-coast", via: "pick" });
+  // A pick of one place does not make another address a pick.
+  assert.deepEqual(regionChoice({ route: { view: "list", region: "nola" }, index, regions, home: "ms-coast", picked: "coast" }), { id: "la-nola", via: "link" });
+});
+
+test("regionChoice: a link to another place is a link, never home, and lasts for the visit", () => {
+  assert.deepEqual(regionChoice({ route: { view: "list", region: "nola" }, index, regions, home: "ms-coast" }), { id: "la-nola", via: "link" });
+  assert.deepEqual(regionChoice({ route: { view: "parade", id: "rex" }, index, regions, home: "ms-coast" }), { id: "la-nola", via: "link" });
+  assert.deepEqual(regionChoice({ route: { view: "parade", id: "rex" }, index, regions }), { id: "la-nola", via: "link" });
+  // Moving about inside the linked place keeps it; going back home ends it.
+  assert.deepEqual(regionChoice({ route: { view: "today" }, index, regions, home: "ms-coast", visiting: "la-nola" }), { id: "la-nola", via: "link" });
+  assert.deepEqual(regionChoice({ route: { view: "list", region: "coast" }, index, regions, home: "ms-coast", visiting: "la-nola" }), { id: "ms-coast", via: "home" });
+  assert.deepEqual(regionChoice({ route: { view: "parade", id: "second-liners" }, index, regions, home: "ms-coast", visiting: "la-nola" }), { id: "ms-coast", via: "home" });
+});
+
+test("regionChoice: a region with no parades, or an unknown name, does not count", () => {
+  assert.deepEqual(regionChoice({ route: { view: "list", region: "mobile" }, index, regions, home: "ms-coast" }), { id: "ms-coast", via: "home" });
+  assert.equal(regionChoice({ route: { view: "list", region: "nowhere" }, index, regions, home: "al-mobile" }), null);
+  assert.equal(regionChoice({ route: { view: "list" }, index, regions, visiting: "al-mobile" }), null);
   assert.deepEqual(pickable(regions).map((r) => r.id), ["ms-coast", "la-nola"]);
   assert.equal(regionBySlug(regions, "nola").id, "la-nola");
 });

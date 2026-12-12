@@ -2,6 +2,7 @@
   "flags": {
     "preview-note": "Shows a line on every screen saying this is a preview of a proposed change, not the live page.",
     "events": "Shows kinds other than parades and the civil calendar.",
-    "status": "Same-day statuses on the page, read from the backend."
+    "status": "Same-day statuses on the page, read from the backend.",
+    "offline-ui": "Ready check, Save my day, Saved on this phone and the install invite."
   }
 }

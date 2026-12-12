@@ -113,13 +113,21 @@ jobs:
         with:
           name: dist
           path: dist
-      - name: The built site with no signal
+      # The drill builds a second version from this commit; the map library comes from the cache the build job kept.
+      - name: Map files, from the cache when the list has not changed
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/map
+          key: map-${{ hashFiles('data/map-files.json') }}
+      - name: Fetch the map (a failed download only means stand-in maps)
+        run: node scripts/fetch-map.mjs --optional
+      - name: Save, update, lose the signal, kill and reopen; a failed install
         run: node scripts/ci/offline-drill.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: report-offline
-          path: ci-out/report-offline.md
+          name: report-offline-drill
+          path: ci-out/report-offline-drill*.md
           if-no-files-found: ignore
 
   deploy:

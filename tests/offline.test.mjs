@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { installHint, needsReload } from "../lib/offline.mjs";
+import { readFileSync } from "node:fs";
+import { installHint, needsReload, packsToSave, bytesToFetch, listDate, mapPackOf } from "../lib/offline.mjs";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
 const IPAD = "Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
@@ -30,193 +31,182 @@ test("needsReload", () => {
   assert.equal(needsReload({ currentVersion: "", fetchedVersion: "b" }), false);
 });
 
-test("sw: build.json goes network-first only for the no-store update check", async () => {
-  const { readFileSync } = await import("node:fs");
-  const vm = await import("node:vm");
-  const src = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8")
-    .replace("/*VERSION*/", '"v1"').replace("/*PRECACHE*/", "[]").replace("/*EXTRA*/", "[]").replace("/*REGIONS*/", "{}");
-  let handler;
-  const origin = "https://example.test";
-  const cached = new Response("cached");
-  const fetched = new Response("network");
-  const sandbox = {
-    URL, Response,
-    self: { location: { origin, href: origin + "/sw.js" }, addEventListener: (t, f) => { if (t === "fetch") handler = f; } },
-    caches: { open: async () => ({ match: async () => cached }) },
-    fetch: async () => fetched,
-  };
-  vm.runInNewContext(src, sandbox);
-  const ask = async (cache) => {
-    let p;
-    handler({ request: { method: "GET", url: origin + "/build.json", cache, mode: "cors" }, respondWith: (x) => { p = x; } });
-    return p;
-  };
-  assert.equal(await ask("no-store"), fetched);
-  assert.equal(await ask("default"), cached);
+// A build in shape S1: packs of [path, sha256, bytes], and what each series needs.
+const build = {
+  version: "aaaaaaaaaaaa", built: "2026-01-30T15:00:00.000Z",
+  packs: {
+    core: { files: [["index.html", "h0", 100]] },
+    "region:ms-coast": { files: [["data/r/ms-coast/events.json", "h1", 4000], ["data/r/ms-coast/routes.json", "h2", 1000]] },
+    "region:la-nola": { files: [["data/r/la-nola/events.json", "h3", 5000]] },
+    "map:biloxi-main": { files: [["map/g/biloxi-main.1a2b3c4d.pmtiles", "h4", 240000]] },
+    "map:gulfport": { files: [["map/g/gulfport.0f0f0f0f.pmtiles", "h5", 300000]] },
+    mapcode: { files: [["map.mjs", "h6", 9000], ["vendor/maplibre/maplibre-gl.mjs", "h7", 1100000]] },
+    admin: { files: [["admin/app.mjs", "h8", 21000]] },
+  },
+  needs: {
+    "biloxi-kings": ["region:ms-coast", "map:biloxi-main", "mapcode"],
+    "no-route": ["region:ms-coast"],
+    rex: ["region:la-nola"],
+  },
+};
+const kings = { id: "biloxi-kings", routeGroup: "biloxi-main" };
+
+test("packsToSave: a pick saves the region's data, and nothing it already has", () => {
+  assert.deepEqual(packsToSave({ via: "pick", region: "ms-coast", saved: [] }), ["region:ms-coast"]);
+  assert.deepEqual(packsToSave({ via: "pick", region: "ms-coast", saved: ["region:ms-coast"] }), []);
 });
 
-// A small stand-in for the browser around a service worker: one origin, one server whose files
-// can change, Cache Storage shared by every worker, and the install/activate/fetch/message events.
-const ORIGIN = "https://example.test";
-const abs = (r) => (typeof r === "string" ? new URL(r, ORIGIN + "/").href : r.url).split("?")[0];
-const flush = async () => { for (let i = 0; i < 50; i++) await new Promise((r) => setImmediate(r)); };
-
-function browser() {
-  const server = new Map();
-  const asked = [];
-  const stores = new Map();
-  const fetch = async (req) => {
-    const url = abs(req);
-    asked.push(url.slice(ORIGIN.length + 1));
-    if (!server.has(url)) throw new TypeError("no signal or no file");
-    return new Response(server.get(url));
-  };
-  const cacheOf = (store) => ({
-    match: async (req) => { const b = store.get(abs(req)); return b === undefined ? undefined : new Response(b); },
-    put: async (req, res) => { store.set(abs(req), new Uint8Array(await res.arrayBuffer())); },
-    async add(req) { const res = await fetch(req); if (!res.ok) throw new TypeError("bad"); await this.put(req, res); },
-    async addAll(reqs) { for (const r of reqs) await this.add(r); },
-  });
-  const caches = {
-    open: async (name) => { if (!stores.has(name)) stores.set(name, new Map()); return cacheOf(stores.get(name)); },
-    keys: async () => [...stores.keys()],
-    delete: async (name) => stores.delete(name),
-    match: async (req) => { for (const s of stores.values()) if (s.has(abs(req))) return new Response(s.get(abs(req))); },
-  };
-  return { server, asked, stores, fetch, caches };
-}
-
-async function startWorker(world, swText) {
-  const vm = await import("node:vm");
-  const on = {};
-  let skipped = 0;
-  const self = {
-    location: { origin: ORIGIN, href: ORIGIN + "/sw.js" },
-    addEventListener: (t, f) => { on[t] = f; },
-    skipWaiting: async () => { skipped++; },
-    clients: { claim: async () => {} },
-  };
-  const Request = function (input, init = {}) { return { url: new URL(input, ORIGIN + "/").href, method: "GET", mode: "cors", ...init }; };
-  vm.runInNewContext(swText, { self, caches: world.caches, fetch: world.fetch, URL, Response, Request, crypto: globalThis.crypto, Uint8Array });
-  const life = async (type, extra = {}) => {
-    const waits = [];
-    on[type]?.({ waitUntil: (p) => waits.push(p), ...extra });
-    await Promise.all(waits);
-  };
-  return {
-    install: () => life("install"),
-    activate: async () => { await life("activate"); await flush(); },
-    message: (data) => life("message", { data }),
-    skipped: () => skipped,
-    async get(path, mode = "cors") {
-      let p;
-      on.fetch({ request: { method: "GET", url: ORIGIN + "/" + path, cache: "default", mode }, respondWith: (x) => { p = x; } });
-      const res = await p;
-      return res.type === "error" ? null : Buffer.from(await res.arrayBuffer()).toString();
-    },
-  };
-}
-
-async function buildVersion(change) {
-  const { readFileSync } = await import("node:fs");
-  const { planBuild, BROWSER_LIBS } = await import("../lib/build-site.mjs");
-  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-  const i = {
-    siteFiles: {
-      "index.html": "<!doctype html><title>{{name}}</title><p>{{tagline}}</p>",
-      "app.css": "", "app.mjs": "app", "map.mjs": "map", "icon.svg": "<svg/>",
-      "sw.js": read("site/sw.js"), "manifest.webmanifest": read("site/manifest.webmanifest"),
-    },
-    libFiles: Object.fromEntries(BROWSER_LIBS.map((n) => [n, "export {};\n"])),
-    model: { regions: {}, events: [], notices: [], sources: {}, organisers: {} }, routeFeatures: {},
-    edition: { name: "Parade Day", tagline: "t", origin: null, corrections: null, timeZone: "America/Chicago" },
-    builtIso: "2026-11-23T00:00:00.000Z",
-    extraFiles: { "map/band.pmtiles": "the big map", "map/layers-light.json": "layers", "vendor/lib.mjs": "library" },
-  };
-  change?.(i);
-  return planBuild(i);
-}
-
-function deploy(world, plan) {
-  world.server.clear();
-  for (const [p, body] of plan.files) world.server.set(`${ORIGIN}/${p}`, body);
-  world.server.set(`${ORIGIN}/`, plan.files.get("index.html"));
-}
-
-test("sw update: a page loaded under one version keeps getting that version until it reloads", async () => {
-  const world = browser();
-  const a = await buildVersion();
-  const b = await buildVersion((i) => {
-    i.siteFiles["app.mjs"] = "app B";
-    i.siteFiles["map.mjs"] = "map B";
-    i.libFiles["walk-rings.mjs"] = "export const changed = 1;\n";
-    i.extraFiles["map/layers-light.json"] = "layers B";
-  });
-  deploy(world, a);
-  const swA = await startWorker(world, a.files.get("sw.js"));
-  await swA.install();
-  await swA.activate();
-  assert.equal(await swA.get("map.mjs"), "map");
-
-  // Version B goes up. The browser fetches the new sw.js and installs it while the page under A is open.
-  deploy(world, b);
-  const swB = await startWorker(world, b.files.get("sw.js"));
-  world.asked.length = 0;
-  await swB.install();
-  assert.equal(swB.skipped(), 0, "the new worker waits for the visitor's Reload");
-  assert.ok(!world.asked.includes("map/band.pmtiles"), "the unchanged map file is not downloaded again");
-
-  // The page under A, still controlled by the old worker, gets A's files, never B's.
-  assert.equal(await swA.get("map.mjs"), "map");
-  assert.equal(await swA.get("lib/walk-rings.mjs"), "export {};\n");
-  assert.equal(await swA.get("map/layers-light.json"), "layers");
-  // An extra missing from A's copy is not filled with B's bytes from the network.
-  world.stores.get(`mambo-${a.version}`).delete(`${ORIGIN}/map/layers-light.json`);
-  assert.equal(await swA.get("map/layers-light.json"), null);
-  world.stores.get(`mambo-${a.version}`).delete(`${ORIGIN}/vendor/lib.mjs`);
-  assert.equal(await swA.get("vendor/lib.mjs"), "library", "an unchanged extra is still fine from the network");
-
-  // Reload: the page asks the waiting worker to take over, then reloads under B.
-  await swB.message("skip-waiting");
-  assert.equal(swB.skipped(), 1);
-  world.asked.length = 0;
-  await swB.activate();
-  assert.deepEqual([...world.stores.keys()], [`mambo-${b.version}`]);
-  assert.ok(!world.asked.includes("map/band.pmtiles"), "the map file is carried over, not fetched");
-  assert.equal(await swB.get("map.mjs"), "map B");
-  assert.equal(await swB.get("lib/walk-rings.mjs"), "export const changed = 1;\n");
-  assert.equal(await swB.get("map/layers-light.json"), "layers B");
-  assert.equal(await swB.get("map/band.pmtiles"), "the big map");
-
-  // With no signal, everything still comes from the saved copy.
-  world.server.clear();
-  assert.equal(await swB.get("map/band.pmtiles"), "the big map");
-  assert.equal(await swB.get("vendor/lib.mjs"), "library");
-  assert.equal(await swB.get("some/page", "navigate"), "<!doctype html><title>Parade Day</title><p>t</p>");
+test("packsToSave: opening a parade in the home region saves its map and the map code", () => {
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs: build.needs, saved: ["region:ms-coast"] }), ["map:biloxi-main", "mapcode"]);
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs: build.needs, saved: ["region:ms-coast", "mapcode"] }), ["map:biloxi-main"]);
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs: build.needs, saved: ["map:biloxi-main", "mapcode"] }), []);
+  // Never the region itself: a removed region stays removed.
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs: build.needs, saved: [] }), ["map:biloxi-main", "mapcode"]);
+  assert.deepEqual(packsToSave({ via: "only", region: "ms-coast", row: kings, needs: build.needs, saved: [] }), ["map:biloxi-main", "mapcode"]);
+  // A series with no map, or one the build does not list, saves nothing.
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: { id: "no-route" }, needs: build.needs, saved: [] }), []);
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: { id: "unknown" }, needs: build.needs, saved: [] }), []);
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs: undefined, saved: [] }), []);
 });
 
-test("sw first install: saves the core, then the extras", async () => {
-  const world = browser();
-  const a = await buildVersion();
-  deploy(world, a);
-  const sw = await startWorker(world, a.files.get("sw.js"));
-  await sw.install();
-  await sw.activate();
-  // The extras are saved in the background after activation, hashing off the main thread, so a
-  // fixed number of ticks is not enough on a slow machine: wait for them, up to two seconds.
-  const store = world.stores.get(`mambo-${a.version}`);
-  for (let i = 0; i < 200 && !store.has(`${ORIGIN}/vendor/lib.mjs`); i++) await new Promise((r) => setTimeout(r, 10));
-  for (const p of ["index.html", "map.mjs", "map/band.pmtiles", "vendor/lib.mjs"]) {
-    assert.ok(world.stores.get(`mambo-${a.version}`).has(`${ORIGIN}/${p}`), p);
+test("packsToSave: a parade in a place saved earlier (not home) saves its map too", () => {
+  assert.deepEqual(packsToSave({ via: "link", region: "ms-coast", row: kings, needs: build.needs, saved: ["region:ms-coast"] }), ["map:biloxi-main", "mapcode"]);
+});
+
+test("packsToSave: anything reached by a link saves nothing", () => {
+  assert.deepEqual(packsToSave({ via: "link", region: "ms-coast", row: kings, needs: build.needs, saved: [] }), []);
+  assert.deepEqual(packsToSave({ via: "link", region: "ms-coast", saved: [] }), []);
+  assert.deepEqual(packsToSave({ via: "link", region: "la-nola", row: kings, needs: build.needs, saved: ["region:ms-coast"] }), []);
+});
+
+test("bytesToFetch: the bytes of packs not yet saved, a shared file counted once", () => {
+  assert.equal(bytesToFetch(["map:biloxi-main", "mapcode"], build.packs, []), 240000 + 9000 + 1100000);
+  assert.equal(bytesToFetch(["map:biloxi-main", "mapcode"], build.packs, ["mapcode"]), 240000);
+  assert.equal(bytesToFetch(["map:biloxi-main"], build.packs, ["map:biloxi-main"]), 0);
+  const shared = { a: { files: [["x", "h", 10], ["y", "h", 5]] }, b: { files: [["x", "h", 10], ["z", "h", 1]] }, c: { files: [["z", "h", 1]] } };
+  assert.equal(bytesToFetch(["a", "b"], shared, []), 16);
+  assert.equal(bytesToFetch(["a", "b"], shared, ["c"]), 15, "a file a saved pack already holds is not fetched again");
+  assert.equal(bytesToFetch(["nope"], build.packs, []), 0);
+  assert.equal(bytesToFetch(["mapcode"], undefined, []), 0);
+});
+
+test("listDate: the build day where the parades are", () => {
+  assert.equal(listDate("2026-01-30T15:00:00.000Z", "America/Chicago"), "Fri, Jan 30");
+  assert.equal(listDate("2026-01-31T03:00:00.000Z", "America/Chicago"), "Fri, Jan 30", "evening in Chicago is the next day in UTC");
+  assert.equal(listDate("2026-01-31T03:00:00.000Z", "UTC"), "Sat, Jan 31");
+  assert.equal(listDate("not a date", "UTC"), "");
+  assert.equal(listDate(undefined, "UTC"), "");
+});
+
+test("mapPackOf: a series' map is the pack of its route group, when its needs list it", () => {
+  assert.deepEqual(mapPackOf(build, kings), { group: "biloxi-main", path: "map/g/biloxi-main.1a2b3c4d.pmtiles" });
+  assert.equal(mapPackOf(build, { id: "no-route", routeGroup: "biloxi-main" }), null, "not in its needs");
+  assert.equal(mapPackOf(build, { id: "biloxi-kings", routeGroup: "gulfport" }), null, "a group its needs do not list");
+  assert.equal(mapPackOf(build, { id: "biloxi-kings", routeGroup: null }), null);
+  // A build with no packs or needs (before the pack manifest) has no map.
+  assert.equal(mapPackOf({ version: "x", built: "y" }, kings), null);
+  assert.equal(mapPackOf({ ...build, packs: {} }, kings), null);
+});
+
+// The worker side is tested in tests/sw.test.mjs. The page side reads as below.
+const page = (name) => readFileSync(new URL(`../site/${name}`, import.meta.url), "utf8");
+
+test("page glue: only site/offline.mjs talks to the worker and Cache Storage", () => {
+  for (const name of ["app.mjs", "map.mjs"]) {
+    assert.ok(!/navigator\.serviceWorker|\bcaches\./.test(page(name)), name);
+  }
+  const off = page("offline.mjs");
+  for (const re of [/navigator\.serviceWorker/, /postMessage\("skip-waiting"\)/, /controllerchange/, /cache: "no-store"/]) assert.ok(re.test(off), String(re));
+});
+
+test("page glue: no page code reads the old region map, the old picked list or the old region message", () => {
+  for (const name of ["app.mjs", "map.mjs", "offline.mjs"]) {
+    const text = page(name);
+    assert.ok(!text.includes("map/region-"), name);
+    assert.ok(!text.includes("__picked-regions"), name);
+    assert.ok(!/type: "region"/.test(text), name);
   }
 });
 
-test("page glue: Reload hands over to the waiting worker; the map is not loaded from a newer version", async () => {
-  const { readFileSync } = await import("node:fs");
-  const app = readFileSync(new URL("../site/app.mjs", import.meta.url), "utf8");
-  assert.match(app, /postMessage\("skip-waiting"\)/);
-  assert.match(app, /controllerchange/);
+test("page glue: storage is asked to persist only from site/offline.mjs, at the moment persistMoment names", () => {
+  for (const name of ["app.mjs", "map.mjs"]) assert.ok(!/\.persist\(/.test(page(name)), name);
+  const off = page("offline.mjs");
+  assert.match(off, /\.persist\?\.\(\)/);
+  assert.match(off, /persistMoment\(/);
+});
+
+test("page glue: the map is not loaded from a newer version", () => {
+  const app = page("app.mjs");
   const startMap = app.slice(app.indexOf("function startMap"), app.indexOf("function render("));
   const guard = startMap.indexOf("sameVersionServed");
   assert.ok(guard >= 0 && guard < startMap.indexOf('import("./map.mjs")'));
+});
+
+// Loads site/offline.mjs as the built page has it, with its lib import pointed at lib/offline.mjs.
+async function loadPageOffline() {
+  const lib = new URL("../lib/offline.mjs", import.meta.url).href;
+  const src = page("offline.mjs").replace('"./lib/offline.mjs"', JSON.stringify(lib));
+  return import(`data:text/javascript;base64,${Buffer.from(src).toString("base64")}#${Math.random()}`);
+}
+
+test("page: a newer copy already installing when the page registers still brings the update bar", async (t) => {
+  const posted = [];
+  const installing = new EventTarget();
+  installing.state = "installing";
+  installing.postMessage = (m) => posted.push(m);
+  const reg = new EventTarget();
+  reg.installing = installing;
+  reg.waiting = null;
+  reg.update = async () => {};
+  const sw = new EventTarget();
+  sw.controller = null;
+  sw.register = async () => reg;
+  sw.ready = new Promise(() => {});
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const savedWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  Object.defineProperty(globalThis, "navigator", { value: { serviceWorker: sw }, configurable: true, writable: true });
+  Object.defineProperty(globalThis, "window", { value: {}, configurable: true, writable: true });
+  t.after(() => {
+    if (saved) Object.defineProperty(globalThis, "navigator", saved); else delete globalThis.navigator;
+    if (savedWindow) Object.defineProperty(globalThis, "window", savedWindow); else delete globalThis.window;
+  });
+  const { initOffline } = await loadPageOffline();
+  const state = initOffline({ build: { version: "v1" }, onChange: () => {} });
+  await new Promise((r) => setTimeout(r, 0));
+  // It finishes installing after register resolved: no new updatefound comes.
+  installing.state = "installed";
+  reg.waiting = installing;
+  reg.installing = null;
+  installing.dispatchEvent(new Event("statechange"));
+  const ask = posted.find((m) => m.type === "pack-status");
+  assert.ok(ask, "the waiting copy is asked its version");
+  const e = new Event("message");
+  e.data = { type: "status", req: ask.req, version: "v2", built: "2026-12-11T00:00:00Z", saved: [], saving: [] };
+  sw.dispatchEvent(e);
+  assert.deepEqual(state.waiting, { version: "v2", built: "2026-12-11T00:00:00Z" });
+});
+
+test("page: a status with no ask (activation dropped packs) changes the saved set", async (t) => {
+  const sw = new EventTarget();
+  sw.controller = null;
+  sw.register = async () => { const reg = new EventTarget(); reg.update = async () => {}; return reg; };
+  sw.ready = new Promise(() => {});
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const savedWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  Object.defineProperty(globalThis, "navigator", { value: { serviceWorker: sw }, configurable: true, writable: true });
+  Object.defineProperty(globalThis, "window", { value: {}, configurable: true, writable: true });
+  t.after(() => {
+    if (saved) Object.defineProperty(globalThis, "navigator", saved); else delete globalThis.navigator;
+    if (savedWindow) Object.defineProperty(globalThis, "window", savedWindow); else delete globalThis.window;
+  });
+  const { initOffline } = await loadPageOffline();
+  const seen = [];
+  const state = initOffline({ build: { version: "v1" }, onChange: (_s, why) => seen.push(why) });
+  await new Promise((r) => setTimeout(r, 0));
+  const say = (data) => { const e = new Event("message"); e.data = data; sw.dispatchEvent(e); };
+  say({ type: "saved", req: "other", packs: ["region:r1", "region:r2"] });
+  assert.deepEqual(state.saved, ["region:r1", "region:r2"]);
+  say({ type: "status", req: null, version: "v1", built: null, saved: ["region:r1"], saving: [] });
+  assert.deepEqual(state.saved, ["region:r1"]);
+  assert.ok(seen.includes("status"));
 });

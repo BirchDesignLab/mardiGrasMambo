@@ -6,7 +6,7 @@ Each script says at the top what it is for and how to run it. They need only Nod
 
 | Script | What |
 |---|---|
-| `build-site.mjs` | `npm run build`: writes `dist/`. Copies the map files and the fonts from the local cache when present. |
+| `build-site.mjs` | `npm run build`: writes `dist/`. Cuts each route group's map from the local map sources, and copies the fonts, when present. |
 | `serve-site.mjs` | `npm run serve`: serves `dist/` on this machine only. |
 | `check-data.mjs` | `npm run check`: validates the edition, every region's files, the ids and season ledgers, the layout of each data file, the route definitions, traced lines, drive times and the backend's slim rules. See `docs/data-format.md`. |
 | `format-data.mjs` | Rewrites the data files in their one layout (`lib/format-data.mjs`); `--check` only lists the files that are off. Scripts that write data use the same formatter. |
@@ -57,10 +57,11 @@ The December date pass and the January notices. `docs/season-checklist.md` gives
 
 | Script | What |
 |---|---|
-| `fetch-map.mjs` | Fetches each region's map file and the glyphs from the release named in `data/map-files.json`, and the map library from npm, each checked by hash, into `.cache/map/`. `--optional` turns a failed download into a notice. |
+| `fetch-map.mjs` | Fetches each region's map source and the glyphs from the release named in `data/map-files.json`, and the map library from npm, each checked by hash, into `.cache/map/`. `--optional` turns a failed download into a notice. |
 | `maps/release-maps.mjs` | After cutting a map: writes `data/map-files.json` and the release notes, and prints (or with `--upload` runs) the command that publishes the release. |
 | `build-map-assets.mjs` | Prepares the map library, tile reader, font and styles. See `site/map/README.md`. |
-| `build-map-extract.mjs` | Cuts the offline map file for a band around every route. Uses the network. |
+| `build-map-extract.mjs` | Cuts a region's map source: a band around every route. The build cuts each route group's small map from it. Uses the network. |
+| `build-icons.mjs` | Renders `site/icon.svg` into the PNG icons in `site/icons/` (Android install, iPhone Home Screen). Rerun when the icon art changes. |
 | `cache-manifest.mjs` | Lists `.cache/` (path, bytes, SHA-256, where each file came from) as JSON; `--out <file>` writes it, `--dir` names another cache. Keep it with the backup of the files only this machine holds. |
 | `fetch-fonts.mjs` | Refreshes the two web fonts and their licence texts in `site/fonts/` (committed). Uses the network. See `site/fonts/README.md`. |
 | `readme-shots.mjs` | Retakes the pictures in the root README from the built site, in headless Chrome, into `.github/readme/`. |
@@ -82,7 +83,7 @@ Each runs locally too. The root `README.md` says what each check covers.
 | `ci/record.mjs` | The public record: the address on each commit, and what issues and comments hold. |
 | `ci/pr-comment.mjs` | Gathers every report into one pull request comment, edited in place. |
 | `ci/workflows.mjs` | The workflow guard: every action pinned to a commit, permissions set, no secret for a fork's pull request, no bare account-id-shaped string; also checks `.github/dependabot.yml`. |
-| `ci/offline-drill.mjs` | The Deploy workflow's offline drill over the built site. For now it runs the phone check. |
+| `ci/offline-drill.mjs` | The offline drill over the built site: save, update, offline, restart, reopen, and a failed install. Also run in CI on every change. See `docs/offline-drill.md` for the drill by hand on an iPhone. |
 | `ci/preview-comment.mjs` | Puts the pull request's preview address in one comment, edited on each push. |
 | `ci/report-name.mjs` | The name a check files its report under, so the phone check and the every-flag-on run do not overwrite each other. |
 | `ci/data-change-check.mjs` | Changes a copy of the data the way the weekly bot does, then runs the data check and every test on it: the tests must not pin live counts. |
@@ -97,7 +98,7 @@ Run by the workflows; [docs/deploy.md](../docs/deploy.md) explains the pipeline 
 | Script | What |
 |---|---|
 | `deploy/wrangler.mjs` | Runs the Wrangler pinned in `tools/deploy/`, with the given arguments. |
-| `deploy/preflight.mjs` | Before a deploy: `dist/` is a production build of this commit, every flag off, no preview, each map matching its hash, and every region's map present (only a notice with `--maps optional`). |
+| `deploy/preflight.mjs` | Before a deploy: `dist/` is a production build of this commit, every flag off, no preview, each map source matching its hash, and every map pack present (only a notice with `--maps optional`). |
 | `deploy/worker-config.mjs` | Writes the backend's deploy config, `worker/wrangler.local.jsonc`, with the ids from secrets; `--rehearsal` writes the scratch one. Never prints an id. |
 | `deploy/versions.mjs` | A Worker's current and previous version, and a rollback that never waits for a prompt. |
 | `deploy/smoke.mjs` | After a deploy or a rollback: the live commit, the security headers, the backend's health and one read. |

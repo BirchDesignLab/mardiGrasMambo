@@ -1,4 +1,5 @@
-// Cuts the offline map: a small vector map file covering a band around every traced route.
+// Cuts a region's map source: a vector map file covering a band around every traced route. The build
+// cuts each route group's map pack from it (lib/map-cut.mjs); the source itself is not shipped.
 // Authoring time only; the page never runs this. First run 11-23-26, with the developer's yes
 // for the downloads.
 //
@@ -12,7 +13,7 @@
 //   --region: one region's routes (data/regions/<id>); the Coast when none is given.
 //   --box: cut this box as well, for a region with no traced routes yet.
 // Writes .cache/map/band/region-<id>.geojson and .cache/map/band/region-<id>-z<maxzoom>.pmtiles and
-// prints the size. The build (scripts/build-site.mjs) ships each as map/region-<id>.pmtiles.
+// prints the size. Publish it with scripts/maps/release-maps.mjs.
 // Measured 11-23-26, 17 routes, 1.5 km pad, boxes grown to fit upright and wide screens:
 // 7.1 MB at zoom 15. (Tight boxes were 6.1 MB, but a long route could not be seen whole.)
 // Map data: (c) OpenStreetMap contributors, through the Protomaps basemap build.

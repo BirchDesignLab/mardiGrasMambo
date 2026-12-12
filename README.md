@@ -109,7 +109,7 @@ Want to fix it yourself? [CONTRIBUTING.md](CONTRIBUTING.md) walks through changi
 | | |
 |---|---|
 | **Nothing to install** | Plain HTML, CSS and JavaScript modules. No framework, no bundler, and `package.json` lists no dependencies. Node's standard library does the rest, down to the OpenStreetMap file reader and the QR code encoder. |
-| **Small** | What a phone must save to work offline is about 92 KB gzipped today, against a 150 KB budget that CI fails a change for breaking. The build sends the browser code without its comment lines and the route lines thinned to within a metre; the repo keeps both in full. The map, about 7 MB in one file covering a band around every route, is saved after that, so a weak signal cannot stop the core from installing. |
+| **Small** | What a phone must save to work offline is about 136 KB gzipped today, against a 150 KB budget that CI fails a change for breaking. The build sends the browser code without its comment lines and the route lines thinned to within a metre; the repo keeps both in full. Each parade's map is a small file of its own, saved only when a visitor opens that parade or saves the day, so a weak signal cannot stop the core from installing. |
 | **Never changes under your thumb** | A new version waits until you tap Reload. |
 | **Plain data files** | Every parade, run, source and notice is a JSON file under `data/regions/`, one folder per region. [docs/data-format.md](docs/data-format.md) describes every field. |
 | **Tested where it runs** | More than 400 unit tests. Then CI loads the built page in headless Chrome on throttled 4G, at phone and desktop sizes, switches the web server off, and walks the page again from what the phone saved. |

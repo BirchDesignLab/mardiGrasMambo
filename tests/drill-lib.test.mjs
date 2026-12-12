@@ -1,0 +1,214 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { join, resolve } from "node:path";
+import { askScript, drillArgs, drillPick, drillReport, installCheck, readyLine, reportNameFor, serverRoutes, standInPacks, tweakData } from "../scripts/ci/drill-lib.mjs";
+
+test("drillArgs: dist/ and no older build by default", () => {
+  assert.deepEqual(drillArgs([]), { dist: "dist", before: null });
+});
+
+test("drillArgs reads --dist and --before, spaced or with =", () => {
+  assert.deepEqual(drillArgs(["--dist", "out"]), { dist: "out", before: null });
+  assert.deepEqual(drillArgs(["--before", "old", "--dist", "new"]), { dist: "new", before: "old" });
+  assert.deepEqual(drillArgs(["--dist=new", "--before=old"]), { dist: "new", before: "old" });
+});
+
+test("drillArgs refuses --before naming the --dist build, however it is written", () => {
+  assert.throws(() => drillArgs(["--before", "dist"]), /--before and --dist name the same build/);
+  assert.throws(() => drillArgs(["--before", "./dist/", "--dist", "dist"]), /same build/);
+  assert.throws(() => drillArgs(["--dist", "out", "--before", resolve("out")]), /same build/);
+});
+
+test("drillArgs refuses an unknown option or a missing value", () => {
+  assert.throws(() => drillArgs(["--flags=all"]), /unknown argument: --flags=all/);
+  assert.throws(() => drillArgs(["dist"]), /unknown argument: dist/);
+  assert.throws(() => drillArgs(["--dist"]), /--dist needs a folder/);
+  assert.throws(() => drillArgs(["--before", "--dist", "x"]), /--before needs a folder/);
+  assert.throws(() => drillArgs(["--before="]), /--before needs a folder/);
+});
+
+test("the report is offline-drill, or offline-drill-flags when the build has any flag on", () => {
+  assert.equal(reportNameFor({}), "offline-drill");
+  assert.equal(reportNameFor(undefined), "offline-drill");
+  assert.equal(reportNameFor({ events: false, "offline-ui": false }), "offline-drill");
+  assert.equal(reportNameFor({ events: false, "offline-ui": true }), "offline-drill-flags");
+});
+
+const inputs = () => ({
+  flags: {},
+  routeFeatures: { "gp-main": {}, "bil-main": {}, "mob-main": {} },
+  model: {
+    regions: { "la-nola": { name: "New Orleans" }, "ms-coast": { name: "Coast" }, "al-mobile": { name: "Mobile" } },
+    events: [
+      { id: "nola-words", region: "la-nola", name: "Words Only" },
+      { id: "nola-undrawn", region: "la-nola", name: "Not Traced", route: { group: "nola-none" } },
+      { id: "coast-plain", region: "ms-coast", name: "Plain" },
+      { id: "coast-gp", region: "ms-coast", name: "Gulfport Krewe", seasons: { 2027: { route: { group: "gp-main" } } } },
+      { id: "coast-bil", region: "ms-coast", name: "Biloxi Krewe", route: { group: "bil-main" } },
+      { id: "mob-one", region: "al-mobile", name: "Mobile Krewe", route: { group: "mob-main" } },
+    ],
+  },
+});
+
+test("tweakData renames the first drawn series of the first region with a drawn route, on a copy", () => {
+  const given = inputs();
+  const before = structuredClone(given);
+  const { inputs: out, series, name } = tweakData(given);
+  assert.equal(series, "coast-gp");
+  assert.equal(name, "Gulfport Krewe (drill)");
+  assert.equal(out.model.events.find((e) => e.id === "coast-gp").name, name);
+  assert.deepEqual(given, before, "the inputs given are untouched");
+  const others = (m) => m.events.filter((e) => e.id !== "coast-gp");
+  assert.deepEqual(others(out.model), others(before.model));
+  assert.equal(out.routeFeatures, given.routeFeatures, "everything else is passed through");
+});
+
+test("tweakData renames a named series, and refuses one it cannot rename", () => {
+  assert.equal(tweakData(inputs(), "mob-one").name, "Mobile Krewe (drill)");
+  assert.throws(() => tweakData(inputs(), "nobody"), /no series nobody/);
+  const none = inputs();
+  none.routeFeatures = {};
+  assert.throws(() => tweakData(none), /no region has a series with a drawn route/);
+});
+
+test("standInPacks: a few bytes per drawn group a series uses, the same bytes every time", () => {
+  const packs = standInPacks(inputs());
+  assert.deepEqual(Object.keys(packs), ["bil-main", "gp-main", "mob-main"]);
+  for (const bytes of Object.values(packs)) {
+    assert.ok(bytes instanceof Uint8Array);
+    assert.ok(bytes.length > 0 && bytes.length < 100);
+  }
+  assert.deepEqual(standInPacks(inputs()), packs);
+  assert.notDeepEqual(packs["gp-main"], packs["bil-main"]);
+});
+
+const regions = {
+  regions: [{ id: "la-nola", slug: "nola" }, { id: "ms-coast", slug: "coast" }, { id: "al-mobile", slug: "mobile" }],
+  index: { "nola-words": "la-nola", "coast-plain": "ms-coast", "coast-bil": "ms-coast", "coast-gp": "ms-coast", "mob-one": "al-mobile" },
+};
+
+test("drillPick: the first region with a series that needs a map, and that series", () => {
+  const build = { needs: {
+    "nola-words": ["region:la-nola"], "coast-plain": ["region:ms-coast"],
+    "coast-bil": ["region:ms-coast", "map:bil-main", "mapcode"], "coast-gp": ["region:ms-coast", "map:gp-main", "mapcode"],
+    "mob-one": ["region:al-mobile", "map:mob-main", "mapcode"],
+  } };
+  assert.deepEqual(drillPick(build, regions), { region: "ms-coast", slug: "coast", series: "coast-bil", packs: ["region:ms-coast", "map:bil-main", "mapcode"], map: "map:bil-main" });
+});
+
+test("drillPick with no map anywhere takes the first series, and with no needs says so", () => {
+  const build = { needs: { "nola-words": ["region:la-nola"], "coast-plain": ["region:ms-coast"] } };
+  assert.deepEqual(drillPick(build, regions), { region: "la-nola", slug: "nola", series: "nola-words", packs: ["region:la-nola"], map: null });
+  assert.deepEqual(drillPick({}, regions), { region: "la-nola", slug: "nola", series: "nola-words", packs: null, map: null });
+});
+
+test("readyLine: the ready strip's words, with the list's day where the parades are", () => {
+  assert.equal(readyLine("2027-01-31T02:00:00.000Z", "America/Chicago"), "Ready for no signal. List from Sat, Jan 30.");
+  assert.equal(readyLine("2027-01-31T02:00:00.000Z", "UTC"), "Ready for no signal. List from Sun, Jan 31.");
+});
+
+test("serverRoutes maps / and /<dir>/ to their index.html, and files under the root", () => {
+  const root = resolve("served");
+  const r = serverRoutes(root);
+  assert.deepEqual(r.route("/"), { status: 200, file: join(root, "index.html"), type: "text/html; charset=utf-8" });
+  assert.deepEqual(r.route("/coast/"), { status: 200, file: join(root, "coast", "index.html"), type: "text/html; charset=utf-8" });
+  assert.equal(r.route("/data/r/ms-coast/events.json?x=1").file, join(root, "data", "r", "ms-coast", "events.json"));
+  assert.equal(r.route("/data/r/ms-coast/events.json").type, "application/json; charset=utf-8");
+  assert.equal(r.route("/map/g/a.12345678.pmtiles").type, "application/octet-stream");
+  assert.equal(r.route("/app.mjs").type, "text/javascript; charset=utf-8");
+  assert.equal(r.route("/manifest.webmanifest").type, "application/manifest+json; charset=utf-8");
+});
+
+test("serverRoutes refuses paths outside the root", () => {
+  const root = resolve("served");
+  const r = serverRoutes(root);
+  for (const url of ["/..%2f..%2fsecret.txt", "/..%5csecret.txt", "/a/..%2f..%2f..%2fsecret"]) {
+    assert.equal(r.route(url).status, 403, url);
+  }
+  // The address itself climbs no higher than the root.
+  assert.equal(r.route("/%2e%2e/secret.txt").file, join(root, "secret.txt"));
+  assert.equal(r.route("/%E0%A4%A").status, 400);
+});
+
+test("serverRoutes switches its root, and answers 500 for the one path it is told to", () => {
+  const a = resolve("a");
+  const b = resolve("b");
+  const r = serverRoutes(a);
+  r.root = b;
+  assert.equal(r.route("/").file, join(b, "index.html"));
+  r.fail("/data/r/ms-coast/events.json");
+  assert.deepEqual(r.route("/data/r/ms-coast/events.json"), { status: 500 });
+  assert.equal(r.route("/data/r/ms-coast/routes.json").status, 200);
+  r.fail(null);
+  assert.equal(r.route("/data/r/ms-coast/events.json").status, 200);
+});
+
+const step = (scenario, label, ok, detail = "") => ({ scenario, label, ok, detail });
+
+test("drillReport: a pass says what was proved", () => {
+  const md = drillReport({ maps: "real", steps: [step("The update", "Saved on A", true, "region:ms-coast, map:bil-main, mapcode")], install: [], notes: [] });
+  assert.match(md, /^## Offline drill/);
+  assert.match(md, /Every step passed/);
+  assert.match(md, /\| The update \| Saved on A \| pass \| region:ms-coast, map:bil-main, mapcode \|/);
+  assert.doesNotMatch(md, /stand-ins/);
+});
+
+test("drillReport: each failed step is named with what went wrong", () => {
+  const md = drillReport({ maps: "real", steps: [
+    step("The update", "Saved on A", true),
+    step("The update", "B installed beside A", false, "no waiting worker in 30 s"),
+    step("A failed install", "Saved on A", false, "the worker did not answer pack-status | in 10 s"),
+  ], install: null, notes: [] });
+  assert.match(md, /\*\*2 of 3 steps failed\.\*\*/);
+  assert.match(md, /\| The update \| B installed beside A \| \*\*fail\*\* \| no waiting worker in 30 s \|/);
+  assert.match(md, /\| A failed install \| Saved on A \| \*\*fail\*\* \| the worker did not answer pack-status \\\| in 10 s \|/);
+  assert.match(md, /- The update: B installed beside A: no waiting worker in 30 s/);
+  assert.match(md, /Install check: not reached/);
+});
+
+test("drillReport says when the maps were stand-ins, and lists install errors and notes", () => {
+  const md = drillReport({ maps: "stand-in", steps: [step("The update", "Saved on A", true)], install: ["no-icon-available"], notes: ["the page did not save the map on its own"] });
+  assert.match(md, /maps were stand-ins/);
+  assert.match(md, /no-icon-available/);
+  assert.match(md, /the page did not save the map on its own/);
+});
+
+test("installCheck: a failed DevTools call is never a clean check", async () => {
+  const check = await installCheck(async () => { throw new Error("'Page.getInstallabilityErrors' wasn't found"); });
+  assert.equal(check.install, null);
+  assert.equal(check.error, "'Page.getInstallabilityErrors' wasn't found");
+});
+
+test("installCheck: an answer with no error list is not a clean check", async () => {
+  const check = await installCheck(async () => ({}));
+  assert.equal(check.install, null);
+  assert.match(check.error, /no installability error list/);
+});
+
+test("installCheck: fails only on a manifest or icon error", async () => {
+  const send = (ids) => async (method) => {
+    assert.equal(method, "Page.getInstallabilityErrors");
+    return { installabilityErrors: ids.map((errorId) => ({ errorId, errorArguments: [] })) };
+  };
+  assert.deepEqual(await installCheck(send([])), { install: [], error: null, ok: true, detail: "0 other error(s)" });
+  assert.deepEqual(await installCheck(send(["not-from-secure-origin"])), { install: ["not-from-secure-origin"], error: null, ok: true, detail: "1 other error(s)" });
+  assert.deepEqual(await installCheck(send(["manifest-missing-name", "no-icon-available", "in-incognito"])),
+    { install: ["manifest-missing-name", "no-icon-available", "in-incognito"], error: null, ok: false, detail: "manifest-missing-name, no-icon-available" });
+});
+
+test("drillReport: an install check that could not run says so, never clean", () => {
+  const md = drillReport({ maps: "real", steps: [step("The update", "Saved on A", true)], install: null, installError: "the session closed", notes: [] });
+  assert.match(md, /Install check: could not run: the session closed./);
+  assert.doesNotMatch(md, /no installability errors/);
+  assert.doesNotMatch(md, /Install check: not reached/);
+});
+
+test("askScript: one handshake for both drivers, tagged and bounded", () => {
+  const js = askScript({ type: "pack-status" }, ["status"], 5000, "phone");
+  assert.doesNotThrow(() => new Function(`return ${js}`));
+  assert.match(js, /'phone-'/);
+  assert.match(js, /\["status"\]\.includes/);
+  assert.match(js, /setTimeout\(\(\) => \{ c\.removeEventListener\('message', on\); done\(null\); \}, 5000\)/);
+  assert.match(js, /"type":"pack-status"/);
+  assert.match(askScript({ type: "x" }, ["y"], 1, "drill"), /'drill-'/);
+});

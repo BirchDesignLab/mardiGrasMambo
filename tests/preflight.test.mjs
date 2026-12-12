@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BASE, sha256, sri } from "../lib/map-files.mjs";
@@ -19,11 +19,21 @@ const manifest = {
   npm: { pmtiles: { version: "4.5.0", integrity: sri(B("t")) } },
 };
 
-function fakeDist({ build = {}, maps = { "ms-coast": "coast", "la-nola": "nola" } } = {}) {
+// `packs` maps a map pack's group to { region, body, onDisk, listed }: the file written to dist/map/g/ (when onDisk is not
+// false) and the bytes whose hash build.json lists.
+const PACKS = { "coast-a": { region: "ms-coast", body: "coast" }, "nola-a": { region: "la-nola", body: "nola" } };
+function fakeDist({ build = {}, packs = PACKS } = {}) {
   const dist = mkdtempSync(join(tmpdir(), "mambo-preflight-"));
-  writeFileSync(join(dist, "build.json"), JSON.stringify({ version: "abc", commit: SHA, dirty: false, flags: { "preview-note": false }, ...build }));
-  mkdirSync(join(dist, "map"));
-  for (const [id, body] of Object.entries(maps)) writeFileSync(join(dist, "map", `region-${id}.pmtiles`), body);
+  const listed = {};
+  const needs = {};
+  mkdirSync(join(dist, "map", "g"), { recursive: true });
+  for (const [group, p] of Object.entries(packs)) {
+    const name = `map/g/${group}.${sha256(B(p.body)).slice(0, 8)}.pmtiles`;
+    if (p.onDisk !== false) writeFileSync(join(dist, name), p.onDisk ?? p.body);
+    listed[`map:${group}`] = { files: [[name, sha256(B(p.listed ?? p.body)), p.body.length]] };
+    needs[`s-${group}`] = [`region:${p.region}`, `map:${group}`, "mapcode"];
+  }
+  writeFileSync(join(dist, "build.json"), JSON.stringify({ version: "abc", commit: SHA, dirty: false, flags: { "preview-note": false }, packs: { core: { files: [] }, ...listed }, needs, ...build }));
   return dist;
 }
 
@@ -42,8 +52,8 @@ test("a production build of this commit with every map passes", () => {
   }
 });
 
-test("a missing region map fails with --maps required and is a notice with --maps optional", () => {
-  const dist = fakeDist({ maps: { "ms-coast": "coast" } });
+test("a region with no map pack fails with --maps required and is a notice with --maps optional", () => {
+  const dist = fakeDist({ packs: { "coast-a": PACKS["coast-a"] } });
   try {
     const strict = run(dist);
     assert.equal(strict.code, 1);
@@ -78,14 +88,45 @@ test("the commit, flag and preview rules fail in both modes", () => {
   }
 });
 
-test("a map in dist whose hash differs from the manifest fails in both modes", () => {
-  const dist = fakeDist({ maps: { "ms-coast": "other", "la-nola": "nola" } });
-  try {
-    for (const maps of ["required", "optional"]) {
-      const r = run(dist, { maps });
-      assert.equal(r.code, 1);
-      assert.match(r.text, /ms-coast/);
+test("a map pack whose file differs from its listed hash, or is not in dist, fails in both modes", () => {
+  const cases = [
+    [{ ...PACKS, "coast-a": { ...PACKS["coast-a"], onDisk: "other" } }, /map:coast-a.*map\/g\/coast-a\..*SHA-256/],
+    [{ ...PACKS, "coast-a": { ...PACKS["coast-a"], onDisk: false } }, /map:coast-a.*map\/g\/coast-a\..* is not in /],
+  ];
+  for (const [packs, message] of cases) {
+    const dist = fakeDist({ packs });
+    try {
+      for (const maps of ["required", "optional"]) {
+        const r = run(dist, { maps });
+        assert.equal(r.code, 1, maps);
+        assert.match(r.text, message);
+      }
+    } finally {
+      rmSync(dist, { recursive: true, force: true });
     }
+  }
+});
+
+test("a build with no map pack at all: every drawn region lacks one (an error when required, a notice when optional)", () => {
+  const dist = fakeDist({ packs: {} });
+  try {
+    assert.equal(run(dist).code, 1);
+    const loose = run(dist, { maps: "optional" });
+    assert.equal(loose.code, 0);
+    assert.match(loose.text, /notice: .*ms-coast/);
+    assert.match(loose.text, /notice: .*la-nola/);
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
+  }
+});
+
+test("a pack of another region does not stand in for a region's own", () => {
+  const dist = fakeDist({ packs: { "coast-a": PACKS["coast-a"], "coast-b": { region: "ms-coast", body: "coast b" } } });
+  try {
+    const r = run(dist);
+    assert.equal(r.code, 1);
+    assert.match(r.text, /error: .*la-nola/);
+    assert.doesNotMatch(r.text, /error: .*ms-coast/);
   } finally {
     rmSync(dist, { recursive: true, force: true });
   }
@@ -111,12 +152,27 @@ test("parseArgs: --commit is needed, --dist defaults to dist, --maps to required
 });
 
 test("only drawn regions need a map: a manifest band with no drawn route is skipped", () => {
-  const dist = fakeDist({ maps: { "ms-coast": "coast" } });
+  const dist = fakeDist({ packs: { "coast-a": PACKS["coast-a"] } });
   try {
     const r = run(dist, { drawn: ["ms-coast"] });
     assert.equal(r.code, 0, r.text);
     assert.doesNotMatch(r.text, /la-nola/);
     assert.equal(run(dist, { drawn: ["ms-coast", "la-nola"] }).code, 1);
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
+  }
+});
+
+test("a needs row naming a map pack the build does not list does not count as that region's map", () => {
+  const dist = fakeDist({ packs: { "coast-a": PACKS["coast-a"] } });
+  try {
+    const file = join(dist, "build.json");
+    const build = JSON.parse(readFileSync(file, "utf8"));
+    build.needs["s-ghost"] = ["region:la-nola", "map:nola-ghost", "mapcode"];
+    writeFileSync(file, JSON.stringify(build));
+    const r = run(dist);
+    assert.equal(r.code, 1);
+    assert.match(r.text, /error: .*la-nola/);
   } finally {
     rmSync(dist, { recursive: true, force: true });
   }
