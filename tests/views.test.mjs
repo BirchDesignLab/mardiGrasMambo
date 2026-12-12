@@ -795,3 +795,40 @@ test("the strip sits under the date card on a parade, under the summary on a day
 test("pageTitle: the saved screen", () => {
   assert.equal(pageTitle({ view: "saved" }, null, config), "Saved on this phone | Mardi Gras Mambo");
 });
+
+const watchNote = (over = {}) => ({ key: byId("a").key, source: "s1", url: "https://example.org/1?a=1&b=2", changed: "2027-01-25", words: "changed", ...over });
+const textOf = (html) => html.replace(/<[^>]+>/g, "").replaceAll("&amp;", "&");
+const CHANGED = "Its source page changed on Jan 25. Check it before you go.";
+const CANCEL = "Its source page changed on Jan 25 and now mentions a cancellation or a new date. Check it before you go.";
+
+test("watch line: the parade page says the source page changed, with its link", () => {
+  const row = { ...byId("a"), watch: [watchNote()] };
+  const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
+  assert.ok(textOf(h).includes(CHANGED));
+  assert.ok(h.includes('href="https://example.org/1?a=1&amp;b=2"'));
+  const c = paradeView({ row: { ...row, watch: [watchNote({ words: "cancel" })] }, routeInfo: routeInfo(row, null, 2027), config, spot: null });
+  assert.ok(textOf(c).includes(CANCEL));
+  for (const html of [h, c]) {
+    assert.doesNotMatch(textOf(html), /cancelled|called off/i);
+    assert.ok(!html.includes(EM));
+  }
+});
+
+test("watch line: the row says it too, and nothing shows without a note", () => {
+  const withNote = rows.map((r) => (r.id === "a" ? { ...r, watch: [watchNote({ words: "cancel" })] } : r));
+  const l = list({ rows: withNote, all: withNote });
+  assert.equal(textOf(l).split(CANCEL).length - 1, 1);
+  assert.doesNotMatch(textOf(l), /cancelled/i);
+  assert.ok(list({ rows: rows.map((r) => (r.id === "a" ? { ...r, watch: [watchNote()] } : r)) }).includes(CHANGED));
+  assert.doesNotMatch(list(), /source page changed/);
+  assert.doesNotMatch(paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config, spot: null }), /source page changed/);
+});
+
+test("watch line: a row with two notes shows the one that mentions a cancellation", () => {
+  const row = { ...byId("a"), watch: [watchNote({ changed: "2027-01-27" }), watchNote({ source: "s2", url: "https://example.org/2", words: "cancel" })] };
+  const l = textOf(list({ rows: [row], all: [row] }));
+  assert.ok(l.includes(CANCEL));
+  assert.ok(!l.includes("changed on Jan 27"));
+  const h = textOf(paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null }));
+  assert.ok(h.includes(CANCEL) && h.includes("Its source page changed on Jan 27. Check it before you go."));
+});

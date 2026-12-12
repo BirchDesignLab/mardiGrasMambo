@@ -687,3 +687,36 @@ test("drive times: towns pair up within a region only", () => {
   const dt = { towns: {}, pairs: {} };
   assert.deepEqual(checkData(m, { driveTimes: dt }), []);
 });
+
+const watchNote = (over = {}) => ({ key: "p1@2027-02-06", source: "org", url: "https://example.org/", changed: "2027-02-01", words: "changed", ...over });
+const watchFile = (notes, over = {}) => ({ version: 1, generated: "2027-02-01T13:20:00.000Z", notes, ...over });
+const watchProblems = (watch) => checkData(base(), { watch }).filter((p) => p.where.startsWith("data/watch.json"));
+
+test("watch file: good notes pass, an empty file passes, and no file is fine", () => {
+  assert.deepEqual(watchProblems(watchFile([watchNote(), watchNote({ source: "news", url: "https://example.com/", words: "cancel" })])), []);
+  assert.deepEqual(watchProblems({ version: 1, generated: null, notes: [] }), []);
+  assert.deepEqual(checkData(base(), {}), []);
+});
+
+test("watch file: an unknown key, an unknown source, an http address, a bad date or unknown words is a problem", () => {
+  const each = [
+    [watchNote({ key: "p1@2027-02-07" }), "unknown occurrence"],
+    [watchNote({ key: "nobody@2027-02-06" }), "unknown occurrence"],
+    [watchNote({ source: "nowhere" }), "unknown source"],
+    [watchNote({ url: "http://example.org/" }), "https://"],
+    [watchNote({ changed: "2027-02-30" }), "changed"],
+    [watchNote({ changed: "Feb 1" }), "changed"],
+    [watchNote({ words: "cancelled" }), "words"],
+  ];
+  for (const [note, expected] of each) {
+    const found = watchProblems(watchFile([note]));
+    assert.ok(found.some((p) => p.problem.includes(expected)), `expected "${expected}" for ${JSON.stringify(note)}, got ${JSON.stringify(found)}`);
+  }
+});
+
+test("watch file: the shape is checked", () => {
+  assert.ok(watchProblems(watchFile([], { version: 2 })).length > 0);
+  assert.ok(watchProblems(watchFile([], { generated: "yesterday" })).length > 0);
+  assert.ok(watchProblems(watchFile("none")).length > 0);
+  assert.ok(watchProblems(watchFile([{ ...watchNote(), extra: 1 }])).length > 0);
+});

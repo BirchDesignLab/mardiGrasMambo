@@ -47,7 +47,7 @@ const PREFIX = /*PREFIX*/;
 test("output paths", () => {
   const { files, version } = planBuild(input());
   const want = ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg", ...BROWSER_LIBS.map((n) => `lib/${n}`),
-    "data/regions.json", "data/r/r1/events.json", "data/r/r1/routes.json", "one/index.html", "card/p1.svg", "data/edition.json", "build.json"].sort();
+    "data/regions.json", "data/r/r1/events.json", "data/r/r1/routes.json", "data/r/r1/watch.json", "one/index.html", "card/p1.svg", "data/edition.json", "build.json"].sort();
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
@@ -330,8 +330,8 @@ test("region files are in their region's pack, never the core", () => {
   const i = input();
   i.model.events = [...i.model.events, { ...i.model.events[0], id: "p2", region: "r2", counties: ["Y"] }];
   const packs = packsOfBuild(planBuild(i).files);
-  assert.deepEqual(packs["region:r1"].files.map(([p]) => p), ["data/r/r1/events.json", "data/r/r1/routes.json"]);
-  assert.deepEqual(packs["region:r2"].files.map(([p]) => p), ["data/r/r2/events.json", "data/r/r2/routes.json"]);
+  assert.deepEqual(packs["region:r1"].files.map(([p]) => p), ["data/r/r1/events.json", "data/r/r1/routes.json", "data/r/r1/watch.json"]);
+  assert.deepEqual(packs["region:r2"].files.map(([p]) => p), ["data/r/r2/events.json", "data/r/r2/routes.json", "data/r/r2/watch.json"]);
   assert.ok(!packs.core.files.some(([p]) => p.startsWith("data/r/")));
   assert.ok(packs.core.files.some(([p]) => p === "data/regions.json"));
 });
@@ -569,4 +569,17 @@ test("an unknown argument stops the build before writing dist", () => {
     assert.notEqual(r.status, 0, bad);
     assert.match(r.stderr, /unknown argument/, bad);
   }
+});
+
+test("watch.json: each region gets only its own notes, and an empty list is written as []", () => {
+  const i = input();
+  i.model.events = [...i.model.events, { ...i.model.events[0], id: "p2", region: "r2", counties: ["Y"] }];
+  const note = (key) => ({ key, source: "s1", url: "https://example.org/s", changed: "2027-02-01", words: "changed" });
+  const watch = { version: 1, generated: "2027-02-01T13:20:00.000Z", notes: [note("p1@2027-02-06"), note("p2@2027-02-06")] };
+  const { files } = planBuild({ ...i, watch });
+  assert.deepEqual(JSON.parse(files.get("data/r/r1/watch.json")), [note("p1@2027-02-06")]);
+  assert.deepEqual(JSON.parse(files.get("data/r/r2/watch.json")), [note("p2@2027-02-06")]);
+  const empty = planBuild({ ...i, watch: { version: 1, generated: null, notes: [] } }).files;
+  assert.equal(empty.get("data/r/r1/watch.json"), "[]");
+  assert.equal(planBuild(i).files.get("data/r/r2/watch.json"), "[]");
 });

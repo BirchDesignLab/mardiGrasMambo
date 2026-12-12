@@ -201,3 +201,17 @@ test("deploy.yml: the manual rollback comments on the deploy-failed issue, never
   assert.match(job, /keep-issue\.mjs --label deploy-failed --title "Deploy failed" --note --body-file "\$body"/);
   assert.ok(!job.includes("--open"));
 });
+
+test("source-watch.yml: runs daily, writes only from its job, pins every action, and commits only the notes", () => {
+  const text = readFileSync(new URL("../.github/workflows/source-watch.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  assert.deepEqual(workflowProblems("source-watch.yml", text), []);
+  assert.match(text, /^ {4}- cron: "17 13 \* \* \*"$/m);
+  assert.match(text, /^permissions: \{\}$/m);
+  const job = text.slice(text.indexOf("\njobs:\n"));
+  for (const line of ["contents: write", "pull-requests: write", "issues: write"]) {
+    assert.match(job, new RegExp(`^ {6}${line}$`, "m"), line);
+    assert.equal(text.split(line).length - 1, 1, `${line} only on the job`);
+  }
+  assert.match(job, /node scripts\/watch-sources\.mjs --daily --github/);
+  assert.deepEqual(text.match(/git add .*/g), ["git add data/watch.json"]);
+});
