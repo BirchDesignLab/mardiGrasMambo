@@ -1,7 +1,7 @@
 // The parade page's live reads, driven by a fake clock and a fake backend.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { livePoller } from "../lib/sightings.mjs";
+import { livePoller, keepPoller } from "../lib/sightings.mjs";
 import { liveWindow, POLL } from "../lib/live.mjs";
 import { writeIfChanged } from "../lib/live-views.mjs";
 
@@ -236,4 +236,63 @@ test("the refresh writes the list only when its words changed, and keeps the foc
   assert.equal(el.writes, 2);
   assert.notEqual(doc.activeElement, focused, "a new button");
   assert.deepEqual(doc.activeElement.dataset, { action: "send-sighting", kind: "front" }, "and it has the focus");
+});
+
+// The page remounts on every redraw; `keepPoller` is what site/live.mjs holds its reads in.
+function keeperSetup(start) {
+  const clock = fakeClock(start);
+  const calls = [];
+  const deferred = [];
+  const keeper = keepPoller((fn) => deferred.push(fn));
+  const make = () => livePoller({
+    ask: async () => { calls.push(clock.now()); return { answer: answer({ poll: POLL.closed }) }; },
+    win: WIN, now: clock.now, setTimer: clock.setTimer, clearTimer: clock.clearTimer, visible: () => true, random: () => 0.5, onAnswer: () => {},
+  });
+  const endTurn = () => deferred.splice(0).forEach((fn) => fn());
+  return { clock, calls, keeper, make, endTurn };
+}
+
+test("a redraw of the same parade reuses its reads: no second call; leaving and coming back is a new open", async () => {
+  const { clock, calls, keeper, make, endTurn } = keeperSetup(WIN.pollFrom - 3 * 60 * MIN);
+  keeper.take("p1@2027-02-06", make);
+  const first = keeper.poller;
+  await clock.advance(1);
+  assert.equal(calls.length, 1, "the read on open");
+  keeper.park();
+  keeper.take("p1@2027-02-06", make);
+  assert.equal(keeper.poller, first, "the same poller, with its last answer");
+  endTurn();
+  await clock.advance(MIN);
+  assert.equal(calls.length, 1, "a second mount of the same occurrence makes no call");
+  keeper.park();
+  endTurn();
+  assert.equal(keeper.poller, null, "left the page: stopped");
+  await clock.advance(MIN);
+  keeper.take("p1@2027-02-06", make);
+  await clock.advance(1);
+  assert.equal(calls.length, 2, "back on the page: one read");
+  keeper.park();
+  keeper.take("p2@2027-02-06", make);
+  endTurn();
+  await clock.advance(1);
+  assert.equal(calls.length, 3, "another parade: its own read");
+  keeper.park();
+  endTurn();
+  await clock.advance(4 * 60 * MIN);
+  assert.equal(calls.length, 3, "nothing after leaving");
+});
+
+test("a send before the window does not read again; inside it, it does", async () => {
+  const { clock, calls, keeper, make } = keeperSetup(WIN.pollFrom - 60 * MIN);
+  keeper.take("p1@2027-02-06", make);
+  await clock.advance(1);
+  keeper.poller.refresh();
+  await clock.advance(1);
+  assert.equal(calls.length, 1, "a parking send before pollFrom makes no call");
+  await clock.advance(62 * MIN);
+  const before = calls.length;
+  keeper.poller.refresh();
+  await clock.advance(1);
+  assert.equal(calls.length, before + 1, "inside the window a send asks again");
+  keeper.park();
 });

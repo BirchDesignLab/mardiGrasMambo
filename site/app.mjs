@@ -359,7 +359,7 @@ function render() {
   // save, not the person's first one (no storage ask, no invite showing).
   if (row && route.view === "parade") savePacks(packsToSave({ via: state.via, region: state.region, row, needs: state.build.needs, saved: [...offline.saved, ...(offline.saving ?? [])] }), { explicit: false });
   if (pack) startMap(pack, feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, live.mapSightings(row, feature), live.mapParking(row));
-  if (row && route.view === "parade" && feature) live.start();
+  if (row && route.view === "parade") live.start();
   if (row && route.view === "fix") report.mountCheck();
   if (route.view === "saved") { refreshEstimate(); checkSaved(); }
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();

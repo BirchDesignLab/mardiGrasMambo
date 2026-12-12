@@ -104,6 +104,15 @@ test("parkingLive: buttons only when reporting is on; list, label and note", () 
   assert.match(parkingLive({ canReport: true, spots: [], note: "words here" }), /words here/);
 });
 
+test("parkingNote: a failed live read says so in the parking words, never the sightings words", async () => {
+  const { parkingNote } = await import("../lib/parking-reports.mjs");
+  const { CROWD_WORDS } = await import("../lib/sightings.mjs");
+  assert.equal(parkingNote(CROWD_WORDS.unreachable), "Could not reach the parking reports service. The rest of this page still works.");
+  assert.equal(parkingNote(CROWD_WORDS.odd), "The parking reports service sent something this page could not read. The rest of this page still works.");
+  assert.equal(parkingNote(LIVE_WORDS.resting), LIVE_WORDS.resting, "resting names no service");
+  assert.equal(parkingNote(""), "");
+});
+
 // The page's wiring (gating, posting, the list, the map call) is checked in real Chrome by
 // scripts/ci/live.mjs. The map is not in CI builds, so its side stays checked here.
 test("map side: parking dots fade, with a colour each", () => {

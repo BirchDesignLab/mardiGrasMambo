@@ -805,7 +805,8 @@ test("parade page: a status shows as one .warn banner right under the date card,
   const banner = h.match(/<p class="warn" data-status-banner>[^]*?<\/p>/)[0];
   assert.equal(banner.replace(/<[^>]+>/g, ""), "Delayed. &quot;Floats are late.&quot; From City of &lt;Biloxi&gt;, 12 minutes ago.");
   assert.match(banner, /<a href="https:\/\/biloxi\.example\/news" rel="noopener">City of &lt;Biloxi&gt;<\/a>/);
-  assert.match(banner, new RegExp(`<span data-status-age="${sKey()}">12 minutes ago</span>`));
+  // The banner follows the live read (site/live.mjs): the status list's in-place age write must not reach it.
+  assert.ok(!banner.includes("data-status-age"), "no age the list's write can reach");
   const card = h.indexOf('class="ticket date"');
   const cardEnd = h.indexOf('<div class="sources">', card);
   assert.ok(h.indexOf("data-status-banner") > cardEnd, "after the date card");

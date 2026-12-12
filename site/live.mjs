@@ -2,27 +2,30 @@
 // The glue (site/app.mjs) mounts it when a parade page is drawn and unmounts it on the next screen.
 import { alongRoute } from "./lib/along.mjs";
 import { seenHash } from "./lib/links.mjs";
-import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, readingLines, routeIsAmbiguous, fetchLive, postSighting, keepOutbox, flushOutbox, livePoller, LIVE_WORDS, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
-import { parkingSpots, reportParking } from "./lib/parking-reports.mjs";
+import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, readingLines, routeIsAmbiguous, fetchLive, postSighting, keepOutbox, flushOutbox, livePoller, keepPoller, LIVE_WORDS, CROWD_WORDS, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
+import { parkingSpots, reportParking, parkingNote } from "./lib/parking-reports.mjs";
 import { sightingsView, sightingsList, parkingLive, parkingList, writeIfChanged } from "./lib/live-views.mjs";
 import { statusBanner } from "./lib/views.mjs";
 import { hidesSightings } from "./lib/status.mjs";
 import { liveWindow } from "./lib/live.mjs";
 
-// What the glue gave at the last mount; the parade on show is `current`, null between screens.
+// What the glue gave at the last mount (the map on the page now, its small things kept on this
+// phone, the spot saved by "Where I parked"); the parade on show is `current`, null between screens.
 let app = null;
 let state = null;
 let say = () => {};
-let getMap = () => null; // the map on the page now, if any
-let store = { read: () => null, write: () => false }; // the glue's small things kept on this phone
-let parkedSpot = () => null; // the spot saved by "Where I parked", or null
+let getMap = () => null;
+let store = { read: () => null, write: () => false };
+let parkedSpot = () => null;
 let current = null;
-let sightTimer = 0; // re-ages the words on a parade page every 30 seconds
-let poller = null; // the live reads of the parade on show
-let drawnCanSee = null; // whether the buttons on show are for a parade that can be seen
+// The 30-second re-ageing, the live reads of the parade on show, and whether its buttons are drawn.
+let sightTimer = 0;
+const pollers = keepPoller();
+let drawnCanSee = null;
 // The last live read, per occurrence: kept in memory only. `receivedAt` is the phone's clock.
 let got = { o: null, answer: null, receivedAt: 0, problem: "" };
-let myParking = []; // your own parking reports, { o, cell, state, at }: memory only, shown until someone agrees
+// Your own parking reports, { o, cell, state, at }: memory only, shown until someone agrees.
+let myParking = [];
 
 // Keys on this phone, under the edition's prefix.
 const keyOf = (name) => `${state.config.storagePrefix}${name}`;
@@ -44,7 +47,12 @@ function keepSightingFor(id, s) {
 
 const routeOf = (feature) => ({ legs: feature.properties.legs, totalMiles: feature.properties.legs.reduce((n, l) => n + (Number(l.lengthMiles) || 0), 0) });
 // Miles along a loop or an out-and-back could be either way past: no claim is made there.
-const loopOf = (feature) => feature.properties.directionKnown === false || routeIsAmbiguous(feature);
+// Kept per route: the check walks the whole line, and every refresh and marker asks it.
+const loops = new WeakMap();
+const loopOf = (feature) => {
+  if (!loops.has(feature)) loops.set(feature, feature.properties.directionKnown === false || routeIsAmbiguous(feature));
+  return loops.get(feature);
+};
 
 // The occurrence on show today: its own date, or the date a status moved it to.
 function occurrenceOf(row) {
@@ -87,13 +95,13 @@ function liveLines(row, feature, spot) {
 function parkFor(row) {
   const feature = state.routes[row.routeGroup];
   const occ = occurrenceOf(row);
-  if (!feature || !occ) return { list: [], note: "" };
+  if (!feature || !occ) return { spots: [], note: "" };
   const g = gotFor(row);
   const mine = myParking.filter((m) => m.o === occ.o);
-  return { list: parkingSpots({ cells: g.answer?.parking ?? [], receivedAt: g.receivedAt, now: Date.now(), coords: feature.geometry.coordinates, mine }), note: g.problem };
+  return { spots: parkingSpots({ cells: g.answer?.parking ?? [], receivedAt: g.receivedAt, now: Date.now(), coords: feature.geometry.coordinates, mine }), note: parkingNote(g.problem) };
 }
 
-export const mapParking = (row) => (crowdOn(row) ? parkFor(row).list.map((p) => ({ lon: p.lon, lat: p.lat, state: p.state, opacity: p.opacity, label: p.text })) : []);
+export const mapParking = (row) => (crowdOn(row) ? parkFor(row).spots.map((p) => ({ lon: p.lon, lat: p.lat, state: p.state, opacity: p.opacity, label: p.text })) : []);
 
 // The saved parking spot, when it lies on this route: { miles }.
 function parkedOn(feature) {
@@ -161,7 +169,7 @@ function refreshSightings() {
 
 function refreshParking() {
   if (!current) return;
-  writeIfChanged(app.querySelector("[data-park-list]"), parkingList({ spots: parkFor(current).list, note: parkFor(current).note }));
+  writeIfChanged(app.querySelector("[data-park-list]"), parkingList(parkFor(current)));
   getMap()?.setParking?.(mapParking(current));
 }
 
@@ -172,8 +180,8 @@ function refresh() {
   refreshParking();
 }
 
-function took(row, occ, answered) {
-  if (current !== row) return;
+function took(occ, answered) {
+  if (!current || occurrenceOf(current)?.o !== occ.o) return;
   const kept = got.o === occ.o ? got.answer : null;
   got = { o: occ.o, answer: answered.answer ?? kept, receivedAt: answered.answer ? Date.now() : got.receivedAt, problem: answered.problem ?? "" };
   refresh();
@@ -195,13 +203,13 @@ async function flushLate() {
     const done = [...out.answered, ...out.dropped];
     const now = store.read(keyOf("live-outbox"));
     store.write(keyOf("live-outbox"), (Array.isArray(now) ? now : []).filter((e) => !done.some(sameEntry(e))));
-    if (out.sent.length && current) poller?.refresh();
+    if (out.sent.length && current) pollers.poller?.refresh();
   } finally { flushing = false; }
 }
 
 function keepLate(row, occ, s) {
   const box = keepOutbox(store.read(keyOf("live-outbox")), { parade: row.id, o: occ.o, what: s.kind, miles: s.miles, seenAt: s.at });
-  say(store.write(keyOf("live-outbox"), box) ? LIVE_WORDS.noSignal : "Could not send it to the sightings service. It is saved on this phone.");
+  say(store.write(keyOf("live-outbox"), box) ? LIVE_WORDS.noSignal : CROWD_WORDS.notSent);
 }
 
 // Sends one parking report from where the phone is. Asked for only on the tap; rounded before it goes.
@@ -221,7 +229,7 @@ function reportParkingHere(row, which) {
       else if (sent.sent) {
         say(sent.sent);
         myParking = [...myParking.filter((m) => !(m.o === occ.o && m.cell === sent.cell)), { o: occ.o, cell: sent.cell, state: which, at: Date.now() }];
-        if (current === row) poller?.refresh();
+        if (current === row) pollers.poller?.refresh();
       }
     },
     (err) => say(err?.code === 1 ? "Location is turned off for this page." : "Your position could not be found."),
@@ -242,7 +250,7 @@ async function shareWithCrowd(row, sighting) {
   say("Saved on this phone and sent to the sightings service.");
   // Ask again now: the answer on show was taken before yours went, so until the next poll it would
   // neither include yours nor be safe to take yours out of.
-  if (current === row) poller?.refresh();
+  if (current === row) pollers.poller?.refresh();
 }
 
 function seeParade(row, kind) {
@@ -291,23 +299,22 @@ export function mount({ row, feature, seen, app: root, state: page, say: tell, g
   current = row;
   return {
     sightings: sightingsBlock(row, feature, seen),
-    parkLive: feature && crowdOn(row) ? parkingLive({ canReport: true, spots: parkFor(row).list, note: parkFor(row).note }) : "",
+    parkLive: feature && crowdOn(row) ? parkingLive({ canReport: true, ...parkFor(row) }) : "",
   };
 }
 
 // After the page is drawn: the words are re-aged on a timer, and the backend read once, then polled
-// near roll time while the page is in front.
+// near roll time while the page is in front. A redraw of the same parade keeps its reads.
 export function start() {
   const row = current;
   sightTimer = setInterval(refresh, 30000);
   if (crowdOn(row)) {
     const occ = occurrenceOf(row);
-    poller = livePoller({
+    pollers.take(occ.o, () => livePoller({
       ask: () => fetchLive(state.config.live, occ.o, { online: navigator.onLine !== false }),
       win: windowOf(row, occ), now: Date.now, setTimer: (fn, ms) => setTimeout(fn, ms), clearTimer: (t) => clearTimeout(t),
-      visible: () => document.visibilityState !== "hidden", random: Math.random, onAnswer: (answered) => took(row, occ, answered),
-    });
-    poller.open();
+      visible: () => document.visibilityState !== "hidden", random: Math.random, onAnswer: (answered) => took(occ, answered),
+    }));
   }
   refresh();
   flushLate();
@@ -316,8 +323,7 @@ export function start() {
 export function unmount() {
   clearInterval(sightTimer);
   sightTimer = 0;
-  poller?.stop();
-  poller = null;
+  pollers.park();
   current = null;
 }
 
@@ -326,8 +332,8 @@ export function send(kind) { if (current) sendSighting(current, kind); }
 export function parkReport(which) { if (current) reportParkingHere(current, which); }
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") { poller?.hide(); return; }
-  poller?.resume();
+  if (document.visibilityState === "hidden") { pollers.poller?.hide(); return; }
+  pollers.poller?.resume();
   flushLate();
 });
 window.addEventListener("online", flushLate);

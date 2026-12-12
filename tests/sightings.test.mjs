@@ -221,6 +221,14 @@ test("sightingsView: the note says what is sent when taps go to the sightings se
   assert.ok(!shared.includes("stays on this phone"));
 });
 
+test("sightingsView: an old reading shows under Last report on the first draw too, not none yet", () => {
+  const last = [{ text: "Front about 0.8 miles along, 1 hour 5 minutes ago." }];
+  const html = sightingsView({ items: [], last, canSee: true });
+  assert.match(html, /<h3>Last report<\/h3>\n<p class="note">Front about 0\.8 miles along, 1 hour 5 minutes ago\.<\/p>/);
+  assert.ok(!html.includes("No one has reported"));
+  assert.equal(html.match(/<div data-sightings-list role="status">\n([^]*)\n<\/div>/)[1], sightingsList({ items: [], last, canSee: true }), "the same list the refresh writes");
+});
+
 // ---- version 1: one live read, its sentences, the outbox ----
 import { readdirSync, readFileSync as readText } from "node:fs";
 import { withoutYours, readingLines, routeIsAmbiguous, fetchLive, readLive, postSighting, keepOutbox, flushOutbox, LIVE_WORDS, TRUSTED_WORDS, TRUSTED_DEFAULT } from "../lib/sightings.mjs";
