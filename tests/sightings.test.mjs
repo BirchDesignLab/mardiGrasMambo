@@ -65,7 +65,7 @@ test("snapSighting: on the route, and refused past 300 metres", () => {
   assert.ok(Math.abs(ok.sighting.miles - 1) < 0.05);
   assert.equal(SIGHT_MAX_OFF, 300);
   const far = snapSighting(coords, lg, { lat: 30.0145, lon: -89.01 }, "end", "p1", NOW);
-  assert.equal(far.problem, "You look to be more than 300 metres from the route.");
+  assert.equal(far.problem, "You look to be about 1,000 feet or more from the route.");
   assert.equal(far.sighting, undefined);
 });
 

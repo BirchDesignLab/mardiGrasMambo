@@ -626,11 +626,11 @@ test("pageTitle: day view", () => {
 });
 
 test("parking section: lots come after the posted notices, with their note, with or without the map", () => {
-  const lots = { rows: [{ name: "Harbor Lot", distanceText: "about 300 m from the route", feeText: "Free", boxedText: "Boxed in while it runs" }, { name: "Parking lot", distanceText: "about 50 m from the route", feeText: null, boxedText: null }], note: "NOTE TEXT." };
+  const lots = { rows: [{ name: "Harbor Lot", distanceText: "about 0.2 miles from the route", feeText: "Free", boxedText: "Boxed in while it runs" }, { name: "Parking lot", distanceText: "about 50 m from the route", feeText: null, boxedText: null }], note: "NOTE TEXT." };
   for (const hasRings of [false, true]) {
     const h = paradeView({ row: byId("a"), routeInfo: { ...routeInfo(byId("a"), null, 2027), lots }, config: { name: "N", corrections: null }, spot: null, parking: group([item()]), hasRings });
     assert.ok(h.includes("<h3>Parking lots near the route</h3>"));
-    assert.ok(h.includes("Harbor Lot, about 300 m from the route. Free. Boxed in while it runs."));
+    assert.ok(h.includes("Harbor Lot, about 0.2 miles from the route. Free. Boxed in while it runs."));
     assert.ok(h.includes("NOTE TEXT."));
     assert.ok(h.indexOf("Parking lots near the route") > h.indexOf("The route closes."));
   }

@@ -78,7 +78,7 @@ test("mapStyle", () => {
 });
 
 test("positionNote", () => {
-  assert.match(positionNote({ inside: true, accuracy: 12.4 }), /good to about 12 metres/);
+  assert.match(positionNote({ inside: true, accuracy: 12.4 }), /good to about 40 feet/);
   assert.match(positionNote({ inside: true, accuracy: 12.4 }), /never leaves your phone/);
   assert.ok(!positionNote({ inside: true, accuracy: NaN }).includes("NaN"));
   assert.match(positionNote({ inside: false, accuracy: 5 }), /outside this map/);

@@ -260,7 +260,7 @@ test("privacyLine: every public field's words, once per field, with every flag o
 test("privacyLine: lists read a, b and c, with a comma after and when the last item has its own", () => {
   const line = privacyLine({ flags: { reports: true }, botCheck: false });
   assert.ok(line.includes("how far along the route you are and, if it waited for signal, how long ago you saw it;"), line);
-  assert.ok(line.includes("a spot rounded to about 100 metres and full or spaces."), line);
+  assert.ok(line.includes("a spot rounded to about 300 feet and full or spaces."), line);
   assert.ok(line.includes("Sightings and parking reports are deleted within about a day, corrections once they are read, or after 90 days."), line);
 });
 

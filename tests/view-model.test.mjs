@@ -263,11 +263,11 @@ test("routeInfo lots: rows with name, distance, fee and boxed-in, and the note",
   ]);
   const { lots } = routeInfo(lotRow, f, 2026);
   assert.equal(lots.rows[0].name, "Harbor Lot");
-  assert.equal(lots.rows[0].distanceText, "about 300 m from the route");
+  assert.equal(lots.rows[0].distanceText, "about 0.2 miles from the route");
   assert.equal(lots.rows[0].feeText, "Marked as charging a fee");
   assert.equal(lots.rows[0].boxedText, "Boxed in while it runs");
   assert.equal(lots.rows[1].name, "Parking lot");
-  assert.equal(lots.rows[1].distanceText, "about 50 m from the route");
+  assert.equal(lots.rows[1].distanceText, "about 100 feet from the route");
   assert.equal(lots.rows[1].feeText, "Marked as free");
   assert.equal(lots.rows[1].boxedText, null);
   assert.equal(lots.rows[2].distanceText, "about 1.1 miles from the route");
