@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { aboutView, esc } from "../lib/views.mjs";
-import { CALLS, OUTSIDE, pack, privacyLine } from "../lib/wire.mjs";
+import { CALLS, OUTSIDE, outsideHosts, pack, privacyLine } from "../lib/wire.mjs";
 import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
@@ -35,8 +35,21 @@ test("the page asks the wire for the line, from the flags it runs with", () => {
   assert.match(app, /privacy: privacyLine\(\{ flags: state\.flags, botCheck: Boolean\(state\.config\.turnstileSiteKey\) \}\)/);
 });
 
-test("the policy and the line name the same outside hosts", () => {
-  for (const o of OUTSIDE) assert.match(privacyLine({ flags: { [o.flag]: true }, botCheck: true }), new RegExp(o.words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+test("the policy and the line name the same outside hosts, each only under its condition", () => {
+  const words = (o) => new RegExp(o.words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  for (const o of OUTSIDE) {
+    const cases = [{ flags: { [o.flag]: true }, botCheck: true }, { flags: { [o.flag]: true }, botCheck: false }, { flags: { [o.flag]: false }, botCheck: true }];
+    for (const opts of cases) {
+      const allowed = outsideHosts(opts).includes(o.origin);
+      assert.equal(words(o).test(privacyLine(opts)), allowed, `${o.origin} ${JSON.stringify(opts)}`);
+    }
+    assert.ok(outsideHosts(cases[0]).includes(o.origin), `${o.origin} is reachable under its own condition`);
+  }
+});
+
+test("About leaves out the privacy paragraph rather than drawing an empty one", () => {
+  assert.doesNotMatch(about(""), /<p>\s*<\/p>/);
+  assert.match(about("Your position never leaves your phone."), /<p>Your position never leaves your phone\.<\/p>/);
 });
 
 // Everything the page sends to the backend goes through `pack`: no body from JSON.stringify and no query written by hand next to a call.

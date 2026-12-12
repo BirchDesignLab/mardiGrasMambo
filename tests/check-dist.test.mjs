@@ -100,6 +100,13 @@ test("rule 5: the reports flag needs the backend address, and a bot check key ne
   assert.equal(withConfig({ live, turnstileSiteKey: "k" }).length, 1, "no build.json: no flag is on");
 });
 
+test("rule 5: an unreadable build.json is a finding, never read as no flags on", () => {
+  const found = withConfig({ live: null }, {}, "{ not json");
+  assert.equal(found.length, 1);
+  assert.equal(found[0].where, "build.json");
+  assert.equal(withConfig({ live: null }, {}, "null").length, 1, "null is not a build record either");
+});
+
 test("rule 5: a preview build turns every flag on and drops the backend, so the flag rules skip it", () => {
   assert.deepEqual(withFlags({ reports: true }, { live: null }, { preview: { pr: 3 } }), []);
 });
