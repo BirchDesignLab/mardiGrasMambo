@@ -136,7 +136,8 @@ test("mapPacks: with none, the map library is left out and no region has a map",
 test("mapPacks: a series lists the pack of every group it uses in any season", () => {
   const i = input({ mapPacks: { "a-group": Buffer.from([1]), "b-group": Buffer.from([2]) }, mapLibraryFiles: { "vendor/x.mjs": "x" } });
   const p1 = i.model.events[0];
-  i.model.events = [{ ...p1, seasons: { ...p1.seasons, 2026: { route: { status: "text", group: "b-group", note: "" } } } }];
+  const seasons = { 2026: { route: { status: "text", group: "b-group", note: "" } }, 2027: { runs: [run({ date: "2027-02-06", time: null, sources: ["s1"] })] } };
+  i.model.events = [{ ...p1, seasons }];
   assert.deepEqual(JSON.parse(planBuild(i).files.get("build.json")).needs, { p1: ["region:r1", "map:a-group", "map:b-group", "mapcode"] });
 });
 

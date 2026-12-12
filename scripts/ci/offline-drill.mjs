@@ -350,7 +350,9 @@ await scenario("A failed install", async (say, state) => {
   const tab = state.tab;
   const listed = await tab.waitFor(LIST_READY, 20000);
   const version = await activeVersion(tab);
-  say("A still works after the kill", listed && version === a.build.version, `list ${listed ? "shown" : "not shown"}, active version ${version}, A is ${a.build.version}`);
+  // What the page shows instead, when the list is missing: the address, the picker, the stored home, control.
+  const seen = listed ? "" : await tab.eval(`JSON.stringify({ at: location.hash, picker: !!document.querySelector('a.region-pick'), home: (() => { try { return localStorage.getItem(${JSON.stringify(pick.prefix + "region")}); } catch { return "blocked"; } })(), controlled: !!navigator.serviceWorker.controller, text: document.body.innerText.slice(0, 160) })`).catch((e) => `page did not answer: ${e.message}`);
+  say("A still works after the kill", listed && version === a.build.version, `list ${listed ? "shown" : "not shown"}, active version ${version}, A is ${a.build.version}${seen ? `; page: ${seen}` : ""}`);
   await tab.eval(`location.hash = ${JSON.stringify(paradeHash(pick.series))}`);
   const opened = await tab.waitFor(PARADE_H1, 10000);
   say("Parade page, offline", opened && opened !== b.tweak?.name, opened || "did not open");

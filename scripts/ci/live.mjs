@@ -21,6 +21,7 @@
 // Build first: npm run build
 //   node scripts/ci/live.mjs            (CHROME=path to pick the browser)
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { extname, join, resolve, sep } from "node:path";
@@ -56,7 +57,7 @@ const page = createServer((req, res) => {
   if (rel.endsWith("/")) rel += "index.html";
   const headers = (file) => ({ "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
   if (rel === "/data/edition.json") {
-    res.writeHead(200, headers(rel)).end(JSON.stringify({ ...edition, live: liveAddress }));
+    res.writeHead(200, headers(rel)).end(servedEdition());
     return;
   }
   if (rel === "/v1/status") {
@@ -65,8 +66,14 @@ const page = createServer((req, res) => {
     res.writeHead(200, headers(rel)).end(JSON.stringify(statusReply));
     return;
   }
-  if (rel === "/build.json" && servedVersion !== null) {
-    res.writeHead(200, headers(rel)).end(JSON.stringify({ ...build, version: servedVersion }));
+  if (rel === "/build.json") {
+    res.writeHead(200, headers(rel)).end(servedBuild());
+    return;
+  }
+  // A newer version is a newer worker too: the update bar shows only once one is installed and waiting.
+  if (rel === "/sw.js" && servedVersion !== null) {
+    const sw = readFileSync(join(dist, "sw.js"), "utf8").replace(`const VERSION = ${JSON.stringify(build.version)};`, `const VERSION = ${JSON.stringify(servedVersion)};`);
+    res.writeHead(200, headers(rel)).end(sw);
     return;
   }
   const file = resolve(join(dist, rel));
@@ -75,6 +82,18 @@ const page = createServer((req, res) => {
 });
 const listen = (srv) => new Promise((r) => srv.listen(0, "127.0.0.1", () => r(srv.address().port)));
 const freePort = async () => { const s = createServer(); const p = await listen(s); await new Promise((r) => s.close(r)); return p; };
+
+// The edition as served, and a build.json whose entry for it matches: the worker hash-checks every
+// core file at install, so an edited edition.json under the built hash would stop the install.
+function servedEdition() {
+  return JSON.stringify({ ...edition, live: liveAddress });
+}
+function servedBuild() {
+  const text = servedEdition();
+  const entry = ["data/edition.json", createHash("sha256").update(text).digest("hex"), Buffer.byteLength(text)];
+  const core = { ...build.packs.core, files: build.packs.core.files.map((f) => (f[0] === entry[0] ? entry : f)) };
+  return JSON.stringify({ ...build, version: servedVersion ?? build.version, packs: { ...build.packs, core } });
+}
 
 const checks = []; // { area, what, ok, note }
 const check = (area, what, ok, note = "") => { checks.push({ area, what, ok: Boolean(ok), note }); return Boolean(ok); };
@@ -248,6 +267,14 @@ try {
       const ok = await tab.waitFor(expr, ms).catch(() => null);
       return { ok, took: Date.now() - t0, what };
     };
+
+    // Today shows the home region, which only a tap in the picker sets: a parade reached by a link
+    // leaves home alone.
+    const slug = JSON.parse(readFileSync(join(dist, "data", "regions.json"), "utf8")).regions.find((r) => r.id === SERIES.region).slug;
+    await tab.send("Page.navigate", { url: `${BASE}?load=${++loads}#/regions` });
+    const card = `a.region-pick[href="#/r/${slug}"]`;
+    check(A, "the region is picked with a tap", await tab.waitFor(`!!document.querySelector(${JSON.stringify(card)})`, 15000)
+      && await tab.eval(`(document.querySelector(${JSON.stringify(card)}).click(), true)`), SERIES.region);
 
     // (a) Left open across midnight: no touch, no reload.
     await setClock(`${addDays(DATE, -1)}T23:59:50`);
