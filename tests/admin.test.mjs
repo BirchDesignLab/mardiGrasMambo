@@ -1,12 +1,24 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   bearer, can, keyHash, newId, newKey, validateNewKey, validName, validCapabilities, validScope, validExpires,
   CAPABILITIES, KEY_PATTERN, LABELS, PRESETS,
 } from "../lib/admin.mjs";
 import { KINDS, validateNote, noteSummary, photoOk, PHOTO_EDGE, PHOTO_MAX_BYTES } from "../lib/admin-notes.mjs";
 import worker from "../worker/src/index.mjs";
+import { adminView, noteFormHtml, notesListHtml, outboxHtml, keysHtml, paradeOptions, liveHtml, reportsHtml, countsHtml, deviceHtml, scopeWords } from "../lib/admin-views.mjs";
+import { buildReport } from "../lib/admin-report.mjs";
+import { ADMIN_LIBS, BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
+import { parseHash } from "../lib/links.mjs";
+import { qrSvg } from "../lib/qr.mjs";
+import { flat, readModel } from "../lib/data-files.mjs";
+import { insideAny, planKey } from "../scripts/admin/new-key.mjs";
 
 const ORIGIN = "https://parade.example.test";
 const NOW = Date.UTC(2027, 0, 2, 20, 0, 0);
@@ -141,13 +153,22 @@ test("validateNewKey: no escalation past the maker's capabilities, scope or expi
   for (const bad of ["2027-02-30", "06-30-2027", NOW + DAY_MS, ""]) assert.ok(validateNewKey({ ...NEW, expires: bad }, long, NOW).errors.expires, String(bad));
 });
 
+test("a maker with no scope property is refused, not read as unscoped", () => {
+  const bare = { capabilities: ["keys:manage", "live:post"], expires: NOW + 30 * DAY_MS };
+  const input = { name: "spare", label: "volunteer", capabilities: ["live:post"], scope: null, expires: null };
+  assert.ok(validateNewKey(input, bare, NOW).errors.scope);
+  assert.equal(validateNewKey(input, { ...bare, scope: {} }, NOW).ok, true);
+});
+
 test("the new key's pieces stand alone for the workflow's script, with no maker", () => {
   assert.equal(validName(" phone 2 "), "phone 2");
   assert.equal(validName("a".repeat(41)), null);
   assert.deepEqual(validCapabilities(["keys:manage", "live:post"]), ["live:post", "keys:manage"]);
   assert.equal(validCapabilities(["live:post"], ["notes:write"]), null);
-  assert.deepEqual(validScope({ events: ["night-krewe"] }), { events: ["night-krewe"] });
-  assert.deepEqual(validScope({}), {});
+  assert.deepEqual(validScope({ events: ["night-krewe"] }, {}), { events: ["night-krewe"] });
+  assert.deepEqual(validScope({}, {}), {});
+  assert.equal(validScope({ events: ["night-krewe"] }), null, "no maker scope given is refused, not read as unscoped");
+  assert.equal(validScope(null), null);
   assert.equal(validScope({ regions: ["la-nola"] }, { regions: ["ms-coast"] }), null);
   assert.equal(validExpires("2027-06-30", NOW), endOf("2027-06-30"));
   assert.equal(validExpires(dayAfter(401), NOW), null);
@@ -192,17 +213,6 @@ test("the worker no longer answers /admin, and the schema keeps notes", async ()
   for (const t of ["admin_keys", "notes", "note_photos"]) assert.match(schema, new RegExp(`CREATE TABLE IF NOT EXISTS ${t} `));
 });
 
-import { adminView, noteFormHtml, notesListHtml, outboxHtml, keysHtml, paradeOptions, liveHtml, reportsHtml, countsHtml, deviceHtml, scopeWords } from "../lib/admin-views.mjs";
-import { buildReport } from "../lib/admin-report.mjs";
-import { ADMIN_LIBS, BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
-import { parseHash } from "../lib/links.mjs";
-import { qrSvg } from "../lib/qr.mjs";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { flat, readModel } from "../lib/data-files.mjs";
-import { insideAny, planKey } from "../scripts/admin/new-key.mjs";
 
 const ROWS = [
   { id: "later", name: "Later Parade", city: "Biloxi", date: "2027-02-01", region: "ms-coast", key: "later@2027-02-01" },
@@ -235,6 +245,7 @@ test("admin screen: sections appear only for a key that can use them", () => {
   assert.deepEqual(headings(screen(ME({ capabilities: ["keys:manage"] }))), ["Device keys", TALLY]);
   const scoped = screen(ME({ scope: { regions: ["ms-coast"] } }));
   assert.deepEqual(headings(scoped), ["New note", "Waiting to send", "Notes", "Live", "This device", TALLY], "a scoped key never opens reports or keys");
+  assert.deepEqual(headings(screen(ME({ expires: NOW }))), [TALLY], "an expired key opens no capability section");
   assert.deepEqual(headings(screen(null)), ["New note", "Waiting to send", "Sent from this key", TALLY], "before the backend has said");
   assert.deepEqual(headings(screen(ME({ capabilities: ["flags:device"] }))), ["This device", TALLY]);
   assert.deepEqual(headings(screen(ME({ capabilities: ["flags:device"], scope: { regions: ["ms-coast"] } }))), ["This device", TALLY], "flags change this phone only, so scope does not matter");
@@ -562,9 +573,6 @@ test("build: the admin screen goes under admin/, in the admin pack, never in the
   for (const name of ADMIN_LIBS) for (const m of libFiles[name].matchAll(/from\s*"([^"]+)"/g)) assert.ok(ADMIN_LIBS.includes(m[1].slice(2)), `${name} imports ${m[1]}`);
 });
 
-import { spawn } from "node:child_process";
-import { createServer } from "node:http";
-import { existsSync, readdirSync } from "node:fs";
 
 // pull-notes against a stand-in backend: what it asked for, in order, and what was on disk when it did.
 async function pullNotes(photoBytes, { deleteStatus = 200, ids = ["a".repeat(32)] } = {}) {

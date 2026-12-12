@@ -330,41 +330,41 @@ const chosen = (form, field) => [...(form.elements[field]?.selectedOptions ?? []
 async function onClick(e) {
   const b = e.target.closest?.("[data-adm]");
   if (!b || !ctx.root.contains(b) || b.tagName === "SELECT") return;
-  const act_ = b.dataset.adm;
-  if (act_ === "forget") {
+  const action = b.dataset.adm;
+  if (action === "forget") {
     if (!confirm("Forget this device's key? Notes still waiting stay on the phone.")) return;
     write(K.key, null); write(K.me, null); paint();
-  } else if (act_ === "send") sendOutbox();
-  else if (act_ === "load-notes") loadNotes();
-  else if (act_ === "load-keys") loadKeys();
-  else if (act_ === "load-reports") loadReports();
-  else if (act_ === "load-counts") loadCounts();
-  else if (act_ === "status") {
+  } else if (action === "send") sendOutbox();
+  else if (action === "load-notes") loadNotes();
+  else if (action === "load-keys") loadKeys();
+  else if (action === "load-reports") loadReports();
+  else if (action === "load-counts") loadCounts();
+  else if (action === "status") {
     const res = await api("PATCH", `notes/${b.dataset.id}`, { json: { status: b.dataset.status } }).catch(() => null);
     if (res?.ok) loadNotes(); else status("Could not change it. Check the signal.");
-  } else if (act_ === "revoke") {
+  } else if (action === "revoke") {
     if (!confirm("Revoke this key? That device can no longer send or read.")) return;
     if (await act(() => api("POST", `keys/${b.dataset.id}/revoke`), "Revoked the key.", "Could not revoke it.")) loadKeys();
-  } else if (act_ === "status-clear") {
+  } else if (action === "status-clear") {
     const p = picked();
     if (p) await act(() => api("DELETE", `status/${encodeURIComponent(p.o)}`), `Cleared the status for ${p.name}.`);
-  } else if (act_ === "hold-clear") {
+  } else if (action === "hold-clear") {
     const p = picked();
     const all = b.form?.elements.everything?.checked;
     if (p) await act(() => api("DELETE", `hold/${encodeURIComponent(all ? "*" : p.o)}`), all ? "Live reports resumed for every parade." : `Live reports resumed for ${p.name}.`);
-  } else if (act_ === "live-wipe") {
+  } else if (action === "live-wipe") {
     const p = picked();
     if (!p || !confirm(`Clear every reading for ${p.name}? That cannot be undone.`)) return;
     await act(() => api("POST", "clear", { json: { o: p.o } }), `Cleared the readings for ${p.name}.`);
-  } else if (act_ === "report-done") {
+  } else if (action === "report-done") {
     if (!confirm("Delete this report? It cannot be undone.")) return;
     if (await act(() => api("DELETE", `reports/${b.dataset.id}`), "Deleted the report.")) loadReports();
-  } else if (act_ === "device-save") {
+  } else if (action === "device-save") {
     const ticked = [...ctx.root.querySelectorAll("#adm-device input[name=flag]:checked")].map((i) => i.value);
     try { saveDeviceFlags(localStorage, ctx.config.storagePrefix, ticked, ctx.build?.flags ?? {}); location.reload(); } catch { status("This phone would not keep it."); }
-  } else if (act_ === "device-off") {
+  } else if (action === "device-off") {
     try { clearDeviceFlags(localStorage, ctx.config.storagePrefix); location.reload(); } catch { status("This phone would not keep it."); }
-  } else if (act_ === "photo") {
+  } else if (action === "photo") {
     const res = await api("GET", `notes/${b.dataset.id}/photo`).catch(() => null);
     if (!res?.ok) { status("Could not load the photo."); return; }
     const img = document.createElement("img");
