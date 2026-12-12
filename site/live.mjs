@@ -1,11 +1,13 @@
-// The parade page's live parts: sightings, parking reports, the polling and the visibility hook.
+// The parade page's live parts: sightings, parking reports, the live read and the visibility hook.
 // The glue (site/app.mjs) mounts it when a parade page is drawn and unmounts it on the next screen.
 import { alongRoute } from "./lib/along.mjs";
 import { seenHash } from "./lib/links.mjs";
-import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, fetchCrowd, postCrowd, withoutYours, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
-import { fetchParking, reportParking, ageParking } from "./lib/parking-reports.mjs";
-import { sightingsView, sightingsList, parkingLive, parkingList } from "./lib/live-views.mjs";
+import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, readingLines, routeIsAmbiguous, fetchLive, postSighting, keepOutbox, flushOutbox, livePoller, LIVE_WORDS, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
+import { parkingSpots, reportParking } from "./lib/parking-reports.mjs";
+import { sightingsView, sightingsList, parkingLive, parkingList, writeIfChanged } from "./lib/live-views.mjs";
+import { statusBanner } from "./lib/views.mjs";
 import { hidesSightings } from "./lib/status.mjs";
+import { liveWindow } from "./lib/live.mjs";
 
 // What the glue gave at the last mount; the parade on show is `current`, null between screens.
 let app = null;
@@ -15,31 +17,81 @@ let getMap = () => null; // the map on the page now, if any
 let store = { read: () => null, write: () => false }; // the glue's small things kept on this phone
 let parkedSpot = () => null; // the spot saved by "Where I parked", or null
 let current = null;
-let sightTimer = 0; // refreshes the ages on a parade page every 30 seconds
-let crowdTimer = 0; // asks the backend for the crowd's sightings every 60 seconds, when there is one
-let crowd = { parade: null, list: [], note: "" }; // what the backend last said: kept in memory only
-let parkReports = { parade: null, list: [], note: "" }; // the parking reports the backend last gave: memory only
+let sightTimer = 0; // re-ages the words on a parade page every 30 seconds
+let poller = null; // the live reads of the parade on show
+let drawnCanSee = null; // whether the buttons on show are for a parade that can be seen
+// The last live read, per occurrence: kept in memory only. `receivedAt` is the phone's clock.
+let got = { o: null, answer: null, receivedAt: 0, problem: "" };
+let myParking = []; // your own parking reports, { o, cell, state, at }: memory only, shown until someone agrees
+
+// Keys on this phone, under the edition's prefix.
+const keyOf = (name) => `${state.config.storagePrefix}${name}`;
 
 // Sightings: what people saw of the front and the end, kept on this phone only (one key, a list per
 // parade). A reading and its age, never an arrival time.
-const SIGHT_KEY = "mambo-sightings";
-
 function readSightings(id) {
-  const all = store.read(SIGHT_KEY);
+  const all = store.read(keyOf("sightings"));
   return freshSightings(all && typeof all === "object" ? all[id] : null, Date.now());
 }
 
 function keepSightingFor(id, s) {
-  const all = store.read(SIGHT_KEY);
+  const all = store.read(keyOf("sightings"));
   const next = { ...(all && typeof all === "object" && !Array.isArray(all) ? all : {}) };
   for (const k of Object.keys(next)) if (readSightings(k).length === 0) delete next[k];
   next[id] = keepSighting(next[id], s, Date.now());
-  return store.write(SIGHT_KEY, next);
+  return store.write(keyOf("sightings"), next);
 }
 
 const routeOf = (feature) => ({ legs: feature.properties.legs, totalMiles: feature.properties.legs.reduce((n, l) => n + (Number(l.lengthMiles) || 0), 0) });
+// Miles along a loop or an out-and-back could be either way past: no claim is made there.
+const loopOf = (feature) => feature.properties.directionKnown === false || routeIsAmbiguous(feature);
 
-const parkFor = (row) => (parkReports.parade === row.id ? { list: ageParking(parkReports.list, Date.now()), note: parkReports.note } : { list: [], note: "" });
+// The occurrence on show today: its own date, or the date a status moved it to.
+function occurrenceOf(row) {
+  const s = row.liveStatus;
+  if (s?.state === "moved" && s.newDate === state.today && row.date !== state.today) return { o: `${row.id}@${state.today}`, date: state.today };
+  return row.date === state.today && typeof row.key === "string" ? { o: row.key, date: row.date } : null;
+}
+
+const usualTime = (row) => state.data?.events?.find((e) => e.id === row.id)?.usualTime ?? null;
+const windowOf = (row, occ) => liveWindow({ date: occ.date, time: row.time ?? usualTime(row) }, state.config.timeZone);
+
+const gotFor = (row) => {
+  const occ = occurrenceOf(row);
+  return occ && got.o === occ.o ? got : { o: null, answer: null, receivedAt: 0, problem: "" };
+};
+// On the parade page the status comes from the live read once there is one.
+const statusOf = (row) => (gotFor(row).answer ? gotFor(row).answer.status : row.liveStatus ?? null);
+const withLive = (row) => ({ ...row, liveStatus: statusOf(row), now: Date.now() });
+
+// Sightings only on the day of a run that rolls: never on a cancelled or postponed one.
+const canSee = (row) => row.rolling === true && occurrenceOf(row) !== null && !hidesSightings(withLive(row));
+// The backend is asked only when one is set, on the parade's date, for a route with a line.
+const crowdOn = (row) => Boolean(state.config.live) && canSee(row) && Boolean(state.routes[row.routeGroup]);
+
+// The words that stand in for readings: before the window, paused, resting or a quiet failure.
+function liveNote(row) {
+  if (!crowdOn(row)) return "";
+  const g = gotFor(row);
+  if (Date.now() < windowOf(row, occurrenceOf(row)).pollFrom && !g.answer?.front && !g.answer?.end) return LIVE_WORDS.beforeWindow;
+  if (g.problem) return g.problem;
+  return g.answer?.rest === "paused" ? LIVE_WORDS.paused : "";
+}
+
+function liveLines(row, feature, spot) {
+  const g = gotFor(row);
+  if (!g.answer) return { items: [], last: [] };
+  return readingLines({ answer: g.answer, receivedAt: g.receivedAt, now: Date.now(), route: routeOf(feature), spot, loop: loopOf(feature), own: readSightings(row.id) });
+}
+
+function parkFor(row) {
+  const feature = state.routes[row.routeGroup];
+  const occ = occurrenceOf(row);
+  if (!feature || !occ) return { list: [], note: "" };
+  const g = gotFor(row);
+  const mine = myParking.filter((m) => m.o === occ.o);
+  return { list: parkingSpots({ cells: g.answer?.parking ?? [], receivedAt: g.receivedAt, now: Date.now(), coords: feature.geometry.coordinates, mine }), note: g.problem };
+}
 
 export const mapParking = (row) => (crowdOn(row) ? parkFor(row).list.map((p) => ({ lon: p.lon, lat: p.lat, state: p.state, opacity: p.opacity, label: p.text })) : []);
 
@@ -51,77 +103,109 @@ function parkedOn(feature) {
   return at.offMetres <= SIGHT_MAX_OFF ? { miles: at.miles } : null;
 }
 
-// The crowd's sightings for this parade (never kept on the phone), and the words for a failed ask.
-const crowdFor = (row) => (crowd.parade === row.id ? crowd : { list: [], note: "" });
-// Sightings only on the day of a run that rolls: never on a cancelled or postponed one.
-const canSee = (row) => row.rolling === true && row.date === state.today && !hidesSightings(row);
-// The backend is asked only when one is set, on the parade's date.
-const crowdOn = (row) => Boolean(state.config.live) && canSee(row);
-
-function sightingItems(row, feature) {
+function listArgs(row, feature) {
   const now = Date.now();
   const route = routeOf(feature);
   const spot = parkedOn(feature);
-  return freshSightings([...readSightings(row.id), ...withoutYours(crowdFor(row).list, readSightings(row.id))], now).map((s) => ({ kind: s.kind, send: s.from === "you", label: s.from === "crowd" ? "" : sightingLabel(s), text: sightingText(s, route, now, spot, feature.properties.directionKnown) }));
+  const loop = loopOf(feature);
+  const own = readSightings(row.id).map((s) => ({ kind: s.kind, at: s.at, send: s.from === "you", label: sightingLabel(s), text: sightingText(s, route, now, spot, !loop) }));
+  const lines = liveLines(row, feature, spot);
+  const items = [...own, ...lines.items.map((l) => ({ ...l, label: "" }))].sort((a, b) => b.at - a.at);
+  return { items, last: lines.last, canSee: canSee(row), crowdNote: liveNote(row) };
 }
 
 function sightingsBlock(row, feature, seen) {
+  if (!feature) return occurrenceOf(row) && row.rolling === true ? sightingsView({ items: [], canSee: false, note: LIVE_WORDS.noRoute }) : "";
   let note = "";
   if (seen) {
     const got = acceptLink(row.id, seen, Date.now(), routeOf(feature).totalMiles);
     if (got.old) note = "That text link is more than 6 hours old, so it is not shown or kept.";
     else if (got.sighting) keepSightingFor(row.id, got.sighting);
   }
-  return sightingsView({ items: sightingItems(row, feature), canSee: canSee(row), note, crowdNote: crowdFor(row).note, shared: crowdOn(row) });
+  drawnCanSee = canSee(row);
+  return sightingsView({ ...listArgs(row, feature), note, shared: crowdOn(row) });
 }
 
 export function mapSightings(row, feature) {
   const now = Date.now();
   const route = routeOf(feature);
-  return freshSightings([...readSightings(row.id), ...withoutYours(crowdFor(row).list, readSightings(row.id))], now).map((s) => {
+  const lines = liveLines(row, feature, null).items.map((l) => ({ ...l, from: "crowd" }));
+  return [...readSightings(row.id), ...lines].map((s) => {
     const [lon, lat] = pointAlong(feature.geometry.coordinates, feature.properties.legs, s.miles);
-    return { lon, lat, kind: s.kind, text: markerText(s, now), label: sightingText(s, route, now, null) };
+    return { lon, lat, kind: s.kind, text: markerText(s, now), label: s.from === "crowd" ? s.text : sightingText(s, route, now, null, !loopOf(feature)) };
   });
 }
 
+// The banner under the date card follows the live read: written, changed or taken away in place.
+function refreshBanner() {
+  const html = statusBanner(withLive(current));
+  const el = app.querySelector("[data-status-banner]");
+  if (el && !html) el.remove();
+  else if (el) writeIfChanged(el, html.replace(/^<p[^>]*>|<\/p>$/g, ""));
+  else if (html) app.querySelector(".ticket.date")?.insertAdjacentHTML("afterend", html);
+}
+
 function refreshSightings() {
-  const list = app.querySelector("[data-sightings-list]");
-  if (!current || !list) return;
+  if (!current) return;
   const feature = state.routes[current.routeGroup];
   if (!feature) return;
-  list.innerHTML = sightingsList({ items: sightingItems(current, feature), canSee: canSee(current), crowdNote: crowdFor(current).note });
+  const section = app.querySelector("[data-sightings]");
+  // A cancelled status takes the buttons away: the whole section is drawn again, once.
+  if (section && canSee(current) !== drawnCanSee) {
+    section.outerHTML = sightingsBlock(current, feature, null);
+  } else {
+    writeIfChanged(app.querySelector("[data-sightings-list]"), sightingsList(listArgs(current, feature)));
+  }
   getMap()?.setSightings?.(mapSightings(current, feature));
 }
 
 function refreshParking() {
-  const list = app.querySelector("[data-park-list]");
-  if (!current || !list) return;
-  list.innerHTML = parkingList({ spots: parkFor(current).list, note: parkFor(current).note });
+  if (!current) return;
+  writeIfChanged(app.querySelector("[data-park-list]"), parkingList({ spots: parkFor(current).list, note: parkFor(current).note }));
   getMap()?.setParking?.(mapParking(current));
 }
 
-// Asks the backend for the pooled sightings. Quiet: no signal, a hidden page or a failure changes
-// nothing but a line of words; the phone's own sightings stay.
-async function pollCrowd(row) {
-  if (document.visibilityState === "hidden" || navigator.onLine === false) return;
-  pollParking(row);
-  const got = await fetchCrowd(state.config.live, row.id, Date.now());
-  if (current !== row) return;
-  crowd = { parade: row.id, list: got.sightings ?? crowdFor(row).list, note: got.problem ?? "" };
+function refresh() {
+  if (!current) return;
+  refreshBanner();
   refreshSightings();
-}
-
-// The same call rhythm and timeout as the sightings: one more quiet ask on the parade page.
-async function pollParking(row) {
-  const feature = state.routes[row.routeGroup];
-  if (!feature) return;
-  const got = await fetchParking(state.config.live, feature.geometry.coordinates, Date.now());
-  if (current !== row) return;
-  parkReports = { parade: row.id, list: got.spots ?? (parkReports.parade === row.id ? parkReports.list : []), note: got.problem ?? "" };
   refreshParking();
 }
 
+function took(row, occ, answered) {
+  if (current !== row) return;
+  const kept = got.o === occ.o ? got.answer : null;
+  got = { o: occ.o, answer: answered.answer ?? kept, receivedAt: answered.answer ? Date.now() : got.receivedAt, problem: answered.problem ?? "" };
+  refresh();
+  flushLate();
+}
+
+// Late sightings: kept while there is no signal, sent on signal, on return and on each poll.
+let flushing = false;
+const sameEntry = (a) => (b) => a.o === b.o && a.what === b.what && a.seenAt === b.seenAt;
+
+async function flushLate() {
+  if (flushing || !state?.config?.live || navigator.onLine === false) return;
+  const box = store.read(keyOf("live-outbox"));
+  if (!Array.isArray(box) || box.length === 0) return;
+  flushing = true;
+  try {
+    const out = await flushOutbox(state.config.live, box, Date.now());
+    for (const e of out.sent) keepSightingFor(e.parade, { parade: e.parade, kind: e.what, miles: e.miles, at: e.seenAt, from: "you", sent: true });
+    const done = [...out.answered, ...out.dropped];
+    const now = store.read(keyOf("live-outbox"));
+    store.write(keyOf("live-outbox"), (Array.isArray(now) ? now : []).filter((e) => !done.some(sameEntry(e))));
+    if (out.sent.length && current) poller?.refresh();
+  } finally { flushing = false; }
+}
+
+function keepLate(row, occ, s) {
+  const box = keepOutbox(store.read(keyOf("live-outbox")), { parade: row.id, o: occ.o, what: s.kind, miles: s.miles, seenAt: s.at });
+  say(store.write(keyOf("live-outbox"), box) ? LIVE_WORDS.noSignal : "Could not send it to the sightings service. It is saved on this phone.");
+}
+
 // Sends one parking report from where the phone is. Asked for only on the tap; rounded before it goes.
+// Parking reports are not kept for later.
 function reportParkingHere(row, which) {
   const feature = state.routes[row.routeGroup];
   if (!feature || !crowdOn(row)) return;
@@ -131,27 +215,34 @@ function reportParkingHere(row, which) {
   navigator.geolocation.getCurrentPosition(
     async (pos) => {
       if (current !== row) return;
-      const got = await reportParking(state.config.live, feature.geometry.coordinates, { lat: pos.coords.latitude, lon: pos.coords.longitude }, which);
-      if (got.problem) say(got.problem);
-      else if (got.sent) { say(got.sent); pollParking(row); }
+      const occ = occurrenceOf(row);
+      const sent = await reportParking(state.config.live, feature.geometry.coordinates, occ.o, { lat: pos.coords.latitude, lon: pos.coords.longitude }, which);
+      if (sent.problem) say(sent.problem);
+      else if (sent.sent) {
+        say(sent.sent);
+        myParking = [...myParking.filter((m) => !(m.o === occ.o && m.cell === sent.cell)), { o: occ.o, cell: sent.cell, state: which, at: Date.now() }];
+        if (current === row) poller?.refresh();
+      }
     },
     (err) => say(err?.code === 1 ? "Location is turned off for this page." : "Your position could not be found."),
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
   );
 }
 
-// Sends your own sighting to the backend, once. A failure is one quiet line; nothing retries.
+// Sends your own sighting to the backend: always the public call. With no signal it waits in the
+// outbox for up to 20 minutes; a refusal is one quiet line.
 async function shareWithCrowd(row, sighting) {
-  if (!crowdOn(row) || navigator.onLine === false) return;
-  const got = await postCrowd(state.config.live, sighting);
-  if (got.problem) say(got.problem);
-  else if (got.sent) {
-    keepSightingFor(row.id, { ...sighting, sent: true });
-    say("Saved on this phone and sent to the sightings service.");
-    // Ask for the count again now: the one on show was taken before yours went, so until the next
-    // poll it would neither include yours nor be safe to take yours out of.
-    if (current === row) pollCrowd(row);
-  }
+  if (!crowdOn(row)) return;
+  const occ = occurrenceOf(row);
+  if (navigator.onLine === false) return keepLate(row, occ, sighting);
+  const sent = await postSighting(state.config.live, { o: occ.o, what: sighting.kind, miles: sighting.miles });
+  if (sent.unsent) return keepLate(row, occ, sighting);
+  if (sent.problem) return say(sent.problem);
+  keepSightingFor(row.id, { ...sighting, sent: true });
+  say("Saved on this phone and sent to the sightings service.");
+  // Ask again now: the answer on show was taken before yours went, so until the next poll it would
+  // neither include yours nor be safe to take yours out of.
+  if (current === row) poller?.refresh();
 }
 
 function seeParade(row, kind) {
@@ -163,12 +254,12 @@ function seeParade(row, kind) {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       if (current !== row) return;
-      const got = snapSighting(feature.geometry.coordinates, feature.properties.legs, { lat: pos.coords.latitude, lon: pos.coords.longitude }, kind, row.id, Date.now());
-      if (got.problem) { say(got.problem); return; }
-      if (!keepSightingFor(row.id, got.sighting)) { say("This phone would not save the sighting."); return; }
+      const snapped = snapSighting(feature.geometry.coordinates, feature.properties.legs, { lat: pos.coords.latitude, lon: pos.coords.longitude }, kind, row.id, Date.now());
+      if (snapped.problem) { say(snapped.problem); return; }
+      if (!keepSightingFor(row.id, snapped.sighting)) { say("This phone would not save the sighting."); return; }
       say("Saved on this phone.");
       refreshSightings();
-      shareWithCrowd(row, got.sighting);
+      shareWithCrowd(row, snapped.sighting);
     },
     (err) => say(err?.code === 1 ? "Location is turned off for this page." : "Your position could not be found."),
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
@@ -189,7 +280,7 @@ async function sendSighting(row, kind) {
   location.href = `sms:?&body=${encodeURIComponent(text)}`;
 }
 
-// Returns { sightings, parkLive } HTML for the page to place, both empty when the route has no line to measure along.
+// Returns { sightings, parkLive } HTML for the page to place.
 export function mount({ row, feature, seen, app: root, state: page, say: tell, getMap: map, store: kept, parkedSpot: spot }) {
   app = root;
   state = page;
@@ -199,23 +290,34 @@ export function mount({ row, feature, seen, app: root, state: page, say: tell, g
   parkedSpot = spot;
   current = row;
   return {
-    sightings: feature ? sightingsBlock(row, feature, seen) : "",
+    sightings: sightingsBlock(row, feature, seen),
     parkLive: feature && crowdOn(row) ? parkingLive({ canReport: true, spots: parkFor(row).list, note: parkFor(row).note }) : "",
   };
 }
 
-// After the page is drawn: the ages are refreshed on a timer, and the backend asked when there is one.
+// After the page is drawn: the words are re-aged on a timer, and the backend read once, then polled
+// near roll time while the page is in front.
 export function start() {
   const row = current;
-  sightTimer = setInterval(() => { refreshSightings(); refreshParking(); }, 30000);
-  if (crowdOn(row)) { crowdTimer = setInterval(() => pollCrowd(row), 60000); pollCrowd(row); }
+  sightTimer = setInterval(refresh, 30000);
+  if (crowdOn(row)) {
+    const occ = occurrenceOf(row);
+    poller = livePoller({
+      ask: () => fetchLive(state.config.live, occ.o, { online: navigator.onLine !== false }),
+      win: windowOf(row, occ), now: Date.now, setTimer: (fn, ms) => setTimeout(fn, ms), clearTimer: (t) => clearTimeout(t),
+      visible: () => document.visibilityState !== "hidden", random: Math.random, onAnswer: (answered) => took(row, occ, answered),
+    });
+    poller.open();
+  }
+  refresh();
+  flushLate();
 }
 
 export function unmount() {
   clearInterval(sightTimer);
-  clearInterval(crowdTimer);
   sightTimer = 0;
-  crowdTimer = 0; // the visibility check reads it as "polling now"
+  poller?.stop();
+  poller = null;
   current = null;
 }
 
@@ -223,4 +325,9 @@ export function see(kind) { if (current) seeParade(current, kind); }
 export function send(kind) { if (current) sendSighting(current, kind); }
 export function parkReport(which) { if (current) reportParkingHere(current, which); }
 
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && current && crowdTimer && crowdOn(current)) pollCrowd(current); });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { poller?.hide(); return; }
+  poller?.resume();
+  flushLate();
+});
+window.addEventListener("online", flushLate);

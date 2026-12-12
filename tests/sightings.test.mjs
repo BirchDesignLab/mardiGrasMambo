@@ -35,13 +35,12 @@ test("sightingText: against a saved spot", () => {
   assert.match(sightingText(front({ miles: 0.8 }), route, NOW, { miles: 1.0 }), / It had not reached your spot yet\.$/);
   assert.ok(!/spot/.test(sightingText(front(), route, NOW, null)));
   assert.ok(!/spot/.test(sightingText(front({ miles: 1.2 }), route, NOW, { miles: 1.0 }, false)));
+  assert.equal(sightingText(front(), route, NOW, null, false), "Front seen on this stretch, on Howard Avenue, 12 minutes ago.");
 });
 
 test("sightingLabel by source", () => {
   assert.equal(sightingLabel(front()), "You saw");
   assert.equal(sightingLabel(front({ from: "link" })), "A text link says");
-  assert.equal(sightingLabel(front({ from: "crowd", count: 3 })), "3 people saw");
-  assert.equal(sightingLabel(front({ from: "crowd", count: 1 })), "1 person saw");
 });
 
 const coords = [[-89, 30], [-89, 30.0145], [-88.9833, 30.0145]]; // about 1 mile north, then 1 mile east
@@ -129,7 +128,7 @@ test("sightingsView: buttons only on the day, list newest first, escaped", () =>
   assert.ok(!other.includes("I see the front"));
   assert.equal(sightingsView({ items: [], canSee: false }), "");
   const none = sightingsView({ items: [], canSee: true });
-  assert.match(none, /No sightings yet/);
+  assert.match(none, /<p>No one has reported this parade yet\. Most parades get no reports\. Check the source for delays\.<\/p>/);
   const note = sightingsView({ items: [], canSee: false, note: "This link is more than 6 hours old." });
   assert.match(note, /more than 6 hours old/);
 });
@@ -157,75 +156,8 @@ test("browser wiring: the module ships, the page asks for sightings, the map tak
   assert.match(css, /prefers-color-scheme: dark\)[^}]*\{[^]*?\.map-sight/);
 });
 
-// ---- Task 5: the crowd's sightings from the backend (the fetch is faked) ----
-import { fetchCrowd, postCrowd, CROWD_WORDS } from "../lib/sightings.mjs";
 import { sightingsList } from "../lib/live-views.mjs";
-
-const LIVE = "https://live.example.test";
-const body = (o) => ({ ok: true, status: 200, json: async () => o });
-const good = { ok: true, front: { miles: 0.8, at: NOW - min(6), count: 3 }, end: null, count: 3 };
-
-test("crowd sentence: count, kind, miles, street, age", () => {
-  const c = { parade: "p1", kind: "front", miles: 0.8, at: NOW - min(6), from: "crowd", count: 3 };
-  assert.equal(sightingText(c, route, NOW, null), "3 people saw the front about 0.8 miles along, on Howard Avenue, 6 minutes ago.");
-  assert.equal(sightingText({ ...c, count: 1, kind: "end" }, route, NOW, null), "1 person saw the end about 0.8 miles along, on Howard Avenue, 6 minutes ago.");
-  assert.match(sightingText(c, route, NOW, { miles: 0.5 }), / It had passed your spot\.$/);
-});
-
-test("fetchCrowd: asks for the parade, turns the pool into crowd sightings", async () => {
-  const seen = [];
-  const got = await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async (url, init) => { seen.push([url, init.signal instanceof AbortSignal]); return body(good); } });
-  assert.deepEqual(seen, [[`${LIVE}/sightings?parade=p1`, true]]);
-  assert.deepEqual(got, { sightings: [{ parade: "p1", kind: "front", miles: 0.8, at: NOW - min(6), from: "crowd", count: 3 }] });
-  const empty = await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async () => body({ ok: true, front: null, end: null, count: 0 }) });
-  assert.deepEqual(empty, { sightings: [] });
-});
-
-test("fetchCrowd: live null asks nothing", async () => {
-  let called = 0;
-  const got = await fetchCrowd(null, "p1", NOW, { fetchFn: async () => { called++; return body(good); } });
-  assert.deepEqual(got, { sightings: [] });
-  assert.equal(called, 0);
-});
-
-test("fetchCrowd: a timeout, a 5xx, a throw and a malformed body each say the words", async () => {
-  const slow = (url, init) => new Promise((_, no) => init.signal.addEventListener("abort", () => no(new Error("aborted"))));
-  assert.deepEqual(await fetchCrowd(LIVE, "p1", NOW, { fetchFn: slow, limitMs: 20 }), { problem: CROWD_WORDS.unreachable });
-  assert.deepEqual(await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async () => ({ ok: false, status: 503, json: async () => ({}) }) }), { problem: CROWD_WORDS.unreachable });
-  assert.deepEqual(await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async () => { throw new TypeError("offline"); } }), { problem: CROWD_WORDS.unreachable });
-  for (const bad of [null, "x", [], { ok: false }, { ok: true, front: { miles: "far", at: NOW, count: 2 } }, { ok: true, front: { miles: 1, at: NOW, count: 0 } }]) {
-    assert.deepEqual(await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async () => body(bad) }), { problem: CROWD_WORDS.odd }, JSON.stringify(bad));
-  }
-  const notJson = { ok: true, status: 200, json: async () => { throw new SyntaxError("x"); } };
-  assert.deepEqual(await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async () => notJson }), { problem: CROWD_WORDS.odd });
-  assert.match(CROWD_WORDS.unreachable, /Your own sightings still work\.$/);
-  assert.ok(!CROWD_WORDS.unreachable.includes("\u2014"));
-});
-
-test("fetchCrowd: a stale or future reading is dropped, never shown without count and age", async () => {
-  const got = await fetchCrowd(LIVE, "p1", NOW, { fetchFn: async () => body({ ok: true, front: { miles: 1, at: NOW - min(400), count: 4 }, end: { miles: 1, at: NOW + min(60), count: 2 } }) });
-  assert.deepEqual(got, { sightings: [] });
-});
-
-test("postCrowd: one POST with parade, kind, miles; no retry; failures say so", async () => {
-  const s = front({ miles: 0.83 });
-  const calls = [];
-  const ok = await postCrowd(LIVE, s, { fetchFn: async (url, init) => { calls.push([url, init.method, JSON.parse(init.body)]); return { ok: true, status: 201 }; } });
-  assert.deepEqual(ok, { sent: true });
-  assert.deepEqual(calls, [[`${LIVE}/sighting`, "POST", { parade: "p1", kind: "front", miles: 0.83 }]]);
-  let n = 0;
-  const fail = await postCrowd(LIVE, s, { fetchFn: async () => { n++; return { ok: false, status: 500 }; } });
-  assert.deepEqual(fail, { problem: CROWD_WORDS.notSent });
-  assert.equal(n, 1);
-  assert.deepEqual(await postCrowd(LIVE, s, { fetchFn: async () => { throw new Error("x"); } }), { problem: CROWD_WORDS.notSent });
-  const slow = (url, init) => new Promise((_, no) => init.signal.addEventListener("abort", () => no(new Error("aborted"))));
-  assert.deepEqual(await postCrowd(LIVE, s, { fetchFn: slow, limitMs: 20 }), { problem: CROWD_WORDS.notSent });
-  assert.deepEqual(await postCrowd(LIVE, s, { fetchFn: async () => ({ ok: false, status: 429 }) }), { problem: CROWD_WORDS.slowDown });
-  assert.deepEqual(await postCrowd(LIVE, s, { fetchFn: async () => ({ ok: false, status: 409 }) }), { problem: CROWD_WORDS.notToday });
-  let called = 0;
-  assert.deepEqual(await postCrowd(null, s, { fetchFn: async () => { called++; } }), { skipped: true });
-  assert.equal(called, 0);
-});
+import { CROWD_WORDS } from "../lib/sightings.mjs";
 
 test("sightingsList: a crowd line has no separate label; a note shows with or without items", () => {
   const crowd = { kind: "front", label: "", text: "3 people saw the front about 0.8 miles along, 6 minutes ago." };
@@ -233,7 +165,8 @@ test("sightingsList: a crowd line has no separate label; a note shows with or wi
   assert.ok(!html.includes("<strong></strong>"));
   assert.match(html, /3 people saw the front/);
   assert.match(html, /Could not reach the sightings service/);
-  assert.match(sightingsList({ items: [], canSee: true, crowdNote: "x y" }), /No sightings yet[^]*x y/);
+  assert.match(sightingsList({ items: [], canSee: true, crowdNote: "x y" }), /x y/);
+  assert.ok(!sightingsList({ items: [], canSee: true, crowdNote: "x y" }).includes("No one has reported"), "a note in place of none yet");
   assert.equal(sightingsList({ items: [], canSee: false }), "");
 });
 
@@ -253,7 +186,6 @@ test("withoutYours: your own sent sighting is taken out of the crowd's count", a
   const out = withoutYours(crowd, own);
   assert.equal(out.length, 1);
   assert.equal(out[0].count, 2);
-  assert.equal(sightingLabel(out[0]), "2 other people saw");
   assert.equal(withoutYours(crowd, [{ ...own[0], sent: false }]).length, 2, "not sent: the crowd does not include it");
   assert.equal(withoutYours(crowd, [{ ...own[0], miles: 2 }])[0].count, 3, "far off: someone else's");
   assert.equal(liveBase("https://x.example/"), "https://x.example");
@@ -287,4 +219,198 @@ test("sightingsView: the note says what is sent when taps go to the sightings se
   const shared = sightingsView({ items, canSee: true, shared: true });
   assert.match(shared, /Only how far along the route you are goes to the sightings service, with no name/);
   assert.ok(!shared.includes("stays on this phone"));
+});
+
+// ---- version 1: one live read, its sentences, the outbox ----
+import { readdirSync, readFileSync as readText } from "node:fs";
+import { withoutYours, readingLines, routeIsAmbiguous, fetchLive, readLive, postSighting, keepOutbox, flushOutbox, LIVE_WORDS, TRUSTED_WORDS, TRUSTED_DEFAULT } from "../lib/sightings.mjs";
+import { pack } from "../lib/wire.mjs";
+import { POOL_MILES, POOL_MS } from "../lib/live.mjs";
+
+const LIVE = "https://live.example.test";
+const O = "p1@2027-01-01";
+const sec = (m) => m * 60;
+const reading = (over = {}) => ({ miles: 0.8, count: 3, age: sec(5), basis: "crowd", ...over });
+const answer = (over = {}) => ({ ok: true, v: 1, o: O, status: null, front: reading(), end: null, parking: [], poll: 90, rest: null, at: NOW, ...over });
+// The answer arrived a minute ago: the server's age plus that minute.
+const lines = (over = {}, opts = {}) => readingLines({ answer: answer(over), receivedAt: NOW - 60000, now: NOW, route, spot: null, loop: false, own: [], ...opts });
+const textOf = (got) => got.items.map((i) => i.text);
+
+test("live sentences: crowd, single and trusted, with the server's age plus the time since the answer", () => {
+  assert.deepEqual(textOf(lines()), ["3 reports: front about 0.8 miles along, on Howard Avenue, 6 minutes ago."]);
+  assert.equal(lines().items[0].muted, false);
+  assert.deepEqual(textOf(lines({ front: null, end: reading({ miles: 1.5, count: 2, age: 0 }) })), ["2 reports: end about 1.5 miles along, on Beach Boulevard, 1 minute ago."]);
+  const single = lines({ front: reading({ count: 1, basis: "single" }) }, { spot: { miles: 1.0 } });
+  assert.deepEqual(textOf(single), ["1 report, not confirmed: front about 0.8 miles along, on Howard Avenue, 6 minutes ago."]);
+  assert.equal(single.items[0].muted, true, "one report is muted, and makes no claim about your spot");
+  assert.deepEqual(textOf(lines({ front: reading({ count: 1, basis: "trusted", label: "organiser" }) })), ["From the parade's organisers: front about 0.8 miles along, on Howard Avenue, 6 minutes ago."]);
+  assert.deepEqual(textOf(lines({ front: reading({ count: 1, basis: "trusted", label: "city" }) })), ["From a city source: front about 0.8 miles along, on Howard Avenue, 6 minutes ago."]);
+  assert.deepEqual(textOf(lines({ front: reading({ count: 1, basis: "trusted", label: "volunteer" }) })), ["From a volunteer on the route: front about 0.8 miles along, on Howard Avenue, 6 minutes ago."]);
+  assert.deepEqual(textOf(lines({ front: reading({ count: 1, basis: "trusted" }) })), [`${TRUSTED_DEFAULT}: front about 0.8 miles along, on Howard Avenue, 6 minutes ago.`]);
+  assert.deepEqual(TRUSTED_WORDS, { organiser: "From the parade's organisers", city: "From a city source", volunteer: "From a volunteer on the route" });
+});
+
+test("live sentences: your saved spot, under 45 minutes, only for agreed readings", () => {
+  assert.deepEqual(textOf(lines({}, { spot: { miles: 0.5 } })), ["3 reports: front about 0.8 miles along, on Howard Avenue, 6 minutes ago. It had passed your spot."]);
+  assert.deepEqual(textOf(lines({}, { spot: { miles: 1.0 } })), ["3 reports: front about 0.8 miles along, on Howard Avenue, 6 minutes ago. It had not reached your spot yet."]);
+});
+
+test("live sentences: the age bands", () => {
+  const at = (minutes, opts) => lines({ front: reading({ age: sec(minutes) - 60 }) }, opts);
+  assert.equal(at(14).items[0].muted, false);
+  const band = at(15, { spot: { miles: 1.0 } });
+  assert.deepEqual(textOf(band), ["3 reports: front about 0.8 miles along, on Howard Avenue, 15 minutes ago. It had not reached your spot yet. It may have moved since."]);
+  assert.equal(band.items[0].muted, true);
+  assert.deepEqual(textOf(at(45)), ["3 reports: front about 0.8 miles along, on Howard Avenue, 45 minutes ago. It may have moved since."]);
+  const old = at(65, { spot: { miles: 1.0 } });
+  assert.deepEqual(old.items, [], "over 45 minutes: no headline");
+  assert.deepEqual(old.last.map((l) => l.text), ["Front about 0.8 miles along, 1 hour 5 minutes ago."]);
+});
+
+test("live sentences: a loop or out-and-back route says on this stretch and makes no claim", () => {
+  assert.deepEqual(textOf(lines({}, { loop: true, spot: { miles: 0.5 } })), ["3 reports: front on this stretch, on Howard Avenue, 6 minutes ago."]);
+  assert.deepEqual(lines({ front: reading({ age: sec(64) }) }, { loop: true }).last.map((l) => l.text), ["Front on this stretch, 1 hour 5 minutes ago."]);
+});
+
+test("live sentences: your own sent readings are left out of the count", () => {
+  const own = [{ parade: "p1", kind: "front", miles: 0.85, at: NOW - min(5), from: "you", sent: true }];
+  assert.deepEqual(textOf(lines({}, { own })), ["2 reports: front about 0.8 miles along, on Howard Avenue, 6 minutes ago."]);
+  assert.deepEqual(textOf(lines({ front: reading({ count: 2 }) }, { own })), ["1 report, not confirmed: front about 0.8 miles along, on Howard Avenue, 6 minutes ago."]);
+  assert.deepEqual(lines({ front: reading({ count: 1, basis: "single" }) }, { own }).items, [], "only you: not shown as anyone's report");
+  assert.equal(lines({ front: reading({ count: 1, basis: "trusted" }) }, { own }).items.length, 1, "a trusted reading is never yours");
+});
+
+test("withoutYours pools as the backend does: POOL_MILES and POOL_MS", () => {
+  const at = NOW;
+  const crowd = [{ kind: "front", miles: 1.0, at, count: 3 }];
+  const near = (dm, dt) => [{ kind: "front", miles: 1.0 + dm, at: at - dt, from: "you", sent: true }];
+  assert.equal(withoutYours(crowd, near(POOL_MILES - 0.01, POOL_MS - 60000))[0].count, 2);
+  assert.equal(withoutYours(crowd, near(POOL_MILES + 0.01, 0))[0].count, 3);
+  assert.equal(withoutYours(crowd, near(0, POOL_MS + 60000))[0].count, 3);
+  assert.ok(!/CLUSTER_/.test(readText(new URL("../lib/sightings.mjs", import.meta.url), "utf8")));
+});
+
+test("the state words, exactly", () => {
+  assert.deepEqual(LIVE_WORDS, {
+    noneYet: "No one has reported this parade yet. Most parades get no reports. Check the source for delays.",
+    noRoute: "This route has no map yet, so live reports are off.",
+    beforeWindow: "Live reports from people on the route show here from 90 minutes before the start.",
+    paused: "Live reports are paused for this parade.",
+    resting: "Live reports are resting. Everything else on this page works.",
+    noSignal: "No signal. Your sighting is saved and will be sent if you get signal within 20 minutes.",
+  });
+  for (const w of Object.values(LIVE_WORDS)) assert.ok(!w.includes("\u2014") && !/\d:\d\d|\b[ap]m\b/.test(w), w);
+});
+
+// A straight line about 1.9 km east; an out-and-back on the same street; a square loop of about 1 km sides.
+const line = (coords) => ({ geometry: { type: "LineString", coordinates: coords }, properties: {} });
+test("routeIsAmbiguous: straight, out-and-back, closed loop", () => {
+  assert.equal(routeIsAmbiguous(line([[-89, 30], [-88.98, 30]])), false);
+  assert.equal(routeIsAmbiguous(line([[-89, 30], [-88.98, 30], [-89, 30.0001]])), true);
+  assert.equal(routeIsAmbiguous(line([[-89, 30], [-88.99, 30], [-88.99, 30.009], [-89, 30.009], [-89, 30]])), false);
+  assert.equal(routeIsAmbiguous(line([[-89, 30]])), false);
+  assert.equal(routeIsAmbiguous(null), false);
+});
+
+test("routeIsAmbiguous runs on every traced route and answers true or false", (t) => {
+  const dir = new URL("../data/routes/", import.meta.url);
+  const names = readdirSync(dir).filter((n) => n.endsWith(".geojson"));
+  let yes = 0;
+  for (const n of names) {
+    const got = routeIsAmbiguous(JSON.parse(readText(new URL(n, dir), "utf8")));
+    assert.equal(typeof got, "boolean", n);
+    if (got) yes++;
+  }
+  t.diagnostic(`routeIsAmbiguous: ${yes} of ${names.length} route files read as a loop or out-and-back`);
+});
+
+const reply = (o, status = 200) => ({ ok: status < 400, status, json: async () => o });
+const notJson = (status = 200) => ({ ok: status < 400, status, json: async () => { throw new SyntaxError("<html>"); } });
+
+test("fetchLive: one GET of /v1/live built by the wire, and a good answer read", async () => {
+  const seen = [];
+  const got = await fetchLive(LIVE, O, { fetchFn: async (url, init) => { seen.push([url, init.cache, init.signal instanceof AbortSignal, init.method]); return reply(answer({ parking: [{ cell: "30.393,-88.995", state: "full", count: 2, age: 60 }] })); } });
+  assert.deepEqual(seen, [[`${LIVE}/v1/live${pack("live", { o: O })}`, "no-store", true, undefined]]);
+  assert.deepEqual(got.answer, { o: O, status: null, front: reading(), end: null, parking: [{ cell: "30.393,-88.995", state: "full", count: 2, age: 60 }], poll: 90, rest: null });
+  const st = await fetchLive(LIVE, O, { fetchFn: async () => reply(answer({ status: { state: "delayed", note: "Rain", source: "City", at: new Date(NOW).toISOString() }, rest: "paused", front: null })) });
+  assert.equal(st.answer.status.state, "delayed");
+  assert.equal(st.answer.rest, "paused");
+});
+
+test("fetchLive: a malformed answer is refused with the quiet words", async () => {
+  const bads = [null, [], "x", { ok: false }, answer({ v: 2 }), answer({ o: "p2@2027-01-01" }), answer({ front: { miles: -1, count: 1, age: 0, basis: "crowd" } }),
+    answer({ front: reading({ basis: "guess" }) }), answer({ front: reading({ count: 0 }) }), answer({ front: reading({ age: -5 }) }), answer({ end: "far" }),
+    answer({ parking: [{ cell: "30.3931,-88.995", state: "full", count: 2, age: 0 }] }), answer({ parking: [{ cell: "30.393,-88.995", state: "huge", count: 2, age: 0 }] }), answer({ parking: null }),
+    answer({ poll: "soon" }), answer({ rest: "asleep" }), answer({ front: reading({ basis: "trusted", label: "mayor" }) })];
+  for (const bad of bads) assert.deepEqual(await fetchLive(LIVE, O, { fetchFn: async () => reply(bad) }), { problem: CROWD_WORDS.odd }, JSON.stringify(bad));
+  assert.equal(readLive(answer(), O).o, O);
+  assert.equal(readLive(answer(), "p2@2027-01-01"), null);
+});
+
+test("fetchLive: resting, a page that is not the backend's, and no signal", async () => {
+  const at = (fetchFn, online = true) => fetchLive(LIVE, O, { fetchFn, online });
+  assert.deepEqual(await at(async () => reply({ ok: false, error: "resting" }, 503)), { problem: LIVE_WORDS.resting });
+  assert.deepEqual(await at(async () => notJson(200)), { problem: LIVE_WORDS.resting }, "an answer that is not JSON, online");
+  assert.deepEqual(await at(async () => notJson(429)), { problem: LIVE_WORDS.resting }, "an error page with its status readable");
+  assert.deepEqual(await at(async () => { throw new TypeError("Failed to fetch"); }), { problem: LIVE_WORDS.resting }, "a page with no CORS headers fails the fetch while online");
+  assert.deepEqual(await at(async () => { throw new TypeError("Failed to fetch"); }, false), { problem: CROWD_WORDS.unreachable });
+  let asked = 0;
+  assert.deepEqual(await at(async () => { asked++; return reply(answer()); }, false), { problem: CROWD_WORDS.unreachable });
+  assert.equal(asked, 0, "offline: nothing is asked");
+  const slow = (url, init) => new Promise((_, no) => init.signal.addEventListener("abort", () => no(new DOMException("aborted", "AbortError"))));
+  assert.deepEqual(await fetchLive(LIVE, O, { fetchFn: slow, limitMs: 20 }), { problem: CROWD_WORDS.unreachable });
+  assert.deepEqual(await at(async () => reply({ ok: false, error: "none" }, 404)), { problem: CROWD_WORDS.odd });
+  assert.deepEqual(await fetchLive(null, O, { fetchFn: async () => assert.fail("no backend, no ask") }), { answer: null });
+});
+
+test("postSighting: the public call only, built by the wire; a server answer and no answer told apart", async () => {
+  const calls = [];
+  const ok = await postSighting(LIVE, { o: O, what: "front", miles: 0.83 }, { fetchFn: async (url, init) => { calls.push([url, init.method, init.body, init.headers]); return { ok: true, status: 201 }; } });
+  assert.deepEqual(ok, { sent: true });
+  assert.deepEqual(calls, [[`${LIVE}/v1/sighting`, "POST", pack("sighting", { o: O, what: "front", miles: 0.83 }), { "content-type": "application/json" }]]);
+  await postSighting(LIVE, { o: O, what: "end", miles: 1, seenAgo: 300 }, { fetchFn: async (url, init) => { calls.push(JSON.parse(init.body)); return { ok: true, status: 201 }; } });
+  assert.deepEqual(calls[1], { o: O, what: "end", miles: 1, seenAgo: 300 });
+  const err = (status, error) => async () => reply({ ok: false, error }, status);
+  const post = (fetchFn) => postSighting(LIVE, { o: O, what: "front", miles: 1 }, { fetchFn });
+  assert.deepEqual(await post(err(429, "busy")), { problem: CROWD_WORDS.slowDown });
+  assert.deepEqual(await post(err(409, "not-open")), { problem: CROWD_WORDS.notToday });
+  assert.deepEqual(await post(err(423, "paused")), { problem: LIVE_WORDS.paused });
+  assert.deepEqual(await post(err(503, "resting")), { problem: LIVE_WORDS.resting });
+  assert.deepEqual(await post(err(400, "invalid")), { problem: CROWD_WORDS.notSent });
+  assert.deepEqual(await post(async () => notJson(503)), { problem: LIVE_WORDS.resting });
+  assert.deepEqual(await post(async () => { throw new TypeError("x"); }), { unsent: true });
+});
+
+test("the public page never calls the admin sighting route, even with an admin key saved on the phone", async () => {
+  for (const f of ["../site/live.mjs", "../lib/sightings.mjs", "../lib/parking-reports.mjs", "../lib/live-views.mjs"]) {
+    const src = readText(new URL(f, import.meta.url), "utf8");
+    assert.ok(!/admin|authorization|bearer/i.test(src), f);
+  }
+  const saved = new Map([["mambo-admin-key", "mk_test"]]);
+  globalThis.localStorage = { getItem: (k) => saved.get(k) ?? null };
+  try {
+    const calls = [];
+    await postSighting(LIVE, { o: O, what: "front", miles: 1 }, { fetchFn: async (url, init) => { calls.push([url, init.headers]); return { ok: true, status: 201 }; } });
+    assert.deepEqual(calls, [[`${LIVE}/v1/sighting`, { "content-type": "application/json" }]]);
+  } finally { delete globalThis.localStorage; }
+});
+
+test("outbox: kept with seenAt, sent with its real age under 20 minutes, dropped after", async () => {
+  const entry = (minutesAgo, over = {}) => ({ parade: "p1", o: O, what: "front", miles: 0.8, seenAt: NOW - min(minutesAgo), ...over });
+  let box = keepOutbox([], entry(5));
+  box = keepOutbox(box, entry(25, { what: "end" }));
+  box = keepOutbox(box, { nonsense: true });
+  assert.deepEqual(box, [entry(5), entry(25, { what: "end" })]);
+  const sent = [];
+  const got = await flushOutbox(LIVE, box, NOW, { fetchFn: async (url, init) => { sent.push(JSON.parse(init.body)); return { ok: true, status: 201 }; } });
+  assert.deepEqual(sent, [{ o: O, what: "front", miles: 0.8, seenAgo: 300 }]);
+  assert.deepEqual(got, { left: [], sent: [entry(5)], answered: [entry(5)], dropped: [entry(25, { what: "end" })] });
+  const odd = await flushOutbox(LIVE, [entry(5.5)], NOW, { fetchFn: async (url, init) => { sent.push(JSON.parse(init.body).seenAgo); return reply({ ok: false, error: "busy" }, 429); } });
+  assert.equal(sent.at(-1), 330, "whole seconds");
+  assert.deepEqual(odd.left, [], "removed on any server answer");
+  assert.deepEqual(odd.answered, [entry(5.5)]);
+  const none = await flushOutbox(LIVE, [entry(1), entry(2)], NOW, { fetchFn: async () => { throw new TypeError("offline"); } });
+  assert.deepEqual(none.left, [entry(1), entry(2)], "still no signal: kept, and the rest not tried");
+  assert.equal((await flushOutbox(LIVE, [entry(19.99)], NOW, { fetchFn: async () => ({ ok: true, status: 201 }) })).sent.length, 1);
+  assert.equal((await flushOutbox(LIVE, [entry(20)], NOW, { fetchFn: async () => assert.fail("too old") })).dropped.length, 1);
 });

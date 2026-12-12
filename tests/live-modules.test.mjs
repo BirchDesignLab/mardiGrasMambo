@@ -13,10 +13,10 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 
 test("the page's live and report code lives in site/live.mjs and site/report.mjs, not in the glue", () => {
   const glue = stripCommentLines(site("app.mjs"));
-  for (const word of ["crowdTimer", "sightTimer", "parkReports", "fixUi", "sightingsView", "parkingLive", "fixView", "unsentBarView", "fetchCrowd", "fetchParking", "validateReport"]) {
+  for (const word of ["crowdTimer", "sightTimer", "parkReports", "poller", "myParking", "fixUi", "sightingsView", "parkingLive", "fixView", "unsentBarView", "fetchCrowd", "fetchParking", "fetchLive", "validateReport"]) {
     assert.ok(!glue.includes(word), `site/app.mjs still holds ${word}`);
   }
-  for (const word of ["crowdTimer", "sightTimer", "parkReports"]) assert.ok(site("live.mjs").includes(word), word);
+  for (const word of ["sightTimer", "poller", "myParking"]) assert.ok(site("live.mjs").includes(word), word);
   for (const word of ["fixUi", "validateReport"]) assert.ok(site("report.mjs").includes(word), word);
 });
 

@@ -786,3 +786,58 @@ test("the strip sits under the date card on a parade, under the summary on a day
 test("pageTitle: the saved screen", () => {
   assert.equal(pageTitle({ view: "saved" }, null, config), "Saved on this phone | Mardi Gras Mambo");
 });
+
+// ---- same-day statuses: the banner on the parade page, the chip on list and Today rows ----
+import { withStatus } from "../lib/status.mjs";
+
+const S_NOW = Date.parse("2027-01-30T19:30:00Z");
+const sAgo = (m) => new Date(S_NOW - m * 60000).toISOString();
+const sEntry = (over = {}) => ({ state: "delayed", note: "Floats are late.", source: "City of <Biloxi>", at: sAgo(12), ...over });
+const sRows = (statuses) => withStatus(paradeRows(data, "2027", "2027-01-30"), statuses, S_NOW);
+const sRow = (statuses, id = "a") => sRows(statuses).find((r) => r.id === id);
+const sKey = (id = "a") => paradeRows(data, "2027", "2027-01-30").find((r) => r.id === id).key;
+const sParade = (row) => paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
+const BANNERS = /<p class="warn" data-status-banner>/g;
+
+test("parade page: a status shows as one .warn banner right under the date card, with the source's words and link", () => {
+  const h = sParade(sRow({ [sKey()]: sEntry({ sourceUrl: "https://biloxi.example/news" }) }));
+  assert.equal(h.match(BANNERS)?.length, 1);
+  const banner = h.match(/<p class="warn" data-status-banner>[^]*?<\/p>/)[0];
+  assert.equal(banner.replace(/<[^>]+>/g, ""), "Delayed. &quot;Floats are late.&quot; From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.match(banner, /<a href="https:\/\/biloxi\.example\/news" rel="noopener">City of &lt;Biloxi&gt;<\/a>/);
+  assert.match(banner, new RegExp(`<span data-status-age="${sKey()}">12 minutes ago</span>`));
+  const card = h.indexOf('class="ticket date"');
+  const cardEnd = h.indexOf('<div class="sources">', card);
+  assert.ok(h.indexOf("data-status-banner") > cardEnd, "after the date card");
+  assert.ok(h.indexOf("data-status-banner") < h.indexOf("Parades get moved and rained out"), "before the standing warning");
+  assert.equal(h.slice(card, h.indexOf("data-status-banner")).includes("Floats are late"), false, "the date card itself is unchanged");
+});
+
+test("parade page: each state's banner words, a link only when given, and no banner without a status", () => {
+  const words = (over) => sParade(sRow({ [sKey()]: sEntry(over) })).match(/<p class="warn" data-status-banner>([^]*?)<\/p>/)[1].replace(/<[^>]+>/g, "");
+  assert.equal(words({ state: "rolled" }), "Rolled. From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.equal(words({ state: "cancelled" }), "Cancelled. From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.equal(words({ state: "moved", newDate: "2027-02-07" }), "Moved to Sun, Feb 7. From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.equal(words({ state: "postponed" }), "Postponed. From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.equal(words({ state: "ended" }), "Ended. From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.ok(!sParade(sRow({ [sKey()]: sEntry() })).includes("<a href=\"https://biloxi"));
+  assert.ok(!sParade(sRow({})).includes("data-status"));
+  assert.ok(!sParade(sRow({ [sKey()]: sEntry({ at: sAgo(13 * 60) }) })).includes("data-status"), "too old to show is no status");
+});
+
+test("list and Today rows: the state word as a .tag chip beside the name, source and age in the small text, said once", () => {
+  const statusRows = sRows({ [sKey()]: sEntry() });
+  const h = listView({ rows: statusRows, cities: [], tags: [], filters, year: 2027, config });
+  const li = h.slice(h.lastIndexOf("<li>", h.indexOf("data-status-age")), h.indexOf("</li>", h.indexOf("data-status-age")));
+  assert.match(li, /<span class="name">Bad &lt;i&gt;&quot;name&quot;&lt;\/i&gt;<\/span> <span class="tag">Delayed<\/span>/);
+  assert.match(li, /<span class="sub"><span class="city">Biloxi<\/span><span class="status[^"]*">[^<]*<\/span> <span class="live-status">From City of &lt;Biloxi&gt;, <span data-status-age="[^"]+">12 minutes ago<\/span>\.<\/span><\/span>/);
+  assert.equal(li.match(/Delayed/g).length, 1, "the state is said once");
+  assert.equal(li.match(/City of/g).length, 1, "the source is said once");
+  assert.ok(!li.includes("Floats are late"), "the note is the banner's, on the parade page");
+  assert.ok(!h.includes("live-status\" data-live-status"), "no separate status line under the name");
+  const t = todayView({ day: dayInfo(sRows({ [sKey()]: sEntry({ state: "cancelled" }) }), "2027-01-30"), nowMinutes: 600 });
+  assert.match(t, /<span class="tag">Cancelled<\/span>/);
+  assert.match(t, /From City of &lt;Biloxi&gt;, <span data-status-age="[^"]+">12 minutes ago<\/span>\./);
+  const plain = listView({ rows: sRows({}), cities: [], tags: [], filters, year: 2027, config });
+  assert.ok(!plain.includes("data-status-age") && !plain.includes('<span class="tag">'));
+});

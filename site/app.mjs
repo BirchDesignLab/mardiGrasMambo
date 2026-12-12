@@ -11,7 +11,7 @@ import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
 import { currentSeason } from "./lib/occurrences.mjs";
 import { planClock, shouldRerender } from "./lib/clock.mjs";
-import { withStatus, planStatusPoll, statusWanted, statusSig, statusLine, shouldRedrawStatus } from "./lib/status.mjs";
+import { withStatus, planStatusPoll, statusWanted, statusSig, statusParts, statusIndex, shouldRedrawStatus } from "./lib/status.mjs";
 import { fetchStatuses } from "./status.mjs";
 import * as live from "./live.mjs";
 import * as report from "./report.mjs";
@@ -104,8 +104,8 @@ function noteChoice({ id, via }) {
   state.via = via;
 }
 
-// The rows as shown: with today's same-day statuses added when the flag is on (lib/status.mjs).
-const shownRows = () => (state.on("status") ? withStatus(state.rows, state.statuses, Date.now()) : state.rows);
+// The rows as shown: with today's same-day statuses added (lib/status.mjs).
+const shownRows = () => withStatus(state.rows, state.statuses, Date.now());
 
 // A series' map is drawn only from its own pack in build.json; without one the route stays in words.
 const mapOf = (row) => mapPackOf(state.build, row);
@@ -649,13 +649,13 @@ function refreshClock() {
   armClock();
 }
 
-// Same-day statuses (flag "status"): asked for on open, on resume and every 10 minutes while the page
+// Same-day statuses: asked for on open, on resume and every 10 minutes while the page
 // is in front, on a timer of its own. Kept in memory only. A change in what a line says draws the
 // list, Today or parade screen again (never over a form); a change of age alone is written in place.
 let statusTimer = 0;
 let statusDrawn = "";
 
-const wantsStatus = () => statusWanted({ flagOn: state.on("status"), live: state.config?.live, rows: state.rows, today: state.today });
+const wantsStatus = () => statusWanted({ live: state.config?.live, rows: state.rows, today: state.today });
 
 function armStatus() {
   clearInterval(statusTimer);
@@ -679,9 +679,10 @@ async function pollStatuses() {
     window.scrollTo(0, y);
     return;
   }
-  app.querySelectorAll("[data-live-status]").forEach((el) => {
-    const line = statusLine(state.statuses[el.dataset.liveStatus], now);
-    if (line) el.textContent = line.text; else el.remove();
+  const index = statusIndex(state.statuses);
+  app.querySelectorAll("[data-status-age]").forEach((el) => {
+    const parts = statusParts(index[el.dataset.statusAge], now);
+    if (parts) el.textContent = parts.age;
   });
 }
 

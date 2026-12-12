@@ -4,12 +4,10 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { readStatusReply, statusLine, withStatus, planStatusPoll, statusWanted, statusSig, shouldRedrawStatus, hidesSightings, STATUS_INTERVAL_MS } from "../lib/status.mjs";
+import { readStatusReply, statusLine, statusParts, withStatus, planStatusPoll, statusWanted, statusSig, shouldRedrawStatus, hidesSightings, STATUS_INTERVAL_MS } from "../lib/status.mjs";
 import { BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
 import { stripCommentLines } from "../lib/strip-comments.mjs";
 import { paradeRows } from "../lib/view-model.mjs";
-import { listView, todayView, paradeView } from "../lib/views.mjs";
-import { dayInfo, routeInfo } from "../lib/view-model.mjs";
 import { flat } from "../lib/data-files.mjs";
 import { edition, model as buildModel, region, run, series, source } from "./fixtures/build.mjs";
 
@@ -158,11 +156,10 @@ test("planStatusPoll: asks on open and on resume, then every 600 seconds, and ne
   assert.deepEqual(planStatusPoll({ visible: false }), { fetchNow: false, intervalMs: null });
 });
 
-test("statusWanted needs the flag, a backend and a row today", () => {
+test("statusWanted needs a backend and a row today, and no flag", () => {
   const rows = rowsOf();
-  const ok = { flagOn: true, live: "https://x.example", rows, today: DATE };
+  const ok = { live: "https://x.example", rows, today: DATE };
   assert.equal(statusWanted(ok), true);
-  assert.equal(statusWanted({ ...ok, flagOn: false }), false);
   assert.equal(statusWanted({ ...ok, live: null }), false);
   assert.equal(statusWanted({ ...ok, today: "2027-01-29" }), false);
   assert.equal(statusWanted({ ...ok, rows: [] }), false);
@@ -227,47 +224,6 @@ test("fetchStatuses gives up after its limit", async () => {
   assert.equal(got.statuses, null);
 });
 
-// ---- placement ----
-const view = (rows) => ({ rows, cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: { name: "X", tagline: "Y", sources: [] } });
-const lines = (html) => [...html.matchAll(/<span class="sub state-line live-status" data-live-status="[^"]*">([^<]*)<\/span>/g)].map((m) => m[1]);
-
-test("a list row shows the status line under the name, and the others show none", () => {
-  const rows = withStatus(rowsOf(), { [KEY]: entry() }, NOW);
-  assert.deepEqual(lines(listView(view(rows))), ['Delayed. &quot;Floats are late.&quot; From City of Biloxi, 12 minutes ago.']);
-});
-
-test("a Today row shows the status line", () => {
-  const rows = withStatus(rowsOf(), { [KEY]: entry({ state: "cancelled", note: null }) }, NOW);
-  const html = todayView({ day: dayInfo(rows, DATE), nowMinutes: 600 });
-  assert.deepEqual(lines(html), ["Cancelled. From City of Biloxi, 12 minutes ago."]);
-});
-
-test("a status text is escaped", () => {
-  const rows = withStatus(rowsOf(), { [KEY]: entry({ note: "<b>x</b>", source: "A <i>B</i>" }) }, NOW);
-  const html = listView(view(rows));
-  assert.ok(!html.includes("<b>x</b>") && !html.includes("<i>B</i>"));
-});
-
-test("the parade page has one note under the date card", () => {
-  const rows = withStatus(rowsOf(), { [KEY]: entry() }, NOW);
-  const row = rows.find((r) => r.id === "a");
-  const html = paradeView({ row, routeInfo: routeInfo(row, null, "2027", { hasMap: false }), config: { name: "X", tagline: "Y", sources: [] }, parking: null, rules: null, hasRings: false });
-  const notes = [...html.matchAll(/<p class="note" data-live-status="[^"]*">([^<]*)<\/p>/g)].map((m) => m[1]);
-  assert.deepEqual(notes, ['Delayed. &quot;Floats are late.&quot; From City of Biloxi, 12 minutes ago.']);
-  assert.ok(html.indexOf("data-live-status") > html.indexOf('class="ticket date"') && html.indexOf("data-live-status") < html.indexOf('class="warn"'));
-});
-
-test("with no status, the screens are what they were", () => {
-  const rows = rowsOf();
-  assert.ok(!listView(view(rows)).includes("live-status"));
-  assert.ok(!todayView({ day: dayInfo(rows, DATE), nowMinutes: 600 }).includes("live-status"));
-  const row = rows[0];
-  assert.ok(!paradeView({ row, routeInfo: routeInfo(row, null, "2027", { hasMap: false }), config: { name: "X", tagline: "Y", sources: [] }, parking: null, rules: null, hasRings: false }).includes("data-live-status"));
-  // a status too old to show is no status
-  const old = withStatus(rows, { [KEY]: entry({ at: ago(13 * 60) }) }, NOW);
-  assert.ok(!listView(view(old)).includes("live-status"));
-});
-
 // ---- the build ----
 test("status.mjs is a browser lib and site/status.mjs goes out with its comments stripped", () => {
   assert.ok(BROWSER_LIBS.includes("status.mjs"));
@@ -285,7 +241,48 @@ test("status.mjs is a browser lib and site/status.mjs goes out with its comments
   assert.ok(out.files.get("lib/status.mjs"));
 });
 
-test("the status flag is listed, and off by default", () => {
+test("the status line has shipped: no status flag, and no page code asks for one", () => {
   const flags = JSON.parse(readFileSync(new URL("../data/flags.json", import.meta.url), "utf8")).flags;
-  assert.equal(flags.status, "Same-day statuses on the page, read from the backend.");
+  assert.ok(!("status" in flags));
+  for (const f of ["../site/app.mjs", "../site/live.mjs", "../site/status.mjs", "../lib/status.mjs", "../lib/views.mjs"]) {
+    const src = stripCommentLines(readFileSync(new URL(f, import.meta.url), "utf8"));
+    assert.ok(!/on\(\s*["']status["']\s*\)|flagOn/.test(src), f);
+  }
+});
+
+test("fetchStatuses builds its query with the wire", () => {
+  assert.match(readFileSync(new URL("../site/status.mjs", import.meta.url), "utf8"), /pack\("status", \{ region, date \}\)/);
+});
+
+// ---- version 1: the wire's types, and a run moved onto the asked date ----
+test("readStatusReply refuses what the wire refuses", () => {
+  assert.deepEqual(readStatusReply(reply({ [KEY]: entry() }, { region: "R!" }), { region: "R!", date: DATE }), {});
+  assert.deepEqual(readStatusReply(reply({ [KEY]: entry() }, { date: "2027-02-30" }), { region: REGION, date: "2027-02-30" }), {});
+  assert.equal("newDate" in read(reply({ [KEY]: entry({ state: "moved", newDate: "2027-02-30" }) }))[KEY], false);
+  assert.deepEqual(Object.keys(read(reply({ [KEY]: entry({ source: "x".repeat(81) }), [`B@${DATE}`]: entry() }))), []);
+  assert.equal(read(reply({ [KEY]: entry({ source: "x".repeat(80) }) }))[KEY].source, "x".repeat(80));
+});
+
+test("readStatusReply keeps a source link only when it is an https link", () => {
+  assert.equal(read(reply({ [KEY]: entry({ sourceUrl: "https://biloxi.example/news" }) }))[KEY].sourceUrl, "https://biloxi.example/news");
+  for (const bad of ["http://biloxi.example", "javascript:alert(1)", 5, ""]) assert.equal("sourceUrl" in read(reply({ [KEY]: entry({ sourceUrl: bad }) }))[KEY], false, String(bad));
+});
+
+test("a run moved onto the asked date: its status, listed under the old date, is kept and placed on the moved row", () => {
+  const moved = entry({ state: "moved", note: null, newDate: DATE });
+  const got = read(reply({ "a@2027-01-23": moved, "b@2027-01-23": entry({ state: "moved", newDate: "2027-02-06" }), "c@2027-01-23": entry() }));
+  assert.deepEqual(Object.keys(got), ["a@2027-01-23"]);
+  const rows = withStatus(rowsOf(), got, NOW);
+  assert.deepEqual(rows.find((r) => r.id === "a").liveStatus, got["a@2027-01-23"]);
+  assert.equal(rows.find((r) => r.id === "b").liveStatus, undefined);
+  // A status under the row's own key wins over one moved onto it.
+  const both = withStatus(rowsOf(), { ...got, [KEY]: entry() }, NOW);
+  assert.equal(both.find((r) => r.id === "a").liveStatus.state, "delayed");
+});
+
+test("statusParts gives the line's pieces; statusLine is built from them", () => {
+  const parts = statusParts(entry({ sourceUrl: "https://biloxi.example" }), NOW);
+  assert.deepEqual(parts, { state: "delayed", word: "Delayed", note: "Floats are late.", source: "City of Biloxi", sourceUrl: "https://biloxi.example", age: "12 minutes ago" });
+  assert.equal(statusParts(entry({ state: "rolled" }), NOW).note, null);
+  assert.equal(statusParts(entry({ at: ago(13 * 60) }), NOW), null);
 });
