@@ -33,7 +33,7 @@ test("the live part says its words through the shared constants, never a copy of
 
 test("the page modules import only browser libs, and the views module is one of them", () => {
   assert.ok(BROWSER_LIBS.includes("live-views.mjs"));
-  for (const name of ["app.mjs", "live.mjs", "report.mjs"]) {
+  for (const name of ["app.mjs", "live.mjs", "report.mjs", "location-help.mjs"]) {
     for (const m of stripCommentLines(site(name)).matchAll(/from\s*"\.\/lib\/([^"]+)"/g)) assert.ok(BROWSER_LIBS.includes(m[1]), `${name} imports lib/${m[1]}`);
   }
 });

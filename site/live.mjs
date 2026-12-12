@@ -1,6 +1,8 @@
 // The parade page's live parts: sightings, parking reports, the live read and the visibility hook.
 // The glue (site/app.mjs) mounts it when a parade page is drawn and unmounts it on the next screen.
 import { alongRoute } from "./lib/along.mjs";
+import { isRefusal } from "./lib/location-help.mjs";
+import { showLocationHelp } from "./location-help.mjs";
 import { seenHash } from "./lib/links.mjs";
 import { acceptLink, keepSighting, freshSightings } from "./lib/sightings.mjs";
 import { sightingText, sightingLabel, markerText, smsText, readingLines, LIVE_WORDS, CROWD_WORDS } from "./lib/live-words.mjs";
@@ -237,7 +239,7 @@ function reportParkingHere(row, which) {
         if (current === row) pollers.poller?.refresh();
       }
     },
-    (err) => say(err?.code === 1 ? "Location is turned off for this page." : "Your position could not be found."),
+    (err) => (isRefusal(err) ? showLocationHelp(() => reportParkingHere(row, which)) : say("Your position could not be found.")),
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
   );
 }
@@ -274,7 +276,7 @@ function seeParade(row, kind) {
       refreshSightings();
       shareWithCrowd(row, snapped.sighting);
     },
-    (err) => say(err?.code === 1 ? "Location is turned off for this page." : "Your position could not be found."),
+    (err) => (isRefusal(err) ? showLocationHelp(() => seeParade(row, kind)) : say("Your position could not be found.")),
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
   );
 }

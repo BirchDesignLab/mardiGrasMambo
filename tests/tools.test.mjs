@@ -73,7 +73,7 @@ test("parkedView: no spot offers to save; problems explained", () => {
   assert.ok(html.includes("<h1>Where I parked</h1>"));
   assert.ok(html.includes('data-action="park-here"'));
   assert.ok(!html.includes("park-clear"));
-  assert.ok(parkedView({ spot: null, problem: "denied" }).includes("not allowed to use your location"));
+  assert.ok(parkedView({ spot: null, problem: "denied" }).includes("Location is off for this page"));
   assert.ok(html.includes("stay on this phone"));
 });
 
@@ -100,7 +100,7 @@ test("parkedView: close by says so; no position yet says so", () => {
   const spot = { lat: a.lat + 0.00005, lon: a.lon, at: null };
   assert.ok(parkedView({ spot, here: { ...a, accuracy: 10 } }).includes("You are about there."));
   assert.ok(parkedView({ spot }).includes("Finding where you are."));
-  assert.ok(parkedView({ spot, problem: "denied" }).includes("cannot point you back"));
+  assert.ok(parkedView({ spot, problem: "denied" }).includes("Location is off for this page"));
 });
 
 test("addresses and titles for the two tools", () => {

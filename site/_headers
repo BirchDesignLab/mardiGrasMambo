@@ -31,6 +31,8 @@
   Cache-Control: no-cache
 /live.mjs
   Cache-Control: no-cache
+/location-help.mjs
+  Cache-Control: no-cache
 /report.mjs
   Cache-Control: no-cache
 /status.mjs

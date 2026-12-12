@@ -319,6 +319,9 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 .warn a { color: var(--gold); }
 .warn[role=alert], .fix .warn, .sign .warn:only-of-type { background: var(--paper-2); color: var(--ink); border: var(--bar) dashed var(--ink); --ic: var(--i-alert); }
 .warn[role=alert]::before, .fix .warn::before, .sign .warn:only-of-type::before { background: var(--ink); }
+.loc-help { flex: 1; min-width: 0; font-weight: 400; }
+.loc-help h3 { margin: 0 0 var(--s2); }
+.loc-help ol { margin: var(--s2) 0; padding-left: 1.25em; }
 .spot { padding: var(--s3) var(--s4); border: var(--bar) solid var(--m-me); border-radius: var(--r); font-weight: 700; }
 .also-day, .order { color: var(--ink-2); }
 .also-day a, .order a { display: inline-block; padding: 10px 0; color: var(--ink); font-weight: 800; }

@@ -146,7 +146,7 @@ test("map packs are kept a year under their hashed names; the page's other unver
 
 test("every page module at the root is asked for fresh, so a phone never runs a stale copy beside a new app.mjs", () => {
   const headers = read("site/_headers");
-  for (const name of ["app.mjs", "map.mjs", "offline.mjs", "live.mjs", "report.mjs", "status.mjs"]) {
+  for (const name of ["app.mjs", "map.mjs", "offline.mjs", "live.mjs", "location-help.mjs", "report.mjs", "status.mjs"]) {
     assert.match(headers, new RegExp(`^/${name.replace(".", "\\.")}\\r?\\n  Cache-Control: no-cache`, "m"), name);
   }
 });

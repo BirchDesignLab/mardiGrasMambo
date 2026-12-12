@@ -15,6 +15,8 @@ import { newestChecked, staleLine } from "./lib/stale.mjs";
 import { planClock, shouldRerender } from "./lib/clock.mjs";
 import { withStatus, planStatusPoll, statusWanted, statusSig, statusParts, statusIndex, shouldRedrawStatus } from "./lib/status.mjs";
 import { fetchStatuses } from "./status.mjs";
+import { isRefusal } from "./lib/location-help.mjs";
+import { showLocationHelp, thisPlatform } from "./location-help.mjs";
 import * as live from "./live.mjs";
 import * as report from "./report.mjs";
 import { initOffline, savePacks, removePacks, refreshEstimate, checkSaved, readyFor, readyForDay, checkForUpdate, switchNow, invitation, dismissInvite, installApp, quietInvite } from "./offline.mjs";
@@ -372,7 +374,7 @@ function render() {
   if (row && route.view === "parade") live.start();
   if (row && route.view === "fix") report.mountCheck();
   if (route.view === "saved") { refreshEstimate(); checkSaved(); }
-  if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();
+  if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) beginParked();
   if (route.view === "admin") {
     if (state.build.packs?.admin && !offline.saved.includes("admin") && !offline.saving.includes("admin")) savePacks(["admin"], { explicit: false });
     mountAdminScreen(turn);
@@ -424,15 +426,17 @@ function onBingo(form, changed) {
 }
 
 // Where I parked: the position is watched only while this page is open, and never sent anywhere.
-const parked = { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0 };
+const parked = { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0, ask: false };
+const LOC_OK_KEY = "mambo-location-ok";
 const canCompass = () => typeof window.DeviceOrientationEvent === "function" && (navigator.maxTouchPoints ?? 0) > 0;
-const problemOf = (err) => (err?.code === 1 ? "denied" : "unavailable");
+// A refusal and a phone with Location off get one help panel ("denied"); a timeout is just slow.
+const problemOf = (err) => (isRefusal(err) ? "denied" : "unavailable");
 const toHere = (pos) => ({ lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy });
 
 function parkedHtml() {
   const spot = readSpot(readSaved(PARKED_KEY));
   const savedText = spot?.at ? `at ${new Date(spot.at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}` : "";
-  return parkedView({ spot, savedText, here: parked.here, problem: parked.problem, heading: parked.heading, canCompass: canCompass() });
+  return parkedView({ spot, savedText, here: parked.here, problem: parked.problem, heading: parked.heading, canCompass: canCompass(), platform: thisPlatform(), ask: parked.ask });
 }
 
 function redrawParked() {
@@ -442,11 +446,35 @@ function redrawParked() {
   if (action) app.querySelector(`[data-action='${action}']`)?.focus();
 }
 
+// The first ask comes from a tap (with the reason beside it). A phone that already said yes, here
+// or in an earlier visit, is not asked to tap again. Safari on iPhone may not answer the query.
+async function beginParked() {
+  let known = readSaved(LOC_OK_KEY) === true;
+  if (!known) {
+    try { known = (await navigator.permissions?.query({ name: "geolocation" }))?.state === "granted"; } catch { known = false; }
+  }
+  if (parseHash(location.hash).view !== "parked" || parked.watch !== null) return;
+  if (known) startParked();
+  else { parked.ask = true; redrawParked(); }
+}
+
+// Ask again (the Try again button, or coming back from settings) without a reload.
+function retryParked() {
+  if (parseHash(location.hash).view !== "parked") return;
+  if (parked.watch !== null) navigator.geolocation?.clearWatch(parked.watch);
+  parked.watch = null;
+  parked.problem = null;
+  parked.ask = false;
+  if (readSpot(readSaved(PARKED_KEY))) startParked(); else parkHere();
+  redrawParked();
+}
+
 function startParked() {
   if (parked.watch !== null) return;
+  parked.ask = false;
   if (!navigator.geolocation) { parked.problem = "unavailable"; redrawParked(); return; }
   parked.watch = navigator.geolocation.watchPosition(
-    (pos) => { parked.here = toHere(pos); parked.problem = null; redrawParked(); },
+    (pos) => { parked.here = toHere(pos); parked.problem = null; save(LOC_OK_KEY, true); redrawParked(); },
     (err) => { parked.problem = problemOf(err); redrawParked(); },
     { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 },
   );
@@ -458,7 +486,7 @@ function stopParked() {
     window.removeEventListener("deviceorientationabsolute", parked.onTurn);
     window.removeEventListener("deviceorientation", parked.onTurn);
   }
-  Object.assign(parked, { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0 });
+  Object.assign(parked, { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0, ask: false });
 }
 
 function parkHere() {
@@ -466,6 +494,7 @@ function parkHere() {
   say("Finding your position.");
   navigator.geolocation.getCurrentPosition((pos) => {
     const here = toHere(pos);
+    save(LOC_OK_KEY, true);
     if (!save(PARKED_KEY, { lat: here.lat, lon: here.lon, at: new Date().toISOString() })) { say("This phone would not save the spot."); return; }
     say("Spot saved.");
     parked.here = here;
@@ -550,7 +579,10 @@ function howFar(row) {
       const at = alongRoute(feature.geometry.coordinates, p.legs, { lat: pos.coords.latitude, lon: pos.coords.longitude });
       note.textContent = `${alongText(at, p.legs, p.directionKnown)} From your phone's position, which never leaves your phone.`;
     },
-    (err) => { if (note.isConnected) note.textContent = err?.code === 1 ? "Location is turned off for this page." : "Your position could not be found."; },
+    (err) => {
+      if (!note.isConnected) return;
+      if (isRefusal(err)) { note.textContent = ""; showLocationHelp(() => howFar(row)); } else note.textContent = "Your position could not be found.";
+    },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
   );
 }
@@ -568,7 +600,7 @@ function download(row) {
 }
 
 function shareSpot(row) {
-  const refused = () => say("Your phone did not give a position.");
+  const refused = (err) => (isRefusal(err) ? showLocationHelp(() => shareSpot(row)) : say("Your phone did not give a position."));
   if (!navigator.geolocation) return refused();
   navigator.geolocation.getCurrentPosition(
     (pos) => share(new URL(spotHash(row.id, pos.coords.latitude, pos.coords.longitude), location.href).href, row.name),
@@ -578,7 +610,7 @@ function shareSpot(row) {
 
 // A window sign for where the phone is now: the position goes into this page's address only.
 function makeSign(row) {
-  const refused = () => say("Your phone did not give a position.");
+  const refused = (err) => (isRefusal(err) ? showLocationHelp(() => makeSign(row)) : say("Your phone did not give a position."));
   if (!navigator.geolocation) return refused();
   navigator.geolocation.getCurrentPosition(
     (pos) => { location.hash = signHash(row.id, pos.coords.latitude, pos.coords.longitude); },
@@ -754,6 +786,8 @@ document.addEventListener("click", (e) => {
   if (el && el.dataset.action === "bingo-reset") { save(BINGO_KEY, null); render(); say("New card."); return; }
   if (el && el.dataset.action === "park-report") { live.parkReport(el.dataset.state); return; }
   if (el && el.dataset.action === "park-here") { parkHere(); return; }
+  if (el && el.dataset.action === "locate-start") { startParked(); redrawParked(); return; }
+  if (el && el.dataset.action === "locate-retry") { retryParked(); return; }
   if (el && el.dataset.action === "park-clear") { save(PARKED_KEY, null); stopParked(); render(); say("Spot forgotten."); return; }
   if (el && el.dataset.action === "compass") { startCompass(); return; }
   if (el && el.dataset.action === "copy-card") { copyCardCode(); return; }
@@ -810,6 +844,9 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("visibilitychange", () => { if (state.config) { if (document.visibilityState === "visible") refreshClock(); else armClock(); } });
 
 document.addEventListener("visibilitychange", armStatus);
+
+// Back from the phone's settings: ask again by itself when the help panel is showing.
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && parked.problem === "denied") retryParked(); });
 
 window.addEventListener("hashchange", () => { say(""); if (state.config) render(); });
 
