@@ -182,6 +182,10 @@ test("addSource adds a source, refuses a taken id and returns the id of a source
   const same = addSource(sources, { ...spec, url: "https://made-up.example/krewe/" });
   assert.equal(same.added, false);
   assert.equal(same.id, "made-up-org");
+  assert.equal(addSource(sources, { ...spec, url: "HTTPS://Made-Up.Example/krewe" }).id, "made-up-org");
+  assert.equal(addSource(sources, { ...spec, url: "https://made-up.example/Krewe" }).added, true);
+  assert.throws(() => addSource(sources, { ...spec, url: "https://made-up.example/krewe", kind: "news" }), /already source made-up-org, kind organiser, not news/);
+  assert.throws(() => addSource(sources, { ...spec, url: "https://made-up.example/krewe", publisher: "other-press" }), /already source made-up-org, publisher made-up-press, not other-press/);
   assert.throws(() => addSource(sources, { ...spec, kind: "blog" }), /kind blog/);
   assert.throws(() => addSource(sources, { ...spec, url: "http://made-up.example/2027" }), /https/);
 });
