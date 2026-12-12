@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { RULES_FILE, readRouteFiles, rulesStale, rulesText, updateRules, writeRules } from "../lib/rules-file.mjs";
 import { buildWorkerRules } from "../lib/worker-data.mjs";
+import { withRuns, writtenRuns } from "../lib/occurrences.mjs";
 
 const LINE = { properties: { lengthMiles: 2.31 }, geometry: { type: "LineString", coordinates: [[-89, 30.3], [-88.5, 30.5]] } };
 const run = (date) => ({ date, time: null, evidence: "confirmed", sources: ["src"], checked: "2026-12-01" });
@@ -75,7 +76,7 @@ test("updateRules writes the file only when it changed, and says whether it did"
     assert.equal(first, rulesText(root, DATA));
     assert.equal(updateRules(root, DATA), false);
     const moved = structuredClone(DATA);
-    moved.events[0].seasons[2027].runs[0].date = "2027-02-13";
+    moved.events[0] = withRuns(moved.events[0], "2027", [{ ...writtenRuns(moved.events[0], "2027")[0], date: "2027-02-13" }]);
     assert.equal(updateRules(root, moved), true);
     assert.notEqual(readFileSync(join(root, RULES_FILE), "utf8"), first);
   } finally {
