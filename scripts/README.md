@@ -42,9 +42,16 @@ Run in this order after downloading the state street file (the top of `build-str
 | `watch-sources.mjs` | Reads every source page in the regions' `sources.json` files, one at a time, and reports which changed since the last run, which dates and times near a parade's name differ from the data for the coming season, and which could not be read (some city sites refuse scripts; those stay manual). Facts only: it never copies a page's text. Locally it prints Markdown and keeps its last reading in `.cache/source-watch/` (`--no-save` to leave it, `--year` for another season). The Source watch workflow runs it weekly with `--github`, which keeps one issue (label `source-watch`) up to date, with the last reading in a hidden comment in its body. It changes no data. |
 | `parse-sources.mjs` | Reads the published schedules (`lib/parsers/`), turns each into candidate entries and matches them to parades. Report only; `--json` saves the reading. |
 | `agree-sources.mjs` | The agreement rules (`lib/agree.mjs`) over the same reading: prints which dates would be added, confirmed or moved, which times and notes change, and what is held for a person. `--write` makes the changes after the data checker passes on the result. `--seed` first adds the parades a schedule lists that the data lacks (`data/seed.json` maps places to towns). Never removes anything. |
+| `season-data-pr.mjs` | What the Season data workflow runs on its schedule (`.github/workflows/season-data.yml`: Mondays and Thursdays in season, Thursdays after Fat Tuesday): reads the schedules, applies the agreement rules to the season under way and later ones, writes the region files, rebuilds `worker/src/rules.json`, runs the data checker, and writes a pull request body listing every change with its source, what is held for a person, and possible new parades for a yes or no (never added). The workflow pushes only the branch `bot/season-data` and opens or updates one pull request. `--dry-run` prints the body and leaves every file as it was. |
+
+## Each season, by hand
+
+The December date pass and the January notices. `docs/season-checklist.md` gives the order.
+
+| Script | What |
+|---|---|
 | `add-run.mjs` | The date pass by hand. `--todo <region>` lists each parade with no Confirmed date for the coming season, by date, with the organiser or city pages it cited last season. Otherwise adds one run read from a page (`--series`, `--date`, `--source` or `--new-source`); the source's kind sets Confirmed or Reported. Writes only when the data checker finds nothing new; `--dry-run` prints the change and writes nothing. |
 | `add-notice.mjs` | Adds one closure, bus, tow, rule or help notice to a region (`--region`, `--kind`, `--text`, `--season`, `--source`), with the same check and `--dry-run`. |
-| `season-data-pr.mjs` | What the Season data workflow runs every Thursday: reads the schedules, applies the agreement rules to the season under way and later ones, writes the region files, rebuilds `worker/src/rules.json`, runs the data checker, and writes a pull request body listing every change with its source, what is held for a person, and possible new parades for a yes or no (never added). The workflow pushes only the branch `bot/season-data` and opens or updates one pull request. `--dry-run` prints the body and leaves every file as it was. |
 
 ## The offline map
 
