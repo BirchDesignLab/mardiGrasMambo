@@ -390,6 +390,7 @@ test("watchMode: --keep-snapshot keeps the issue from a file; the daily run on G
   assert.match(watchMode(["--daily", "--github"]).error, /--snapshot-out/);
   assert.match(watchMode(["--daily", "--github", "--snapshot-out"]).error, /--snapshot-out/);
   assert.deepEqual(watchMode(["--daily", "--github", "--dry-run"]), { mode: "daily", snapshotOut: null });
+  assert.match(watchMode(["--daily", "--snapshot-out", "r.json"]).error, /needs --github/);
 });
 
 test("writeReading and readReading: the kept issue body is the one the run would have written", () => {

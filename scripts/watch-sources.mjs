@@ -155,7 +155,7 @@ async function runGithub() {
 
 async function runKeep() {
   if (!existsSync(mode.file)) {
-    console.log(`No reading to keep: ${mode.file} was not written (out of season).`);
+    console.log(`No reading to keep: ${mode.file} was not written: no in-season watch ran today.`);
     return;
   }
   const reading = readReading(readFileSync(mode.file, "utf8"));
@@ -200,10 +200,12 @@ const WATCH_FILE = new URL("../data/watch.json", import.meta.url);
 function readPending() {
   const path = value("--notes");
   if (!path || !existsSync(path)) return null;
+  // The file exists only while a pull request is open; unreadable, the close or update choice would be a guess.
   try {
     return JSON.parse(readFileSync(path, "utf8"));
-  } catch {
-    return null;
+  } catch (e) {
+    console.error(`${path}: the open pull request's notes could not be read (${e.message})`);
+    process.exit(1);
   }
 }
 
@@ -220,7 +222,7 @@ async function runDaily() {
     else console.log(`${today} is out of season${monday ? "" : " and not a Monday"}: no watch run, no notes.`);
     return sayAction("none");
   }
-  const { issue, previous } = github ? await readIssue() : { issue: null, previous: readLocalSnapshot() };
+  const { previous } = github ? await readIssue() : { previous: readLocalSnapshot() };
   const pages = await readAll();
   const run = buildRun(data, season, pages, previous);
   if (!dryRun && github) writeFileSync(mode.snapshotOut, writeReading(run, today));
