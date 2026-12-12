@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { BROWSER_LIBS, planBuild, resolveCommit } from "../lib/build-site.mjs";
+import { readBuildInputs } from "../lib/build-inputs.mjs";
 import { UNCACHED, mapPackName, packOf } from "../lib/packs.mjs";
 import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
@@ -12,6 +13,7 @@ import { withRuns } from "../lib/occurrences.mjs";
 import { edition, model as buildModel, notice, region, run, series, source } from "./fixtures/build.mjs";
 
 const EM = String.fromCharCode(0x2014);
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const BUILD_SCRIPT = fileURLToPath(new URL("../scripts/build-site.mjs", import.meta.url));
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
@@ -51,8 +53,8 @@ test("output paths", () => {
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
-  assert.deepEqual(Object.keys(b), ["version", "built", "commit", "dirty", "flags", "packs", "needs"]);
-  assert.deepEqual({ ...b, packs: null }, { version, built: "2026-11-23T12:00:00.000Z", commit: null, dirty: null, flags: {}, packs: null, needs: { p1: ["region:r1"] } });
+  assert.deepEqual(Object.keys(b), ["version", "built", "commit", "dirty", "flags", "flagWords", "packs", "needs"]);
+  assert.deepEqual({ ...b, packs: null }, { version, built: "2026-11-23T12:00:00.000Z", commit: null, dirty: null, flags: {}, flagWords: {}, packs: null, needs: { p1: ["region:r1"] } });
   assert.ok(!("map" in b) && !("maps" in b));
   assert.deepEqual(Object.keys(b.packs), ["core", "region:r1"]);
 });
@@ -199,7 +201,7 @@ test("the build records its commit, and the version does not move with it", () =
   const a = planBuild(input({ commit: { sha, dirty: false } }));
   const b = planBuild(input({ commit: { sha: "b".repeat(40), dirty: true } }));
   const none = planBuild(input());
-  assert.deepEqual(JSON.parse(a.files.get("build.json")), { version: a.version, built: "2026-11-23T12:00:00.000Z", commit: sha, dirty: false, flags: {}, packs: JSON.parse(a.files.get("build.json")).packs, needs: { p1: ["region:r1"] } });
+  assert.deepEqual(JSON.parse(a.files.get("build.json")), { version: a.version, built: "2026-11-23T12:00:00.000Z", commit: sha, dirty: false, flags: {}, flagWords: {}, packs: JSON.parse(a.files.get("build.json")).packs, needs: { p1: ["region:r1"] } });
   assert.equal(JSON.parse(b.files.get("build.json")).dirty, true);
   assert.equal(a.version, b.version);
   assert.equal(a.version, none.version);
@@ -215,7 +217,18 @@ test("flags: none gives every flag false, all every flag true, and the version d
   assert.deepEqual(JSON.parse(on.files.get("build.json")).flags, { "preview-note": true, "b-two": true });
   assert.notEqual(off.version, on.version);
   assert.notEqual(off.files.get("sw.js"), on.files.get("sw.js"));
-  assert.deepEqual(Object.keys(JSON.parse(on.files.get("build.json"))), ["version", "built", "commit", "dirty", "flags", "packs", "needs"]);
+  assert.deepEqual(Object.keys(JSON.parse(on.files.get("build.json"))), ["version", "built", "commit", "dirty", "flags", "flagWords", "packs", "needs"]);
+});
+
+test("build.json carries each built flag's sentence, and only flags the build knows", () => {
+  const b = JSON.parse(planBuild(input({ flags: { "b-two": false, "preview-note": true }, flagWords: { "preview-note": "Shows a note.", "b-two": "Does two.", stray: "Not built." } })).files.get("build.json"));
+  assert.deepEqual(b.flagWords, { "b-two": "Does two.", "preview-note": "Shows a note." });
+  assert.deepEqual(JSON.parse(planBuild(input({ flags: { a: false } })).files.get("build.json")).flagWords, { a: "" });
+});
+
+test("readBuildInputs reads the flag sentences from data/flags.json", () => {
+  const words = readBuildInputs(ROOT, { flags: {} }).flagWords;
+  assert.deepEqual(words, JSON.parse(read("data/flags.json")).flags);
 });
 
 test("the build script stops on an unknown flag name, before writing anything", () => {

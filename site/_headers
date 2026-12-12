@@ -29,6 +29,12 @@
   Cache-Control: no-cache
 /offline.mjs
   Cache-Control: no-cache
+/live.mjs
+  Cache-Control: no-cache
+/report.mjs
+  Cache-Control: no-cache
+/status.mjs
+  Cache-Control: no-cache
 /admin/*
   Cache-Control: no-cache
 /manifest.webmanifest

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { compareDirs, explain, formatDiff, summaryLine } from "../scripts/ci/equivalence/compare.mjs";
 import { exportRef } from "../scripts/ci/equivalence/export.mjs";
 import { gateWindow, seasonsFor } from "../scripts/ci/equivalence/vocabulary.mjs";
-import { checkFixtures, pickAdapter } from "../scripts/ci/equivalence.mjs";
+import { FIXTURE_GOLDEN, checkFixtures, pickAdapter } from "../scripts/ci/equivalence.mjs";
 
 const base = join(tmpdir(), `mambo-eq-test-${process.pid}`);
 after(() => rmSync(base, { recursive: true, force: true }));
@@ -181,4 +181,12 @@ test("check-fixtures reads the fixture's own routes and runs twice to the same b
   await checkFixtures({ golden: b, update: true });
   assert.deepEqual(compareDirs(a, b), []);
   assert.match(readFileSync(join(a, "html", "card", "fx-offset.html"), "utf8"), /./, "the synthetic route draws a card");
+});
+
+test("check-fixtures: the committed golden matches the model adapter, About carries the generated privacy line", async () => {
+  const res = await checkFixtures();
+  assert.equal(res.code, 0, res.lines.join("\n"));
+  const about = readFileSync(join(FIXTURE_GOLDEN, "html", "about", "fx-2026.html"), "utf8");
+  assert.doesNotMatch(about, /<p><\/p>/);
+  assert.match(about, /Your position never leaves your phone/);
 });

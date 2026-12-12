@@ -3,13 +3,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, fixView, unsentBarView, previewNote, previewNoteSafe, readyStripView, savedView, regionsView,
+  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, previewNote, previewNoteSafe, readyStripView, savedView, regionsView,
 } from "../lib/views.mjs";
-import { makeOn } from "../lib/flags.mjs";
+import { fixView, unsentBarView } from "../lib/live-views.mjs";
+import { CALLS, privacyLine } from "../lib/wire.mjs";
+import { makeOn, readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { run, series } from "./fixtures/build.mjs";
 
 const EM = String.fromCharCode(0x2014);
 const config = JSON.parse(readFileSync(new URL("../data/edition.json", import.meta.url), "utf8"));
+const flagNames = readFlagList(JSON.parse(readFileSync(new URL("../data/flags.json", import.meta.url), "utf8")));
 
 // One written run per season.
 const written = (seasons) => Object.fromEntries(Object.entries(seasons).map(([s, r]) => [s, { runs: [run(r)] }]));
@@ -186,19 +189,19 @@ test("paradeView: expected row shows last season", () => {
   assert.match(h, /Expected/);
 });
 
-test("paradeView: spot, and corrections link", () => {
+test("paradeView: spot, and the corrections link only when the form is on", () => {
   const row = byId("a");
   const ri = routeInfo(row, null, 2027);
   const h = paradeView({ row, routeInfo: ri, config, spot: { lat: 30.41123, lon: -88.82789 } });
   assert.match(h, /Someone shared a spot with you: 30\.4112, -88\.8279\./);
   assert.doesNotMatch(h, /Something wrong\?/);
-  const cfg = { ...config, corrections: "https://example.org/fix" };
-  const h2 = paradeView({ row, routeInfo: ri, config: cfg, spot: null });
+  const h2 = paradeView({ row, routeInfo: ri, config, spot: null, reports: true });
   assert.match(h2, /<a href="#\/p\/a\/fix"[^>]*>Something wrong\?<\/a>/);
 });
 
 test("aboutView and notFoundView", () => {
-  const h = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 26, confirmed: 7, expected: 19 }, year: 2027 });
+  const privacy = privacyLine({ flags: { reports: true } });
+  const h = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 26, confirmed: 7, expected: 19 }, year: 2027, privacy });
   assert.match(h, /Mardi Gras Mambo/);
   // moved here from the list (developer, 11-29-26)
   assert.match(h, /2027 season\. Dates marked Expected are not yet confirmed on the organiser&#39;s or the city&#39;s page\./);
@@ -209,8 +212,8 @@ test("aboutView and notFoundView", () => {
   assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
   assert.match(h, /Either another source gives the date, or it is worked out from the parade&#39;s usual slot\./);
   assert.doesNotMatch(h, /Reported/);
-  assert.match(h, /Your position never leaves your phone unless you tap to send a sighting or a parking report\./);
-  assert.match(h, /both are deleted within a day\./);
+  assert.ok(h.includes(`<p>${esc(privacy)}</p>`), "the privacy line is the generated one, whole");
+  assert.doesNotMatch(aboutView({ config, build: { built: "x" }, counts: { total: 1, confirmed: 1, expected: 0 } }), /Your position never leaves/, "no line of its own to fall back on");
   assert.match(h, /Data built Mon, Nov 23, 2026/);
   assert.match(h, /26 parades: 7 confirmed, 19 expected/);
   assert.match(h, /&copy; <a href="https:\/\/www\.openstreetmap\.org\/copyright"/);
@@ -235,19 +238,30 @@ test("pageTitle", () => {
   assert.equal(pageTitle({ view: "parade", id: "zz" }, null, config), "Mardi Gras Mambo");
 });
 
+// A claim that the page follows anyone live; "live" alone is allowed only in the privacy line's own "show live reports".
+const LIVE_CLAIM = /\blive[ -]?(track|position|location|map)|\btrack\w*\b[^.]{0,30}\blive\b|\breal[ -]?time\b/i;
+const withoutReadClause = (o) => o.replace(/\bshow live reports\b/gi, "");
+
+test("the live-claim pattern catches claims of tracking", () => {
+  for (const bad of ["Live tracking of every float", "The page tracks you live.", "your live position", "Floats tracked live", "real-time location"]) assert.match(bad, LIVE_CLAIM, bad);
+  assert.doesNotMatch(privacyLine({ flags: resolveFlags(flagNames, "all"), botCheck: true }), LIVE_CLAIM);
+});
+
 test("no em dash and no claim of live tracking in any output", () => {
   const row = byId("c");
-  const cfg = { ...config, corrections: "https://example.org/fix" };
+  const about = (mode) => aboutView({ config, build: { built: "x" }, counts: { total: 1, confirmed: 1, expected: 0 }, privacy: privacyLine({ flags: resolveFlags(flagNames, mode) }) });
   const outs = [
     list(), list({ rows: [] }),
-    paradeView({ row, routeInfo: routeInfo(row, feature, 2027), config: cfg, spot: { lat: 1, lon: 2 } }),
+    paradeView({ row, routeInfo: routeInfo(row, feature, 2027), config, spot: { lat: 1, lon: 2 }, reports: true }),
     paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config, spot: null }),
-    aboutView({ config, build: { built: "x" }, counts: { total: 1, confirmed: 1, expected: 0 } }),
+    about("all"), about("none"),
     notFoundView(),
   ];
+  assert.match(about("all"), /Your position never leaves your phone/, "the About page carries the real line");
   for (const o of outs) {
     assert.ok(!o.includes(EM));
-    assert.doesNotMatch(o, /\blive\b/i);
+    assert.doesNotMatch(o, LIVE_CLAIM);
+    assert.doesNotMatch(withoutReadClause(o), /\blive\b/i);
   }
 });
 
@@ -400,7 +414,7 @@ test("the map block carries the rings legend in its own removable paragraph", as
 });
 
 // Something wrong?
-const fixCfg = { ...config, corrections: "https://example.org/fix", turnstileSiteKey: null };
+const fixCfg = { ...config, turnstileSiteKey: null };
 const fix = (over = {}) => fixView({ row: byId("a"), config: fixCfg, draft: {}, errors: {}, status: null, ...over });
 
 test("fixView: words, fields and the trap", () => {
@@ -420,7 +434,7 @@ test("fixView: words, fields and the trap", () => {
   assert.match(h, /<div class="trap" aria-hidden="true">[\s\S]*<input[^>]*name="website"[^>]*tabindex="-1"[^>]*autocomplete="off"/);
   assert.doesNotMatch(h, /display:\s*none/);
   assert.match(h, />Send report<\/button>/);
-  assert.match(h, /What is sent: the parade, your choice, your words and your link\. Nothing about you or your phone is added\. This page does not keep your network address\./);
+  assert.match(h, /What is sent: the parade, the kind of mistake, your words and your link\. Nothing about you or your phone is added\. This page does not keep your network address\./);
 });
 
 test("fixView: the bot check slot only with a site key", () => {
@@ -428,6 +442,31 @@ test("fixView: the bot check slot only with a site key", () => {
   const h = fix({ config: { ...fixCfg, turnstileSiteKey: "k" } });
   assert.match(h, /<div data-turnstile><\/div>/);
   assert.match(h, /This check comes from Cloudflare and needs a signal\./);
+  assert.match(h, /What is sent: the parade, the kind of mistake, your words, your link and a one-time token from the bot check\./);
+});
+
+const sentLine = (over) => /What is sent: ([^.]*)\./.exec(fix(over))[1];
+const keyed = { config: { ...fixCfg, turnstileSiteKey: "k" } };
+
+test("fixView: what is sent is the wire's own words for the correction call", () => {
+  const words = Object.values(CALLS.report.body).filter((f) => f.words && !f.when).map((f) => f.words);
+  for (const w of words) assert.ok(sentLine().includes(w), w);
+});
+
+test("fixView: the correction form's line is the privacy line's correction clause, with and without a bot check", () => {
+  for (const botCheck of [false, true]) {
+    const clause = /A correction sends ([^.]*)\./.exec(privacyLine({ flags: { reports: true }, botCheck }))[1];
+    assert.equal(sentLine(botCheck ? keyed : {}), esc(clause), `bot check ${botCheck}`);
+  }
+});
+
+test("fixView: a krewe card or a business says what its own body carries, not a kind of mistake", () => {
+  assert.equal(sentLine({ form: "krewe-card" }), esc("the parade, that it is a krewe's card, your answers and your link"));
+  assert.equal(sentLine({ form: "open-place" }), esc("the parade, that it is a business open on parade day, your answers and your link"));
+  for (const form of ["krewe-card", "open-place"]) {
+    assert.doesNotMatch(sentLine({ form }), /mistake|your words/, form);
+    assert.match(sentLine({ form, ...keyed }), /, your link and a one-time token from the bot check$/, form);
+  }
 });
 
 test("fixView: draft refills and is escaped; errors sit by their field", () => {
@@ -464,7 +503,7 @@ test("unsentBarView", () => {
   assert.match(one, /data-action="discard-queued"[^>]*>Discard/);
 });
 
-test("no link on the parade page when corrections is null", () => {
+test("no link on the parade page when the form is off", () => {
   const h = paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config: { name: "N", corrections: null }, spot: null });
   assert.doesNotMatch(h, /Something wrong\?|\/fix/);
 });
@@ -592,15 +631,15 @@ test("paradeView: the krewe's card and places open during the parade, each with 
   const row = byId("a");
   const krewe = { lines: [["Theme", "Under <the> sea"], ["Floats", "24"]], lastSeasonYear: null, sourceLinks: [{ name: "Krewe page", url: "https://example.org/k" }], checkedText: "Tue, Dec 1, 2026" };
   const places = { year: 2027, items: [{ name: "Corner Cafe", where: "Howard Avenue at Lameuse Street", offers: "Open during the parade, Restroom for customers", hours: null, sourceLinks: [{ name: "Listing", url: "https://example.org/c" }], checkedText: "Tue, Dec 1, 2026" }] };
-  const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config: { ...config, corrections: "https://example.org/report" }, spot: null, krewe, places });
+  const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null, krewe, places, reports: true });
   assert.match(h, /<h2>The krewe<\/h2>[\s\S]*From the krewe:[\s\S]*<dt>Theme<\/dt><dd>Under &lt;the&gt; sea<\/dd>/);
   assert.match(h, /<h2>Open during the parade<\/h2>[\s\S]*Each business sent this in for 2027\. Hours change on the day: check with them\./);
   assert.match(h, /<strong>Corner Cafe<\/strong> Howard Avenue at Lameuse Street\.<br>Open during the parade, Restroom for customers\./);
   assert.match(h, /Checked Tue, Dec 1, 2026\./);
   assert.match(h, /<a href="#\/p\/a\/krewe-card">Is this your krewe\? Send its card<\/a>/);
   assert.match(h, /<a href="#\/p\/a\/add-place">Open on the route\? Add your business<\/a>/);
-  const plain = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config: { ...config, corrections: null }, spot: null });
-  assert.doesNotMatch(plain, /The krewe<\/h2>|Open during the parade<\/h2>|krewe-card|add-place/, "nothing without data, no forms without an inbox");
+  const plain = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
+  assert.doesNotMatch(plain, /The krewe<\/h2>|Open during the parade<\/h2>|krewe-card|add-place/, "nothing without data, no forms with the flag off");
   const old = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null, krewe: { ...krewe, lastSeasonYear: 2026 } });
   assert.match(old, /From the krewe, for the 2026 season:/);
 });
@@ -784,4 +823,60 @@ test("the strip sits under the date card on a parade, under the summary on a day
 
 test("pageTitle: the saved screen", () => {
   assert.equal(pageTitle({ view: "saved" }, null, config), "Saved on this phone | Mardi Gras Mambo");
+});
+
+// ---- same-day statuses: the banner on the parade page, the chip on list and Today rows ----
+import { withStatus } from "../lib/status.mjs";
+
+const S_NOW = Date.parse("2027-01-30T19:30:00Z");
+const sAgo = (m) => new Date(S_NOW - m * 60000).toISOString();
+const sEntry = (over = {}) => ({ state: "delayed", note: "Floats are late.", source: "City of <Biloxi>", at: sAgo(12), ...over });
+const sRows = (statuses) => withStatus(paradeRows(data, "2027", "2027-01-30"), statuses, S_NOW);
+const sRow = (statuses, id = "a") => sRows(statuses).find((r) => r.id === id);
+const sKey = (id = "a") => paradeRows(data, "2027", "2027-01-30").find((r) => r.id === id).key;
+const sParade = (row) => paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
+const BANNERS = /<p class="warn" data-status-banner>/g;
+
+test("parade page: a status shows as one .warn banner right under the date card, with the source's words and link", () => {
+  const h = sParade(sRow({ [sKey()]: sEntry({ sourceUrl: "https://biloxi.example/news" }) }));
+  assert.equal(h.match(BANNERS)?.length, 1);
+  const banner = h.match(/<p class="warn" data-status-banner>[^]*?<\/p>/)[0];
+  assert.equal(banner.replace(/<[^>]+>/g, ""), "Delayed. &quot;Floats are late.&quot; From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.match(banner, /<a href="https:\/\/biloxi\.example\/news" rel="noopener">City of &lt;Biloxi&gt;<\/a>/);
+  // The banner follows the live read (site/live.mjs): the status list's in-place age write must not reach it.
+  assert.ok(!banner.includes("data-status-age"), "no age the list's write can reach");
+  const card = h.indexOf('class="ticket date"');
+  const cardEnd = h.indexOf('<div class="sources">', card);
+  assert.ok(h.indexOf("data-status-banner") > cardEnd, "after the date card");
+  assert.ok(h.indexOf("data-status-banner") < h.indexOf("Parades get moved and rained out"), "before the standing warning");
+  assert.equal(h.slice(card, h.indexOf("data-status-banner")).includes("Floats are late"), false, "the date card itself is unchanged");
+});
+
+test("parade page: each state's banner words, a link only when given, and no banner without a status", () => {
+  const words = (over) => sParade(sRow({ [sKey()]: sEntry(over) })).match(/<p class="warn" data-status-banner>([^]*?)<\/p>/)[1].replace(/<[^>]+>/g, "");
+  assert.equal(words({ state: "rolled" }), "Rolled. From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.equal(words({ state: "cancelled" }), "Cancelled. From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.equal(words({ state: "moved", newDate: "2027-02-07" }), "Moved to Sun, Feb 7. From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.equal(words({ state: "postponed" }), "Postponed. From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.equal(words({ state: "ended" }), "Ended. From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.ok(!sParade(sRow({ [sKey()]: sEntry() })).includes("<a href=\"https://biloxi"));
+  assert.ok(!sParade(sRow({})).includes("data-status"));
+  assert.ok(!sParade(sRow({ [sKey()]: sEntry({ at: sAgo(13 * 60) }) })).includes("data-status"), "too old to show is no status");
+});
+
+test("list and Today rows: the state word as a .tag chip beside the name, source and age in the small text, said once", () => {
+  const statusRows = sRows({ [sKey()]: sEntry() });
+  const h = listView({ rows: statusRows, cities: [], tags: [], filters, year: 2027, config });
+  const li = h.slice(h.lastIndexOf("<li>", h.indexOf("data-status-age")), h.indexOf("</li>", h.indexOf("data-status-age")));
+  assert.match(li, /<span class="name">Bad &lt;i&gt;&quot;name&quot;&lt;\/i&gt;<\/span> <span class="tag">Delayed<\/span>/);
+  assert.match(li, /<span class="sub"><span class="city">Biloxi<\/span><span class="status[^"]*">[^<]*<\/span> <span class="live-status">From City of &lt;Biloxi&gt;, <span data-status-age="[^"]+">12 minutes ago<\/span>\.<\/span><\/span>/);
+  assert.equal(li.match(/Delayed/g).length, 1, "the state is said once");
+  assert.equal(li.match(/City of/g).length, 1, "the source is said once");
+  assert.ok(!li.includes("Floats are late"), "the note is the banner's, on the parade page");
+  assert.ok(!h.includes("live-status\" data-live-status"), "no separate status line under the name");
+  const t = todayView({ day: dayInfo(sRows({ [sKey()]: sEntry({ state: "cancelled" }) }), "2027-01-30"), nowMinutes: 600 });
+  assert.match(t, /<span class="tag">Cancelled<\/span>/);
+  assert.match(t, /From City of &lt;Biloxi&gt;, <span data-status-age="[^"]+">12 minutes ago<\/span>\./);
+  const plain = listView({ rows: sRows({}), cities: [], tags: [], filters, year: 2027, config });
+  assert.ok(!plain.includes("data-status-age") && !plain.includes('<span class="tag">'));
 });

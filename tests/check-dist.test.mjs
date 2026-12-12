@@ -12,7 +12,7 @@ const mk = (extra = {}, over = {}) =>
     config: goodConfig,
     ...over,
   });
-const withConfig = (config, over = {}) => checkDist({ files: new Map([["index.html", goodIndex]]), patterns: [], config: { ...goodConfig, ...config }, ...over });
+const withConfig = (config, over = {}, buildJson) => checkDist({ files: new Map([["index.html", goodIndex], ...(buildJson ? [["build.json", buildJson]] : [])]), patterns: [], config: { ...goodConfig, ...config }, ...over });
 
 test("a clean site has no problems", () => {
   assert.deepEqual(mk(), []);
@@ -83,12 +83,32 @@ test("rule 5: name", () => {
   for (const name of ["", "  ", null, undefined, 3]) assert.equal(withConfig({ name }).length, 1);
 });
 
-test("rule 5: corrections and turnstile", () => {
-  assert.deepEqual(withConfig({ corrections: "https://example.test/fix" }), []);
-  assert.equal(withConfig({ corrections: "http://example.test/fix" }).length, 1);
-  assert.equal(withConfig({ corrections: "/fix" }).length, 1);
-  assert.equal(withConfig({ turnstileSiteKey: "k" }).length, 1);
-  assert.deepEqual(withConfig({ turnstileSiteKey: "k", corrections: "https://example.test/fix" }), []);
+// The corrections form is a flag (reports); the build says which flags were on in build.json.
+const built = (flags, extra = {}) => JSON.stringify({ version: "v", flags, ...extra });
+const withFlags = (flags, config, extra) => withConfig(config, {}, built(flags, extra));
+
+test("rule 5: the reports flag needs the backend address, and a bot check key needs the flag", () => {
+  const live = "https://api.example.test";
+  assert.deepEqual(withFlags({ reports: false }, { live: null }), []);
+  assert.deepEqual(withFlags({ reports: true }, { live }), []);
+  const noLive = withFlags({ reports: true }, { live: null });
+  assert.equal(noLive.length, 1);
+  assert.match(noLive[0].problem, /reports/);
+  assert.equal(noLive[0].where, "data/edition.json");
+  assert.equal(withFlags({ reports: false }, { live, turnstileSiteKey: "k" }).length, 1);
+  assert.deepEqual(withFlags({ reports: true }, { live, turnstileSiteKey: "k" }), []);
+  assert.equal(withConfig({ live, turnstileSiteKey: "k" }).length, 1, "no build.json: no flag is on");
+});
+
+test("rule 5: an unreadable build.json is a finding, never read as no flags on", () => {
+  const found = withConfig({ live: null }, {}, "{ not json");
+  assert.equal(found.length, 1);
+  assert.equal(found[0].where, "build.json");
+  assert.equal(withConfig({ live: null }, {}, "null").length, 1, "null is not a build record either");
+});
+
+test("rule 5: a preview build turns every flag on and drops the backend, so the flag rules skip it", () => {
+  assert.deepEqual(withFlags({ reports: true }, { live: null }, { preview: { pr: 3 } }), []);
 });
 
 test("rule 6: index.html must be there", () => {

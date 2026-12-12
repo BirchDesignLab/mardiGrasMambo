@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseHash, dayHash, paradeHash, spotHash, fixHash, savedHash, absolute, correctionsLink, reportAddress } from "../lib/links.mjs";
+import { parseHash, dayHash, paradeHash, spotHash, fixHash, savedHash, absolute, correctionsLink } from "../lib/links.mjs";
 
 test("parseHash: list cases", () => {
   for (const h of ["", "#", "#/", "#/nope", "#/p/", "#/p/Bad_Id", undefined]) {
@@ -39,28 +39,16 @@ test("absolute", () => {
   assert.equal(absolute({ origin: "https://example.test/" }, "#/about"), "https://example.test/#/about");
 });
 
-test("correctionsLink", () => {
+test("correctionsLink: the form link shows only when the form is on", () => {
   const row = { id: "os-night", name: "Night <Parade>" };
-  assert.equal(correctionsLink({ corrections: null }, row), null);
-  assert.equal(correctionsLink({ corrections: "https://example.test/fix" }, row), "#/p/os-night/fix");
-  assert.equal(correctionsLink({ corrections: "http://example.test/fix" }, row), null);
-  assert.equal(correctionsLink({ corrections: "mailto:x" }, row), null);
-  assert.equal(correctionsLink({}, row), null);
+  assert.equal(correctionsLink(false, row), null);
+  assert.equal(correctionsLink(true, row), "#/p/os-night/fix");
 });
 
-test("corrections address that already has a query keeps it", () => {
-  assert.equal(correctionsLink({ corrections: "https://example.test/new?x=1" }, { id: "os-night" }), "#/p/os-night/fix");
-});
-
-test("reportAddress: https anywhere, plain http on this machine only", () => {
-  assert.equal(reportAddress({ corrections: "https://example.test/r" }), "https://example.test/r");
-  assert.equal(reportAddress({ corrections: "http://localhost:8787/" }), "http://localhost:8787/");
-  assert.equal(reportAddress({ corrections: "http://127.0.0.1:8787" }), "http://127.0.0.1:8787");
-  assert.equal(reportAddress({ corrections: "http://example.test/r" }), null);
-  assert.equal(reportAddress({ corrections: "http://localhost.example.test/" }), null);
-  assert.equal(reportAddress({ corrections: null }), null);
-  assert.equal(reportAddress({}), null);
-  assert.equal(correctionsLink({ corrections: "http://localhost:8787/" }, { id: "a" }), "#/p/a/fix");
+test("parseHash: #/admin/key/<anything> is the admin view and carries nothing else", () => {
+  assert.deepEqual(parseHash("#/admin"), { view: "admin" });
+  for (const h of ["#/admin/key/abc", "#/admin/key/mk_AbC-123_xyz", "#/admin/key/", "#/admin/key/a/b?c=d"]) assert.deepEqual(parseHash(h), { view: "admin" }, h);
+  for (const h of ["#/admin/other", "#/admin/keys/abc", "#/administer"]) assert.deepEqual(parseHash(h), { view: "list" }, h);
 });
 
 test("parseHash: day view and pair", () => {
