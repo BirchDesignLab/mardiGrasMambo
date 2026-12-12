@@ -182,6 +182,14 @@ test("field types refuse their bad cases", () => {
   assert.equal(opt(int(0, 5)).optional, true);
 });
 
+test("cell: the value comes back in one canonical form, so one spot is never two cells", () => {
+  assert.equal(cell.check("030.396,-088.885").value, "30.396,-88.885");
+  assert.equal(cell.check("-0.000,-0.000").value, "0.000,0.000");
+  assert.equal(cell.check("-0.000,10.500").value, "0.000,10.500");
+  assert.equal(cell.check("30.396,-88.885").value, "30.396,-88.885");
+  assert.equal(validate("parking", { body: { o: O, cell: "030.396,-088.885", state: "full" } }).value.body.cell, "30.396,-88.885");
+});
+
 test("pack: builds the query string or the body, and nothing else", () => {
   assert.equal(pack("live", { o: O }), `?o=${encodeURIComponent(O)}`);
   assert.equal(pack("status", { region: "ms-coast", date: "2027-02-06" }), "?region=ms-coast&date=2027-02-06");

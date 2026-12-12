@@ -95,6 +95,19 @@ test("nextPollDelay: jitter of plus or minus 10% from random()", () => {
   assert.equal(nextPollDelay({ serverPoll: 120, unchanged: 2, random: () => 0 }), 216);
 });
 
+test("nextPollDelay: jitter never takes the wait outside 30 to 600 seconds", () => {
+  assert.equal(nextPollDelay({ serverPoll: 30, unchanged: 0, random: () => 0 }), POLL.min);
+  assert.equal(nextPollDelay({ serverPoll: 5, unchanged: 0, random: () => 0 }), POLL.min);
+  assert.equal(nextPollDelay({ serverPoll: 600, unchanged: 0, random: () => 1 }), POLL.max);
+  assert.equal(nextPollDelay({ serverPoll: 600, unchanged: 5, random: () => 1 }), POLL.max);
+});
+
+test("nextPollDelay: an unchanged count that is not a number counts as 0", () => {
+  for (const unchanged of [Number.NaN, undefined, "x"]) {
+    assert.equal(nextPollDelay({ serverPoll: 120, unchanged, random: still }), 120, String(unchanged));
+  }
+});
+
 test("nextPollDelay: no usable server value waits the quiet time", () => {
   assert.equal(nextPollDelay({ serverPoll: undefined, unchanged: 0, random: still }), POLL.quiet);
   assert.equal(nextPollDelay({ serverPoll: Number.NaN, unchanged: 0, random: still }), POLL.quiet);
