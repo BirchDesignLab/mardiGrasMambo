@@ -60,7 +60,7 @@ test("presets: owner, status and qa; no float preset", () => {
   assert.deepEqual(PRESETS.status, ["live:status", "live:hide", "reports:read"]);
   assert.deepEqual(PRESETS.qa, ["notes:write"]);
   assert.equal(Object.hasOwn(PRESETS, "float"), false);
-  assert.deepEqual(LABELS, { organiser: "From the parade's organisers", city: "From a city source", volunteer: "From a volunteer on the route" });
+  assert.deepEqual(LABELS, { organiser: "From the parade's organizers", city: "From a city source", volunteer: "From a volunteer on the route" });
 });
 
 test("can: a missing, revoked or expired key, or a capability not held, is refused", () => {

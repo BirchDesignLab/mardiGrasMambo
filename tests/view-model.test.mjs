@@ -51,8 +51,8 @@ test("formatDate and formatTime", () => {
 });
 
 test("STATUS labels and meanings", () => {
-  assert.deepEqual(STATUS.confirmed, { label: "Confirmed", meaning: "Read on the organiser's or the city's page." });
-  assert.deepEqual(STATUS.expected, { label: "Expected", meaning: "Not yet confirmed on the organiser's or the city's page. Either another source gives the date, or it is worked out from the parade's usual slot." });
+  assert.deepEqual(STATUS.confirmed, { label: "Confirmed", meaning: "Read on the organizer's or the city's page." });
+  assert.deepEqual(STATUS.expected, { label: "Expected", meaning: "Not yet confirmed on the organizer's or the city's page. Either another source gives the date, or it is worked out from the parade's usual slot." });
   assert.deepEqual(Object.keys(STATUS), ["confirmed", "expected"]);
   assert.equal(shownStatus("reported"), "expected");
   assert.equal(shownStatus("confirmed"), "confirmed");
@@ -75,7 +75,7 @@ test("real rows: confirmed, reported, expected", () => {
   assert.equal(c.checkedText, formatDate(c.checked));
   assert.equal(r.status, "expected");
   assert.equal(r.statusLabel, "Expected");
-  assert.equal(r.statusMeaning, "A news or tourism source gives this date. Not yet confirmed on the organiser's or the city's page.");
+  assert.equal(r.statusMeaning, "A news or tourism source gives this date. Not yet confirmed on the organizer's or the city's page.");
   assert.ok(r.sourceLinks.length > 0);
   assert.equal(r.lastSeason, null);
   assert.equal(e.statusMeaning, "Worked out from this parade's usual slot. Not yet published.");

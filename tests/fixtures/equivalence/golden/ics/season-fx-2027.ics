@@ -24,7 +24,7 @@ UID:fx-december-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20261205T170000
 SUMMARY:Krewe of December
-DESCRIPTION:Gulfport\nConfirmed: Read on the organiser's or the city's page
+DESCRIPTION:Gulfport\nConfirmed: Read on the organizer's or the city's page
  .\nParades get moved and rained out: check the source on the day.\nOrg: ht
  tps://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.tes
  t/#/p/fx-december
@@ -35,7 +35,7 @@ UID:fx-date-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;VALUE=DATE:20270109
 SUMMARY:Krewe of Date
-DESCRIPTION:Gulfport\nConfirmed: Read on the organiser's or the city's page
+DESCRIPTION:Gulfport\nConfirmed: Read on the organizer's or the city's page
  .\nParades get moved and rained out: check the source on the day.\nOrg: ht
  tps://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.tes
  t/#/p/fx-date
@@ -57,7 +57,7 @@ DTSTAMP:20261210T120000Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:Expected: Krewe of After
 DESCRIPTION:Ocean Springs\nExpected: A news or tourism source gives this da
- te. Not yet confirmed on the organiser's or the city's page.\nParades get 
+ te. Not yet confirmed on the organizer's or the city's page.\nParades get 
  moved and rained out: check the source on the day.\nOrg: https://example.o
  rg/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/#/p/fx-after
 LOCATION:Ocean Springs
@@ -79,7 +79,7 @@ DTSTART;VALUE=DATE:20270205
 SUMMARY:Postponed: Krewe of Postponed
 STATUS:CANCELLED
 DESCRIPTION:New date not published yet.\nOcean Springs\nConfirmed: Read on 
- the organiser's or the city's page.\nParades get moved and rained out: che
+ the organizer's or the city's page.\nParades get moved and rained out: che
  ck the source on the day.\nOrg: https://example.org/\nChecked: Wed\, Dec 9
  \, 2026\nPage: https://example.test/#/p/fx-postponed
 LOCATION:Ocean Springs
@@ -89,7 +89,7 @@ UID:fx-offset-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270206T120000
 SUMMARY:Krewe of Offset
-DESCRIPTION:Biloxi\nConfirmed: Read on the organiser's or the city's page.\
+DESCRIPTION:Biloxi\nConfirmed: Read on the organizer's or the city's page.\
  nParades get moved and rained out: check the source on the day.\nOrg: http
  s://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/
  #/p/fx-offset
@@ -100,7 +100,7 @@ UID:fx-follows-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270206T143000
 SUMMARY:Krewe of Followers
-DESCRIPTION:Biloxi\nConfirmed: Read on the organiser's or the city's page.\
+DESCRIPTION:Biloxi\nConfirmed: Read on the organizer's or the city's page.\
  nParades get moved and rained out: check the source on the day.\nOrg: http
  s://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/
  #/p/fx-follows
@@ -111,7 +111,7 @@ UID:fx-two-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270206T180000
 SUMMARY:Krewe of Two Runs
-DESCRIPTION:Biloxi\nConfirmed: Read on the organiser's or the city's page.\
+DESCRIPTION:Biloxi\nConfirmed: Read on the organizer's or the city's page.\
  nParades get moved and rained out: check the source on the day.\nOrg: http
  s://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/
  #/p/fx-two
@@ -123,7 +123,7 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270207T130000
 SUMMARY:Krewe of Moved
 DESCRIPTION:Moved from Fri\, Feb 5\, 2027.\nGulfport\nConfirmed: Read on th
- e organiser's or the city's page.\nParades get moved and rained out: check
+ e organizer's or the city's page.\nParades get moved and rained out: check
   the source on the day.\nOrg: https://example.org/\nChecked: Wed\, Dec 9\,
   2026\nPage: https://example.test/#/p/fx-moved
 LOCATION:Gulfport
@@ -134,7 +134,7 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270209T110000
 SUMMARY:Cancelled: Krewe of Cancelled
 STATUS:CANCELLED
-DESCRIPTION:Cancelled.\nBiloxi\nConfirmed: Read on the organiser's or the c
+DESCRIPTION:Cancelled.\nBiloxi\nConfirmed: Read on the organizer's or the c
  ity's page.\nParades get moved and rained out: check the source on the day
  .\nOrg: https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://e
  xample.test/#/p/fx-cancelled
@@ -145,7 +145,7 @@ UID:fx-two-2027-2@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270213T120000
 SUMMARY:Krewe of Two Runs
-DESCRIPTION:Biloxi\nConfirmed: Read on the organiser's or the city's page.\
+DESCRIPTION:Biloxi\nConfirmed: Read on the organizer's or the city's page.\
  nParades get moved and rained out: check the source on the day.\nOrg: http
  s://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/
  #/p/fx-two

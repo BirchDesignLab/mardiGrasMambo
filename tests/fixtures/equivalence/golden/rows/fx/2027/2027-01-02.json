@@ -14,7 +14,7 @@
     "timeText": "5:00 pm",
     "historicTimeText": null,
     "statusLabel": "Confirmed",
-    "statusMeaning": "Read on the organiser's or the city's page.",
+    "statusMeaning": "Read on the organizer's or the city's page.",
     "daysAway": -28,
     "whenText": "Past",
     "sourceLinks": [
@@ -60,7 +60,7 @@
     "timeText": "Time not published",
     "historicTimeText": null,
     "statusLabel": "Confirmed",
-    "statusMeaning": "Read on the organiser's or the city's page.",
+    "statusMeaning": "Read on the organizer's or the city's page.",
     "daysAway": 7,
     "whenText": "In 7 days",
     "sourceLinks": [
@@ -157,7 +157,7 @@
     "timeText": "Time not published (historically 1:00 pm)",
     "historicTimeText": "1:00 pm",
     "statusLabel": "Expected",
-    "statusMeaning": "A news or tourism source gives this date. Not yet confirmed on the organiser's or the city's page.",
+    "statusMeaning": "A news or tourism source gives this date. Not yet confirmed on the organizer's or the city's page.",
     "daysAway": 21,
     "whenText": "In 21 days",
     "sourceLinks": [
@@ -242,7 +242,7 @@
     "timeText": "Time not published",
     "historicTimeText": null,
     "statusLabel": "Confirmed",
-    "statusMeaning": "Read on the organiser's or the city's page.",
+    "statusMeaning": "Read on the organizer's or the city's page.",
     "daysAway": 34,
     "whenText": "In 34 days",
     "sourceLinks": [
@@ -288,7 +288,7 @@
     "timeText": "12:00 pm",
     "historicTimeText": null,
     "statusLabel": "Confirmed",
-    "statusMeaning": "Read on the organiser's or the city's page.",
+    "statusMeaning": "Read on the organizer's or the city's page.",
     "daysAway": 35,
     "whenText": "In 35 days",
     "sourceLinks": [
@@ -339,7 +339,7 @@
     "timeText": "2:30 pm",
     "historicTimeText": null,
     "statusLabel": "Confirmed",
-    "statusMeaning": "Read on the organiser's or the city's page.",
+    "statusMeaning": "Read on the organizer's or the city's page.",
     "daysAway": 35,
     "whenText": "In 35 days",
     "sourceLinks": [
@@ -388,7 +388,7 @@
     "timeText": "6:00 pm",
     "historicTimeText": null,
     "statusLabel": "Confirmed",
-    "statusMeaning": "Read on the organiser's or the city's page.",
+    "statusMeaning": "Read on the organizer's or the city's page.",
     "daysAway": 35,
     "whenText": "In 35 days",
     "sourceLinks": [
@@ -434,7 +434,7 @@
     "timeText": "1:00 pm",
     "historicTimeText": null,
     "statusLabel": "Confirmed",
-    "statusMeaning": "Read on the organiser's or the city's page.",
+    "statusMeaning": "Read on the organizer's or the city's page.",
     "daysAway": 36,
     "whenText": "In 36 days",
     "sourceLinks": [
@@ -480,7 +480,7 @@
     "timeText": "11:00 am",
     "historicTimeText": null,
     "statusLabel": "Confirmed",
-    "statusMeaning": "Read on the organiser's or the city's page.",
+    "statusMeaning": "Read on the organizer's or the city's page.",
     "daysAway": 38,
     "whenText": "In 38 days",
     "sourceLinks": [
@@ -526,7 +526,7 @@
     "timeText": "12:00 pm",
     "historicTimeText": null,
     "statusLabel": "Confirmed",
-    "statusMeaning": "Read on the organiser's or the city's page.",
+    "statusMeaning": "Read on the organizer's or the city's page.",
     "daysAway": 42,
     "whenText": "In 42 days",
     "sourceLinks": [

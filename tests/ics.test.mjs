@@ -6,7 +6,7 @@ const config = { origin: "https://example.test", timeZone: "America/Chicago" };
 const stamp = "2027-01-05T12:30:45Z";
 const base = {
   id: "os-night", name: "Night Parade", city: "Ocean Springs", date: "2027-02-06", time: "18:30",
-  status: "confirmed", statusLabel: "Confirmed", statusMeaning: "Read on the organiser's page.",
+  status: "confirmed", statusLabel: "Confirmed", statusMeaning: "Read on the organizer's page.",
   sourceLinks: [{ name: "City page", url: "https://example.test/city" }],
   checkedText: "Mon, Jan 4, 2027", season: "2027", index: 0,
 };
