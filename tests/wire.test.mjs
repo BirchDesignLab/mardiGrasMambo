@@ -128,7 +128,19 @@ test("validate: a missing field, a wrong type or out of range is invalid, with w
   assert.equal(bad("report", { ...GOOD.report.body, text: "   " }).ok, false);
   assert.equal(bad("report", { ...GOOD.report.body, text: "x".repeat(601) }).ok, false);
   assert.equal(bad("report", { ...GOOD.report.body, text: "bell\u0007" }).ok, false);
-  assert.equal(bad("report", { ...GOOD.report.body, text: "Theme: Rain\nFloats: 24" }).ok, true, "a line break is not a control character here");
+  assert.equal(bad("report", { ...GOOD.report.body, text: "Theme: Rain\nFloats: 24" }).ok, true, "report text is composed one field per line");
+  assert.equal(bad("report", { ...GOOD.report.body, text: "Theme: Rain\r\nFloats: 24" }).ok, false, "only a line feed, not a carriage return");
+  assert.equal(bad("report", { ...GOOD.report.body, text: "Theme\tRain" }).ok, false);
+  assert.equal(bad("report", { ...GOOD.report.body, trap: "a\nb" }).ok, false);
+  assert.equal(bad("report", { ...GOOD.report.body, token: "a\nb" }).ok, false);
+  const status = { o: O, state: "delayed", source: { name: "Krewe" } };
+  assert.equal(bad("admin.status.set", { ...status, note: "Floats are late." }).ok, true);
+  assert.equal(bad("admin.status.set", { ...status, note: "Floats\nare late." }).ok, false, "no line feed in a status note");
+  assert.equal(bad("admin.status.set", { ...status, source: { name: "Krewe\npage" } }).ok, false, "no line feed in a source name");
+  assert.equal(bad("admin.hold.set", { target: O, kinds: "all", hours: 1, note: "a\nb" }).ok, false);
+  for (const c of ["\u0000", "\u0007", "\u001b", "\u007f", "\r", "\t"]) {
+    assert.equal(bad("admin.status.set", { ...status, note: `a${c}b` }).ok, false, JSON.stringify(c));
+  }
   assert.equal(bad("report", { ...GOOD.report.body, source: "http://krewe.example.test/" }).ok, false);
   assert.equal(bad("report", { ...GOOD.report.body, source: `https://krewe.example.test/${"x".repeat(300)}` }).ok, false);
   assert.equal(bad("admin.hold.set", { target: "*", kinds: "all", hours: 49 }).ok, false);
@@ -170,6 +182,10 @@ test("field types refuse their bad cases", () => {
   assert.equal(check(int(1, 48), 2.5), false);
   assert.equal(str(1, 5).check("  abc ").value, "abc");
   assert.equal(check(str(1, 5), "abcdef"), false);
+  assert.equal(check(str(1, 9), "a\nb"), false, "a line feed is refused unless lines are allowed");
+  assert.equal(check(str(1, 9, { lines: true }), "a\nb"), true);
+  assert.equal(check(str(1, 9, { lines: true }), "a\rb"), false);
+  assert.equal(check(str(1, 9, { lines: true }), "a\u0007b"), false);
   assert.equal(check(str(0, 5), 5), false);
   assert.equal(check(https(30), "https://a.example.test/"), true);
   assert.equal(check(https(30), "https://"), false);
