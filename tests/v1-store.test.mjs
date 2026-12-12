@@ -229,6 +229,28 @@ for (const { name, skip, make } of BACKINGS) {
     assert.deepEqual((await store.reports()).map((x) => x.id), ["r4", "r3", "r1"]);
   });
 
+  t("statusesFor, statusesSince and holdsFor come in the order the database gives, with no sorting by the caller", async ({ store }) => {
+    for (const o of ["c@2027-02-06", "a@2027-02-06", "b@2027-02-06"]) await store.setStatus(status(o));
+    assert.deepEqual((await store.statusesFor("ms-coast", "2027-02-06")).map((s) => s.o), ["a@2027-02-06", "b@2027-02-06", "c@2027-02-06"]);
+    await store.setStatus(status("d@2027-02-06", { at: 300 }));
+    await store.setStatus(status("e@2027-02-06", { at: 100 }));
+    assert.deepEqual((await store.statusesSince(0)).map((s) => s.o), ["d@2027-02-06", "a@2027-02-06", "b@2027-02-06", "c@2027-02-06", "e@2027-02-06"], "newest first, ties by o");
+    const hold = (target) => ({ target, kinds: "all", until: 1000, note: "", keyId: "k1", at: 1 });
+    for (const target of ["c@2027-02-06", "*", "b@2027-02-06"]) await store.setHold(hold(target));
+    assert.deepEqual((await store.holdsFor(["c@2027-02-06", "b@2027-02-06", "*"], 500)).map((h) => h.target), ["*", "b@2027-02-06", "c@2027-02-06"]);
+  });
+
+  t("a second key with the same hash or id, or a second report with the same id, is refused", async ({ store }) => {
+    await store.addKey(KEY);
+    await assert.rejects(() => store.addKey({ ...KEY, id: "k2" }), /UNIQUE|constraint/i);
+    await assert.rejects(() => store.addKey({ ...KEY, hash: "h2" }), /UNIQUE|constraint/i);
+    assert.deepEqual((await store.listKeys()).map((k) => k.id), ["k1"]);
+    const report = { id: "r1", event: "os-night", kind: "wrong-time", text: "t", source: "", received: 100 };
+    await store.addReport(report);
+    await assert.rejects(() => store.addReport({ ...report, text: "again" }), /UNIQUE|constraint/i);
+    assert.deepEqual((await store.reports()).map((r) => r.text), ["t"]);
+  });
+
   t("keys: stored by hash with their capabilities and scope, listed without the hash, revoked once", async ({ store }) => {
     await store.addKey(KEY);
     await store.addKey({ ...KEY, id: "k2", hash: "h2", name: "second", capabilities: ["live:status", "live:hide"], scope: {}, made: 2000, madeBy: "k1" });

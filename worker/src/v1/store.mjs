@@ -33,6 +33,7 @@ const statusRow = (s) => [s.o, s.series, s.region, s.date, s.newDate ?? null, s.
 
 const byNewest = (a, b) => b.at - a.at || b.seq - a.seq;
 const strip = ({ seq: _seq, ...row }) => row;
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const byWhen = (a, b) => a.received - b.received || (a.id < b.id ? -1 : 1);
 
 export function memoryStore() {
@@ -83,17 +84,20 @@ export function memoryStore() {
     async clearStatus(o) { return statuses.delete(o); },
     async status(o) { return statuses.has(o) ? structuredClone(statuses.get(o)) : null; },
     async statusesFor(region, date) {
-      return [...statuses.values()].filter((s) => s.region === region && (s.date === date || s.newDate === date)).map((s) => structuredClone(s));
+      return [...statuses.values()].filter((s) => s.region === region && (s.date === date || s.newDate === date)).sort((a, b) => cmp(a.o, b.o)).map((s) => structuredClone(s));
     },
     async statusesSince(since) {
-      return [...statuses.values()].filter((s) => s.at >= since).sort((a, b) => b.at - a.at).map((s) => structuredClone(s));
+      return [...statuses.values()].filter((s) => s.at >= since).sort((a, b) => b.at - a.at || cmp(a.o, b.o)).map((s) => structuredClone(s));
     },
 
     async setHold(h) { holds.set(h.target, { target: h.target, kinds: h.kinds, until: h.until, note: h.note ?? "", keyId: h.keyId, at: h.at }); },
     async clearHold(target) { return holds.delete(target); },
-    async holdsFor(targets, now) { return [...holds.values()].filter((h) => targets.includes(h.target) && h.until > now).map((h) => ({ ...h })); },
+    async holdsFor(targets, now) { return [...holds.values()].filter((h) => targets.includes(h.target) && h.until > now).sort((a, b) => cmp(a.target, b.target)).map((h) => ({ ...h })); },
 
-    async addReport(r) { reports.push({ id: r.id, event: r.event, kind: r.kind, text: r.text, source: r.source ?? "", received: r.received }); },
+    async addReport(r) {
+      if (reports.some((x) => x.id === r.id)) throw new Error("UNIQUE constraint failed: reports.id");
+      reports.push({ id: r.id, event: r.event, kind: r.kind, text: r.text, source: r.source ?? "", received: r.received });
+    },
     async reports({ limit = 200, offset = 0 } = {}) { return [...reports].sort(byWhen).reverse().slice(offset, offset + limit).map((r) => ({ ...r })); },
     async deleteReport(id) {
       const i = reports.findIndex((r) => r.id === id);
@@ -102,7 +106,11 @@ export function memoryStore() {
     },
 
     async keyByHash(hash) { const k = keys.find((x) => x.hash === hash); return k ? structuredClone(k) : null; },
-    async addKey(k) { keys.push(structuredClone({ ...k, madeBy: k.madeBy ?? null, revoked: null })); },
+    async addKey(k) {
+      if (keys.some((x) => x.id === k.id)) throw new Error("UNIQUE constraint failed: keys.id");
+      if (keys.some((x) => x.hash === k.hash)) throw new Error("UNIQUE constraint failed: keys.hash");
+      keys.push(structuredClone({ ...k, madeBy: k.madeBy ?? null, revoked: null }));
+    },
     async listKeys() { return keys.map((k) => keyListed(structuredClone(k))).sort((a, b) => a.made - b.made); },
     async revokeKey(id, at) { const k = keys.find((x) => x.id === id && x.revoked === null); if (k) k.revoked = at; return Boolean(k); },
 
@@ -212,7 +220,7 @@ export function d1Store(db) {
     async holdsFor(targets, now) {
       if (targets.length === 0) return [];
       const marks = targets.map(() => "?").join(", ");
-      return (await all(`SELECT target, kinds, until, note, key_id, at FROM holds WHERE target IN (${marks}) AND until > ?`, ...targets, now)).map(holdOut);
+      return (await all(`SELECT target, kinds, until, note, key_id, at FROM holds WHERE target IN (${marks}) AND until > ? ORDER BY target`, ...targets, now)).map(holdOut);
     },
 
     async addReport(r) {

@@ -41,7 +41,14 @@ export async function handleReport(request, env, deps) {
 
   const { store, rules } = deps;
   if (!store || !env.SENDER_LIMIT) return failReply(env, "resting");
-  if (!(await env.SENDER_LIMIT.limit({ key: senderKey(request) })).success) return failReply(env, "busy");
+  let allowed;
+  try {
+    allowed = (await env.SENDER_LIMIT.limit({ key: senderKey(request) })).success;
+  } catch (error) {
+    deps.log({ route: "/v1/report", code: "resting", error });
+    return failReply(env, "resting");
+  }
+  if (!allowed) return failReply(env, "busy");
   if (env.TURNSTILE_SECRET && !(await botCheckPasses(env, token))) return failReply(env, "check");
 
   try {

@@ -177,6 +177,18 @@ test("no store bound, or a store that fails, is resting and the failure is logge
   assert.doesNotMatch(JSON.stringify(r.logged), /turn is wrong/);
 });
 
+test("a limiter that throws or rejects is resting, logged once, and stores nothing", async () => {
+  for (const limit of [() => { throw new Error("limiter down"); }, async () => { throw new Error("limiter down"); }]) {
+    const r = rig({ env: { SENDER_LIMIT: { limit } } });
+    const res = await r.send(post(GOOD));
+    assert.equal(res.status, 503);
+    assert.equal(await errorOf(res), "resting");
+    assert.equal(r.logged.length, 1);
+    assert.equal(r.logged[0].route, "/v1/report");
+    assert.deepEqual(await r.store.counts(DAY), []);
+  }
+});
+
 test("the old paths are gone: the worker answers route for /report, / and the rest", async () => {
   const env = { ALLOWED_ORIGIN: ORIGIN };
   for (const [path, method] of [["/report", "POST"], ["/", "POST"], ["/", "GET"], ["/report", "OPTIONS"], ["/health", "GET"], ["/sighting", "POST"], ["/sightings", "GET"], ["/parking", "POST"], ["/admin/me", "GET"]]) {

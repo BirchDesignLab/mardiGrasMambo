@@ -41,6 +41,18 @@ test("the status read: its shape, each status in Events' shape keyed by occurren
   });
 });
 
+test("the status read has no origin check: a foreign Origin still gets the normal answer", async () => {
+  const r = rig();
+  await r.store.setStatus(row("a@2027-02-06", "rolled"));
+  const handler = makeHandler({ storeFor: () => r.store, cache: null, rules: {}, now: () => NOW, log: () => {} });
+  const res = await handler(new Request(`${HOST}${ask()}`, { headers: { origin: "https://elsewhere.example.test" } }), ENV, {});
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.v, 1);
+  assert.deepEqual(Object.keys(body.statuses), ["a@2027-02-06"]);
+});
+
 test("an empty day answers an empty map", async () => {
   assert.deepEqual((await (await rig().send(ask())).json()).statuses, {});
 });

@@ -86,7 +86,10 @@ test("nextPollDelay: backs off after two unchanged answers, up to 300 or the ser
   const seen = [0, 1, 2, 3, 4].map((unchanged) => nextPollDelay({ serverPoll: 120, unchanged, random: still }));
   assert.deepEqual(seen, [120, 120, 240, 300, 300]);
   assert.equal(nextPollDelay({ serverPoll: 600, unchanged: 3, random: still }), 600);
-  assert.equal(nextPollDelay({ serverPoll: 120, unchanged: 0, random: still }), 120, "a change resets the back-off");
+  const backedOff = nextPollDelay({ serverPoll: 120, unchanged: 3, random: still });
+  assert.equal(backedOff, 300);
+  assert.equal(nextPollDelay({ serverPoll: 120, unchanged: 0, random: still }), 120, "a change returns to the plain server delay");
+  assert.notEqual(nextPollDelay({ serverPoll: 120, unchanged: 0, random: still }), backedOff);
 });
 
 test("nextPollDelay: jitter of plus or minus 10% from random()", () => {

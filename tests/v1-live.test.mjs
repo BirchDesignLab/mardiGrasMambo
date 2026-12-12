@@ -278,6 +278,18 @@ test("the live read carries a label on a trusted front and end only", async () =
   assert.equal(Object.hasOwn(body.end, "label"), false);
 });
 
+test("a trusted end reading shows its label on the end object, an untrusted one never does", async () => {
+  const trusted = rig();
+  await acceptReading(trusted.deps, { o: O, what: "end", miles: 2 }, { trusted: true, env: trusted.env, label: "city" });
+  const body = await (await trusted.send(read())).json();
+  assert.equal(body.end.basis, "trusted");
+  assert.equal(body.end.label, "city");
+  const plain = rig();
+  await plain.store.addSighting({ o: O, what: "end", miles: 2, at: NOW - MIN, trusted: false, label: "city" });
+  const other = await (await plain.send(read())).json();
+  assert.equal(Object.hasOwn(other.end, "label"), false);
+});
+
 // The admin route gets the router's deps and calls acceptReading(deps, body, { trusted: true }), nothing more.
 function adminRig(opts) {
   const r = rig(opts);
