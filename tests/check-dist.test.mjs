@@ -83,21 +83,19 @@ test("rule 5: name", () => {
   for (const name of ["", "  ", null, undefined, 3]) assert.equal(withConfig({ name }).length, 1);
 });
 
-// The corrections form is a flag (reports); the build says which flags were on in build.json.
-const built = (flags, extra = {}) => JSON.stringify({ version: "v", flags, ...extra });
-const withFlags = (flags, config, extra) => withConfig(config, {}, built(flags, extra));
+// The build says in build.json whether it is a preview.
+const built = (extra = {}) => JSON.stringify({ version: "v", flags: {}, ...extra });
+const withBuild = (config, extra) => withConfig(config, {}, built(extra));
 
-test("rule 5: the reports flag needs the backend address, and a bot check key needs the flag", () => {
+test("rule 5: a bot check key needs the backend address", () => {
   const live = "https://api.example.test";
-  assert.deepEqual(withFlags({ reports: false }, { live: null }), []);
-  assert.deepEqual(withFlags({ reports: true }, { live }), []);
-  const noLive = withFlags({ reports: true }, { live: null });
+  assert.deepEqual(withBuild({ live: null }), []);
+  assert.deepEqual(withBuild({ live, turnstileSiteKey: "k" }), []);
+  const noLive = withBuild({ live: null, turnstileSiteKey: "k" });
   assert.equal(noLive.length, 1);
-  assert.match(noLive[0].problem, /reports/);
+  assert.match(noLive[0].problem, /turnstileSiteKey/);
   assert.equal(noLive[0].where, "data/edition.json");
-  assert.equal(withFlags({ reports: false }, { live, turnstileSiteKey: "k" }).length, 1);
-  assert.deepEqual(withFlags({ reports: true }, { live, turnstileSiteKey: "k" }), []);
-  assert.equal(withConfig({ live, turnstileSiteKey: "k" }).length, 1, "no build.json: no flag is on");
+  assert.equal(withConfig({ live: null, turnstileSiteKey: "k" }).length, 1, "no build.json: still a finding");
 });
 
 test("rule 5: an unreadable build.json is a finding, never read as no flags on", () => {
@@ -107,8 +105,8 @@ test("rule 5: an unreadable build.json is a finding, never read as no flags on",
   assert.equal(withConfig({ live: null }, {}, "null").length, 1, "null is not a build record either");
 });
 
-test("rule 5: a preview build turns every flag on and drops the backend, so the flag rules skip it", () => {
-  assert.deepEqual(withFlags({ reports: true }, { live: null }, { preview: { pr: 3 } }), []);
+test("rule 5: a preview build drops the backend, so the backend rule skips it", () => {
+  assert.deepEqual(withBuild({ live: null, turnstileSiteKey: "k" }, { preview: { pr: 3 } }), []);
 });
 
 test("rule 6: index.html must be there", () => {

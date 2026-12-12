@@ -16,11 +16,8 @@ test("edition.json holds the real origin and the backend address", () => {
   assert.equal(site.live, "https://api.mardigrasmambo.app");
   assert.equal(site.corrections, null, "the key stays in the edition; the form posts to the backend");
   assert.equal(site.turnstileSiteKey, null, "the form's bot check stays off until a key is set");
-  const flags = (reports) => JSON.stringify({ flags: { reports } });
-  for (const reports of [true, false]) {
-    const files = new Map([["index.html", "<p>x</p>"], ["build.json", flags(reports)]]);
-    assert.deepEqual(checkDist({ files, patterns: [], config: site }), [], `the real edition passes with reports ${reports}`);
-  }
+  const files = new Map([["index.html", "<p>x</p>"], ["build.json", JSON.stringify({ flags: {} })]]);
+  assert.deepEqual(checkDist({ files, patterns: [], config: site }), [], "the real edition passes");
 });
 
 test("share links, calendar file, route card text and sign code use the real origin", () => {

@@ -98,6 +98,12 @@ function deployUnderWay(runs, now) {
   return null;
 }
 
+function ciUnderWay(runs, head) {
+  const run = runs[0];
+  if (!run || run.headSha !== head || !RUNNING.has(run.status)) return null;
+  return `CI on main is ${run.status.replace("_", " ")} for ${short(head)}, so its deploy has not started`;
+}
+
 export async function checkDrift({ fetch: rawFetch, site, now, git, gh, env = process.env, timeoutMs = FETCH_TIMEOUT_MS }) {
   const fetch = withTimeout(rawFetch, timeoutMs);
   const head = git(["rev-parse", "HEAD"]).trim();
@@ -117,7 +123,11 @@ export async function checkDrift({ fetch: rawFetch, site, now, git, gh, env = pr
   if (!drifted.length) return { ok: true, lines };
 
   const runs = JSON.parse(gh(["run", "list", "--workflow", "deploy.yml", "--branch", "main", "--limit", "1", "--json", "status,updatedAt,headSha"]) || "[]");
-  const reason = deployUnderWay(runs, now());
+  let reason = deployUnderWay(runs, now());
+  if (!reason) {
+    const ci = JSON.parse(gh(["run", "list", "--workflow", "ci.yml", "--branch", "main", "--limit", "1", "--json", "status,headSha"]) || "[]");
+    reason = ciUnderWay(ci, head);
+  }
   if (reason) return { ok: true, lines: [...lines, ...drifted.map((l) => `${l} (not drift yet: ${reason})`)] };
 
   const out = [...drifted, ...lines];

@@ -29,8 +29,8 @@ const result = (rows) => json([{ results: rows, success: true, meta: { duration:
 // A pretend account. Smoke tests pass only when both scratch Workers serve the asked commit, so a
 // deploy, a rollback or a missing step changes the outcome as it would on the real account.
 // Outputs are synthetic, in the shapes wrangler 4.173.1 prints (wrangler-dist/cli.js).
-function fakeAccount({ fail = () => false, fetchStatus = [200], aliasHeaders = true } = {}) {
-  const state = { built: null, builtPreview: false, page: null, backend: null, uploaded: null, versions: {}, applied: 0, now: T0 };
+function fakeAccount({ fail = () => false, fetchStatus = [200], aliasHeaders = true, markZeros = 0 } = {}) {
+  const state = { built: null, builtPreview: false, page: null, backend: null, uploaded: null, versions: {}, applied: 0, markZeros, now: T0 };
   const calls = [];
   const reports = [];
   const saved = {};
@@ -48,6 +48,7 @@ function fakeAccount({ fail = () => false, fetchStatus = [200], aliasHeaders = t
     if (a.startsWith("d1 create")) return out(0, `Successfully created DB '${args[2]}'\n`);
     if (a.startsWith("d1 info")) return out(0, json({ uuid: D1_ID, name: args[2], num_tables: 0, database_size: 12288 }));
     if (a.startsWith("d1 migrations apply")) return out(0, state.applied++ ? "No migrations to apply!\n" : "Migrations to be applied: 0001_init.sql\n");
+    if (a.startsWith("d1 time-travel info")) return out(0, json({ bookmark: "b-info" }));
     if (a.startsWith("d1 time-travel restore")) return out(0, json({ bookmark: "00000001-00000002-00004c6d-8e61117bf38d7adb71b934ebbf891683", previous_bookmark: "b0" }));
     if (a.startsWith("d1 execute") && args.includes("--file")) return out(0, result([{ "Total queries executed": 9 }]));
     if (a.startsWith("d1 execute")) {
@@ -55,7 +56,7 @@ function fakeAccount({ fail = () => false, fetchStatus = [200], aliasHeaders = t
       if (sql.includes("sqlite_master")) return out(0, result([{ type: "table", name: "notes", tbl_name: "notes", sql: "CREATE TABLE notes (id TEXT)" }]));
       if (sql.includes("FROM d1_migrations")) return out(0, result([{ name: "0001_init.sql" }]));
       if (sql.includes("COUNT(*)") && sql.includes("rehearsal-adopt")) return out(0, result([{ n: 1 }]));
-      if (sql.includes("COUNT(*)") && sql.includes("rehearsal-mark-")) return out(0, result([{ n: 3 }]));
+      if (sql.includes("COUNT(*)") && sql.includes("rehearsal-mark-")) return out(0, result([{ n: state.markZeros-- > 0 ? 0 : 3 }]));
       return out(0, result([]));
     }
     if (a.startsWith("deploy") && args.includes("--name")) {
@@ -165,6 +166,7 @@ test("run: the whole rehearsal, every wrangler call in order", async () => {
     `versions upload --config ${P} --name ${N.page} --preview-alias pr-0`,
     `d1 execute DB --remote --config ${R} --command INSERT INTO notes (id, key_id, kind, at, received, text, fields) VALUES ('rehearsal-mark-1', 'rehearsal', 'rehearsal', 0, 0, 'rehearsal', '{}'), ('rehearsal-mark-2', 'rehearsal', 'rehearsal', 0, 0, 'rehearsal', '{}'), ('rehearsal-mark-3', 'rehearsal', 'rehearsal', 0, 0, 'rehearsal', '{}')`,
     `d1 execute DB --remote --config ${R} --command DELETE FROM notes WHERE id LIKE 'rehearsal-mark-%'`,
+    `d1 time-travel info DB --timestamp=2026-12-10T12:00:10.000Z --json --config ${R}`,
     `d1 time-travel restore DB --timestamp=2026-12-10T12:00:10.000Z --json --config ${R}`,
     `d1 execute DB --remote --json --config ${R} --command SELECT COUNT(*) AS n FROM notes WHERE id LIKE 'rehearsal-mark-%'`,
     `delete --name ${N.backend} --config ${P}`,
@@ -242,6 +244,21 @@ test("run: the noindex check reads the header case-insensitively", async () => {
   };
   const res = await run(plan(S), acct.deps);
   assert.equal(res.results.find((r) => r.id === "alias").status, "ok", res.report);
+});
+
+test("run: the restore count polls until the rows are back", async () => {
+  const acct = fakeAccount({ markZeros: 2 });
+  const res = await run(plan(S), acct.deps);
+  assert.equal(res.ok, true, res.report);
+  assert.deepEqual(acct.slept, [10_000, 10_000, 4_000, 4_000]);
+  assert.equal(wranglerLines(acct.calls).filter((l) => l.includes("COUNT(*) AS n FROM notes WHERE id LIKE")).length, 3);
+});
+
+test("run: the restore count still 0 after polling fails the step", async () => {
+  const acct = fakeAccount({ markZeros: 99 });
+  const res = await run(plan(S), acct.deps);
+  assert.equal(res.ok, false);
+  assert.equal(wranglerLines(acct.calls).filter((l) => l.includes("COUNT(*) AS n FROM notes WHERE id LIKE")).length, 8);
 });
 
 test("run: restore drill waits 10 seconds either side of the recorded time", async () => {

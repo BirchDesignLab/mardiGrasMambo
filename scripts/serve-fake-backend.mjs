@@ -6,7 +6,7 @@
 // Usage: node scripts/serve-fake-backend.mjs [port] [page origin]
 //   default port 8787, default page origin http://localhost:4174
 // Then set "live" to http://127.0.0.1:8787 in dist/data/edition.json (not in data/edition.json) and
-// open a parade page. The corrections form posts there too, with the reports flag on.
+// open a parade page. The corrections form posts there too,.
 // To act broken: GET /mode/down (no store bound), /mode/busy (the sender limits trip), /mode/resting
 // (every store call throws), /mode/ok.
 // Sightings are only taken on a parade's own date; GET /day/<YYYY-MM-DD> pretends it is noon that day

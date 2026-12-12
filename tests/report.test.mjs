@@ -123,7 +123,7 @@ test("queueFrom: an entry saved with parade becomes one with event, and only onc
 });
 
 // The page: site/report.mjs with a fake phone around it (storage, a backend that keeps what it is sent).
-function phone({ flags = { reports: true }, live = "https://api.example.test", saved } = {}) {
+function phone({ live = "https://api.example.test", saved } = {}) {
   const store = new Map(saved === undefined ? [] : [["t-unsent", JSON.stringify(saved)]]);
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) };
   const sent = [];
@@ -131,17 +131,15 @@ function phone({ flags = { reports: true }, live = "https://api.example.test", s
   const bar = [];
   const notices = { querySelector: () => null };
   const app = { innerHTML: "", querySelector: () => null };
-  const state = { config: { live, storagePrefix: "t-", turnstileSiteKey: null }, on: (n) => flags[n] === true, rows: [{ id: "os-night", name: "Night" }], notRolling: [] };
+  const state = { config: { live, storagePrefix: "t-", turnstileSiteKey: null }, rows: [{ id: "os-night", name: "Night" }], notRolling: [] };
   page.mount({ app, notices, state, say: () => {}, render: () => {}, addNotice: (html) => bar.push(html) });
   return { store, sent, bar, app };
 }
 
-test("the form opens only with the reports flag on and the backend set", () => {
+test("the form opens only with the backend set", () => {
   phone();
   assert.equal(page.open({ id: "os-night" })?.row.id, "os-night");
   assert.equal(page.open({ id: "nope" }), null);
-  phone({ flags: {} });
-  assert.equal(page.open({ id: "os-night" }), null, "flag off");
   phone({ live: null });
   assert.equal(page.open({ id: "os-night" }), null, "no backend");
   assert.equal(page.enabled(), false);
@@ -220,8 +218,8 @@ test("a queued send whose refusal body never arrives ends at the time limit", as
   assert.equal(store.get("t-unsent"), "[]", "refused, so it leaves the queue");
 });
 
-test("no unsent bar, and nothing sent, while the form is off", async () => {
-  const { sent, bar } = phone({ flags: {}, saved: [{ event: "os-night", kind: "route", text: "x", source: "" }] });
+test("no unsent bar, and nothing sent, while there is no backend", async () => {
+  const { sent, bar } = phone({ live: null, saved: [{ event: "os-night", kind: "route", text: "x", source: "" }] });
   page.showUnsent();
   assert.equal(bar.length, 0);
   await page.sendQueued();

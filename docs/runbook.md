@@ -99,7 +99,7 @@ The commands use the backend's filled-in config, `worker/wrangler.local.jsonc` (
    node scripts/deploy/wrangler.mjs d1 export DB --remote --config worker/wrangler.local.jsonc --output <file outside the repository>.sql
    ```
 
-2. Restore to a minute before the damage (UTC, ISO 8601, for example `2027-02-06T19:30:00Z`):
+2. Restore to a minute before the damage. The restore returns before it applies: poll a count for up to 30 seconds before calling it failed. `d1 time-travel info DB --timestamp=<time>` shows the bookmark a time maps to (UTC, ISO 8601, for example `2027-02-06T19:30:00Z`):
 
    ```sh
    node scripts/deploy/wrangler.mjs d1 time-travel restore DB --timestamp=<time> --json --config worker/wrangler.local.jsonc
@@ -118,5 +118,5 @@ Reaches phones: at once. Rows written after the restore time are gone (they are 
 | Label | What it means | First thing to look at |
 |---|---|---|
 | `deploy-failed` | A Deploy run failed. The issue names the commit, the step that failed, the run, and whether the rollback and its smoke test passed. A hand rollback adds a comment. The next good deploy closes it. | The run linked in the issue. If the rollback or its smoke test failed, roll back by hand (above), only the Workers listed under Problems, with the ids from the run. |
-| `drift` | Live is not running the commit at the head of `main`: the page's `/build.json` or the backend's `/v1/health` names another commit, and no Deploy run is under way or finished in the last 20 minutes. "Live was deployed by hand before the pipeline" means the page or the backend reports no commit at all. With deploys off, the issue says so. A check while a merge's CI is still running can count that gap as drift; it closes on the next check after the deploy. | The CI and Deploy runs on `main`. If the last deploy failed, see `deploy-failed`; if CI on the head of `main` is red, nothing deploys until it is fixed; if none ran, run Deploy with action `deploy`. |
+| `drift` | Live is not running the commit at the head of `main`: the page's `/build.json` or the backend's `/v1/health` names another commit, and no CI run on that commit is under way and no Deploy run is under way or finished in the last 20 minutes. "Live was deployed by hand before the pipeline" means the page or the backend reports no commit at all. With deploys off, the issue says so. | The CI and Deploy runs on `main`. If the last deploy failed, see `deploy-failed`; if CI on the head of `main` is red, nothing deploys until it is fixed; if none ran, run Deploy with action `deploy`. |
 | `uptime` | The page, its `/build.json` or the backend's `/v1/health` did not answer as expected, twice, 60 seconds apart. `/v1/health` answers 503 when the database does not answer. The issue closes when a later check passes. | Open the three addresses. Then the provider's status page, and the last Deploy run. |

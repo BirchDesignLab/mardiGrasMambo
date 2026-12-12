@@ -39,10 +39,11 @@ test("absolute", () => {
   assert.equal(absolute({ origin: "https://example.test/" }, "#/about"), "https://example.test/#/about");
 });
 
-test("correctionsLink: the form link shows only when the form is on", () => {
+test("correctionsLink: the form link shows only when a backend is set", () => {
   const row = { id: "os-night", name: "Night <Parade>" };
-  assert.equal(correctionsLink(false, row), null);
-  assert.equal(correctionsLink(true, row), "#/p/os-night/fix");
+  assert.equal(correctionsLink(null, row), null);
+  assert.equal(correctionsLink(undefined, row), null);
+  assert.equal(correctionsLink("https://api.example.test", row), "#/p/os-night/fix");
 });
 
 test("parseHash: #/admin/key/<anything> is the admin view and carries nothing else", () => {

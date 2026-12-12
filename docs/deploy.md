@@ -87,7 +87,7 @@ The backend's deploy config is `worker/wrangler.jsonc` with placeholders where t
 
 ## The page's headers
 
-The build writes `dist/_headers` from `site/_headers`: no-cache on the front page, the service worker and `build.json`; five minutes on the other files; a Content-Security-Policy that allows only what the page uses: the backend's `live` address from `data/edition.json`, and the bot check's host only when the edition has a `turnstileSiteKey` and the reports flag is on; no referrer; no content sniffing; position allowed for the page itself only. Change the address in `data/edition.json` and the policy follows on the next build.
+The build writes `dist/_headers` from `site/_headers`: no-cache on the front page, the service worker and `build.json`; five minutes on the other files; a Content-Security-Policy that allows only what the page uses: the backend's `live` address from `data/edition.json`, and the bot check's host only when the edition has a `turnstileSiteKey`; no referrer; no content sniffing; position allowed for the page itself only. Change the address in `data/edition.json` and the policy follows on the next build.
 
 ## Settings only the maintainer changes
 
