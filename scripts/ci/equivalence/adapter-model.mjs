@@ -29,6 +29,8 @@ export async function snapshotFiles({ repo, model }) {
   const has = (...p) => existsSync(join(repo, ...p));
   // The live screens are in their own module in newer trees; an older tree has them in views.mjs.
   const views = { ...viewModule, ...(has("lib", "live-views.mjs") ? await mod("live-views.mjs") : {}) };
+  // The About page's privacy line is the tree's own generated one; an older tree has none.
+  const wire = has("lib", "wire.mjs") ? await mod("wire.mjs") : null;
   const dataRoot = model ?? repo;
   const dataRead = (...p) => readFileSync(join(dataRoot, ...p), "utf8");
   const dataHas = (...p) => existsSync(join(dataRoot, ...p));
@@ -122,7 +124,7 @@ export async function snapshotFiles({ repo, model }) {
       put(FILES.seasonIcs(region.id, season), ics.seasonIcs(rows, config, { stamp: STAMP }));
       put(FILES.firstTime(region.id, season), views.firstTimerView({ posted: vm.postedByCity(data, season), year: season }));
       const counts = vm.aboutCounts ? vm.aboutCounts(rows) : aboutCountsOld(rows);
-      put(FILES.about(region.id, season), views.aboutView({ config, build: buildInfo, counts, year: season, region: regionsLib.regionById(list.regions, region.id), regions: pickable }));
+      put(FILES.about(region.id, season), views.aboutView({ config, build: buildInfo, counts, year: season, region: regionsLib.regionById(list.regions, region.id), regions: pickable, privacy: wire ? wire.privacyLine({ flags, botCheck: Boolean(config.turnstileSiteKey) }) : undefined }));
     }
 
     // The route card and window sign pages, for the newest season; the sign stands at the route's start.
