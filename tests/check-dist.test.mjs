@@ -170,3 +170,9 @@ test("units rule: minutes, miles, feet and American words pass; the line is repo
   assert.equal(units({ "vendor/lib.js": 'const s = "300 metres, colour";' }).length, 0);
   assert.equal(units({ "app.css": '.a::before { content: "5 m"; }' }).length, 0);
 });
+
+test("the map style's tile schema values are not words a person reads, but a notice with the same word is", () => {
+  const style = JSON.stringify({ layers: [{ id: "places_subplace", filter: ["in", "kind", "neighbourhood", "macrohood"] }] });
+  assert.deepEqual(units({ "map/layers-light.json": style, "map/layers-dark.json": style }), []);
+  assert.equal(units({ "data/notice.json": style }).length, 1);
+});
