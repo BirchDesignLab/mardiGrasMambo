@@ -283,6 +283,16 @@ test("linkRegionLine: a place reached by a link, with a way to keep it and a way
   assert.ok(!h.includes(EM));
 });
 
+test("listView: the stale line is one note above the rows, and absent without it", () => {
+  const line = "Dates in this region were last checked Nov 23, 19 days ago. Check the source on the day.";
+  const l = list({ stale: line });
+  assert.equal(l.split(line).length - 1, 1);
+  assert.ok(l.includes(`<p class="note">${line}</p>`));
+  assert.ok(l.indexOf(line) < l.indexOf("day-group"));
+  assert.doesNotMatch(list(), /last checked/);
+  assert.doesNotMatch(list({ stale: null }), /last checked/);
+});
+
 test("listView: the link-reached line sits under the band", () => {
   const line = linkRegionLine({ region: NOLA, home: COAST });
   const l = listView({ rows: [], cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: {}, regionLine: line });

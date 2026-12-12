@@ -12,7 +12,9 @@ import { allWrittenRuns, currentSeason } from "../../lib/occurrences.mjs";
 import { eventsWithoutNotice } from "../../lib/notices.mjs";
 import { seasonRows } from "../../lib/season.mjs";
 import { formatDate } from "../../lib/view-model.mjs";
-import { calendar, gantt, pie, readiness, dataDiff, daysFrom, FAT_TUESDAY_MARK } from "./season-lib.mjs";
+import { inSeason } from "../../lib/source-health.mjs";
+import { oldestFirst } from "../../lib/stale.mjs";
+import { calendar, gantt, pie, readiness, dataDiff, staleWarning, daysFrom, FAT_TUESDAY_MARK } from "./season-lib.mjs";
 import { publish, bar } from "./publish.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -66,6 +68,9 @@ export function seasonMarkdown(data, routes, today, base = null) {
     return d === 0 ? "today" : d > 0 ? `in ${d} day${d === 1 ? "" : "s"}` : `${-d} days ago`;
   };
 
+  const names = new Map(data.events.map((p) => [p.id, p.name]));
+  const staleSection = inSeason(today) ? staleWarning(oldestFirst(data.events, season, today), names) : [];
+
   let diffSection = [];
   if (base?.error) {
     diffSection = ["### What this change does to the data", "", `Could not read the data at \`${base.ref}\`: ${base.error}`, ""];
@@ -104,6 +109,7 @@ export function seasonMarkdown(data, routes, today, base = null) {
     `Sources: ${Object.keys(data.sources).length}, each date and notice carries its checked date (oldest ${checked[0]}, newest ${checked.at(-1)}). ${stale ? `**${stale} checked more than ${STALE_DAYS} days ago.**` : `None older than ${STALE_DAYS} days.`}`,
     `Notices for ${noticeSeason}: ${kinds.map(([k, v]) => `${v.length} ${k}`).join(", ")}.`,
     "",
+    ...staleSection,
     ...diffSection,
     "<details><summary>Every parade on a timeline</summary>",
     "",
