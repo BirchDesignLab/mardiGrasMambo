@@ -723,3 +723,52 @@ test("this device: the mounted screen fills the section from the build and saves
     }
   }
 });
+
+test("this device: storage that throws on the mere access reads as no flags, and the screen still paints", async () => {
+  const { mountAdmin, storageKeys } = await loadScreen();
+  const store = new Map();
+  const sections = {};
+  const root = {
+    set innerHTML(html) { this.html = html; this.has = (id) => html.includes(`id="${id}"`); },
+    querySelector(sel) {
+      const id = sel.slice(1);
+      if (!this.has?.(id)) return null;
+      return sections[id] ??= { set innerHTML(v) { this.html = v; }, get innerHTML() { return this.html; } };
+    },
+    contains: () => true,
+  };
+  const prefix = "made-up-";
+  const k = storageKeys(prefix);
+  store.set(k.key, newKey());
+  store.set(k.me, JSON.stringify({ name: "phone", label: "volunteer", capabilities: ["flags:device"], scope: {}, expires: Date.now() + 90 * DAY_MS }));
+  store.set(`${prefix}flags`, JSON.stringify({ "alpha-map": true }));
+  const storage = { getItem: (x) => store.get(x) ?? null, setItem: (x, v) => store.set(x, v), removeItem: (x) => store.delete(x) };
+  const saved = {};
+  // Some private modes throw on reading `localStorage` itself; here only where the device section reads it.
+  const blocked = { get() { if (/showDevice/.test(new Error().stack)) throw new Error("SecurityError"); return storage; }, configurable: true };
+  const fakes = {
+    location: { hash: "#/admin", reload() {} },
+    history: { replaceState() {} },
+    confirm: () => false,
+    document: { body: { contains: () => true }, addEventListener() {} },
+    window: { addEventListener() {} },
+  };
+  saved.localStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", blocked);
+  for (const [name, value] of Object.entries(fakes)) {
+    saved[name] = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  }
+  try {
+    await mountAdmin({
+      root, config: { storagePrefix: prefix, timeZone: "America/Chicago" }, rows: [], region: { name: "Coast" }, today: "2027-01-02",
+      build: { flags: { "alpha-map": false }, flagWords: { "alpha-map": "Shows the new map." } },
+    });
+    const html = sections["adm-device"]?.innerHTML ?? "";
+    assert.match(html, /value="alpha-map">/, "listed, not ticked: the copy could not be read");
+  } finally {
+    for (const name of ["localStorage", ...Object.keys(fakes)]) {
+      if (saved[name]) Object.defineProperty(globalThis, name, saved[name]); else delete globalThis[name];
+    }
+  }
+});

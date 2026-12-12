@@ -1,0 +1,82 @@
+# Adds one device key to the live database. Started by hand only (Actions tab, "Add admin key"),
+# with the seven inputs scripts/admin/new-key.mjs wrote to add-key.txt. The database keeps only the
+# key's hash, never the key. The inputs show in the public run log; the hash is safe to show.
+# The inputs reach the script through env only, so nothing typed into the form runs as shell.
+# Uses the production environment's CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and
+# CLOUDFLARE_D1_DATABASE_ID, and shares the deploy's concurrency group, so the two never overlap.
+name: Add admin key
+
+on:
+  workflow_dispatch:
+    inputs:
+      hash:
+        description: "The key's SHA-256, 64 lowercase hex characters (the hash line of add-key.txt)."
+        required: true
+        type: string
+      id:
+        description: "The key's id, 8 to 32 lowercase letters and digits."
+        required: true
+        type: string
+      name:
+        description: "A device name, never a person's."
+        required: true
+        type: string
+      label:
+        description: "Where its trusted readings say they came from: organiser, city or volunteer."
+        required: true
+        type: string
+      capabilities:
+        description: "A comma list of capabilities, as add-key.txt gives them."
+        required: true
+        type: string
+      scope:
+        description: "JSON: {} for every parade, or regions, events and organisers lists."
+        required: true
+        type: string
+      expires:
+        description: "The last day the key works, YYYY-MM-DD, at most 400 days ahead."
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  add:
+    name: Add the key
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install the deploy tool
+        run: npm ci --prefix tools/deploy --ignore-scripts
+      - name: Check the inputs and write the insert
+        env:
+          KEY_HASH: ${{ inputs.hash }}
+          KEY_ID: ${{ inputs.id }}
+          KEY_NAME: ${{ inputs.name }}
+          KEY_LABEL: ${{ inputs.label }}
+          KEY_CAPABILITIES: ${{ inputs.capabilities }}
+          KEY_SCOPE: ${{ inputs.scope }}
+          KEY_EXPIRES: ${{ inputs.expires }}
+        run: node scripts/admin/key-sql.mjs
+      - name: Backend config with the database id
+        env:
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+        run: node scripts/deploy/worker-config.mjs
+      - name: Add the key to the database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/deploy/wrangler.mjs d1 execute DB --remote --config worker/wrangler.local.jsonc --file ci-out/add-key.sql

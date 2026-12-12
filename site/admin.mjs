@@ -55,6 +55,7 @@ let mounted = 0;
 
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* private mode: kept for this visit only */ } };
+const deviceFlags = () => { try { return readDeviceFlags(localStorage, ctx.config.storagePrefix); } catch { return {}; } };
 const live = () => (typeof ctx.config.live === "string" && ctx.config.live ? ctx.config.live.replace(/\/+$/, "") : null);
 const $ = (sel) => ctx.root.querySelector(sel);
 const status = (text) => { const el = $("#adm-status"); if (el) el.textContent = text; };
@@ -218,7 +219,7 @@ function showLive() {
 
 function showDevice() {
   const el = $("#adm-device");
-  if (el) el.innerHTML = deviceHtml({ flags: ctx.build?.flags ?? {}, words: ctx.build?.flagWords ?? {}, device: readDeviceFlags(localStorage, ctx.config.storagePrefix) });
+  if (el) el.innerHTML = deviceHtml({ flags: ctx.build?.flags ?? {}, words: ctx.build?.flagWords ?? {}, device: deviceFlags() });
 }
 
 function paint() {
