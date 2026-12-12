@@ -4,9 +4,9 @@ import { parseHash, dayHash, paradeHash, spotHash, signHash } from "./lib/links.
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { regionChoice, regionById, pickable, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
-import { installHint, needsReload, packsToSave, mapPackOf, savedList, saveFailLine } from "./lib/offline.mjs";
+import { installHint, needsReload, packsToSave, mapPackOf, parkedMap, savedList, saveFailLine } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
-import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
+import { readCard, bingoView, readSpot, parkedView, STALE_FIX_MS } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
 import { currentSeason } from "./lib/occurrences.mjs";
@@ -198,7 +198,7 @@ const dropSitNotes = () => app.querySelectorAll("[data-sit-text]").forEach((el) 
 const dropWaitNotes = () => app.querySelectorAll("[data-wait-map]").forEach((el) => el.remove());
 const dropRingsNotes = () => app.querySelectorAll("[data-rings-note]").forEach((el) => el.remove());
 
-function startMap(pack, feature, spot, turn, closures, sightings, parking) {
+function startMap(pack, feature, spot, turn, closures, sightings, parking, car) {
   const block = app.querySelector("[data-map-block]");
   const box = block?.querySelector("[data-map]");
   const note = block?.querySelector("[data-map-note]");
@@ -221,7 +221,7 @@ function startMap(pack, feature, spot, turn, closures, sightings, parking) {
       if (same) return import("./map.mjs");
       throw new Error("newer version");
     })
-    .then((m) => m.showMap(box, { group: pack.group, mapPath: pack.path, feature, spot, sightings, parking, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, noWait: dropWaitNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
+    .then((m) => m.showMap(box, { group: pack.group, mapPath: pack.path, feature, spot, car, sightings, parking, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, noWait: dropWaitNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
     .then((handle) => {
       if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
       mapHandle = handle;
@@ -370,10 +370,11 @@ function render() {
   // already being saved is not asked for again when the screen is redrawn. It is the page's own
   // save, not the person's first one (no storage ask, no invite showing).
   if (row && route.view === "parade") savePacks(packsToSave({ via: state.via, region: state.region, row, needs: state.build.needs, saved: [...offline.saved, ...(offline.saving ?? [])] }), { explicit: false });
-  if (pack) startMap(pack, feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, live.mapSightings(row, feature), live.mapParking(row));
+  if (pack) startMap(pack, feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, live.mapSightings(row, feature), live.mapParking(row), readSpot(readSaved(PARKED_KEY)));
   if (row && route.view === "parade") live.start();
   if (row && route.view === "fix") report.mountCheck();
   if (route.view === "saved") { refreshEstimate(); checkSaved(); }
+  if (route.view === "parked") syncParkedMap();
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) beginParked();
   if (route.view === "admin") {
     if (state.build.packs?.admin && !offline.saved.includes("admin") && !offline.saving.includes("admin")) savePacks(["admin"], { explicit: false });
@@ -426,23 +427,72 @@ function onBingo(form, changed) {
 }
 
 // Where I parked: the position is watched only while this page is open, and never sent anywhere.
-const parked = { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0, ask: false };
+const parked = { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0, ask: false, timer: null, handle: null, mapEl: null, mapGroup: null, mapFailed: false, undo: null };
 const LOC_OK_KEY = "mambo-location-ok";
 const canCompass = () => typeof window.DeviceOrientationEvent === "function" && (navigator.maxTouchPoints ?? 0) > 0;
 // A refusal and a phone with Location off get one help panel ("denied"); a timeout is just slow.
 const problemOf = (err) => (isRefusal(err) ? "denied" : "unavailable");
-const toHere = (pos) => ({ lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy });
+const toHere = (pos) => ({ lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy, at: pos.timestamp || Date.now() });
 
 function parkedHtml() {
   const spot = readSpot(readSaved(PARKED_KEY));
   const savedText = spot?.at ? `at ${new Date(spot.at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}` : "";
-  return parkedView({ spot, savedText, here: parked.here, problem: parked.problem, heading: parked.heading, canCompass: canCompass(), platform: thisPlatform(), ask: parked.ask });
+  const map = parked.mapFailed ? { state: "failed" } : parkedMapNow(spot);
+  return parkedView({ spot, savedText, here: parked.here, problem: parked.problem, heading: parked.heading, canCompass: canCompass(), platform: thisPlatform(), ask: parked.ask, map, undo: parked.undo !== null, fixAge: parked.here?.at ? Date.now() - parked.here.at : 0 });
+}
+
+// The saved map that holds the car (else the person, else any saved map); never fetched at the curb.
+const parkedMapNow = (spot) => parkedMap({ build: state.build, saved: offline.saved, point: spot ?? parked.here, any: parked.problem !== null });
+
+function dropParkedMap() {
+  parked.handle?.destroy();
+  Object.assign(parked, { handle: null, mapEl: null, mapGroup: null });
+}
+
+// Puts the map on the page after a draw: the same map element goes back into the redrawn page, so a
+// new fix moves the dots and does not rebuild the map.
+function syncParkedMap() {
+  const spot = readSpot(readSaved(PARKED_KEY));
+  const map = parkedMapNow(spot);
+  if (map.state !== "ready" || parked.mapGroup !== map.group) dropParkedMap();
+  const slot = app.querySelector("[data-parked-map]");
+  if (map.state !== "ready" || !slot) return;
+  if (parked.mapGroup === map.group) {
+    if (parked.mapEl !== slot) { slot.replaceWith(parked.mapEl); parked.handle?.resize(); }
+    parked.handle?.update({ spot, here: parked.here });
+    return;
+  }
+  parked.mapGroup = map.group;
+  parked.mapEl = slot;
+  const mounted = () => parked.mapEl === slot && parked.mapGroup === map.group;
+  sameVersionServed()
+    .then((same) => { if (same) return import("./map.mjs"); throw new Error("newer version"); })
+    .then((m) => m.showParkedMap(slot, { group: map.group, mapPath: map.path, bounds: map.bounds, spot, here: parked.here, onPin: pinSpot }))
+    .then((handle) => {
+      if (!mounted()) return handle.destroy();
+      parked.handle = handle;
+      handle.update({ spot: readSpot(readSaved(PARKED_KEY)), here: parked.here });
+      const note = app.querySelector("[data-map-note]");
+      if (note) note.textContent = "";
+    })
+    .catch(() => { if (mounted()) { dropParkedMap(); parked.mapFailed = true; redrawParked(); } });
+}
+
+// A tap on the map drops or moves the car pin; "Put the pin back" undoes it.
+function pinSpot(lat, lon) {
+  const prev = readSaved(PARKED_KEY);
+  if (!save(PARKED_KEY, { lat, lon, at: new Date().toISOString() })) { say("This phone would not save the spot."); return; }
+  parked.undo = { prev };
+  say("Car pin set where you tapped.");
+  redrawParked();
+  if (parked.watch === null && parked.problem === null) beginParked();
 }
 
 function redrawParked() {
   if (parseHash(location.hash).view !== "parked") return;
   const action = document.activeElement?.dataset?.action;
   app.innerHTML = parkedHtml();
+  syncParkedMap();
   if (action) app.querySelector(`[data-action='${action}']`)?.focus();
 }
 
@@ -478,15 +528,19 @@ function startParked() {
     (err) => { parked.problem = problemOf(err); redrawParked(); },
     { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 },
   );
+  // A fix that stops coming says how old it is: the page redraws now and then once it is stale.
+  parked.timer ??= setInterval(() => { if (parked.here?.at && Date.now() - parked.here.at >= STALE_FIX_MS) redrawParked(); }, 30000);
 }
 
 function stopParked() {
+  dropParkedMap();
+  clearInterval(parked.timer);
   if (parked.watch !== null) navigator.geolocation?.clearWatch(parked.watch);
   if (parked.onTurn) {
     window.removeEventListener("deviceorientationabsolute", parked.onTurn);
     window.removeEventListener("deviceorientation", parked.onTurn);
   }
-  Object.assign(parked, { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0, ask: false });
+  Object.assign(parked, { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0, ask: false, timer: null, mapFailed: false, undo: null });
 }
 
 function parkHere() {
@@ -497,6 +551,7 @@ function parkHere() {
     save(LOC_OK_KEY, true);
     if (!save(PARKED_KEY, { lat: here.lat, lon: here.lon, at: new Date().toISOString() })) { say("This phone would not save the spot."); return; }
     say("Spot saved.");
+    parked.undo = null;
     parked.here = here;
     parked.problem = null;
     redrawParked();
@@ -786,6 +841,9 @@ document.addEventListener("click", (e) => {
   if (el && el.dataset.action === "bingo-reset") { save(BINGO_KEY, null); render(); say("New card."); return; }
   if (el && el.dataset.action === "park-report") { live.parkReport(el.dataset.state); return; }
   if (el && el.dataset.action === "park-here") { parkHere(); return; }
+  if (el && el.dataset.action === "map-me") { if (!parked.handle?.centerMe()) say("Your position is not known yet."); return; }
+  if (el && el.dataset.action === "map-car") { if (!parked.handle?.centerCar()) say("No car is saved yet."); return; }
+  if (el && el.dataset.action === "park-undo") { save(PARKED_KEY, parked.undo?.prev ?? null); parked.undo = null; say("Car pin put back."); redrawParked(); return; }
   if (el && el.dataset.action === "locate-start") { startParked(); redrawParked(); return; }
   if (el && el.dataset.action === "locate-retry") { retryParked(); return; }
   if (el && el.dataset.action === "park-clear") { save(PARKED_KEY, null); stopParked(); render(); say("Spot forgotten."); return; }

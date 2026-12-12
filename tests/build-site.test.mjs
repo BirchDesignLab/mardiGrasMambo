@@ -128,6 +128,17 @@ test("mapPacks: each group at its hashed name in its pack, the map library with 
   assert.deepEqual(idx.regions.map((r) => [r.id, r.map]), [["r1", true], ["r2", false]]);
 });
 
+test("build.json: each map pack's cut is written as bounds, read from its PMTiles header", () => {
+  const header = Buffer.alloc(127);
+  header.write("PMTiles", 0, "latin1");
+  header[7] = 3; header[100] = 11; header[101] = 14;
+  [-889500000, 303500000, -888000000, 304500000].forEach((n, i) => header.writeInt32LE(n, 102 + i * 4));
+  const lib = { "vendor/x.mjs": "x" };
+  assert.equal(JSON.parse(planBuild(input({ mapPacks: { "a-group": Buffer.from([1]) }, mapLibraryFiles: lib })).files.get("build.json")).mapBounds, undefined);
+  const out = planBuild(input({ mapPacks: { "a-group": header }, mapLibraryFiles: lib }));
+  assert.deepEqual(JSON.parse(out.files.get("build.json")).mapBounds, { "a-group": [-88.95, 30.35, -88.8, 30.45] });
+});
+
 test("mapPacks: with none, the map library is left out and no region has a map", () => {
   const { files } = planBuild(input({ mapLibraryFiles: { "vendor/x.mjs": "x", "map/layers-light.json": "{}" } }));
   assert.ok(![...files.keys()].some((p) => p.startsWith("vendor/") || p.startsWith("map/")));
