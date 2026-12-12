@@ -12,11 +12,13 @@ import { allWrittenRuns, currentSeason } from "../../lib/occurrences.mjs";
 import { eventsWithoutNotice } from "../../lib/notices.mjs";
 import { seasonRows } from "../../lib/season.mjs";
 import { formatDate } from "../../lib/view-model.mjs";
-import { calendar, gantt, pie, readiness, dataDiff, daysFrom, FAT_TUESDAY_MARK } from "./season-lib.mjs";
+import { inSeason } from "../../lib/source-health.mjs";
+import { oldestFirst } from "../../lib/stale.mjs";
+import { calendar, gantt, pie, readiness, dataDiff, staleWarning, daysFrom, FAT_TUESDAY_MARK } from "./season-lib.mjs";
 import { publish, bar } from "./publish.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const STALE_DAYS = 60; // a source checked longer ago than this is flagged for a recheck
+const SOURCE_RECHECK_DAYS = 60; // a source checked longer ago than this is flagged for a recheck
 
 const routeSummary = (props) => ({
   group: props.group, town: props.town, review: props.review, lengthMiles: props.lengthMiles, defHash: props.defHash,
@@ -58,13 +60,16 @@ export function seasonMarkdown(data, routes, today, base = null) {
     ...data.events.flatMap((p) => allWrittenRuns(p).map(({ run }) => run.checked)),
     ...data.notices.map((n) => n.checked),
   ].filter(Boolean).sort();
-  const stale = checked.filter((c) => daysFrom(c, today) > STALE_DAYS).length;
+  const stale = checked.filter((c) => daysFrom(c, today) > SOURCE_RECHECK_DAYS).length;
 
   const ready = readiness({ rows, routes, parades: data.events, noticeGaps });
   const when = (iso) => {
     const d = daysFrom(today, iso);
     return d === 0 ? "today" : d > 0 ? `in ${d} day${d === 1 ? "" : "s"}` : `${-d} days ago`;
   };
+
+  const names = new Map(data.events.map((p) => [p.id, p.name]));
+  const staleSection = inSeason(today) ? staleWarning(oldestFirst(data.events, season, today), names) : [];
 
   let diffSection = [];
   if (base?.error) {
@@ -101,9 +106,10 @@ export function seasonMarkdown(data, routes, today, base = null) {
       return `| ${label} | ${done} / ${total} | \`${bar(total ? done / total : 1, 16)}\` ${total ? Math.round((done / total) * 100) : 100}% | ${rest} |`;
     }),
     "",
-    `Sources: ${Object.keys(data.sources).length}, each date and notice carries its checked date (oldest ${checked[0]}, newest ${checked.at(-1)}). ${stale ? `**${stale} checked more than ${STALE_DAYS} days ago.**` : `None older than ${STALE_DAYS} days.`}`,
+    `Sources: ${Object.keys(data.sources).length}, each date and notice carries its checked date (oldest ${checked[0]}, newest ${checked.at(-1)}). ${stale ? `**${stale} checked more than ${SOURCE_RECHECK_DAYS} days ago.**` : `None older than ${SOURCE_RECHECK_DAYS} days.`}`,
     `Notices for ${noticeSeason}: ${kinds.map(([k, v]) => `${v.length} ${k}`).join(", ")}.`,
     "",
+    ...staleSection,
     ...diffSection,
     "<details><summary>Every parade on a timeline</summary>",
     "",

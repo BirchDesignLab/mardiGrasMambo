@@ -11,6 +11,7 @@ import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
 import { currentSeason } from "./lib/occurrences.mjs";
 import { privacyLine } from "./lib/wire.mjs";
+import { newestChecked, staleLine } from "./lib/stale.mjs";
 import { planClock, shouldRerender } from "./lib/clock.mjs";
 import { withStatus, planStatusPoll, statusWanted, statusSig, statusParts, statusIndex, shouldRedrawStatus } from "./lib/status.mjs";
 import { fetchStatuses } from "./status.mjs";
@@ -23,7 +24,7 @@ const statusEl = document.getElementById("status");
 const notices = document.getElementById("notices");
 // `via` is how the region on show was reached (lib/regions.mjs); `visiting` a place reached by a
 // link, shown for this visit only.
-const state = { region: null, via: null, visiting: null, regions: [], index: {}, drive: null, data: null, routes: null, config: null, build: null, flags: {}, on: makeOn({}), season: "", today: "", rows: [], statuses: {}, filters: { city: null, tags: [], showPast: false } };
+const state = { region: null, via: null, visiting: null, regions: [], index: {}, drive: null, watch: [], data: null, routes: null, config: null, build: null, flags: {}, on: makeOn({}), season: "", today: "", rows: [], statuses: {}, filters: { city: null, tags: [], showPast: false } };
 let current = null;
 let shownParking = null; // the parking info of the parade page on show
 let mapHandle = null; // the map on the page now, if any
@@ -82,7 +83,9 @@ async function loadRegion(id) {
   const drive = await fetch(dir + "drive-times.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   // Drawn closures are optional too: without the file the closures stay in words.
   const closures = await fetch(dir + "closures.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  Object.assign(state, { region: id, data, routes, drive, closures });
+  // The source watcher's notes: without the file, no note shows.
+  const watch = await fetch(dir + "watch.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  Object.assign(state, { region: id, data, routes, drive, closures, watch: Array.isArray(watch) ? watch : [] });
   state.season = currentSeason(state.data.events, state.today);
   state.rows = paradeRows(state.data, state.season, state.today);
   state.notRolling = notRolling(state.data, state.season);
@@ -105,8 +108,14 @@ function noteChoice({ id, via }) {
   state.via = via;
 }
 
+// Each row carries its source watcher's notes, by occurrence key. Out of season nothing prunes the
+// file, so a note for a day already past is dropped here.
+const withWatch = (rows) => rows.map((r) => {
+  const notes = state.watch.filter((n) => n.key === r.key && n.key.slice(n.key.lastIndexOf("@") + 1) >= state.today);
+  return notes.length ? { ...r, watch: notes } : r;
+});
 // The rows as shown: with today's same-day statuses added (lib/status.mjs).
-const shownRows = () => withStatus(state.rows, state.statuses, Date.now());
+const shownRows = () => withWatch(withStatus(state.rows, state.statuses, Date.now()));
 
 // A series' map is drawn only from its own pack in build.json; without one the route stays in words.
 const mapOf = (row) => mapPackOf(state.build, row);
@@ -160,7 +169,7 @@ function listHtml(filtersOpen = false) {
   const rows = filterRows(all, state.filters);
   const region = regionById(state.regions, state.region);
   const regionLine = state.on("offline-ui") && state.via === "link" && region ? linkRegionLine({ region, home: regionById(pickable(state.regions), readSaved(REGION_KEY)) }) : "";
-  return listView({ regionLine, rows, all, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.season, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1, notRolling: state.notRolling });
+  return listView({ regionLine, rows, all, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.season, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1, notRolling: state.notRolling, stale: staleLine(newestChecked(state.data.events, state.season), state.today) });
 }
 
 // The tab for the screen on show is marked as the current page.

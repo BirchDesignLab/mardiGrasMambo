@@ -251,3 +251,57 @@ test("deploy.yml: the manual rollback comments on the deploy-failed issue, never
   assert.match(job, /keep-issue\.mjs --label deploy-failed --title "Deploy failed" --note --body-file "\$body"/);
   assert.ok(!job.includes("--open"));
 });
+
+test("source-watch.yml: runs daily, writes only from its job, pins every action, and commits only the notes", () => {
+  const text = readFileSync(new URL("../.github/workflows/source-watch.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  assert.deepEqual(workflowProblems("source-watch.yml", text), []);
+  assert.match(text, /^ {4}- cron: "17 13 \* \* \*"$/m);
+  assert.match(text, /^permissions: \{\}$/m);
+  const job = text.slice(text.indexOf("\njobs:\n"));
+  for (const line of ["contents: write", "pull-requests: write", "issues: write"]) {
+    assert.match(job, new RegExp(`^ {6}${line}$`, "m"), line);
+    assert.equal(text.split(line).length - 1, 1, `${line} only on the job`);
+  }
+  assert.match(job, /node scripts\/watch-sources\.mjs --daily --github/);
+  assert.deepEqual(text.match(/git add .*/g), ["git add data/watch.json"]);
+});
+
+test("source-watch.yml: builds on the notes waiting in the open pull request, not only main's", () => {
+  const text = readFileSync(new URL("../.github/workflows/source-watch.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const job = text.slice(text.indexOf("\njobs:\n"));
+  const read = job.indexOf("git show FETCH_HEAD:data/watch.json");
+  assert.ok(read > 0, "reads data/watch.json from the fetched bot branch");
+  assert.match(job.slice(0, read), /git fetch [^\n]*origin bot\/source-watch/);
+  assert.match(job, /node scripts\/watch-sources\.mjs --daily --github [^\n]*--notes "\$RUNNER_TEMP\/source-watch-pending\.json"/);
+  assert.ok(read < job.indexOf("node scripts/watch-sources.mjs"), "the pending notes are read before the run");
+});
+
+const watchSteps = () => {
+  const text = readFileSync(new URL("../.github/workflows/source-watch.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  return text.slice(text.indexOf("\njobs:\n")).split(/\n(?= {6}- )/);
+};
+
+test("source-watch.yml: the issue's reading is kept only after the pull request step, so a failed push sees the change again", () => {
+  const steps = watchSteps();
+  const run = steps.findIndex((s) => s.includes("--daily --github"));
+  const pr = steps.findIndex((s) => s.includes("gh pr create"));
+  const keep = steps.findIndex((s) => s.includes("--keep-snapshot"));
+  assert.ok(run > 0 && pr > run && keep > pr, "run, then the pull request, then the keep step");
+  assert.equal(keep, steps.length - 1, "the keep step is last");
+  assert.match(steps[run], /--snapshot-out "\$RUNNER_TEMP\/source-watch-reading\.json"/);
+  assert.match(steps[keep], /node scripts\/watch-sources\.mjs --keep-snapshot "\$RUNNER_TEMP\/source-watch-reading\.json" --github/);
+  assert.doesNotMatch(steps[keep], /\bif:/, "runs only when every earlier step succeeded");
+  assert.match(steps[keep], /GITHUB_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
+});
+
+test("source-watch.yml: an open pull request whose notes match main again is closed and its branch deleted", () => {
+  const steps = watchSteps();
+  const close = steps.findIndex((s) => s.includes("gh pr close"));
+  const keep = steps.findIndex((s) => s.includes("--keep-snapshot"));
+  assert.ok(close > 0 && close < keep, "closed before the reading is kept");
+  const step = steps[close];
+  assert.match(step, /if: steps\.run\.outputs\.close == 'true'/);
+  assert.match(step, /gh pr list --head bot\/source-watch --base main --state open/);
+  assert.match(step, /gh pr close "\$number" --comment "The notes match main again; nothing to merge\." --delete-branch/);
+  assert.equal(step.split("gh pr close").length - 1, 1);
+});
