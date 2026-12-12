@@ -130,9 +130,10 @@ function phone({ flags = { reports: true }, live = "https://api.example.test", s
   globalThis.fetch = async (url, init) => { sent.push({ url, init, body: JSON.parse(init.body) }); return new Response("{}", { status: 200 }); };
   const bar = [];
   const notices = { querySelector: () => null };
+  const app = { innerHTML: "", querySelector: () => null };
   const state = { config: { live, storagePrefix: "t-", turnstileSiteKey: null }, on: (n) => flags[n] === true, rows: [{ id: "os-night", name: "Night" }], notRolling: [] };
-  page.mount({ app: {}, notices, state, say: () => {}, render: () => {}, addNotice: (html) => bar.push(html) });
-  return { store, sent, bar };
+  page.mount({ app, notices, state, say: () => {}, render: () => {}, addNotice: (html) => bar.push(html) });
+  return { store, sent, bar, app };
 }
 
 test("the form opens only with the reports flag on and the backend set", () => {
@@ -166,6 +167,57 @@ test("the body: a link and a token go when there are some; trap only when the tr
   assert.deepEqual(JSON.parse(page.reportBody({ ...base, trapped: false, token: undefined })), base);
   assert.deepEqual(JSON.parse(page.reportBody({ ...base, trapped: true, token: "one-time" })), { ...base, trap: "1", token: "one-time" });
   assert.equal(JSON.parse(page.reportBody({ ...base, parade: "os-night" })).parade, undefined, "an old field never travels");
+});
+
+// Timers held until the test fires them; a real one bounds the wait so a stuck send fails, not hangs.
+async function withHeldTimers(run) {
+  const real = { set: globalThis.setTimeout, clear: globalThis.clearTimeout };
+  const held = new Map();
+  let n = 0;
+  globalThis.setTimeout = (fn) => (held.set(++n, fn), n);
+  globalThis.clearTimeout = (id) => held.delete(id);
+  const fire = () => { for (const [id, fn] of [...held]) { held.delete(id); fn(); } };
+  try { return await run(fire, (p) => Promise.race([p, new Promise((_, no) => real.set(() => no(new Error("still waiting after the time limit")), 500))])); }
+  finally { globalThis.setTimeout = real.set; globalThis.clearTimeout = real.clear; }
+}
+
+// A 400 whose body never arrives, ignoring the abort signal as a stalled stream might.
+const stalledRefusal = (seen) => async (url, init) => { seen.push(init.signal); return { status: 400, ok: false, json: () => new Promise(() => {}) }; };
+
+test("a refusal whose body never arrives: the time limit still ends the send and the form is not left busy", async () => {
+  const { app } = phone();
+  const signals = [];
+  globalThis.fetch = stalledRefusal(signals);
+  page.open({ id: "os-night" });
+  const values = { kind: "route", text: "The turn is wrong.", source: "", website: "" };
+  const realFormData = globalThis.FormData;
+  globalThis.FormData = class { get(k) { return values[k] ?? null; } getAll() { return []; } };
+  const button = { disabled: false };
+  const form = { isConnected: true, querySelector: () => button };
+  try {
+    await withHeldTimers(async (fire, bounded) => {
+      const sending = page.submitFix(form);
+      await new Promise((ok) => setImmediate(ok));
+      assert.equal(page.busy(), true, "busy while it sends");
+      fire();
+      await bounded(sending);
+    });
+  } finally { globalThis.FormData = realFormData; }
+  assert.equal(page.busy(), false, "busy is reset");
+  assert.ok(signals[0]?.aborted, "the request is cancelled");
+  assert.match(app.innerHTML, /The report could not be accepted/, "a 4xx with no readable body is a plain refusal");
+});
+
+test("a queued send whose refusal body never arrives ends at the time limit", async () => {
+  const { store } = phone({ saved: [{ event: "os-night", kind: "route", text: "x", source: "" }] });
+  globalThis.fetch = stalledRefusal([]);
+  await withHeldTimers(async (fire, bounded) => {
+    const sending = page.sendQueued();
+    await new Promise((ok) => setImmediate(ok));
+    fire();
+    await bounded(sending);
+  });
+  assert.equal(store.get("t-unsent"), "[]", "refused, so it leaves the queue");
 });
 
 test("no unsent bar, and nothing sent, while the form is off", async () => {

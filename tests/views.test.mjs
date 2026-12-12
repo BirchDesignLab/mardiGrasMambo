@@ -7,11 +7,12 @@ import {
 } from "../lib/views.mjs";
 import { fixView, unsentBarView } from "../lib/live-views.mjs";
 import { CALLS, privacyLine } from "../lib/wire.mjs";
-import { makeOn } from "../lib/flags.mjs";
+import { makeOn, readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { run, series } from "./fixtures/build.mjs";
 
 const EM = String.fromCharCode(0x2014);
 const config = JSON.parse(readFileSync(new URL("../data/edition.json", import.meta.url), "utf8"));
+const flagNames = readFlagList(JSON.parse(readFileSync(new URL("../data/flags.json", import.meta.url), "utf8")));
 
 // One written run per season.
 const written = (seasons) => Object.fromEntries(Object.entries(seasons).map(([s, r]) => [s, { runs: [run(r)] }]));
@@ -237,18 +238,30 @@ test("pageTitle", () => {
   assert.equal(pageTitle({ view: "parade", id: "zz" }, null, config), "Mardi Gras Mambo");
 });
 
+// A claim that the page follows anyone live; "live" alone is allowed only in the privacy line's own "show live reports".
+const LIVE_CLAIM = /\blive[ -]?(track|position|location|map)|\btrack\w*\b[^.]{0,30}\blive\b|\breal[ -]?time\b/i;
+const withoutReadClause = (o) => o.replace(/\bshow live reports\b/gi, "");
+
+test("the live-claim pattern catches claims of tracking", () => {
+  for (const bad of ["Live tracking of every float", "The page tracks you live.", "your live position", "Floats tracked live", "real-time location"]) assert.match(bad, LIVE_CLAIM, bad);
+  assert.doesNotMatch(privacyLine({ flags: resolveFlags(flagNames, "all"), botCheck: true }), LIVE_CLAIM);
+});
+
 test("no em dash and no claim of live tracking in any output", () => {
   const row = byId("c");
+  const about = (mode) => aboutView({ config, build: { built: "x" }, counts: { total: 1, confirmed: 1, expected: 0 }, privacy: privacyLine({ flags: resolveFlags(flagNames, mode) }) });
   const outs = [
     list(), list({ rows: [] }),
     paradeView({ row, routeInfo: routeInfo(row, feature, 2027), config, spot: { lat: 1, lon: 2 }, reports: true }),
     paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config, spot: null }),
-    aboutView({ config, build: { built: "x" }, counts: { total: 1, confirmed: 1, expected: 0 } }),
+    about("all"), about("none"),
     notFoundView(),
   ];
+  assert.match(about("all"), /Your position never leaves your phone/, "the About page carries the real line");
   for (const o of outs) {
     assert.ok(!o.includes(EM));
-    assert.doesNotMatch(o, /\blive\b/i);
+    assert.doesNotMatch(o, LIVE_CLAIM);
+    assert.doesNotMatch(withoutReadClause(o), /\blive\b/i);
   }
 });
 
@@ -432,11 +445,28 @@ test("fixView: the bot check slot only with a site key", () => {
   assert.match(h, /What is sent: the parade, the kind of mistake, your words, your link and a one-time token from the bot check\./);
 });
 
+const sentLine = (over) => /What is sent: ([^.]*)\./.exec(fix(over))[1];
+const keyed = { config: { ...fixCfg, turnstileSiteKey: "k" } };
+
 test("fixView: what is sent is the wire's own words for the correction call", () => {
   const words = Object.values(CALLS.report.body).filter((f) => f.words && !f.when).map((f) => f.words);
-  const line = /What is sent: ([^.]*)\./.exec(fix())[1];
-  for (const w of words) assert.ok(line.includes(w), w);
-  for (const form of ["krewe-card", "open-place"]) assert.ok(fix({ form }).includes(`What is sent: ${line}.`), form);
+  for (const w of words) assert.ok(sentLine().includes(w), w);
+});
+
+test("fixView: the correction form's line is the privacy line's correction clause, with and without a bot check", () => {
+  for (const botCheck of [false, true]) {
+    const clause = /A correction sends ([^.]*)\./.exec(privacyLine({ flags: { reports: true }, botCheck }))[1];
+    assert.equal(sentLine(botCheck ? keyed : {}), esc(clause), `bot check ${botCheck}`);
+  }
+});
+
+test("fixView: a krewe card or a business says what its own body carries, not a kind of mistake", () => {
+  assert.equal(sentLine({ form: "krewe-card" }), esc("the parade, that it is a krewe's card, your answers and your link"));
+  assert.equal(sentLine({ form: "open-place" }), esc("the parade, that it is a business open on parade day, your answers and your link"));
+  for (const form of ["krewe-card", "open-place"]) {
+    assert.doesNotMatch(sentLine({ form }), /mistake|your words/, form);
+    assert.match(sentLine({ form, ...keyed }), /, your link and a one-time token from the bot check$/, form);
+  }
 });
 
 test("fixView: draft refills and is escaped; errors sit by their field", () => {

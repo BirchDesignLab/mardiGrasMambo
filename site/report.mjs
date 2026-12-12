@@ -3,7 +3,7 @@
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, queueFrom, SUBMIT_FIELDS } from "./lib/report.mjs";
 import { fixHash } from "./lib/links.mjs";
 import { fixView, unsentBarView } from "./lib/live-views.mjs";
-import { callLive, liveBase } from "./lib/sightings.mjs";
+import { liveBase } from "./lib/sightings.mjs";
 import { pack } from "./lib/wire.mjs";
 
 const CHECK_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js";
@@ -78,17 +78,22 @@ export function discardQueued() {
 // Only the wire's declared fields go out; an empty link or trap and a missing token are left off.
 export const reportBody = (r) => pack("report", { event: r.event, kind: r.kind, text: r.text, source: r.source, trap: r.trapped ? "1" : "", token: r.token });
 
-// "sent", "busy", "refused", "check" or "saved" (no signal, a timeout or a 5xx).
+// "sent", "busy", "refused", "check" or "saved" (no signal, a timeout or a 5xx). The time limit
+// covers the refusal's body too, so a stalled body cannot leave the form busy.
 async function postReport(r) {
-  const init = { method: "POST", headers: { "content-type": "application/json" }, body: reportBody(r) };
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), SEND_LIMIT_MS);
+  const late = new Promise((_, no) => stop.signal.addEventListener("abort", no, { once: true }));
+  late.catch(() => {});
+  const init = { method: "POST", headers: { "content-type": "application/json" }, body: reportBody(r), signal: stop.signal };
   try {
-    const res = await callLive(`${liveBase(state.config.live)}/v1/report`, init, fetch, SEND_LIMIT_MS);
+    const res = await Promise.race([fetch(`${liveBase(state.config.live)}/v1/report`, init), late]);
     let error = "";
     if (res.status >= 400 && res.status < 500 && res.status !== 429) {
-      try { error = (await res.json()).error; } catch { /* no body: a plain refusal */ }
+      try { error = (await Promise.race([res.json(), late])).error; } catch { /* no body in time: a plain refusal */ }
     }
     return sendOutcome({ status: res.status, error });
-  } catch { return sendOutcome({ status: 0 }); }
+  } catch { return sendOutcome({ status: 0 }); } finally { clearTimeout(timer); }
 }
 
 function fixHtml() {
@@ -177,8 +182,8 @@ export async function submitFix(form) {
   const mine = fixUi;
   mine.busy = true;
   form.querySelector("button[type='submit']").disabled = true;
-  const result = await postReport(report);
-  mine.busy = false;
+  let result;
+  try { result = await postReport(report); } finally { mine.busy = false; }
   mine.status = result;
   if (result === "sent") { mine.draft = {}; dropQueued(report); }
   else if ((result === "busy" || result === "saved") && !queueReport(report)) mine.status = "unsaved";
