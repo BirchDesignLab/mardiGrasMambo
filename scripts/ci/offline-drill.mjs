@@ -346,13 +346,17 @@ await scenario("A failed install", async (say, state) => {
   const noneWaiting = await state.tab.eval(`${REG}.then((reg) => Boolean(reg) && !reg.waiting)`);
   say("B's install failed whole", gone && noneWaiting, `${broken} answered 500: B's worker ${gone ? "redundant" : "not redundant in 60 s"}, ${noneWaiting ? "none waiting" : "one waiting"}`);
 
+  // The stored home region, read before the kill and after the reopen: the list needs it.
+  const homeOf = (t) => t.eval(`(() => { try { return localStorage.getItem(${JSON.stringify(pick.prefix + "region")}); } catch { return "blocked"; } })()`).catch(() => "no answer");
+  const homeBefore = await homeOf(state.tab);
   await coldStart(state);
   const tab = state.tab;
   const listed = await tab.waitFor(LIST_READY, 20000);
   const version = await activeVersion(tab);
-  // What the page shows instead, when the list is missing: the address, the picker, the stored home, control.
-  const seen = listed ? "" : await tab.eval(`JSON.stringify({ at: location.hash, picker: !!document.querySelector('a.region-pick'), home: (() => { try { return localStorage.getItem(${JSON.stringify(pick.prefix + "region")}); } catch { return "blocked"; } })(), controlled: !!navigator.serviceWorker.controller, text: document.body.innerText.slice(0, 160) })`).catch((e) => `page did not answer: ${e.message}`);
-  say("A still works after the kill", listed && version === a.build.version, `list ${listed ? "shown" : "not shown"}, active version ${version}, A is ${a.build.version}${seen ? `; page: ${seen}` : ""}`);
+  const homeAfter = await homeOf(tab);
+  // What the page shows instead, when the list is missing: the address, the picker, control.
+  const seen = listed ? "" : await tab.eval(`JSON.stringify({ at: location.hash, picker: !!document.querySelector('a.region-pick'), controlled: !!navigator.serviceWorker.controller, text: document.body.innerText.slice(0, 160) })`).catch((e) => `page did not answer: ${e.message}`);
+  say("A still works after the kill", listed && version === a.build.version, `list ${listed ? "shown" : "not shown"}, active version ${version}, A is ${a.build.version}, home before the kill ${homeBefore}, after ${homeAfter}${seen ? `; page: ${seen}` : ""}`);
   await tab.eval(`location.hash = ${JSON.stringify(paradeHash(pick.series))}`);
   const opened = await tab.waitFor(PARADE_H1, 10000);
   say("Parade page, offline", opened && opened !== b.tweak?.name, opened || "did not open");

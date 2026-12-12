@@ -131,12 +131,16 @@ export async function launch({ profile: given } = {}) {
   async function close({ keepProfile = false } = {}) {
     const exited = proc.exitCode !== null || proc.signalCode !== null ? Promise.resolve() : new Promise((r) => proc.once("exit", r));
     try { await send("Browser.close"); } catch { /* already gone */ }
-    proc.kill();
     if (keepProfile) {
-      await Promise.race([exited, sleep(15000)]);
+      // A kept profile is reopened: let the browser finish writing it (local storage is written
+      // late, on shutdown) before anything is killed. Killed only if it hangs.
+      const done = await Promise.race([exited.then(() => true), sleep(15000).then(() => false)]);
+      if (!done) proc.kill();
+      await Promise.race([exited, sleep(5000)]);
       await sleep(1000); // its helper processes go after it
       return;
     }
+    proc.kill();
     await sleep(300);
     try { rmSync(profile, { recursive: true, force: true }); } catch { /* Windows can hold it a moment; it is in the temp folder */ }
   }
