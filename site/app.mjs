@@ -96,6 +96,28 @@ async function loadRegion(id) {
   armStatus();
 }
 
+// The picker: every place, what this phone holds for it, and one tap to save it for no signal.
+function regionsHtml() {
+  return regionsView({ regions: pickable(state.regions), current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, index: state.index, built: state.build.built, timeZone: state.config.timeZone });
+}
+
+// The bar under the header names the region showing and opens the picker in one tap; it is shown on
+// every screen that depends on a region, and only where there is another region to switch to.
+function showRegionBar(id) {
+  const bar = document.querySelector("[data-region-bar]");
+  if (!bar) return;
+  const region = id && pickable(state.regions).length > 1 ? regionById(state.regions, id) : null;
+  bar.hidden = !region;
+  if (!region) return;
+  const name = document.createElement("strong");
+  name.textContent = region.name;
+  const change = document.createElement("span");
+  change.className = "change";
+  change.textContent = "Change";
+  bar.replaceChildren("Showing ", name, " ", change);
+  bar.setAttribute("aria-label", `Showing ${region.name}. Change region.`);
+}
+
 // A pick (in the picker, or "Keep it on this phone") makes the place home and saves its data.
 function pickRegion(id) {
   save(REGION_KEY, id);
@@ -170,7 +192,7 @@ function listHtml(filtersOpen = false) {
   const all = shownRows();
   const rows = filterRows(all, state.filters);
   const region = regionById(state.regions, state.region);
-  const regionLine = state.on("offline-ui") && state.via === "link" && region ? linkRegionLine({ region, home: regionById(pickable(state.regions), readSaved(REGION_KEY)) }) : "";
+  const regionLine = state.via === "link" && region ? linkRegionLine({ region, home: regionById(pickable(state.regions), readSaved(REGION_KEY)) }) : "";
   return listView({ regionLine, rows, all, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.season, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1, notRolling: state.notRolling, stale: staleLine(newestChecked(state.data.events, state.season), state.today) });
 }
 
@@ -207,7 +229,13 @@ function startMap(pack, feature, spot, turn, closures, sightings, parking, car) 
     if (turn !== renderCount || !block.isConnected) return;
     const p = document.createElement("p");
     p.className = "map-note";
-    p.textContent = MAP_FAILED;
+    p.textContent = `${MAP_FAILED} `;
+    if (!offline.saved.includes(`map:${pack.group}`)) {
+      const more = document.createElement("a");
+      more.href = "#/regions";
+      more.textContent = "Save this region for the map";
+      p.append(more);
+    }
     block.replaceChildren(p);
     dropRingsNotes(); // no map, so no rings to explain
     dropBoxedNotes(); // no map to mark the streets on
@@ -274,7 +302,8 @@ function render() {
     live.unmount();
     current = null;
     readyScope = null;
-    app.innerHTML = regionsView({ regions: pickable(state.regions), current: state.region, config: state.config, saved: state.on("offline-ui") ? offline.saved : [] });
+    app.innerHTML = regionsHtml();
+    showRegionBar(null);
     markTab(null);
     document.title = state.config.name;
     const h = app.querySelector("h1") ?? app;
@@ -283,6 +312,7 @@ function render() {
     return;
   }
   const turn = ++renderCount;
+  showRegionBar(regionFree ? null : state.region);
   mapHandle?.destroy();
   mapHandle = null;
   stopParked();
@@ -706,6 +736,11 @@ function offlineChanged(o, what) {
     barFor = o.waiting.version;
     notices.querySelector("[data-update-bar]")?.remove();
     addNotice(`<div data-update-bar>${updateBarView({ built: o.waiting.built, timeZone: state.config.timeZone })}</div>`);
+  }
+  if (parseHash(location.hash).view === "regions" && what !== "progress" && what !== "verified") {
+    const was = document.activeElement?.dataset?.region;
+    app.innerHTML = regionsHtml();
+    if (was) app.querySelector(`[data-region="${was}"]`)?.focus();
   }
   if (!state.on("offline-ui")) return;
   if (what === "progress") refreshReadyLine();

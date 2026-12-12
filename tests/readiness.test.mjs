@@ -509,7 +509,7 @@ const app = readFileSync(new URL("../site/app.mjs", import.meta.url), "utf8").re
 test("page glue: every new strip and screen sits behind offline-ui, and the saved address shows the list without it", () => {
   assert.match(app, /parsed\.view === "saved" && !state\.on\("offline-ui"\) \? \{ view: "list" \} : parsed/);
   assert.match(app, /if \(!readyScope \|\| !state\.on\("offline-ui"\)\) return null;/);
-  assert.match(app, /saved: state\.on\("offline-ui"\) \? offline\.saved : \[\]/);
+  assert.match(app, /saved: offline\.saved, saving: offline\.saving/); // the picker shows what is saved with or without the flag (issue 252)
   assert.match(app, /offlineUi: state\.on\("offline-ui"\)/);
   assert.match(app, /if \(!state\.on\("offline-ui"\)\) return;\n  if \(what === "progress"\) refreshReadyLine\(\);/);
 });

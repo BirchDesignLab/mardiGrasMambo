@@ -12,6 +12,8 @@
 //    page, throw bingo, the first-timer card and the About page from what the phone saved. A build
 //    that lists packs saves its region the new way first: pick the Coast on #/regions with a tap,
 //    open a parade that has a map, and wait until the worker's pack-status lists the region.
+//    Region switching: the bar under the header names the region and opens the picker; pick New Orleans
+//    from it, see the list change, switch back, and save the Coast from the picker (its maps too).
 //    The parked page then shows the car and the person on the saved map, a tap moves the car pin
 //    (and "Put the pin back" undoes it), and the parade's own map draws the car.
 //
@@ -288,6 +290,39 @@ try {
         await tap(tab, card, true);
         if (!(await tab.waitFor(LIST_READY, 15000))) how.problems.push("tapping the Coast card did not show its list");
       }
+      // The header names the region; one tap opens the picker; switch to another place and back; save
+      // the Coast from the picker, which saves its route maps as well as its list.
+      const barText = `document.querySelector('[data-region-bar]')?.hidden === false && document.querySelector('[data-region-bar]').textContent`;
+      const other = Object.values(data.regions).find((r) => r.slug !== "coast" && data.events.some((e) => e.region === r.id));
+      if (other) {
+        const bar = await tab.waitFor(`${barText} && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, 8000);
+        if (!bar) how.problems.push("the header did not name the Coast with a way to change it");
+        await tap(tab, "[data-region-bar]", true);
+        const toNola = await tab.waitFor(`!!document.querySelector('a.region-pick[href="${regionHash(other.slug)}"]')`, 8000);
+        if (!toNola) how.problems.push("the bar did not open the picker");
+        await tap(tab, `a.region-pick[href="${regionHash(other.slug)}"]`, true);
+        const switched = await tab.waitFor(`${LIST_READY} && ${barText} && !/Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, 15000);
+        if (!switched) how.problems.push(`switching to ${other.name} from the header did not change the list and the bar`);
+        await tap(tab, "[data-region-bar]", true);
+        await tab.waitFor(`!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`, 8000);
+        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
+        const back = await tab.waitFor(`${LIST_READY} && ${barText} && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, 15000);
+        if (!back) how.problems.push("switching back to the Coast did not change the list and the bar");
+        await save(tab, "region-bar");
+      }
+      await tab.eval(`location.hash = '#/regions'`);
+      const keepBtn = `document.querySelector('button[data-action="save-packs"][data-region="${coastId}"]')`;
+      if (!(await tab.waitFor(`!!${keepBtn}`, 8000))) how.problems.push("the picker offered no save for no signal on the Coast");
+      else {
+        await tap(tab, `button[data-action="save-packs"][data-region="${coastId}"]`, true);
+        const all = await tab.waitFor(`/All saved on this phone/.test([...document.querySelectorAll('.region-list li')].find((li) => li.querySelector('a[href="${regionHash("coast")}"]'))?.textContent ?? '')`, 60000);
+        if (!all) how.problems.push("the picker never said the Coast was all saved after Save for no signal");
+        await save(tab, "regions-saved");
+        const held = (await ask(tab, { type: "pack-status" }, ["status"], 5000))?.saved ?? [];
+        const maps = (build.needs?.[parades[0].id] ?? []).concat(...parades.map((e) => build.needs?.[e.id] ?? [])).filter((id) => id.startsWith("map:"));
+        if (maps.length && !maps.every((id) => held.includes(id))) how.problems.push("Save for no signal did not save every route map of the Coast");
+      }
+      await tab.eval(`location.hash = '#/'`);
       // A parade with a map, when the build has map packs: opening it saves its map.
       const withMap = carParade ?? parades.find((e) => build.needs?.[e.id]?.some((id) => id.startsWith("map:")));
       if (withMap) {
@@ -352,6 +387,8 @@ try {
       steps.push({ label: "Tap the map to move the car pin, then put it back", ok: Boolean(pinned && undone), problems: [!pinned && "a tap on the map did not move the car pin", pinned && !undone && "Put the pin back did not restore the spot"].filter(Boolean) });
       await step("Parade map, with my car", () => tab.eval(`location.hash = ${JSON.stringify(paradeHash(carParade.id))}`), `!!document.querySelector('.map .map-car')`, "offline-parade-car");
     }
+    await step("Region picker, what is saved", () => tab.eval(`location.hash = '#/regions'`), `/All saved on this phone/.test(document.querySelector('.region-list')?.textContent ?? '')`, "offline-regions");
+    await step("Header names the region", () => tab.eval(`location.hash = '#/'`), `document.querySelector('[data-region-bar]')?.hidden === false && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, null);
     await step("A day page", () => tab.eval(`location.hash = ${JSON.stringify(dayHash(busiestDay))}`), `document.querySelector('section.day h1')`, "offline-day");
     await step("Throw bingo", () => tab.eval(`location.hash = '#/bingo'`), `document.querySelector('.bingo-card')`, null);
     await step("First-timer card", () => tab.eval(`location.hash = '#/first-time'`), `document.querySelector('section.first-timer h1')`, "offline-first-time");
