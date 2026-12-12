@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { compareDirs, explain, formatDiff, summaryLine } from "../scripts/ci/equivalence/compare.mjs";
 import { exportRef } from "../scripts/ci/equivalence/export.mjs";
 import { gateWindow, seasonsFor } from "../scripts/ci/equivalence/vocabulary.mjs";
-import { FIXTURE_GOLDEN, checkFixtures, pickAdapter } from "../scripts/ci/equivalence.mjs";
+import { FIXTURE_GOLDEN, FIXTURE_MODEL, checkFixtures, main, pickAdapter } from "../scripts/ci/equivalence.mjs";
 
 const base = join(tmpdir(), `mambo-eq-test-${process.pid}`);
 after(() => rmSync(base, { recursive: true, force: true }));
@@ -189,4 +189,17 @@ test("check-fixtures: the committed golden matches the model adapter, About carr
   const about = readFileSync(join(FIXTURE_GOLDEN, "html", "about", "fx-2026.html"), "utf8");
   assert.doesNotMatch(about, /<p><\/p>/);
   assert.match(about, /Your position never leaves your phone/);
+});
+
+test("snapshot --flags: every flag on differs from every flag off, and two runs with the same flags match", async () => {
+  const snap = async (name, flags) => {
+    const out = join(base, name);
+    const log = console.log;
+    console.log = () => {};
+    try { assert.equal(await main(["snapshot", out, "--model", FIXTURE_MODEL, "--flags", flags]), 0); } finally { console.log = log; }
+    return out;
+  };
+  const [none, all, again] = [await snap("flags-none", "none"), await snap("flags-all", "all"), await snap("flags-all-2", "all")];
+  assert.ok(compareDirs(none, all).length > 0, "a flag changes the output");
+  assert.deepEqual(compareDirs(all, again), []);
 });
