@@ -54,12 +54,53 @@ function setup({ start, visible = () => true, next = () => answer() }) {
 test("one read on open, even hours before the window; then nothing before pollFrom", async () => {
   const { clock, calls, poller } = setup({ start: WIN.pollFrom - 6 * 60 * MIN, next: () => answer({ poll: POLL.closed }) });
   poller.open();
-  await clock.advance(6 * 60 * MIN - 1);
+  await clock.advance(6 * 60 * MIN);
   assert.deepEqual(calls, [WIN.pollFrom - 6 * 60 * MIN], "only the read on open");
-  await clock.advance(1);
-  assert.equal(calls.length, 2, "the first poll is at pollFrom");
-  assert.equal(calls[1], WIN.pollFrom);
+  await clock.advance(2 * MIN);
+  assert.equal(calls.length, 2, "the first poll comes just after pollFrom");
+  assert.ok(calls[1] > WIN.pollFrom + 20000 && calls[1] <= WIN.pollFrom + 90000, "past the 20 second cache life, within a minute and a half");
   poller.stop();
+});
+
+test("a closed answer at the window's start does not stop the night: the server's clock a second behind", async () => {
+  const behind = 1000;
+  let t;
+  const { clock, calls, poller } = setup({
+    start: WIN.pollFrom - 30 * MIN,
+    next: (n) => (t() - behind < WIN.pollFrom ? answer({ poll: POLL.closed }) : answer({ poll: POLL.busy, front: { miles: n / 10, count: 2, age: 0, basis: "crowd" } })),
+  });
+  t = clock.now;
+  poller.open();
+  await clock.advance(3 * 60 * MIN);
+  assert.equal(poller.closed, false);
+  assert.ok(calls.filter((c) => c >= WIN.pollFrom).length >= 100, `still polling: ${calls.length} calls`);
+  assert.ok(clock.pending() > 0);
+  poller.stop();
+});
+
+test("a cached closed answer from before pollFrom is outlasted, and closed answers before any open one only slow the pace", async () => {
+  let t;
+  let closedUntil = WIN.pollFrom + 20000;
+  const { clock, calls, got, poller } = setup({
+    start: WIN.pollFrom - 30 * MIN,
+    next: () => (t() < closedUntil ? answer({ poll: POLL.closed }) : answer({ poll: POLL.busy })),
+  });
+  t = clock.now;
+  poller.open();
+  await clock.advance(30 * MIN + 2 * MIN);
+  assert.equal(calls.length, 2);
+  assert.equal(got[1].answer.poll, POLL.busy, "the first poll is past the cache life and gets the open answer");
+  poller.stop();
+
+  closedUntil = WIN.pollFrom + 30 * MIN;
+  const late = setup({ start: WIN.pollFrom + 10 * MIN, next: () => (late.clock.now() < closedUntil ? answer({ poll: POLL.closed }) : answer({ poll: POLL.busy })) });
+  late.poller.open();
+  await late.clock.advance(21 * MIN);
+  assert.deepEqual(late.calls.map((c) => (c - late.calls[0]) / 1000), [0, 600, 1200], "closed before any open answer: again at the closed pace");
+  assert.equal(late.poller.closed, false);
+  await late.clock.advance(10 * MIN);
+  assert.ok(late.calls.length > 3 && late.clock.pending() > 0, "the open answer at 20 minutes brings back the server's pace");
+  late.poller.stop();
 });
 
 test("inside the window: calls at the server's pace", async () => {
@@ -96,10 +137,27 @@ test("stops on ended or cancelled, and when the server says closed inside the wi
     assert.equal(clock.pending(), 0);
     assert.equal(poller.closed, true);
   }
-  const { clock, calls, poller } = setup({ start: WIN.pollFrom + 10 * MIN, next: () => answer({ poll: POLL.closed }) });
+  const { clock, calls, poller } = setup({ start: WIN.pollFrom + 10 * MIN, next: (n) => answer({ poll: n === 1 ? POLL.busy : POLL.closed }) });
   poller.open();
   await clock.advance(60 * MIN);
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2, "closed after an open answer in this window is final");
+  assert.equal(clock.pending(), 0);
+  assert.equal(poller.closed, true);
+});
+
+test("back on the tab just after pollFrom: the read still waits past the cache life", async () => {
+  let shown = false;
+  const { clock, calls, poller } = setup({ start: WIN.pollFrom - 30 * MIN, visible: () => shown, next: () => answer({ poll: POLL.closed }) });
+  poller.open();
+  await clock.advance(30 * MIN + 5000);
+  shown = true;
+  poller.resume();
+  await clock.advance(1);
+  assert.equal(calls.length, 1, "not at once inside the cache life");
+  await clock.advance(90000);
+  assert.equal(calls.length, 2);
+  assert.ok(calls[1] > WIN.pollFrom + 20000);
+  poller.stop();
 });
 
 test("no polling after the window", async () => {

@@ -335,6 +335,8 @@ test("fetchLive: one GET of /v1/live built by the wire, and a good answer read",
   const st = await fetchLive(LIVE, O, { fetchFn: async () => reply(answer({ status: { state: "delayed", note: "Rain", source: "City", at: new Date(NOW).toISOString() }, rest: "paused", front: null })) });
   assert.equal(st.answer.status.state, "delayed");
   assert.equal(st.answer.rest, "paused");
+  const paused = await fetchLive(LIVE, O, { fetchFn: async () => reply(answer({ rest: "paused", front: null, end: null, parking: null })) });
+  assert.deepEqual(paused.answer, { o: O, status: null, front: null, end: null, parking: [], poll: 90, rest: "paused" }, "paused sends front, end and parking null");
 });
 
 test("fetchLive: a malformed answer is refused with the quiet words", async () => {
