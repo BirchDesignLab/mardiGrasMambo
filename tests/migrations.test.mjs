@@ -173,7 +173,7 @@ test("runCheck fails when a second apply applies something again", () => {
 test("runCheck fails naming a table or index the fresh database lacks", () => {
   const { dir, done } = scratch();
   try {
-    const schema = expectedSchema([readFileSync(join(migrationsDir, "0001_init.sql"), "utf8")]);
+    const schema = expectedSchema(files.map((f) => readFileSync(join(migrationsDir, f), "utf8")));
     delete schema.indexes.notes_received;
     delete schema.tables.note_photos;
     const d1 = fakeD1({ schema });
@@ -211,4 +211,90 @@ test("runCheck turns wrangler output that is not a JSON result list into a FAIL 
       done();
     }
   }
+});
+
+// The SQL itself is run on SQLite, so a syntax slip or a bad copy shows here, not after a deploy.
+let DatabaseSync = null;
+let noSqlite = false;
+try {
+  ({ DatabaseSync } = await import("node:sqlite"));
+} catch {
+  noSqlite = `node:sqlite does not load on Node ${process.versions.node}; the SQL is not run here`;
+  console.log(`skipped: ${noSqlite}`);
+}
+
+const readSql = (f) => readFileSync(join(migrationsDir, f), "utf8");
+const ALL_CAPABILITIES = ["live:post", "live:status", "live:hide", "reports:read", "notes:read", "notes:write", "flags:device", "keys:manage"];
+const NEW_TABLES = ["sighting_reports", "parking_reports", "counts", "statuses", "holds", "reports", "keys"];
+const NEW_INDEXES = [
+  "sighting_reports_o_at", "sighting_reports_at", "parking_reports_o_at", "parking_reports_at",
+  "statuses_region_date", "statuses_region_new_date", "statuses_at", "reports_received",
+];
+const OLD_TABLES = ["sightings", "parking", "admin_keys", "notes", "note_photos"];
+const namesOf = (db, type) => db.prepare("SELECT name FROM sqlite_master WHERE type = ? AND name NOT LIKE 'sqlite_%'").all(type).map((r) => r.name);
+
+function oldShaped() {
+  const db = new DatabaseSync(":memory:");
+  db.exec(readSql("0001_init.sql"));
+  db.exec("INSERT INTO admin_keys (id, hash, name, role, made) VALUES ('k1', 'h1', 'old phone', 'owner', 1000000)");
+  db.exec("INSERT INTO admin_keys (id, hash, name, role, made, revoked) VALUES ('k2', 'h2', 'old tester', 'qa', 2000000, 3000000)");
+  db.exec("INSERT INTO sightings (parade, kind, miles, at) VALUES ('os-night', 'front', 1.5, 5)");
+  db.exec("INSERT INTO notes (id, key_id, kind, at, received, text, fields) VALUES ('n1', 'k1', 'other', 1, 1, 'a note', '{}')");
+  return db;
+}
+
+test("0002 on an empty database adds every new table and index", { skip: noSqlite }, () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec(readSql("0001_init.sql"));
+  db.exec(readSql("0002_live_v1.sql"));
+  const tables = namesOf(db, "table");
+  const indexes = namesOf(db, "index");
+  for (const t of [...NEW_TABLES, ...OLD_TABLES]) assert.ok(tables.includes(t), t);
+  for (const i of NEW_INDEXES) assert.ok(indexes.includes(i), i);
+});
+
+test("0002 over an old-shape database keeps the old tables and rows, and copies the keys with the same id", { skip: noSqlite }, () => {
+  const db = oldShaped();
+  db.exec(readSql("0002_live_v1.sql"));
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sightings").get().n, 1);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM admin_keys").get().n, 2);
+  const owner = db.prepare("SELECT * FROM keys WHERE id = 'k1'").get();
+  assert.equal(owner.hash, "h1");
+  assert.equal(owner.name, "old phone");
+  assert.equal(owner.label, "volunteer");
+  assert.equal(owner.scope, "{}");
+  assert.deepEqual(JSON.parse(owner.capabilities), ALL_CAPABILITIES);
+  assert.equal(owner.made, 1000000);
+  assert.equal(owner.expires, 1000000 + 400 * 86400000);
+  assert.equal(owner.revoked, null);
+  const qa = db.prepare("SELECT * FROM keys WHERE id = 'k2'").get();
+  assert.deepEqual(JSON.parse(qa.capabilities), ["notes:write"]);
+  assert.equal(qa.revoked, 3000000);
+  const joined = db.prepare("SELECT k.name FROM notes n JOIN keys k ON k.id = n.key_id WHERE n.id = 'n1'").get();
+  assert.equal(joined.name, "old phone");
+});
+
+test("the counts upsert answers 1, then 2", { skip: noSqlite }, () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec(readSql("0001_init.sql"));
+  db.exec(readSql("0002_live_v1.sql"));
+  const bump = () => db.prepare("INSERT INTO counts (day, scope, kind, n) VALUES ('2027-01-02', '', 'sighting', 1) ON CONFLICT (day, scope, kind) DO UPDATE SET n = n + 1 RETURNING n").get().n;
+  assert.equal(bump(), 1);
+  assert.equal(bump(), 2);
+});
+
+test("applying 0002 twice changes nothing", { skip: noSqlite }, () => {
+  const db = oldShaped();
+  db.exec(readSql("0002_live_v1.sql"));
+  const dump = () => JSON.stringify([
+    db.prepare("SELECT type, name, sql FROM sqlite_master ORDER BY name").all(),
+    db.prepare("SELECT * FROM keys ORDER BY id").all(),
+  ]);
+  const once = dump();
+  db.exec(readSql("0002_live_v1.sql"));
+  assert.equal(dump(), once);
+});
+
+test("0002 has no BEGIN or COMMIT: D1 runs a file as one unit", () => {
+  assert.doesNotMatch(sql("0002_live_v1.sql"), /\b(BEGIN|COMMIT)\b/i);
 });

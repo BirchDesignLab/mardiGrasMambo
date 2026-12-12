@@ -2,9 +2,15 @@ import { handleReport } from "./handle.mjs";
 import { handleLive } from "./live.mjs";
 import { handleAdmin } from "./admin.mjs";
 import { purgeOld, storeFor } from "./store.mjs";
+import { makeHandler } from "./v1/index.mjs";
+import { d1Store } from "./v1/store.mjs";
 import rules from "./rules.json" with { type: "json" };
 
 const LIVE_PATHS = new Set(["/sighting", "/sightings", "/parking"]);
+
+// The edge cache is read at request time: it exists only inside a running worker.
+const edge = { match: (key) => caches.default.match(key), put: (key, res) => caches.default.put(key, res), delete: (key) => caches.default.delete(key) };
+const v1 = makeHandler({ storeFor: (env) => (env.DB ? d1Store(env.DB) : null), cache: edge, rules, now: Date.now, log: () => {} });
 
 // For scripts, not the page: no Origin needed, nothing about the request comes back.
 async function handleHealth(request, env) {
@@ -23,8 +29,9 @@ async function handleHealth(request, env) {
 
 export default {
   // /report, and / as an alias so a form deployed earlier keeps working, go to the report service.
-  fetch(request, env) {
+  fetch(request, env, ctx) {
     const path = new URL(request.url).pathname.replace(/\/+$/, "");
+    if (path === "/v1" || path.startsWith("/v1/")) return v1(request, env, ctx);
     if (path === "/health") return handleHealth(request, env);
     if (LIVE_PATHS.has(path)) return handleLive(request, env, { store: storeFor(env), rules });
     if (path === "/admin" || path.startsWith("/admin/")) return handleAdmin(request, env, { store: storeFor(env), rules });

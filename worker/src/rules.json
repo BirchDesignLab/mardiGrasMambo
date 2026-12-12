@@ -8,163 +8,472 @@
   },
   "groups": {
     "abita-push-mow": {
-      "lengthMiles": 1.21
+      "lengthMiles": 1.21,
+      "box": {
+        "south": 30.462,
+        "west": -90.053,
+        "north": 30.493,
+        "east": -90.015
+      }
     },
     "biloxi-childrens": {
-      "lengthMiles": 0.46
+      "lengthMiles": 0.46,
+      "box": {
+        "south": 30.382,
+        "west": -88.91,
+        "north": 30.411,
+        "east": -88.871
+      }
     },
     "biloxi-main": {
-      "lengthMiles": 2.05
+      "lengthMiles": 2.05,
+      "box": {
+        "south": 30.379,
+        "west": -88.918,
+        "north": 30.413,
+        "east": -88.869
+      }
     },
     "chalmette-nemesis": {
-      "lengthMiles": 5.47
+      "lengthMiles": 5.47,
+      "box": {
+        "south": 29.924,
+        "west": -90,
+        "north": 29.969,
+        "east": -89.93
+      }
     },
     "covington-mardi-gras-day": {
-      "lengthMiles": 2.85
+      "lengthMiles": 2.85,
+      "box": {
+        "south": 30.456,
+        "west": -90.127,
+        "north": 30.496,
+        "east": -90.078
+      }
     },
     "covington-olympia": {
-      "lengthMiles": 3.56
+      "lengthMiles": 3.56,
+      "box": {
+        "south": 30.456,
+        "west": -90.127,
+        "north": 30.496,
+        "east": -90.078
+      }
     },
     "daphne-main": {
-      "lengthMiles": 1.45
+      "lengthMiles": 1.45,
+      "box": {
+        "south": 30.585,
+        "west": -87.925,
+        "north": 30.632,
+        "east": -87.887
+      }
     },
     "diamondhead": {
-      "lengthMiles": 1.88
+      "lengthMiles": 1.88,
+      "box": {
+        "south": 30.361,
+        "west": -89.395,
+        "north": 30.402,
+        "east": -89.346
+      }
     },
     "gautier": {
-      "lengthMiles": 1.49
+      "lengthMiles": 1.49,
+      "box": {
+        "south": 30.378,
+        "west": -88.675,
+        "north": 30.411,
+        "east": -88.636
+      }
     },
     "gemini": {
-      "lengthMiles": 1.72
+      "lengthMiles": 1.72,
+      "box": {
+        "south": 30.353,
+        "west": -89.111,
+        "north": 30.387,
+        "east": -89.073
+      }
     },
     "gulf-shores": {
-      "lengthMiles": 1.56
+      "lengthMiles": 1.56,
+      "box": {
+        "south": 30.235,
+        "west": -87.706,
+        "north": 30.285,
+        "east": -87.672
+      }
     },
     "jcca": {
-      "lengthMiles": 2.32
+      "lengthMiles": 2.32,
+      "box": {
+        "south": 30.341,
+        "west": -88.573,
+        "north": 30.38,
+        "east": -88.532
+      }
     },
     "jeep-a-gras": {
-      "lengthMiles": 0.32
+      "lengthMiles": 0.32,
+      "box": {
+        "south": 30.333,
+        "west": -89.168,
+        "north": 30.365,
+        "east": -89.133
+      }
     },
     "jefferson-kenner": {
-      "lengthMiles": 4.78
+      "lengthMiles": 4.78,
+      "box": {
+        "south": 30.006,
+        "west": -90.285,
+        "north": 30.052,
+        "east": -90.222
+      }
     },
     "jefferson-metairie": {
-      "lengthMiles": 4.92
+      "lengthMiles": 4.92,
+      "box": {
+        "south": 29.988,
+        "west": -90.202,
+        "north": 30.023,
+        "east": -90.115
+      }
     },
     "krewe-of-kids": {
-      "lengthMiles": 0.69
+      "lengthMiles": 0.69,
+      "box": {
+        "south": 30.316,
+        "west": -89.355,
+        "north": 30.346,
+        "east": -89.318
+      }
     },
     "little-rascals": {
-      "lengthMiles": 0.29
+      "lengthMiles": 0.29,
+      "box": {
+        "south": 30.352,
+        "west": -88.575,
+        "north": 30.381,
+        "east": -88.542
+      }
     },
     "lizana": {
-      "lengthMiles": 9.32
+      "lengthMiles": 9.32,
+      "box": {
+        "south": 30.483,
+        "west": -89.276,
+        "north": 30.554,
+        "east": -89.219
+      }
     },
     "long-beach": {
-      "lengthMiles": 1.17
+      "lengthMiles": 1.17,
+      "box": {
+        "south": 30.331,
+        "west": -89.167,
+        "north": 30.366,
+        "east": -89.127
+      }
     },
     "mobile-route-a": {
-      "lengthMiles": 3.23
+      "lengthMiles": 3.23,
+      "box": {
+        "south": 30.67,
+        "west": -88.072,
+        "north": 30.707,
+        "east": -88.024
+      }
     },
     "mobile-route-b": {
-      "lengthMiles": 5.04
+      "lengthMiles": 5.04,
+      "box": {
+        "south": 30.673,
+        "west": -88.085,
+        "north": 30.715,
+        "east": -88.024
+      }
     },
     "mobile-route-c": {
-      "lengthMiles": 3.07
+      "lengthMiles": 3.07,
+      "box": {
+        "south": 30.672,
+        "west": -88.072,
+        "north": 30.709,
+        "east": -88.025
+      }
     },
     "mobile-route-d": {
-      "lengthMiles": 3.07
+      "lengthMiles": 3.07,
+      "box": {
+        "south": 30.675,
+        "west": -88.085,
+        "north": 30.715,
+        "east": -88.035
+      }
     },
     "mobile-route-e": {
-      "lengthMiles": 3.71
+      "lengthMiles": 3.71,
+      "box": {
+        "south": 30.663,
+        "west": -88.072,
+        "north": 30.707,
+        "east": -88.023
+      }
     },
     "mobile-route-f": {
-      "lengthMiles": 2.61
+      "lengthMiles": 2.61,
+      "box": {
+        "south": 30.672,
+        "west": -88.072,
+        "north": 30.707,
+        "east": -88.024
+      }
     },
     "mobile-route-g": {
-      "lengthMiles": 3.12
+      "lengthMiles": 3.12,
+      "box": {
+        "south": 30.67,
+        "west": -88.072,
+        "north": 30.707,
+        "east": -88.024
+      }
     },
     "mobile-route-h": {
-      "lengthMiles": 3.57
+      "lengthMiles": 3.57,
+      "box": {
+        "south": 30.67,
+        "west": -88.072,
+        "north": 30.707,
+        "east": -88.024
+      }
     },
     "mobile-route-i": {
-      "lengthMiles": 3.14
+      "lengthMiles": 3.14,
+      "box": {
+        "south": 30.67,
+        "west": -88.072,
+        "north": 30.707,
+        "east": -88.024
+      }
     },
     "moss-point-main": {
-      "lengthMiles": 1.66
+      "lengthMiles": 1.66,
+      "box": {
+        "south": 30.376,
+        "west": -88.555,
+        "north": 30.427,
+        "east": -88.519
+      }
     },
     "nereids": {
-      "lengthMiles": 2.45
+      "lengthMiles": 2.45,
+      "box": {
+        "south": 30.286,
+        "west": -89.414,
+        "north": 30.327,
+        "east": -89.343
+      }
     },
     "nola-central-city": {
-      "lengthMiles": 4.24
+      "lengthMiles": 4.24,
+      "box": {
+        "south": 29.92,
+        "west": -90.106,
+        "north": 29.985,
+        "east": -90.053
+      }
     },
     "nola-mid-city": {
-      "lengthMiles": 5.02
+      "lengthMiles": 5.02,
+      "box": {
+        "south": 29.93,
+        "west": -90.118,
+        "north": 29.998,
+        "east": -90.053
+      }
     },
     "nola-uptown-a": {
-      "lengthMiles": 3.75
+      "lengthMiles": 3.75,
+      "box": {
+        "south": 29.907,
+        "west": -90.118,
+        "north": 29.967,
+        "east": -90.05
+      }
     },
     "nola-uptown-b": {
-      "lengthMiles": 4.01
+      "lengthMiles": 4.01,
+      "box": {
+        "south": 29.903,
+        "west": -90.118,
+        "north": 29.967,
+        "east": -90.05
+      }
     },
     "nola-uptown-c": {
-      "lengthMiles": 4.57
+      "lengthMiles": 4.57,
+      "box": {
+        "south": 29.906,
+        "west": -90.131,
+        "north": 29.967,
+        "east": -90.05
+      }
     },
     "nola-uptown-d": {
-      "lengthMiles": 3.68
+      "lengthMiles": 3.68,
+      "box": {
+        "south": 29.913,
+        "west": -90.119,
+        "north": 29.967,
+        "east": -90.05
+      }
     },
     "nola-uptown-e": {
-      "lengthMiles": 5.7
+      "lengthMiles": 5.7,
+      "box": {
+        "south": 29.904,
+        "west": -90.143,
+        "north": 29.967,
+        "east": -90.05
+      }
     },
     "nola-uptown-f": {
-      "lengthMiles": 4.13
+      "lengthMiles": 4.13,
+      "box": {
+        "south": 29.913,
+        "west": -90.12,
+        "north": 29.967,
+        "east": -90.05
+      }
     },
     "nola-uptown-g": {
-      "lengthMiles": 4.49
+      "lengthMiles": 4.49,
+      "box": {
+        "south": 29.913,
+        "west": -90.12,
+        "north": 29.972,
+        "east": -90.053
+      }
     },
     "north-bay": {
-      "lengthMiles": 3.66
+      "lengthMiles": 3.66,
+      "box": {
+        "south": 30.416,
+        "west": -88.916,
+        "north": 30.457,
+        "east": -88.845
+      }
     },
     "os-downtown": {
-      "lengthMiles": 2.07
+      "lengthMiles": 2.07,
+      "box": {
+        "south": 30.397,
+        "west": -88.857,
+        "north": 30.428,
+        "east": -88.794
+      }
     },
     "pawseidon": {
-      "lengthMiles": 0.37
+      "lengthMiles": 0.37,
+      "box": {
+        "south": 30.294,
+        "west": -89.351,
+        "north": 30.323,
+        "east": -89.316
+      }
     },
     "pine-island": {
-      "lengthMiles": 4
+      "lengthMiles": 4,
+      "box": {
+        "south": 30.472,
+        "west": -88.683,
+        "north": 30.516,
+        "east": -88.622
+      }
     },
     "real-people": {
-      "lengthMiles": 2.77
+      "lengthMiles": 2.77,
+      "box": {
+        "south": 30.293,
+        "west": -89.36,
+        "north": 30.327,
+        "east": -89.31
+      }
     },
     "seahorse": {
-      "lengthMiles": 1.8
+      "lengthMiles": 1.8,
+      "box": {
+        "south": 30.294,
+        "west": -89.353,
+        "north": 30.329,
+        "east": -89.308
+      }
     },
     "second-liners": {
-      "lengthMiles": 1.17
+      "lengthMiles": 1.17,
+      "box": {
+        "south": 30.382,
+        "west": -88.907,
+        "north": 30.412,
+        "east": -88.866
+      }
     },
     "second-street": {
-      "lengthMiles": 2.14
+      "lengthMiles": 2.14,
+      "box": {
+        "south": 30.355,
+        "west": -89.105,
+        "north": 30.392,
+        "east": -89.039
+      }
     },
     "slidell-gause": {
-      "lengthMiles": 4.48
+      "lengthMiles": 4.48,
+      "box": {
+        "south": 30.234,
+        "west": -89.81,
+        "north": 30.3,
+        "east": -89.738
+      }
     },
     "slidell-poseidon": {
-      "lengthMiles": 4.6
+      "lengthMiles": 4.6,
+      "box": {
+        "south": 30.233,
+        "west": -89.81,
+        "north": 30.3,
+        "east": -89.738
+      }
     },
     "slidell-selene": {
-      "lengthMiles": 4.3
+      "lengthMiles": 4.3,
+      "box": {
+        "south": 30.234,
+        "west": -89.81,
+        "north": 30.3,
+        "east": -89.741
+      }
     },
     "st-pauls": {
-      "lengthMiles": 2.14
+      "lengthMiles": 2.14,
+      "box": {
+        "south": 30.297,
+        "west": -89.273,
+        "north": 30.332,
+        "east": -89.226
+      }
     }
   },
   "was": {},
   "events": {
     "moss-point-kings": {
       "id": "moss-point-kings",
+      "region": "ms-coast",
+      "organiser": null,
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "nth-weekday",
@@ -180,7 +489,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-01-03"
+              "date": "2026-01-03",
+              "time": "14:00"
             }
           ]
         }
@@ -188,6 +498,9 @@
     },
     "jeep-a-gras": {
       "id": "jeep-a-gras",
+      "region": "ms-coast",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "nth-weekday",
@@ -203,14 +516,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-01-10"
+              "date": "2026-01-10",
+              "time": "18:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-09"
+              "date": "2027-01-09",
+              "time": null
             }
           ]
         }
@@ -218,6 +533,9 @@
     },
     "os-elks": {
       "id": "os-elks",
+      "region": "ms-coast",
+      "organiser": "ocean-springs-elks-lodge",
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -231,14 +549,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-01-31"
+              "date": "2026-01-31",
+              "time": "13:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-23"
+              "date": "2027-01-23",
+              "time": null
             }
           ]
         }
@@ -246,6 +566,9 @@
     },
     "krewe-unique": {
       "id": "krewe-unique",
+      "region": "ms-coast",
+      "organiser": "krewe-unique",
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -259,14 +582,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-01-31"
+              "date": "2026-01-31",
+              "time": "13:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-23"
+              "date": "2027-01-23",
+              "time": null
             }
           ]
         }
@@ -274,6 +599,9 @@
     },
     "shoe-be-boozie": {
       "id": "shoe-be-boozie",
+      "region": "ms-coast",
+      "organiser": "krewe-of-shoe-be-boozie",
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -287,14 +615,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "15:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-23"
+              "date": "2027-01-23",
+              "time": "14:00"
             }
           ]
         }
@@ -302,6 +632,9 @@
     },
     "barkloxi": {
       "id": "barkloxi",
+      "region": "ms-coast",
+      "organiser": null,
+      "usualTime": "11:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -315,7 +648,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-01"
+              "date": "2026-02-01",
+              "time": "11:00"
             }
           ]
         }
@@ -323,6 +657,9 @@
     },
     "lizana": {
       "id": "lizana",
+      "region": "ms-coast",
+      "organiser": "lizana-carnival-association",
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -336,7 +673,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-01"
+              "date": "2026-02-01",
+              "time": "13:00"
             }
           ]
         }
@@ -344,6 +682,9 @@
     },
     "biloxi-childrens": {
       "id": "biloxi-childrens",
+      "region": "ms-coast",
+      "organiser": "city-of-biloxi",
+      "usualTime": "10:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -357,7 +698,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "10:00"
             }
           ]
         }
@@ -365,6 +707,9 @@
     },
     "long-beach": {
       "id": "long-beach",
+      "region": "ms-coast",
+      "organiser": "carnival-association-of-long-beach",
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -378,14 +723,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "18:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": null
             }
           ]
         }
@@ -393,6 +740,9 @@
     },
     "little-rascals": {
       "id": "little-rascals",
+      "region": "ms-coast",
+      "organiser": "city-of-pascagoula",
+      "usualTime": "10:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -406,7 +756,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "10:30"
             }
           ]
         }
@@ -414,6 +765,9 @@
     },
     "gautier": {
       "id": "gautier",
+      "region": "ms-coast",
+      "organiser": "gautier-mens-club",
+      "usualTime": "19:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -427,7 +781,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "19:00"
             }
           ]
         }
@@ -435,6 +790,9 @@
     },
     "pine-island": {
       "id": "pine-island",
+      "region": "ms-coast",
+      "organiser": "mystic-krewe-of-pine-island",
+      "usualTime": "13:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -448,7 +806,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "13:30"
             }
           ]
         }
@@ -456,6 +815,9 @@
     },
     "nereids": {
       "id": "nereids",
+      "region": "ms-coast",
+      "organiser": "krewe-of-nereids",
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -469,14 +831,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-08"
+              "date": "2026-02-08",
+              "time": "12:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-31"
+              "date": "2027-01-31",
+              "time": null
             }
           ]
         }
@@ -484,6 +848,9 @@
     },
     "krewe-of-kids": {
       "id": "krewe-of-kids",
+      "region": "ms-coast",
+      "organiser": "krewe-of-kids",
+      "usualTime": null,
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -497,7 +864,8 @@
         "2025": {
           "runs": [
             {
-              "date": "2025-02-22"
+              "date": "2025-02-22",
+              "time": null
             }
           ]
         }
@@ -505,6 +873,9 @@
     },
     "os-night": {
       "id": "os-night",
+      "region": "ms-coast",
+      "organiser": "ocean-springs-carnival-association",
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -518,14 +889,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-13"
+              "date": "2026-02-13",
+              "time": "18:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-05"
+              "date": "2027-02-05",
+              "time": "18:00"
             }
           ]
         }
@@ -533,6 +906,9 @@
     },
     "second-liners": {
       "id": "second-liners",
+      "region": "ms-coast",
+      "organiser": "second-liners-mardi-gras-club",
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -546,14 +922,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "12:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": "12:00"
             }
           ]
         }
@@ -561,6 +939,9 @@
     },
     "neptune": {
       "id": "neptune",
+      "region": "ms-coast",
+      "organiser": "krewe-of-neptune",
+      "usualTime": "17:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -574,14 +955,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "17:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": null
             }
           ]
         }
@@ -589,6 +972,9 @@
     },
     "gemini": {
       "id": "gemini",
+      "region": "ms-coast",
+      "organiser": "krewe-of-gemini",
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -602,14 +988,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "14:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": "14:00"
             }
           ]
         }
@@ -617,6 +1005,9 @@
     },
     "jcca": {
       "id": "jcca",
+      "region": "ms-coast",
+      "organiser": "jackson-county-carnival-association",
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -630,7 +1021,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "12:00"
             }
           ]
         }
@@ -638,6 +1030,9 @@
     },
     "diamondhead": {
       "id": "diamondhead",
+      "region": "ms-coast",
+      "organiser": "krewe-of-diamondhead",
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -651,14 +1046,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "12:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": "12:00"
             }
           ]
         }
@@ -666,6 +1063,9 @@
     },
     "second-street": {
       "id": "second-street",
+      "region": "ms-coast",
+      "organiser": "second-street-social-club",
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -679,7 +1079,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-15"
+              "date": "2026-02-15",
+              "time": "13:00"
             }
           ]
         }
@@ -687,6 +1088,9 @@
     },
     "st-pauls": {
       "id": "st-pauls",
+      "region": "ms-coast",
+      "organiser": "st-pauls-carnival-association",
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -700,14 +1104,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-15"
+              "date": "2026-02-15",
+              "time": "12:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-07"
+              "date": "2027-02-07",
+              "time": null
             }
           ]
         }
@@ -715,6 +1121,9 @@
     },
     "north-bay": {
       "id": "north-bay",
+      "region": "ms-coast",
+      "organiser": "north-bay-area-mardi-gras-association",
+      "usualTime": "13:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -728,7 +1137,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-15"
+              "date": "2026-02-15",
+              "time": "13:30"
             }
           ]
         }
@@ -736,6 +1146,9 @@
     },
     "seahorse": {
       "id": "seahorse",
+      "region": "ms-coast",
+      "organiser": "mystic-krewe-of-the-seahorse",
+      "usualTime": "17:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -749,14 +1162,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-16"
+              "date": "2026-02-16",
+              "time": "17:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-08"
+              "date": "2027-02-08",
+              "time": null
             }
           ]
         }
@@ -764,6 +1179,9 @@
     },
     "gcca": {
       "id": "gcca",
+      "region": "ms-coast",
+      "organiser": "gulf-coast-carnival-association",
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -777,14 +1195,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": "13:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": "13:00"
             }
           ]
         }
@@ -792,6 +1212,9 @@
     },
     "real-people": {
       "id": "real-people",
+      "region": "ms-coast",
+      "organiser": "krewe-of-real-people",
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -805,14 +1228,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": "13:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": null
             }
           ]
         }
@@ -820,6 +1245,9 @@
     },
     "pawseidon": {
       "id": "pawseidon",
+      "region": "ms-coast",
+      "organiser": "krewe-of-pawseidon",
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -833,14 +1261,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-22"
+              "date": "2026-02-22",
+              "time": "14:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-14"
+              "date": "2027-02-14",
+              "time": null
             }
           ]
         }
@@ -848,6 +1278,9 @@
     },
     "societe-des-champs-elysee": {
       "id": "societe-des-champs-elysee",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "19:30",
       "calendar": "carnival",
       "slot": {
         "type": "date",
@@ -862,7 +1295,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-06"
+              "date": "2027-01-06",
+              "time": null
             }
           ]
         }
@@ -870,6 +1304,9 @@
     },
     "krewe-of-joan-of-arc": {
       "id": "krewe-of-joan-of-arc",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "19:30",
       "calendar": "carnival",
       "slot": {
         "type": "date",
@@ -884,7 +1321,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-06"
+              "date": "2027-01-06",
+              "time": null
             }
           ]
         }
@@ -892,6 +1330,9 @@
     },
     "phunny-phorty-phellows": {
       "id": "phunny-phorty-phellows",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "19:00",
       "calendar": "carnival",
       "slot": {
         "type": "date",
@@ -906,7 +1347,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-06"
+              "date": "2027-01-06",
+              "time": null
             }
           ]
         }
@@ -914,6 +1356,9 @@
     },
     "funky-uptown-krewe": {
       "id": "funky-uptown-krewe",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "19:00",
       "calendar": "carnival",
       "slot": {
         "type": "date",
@@ -928,7 +1373,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-06"
+              "date": "2027-01-06",
+              "time": null
             }
           ]
         }
@@ -936,6 +1382,9 @@
     },
     "fools-of-misrule": {
       "id": "fools-of-misrule",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "nth-weekday",
@@ -951,7 +1400,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-01-10"
+              "date": "2026-01-10",
+              "time": "18:00"
             }
           ]
         }
@@ -959,6 +1409,9 @@
     },
     "mande-kings-day": {
       "id": "mande-kings-day",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "15:00",
       "calendar": "carnival",
       "slot": {
         "type": "nth-weekday",
@@ -974,7 +1427,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-01-10"
+              "date": "2026-01-10",
+              "time": "15:00"
             }
           ]
         }
@@ -982,6 +1436,9 @@
     },
     "krewe-mosaique": {
       "id": "krewe-mosaique",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -995,7 +1452,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-09"
+              "date": "2027-01-09",
+              "time": null
             }
           ]
         }
@@ -1003,6 +1461,9 @@
     },
     "krewe-of-chewbacchus": {
       "id": "krewe-of-chewbacchus",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "19:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1016,7 +1477,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-16"
+              "date": "2027-01-16",
+              "time": null
             }
           ]
         }
@@ -1024,6 +1486,9 @@
     },
     "krewe-boheme": {
       "id": "krewe-boheme",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "19:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1037,7 +1502,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-22"
+              "date": "2027-01-22",
+              "time": null
             }
           ]
         }
@@ -1045,6 +1511,9 @@
     },
     "krewe-of-titans": {
       "id": "krewe-of-titans",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1058,7 +1527,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-01-30"
+              "date": "2026-01-30",
+              "time": "18:30"
             }
           ]
         }
@@ -1066,6 +1536,9 @@
     },
     "krewe-du-vieux": {
       "id": "krewe-du-vieux",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1079,7 +1552,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-23"
+              "date": "2027-01-23",
+              "time": null
             }
           ]
         }
@@ -1087,6 +1561,9 @@
     },
     "krewedelusion": {
       "id": "krewedelusion",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": null,
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1100,7 +1577,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-23"
+              "date": "2027-01-23",
+              "time": null
             }
           ]
         }
@@ -1108,6 +1586,9 @@
     },
     "krewe-of-poseidon": {
       "id": "krewe-of-poseidon",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1121,7 +1602,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-01-31"
+              "date": "2026-01-31",
+              "time": "18:00"
             }
           ]
         }
@@ -1129,6 +1611,9 @@
     },
     "krewe-of-little-rascals": {
       "id": "krewe-of-little-rascals",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1142,6 +1627,9 @@
     },
     "krewe-of-antheia": {
       "id": "krewe-of-antheia",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1155,7 +1643,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-01"
+              "date": "2026-02-01",
+              "time": "13:00"
             }
           ]
         }
@@ -1163,6 +1652,9 @@
     },
     "tit-rex": {
       "id": "tit-rex",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "16:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1176,7 +1668,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-24"
+              "date": "2027-01-24",
+              "time": null
             }
           ]
         }
@@ -1184,6 +1677,9 @@
     },
     "pearl-river-lions": {
       "id": "pearl-river-lions",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1197,7 +1693,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-01"
+              "date": "2026-02-01",
+              "time": "13:00"
             }
           ]
         }
@@ -1205,6 +1702,9 @@
     },
     "krewe-of-nefertiti": {
       "id": "krewe-of-nefertiti",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1218,7 +1718,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-24"
+              "date": "2027-01-24",
+              "time": null
             }
           ]
         }
@@ -1226,6 +1727,9 @@
     },
     "krewe-of-cork": {
       "id": "krewe-of-cork",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "15:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1239,7 +1743,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-29"
+              "date": "2027-01-29",
+              "time": null
             }
           ]
         }
@@ -1247,6 +1752,9 @@
     },
     "krewe-of-excalibur": {
       "id": "krewe-of-excalibur",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1260,6 +1768,9 @@
     },
     "krewe-of-oshun": {
       "id": "krewe-of-oshun",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "17:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1273,14 +1784,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-06"
+              "date": "2026-02-06",
+              "time": "17:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-29"
+              "date": "2027-01-29",
+              "time": null
             }
           ]
         }
@@ -1288,6 +1801,9 @@
     },
     "krewe-of-cleopatra": {
       "id": "krewe-of-cleopatra",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1301,14 +1817,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-06"
+              "date": "2026-02-06",
+              "time": "18:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-29"
+              "date": "2027-01-29",
+              "time": null
             }
           ]
         }
@@ -1316,6 +1834,9 @@
     },
     "krewe-of-eve": {
       "id": "krewe-of-eve",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "19:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1329,7 +1850,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-06"
+              "date": "2026-02-06",
+              "time": "19:00"
             }
           ]
         }
@@ -1337,6 +1859,9 @@
     },
     "magical-krewe-of-mad-hatters": {
       "id": "magical-krewe-of-mad-hatters",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "17:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1350,6 +1875,9 @@
     },
     "krewe-of-pontchartrain": {
       "id": "krewe-of-pontchartrain",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "11:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1363,14 +1891,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "11:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": null
             }
           ]
         }
@@ -1378,6 +1908,9 @@
     },
     "legion-of-mars": {
       "id": "legion-of-mars",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "11:45",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1391,14 +1924,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "11:45"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": null
             }
           ]
         }
@@ -1406,6 +1941,9 @@
     },
     "krewe-of-choctaw": {
       "id": "krewe-of-choctaw",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1419,14 +1957,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "12:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": null
             }
           ]
         }
@@ -1434,6 +1974,9 @@
     },
     "krewe-of-freret": {
       "id": "krewe-of-freret",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "12:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1447,14 +1990,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "12:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": null
             }
           ]
         }
@@ -1462,6 +2007,9 @@
     },
     "sparta-society": {
       "id": "sparta-society",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "17:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1475,14 +2023,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "17:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": null
             }
           ]
         }
@@ -1490,6 +2040,9 @@
     },
     "krewe-of-pygmalion": {
       "id": "krewe-of-pygmalion",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:15",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1503,14 +2056,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": null
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": null
             }
           ]
         }
@@ -1518,6 +2073,9 @@
     },
     "krewe-of-bilge": {
       "id": "krewe-of-bilge",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1531,7 +2089,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-01-31"
+              "date": "2026-01-31",
+              "time": "12:00"
             }
           ]
         }
@@ -1539,6 +2098,9 @@
     },
     "krewe-of-mona-lisa-and-moonpie": {
       "id": "krewe-of-mona-lisa-and-moonpie",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "19:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1552,7 +2114,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "19:00"
             }
           ]
         }
@@ -1560,6 +2123,9 @@
     },
     "krewe-of-tchefuncte": {
       "id": "krewe-of-tchefuncte",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1573,7 +2139,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "12:00"
             }
           ]
         }
@@ -1581,6 +2148,9 @@
     },
     "krewe-of-olympia": {
       "id": "krewe-of-olympia",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1594,7 +2164,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "18:00"
             }
           ]
         }
@@ -1602,6 +2173,9 @@
     },
     "knights-of-nemesis": {
       "id": "knights-of-nemesis",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1615,7 +2189,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "13:00"
             }
           ]
         }
@@ -1623,6 +2198,9 @@
     },
     "krewe-of-barkus": {
       "id": "krewe-of-barkus",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1636,7 +2214,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-31"
+              "date": "2027-01-31",
+              "time": null
             }
           ]
         }
@@ -1644,6 +2223,9 @@
     },
     "mystic-krewe-of-femme-fatale": {
       "id": "mystic-krewe-of-femme-fatale",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "11:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1657,14 +2239,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-08"
+              "date": "2026-02-08",
+              "time": "11:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-31"
+              "date": "2027-01-31",
+              "time": null
             }
           ]
         }
@@ -1672,6 +2256,9 @@
     },
     "krewe-of-carrollton": {
       "id": "krewe-of-carrollton",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "12:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1685,14 +2272,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-08"
+              "date": "2026-02-08",
+              "time": "12:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-31"
+              "date": "2027-01-31",
+              "time": null
             }
           ]
         }
@@ -1700,6 +2289,9 @@
     },
     "krewe-of-king-arthur": {
       "id": "krewe-of-king-arthur",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "13:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1713,14 +2305,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-08"
+              "date": "2026-02-08",
+              "time": "13:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-01-31"
+              "date": "2027-01-31",
+              "time": null
             }
           ]
         }
@@ -1728,6 +2322,9 @@
     },
     "krewe-of-dionysus": {
       "id": "krewe-of-dionysus",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1741,7 +2338,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-08"
+              "date": "2026-02-08",
+              "time": "13:00"
             }
           ]
         }
@@ -1749,6 +2347,9 @@
     },
     "krewe-of-push-mow": {
       "id": "krewe-of-push-mow",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "12:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1762,7 +2363,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "12:30"
             }
           ]
         }
@@ -1770,6 +2372,9 @@
     },
     "krewe-of-symphony": {
       "id": "krewe-of-symphony",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1783,6 +2388,9 @@
     },
     "krewe-of-druids": {
       "id": "krewe-of-druids",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:15",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1796,14 +2404,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-11"
+              "date": "2026-02-11",
+              "time": "18:15"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-03"
+              "date": "2027-02-03",
+              "time": null
             }
           ]
         }
@@ -1811,6 +2421,9 @@
     },
     "krewe-of-alla": {
       "id": "krewe-of-alla",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:45",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1824,14 +2437,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-11"
+              "date": "2026-02-11",
+              "time": "18:45"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-03"
+              "date": "2027-02-03",
+              "time": null
             }
           ]
         }
@@ -1839,6 +2454,9 @@
     },
     "knights-of-chaos": {
       "id": "knights-of-chaos",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "16:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1852,14 +2470,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-12"
+              "date": "2026-02-12",
+              "time": "16:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-04"
+              "date": "2027-02-04",
+              "time": null
             }
           ]
         }
@@ -1867,6 +2487,9 @@
     },
     "knights-of-babylon": {
       "id": "knights-of-babylon",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "17:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1880,14 +2503,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-12"
+              "date": "2026-02-12",
+              "time": "17:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-04"
+              "date": "2027-02-04",
+              "time": null
             }
           ]
         }
@@ -1895,6 +2520,9 @@
     },
     "krewe-of-muses": {
       "id": "krewe-of-muses",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1908,14 +2536,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-12"
+              "date": "2026-02-12",
+              "time": "18:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-04"
+              "date": "2027-02-04",
+              "time": null
             }
           ]
         }
@@ -1923,6 +2553,9 @@
     },
     "krewe-of-bosom-buddies": {
       "id": "krewe-of-bosom-buddies",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "11:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1936,7 +2569,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-05"
+              "date": "2027-02-05",
+              "time": null
             }
           ]
         }
@@ -1944,6 +2578,9 @@
     },
     "krewe-of-hermes": {
       "id": "krewe-of-hermes",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "17:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1957,14 +2594,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-13"
+              "date": "2026-02-13",
+              "time": "17:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-05"
+              "date": "2027-02-05",
+              "time": null
             }
           ]
         }
@@ -1972,6 +2611,9 @@
     },
     "krewe-detat": {
       "id": "krewe-detat",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -1985,14 +2627,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-13"
+              "date": "2026-02-13",
+              "time": "18:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-05"
+              "date": "2027-02-05",
+              "time": null
             }
           ]
         }
@@ -2000,6 +2644,9 @@
     },
     "krewe-of-morpheus": {
       "id": "krewe-of-morpheus",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "19:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2013,14 +2660,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-13"
+              "date": "2026-02-13",
+              "time": "19:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-05"
+              "date": "2027-02-05",
+              "time": null
             }
           ]
         }
@@ -2028,6 +2677,9 @@
     },
     "krewe-of-selene": {
       "id": "krewe-of-selene",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2041,7 +2693,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-13"
+              "date": "2026-02-13",
+              "time": "18:30"
             }
           ]
         }
@@ -2049,6 +2702,9 @@
     },
     "krewe-of-iris": {
       "id": "krewe-of-iris",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "11:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2062,14 +2718,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "11:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": null
             }
           ]
         }
@@ -2077,6 +2735,9 @@
     },
     "krewe-of-tucks": {
       "id": "krewe-of-tucks",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "12:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2090,14 +2751,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "12:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": null
             }
           ]
         }
@@ -2105,6 +2768,9 @@
     },
     "krewe-of-endymion": {
       "id": "krewe-of-endymion",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "16:15",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2118,14 +2784,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "16:15"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": null
             }
           ]
         }
@@ -2133,6 +2801,9 @@
     },
     "krewe-of-bush": {
       "id": "krewe-of-bush",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "09:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2146,7 +2817,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "09:00"
             }
           ]
         }
@@ -2154,6 +2826,9 @@
     },
     "krewe-of-isis": {
       "id": "krewe-of-isis",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "17:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2167,7 +2842,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": null
             }
           ]
         }
@@ -2175,6 +2851,9 @@
     },
     "krewe-of-athena": {
       "id": "krewe-of-athena",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "17:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2188,6 +2867,9 @@
     },
     "krewe-of-okeanos": {
       "id": "krewe-of-okeanos",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "11:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2201,14 +2883,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-15"
+              "date": "2026-02-15",
+              "time": "11:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-07"
+              "date": "2027-02-07",
+              "time": null
             }
           ]
         }
@@ -2216,6 +2900,9 @@
     },
     "krewe-of-mid-city": {
       "id": "krewe-of-mid-city",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "11:45",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2229,14 +2916,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-15"
+              "date": "2026-02-15",
+              "time": "11:45"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-07"
+              "date": "2027-02-07",
+              "time": null
             }
           ]
         }
@@ -2244,6 +2933,9 @@
     },
     "krewe-of-thoth": {
       "id": "krewe-of-thoth",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2257,14 +2949,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-15"
+              "date": "2026-02-15",
+              "time": "12:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-07"
+              "date": "2027-02-07",
+              "time": null
             }
           ]
         }
@@ -2272,6 +2966,9 @@
     },
     "krewe-of-bacchus": {
       "id": "krewe-of-bacchus",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "17:15",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2285,14 +2982,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-15"
+              "date": "2026-02-15",
+              "time": "17:15"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-07"
+              "date": "2027-02-07",
+              "time": null
             }
           ]
         }
@@ -2300,6 +2999,9 @@
     },
     "krewe-of-centurions": {
       "id": "krewe-of-centurions",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2313,6 +3015,9 @@
     },
     "krewe-of-atlas": {
       "id": "krewe-of-atlas",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": null,
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2326,6 +3031,9 @@
     },
     "krewe-of-proteus": {
       "id": "krewe-of-proteus",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "17:15",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2339,14 +3047,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-16"
+              "date": "2026-02-16",
+              "time": "17:15"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-08"
+              "date": "2027-02-08",
+              "time": null
             }
           ]
         }
@@ -2354,6 +3064,9 @@
     },
     "krewe-of-orpheus": {
       "id": "krewe-of-orpheus",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2367,14 +3080,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-16"
+              "date": "2026-02-16",
+              "time": "18:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-08"
+              "date": "2027-02-08",
+              "time": null
             }
           ]
         }
@@ -2382,6 +3097,9 @@
     },
     "krewe-of-argus": {
       "id": "krewe-of-argus",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "11:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2395,6 +3113,9 @@
     },
     "krewe-of-elks-jeffersonians": {
       "id": "krewe-of-elks-jeffersonians",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": null,
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2408,6 +3129,9 @@
     },
     "krewe-of-zulu": {
       "id": "krewe-of-zulu",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "08:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2421,14 +3145,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": "08:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": null
             }
           ]
         }
@@ -2436,6 +3162,9 @@
     },
     "krewe-of-rex": {
       "id": "krewe-of-rex",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "10:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2449,14 +3178,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": "10:30"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": null
             }
           ]
         }
@@ -2464,6 +3195,9 @@
     },
     "krewe-of-elks-orleans": {
       "id": "krewe-of-elks-orleans",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": null,
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2477,14 +3211,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": null
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": null
             }
           ]
         }
@@ -2492,6 +3228,9 @@
     },
     "krewe-of-crescent-city": {
       "id": "krewe-of-crescent-city",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": null,
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2505,14 +3244,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": null
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": null
             }
           ]
         }
@@ -2520,6 +3261,9 @@
     },
     "covington-lions-club": {
       "id": "covington-lions-club",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "11:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2533,7 +3277,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": "11:00"
             }
           ]
         }
@@ -2541,6 +3286,9 @@
     },
     "krewe-of-bogue-fayala": {
       "id": "krewe-of-bogue-fayala",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "10:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2554,7 +3302,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": "10:00"
             }
           ]
         }
@@ -2562,6 +3311,9 @@
     },
     "krewe-of-folsom": {
       "id": "krewe-of-folsom",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2575,7 +3327,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": "14:00"
             }
           ]
         }
@@ -2583,6 +3336,9 @@
     },
     "nomtoc": {
       "id": "nomtoc",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "10:45",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2596,7 +3352,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "10:45"
             }
           ]
         }
@@ -2604,6 +3361,9 @@
     },
     "st-tammany-kids-krewe": {
       "id": "st-tammany-kids-krewe",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "11:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2617,7 +3377,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-16"
+              "date": "2026-02-16",
+              "time": "11:00"
             }
           ]
         }
@@ -2625,6 +3386,9 @@
     },
     "bogue-falaya-second-line": {
       "id": "bogue-falaya-second-line",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "16:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2638,7 +3402,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-16"
+              "date": "2026-02-16",
+              "time": "16:00"
             }
           ]
         }
@@ -2646,6 +3411,9 @@
     },
     "mardi-gras-in-olde-towne": {
       "id": "mardi-gras-in-olde-towne",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "10:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2659,7 +3427,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": "10:00"
             }
           ]
         }
@@ -2667,6 +3436,9 @@
     },
     "krewe-of-chahta": {
       "id": "krewe-of-chahta",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2680,7 +3452,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": "13:00"
             }
           ]
         }
@@ -2688,6 +3461,9 @@
     },
     "mystic-krewe-of-mardi-paws": {
       "id": "mystic-krewe-of-mardi-paws",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2701,7 +3477,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-22"
+              "date": "2026-02-22",
+              "time": "14:00"
             }
           ]
         }
@@ -2709,6 +3486,9 @@
     },
     "krewe-of-nandi": {
       "id": "krewe-of-nandi",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2722,7 +3502,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-11"
+              "date": "2026-02-11",
+              "time": "18:00"
             }
           ]
         }
@@ -2730,6 +3511,9 @@
     },
     "mystic-krewe-of-music": {
       "id": "mystic-krewe-of-music",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2743,7 +3527,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-09"
+              "date": "2026-02-09",
+              "time": "18:00"
             }
           ]
         }
@@ -2751,6 +3536,9 @@
     },
     "conde-cavaliers": {
       "id": "conde-cavaliers",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2764,7 +3552,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-22"
+              "date": "2027-01-22",
+              "time": "18:30"
             }
           ]
         }
@@ -2772,6 +3561,9 @@
     },
     "bayport-parading-society": {
       "id": "bayport-parading-society",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2785,7 +3577,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-23"
+              "date": "2027-01-23",
+              "time": "14:00"
             }
           ]
         }
@@ -2793,6 +3586,9 @@
     },
     "mystic-dj-riders": {
       "id": "mystic-dj-riders",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "14:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2806,7 +3602,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-23"
+              "date": "2027-01-23",
+              "time": "14:30"
             }
           ]
         }
@@ -2814,6 +3611,9 @@
     },
     "pharaohs": {
       "id": "pharaohs",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2827,7 +3627,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-23"
+              "date": "2027-01-23",
+              "time": "18:30"
             }
           ]
         }
@@ -2835,6 +3636,9 @@
     },
     "conde-explorers": {
       "id": "conde-explorers",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "19:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2848,7 +3652,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-23"
+              "date": "2027-01-23",
+              "time": "19:00"
             }
           ]
         }
@@ -2856,6 +3661,9 @@
     },
     "order-of-polka-dots": {
       "id": "order-of-polka-dots",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2869,7 +3677,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-28"
+              "date": "2027-01-28",
+              "time": "18:30"
             }
           ]
         }
@@ -2877,6 +3686,9 @@
     },
     "order-of-inca": {
       "id": "order-of-inca",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2890,7 +3702,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-29"
+              "date": "2027-01-29",
+              "time": "18:30"
             }
           ]
         }
@@ -2898,6 +3711,9 @@
     },
     "mobile-mystics": {
       "id": "mobile-mystics",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2911,7 +3727,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": "13:00"
             }
           ]
         }
@@ -2919,6 +3736,9 @@
     },
     "mobile-mystical-revelers": {
       "id": "mobile-mystical-revelers",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "13:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2932,7 +3752,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": "13:30"
             }
           ]
         }
@@ -2940,6 +3761,9 @@
     },
     "mobile-mystical-friends": {
       "id": "mobile-mystical-friends",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2953,7 +3777,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": "14:00"
             }
           ]
         }
@@ -2961,6 +3786,9 @@
     },
     "maids-of-mirth": {
       "id": "maids-of-mirth",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2974,7 +3802,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": "18:30"
             }
           ]
         }
@@ -2982,6 +3811,9 @@
     },
     "order-of-butterfly-maidens": {
       "id": "order-of-butterfly-maidens",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -2995,7 +3827,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": "18:30"
             }
           ]
         }
@@ -3003,6 +3836,9 @@
     },
     "krewe-of-marry-mates": {
       "id": "krewe-of-marry-mates",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "19:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3016,7 +3852,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-30"
+              "date": "2027-01-30",
+              "time": "19:30"
             }
           ]
         }
@@ -3024,6 +3861,9 @@
     },
     "neptunes-daughters": {
       "id": "neptunes-daughters",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3037,7 +3877,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-31"
+              "date": "2027-01-31",
+              "time": "18:30"
             }
           ]
         }
@@ -3045,6 +3886,9 @@
     },
     "order-of-isis": {
       "id": "order-of-isis",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "19:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3058,7 +3902,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-01-31"
+              "date": "2027-01-31",
+              "time": "19:00"
             }
           ]
         }
@@ -3066,6 +3911,9 @@
     },
     "order-of-venus": {
       "id": "order-of-venus",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3079,7 +3927,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-01"
+              "date": "2027-02-01",
+              "time": "18:30"
             }
           ]
         }
@@ -3087,6 +3936,9 @@
     },
     "order-of-many-faces": {
       "id": "order-of-many-faces",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "19:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3100,7 +3952,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-01"
+              "date": "2027-02-01",
+              "time": "19:30"
             }
           ]
         }
@@ -3108,6 +3961,9 @@
     },
     "order-of-lashes": {
       "id": "order-of-lashes",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3121,7 +3977,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-02"
+              "date": "2027-02-02",
+              "time": "18:30"
             }
           ]
         }
@@ -3129,6 +3986,9 @@
     },
     "order-of-olympia": {
       "id": "order-of-olympia",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "19:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3142,7 +4002,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-02"
+              "date": "2027-02-02",
+              "time": "19:00"
             }
           ]
         }
@@ -3150,6 +4011,9 @@
     },
     "mystic-stripers-society": {
       "id": "mystic-stripers-society",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3163,7 +4027,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-04"
+              "date": "2027-02-04",
+              "time": "18:30"
             }
           ]
         }
@@ -3171,6 +4036,9 @@
     },
     "crewe-of-columbus": {
       "id": "crewe-of-columbus",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3184,7 +4052,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-05"
+              "date": "2027-02-05",
+              "time": "18:30"
             }
           ]
         }
@@ -3192,6 +4061,9 @@
     },
     "floral": {
       "id": "floral",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3205,7 +4077,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": "12:00"
             }
           ]
         }
@@ -3213,6 +4086,9 @@
     },
     "knights-of-mobile": {
       "id": "knights-of-mobile",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "12:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3226,7 +4102,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": "12:30"
             }
           ]
         }
@@ -3234,6 +4111,9 @@
     },
     "mobile-mystical-ladies": {
       "id": "mobile-mystical-ladies",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3247,7 +4127,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": "13:00"
             }
           ]
         }
@@ -3255,6 +4136,9 @@
     },
     "order-of-angels": {
       "id": "order-of-angels",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "13:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3268,7 +4152,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": "13:30"
             }
           ]
         }
@@ -3276,6 +4161,9 @@
     },
     "krewe-of-saint-jude": {
       "id": "krewe-of-saint-jude",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3289,7 +4177,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": "14:00"
             }
           ]
         }
@@ -3297,6 +4186,9 @@
     },
     "mystics-of-time": {
       "id": "mystics-of-time",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "17:45",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3310,7 +4202,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": "17:45"
             }
           ]
         }
@@ -3318,6 +4211,9 @@
     },
     "king-elexis-i-motorcade": {
       "id": "king-elexis-i-motorcade",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3331,7 +4227,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-07"
+              "date": "2027-02-07",
+              "time": "14:00"
             }
           ]
         }
@@ -3339,6 +4236,9 @@
     },
     "joe-cain-marchers": {
       "id": "joe-cain-marchers",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "14:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3352,7 +4252,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-07"
+              "date": "2027-02-07",
+              "time": "14:30"
             }
           ]
         }
@@ -3360,6 +4261,9 @@
     },
     "joe-cain-society": {
       "id": "joe-cain-society",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "15:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3373,7 +4277,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-07"
+              "date": "2027-02-07",
+              "time": "15:00"
             }
           ]
         }
@@ -3381,6 +4286,9 @@
     },
     "le-krewe-de-bienville": {
       "id": "le-krewe-de-bienville",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "16:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3394,7 +4302,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-07"
+              "date": "2027-02-07",
+              "time": "16:00"
             }
           ]
         }
@@ -3402,6 +4311,9 @@
     },
     "krewe-de-secondline": {
       "id": "krewe-de-secondline",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "17:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3415,7 +4327,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-07"
+              "date": "2027-02-07",
+              "time": "17:00"
             }
           ]
         }
@@ -3423,6 +4336,9 @@
     },
     "order-of-kahos": {
       "id": "order-of-kahos",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3436,7 +4352,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-07"
+              "date": "2027-02-07",
+              "time": "18:00"
             }
           ]
         }
@@ -3444,6 +4361,9 @@
     },
     "king-felix-iii-and-floral": {
       "id": "king-felix-iii-and-floral",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "11:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3457,7 +4377,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-08"
+              "date": "2027-02-08",
+              "time": "11:30"
             }
           ]
         }
@@ -3465,6 +4386,9 @@
     },
     "mlk-business-and-civic-organization": {
       "id": "mlk-business-and-civic-organization",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3478,7 +4402,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-08"
+              "date": "2027-02-08",
+              "time": "14:00"
             }
           ]
         }
@@ -3486,6 +4411,9 @@
     },
     "mlk-monday-mystics": {
       "id": "mlk-monday-mystics",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "14:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3499,7 +4427,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-08"
+              "date": "2027-02-08",
+              "time": "14:30"
             }
           ]
         }
@@ -3507,6 +4436,9 @@
     },
     "northside-merchants": {
       "id": "northside-merchants",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "15:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3520,7 +4452,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-08"
+              "date": "2027-02-08",
+              "time": "15:00"
             }
           ]
         }
@@ -3528,6 +4461,9 @@
     },
     "infant-mystics": {
       "id": "infant-mystics",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3541,7 +4477,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-08"
+              "date": "2027-02-08",
+              "time": "18:30"
             }
           ]
         }
@@ -3549,6 +4486,9 @@
     },
     "order-of-doves": {
       "id": "order-of-doves",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "19:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3562,7 +4502,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-08"
+              "date": "2027-02-08",
+              "time": "19:00"
             }
           ]
         }
@@ -3570,6 +4511,9 @@
     },
     "order-of-athena": {
       "id": "order-of-athena",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "10:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3583,7 +4527,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": "10:30"
             }
           ]
         }
@@ -3591,6 +4536,9 @@
     },
     "knights-of-revelry": {
       "id": "knights-of-revelry",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "12:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3604,7 +4552,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": "12:30"
             }
           ]
         }
@@ -3612,6 +4561,9 @@
     },
     "king-felix-iii": {
       "id": "king-felix-iii",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3625,7 +4577,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": "13:00"
             }
           ]
         }
@@ -3633,6 +4586,9 @@
     },
     "comic-cowboys": {
       "id": "comic-cowboys",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "13:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3646,7 +4602,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": "13:30"
             }
           ]
         }
@@ -3654,6 +4611,9 @@
     },
     "mamga-mammoth": {
       "id": "mamga-mammoth",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3667,7 +4627,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": "14:00"
             }
           ]
         }
@@ -3675,6 +4636,9 @@
     },
     "order-of-myths": {
       "id": "order-of-myths",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3688,7 +4652,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": "18:00"
             }
           ]
         }
@@ -3696,6 +4661,9 @@
     },
     "joy-of-life": {
       "id": "joy-of-life",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3709,7 +4677,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": "14:00"
             }
           ]
         }
@@ -3717,6 +4686,9 @@
     },
     "krewe-de-la-dauphine": {
       "id": "krewe-de-la-dauphine",
+      "region": "al-mobile",
+      "organiser": "krewe-de-la-dauphine",
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3730,7 +4702,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-01-17"
+              "date": "2026-01-17",
+              "time": "13:00"
             }
           ]
         }
@@ -3738,6 +4711,9 @@
     },
     "dauphin-island-peoples-parade": {
       "id": "dauphin-island-peoples-parade",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3751,7 +4727,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-01-24"
+              "date": "2026-01-24",
+              "time": "13:00"
             }
           ]
         }
@@ -3759,6 +4736,9 @@
     },
     "massacre-island-secret-society": {
       "id": "massacre-island-secret-society",
+      "region": "al-mobile",
+      "organiser": "massacre-island-secret-society",
+      "usualTime": "18:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3772,7 +4752,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-01"
+              "date": "2026-02-01",
+              "time": "18:30"
             }
           ]
         }
@@ -3780,6 +4761,9 @@
     },
     "krewe-of-sparta-saraland": {
       "id": "krewe-of-sparta-saraland",
+      "region": "al-mobile",
+      "organiser": "krewe-of-sparta",
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3793,7 +4777,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "12:00"
             }
           ]
         }
@@ -3801,6 +4786,9 @@
     },
     "krewe-of-goats": {
       "id": "krewe-of-goats",
+      "region": "al-mobile",
+      "organiser": "krewe-of-goats",
+      "usualTime": "12:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3814,7 +4802,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "12:00"
             }
           ]
         }
@@ -3822,6 +4811,9 @@
     },
     "prichard-carnival-association": {
       "id": "prichard-carnival-association",
+      "region": "al-mobile",
+      "organiser": "prichard-carnival-association",
+      "usualTime": null,
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3835,7 +4827,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": null
             }
           ]
         }
@@ -3843,6 +4836,9 @@
     },
     "mystic-mutts-of-revelry": {
       "id": "mystic-mutts-of-revelry",
+      "region": "al-mobile",
+      "organiser": "mystic-mutts-of-revelry",
+      "usualTime": "15:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3856,7 +4852,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "15:00"
             }
           ]
         }
@@ -3864,6 +4861,9 @@
     },
     "knights-of-ecor-rouge": {
       "id": "knights-of-ecor-rouge",
+      "region": "al-mobile",
+      "organiser": "knights-of-ecor-rouge",
+      "usualTime": "18:45",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3877,7 +4877,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-07"
+              "date": "2026-02-07",
+              "time": "18:45"
             }
           ]
         }
@@ -3885,6 +4886,9 @@
     },
     "maids-of-jubilee": {
       "id": "maids-of-jubilee",
+      "region": "al-mobile",
+      "organiser": "maids-of-jubilee",
+      "usualTime": "18:45",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3898,7 +4902,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-13"
+              "date": "2026-02-13",
+              "time": "18:45"
             }
           ]
         }
@@ -3906,6 +4911,9 @@
     },
     "krewe-of-mullet-mates": {
       "id": "krewe-of-mullet-mates",
+      "region": "al-mobile",
+      "organiser": "krewe-of-mullet-mates",
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3919,7 +4927,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "14:00"
             }
           ]
         }
@@ -3927,6 +4936,9 @@
     },
     "order-of-mystic-magnolias": {
       "id": "order-of-mystic-magnolias",
+      "region": "al-mobile",
+      "organiser": "order-of-mystic-magnolias",
+      "usualTime": "18:45",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3940,7 +4952,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-16"
+              "date": "2026-02-16",
+              "time": "18:45"
             }
           ]
         }
@@ -3948,6 +4961,9 @@
     },
     "apollos-mystic-ladies": {
       "id": "apollos-mystic-ladies",
+      "region": "al-mobile",
+      "organiser": "apollos-mystic-ladies",
+      "usualTime": "18:45",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3961,7 +4977,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-06"
+              "date": "2026-02-06",
+              "time": "18:45"
             }
           ]
         }
@@ -3969,6 +4986,9 @@
     },
     "shadow-barons": {
       "id": "shadow-barons",
+      "region": "al-mobile",
+      "organiser": "shadow-barons",
+      "usualTime": "18:45",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -3982,7 +5002,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "18:45"
             }
           ]
         }
@@ -3990,6 +5011,9 @@
     },
     "loyal-order-of-the-firetruck": {
       "id": "loyal-order-of-the-firetruck",
+      "region": "al-mobile",
+      "organiser": "loyal-order-of-the-firetruck",
+      "usualTime": "14:29",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -4003,7 +5027,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-15"
+              "date": "2026-02-15",
+              "time": "14:29"
             }
           ]
         }
@@ -4011,6 +5036,9 @@
     },
     "mystics-of-pleasure": {
       "id": "mystics-of-pleasure",
+      "region": "al-mobile",
+      "organiser": "mystics-of-pleasure",
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -4024,14 +5052,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "14:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-06"
+              "date": "2027-02-06",
+              "time": "18:00"
             }
           ]
         }
@@ -4039,6 +5069,9 @@
     },
     "moonpies-on-main": {
       "id": "moonpies-on-main",
+      "region": "al-mobile",
+      "organiser": "the-wharf",
+      "usualTime": "18:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -4052,14 +5085,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-16"
+              "date": "2026-02-16",
+              "time": "18:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-08"
+              "date": "2027-02-08",
+              "time": "18:00"
             }
           ]
         }
@@ -4067,6 +5102,9 @@
     },
     "orange-beach-mardi-gras": {
       "id": "orange-beach-mardi-gras",
+      "region": "al-mobile",
+      "organiser": "city-of-orange-beach",
+      "usualTime": "14:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -4080,14 +5118,16 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": "14:00"
             }
           ]
         },
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": "14:00"
             }
           ]
         }
@@ -4095,6 +5135,9 @@
     },
     "gulf-shores-mardi-gras": {
       "id": "gulf-shores-mardi-gras",
+      "region": "al-mobile",
+      "organiser": "city-of-gulf-shores",
+      "usualTime": "10:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -4108,7 +5151,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-17"
+              "date": "2026-02-17",
+              "time": "10:00"
             }
           ]
         }
@@ -4116,6 +5160,9 @@
     },
     "lulus-boat-parade": {
       "id": "lulus-boat-parade",
+      "region": "al-mobile",
+      "organiser": "lulus",
+      "usualTime": "16:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -4129,7 +5176,8 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-09"
+              "date": "2027-02-09",
+              "time": "16:00"
             }
           ]
         }
@@ -4137,6 +5185,9 @@
     },
     "foley-mardi-gras": {
       "id": "foley-mardi-gras",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "11:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -4150,7 +5201,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-14"
+              "date": "2026-02-14",
+              "time": "11:00"
             }
           ]
         }
@@ -4158,6 +5210,9 @@
     },
     "fort-morgan-parading-society": {
       "id": "fort-morgan-parading-society",
+      "region": "al-mobile",
+      "organiser": "fort-morgan-parading-society",
+      "usualTime": "13:00",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -4171,7 +5226,8 @@
         "2026": {
           "runs": [
             {
-              "date": "2026-02-15"
+              "date": "2026-02-15",
+              "time": "13:00"
             }
           ]
         }

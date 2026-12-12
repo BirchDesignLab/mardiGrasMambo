@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
-  CLUSTER_MS, PARKING_WINDOW_MS, SIGHTING_WINDOW_MS,
+  CLUSTER_MS, PARK_MARGIN_M, PARKING_WINDOW_MS, SIGHTING_WINDOW_MS,
   freshParking, poolSightings, validateParking, validateSighting,
 } from "../lib/live.mjs";
 import { addDays } from "../lib/calendars/dates.mjs";
-import { acceptsOn, routeGroups, slotDate } from "../lib/occurrences.mjs";
+import { acceptsOn, routeFor, routeGroups, slotDate } from "../lib/occurrences.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { buildWorkerRules, workerRulesProblems } from "../lib/worker-data.mjs";
 import { frozenModel } from "./fixtures/model.mjs";
@@ -257,7 +257,7 @@ const sighting = (rules, id, iso) => rig({ rules, now: noon(iso) }).run(req("/si
 
 test("rules are the zone, the box, the group lengths, the former ids and each series' dates, exactly", () => {
   const events = [
-    series("a", [run("2027-02-06")], { was: ["a-old", "a-older"], route: { group: "g" } }),
+    series("a", [run("2027-02-06")], { was: ["a-old", "a-older"], route: { group: "g" }, region: "r1", organiser: "o1", usualTime: "19:00" }),
     series("b", [run("2027-02-05", { state: "moved", movedFrom: "2027-02-04" }), run("2027-02-13", { slotException: "second" })], { route: { group: "g" } }),
     series("c", [run("2027-02-06", { state: "cancelled" })]),
     series("d", [run(null, { state: "postponed", movedFrom: "2027-02-06" })], { retired: { since: "2029", note: "n", sources: ["s"], checked: "2026-12-01" } }),
@@ -271,23 +271,43 @@ test("rules are the zone, the box, the group lengths, the former ids and each se
     unused: { properties: { lengthMiles: 9 }, geometry: { type: "LineString", coordinates: [[-80, 20], [-81, 21]] } },
   };
   const got = buildWorkerRules(dataOf(events), routes);
-  const row = (id, over, seasons) => ({ id, calendar: "carnival", slot: SLOT, route: { group: null }, retired: null, seasons, ...over });
+  const row = (id, over, seasons) => ({ id, region: null, organiser: null, usualTime: "14:00", calendar: "carnival", slot: SLOT, route: { group: null }, retired: null, seasons, ...over });
   assert.deepEqual(got, {
     timeZone: ZONE,
     box: { south: 30.2, west: -89.3, north: 30.6, east: -88.4 },
-    groups: { g: { lengthMiles: 2.31 }, h: { lengthMiles: 1.5 } },
+    groups: { g: { lengthMiles: 2.31, box: got.groups.g.box }, h: { lengthMiles: 1.5, box: got.groups.h.box } },
     was: { "a-old": "a", "a-older": "a" },
     events: {
-      a: row("a", { route: { group: "g" } }, { 2027: { runs: [{ date: "2027-02-06" }] } }),
-      b: row("b", { route: { group: "g" } }, { 2027: { runs: [{ date: "2027-02-05", state: "moved", movedFrom: "2027-02-04" }, { date: "2027-02-13" }] } }),
-      c: row("c", {}, { 2027: { runs: [{ date: "2027-02-06", state: "cancelled" }] } }),
-      d: row("d", { retired: { since: "2029" } }, { 2027: { runs: [{ date: null, state: "postponed", movedFrom: "2027-02-06" }] } }),
-      e: row("e", {}, { 2027: { runs: [{ date: null, state: "not-held" }] } }),
+      a: row("a", { route: { group: "g" }, region: "r1", organiser: "o1", usualTime: "19:00" }, { 2027: { runs: [{ date: "2027-02-06", time: null }] } }),
+      b: row("b", { route: { group: "g" } }, { 2027: { runs: [{ date: "2027-02-05", time: null, state: "moved", movedFrom: "2027-02-04" }, { date: "2027-02-13", time: null }] } }),
+      c: row("c", {}, { 2027: { runs: [{ date: "2027-02-06", time: null, state: "cancelled" }] } }),
+      d: row("d", { retired: { since: "2029" } }, { 2027: { runs: [{ date: null, time: null, state: "postponed", movedFrom: "2027-02-06" }] } }),
+      e: row("e", {}, { 2027: { runs: [{ date: null, time: null, state: "not-held" }] } }),
       f: row("f", {}, {}),
-      g: row("g", {}, {}),
+      g: row("g", {}, { 2027: { runs: [], route: { group: "h" } } }),
     },
   });
   assert.deepEqual(Object.keys(got), ["timeZone", "box", "groups", "was", "events"]);
+});
+
+test("a run's own time and a season's own route reach the bundle, and a group's box is its line widened by the parking margin", () => {
+  const events = [
+    series("t", [run("2027-02-06", { time: "11:30" })], { seasons: { 2027: { runs: [run("2027-02-06", { time: "11:30" })], route: { group: "g" } } } }),
+  ];
+  const routes = { g: { properties: { lengthMiles: 2.31 }, geometry: { type: "LineString", coordinates: [[-89, 30.3], [-88.5, 30.5]] } } };
+  const got = buildWorkerRules(dataOf(events), routes);
+  assert.equal(got.events.t.seasons[2027].runs[0].time, "11:30");
+  assert.deepEqual(got.events.t.seasons[2027].route, { group: "g" });
+  assert.equal(routeFor(got.events.t, "2027").group, "g");
+  const { box } = got.groups.g;
+  assert.deepEqual(Object.keys(box), ["south", "west", "north", "east"]);
+  const degLat = PARK_MARGIN_M / 111320;
+  const degLon = PARK_MARGIN_M / (111320 * Math.cos((30.4 * Math.PI) / 180));
+  const room = 0.002; // rounding outward to three decimals, and the middle latitude
+  assert.ok(box.south <= 30.3 - degLat && box.south > 30.3 - degLat - room, String(box.south));
+  assert.ok(box.north >= 30.5 + degLat && box.north < 30.5 + degLat + room, String(box.north));
+  assert.ok(box.west <= -89 - degLon && box.west > -89 - degLon - room, String(box.west));
+  assert.ok(box.east >= -88.5 + degLon && box.east < -88.5 + degLon + room, String(box.east));
 });
 
 test("rules never read the clock: two calls, same output; no route files, no box", () => {
