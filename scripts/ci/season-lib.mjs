@@ -132,7 +132,6 @@ export function dataDiff(before, after, beforeRoutes = [], afterRoutes = []) {
   return out;
 }
 
-// The warning for parades checked longest ago, from oldestFirst (lib/stale.mjs); [] when none.
 export function staleWarning(list, names, limit = 40) {
   if (!list.length) return [];
   const line = (s) => `> - **${names.get(s.id) ?? s.id}**: checked ${s.checked}, ${s.days} days ago`;

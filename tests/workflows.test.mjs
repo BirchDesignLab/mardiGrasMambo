@@ -225,3 +225,33 @@ test("source-watch.yml: builds on the notes waiting in the open pull request, no
   assert.match(job, /node scripts\/watch-sources\.mjs --daily --github [^\n]*--notes "\$RUNNER_TEMP\/source-watch-pending\.json"/);
   assert.ok(read < job.indexOf("node scripts/watch-sources.mjs"), "the pending notes are read before the run");
 });
+
+const watchSteps = () => {
+  const text = readFileSync(new URL("../.github/workflows/source-watch.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  return text.slice(text.indexOf("\njobs:\n")).split(/\n(?= {6}- )/);
+};
+
+test("source-watch.yml: the issue's reading is kept only after the pull request step, so a failed push sees the change again", () => {
+  const steps = watchSteps();
+  const run = steps.findIndex((s) => s.includes("--daily --github"));
+  const pr = steps.findIndex((s) => s.includes("gh pr create"));
+  const keep = steps.findIndex((s) => s.includes("--keep-snapshot"));
+  assert.ok(run > 0 && pr > run && keep > pr, "run, then the pull request, then the keep step");
+  assert.equal(keep, steps.length - 1, "the keep step is last");
+  assert.match(steps[run], /--snapshot-out "\$RUNNER_TEMP\/source-watch-reading\.json"/);
+  assert.match(steps[keep], /node scripts\/watch-sources\.mjs --keep-snapshot "\$RUNNER_TEMP\/source-watch-reading\.json" --github/);
+  assert.doesNotMatch(steps[keep], /\bif:/, "runs only when every earlier step succeeded");
+  assert.match(steps[keep], /GITHUB_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
+});
+
+test("source-watch.yml: an open pull request whose notes match main again is closed and its branch deleted", () => {
+  const steps = watchSteps();
+  const close = steps.findIndex((s) => s.includes("gh pr close"));
+  const keep = steps.findIndex((s) => s.includes("--keep-snapshot"));
+  assert.ok(close > 0 && close < keep, "closed before the reading is kept");
+  const step = steps[close];
+  assert.match(step, /if: steps\.run\.outputs\.close == 'true'/);
+  assert.match(step, /gh pr list --head bot\/source-watch --base main --state open/);
+  assert.match(step, /gh pr close "\$number" --comment "The notes match main again; nothing to merge\." --delete-branch/);
+  assert.equal(step.split("gh pr close").length - 1, 1);
+});

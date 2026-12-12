@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STALE_DAYS, newestChecked, staleLine, oldestFirst } from "../lib/stale.mjs";
+import { STALE_DAYS, newestChecked, staleLine, oldestFirst, inSeason } from "../lib/stale.mjs";
+import { inSeason as healthInSeason } from "../lib/source-health.mjs";
 import { run, series } from "./fixtures/build.mjs";
 
 const at = (id, ...checked) => series({ id, seasons: { 2027: { runs: checked.map((c, i) => run({ date: `2027-02-0${i + 1}`, checked: c })) } } });
@@ -8,6 +9,14 @@ const open = { inSeason: () => true };
 
 test("a region is stale after two weeks", () => {
   assert.equal(STALE_DAYS, 14);
+});
+
+test("inSeason: one window for the list line and the dashboard", () => {
+  assert.equal(inSeason, healthInSeason);
+  assert.equal(inSeason("2026-11-30"), false);
+  assert.equal(inSeason("2026-12-01"), true);
+  assert.equal(inSeason("2027-02-09"), true);
+  assert.equal(inSeason("2027-02-10"), false);
 });
 
 test("newestChecked: the newest checked among the written runs of the season", () => {
