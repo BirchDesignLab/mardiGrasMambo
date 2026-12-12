@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { markerText, ageText, sightingLabel, sightingText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, SIGHT_MAX_OFF, SIGHT_WINDOW_MIN } from "../lib/sightings.mjs";
 import { seenHash, parseHash } from "../lib/links.mjs";
-import { sightingsView } from "../lib/views.mjs";
+import { sightingsView } from "../lib/live-views.mjs";
 
 const legs = [
   { along: "Howard Avenue", lengthMiles: 1 },
@@ -159,7 +159,7 @@ test("browser wiring: the module ships, the page asks for sightings, the map tak
 
 // ---- Task 5: the crowd's sightings from the backend (the fetch is faked) ----
 import { fetchCrowd, postCrowd, CROWD_WORDS } from "../lib/sightings.mjs";
-import { sightingsList } from "../lib/views.mjs";
+import { sightingsList } from "../lib/live-views.mjs";
 
 const LIVE = "https://live.example.test";
 const body = (o) => ({ ok: true, status: 200, json: async () => o });
@@ -241,8 +241,8 @@ test("sightingsList: a crowd line has no separate label; a note shows with or wi
 // real Chrome by scripts/ci/live.mjs. A hidden page is not driven there, so that stays here.
 test("a hidden page does not ask the backend", async () => {
   const { readFileSync } = await import("node:fs");
-  const app = readFileSync(new URL("../site/app.mjs", import.meta.url), "utf8");
-  assert.match(app, /visibilityState === "hidden"/);
+  const live = readFileSync(new URL("../site/live.mjs", import.meta.url), "utf8");
+  assert.match(live, /visibilityState === "hidden"/);
 });
 
 test("withoutYours: your own sent sighting is taken out of the crowd's count", async () => {

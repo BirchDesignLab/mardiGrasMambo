@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, fixView, unsentBarView, previewNote, previewNoteSafe, readyStripView, savedView, regionsView,
+  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, previewNote, previewNoteSafe, readyStripView, savedView, regionsView,
 } from "../lib/views.mjs";
+import { fixView, unsentBarView } from "../lib/live-views.mjs";
 import { makeOn } from "../lib/flags.mjs";
 import { run, series } from "./fixtures/build.mjs";
 

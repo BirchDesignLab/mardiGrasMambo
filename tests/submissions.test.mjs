@@ -5,7 +5,7 @@ import { parseHash, fixHash } from "../lib/links.mjs";
 import { checkData } from "../lib/check-data.mjs";
 import { model, series, source } from "./fixtures/build.mjs";
 import { kreweCardInfo, placesInfo } from "../lib/view-model.mjs";
-import { fixView } from "../lib/views.mjs";
+import { fixView } from "../lib/live-views.mjs";
 import { handleReport } from "../worker/src/handle.mjs";
 import { frozenModel } from "./fixtures/model.mjs";
 

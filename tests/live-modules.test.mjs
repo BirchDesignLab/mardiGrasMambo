@@ -1,0 +1,46 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
+import { readBuildInputs } from "../lib/build-inputs.mjs";
+import { stripCommentLines } from "../lib/strip-comments.mjs";
+import { flat } from "../lib/data-files.mjs";
+import { edition, model as buildModel, region, run, series, source } from "./fixtures/build.mjs";
+
+const site = (name) => readFileSync(new URL(`../site/${name}`, import.meta.url), "utf8");
+const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+
+test("the page's live and report code lives in site/live.mjs and site/report.mjs, not in the glue", () => {
+  const glue = stripCommentLines(site("app.mjs"));
+  for (const word of ["crowdTimer", "sightTimer", "parkReports", "fixUi", "sightingsView", "parkingLive", "fixView", "unsentBarView", "fetchCrowd", "fetchParking", "validateReport"]) {
+    assert.ok(!glue.includes(word), `site/app.mjs still holds ${word}`);
+  }
+  for (const word of ["crowdTimer", "sightTimer", "parkReports"]) assert.ok(site("live.mjs").includes(word), word);
+  for (const word of ["fixUi", "validateReport"]) assert.ok(site("report.mjs").includes(word), word);
+});
+
+test("the page modules import only browser libs, and the views module is one of them", () => {
+  assert.ok(BROWSER_LIBS.includes("live-views.mjs"));
+  for (const name of ["app.mjs", "live.mjs", "report.mjs"]) {
+    for (const m of stripCommentLines(site(name)).matchAll(/from\s*"\.\/lib\/([^"]+)"/g)) assert.ok(BROWSER_LIBS.includes(m[1]), `${name} imports lib/${m[1]}`);
+  }
+});
+
+test("the build reads site/live.mjs and site/report.mjs and ships both in the core, comments stripped", () => {
+  const inputs = readBuildInputs(root, { flags: {} });
+  for (const name of ["live.mjs", "report.mjs"]) assert.equal(inputs.siteFiles[name], site(name));
+  const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, readFileSync(new URL(`../lib/${n}`, import.meta.url), "utf8")]));
+  const m = flat(buildModel({ regions: [region()], series: [series({ runs: [run()], sources: [source()] })] }));
+  const out = planBuild({
+    siteFiles: {
+      "index.html": "<!doctype html><title>{{name}}</title><p>{{tagline}}</p>", "app.css": "", "app.mjs": "export {};", "live.mjs": site("live.mjs"), "report.mjs": site("report.mjs"),
+      "sw.js": "const V = /*VERSION*/; const P = /*PREFIX*/;", "manifest.webmanifest": "{}", "icon.svg": "<svg/>",
+    },
+    libFiles, model: m, routeFeatures: {}, edition: edition({ name: "N", tagline: "T", origin: null }), builtIso: "2026-12-11T00:00:00.000Z",
+  });
+  const core = JSON.parse(out.files.get("build.json")).packs.core.files.map(([p]) => p);
+  for (const name of ["live.mjs", "report.mjs", "lib/live-views.mjs"]) {
+    assert.ok(core.includes(name), name);
+    assert.equal(out.files.get(name), stripCommentLines(name.startsWith("lib/") ? libFiles["live-views.mjs"] : site(name)));
+  }
+});

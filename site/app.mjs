@@ -1,21 +1,20 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
-import { parseHash, dayHash, paradeHash, spotHash, signHash, fixHash, seenHash, reportAddress } from "./lib/links.mjs";
-import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, SUBMIT_FIELDS } from "./lib/report.mjs";
+import { parseHash, dayHash, paradeHash, spotHash, signHash } from "./lib/links.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { regionChoice, regionById, pickable, REGION_KEY } from "./lib/regions.mjs";
-import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, fixView, unsentBarView, firstTimerView, cardView, signView, sightingsView, sightingsList, parkingLive, parkingList, MAP_FAILED } from "./lib/views.mjs";
+import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload, packsToSave, mapPackOf, savedList, saveFailLine } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
-import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, fetchCrowd, postCrowd, withoutYours, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
-import { fetchParking, reportParking, ageParking } from "./lib/parking-reports.mjs";
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
 import { currentSeason } from "./lib/occurrences.mjs";
 import { planClock, shouldRerender } from "./lib/clock.mjs";
-import { withStatus, planStatusPoll, statusWanted, statusSig, statusLine, shouldRedrawStatus, hidesSightings } from "./lib/status.mjs";
+import { withStatus, planStatusPoll, statusWanted, statusSig, statusLine, shouldRedrawStatus } from "./lib/status.mjs";
 import { fetchStatuses } from "./status.mjs";
+import * as live from "./live.mjs";
+import * as report from "./report.mjs";
 import { initOffline, savePacks, removePacks, refreshEstimate, checkSaved, readyFor, readyForDay, checkForUpdate, switchNow, invitation, dismissInvite, installApp, quietInvite } from "./offline.mjs";
 
 const app = document.getElementById("app");
@@ -28,13 +27,6 @@ let current = null;
 let shownParking = null; // the parking info of the parade page on show
 let mapHandle = null; // the map on the page now, if any
 let renderCount = 0;
-let sightTimer = 0; // refreshes the ages on a parade page every 30 seconds
-let crowdTimer = 0; // asks the backend for the crowd's sightings every 60 seconds, when there is one
-let crowd = { parade: null, list: [], note: "" }; // what the backend last said: kept in memory only
-let parkReports = { parade: null, list: [], note: "" }; // the parking reports the backend last gave: memory only
-let fixUi = null; // the open form: its parade, what was typed, the sentences beside fields, the status line
-let nextDraft = null; // a queued report to put back in the form when it opens
-let checkWidget = null; // the bot check on the open form, if any
 let offline = { saved: [] }; // what site/offline.mjs knows of the saved packs and the worker
 let pickedSlug = null; // the place just tapped in the picker, until the next render reads it
 let readyScope = null; // what the ready strip on show covers: { kind: "parade", row } or { kind: "day", rows }
@@ -49,6 +41,7 @@ const say = (text) => {
   clearTimeout(sayTimer);
   if (text) sayTimer = setTimeout(() => { statusEl.textContent = ""; }, 8000);
 };
+report.mount({ app, notices, state, say, render, addNotice });
 
 // The time of day where the parades are, in minutes after midnight.
 function minutesNow(timeZone) {
@@ -223,8 +216,8 @@ function startMap(pack, feature, spot, turn, closures, sightings, parking) {
       note.textContent = "";
       // Sightings and parking reports that came in while the map loaded go on it now, not at the next tick.
       if (current) {
-        handle.setSightings?.(mapSightings(current, feature));
-        handle.setParking?.(mapParking(current));
+        handle.setSightings?.(live.mapSightings(current, feature));
+        handle.setParking?.(live.mapParking(current));
       }
     })
     .catch(failed);
@@ -266,6 +259,7 @@ function render() {
     renderCount++;
     mapHandle?.destroy();
     mapHandle = null;
+    live.unmount();
     current = null;
     readyScope = null;
     app.innerHTML = regionsView({ regions: pickable(state.regions), current: state.region, config: state.config, saved: state.on("offline-ui") ? offline.saved : [] });
@@ -280,10 +274,7 @@ function render() {
   mapHandle?.destroy();
   mapHandle = null;
   stopParked();
-  clearInterval(sightTimer);
-  clearInterval(crowdTimer);
-  sightTimer = 0;
-  crowdTimer = 0; // the visibility check reads it as "polling now"
+  live.unmount();
   current = null;
   shownParking = null;
   let html;
@@ -291,7 +282,6 @@ function render() {
   let feature = null;
   let pack = null; // the map file of the parade on show
   readyScope = null;
-  let sightingsHtml = "";
   if (route.view === "about") {
     const counts = aboutCounts(state.rows);
     html = aboutView({ config: state.config, build: state.build, counts, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions), offlineUi: state.on("offline-ui") });
@@ -323,14 +313,14 @@ function render() {
       const parking = parkingInfo(state.data, row, state.season, state.closures);
       shownParking = parking;
       readyScope = { kind: "parade", row };
-      sightingsHtml = feature ? sightingsBlock(row, feature, route.seen) : "";
+      const liveBlocks = live.mount({ row, feature, seen: route.seen, app, state, say, getMap: () => mapHandle, store: { read: readSaved, write: save }, parkedSpot: () => readSpot(readSaved(PARKED_KEY)) });
       html = paradeView({
         row, routeInfo: routeInfo(row, feature, state.season, { hasMap: withMap, parking }), config: state.config, spot: route.spot,
         mapLegend: withMap ? mapLegend(feature, { closures: parking.closures != null }) : null,
         parking, rules: rulesInfo(state.data, row, state.season), hasRings: withMap,
         krewe: kreweCardInfo(state.data, row, state.season), places: placesInfo(state.data, row, state.season),
-        dayOthers: othersOnDay(rows, row), sightings: sightingsHtml, ready: readyHtml(),
-        parkLive: feature && crowdOn(row) ? parkingLive({ canReport: true, spots: parkFor(row).list, note: parkFor(row).note }) : "",
+        dayOthers: othersOnDay(rows, row), sightings: liveBlocks.sightings, ready: readyHtml(),
+        parkLive: liveBlocks.parkLive,
       });
     } else {
       html = notFoundView();
@@ -351,14 +341,9 @@ function render() {
   } else if (route.view === "admin") {
     html = '<div id="admin-root"><h1>Admin</h1><p>Opening the admin screen...</p></div>';
   } else if (route.view === "fix") {
-    row = reportAddress(state.config) ? state.rows.find((r) => r.id === route.id) ?? state.notRolling.find((r) => r.id === route.id) ?? null : null;
-    if (row) {
-      fixUi = { row, form: route.form ?? "fix", draft: nextDraft ?? {}, errors: {}, status: null, busy: false, checkFailed: false };
-      html = fixHtml();
-    } else {
-      html = notFoundView();
-    }
-    nextDraft = null;
+    const opened = report.open(route);
+    row = opened?.row ?? null;
+    html = opened ? opened.html : notFoundView();
   } else {
     html = listHtml();
   }
@@ -373,12 +358,9 @@ function render() {
   // already being saved is not asked for again when the screen is redrawn. It is the page's own
   // save, not the person's first one (no storage ask, no invite showing).
   if (row && route.view === "parade") savePacks(packsToSave({ via: state.via, region: state.region, row, needs: state.build.needs, saved: [...offline.saved, ...(offline.saving ?? [])] }), { explicit: false });
-  if (pack) startMap(pack, feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, mapSightings(row, feature), mapParking(row));
-  if (row && route.view === "parade" && feature) {
-    sightTimer = setInterval(() => { refreshSightings(); refreshParking(); }, 30000);
-    if (crowdOn(row)) { crowdTimer = setInterval(() => pollCrowd(row), 60000); pollCrowd(row); }
-  }
-  if (row && route.view === "fix") mountCheck();
+  if (pack) startMap(pack, feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, live.mapSightings(row, feature), live.mapParking(row));
+  if (row && route.view === "parade" && feature) live.start();
+  if (row && route.view === "fix") report.mountCheck();
   if (route.view === "saved") { refreshEstimate(); checkSaved(); }
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) startParked();
   if (route.view === "admin") {
@@ -506,164 +488,6 @@ async function startCompass() {
 }
 
 
-// Something wrong? The form, the unsent queue (one key in localStorage) and the optional bot check.
-const QUEUE_KEY = "mambo-unsent";
-const CHECK_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-const SEND_LIMIT_MS = 10000;
-
-function readQueue() {
-  try {
-    const list = JSON.parse(localStorage.getItem(QUEUE_KEY) ?? "[]");
-    return Array.isArray(list) ? list.map(validateReport).filter((v) => v.ok).map((v) => v.report) : [];
-  } catch { return []; }
-}
-
-function writeQueue(list) {
-  try { localStorage.setItem(QUEUE_KEY, JSON.stringify(list)); return true; } catch { return false; }
-}
-
-function queueReport(report) {
-  const list = readQueue();
-  if (list.some((r) => sameReport(r, report))) return true;
-  return writeQueue(addToQueue(list, report));
-}
-
-function dropQueued(report) {
-  const list = readQueue();
-  const i = list.findIndex((r) => sameReport(r, report));
-  if (i >= 0) writeQueue(removeFromQueue(list, i));
-}
-
-function showUnsent() {
-  notices.querySelector("[data-unsent]")?.remove();
-  const count = readQueue().length;
-  if (count > 0 && reportAddress(state.config)) addNotice(`<div data-unsent>${unsentBarView(count)}</div>`);
-}
-
-// "sent", "busy", "refused", "check" or "saved" (no signal, a timeout or a 5xx).
-async function postReport(r) {
-  const body = JSON.stringify({ parade: r.parade, kind: r.kind, text: r.text, source: r.source, trap: r.trapped ? "1" : "", token: r.token });
-  // A plain timer, not AbortSignal.timeout: older phones do not have it.
-  const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), SEND_LIMIT_MS);
-  try {
-    const res = await fetch(reportAddress(state.config), {
-      method: "POST", headers: { "content-type": "application/json" }, body, signal: stop.signal,
-    });
-    let error = "";
-    if (res.status >= 400 && res.status < 500 && res.status !== 429) {
-      try { error = (await res.json()).error; } catch { /* no body: a plain refusal */ }
-    }
-    return sendOutcome({ status: res.status, error });
-  } catch { return sendOutcome({ status: 0 }); } finally { clearTimeout(timer); }
-}
-
-function fixHtml() {
-  return fixView({ row: fixUi.row, config: state.config, draft: fixUi.draft, errors: fixUi.errors, status: fixUi.status, form: fixUi.form });
-}
-
-function redrawFix() {
-  app.innerHTML = fixHtml();
-  mountCheck();
-  const note = app.querySelector("[role='alert']") ?? app.querySelector("[role='status']");
-  note?.setAttribute("tabindex", "-1");
-  note?.focus();
-}
-
-// The bot check script is loaded only here, only when a site key is set.
-let checkScript = null;
-function loadCheck() {
-  if (window.turnstile) return Promise.resolve(window.turnstile);
-  checkScript ??= new Promise((ok, no) => {
-    const s = document.createElement("script");
-    s.src = CHECK_SRC;
-    s.async = true;
-    s.onload = () => (window.turnstile ? ok(window.turnstile) : no(new Error("check")));
-    s.onerror = () => { checkScript = null; no(new Error("check")); };
-    document.head.appendChild(s);
-  });
-  return checkScript;
-}
-
-function mountCheck() {
-  checkWidget = null;
-  const box = app.querySelector("[data-turnstile]");
-  const key = state.config.turnstileSiteKey;
-  if (!box || !key || fixUi.checkFailed) return;
-  loadCheck()
-    .then((t) => { if (box.isConnected) checkWidget = t.render(box, { sitekey: key, action: "report" }); })
-    .catch(() => {
-      if (!box.isConnected) return;
-      fixUi.checkFailed = true;
-      fixUi.status = "check";
-      redrawFix();
-    });
-}
-
-async function submitFix(form) {
-  if (!fixUi || fixUi.busy) return;
-  const f = new FormData(form);
-  let draft;
-  let send;
-  let fieldErrors = {};
-  if (fixUi.form === "fix") {
-    draft = { kind: f.get("kind"), text: f.get("text"), source: f.get("source") };
-    send = draft;
-  } else { // a krewe card or a business: the fields become the report's text
-    draft = { source: f.get("source"), offers: f.getAll("offers") };
-    for (const fl of SUBMIT_FIELDS[fixUi.form]) draft[fl.name] = f.get(fl.name) ?? "";
-    const composed = composeSubmission(fixUi.form, draft, draft.offers);
-    fieldErrors = composed.errors;
-    send = { kind: fixUi.form, text: composed.text, source: draft.source };
-  }
-  const token = checkWidget !== null ? window.turnstile?.getResponse(checkWidget) : undefined;
-  const checked = validateReport({ parade: fixUi.row.id, ...send, trap: f.get("website"), token: token || undefined });
-  const errors = { ...checked.errors, ...fieldErrors };
-  if (Object.keys(fieldErrors).length > 0) delete errors.text; // the fields say what is missing
-  const ok = Object.keys(errors).length === 0;
-  const report = checked.report;
-  fixUi.draft = draft;
-  fixUi.errors = errors;
-  fixUi.status = null;
-  if (!ok) return redrawFix();
-  if (state.config.turnstileSiteKey && !report.token) { fixUi.status = "check"; return redrawFix(); }
-  const mine = fixUi;
-  mine.busy = true;
-  form.querySelector("button[type='submit']").disabled = true;
-  const result = await postReport(report);
-  mine.busy = false;
-  mine.status = result;
-  if (result === "sent") { mine.draft = {}; dropQueued(report); }
-  else if ((result === "busy" || result === "saved") && !queueReport(report)) mine.status = "unsaved";
-  showUnsent();
-  if (fixUi !== mine || !form.isConnected) return; // the person moved on while it sent
-  redrawFix(); // a fresh bot check each time: a token is single use
-}
-
-let sendingQueued = false; // a second tap while reports are going must not send them twice
-async function sendQueued() {
-  if (sendingQueued) return;
-  const list = readQueue();
-  if (list.length === 0) return showUnsent();
-  if (state.config.turnstileSiteKey) { // the check has to run, so the person sends it from the form
-    const first = list[0];
-    nextDraft = { kind: first.kind, text: first.text, source: first.source };
-    const target = fixHash(first.parade);
-    if (location.hash === target) render(); else location.hash = target;
-    return;
-  }
-  sendingQueued = true;
-  try {
-    for (const r of list) {
-      const result = await postReport(r);
-      if (result === "sent" || result === "refused") dropQueued(r);
-      else break;
-    }
-  } finally { sendingQueued = false; }
-  say(readQueue().length === 0 ? "Your saved reports were sent." : "Some reports could not be sent. They are still saved on this phone.");
-  showUnsent();
-}
-
 // `changed` is the control the person used. Safari does not focus a clicked checkbox, so the
 // focused element cannot be trusted to say which one it was.
 function onFilter(form, changed) {
@@ -753,174 +577,6 @@ function makeSign(row) {
   );
 }
 
-// Sightings: what people saw of the front and the end, kept on this phone only (one key, a list per
-// parade). A reading and its age, never an arrival time.
-const SIGHT_KEY = "mambo-sightings";
-
-function readSightings(id) {
-  const all = readSaved(SIGHT_KEY);
-  return freshSightings(all && typeof all === "object" ? all[id] : null, Date.now());
-}
-
-function keepSightingFor(id, s) {
-  const all = readSaved(SIGHT_KEY);
-  const next = { ...(all && typeof all === "object" && !Array.isArray(all) ? all : {}) };
-  for (const k of Object.keys(next)) if (readSightings(k).length === 0) delete next[k];
-  next[id] = keepSighting(next[id], s, Date.now());
-  return save(SIGHT_KEY, next);
-}
-
-const routeOf = (feature) => ({ legs: feature.properties.legs, totalMiles: feature.properties.legs.reduce((n, l) => n + (Number(l.lengthMiles) || 0), 0) });
-
-const parkFor = (row) => (parkReports.parade === row.id ? { list: ageParking(parkReports.list, Date.now()), note: parkReports.note } : { list: [], note: "" });
-const mapParking = (row) => (crowdOn(row) ? parkFor(row).list.map((p) => ({ lon: p.lon, lat: p.lat, state: p.state, opacity: p.opacity, label: p.text })) : []);
-
-// The saved parking spot, when it lies on this route: { miles }.
-function parkedOn(feature) {
-  const spot = readSpot(readSaved(PARKED_KEY));
-  if (!spot) return null;
-  const at = alongRoute(feature.geometry.coordinates, feature.properties.legs, { lat: spot.lat, lon: spot.lon });
-  return at.offMetres <= SIGHT_MAX_OFF ? { miles: at.miles } : null;
-}
-
-// The crowd's sightings for this parade (never kept on the phone), and the words for a failed ask.
-const crowdFor = (row) => (crowd.parade === row.id ? crowd : { list: [], note: "" });
-// Sightings only on the day of a run that rolls: never on a cancelled or postponed one.
-const canSee = (row) => row.rolling === true && row.date === state.today && !hidesSightings(row);
-// The backend is asked only when one is set, on the parade's date.
-const crowdOn = (row) => Boolean(state.config.live) && canSee(row);
-
-function sightingItems(row, feature) {
-  const now = Date.now();
-  const route = routeOf(feature);
-  const spot = parkedOn(feature);
-  return freshSightings([...readSightings(row.id), ...withoutYours(crowdFor(row).list, readSightings(row.id))], now).map((s) => ({ kind: s.kind, send: s.from === "you", label: s.from === "crowd" ? "" : sightingLabel(s), text: sightingText(s, route, now, spot, feature.properties.directionKnown) }));
-}
-
-function sightingsBlock(row, feature, seen) {
-  let note = "";
-  if (seen) {
-    const got = acceptLink(row.id, seen, Date.now(), routeOf(feature).totalMiles);
-    if (got.old) note = "That text link is more than 6 hours old, so it is not shown or kept.";
-    else if (got.sighting) keepSightingFor(row.id, got.sighting);
-  }
-  return sightingsView({ items: sightingItems(row, feature), canSee: canSee(row), note, crowdNote: crowdFor(row).note, shared: crowdOn(row) });
-}
-
-function mapSightings(row, feature) {
-  const now = Date.now();
-  const route = routeOf(feature);
-  return freshSightings([...readSightings(row.id), ...withoutYours(crowdFor(row).list, readSightings(row.id))], now).map((s) => {
-    const [lon, lat] = pointAlong(feature.geometry.coordinates, feature.properties.legs, s.miles);
-    return { lon, lat, kind: s.kind, text: markerText(s, now), label: sightingText(s, route, now, null) };
-  });
-}
-
-function refreshSightings() {
-  const list = app.querySelector("[data-sightings-list]");
-  if (!current || !list) return;
-  const feature = state.routes[current.routeGroup];
-  if (!feature) return;
-  list.innerHTML = sightingsList({ items: sightingItems(current, feature), canSee: canSee(current), crowdNote: crowdFor(current).note });
-  mapHandle?.setSightings?.(mapSightings(current, feature));
-}
-
-function refreshParking() {
-  const list = app.querySelector("[data-park-list]");
-  if (!current || !list) return;
-  list.innerHTML = parkingList({ spots: parkFor(current).list, note: parkFor(current).note });
-  mapHandle?.setParking?.(mapParking(current));
-}
-
-// Asks the backend for the pooled sightings. Quiet: no signal, a hidden page or a failure changes
-// nothing but a line of words; the phone's own sightings stay.
-async function pollCrowd(row) {
-  if (document.visibilityState === "hidden" || navigator.onLine === false) return;
-  pollParking(row);
-  const got = await fetchCrowd(state.config.live, row.id, Date.now());
-  if (current !== row) return;
-  crowd = { parade: row.id, list: got.sightings ?? crowdFor(row).list, note: got.problem ?? "" };
-  refreshSightings();
-}
-
-// The same call rhythm and timeout as the sightings: one more quiet ask on the parade page.
-async function pollParking(row) {
-  const feature = state.routes[row.routeGroup];
-  if (!feature) return;
-  const got = await fetchParking(state.config.live, feature.geometry.coordinates, Date.now());
-  if (current !== row) return;
-  parkReports = { parade: row.id, list: got.spots ?? (parkReports.parade === row.id ? parkReports.list : []), note: got.problem ?? "" };
-  refreshParking();
-}
-
-// Sends one parking report from where the phone is. Asked for only on the tap; rounded before it goes.
-function reportParkingHere(row, which) {
-  const feature = state.routes[row.routeGroup];
-  if (!feature || !crowdOn(row)) return;
-  if (navigator.onLine === false) return say("No signal, so the report was not sent.");
-  if (!navigator.geolocation) return say("Your phone did not give a position.");
-  say("Asking your phone for its position.");
-  navigator.geolocation.getCurrentPosition(
-    async (pos) => {
-      if (current !== row) return;
-      const got = await reportParking(state.config.live, feature.geometry.coordinates, { lat: pos.coords.latitude, lon: pos.coords.longitude }, which);
-      if (got.problem) say(got.problem);
-      else if (got.sent) { say(got.sent); pollParking(row); }
-    },
-    (err) => say(err?.code === 1 ? "Location is turned off for this page." : "Your position could not be found."),
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-  );
-}
-
-// Sends your own sighting to the backend, once. A failure is one quiet line; nothing retries.
-async function shareWithCrowd(row, sighting) {
-  if (!crowdOn(row) || navigator.onLine === false) return;
-  const got = await postCrowd(state.config.live, sighting);
-  if (got.problem) say(got.problem);
-  else if (got.sent) {
-    keepSightingFor(row.id, { ...sighting, sent: true });
-    say("Saved on this phone and sent to the sightings service.");
-    // Ask for the count again now: the one on show was taken before yours went, so until the next
-    // poll it would neither include yours nor be safe to take yours out of.
-    if (current === row) pollCrowd(row);
-  }
-}
-
-function seeParade(row, kind) {
-  const feature = state.routes[row.routeGroup];
-  if (!feature) return;
-  const refused = () => say("Your phone did not give a position.");
-  if (!navigator.geolocation) return refused();
-  say("Asking your phone for its position.");
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      if (current !== row) return;
-      const got = snapSighting(feature.geometry.coordinates, feature.properties.legs, { lat: pos.coords.latitude, lon: pos.coords.longitude }, kind, row.id, Date.now());
-      if (got.problem) { say(got.problem); return; }
-      if (!keepSightingFor(row.id, got.sighting)) { say("This phone would not save the sighting."); return; }
-      say("Saved on this phone.");
-      refreshSightings();
-      shareWithCrowd(row, got.sighting);
-    },
-    (err) => say(err?.code === 1 ? "Location is turned off for this page." : "Your position could not be found."),
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-  );
-}
-
-// Passes your own sighting on by text: the share sheet, or the messages app with the words filled in.
-async function sendSighting(row, kind) {
-  const feature = state.routes[row.routeGroup];
-  const mine = feature ? readSightings(row.id).find((s) => s.kind === kind && s.from === "you") : null;
-  if (!mine) return;
-  const link = new URL(seenHash(row.id, kind, mine.miles, Math.floor(mine.at / 60000)), location.href).href;
-  const text = smsText(mine, routeOf(feature), link, state.config.timeZone);
-  if (navigator.share) {
-    try { await navigator.share({ title: row.name, text }); } catch { /* the person closed the sheet */ }
-    return;
-  }
-  location.href = `sms:?&body=${encodeURIComponent(text)}`;
-}
-
 const HINT_KEY = "mambo-hint-seen";
 
 function addNotice(html) {
@@ -989,7 +645,7 @@ function refreshClock() {
     armStatus();
   }
   const after = { today: state.today, season: state.season };
-  if (shouldRerender({ before, after, view: parseHash(location.hash).view, busy: fixUi?.busy === true })) render();
+  if (shouldRerender({ before, after, view: parseHash(location.hash).view, busy: report.busy() })) render();
   armClock();
 }
 
@@ -1017,7 +673,7 @@ async function pollStatuses() {
   if (got.statuses === null || asked.region !== state.region || asked.date !== state.today) return;
   state.statuses = got.statuses;
   const now = Date.now();
-  if (shouldRedrawStatus({ before: statusDrawn, after: statusSig(state.statuses, now), view: parseHash(location.hash).view, busy: fixUi?.busy === true })) {
+  if (shouldRedrawStatus({ before: statusDrawn, after: statusSig(state.statuses, now), view: parseHash(location.hash).view, busy: report.busy() })) {
     const y = window.scrollY;
     render();
     window.scrollTo(0, y);
@@ -1082,10 +738,10 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (el && el.dataset.action === "keep-region") { pickRegion(el.dataset.region); render(); return; }
-  if (el && el.dataset.action === "send-queued") { sendQueued(); return; }
-  if (el && el.dataset.action === "discard-queued") { writeQueue([]); say("Unsent reports discarded."); showUnsent(); return; }
+  if (el && el.dataset.action === "send-queued") { report.sendQueued(); return; }
+  if (el && el.dataset.action === "discard-queued") { report.discardQueued(); return; }
   if (el && el.dataset.action === "bingo-reset") { save(BINGO_KEY, null); render(); say("New card."); return; }
-  if (el && el.dataset.action === "park-report") { if (current) reportParkingHere(current, el.dataset.state); return; }
+  if (el && el.dataset.action === "park-report") { live.parkReport(el.dataset.state); return; }
   if (el && el.dataset.action === "park-here") { parkHere(); return; }
   if (el && el.dataset.action === "park-clear") { save(PARKED_KEY, null); stopParked(); render(); say("Spot forgotten."); return; }
   if (el && el.dataset.action === "compass") { startCompass(); return; }
@@ -1115,8 +771,8 @@ document.addEventListener("click", (e) => {
   else if (action === "make-sign") makeSign(current);
   else if (action === "locate") mapHandle?.locate();
   else if (action === "how-far") howFar(current);
-  else if (action === "see-front" || action === "see-end") seeParade(current, action.slice(4));
-  else if (action === "send-sighting") sendSighting(current, el.dataset.kind);
+  else if (action === "see-front" || action === "see-end") live.see(action.slice(4));
+  else if (action === "send-sighting") live.send(el.dataset.kind);
 });
 
 document.addEventListener("change", (e) => {
@@ -1137,10 +793,8 @@ document.addEventListener("submit", (e) => {
   const form = e.target.closest?.("[data-form='fix']");
   if (!form) return;
   e.preventDefault();
-  submitFix(form);
+  report.submitFix(form);
 });
-
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && current && crowdTimer && crowdOn(current)) pollCrowd(current); });
 
 document.addEventListener("visibilitychange", () => { if (state.config) { if (document.visibilityState === "visible") refreshClock(); else armClock(); } });
 
@@ -1161,7 +815,7 @@ darkQuery?.addEventListener?.("change", () => {
 // either way there is no list to show.
 load().then(() => {
   offline = initOffline({ config: state.config, build: state.build, onChange: offlineChanged, ui: state.on("offline-ui") });
-  render(); showPreviewNote(); showInstallHint(); showUnsent(); refreshClock();
+  render(); showPreviewNote(); showInstallHint(); report.showUnsent(); refreshClock();
 }).catch(() => {
   const p = document.createElement("p");
   p.textContent = "Could not load the parade list. Check your connection and reload.";

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { reportParking, fetchParking, ageParking, parkingOpacity, parkingLine, PARK_WORDS, PARK_MAX_M, PARK_LABEL } from "../lib/parking-reports.mjs";
-import { parkingLive } from "../lib/views.mjs";
+import { parkingLive } from "../lib/live-views.mjs";
 
 const LIVE = "https://live.example.test";
 const NOW = Date.UTC(2027, 0, 2, 0, 42);

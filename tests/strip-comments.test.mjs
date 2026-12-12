@@ -58,7 +58,7 @@ test("an unbalanced file is refused rather than stripped wrong", () => {
 test("every browser module keeps its templates and strings when stripped", () => {
   // Every line the strip removes must start with // or belong to a /* */ comment: a template or
   // string line would show up here as something else.
-  for (const name of [...BROWSER_LIBS.map((n) => `lib/${n}`), "site/app.mjs", "site/map.mjs"]) {
+  for (const name of [...BROWSER_LIBS.map((n) => `lib/${n}`), "site/app.mjs", "site/live.mjs", "site/report.mjs", "site/map.mjs"]) {
     const src = readFileSync(new URL(`../${name}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
     const out = stripCommentLines(src).split("\n");
     const kept = new Set(out);
@@ -85,12 +85,14 @@ test("stripped modules load and render the same pages", async () => {
     const vA = await import("../lib/views.mjs");
     const vmB = await import(pathToFileURL(join(dir, "view-model.mjs")).href);
     const vB = await import(pathToFileURL(join(dir, "views.mjs")).href);
+    const fixA = (await import("../lib/live-views.mjs")).fixView;
+    const fixB = (await import(pathToFileURL(join(dir, "live-views.mjs")).href)).fixView;
     for (const n of BROWSER_LIBS) await import(pathToFileURL(join(dir, n)).href);
 
     const data = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
     const config = JSON.parse(readFileSync(new URL("../data/edition.json", import.meta.url), "utf8"));
     const filters = { city: null, tags: [], showPast: false };
-    const render = (vm, v) => {
+    const render = (vm, v, fixView) => {
       const rows = vm.paradeRows(data, "2027", "2026-12-09");
       const pages = [v.listView({ rows, cities: vm.cityList(rows), tags: vm.tagList(rows), filters, year: 2027, config })];
       for (const d of [...new Set(rows.map((r) => r.date))]) pages.push(v.dayView({ day: vm.dayInfo(rows, d), config }));
@@ -98,12 +100,12 @@ test("stripped modules load and render the same pages", async () => {
         const file = readdirSync(new URL("../data/routes/", import.meta.url)).find((f) => f === `${row.routeGroup}.geojson`);
         const feature = file ? JSON.parse(readFileSync(new URL(`../data/routes/${file}`, import.meta.url), "utf8")) : null;
         pages.push(v.paradeView({ row, routeInfo: vm.routeInfo(row, feature, "2027"), config, spot: null }));
-        pages.push(v.fixView({ row, config }));
+        pages.push(fixView({ row, config }));
       }
       pages.push(v.aboutView({ config, build: { version: "x", builtIso: "2026-12-09T00:00:00.000Z" }, counts: { parades: rows.length } , year: 2027 }));
       return pages;
     };
-    assert.deepEqual(render(vmB, vB), render(vmA, vA));
+    assert.deepEqual(render(vmB, vB, fixB), render(vmA, vA, fixA));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
