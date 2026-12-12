@@ -26,6 +26,14 @@ const probe = value("--probe");
 const year = value("--year");
 
 if (probe) {
+  // The status is read off fetchPage's own request, so the probe sees exactly what the finder sees.
+  let status = null;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (...a) => {
+    const res = await realFetch(...a);
+    status = `${res.status}${res.redirected ? `, after redirects to ${res.url}` : ""}`;
+    return res;
+  };
   let html;
   try {
     html = await fetchPage(probe, "html");
@@ -34,9 +42,8 @@ if (probe) {
     console.log(`${probe}\nstatus: ${why}`);
     process.exit(1);
   }
-  // fetchPage gives the text only for a 2xx answer, after redirects.
   const links = sameHostLinks(html, probe);
-  console.log(`${probe}\nstatus: ok (2xx)\nsize: ${Buffer.byteLength(html)} bytes\nsame-host links: ${links.length}${links.length > MAX_LINKS ? `, the first ${MAX_LINKS}` : ""}`);
+  console.log(`${probe}\nstatus: ${status}\nsize: ${Buffer.byteLength(html)} bytes\nsame-host links: ${links.length}${links.length > MAX_LINKS ? `, the first ${MAX_LINKS}` : ""}`);
   for (const l of links.slice(0, MAX_LINKS)) console.log(`  ${l.url}${l.text ? `  ${l.text}` : ""}`);
 } else if (year) {
   if (!/^\d{4}$/.test(year)) fail(`bad year: ${JSON.stringify(year)} (use YYYY)`);

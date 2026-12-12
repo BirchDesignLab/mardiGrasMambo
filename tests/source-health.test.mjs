@@ -49,8 +49,10 @@ test("healthOf: dropped when the count fell by more than 30 percent since the la
 
 test("healthOf: flags come in order when several apply", () => {
   const [failed] = healthOf([result("s", "failed", [], "timed out")], { year: "2027", previous: snapshot([prev("s", 10)]) });
-  assert.deepEqual(failed.flags, ["failed", "dropped"]);
+  assert.deepEqual(failed.flags, ["failed"], "a source not read this run says so once, not dropped too");
   assert.equal(failed.was, 10);
+  const [unread] = healthOf([result("s", "not read", [])], { year: "2027", previous: snapshot([prev("s", 10)]) });
+  assert.deepEqual(unread.flags, ["not-read"]);
   const [nothing] = healthOf([result("s", "read", [])], { year: "2027", previous: snapshot([prev("s", 4)]) });
   assert.deepEqual(nothing.flags, ["reads-nothing", "dropped"]);
   const [old] = healthOf([result("s", "read", [cand("2026-02-10")])], { year: "2027", previous: snapshot([prev("s", 5, "2026")]) });

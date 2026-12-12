@@ -5,7 +5,7 @@
 //   Without --out the JSON is printed. The one-line summary goes to stderr. Nothing is written
 //   inside the repository unless --out names a place there.
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -19,7 +19,6 @@ export const KNOWN = [
   ["osm/addresses-*.json", "cut by scripts/routes-from-blocks.mjs from the state file"],
   ["maps/**", "the city's published route maps, saved by scripts/routes-from-maps.mjs"],
   ["map/band/**", "cut by scripts/build-map-extract.mjs from a Protomaps daily build (this copy is not in data/map-files.json, so its build is unknown)"],
-  ["map/npm/*", npmOf],
   ["map/npm/**", npmOf],
   ["map/vendor/**", "copied by scripts/fetch-map.mjs and scripts/build-map-assets.mjs from map/npm/"],
   ["map/fonts/*", "map glyphs from https://protomaps.github.io/basemaps-assets/ (scripts/fetch-map.mjs)"],
@@ -35,22 +34,39 @@ function matches(pattern, path) {
   return new RegExp(`^${re}$`).test(path);
 }
 
+// A linked folder counts as a folder: its files are on this machine too.
 function walk(dir, prefix = "") {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? walk(join(dir, e.name), `${prefix}${e.name}/`) : [`${prefix}${e.name}`]);
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = join(dir, e.name);
+    const folder = e.isDirectory() || (e.isSymbolicLink() && statSync(full).isDirectory());
+    return folder ? walk(full, `${prefix}${e.name}/`) : [`${prefix}${e.name}`];
+  });
+}
+
+// Read in pieces: the state files run to hundreds of megabytes.
+function hashFile(path) {
+  const hash = createHash("sha256");
+  const fd = openSync(path, "r");
+  try {
+    const buf = Buffer.alloc(1 << 20);
+    let n;
+    while ((n = readSync(fd, buf, 0, buf.length, null)) > 0) hash.update(buf.subarray(0, n));
+    return { bytes: fstatSync(fd).size, sha256: hash.digest("hex") };
+  } finally {
+    closeSync(fd);
+  }
 }
 
 export function manifest(dir, { known = KNOWN, bands = {} } = {}) {
   if (!existsSync(dir)) return [];
   return walk(dir).sort().map((path) => {
-    const data = readFileSync(join(dir, path));
-    const sha256 = createHash("sha256").update(data).digest("hex");
+    const { bytes, sha256 } = hashFile(join(dir, path));
     const band = path.startsWith("map/band/") ? Object.values(bands).find((b) => `map/band/${b.file}` === path && b.sha256 === sha256) : null;
     const hit = known.find(([pattern]) => matches(pattern, path));
     const from = band?.protomapsBuild
       ? `cut by scripts/build-map-extract.mjs from Protomaps build ${band.protomapsBuild}`
       : hit ? (typeof hit[1] === "function" ? hit[1](path) : hit[1]) : null;
-    return { path, bytes: statSync(join(dir, path)).size, sha256, from };
+    return { path, bytes, sha256, from };
   });
 }
 
