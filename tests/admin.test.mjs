@@ -192,30 +192,65 @@ test("the worker no longer answers /admin, and the schema keeps notes", async ()
   for (const t of ["admin_keys", "notes", "note_photos"]) assert.match(schema, new RegExp(`CREATE TABLE IF NOT EXISTS ${t} `));
 });
 
-import { adminView, noteFormHtml, notesListHtml, outboxHtml, keysHtml, paradeOptions } from "../lib/admin-views.mjs";
+import { adminView, noteFormHtml, notesListHtml, outboxHtml, keysHtml, paradeOptions, liveHtml, reportsHtml, countsHtml, scopeWords } from "../lib/admin-views.mjs";
 import { buildReport } from "../lib/admin-report.mjs";
 import { ADMIN_LIBS, BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
 import { parseHash } from "../lib/links.mjs";
-import { fileURLToPath } from "node:url";
+import { qrSvg } from "../lib/qr.mjs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { flat, readModel } from "../lib/data-files.mjs";
+import { insideAny, planKey } from "../scripts/admin/new-key.mjs";
 
 const ROWS = [
-  { id: "later", name: "Later Parade", city: "Biloxi", date: "2027-02-01" },
-  { id: "os-night", name: "Night <Parade>", city: "Ocean Springs", date: "2027-01-02" },
+  { id: "later", name: "Later Parade", city: "Biloxi", date: "2027-02-01", region: "ms-coast", key: "later@2027-02-01" },
+  { id: "os-night", name: "Night <Parade>", city: "Ocean Springs", date: "2027-01-02", region: "ms-coast", key: "os-night@2027-01-02" },
+  { id: "moved-one", name: "Moved One", city: "Mobile", date: "2027-01-02", region: "al-mobile", key: "moved-one@2027-01-02" },
+  { id: "plain", name: "Plain Parade", city: "Gulfport", date: "2027-01-02", region: "ms-coast" },
 ];
+const COAST = { id: "ms-coast", name: "Coast" };
+const ME = (over = {}) => ({ id: "a".repeat(32), name: "phone", label: "volunteer", capabilities: [...ALL], scope: {}, expires: NOW + 100 * DAY_MS, ...over });
+const headings = (html) => [...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1]);
+const screen = (me) => adminView({ hasKey: true, me, live: true, region: COAST, now: NOW });
 
-test("admin screen: key form first; sections follow the key's role", () => {
+test("admin screen: key form first", () => {
   assert.equal(parseHash("#/admin").view, "admin");
   const none = adminView({ hasKey: false, me: null, live: null, region: null });
   assert.match(none, /data-adm-form="key"/);
   assert.match(none, /no address yet/);
-  const qa = adminView({ hasKey: true, me: { name: "helper", role: "qa" }, live: true, region: { name: "Coast" } });
-  assert.match(qa, /id="adm-form"/);
-  assert.match(qa, /Sent from this key/);
-  assert.doesNotMatch(qa, /adm-keys/);
-  const owner = adminView({ hasKey: true, me: { name: "phone", role: "owner" }, live: true, region: { name: "Coast" } });
-  assert.match(owner, /adm-keys/);
-  assert.match(owner, /<h2>Notes<\/h2>/);
+  assert.deepEqual(headings(none), []);
+});
+
+test("admin screen: sections appear only for a key that can use them", () => {
+  const COUNTS = "Today's counts";
+  assert.deepEqual(headings(screen(ME())), ["New note", "Waiting to send", "Notes", "Live", "Reports", "Device keys", COUNTS]);
+  assert.deepEqual(headings(screen(ME({ capabilities: PRESETS.qa }))), ["New note", "Waiting to send", "Sent from this key", COUNTS]);
+  assert.deepEqual(headings(screen(ME({ capabilities: PRESETS.status }))), ["Live", "Reports", COUNTS]);
+  assert.deepEqual(headings(screen(ME({ capabilities: ["notes:read"] }))), ["Notes", COUNTS]);
+  assert.deepEqual(headings(screen(ME({ capabilities: ["notes:read", "notes:write"] }))), ["New note", "Waiting to send", "Notes", COUNTS]);
+  assert.deepEqual(headings(screen(ME({ capabilities: ["live:hide"] }))), ["Live", COUNTS]);
+  assert.deepEqual(headings(screen(ME({ capabilities: ["live:post"] }))), [COUNTS], "a trusted sighting has no section here");
+  assert.deepEqual(headings(screen(ME({ capabilities: ["keys:manage"] }))), ["Device keys", COUNTS]);
+  const scoped = screen(ME({ scope: { regions: ["ms-coast"] } }));
+  assert.deepEqual(headings(scoped), ["New note", "Waiting to send", "Notes", "Live", COUNTS], "a scoped key never opens reports or keys");
+  assert.deepEqual(headings(screen(null)), ["New note", "Waiting to send", "Sent from this key", COUNTS], "before the backend has said");
+  assert.match(screen(ME()), /id="adm-keys"/);
+  assert.doesNotMatch(screen(ME({ capabilities: PRESETS.qa })), /adm-keys|adm-live|adm-reports/);
+});
+
+test("admin screen: who is signed in, the label, the last day, and a line within 14 days", () => {
+  const far = screen(ME({ expires: endOf("2027-06-30") }));
+  assert.match(far, /Signed in on this device as phone \(From a volunteer on the route\)\. This key works through 2027-06-30\./);
+  assert.doesNotMatch(far, /expires in/);
+  const near = screen(ME({ expires: NOW + 5 * DAY_MS }));
+  assert.match(near, /<p class="warn">This key expires in 5 days\./);
+  assert.match(screen(ME({ expires: NOW + 14 * DAY_MS })), /expires in 14 days/);
+  assert.doesNotMatch(screen(ME({ expires: NOW + 14 * DAY_MS + 1 })), /expires in/);
+  assert.match(screen(ME({ expires: NOW + 3_600_000 })), /expires in 1 day\./);
+  assert.match(screen(ME({ name: "a<b" })), /as a&lt;b /);
+  assert.match(screen(null), /a key not checked yet/);
 });
 
 test("admin screen: today's parades first, names escaped, fields from the kind", () => {
@@ -231,10 +266,190 @@ test("admin screen: today's parades first, names escaped, fields from the kind",
   assert.match(outboxHtml([], { live: true, timeZone: "America/Chicago" }), /Nothing waiting/);
   const waiting = outboxHtml([{ note: { kind: "general", text: "<b>hi</b>", at: NOW, lat: null, parade: null }, photo: {} }], { live: true, timeZone: "America/Chicago" });
   assert.match(waiting, /&lt;b&gt;hi.*with a photo.*no position/s);
-  const list = notesListHtml([{ id: "a".repeat(32), kind: "lot", fields: { state: "full" }, text: "", parade: "os-night", at: NOW, lat: 30.4, lon: -88.8, photo: true, status: "open", by: "helper" }], { me: { role: "owner" }, timeZone: "America/Chicago", names: { "os-night": "Night" } });
+  const sent = { id: "a".repeat(32), kind: "lot", fields: { state: "full" }, text: "", parade: "os-night", at: NOW, lat: 30.4, lon: -88.8, photo: true, status: "open", by: "helper" };
+  const list = notesListHtml([sent], { me: ME(), timeZone: "America/Chicago", names: { "os-night": "Night" } });
   assert.match(list, /openstreetmap\.org/);
   assert.match(list, /data-status="used"/);
-  assert.match(keysHtml([{ id: "k1", name: "phone", role: "owner", made: NOW, revoked: null }], { self: "k1", made: { name: "spare", key: "mk_x" }, timeZone: "America/Chicago" }), /this device.*shown this once/s);
+  assert.doesNotMatch(notesListHtml([sent], { me: ME({ capabilities: ["notes:read"] }), timeZone: "America/Chicago" }), /data-status=/, "reading alone cannot mark a note");
+});
+
+test("live section: today's parades in the region, then the status, hold and clear controls", () => {
+  const html = liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, me: ME() });
+  assert.match(html, /<option value="os-night@2027-01-02">Night &lt;Parade&gt;, Ocean Springs<\/option>/);
+  assert.match(html, /<option value="plain@2027-01-02">Plain Parade, Gulfport<\/option>/, "no recorded key: the series id and date");
+  assert.doesNotMatch(html, /later@|moved-one@/, "not today, or not this region");
+  assert.match(html, /<select id="adm-lo" name="o"/);
+  for (const s of ["rolled", "delayed", "cancelled", "moved", "postponed", "ended"]) assert.match(html, new RegExp(`<option value="${s}"`), s);
+  assert.match(html, /name="note"/);
+  assert.match(html, /<div id="adm-lnew" hidden>[^]*name="newDate"[^]*<\/div>/, "the new date waits behind moved");
+  assert.match(liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, me: ME(), state: "moved" }), /<div id="adm-lnew">/);
+  assert.match(html, /name="sourceName"[^>]*required/);
+  assert.match(html, /name="sourceUrl"/);
+  for (const words of ["Post status", "Clear status", "Pause live reports", "Resume", "Clear this parade's readings"]) assert.match(html, new RegExp(words), words);
+  assert.match(html, /name="hours"/);
+  for (const k of ["sighting", "parking", "all"]) assert.match(html, new RegExp(`<option value="${k}"`), k);
+  assert.match(html, /name="everything"/, "an unscoped key may pause every parade");
+  assert.doesNotMatch(liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, me: ME({ scope: { regions: ["ms-coast"] } }) }), /name="everything"/);
+  const statusOnly = liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, me: ME({ capabilities: ["live:status"] }) });
+  assert.match(statusOnly, /Post status/);
+  assert.doesNotMatch(statusOnly, /Pause live reports|Clear this parade/);
+  const hideOnly = liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, me: ME({ capabilities: ["live:hide"] }) });
+  assert.match(hideOnly, /Pause live reports/);
+  assert.doesNotMatch(hideOnly, /Post status|Clear status/);
+  assert.match(liveHtml({ rows: [], today: "2027-01-02", region: COAST, me: ME() }), /No parades today in Coast/);
+});
+
+test("reports section: newest first, each with parade, kind, words, link and time; deleted on Done", () => {
+  const reports = [
+    { id: "1".repeat(32), event: "os-night", kind: "route", text: "Turns <early>", source: "https://example.test/page", received: NOW - 3_600_000 },
+    { id: "2".repeat(32), event: "gone-krewe", kind: "other", text: "Newer", source: "", received: NOW },
+    { id: "3".repeat(32), event: "os-night", kind: "other", text: "Bad link", source: "javascript:alert(1)", received: NOW - 7_200_000 },
+  ];
+  const html = reportsHtml(reports, { timeZone: "America/Chicago", names: { "os-night": "Night" }, kinds: { route: "The route" } });
+  assert.ok(html.indexOf("Newer") < html.indexOf("Turns"), "newest first");
+  assert.match(html, /Night, The route[^]*Turns &lt;early&gt;[^]*<a href="https:\/\/example\.test\/page" rel="noopener noreferrer" target="_blank">link<\/a>[^]*Jan 2/);
+  assert.match(html, /gone-krewe, other/, "an unknown parade and kind show as sent");
+  assert.doesNotMatch(html, /javascript:/);
+  assert.equal((html.match(/data-adm="report-done"/g) ?? []).length, 3);
+  assert.match(html, /Reports are deleted when you press Done\./);
+  assert.match(reportsHtml([], { timeZone: "America/Chicago" }), /No reports\./);
+});
+
+test("counts section: the whole day, then each parade", () => {
+  const counts = [
+    { scope: "", kind: "sighting", n: 12 }, { scope: "", kind: "parking", n: 3 }, { scope: "", kind: "report", n: 1 },
+    { scope: "os-night@2027-01-02", kind: "sighting", n: 9 }, { scope: "later@2027-01-02", kind: "parking", n: 2 },
+  ];
+  const html = countsHtml({ day: "2027-01-02", counts }, { names: { "os-night": "Night <A>" } });
+  assert.match(html, /2027-01-02[^]*12 sightings, 3 parking, 1 report accepted/);
+  assert.match(html, /Night &lt;A&gt;[^]*9 sightings, 0 parking/);
+  assert.match(html, /later[^]*0 sightings, 2 parking/);
+  assert.match(countsHtml({ day: "2027-01-02", counts: [] }, {}), /0 sightings, 0 parking, 0 reports accepted/);
+});
+
+test("device keys: each key's capabilities, scope and expiry; a new key from a preset within the maker's reach", () => {
+  assert.equal(scopeWords({}), "every parade");
+  assert.equal(scopeWords({ regions: ["ms-coast"], events: ["a", "b"] }), "regions ms-coast; events a, b");
+  const k = { id: "k1", name: "phone", label: "city", capabilities: ["live:status", "reports:read"], scope: { regions: ["ms-coast"] }, expires: endOf("2027-06-30"), made: NOW, madeBy: null, revoked: null };
+  const gone = { ...k, id: "k2", name: "old", scope: {}, revoked: NOW };
+  const html = keysHtml([k, gone], { self: "k1", made: { name: "spare", key: "mk_x" }, timeZone: "America/Chicago", me: ME({ expires: NOW + 500 * DAY_MS }), rows: ROWS, now: NOW });
+  assert.match(html, /phone \(From a city source\)[^]*live:status, reports:read[^]*regions ms-coast[^]*through 2027-06-30[^]*this device/);
+  assert.match(html, /old[^]*every parade[^]*revoked/);
+  assert.match(html, /shown this once[^]*mk_x/);
+  assert.doesNotMatch(html, /data-id="k1"/, "no revoking itself");
+  for (const p of ["owner", "status", "qa"]) assert.match(html, new RegExp(`<option value="${p}"`), p);
+  for (const l of Object.keys(LABELS)) assert.match(html, new RegExp(`<option value="${l}"`), l);
+  assert.match(html, /name="regions"[^]*value="ms-coast"[^]*value="al-mobile"/, "an unscoped maker may pick any region");
+  assert.match(html, /name="events"[^]*value="os-night"/);
+  assert.match(html, /reaches every parade/, "no pick means every parade, said in words");
+  assert.match(html, /name="expires" type="date" value="2027-05-02" min="2027-01-02" max="2028-02-06"/, "120 days by default, 400 at most");
+
+  const narrow = keysHtml([], { self: "k1", timeZone: "America/Chicago", me: ME({ capabilities: ["keys:manage", "notes:write"], scope: { regions: ["ms-coast"] }, expires: endOf("2027-03-01") }), rows: ROWS, now: NOW });
+  assert.deepEqual([...narrow.matchAll(/<option value="(owner|status|qa)"/g)].map((m) => m[1]), ["qa"], "only presets the maker holds in full");
+  assert.match(narrow, /name="regions"[^]*value="ms-coast"/);
+  assert.doesNotMatch(narrow, /value="al-mobile"|name="events"/, "only the maker's own lists");
+  assert.doesNotMatch(narrow, /reaches every parade/, "a scoped maker cannot make an unscoped key");
+  assert.match(narrow, /name="expires" type="date" value="2027-03-01" min="2027-01-02" max="2027-03-01"/, "never past the maker's last day");
+});
+
+// site/admin.mjs imports its own copy of the admin modules by relative path, as the build lays them out.
+async function loadScreen() {
+  const dir = mkdtempSync(join(tmpdir(), "admin-screen-"));
+  mkdirSync(join(dir, "admin", "lib"), { recursive: true });
+  mkdirSync(join(dir, "lib"), { recursive: true });
+  const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+  writeFileSync(join(dir, "admin", "app.mjs"), read("../site/admin.mjs"));
+  for (const n of ADMIN_LIBS) writeFileSync(join(dir, "admin", "lib", n), read(`../lib/${n}`));
+  writeFileSync(join(dir, "lib", "report.mjs"), read("../lib/report.mjs"));
+  try {
+    return await import(pathToFileURL(join(dir, "admin", "app.mjs")).href);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("a key from a link is saved, then the address is replaced, before anything else runs", async () => {
+  const { takeKeyFromLink } = await loadScreen();
+  const k = newKey();
+  const calls = [];
+  const history = { replaceState: (...a) => calls.push(["replace", ...a]) };
+  const save = (v) => calls.push(["save", v]);
+  assert.equal(takeKeyFromLink({ hash: `#/admin/key/${k}` }, history, save), true);
+  assert.deepEqual(calls, [["save", k], ["replace", null, "", "#/admin"]], "save first, then replace");
+
+  for (const tail of ["/more", "?x=1", "&y", "#frag"]) {
+    calls.length = 0;
+    assert.equal(takeKeyFromLink({ hash: `#/admin/key/${k}${tail}` }, history, save), true, tail);
+    assert.deepEqual(calls[0], ["save", k], `anything after the key is ignored: ${tail}`);
+  }
+  for (const bad of ["#/admin/key/mk_short", "#/admin/key/", "#/admin/key/<script>", `#/admin/key/${k}x`]) {
+    calls.length = 0;
+    assert.equal(takeKeyFromLink({ hash: bad }, history, save), false, bad);
+    assert.deepEqual(calls, [["replace", null, "", "#/admin"]], `a bad key is never saved, and the address is cleaned: ${bad}`);
+  }
+  for (const other of ["#/admin", "#/admin/", "#/regions", "", `#/x/admin/key/${k}`]) {
+    calls.length = 0;
+    assert.equal(takeKeyFromLink({ hash: other }, history, save), false, other);
+    assert.deepEqual(calls, [], `an address that is not a key link is left alone: ${other}`);
+  }
+});
+
+test("the admin storage keys come from the edition's prefix", async () => {
+  const { storageKeys } = await loadScreen();
+  assert.deepEqual(storageKeys("made-up-"), { key: "made-up-admin-key", me: "made-up-admin-me" });
+});
+
+test("photos shrink down a four-step ladder to fit the cap", async () => {
+  const { PHOTO_LADDER } = await loadScreen();
+  assert.deepEqual(PHOTO_LADDER, [[1200, 0.75], [1200, 0.6], [1000, 0.55], [800, 0.5]]);
+});
+
+test("new-key: the plan holds the three files, add-key.txt with the seven inputs and never the key", async () => {
+  const random = (n) => new Uint8Array(n).fill(7);
+  const ctx = { now: NOW, origin: "https://parade.example.test", random };
+  const plan = await planKey({ name: "  Test device ", preset: "status", label: "city", expires: dayAfter(30) }, ctx);
+  assert.equal(plan.ok, true, JSON.stringify(plan.errors));
+  assert.deepEqual(Object.keys(plan.files), ["key.txt", "key-qr.svg", "add-key.txt"]);
+  const k = plan.files["key.txt"].trim();
+  assert.match(k, KEY_PATTERN);
+  assert.equal(k, newKey(random));
+  const lines = plan.files["add-key.txt"].trimEnd().split("\n");
+  assert.deepEqual(lines.map((l) => l.split(": ")[0]), ["hash", "id", "name", "label", "capabilities", "scope", "expires"]);
+  const input = Object.fromEntries(lines.map((l) => [l.slice(0, l.indexOf(": ")), l.slice(l.indexOf(": ") + 2)]));
+  assert.equal(input.hash, await keyHash(k));
+  assert.match(input.id, /^[a-z0-9]{8,32}$/);
+  assert.deepEqual([input.name, input.label, input.capabilities, input.scope, input.expires], ["Test device", "city", "live:status,live:hide,reports:read", "{}", dayAfter(30)]);
+  assert.equal(plan.files["add-key.txt"].includes(k), false, "the key is never in the inputs");
+  assert.equal(plan.shown.includes(k), false, "nor in what is printed");
+  assert.equal(plan.files["key-qr.svg"].includes(k), false);
+  assert.equal(plan.files["key-qr.svg"], qrSvg(`https://parade.example.test/#/admin/key/${k}`, { size: 320, label: "Scan to put this key on a device" }));
+  assert.match(plan.shown, /Start Actions, Add admin key, Run workflow, and paste these\. They show in the public run log; the hash is safe to show\./);
+  assert.match(plan.shown, /device name, never a person's/);
+  assert.match(plan.shown, new RegExp(`id: ${input.id}`));
+  assert.match(plan.shown, /key\.txt, key-qr\.svg, add-key\.txt/);
+  const owner = await planKey({ name: "x", preset: "owner", label: "volunteer", expires: dayAfter(5) }, ctx);
+  assert.equal(owner.files["add-key.txt"].match(/^capabilities: (.*)$/m)[1], PRESETS.owner.join(","));
+});
+
+test("new-key: refuses the float preset, a bad name, label or date, and says why", async () => {
+  const base = { name: "Test device", preset: "qa", label: "city", expires: dayAfter(30) };
+  const ctx = { now: NOW, origin: "https://parade.example.test" };
+  assert.equal((await planKey(base, ctx)).ok, true);
+  for (const [over, field] of [[{ preset: "float" }, "preset"], [{ preset: "__proto__" }, "preset"], [{ preset: undefined }, "preset"], [{ name: "<b>" }, "name"], [{ label: "boss" }, "label"], [{ expires: dayAfter(401) }, "expires"], [{ expires: undefined }, "expires"], [{ expires: dayAfter(-1) }, "expires"]]) {
+    const plan = await planKey({ ...base, ...over }, ctx);
+    assert.equal(plan.ok, false, JSON.stringify(over));
+    assert.ok(plan.errors[field], `${field}: ${JSON.stringify(over)}`);
+    assert.equal(plan.files, undefined);
+  }
+  assert.match((await planKey({ ...base, preset: "float" }, ctx)).errors.preset, /owner, status, qa/);
+});
+
+test("new-key: a folder inside the repo, or any of its roots, is refused", () => {
+  assert.equal(insideAny("/a/repo/out", ["/a/repo"]), true);
+  assert.equal(insideAny("/a/repo", ["/a/repo"]), true);
+  assert.equal(insideAny("/a/repo-other/out", ["/a/repo"]), false);
+  assert.equal(insideAny("/a/out", ["/a/repo", "/b"]), false);
+  assert.equal(insideAny("/a/repo/../repo/out", ["/a/repo"]), true, "dots resolve first");
 });
 
 test("pull report: grouped by parade, miles along the route, reviewed routes picked out", () => {
@@ -261,4 +476,63 @@ test("build: the admin screen goes under admin/, in the admin pack, never in the
   assert.ok(packs.core.files.every(([p]) => !p.startsWith("admin/")));
   assert.deepEqual(packs.admin.files.map(([p]) => p), ["admin/app.mjs", ...ADMIN_LIBS.map((n) => `admin/lib/${n}`)].sort());
   for (const name of ADMIN_LIBS) for (const m of libFiles[name].matchAll(/from\s*"([^"]+)"/g)) assert.ok(ADMIN_LIBS.includes(m[1].slice(2)), `${name} imports ${m[1]}`);
+});
+
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { existsSync } from "node:fs";
+
+// pull-notes against a stand-in backend: what it asked for, in order, and what was on disk when it did.
+async function pullNotes(photoBytes) {
+  const dir = mkdtempSync(join(tmpdir(), "pull-notes-"));
+  const id = "a".repeat(32);
+  const log = [];
+  const server = createServer((req, res) => {
+    const [path] = req.url.split("?");
+    log.push(`${req.method} ${path}${path === "/v1/admin/notes" ? `?${req.url.split("?")[1]}` : ""}`);
+    if (req.headers.authorization !== `Bearer ${KEY}`) { res.writeHead(401).end("{}"); return; }
+    if (path === "/v1/admin/notes") {
+      const n = { id, kind: "general", parade: null, region: null, at: NOW, lat: null, lon: null, acc: null, text: "hello", fields: {}, status: "open", photo: true, by: "phone" };
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ok: true, notes: [n] }));
+    } else if (req.method === "GET") {
+      res.writeHead(200, { "content-type": "image/jpeg" }).end(photoBytes);
+    } else {
+      log.push(`on disk at delete: ${existsSync(join(dir, "photos", `${id}.jpg`)) ? readFileSync(join(dir, "photos", `${id}.jpg`)).length : "nothing"}`);
+      res.writeHead(200, { "content-type": "application/json" }).end('{"ok":true}');
+    }
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const script = fileURLToPath(new URL("../scripts/admin/pull-notes.mjs", import.meta.url));
+  const child = spawn(process.execPath, [script, "--out", dir, "--api", `http://127.0.0.1:${server.address().port}`], { env: { ...process.env, MAMBO_ADMIN_KEY: KEY }, stdio: ["ignore", "pipe", "pipe"] });
+  let stdout = "";
+  let stderr = "";
+  child.stdout.on("data", (d) => { stdout += d; });
+  child.stderr.on("data", (d) => { stderr += d; });
+  const code = await new Promise((resolve) => child.on("close", resolve));
+  server.close();
+  const saved = existsSync(join(dir, "photos", `${id}.jpg`)) ? readFileSync(join(dir, "photos", `${id}.jpg`)).length : null;
+  rmSync(dir, { recursive: true, force: true });
+  return { code, stdout, stderr, log, saved };
+}
+const KEY = newKey();
+
+test("pull-notes: v1 paths; a photo is deleted from the backend only after it is saved and read back", async () => {
+  const r = await pullNotes(Buffer.alloc(2048, 1));
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(r.log, [
+    "GET /v1/admin/notes?status=open&limit=500",
+    `GET /v1/admin/notes/${"a".repeat(32)}/photo`,
+    `DELETE /v1/admin/notes/${"a".repeat(32)}/photo`,
+    "on disk at delete: 2048",
+  ]);
+  assert.equal(r.saved, 2048);
+  assert.match(r.stdout, /1 photo\(s\) deleted from the database after saving\./);
+});
+
+test("pull-notes: a photo that came empty is never deleted from the backend", async () => {
+  const r = await pullNotes(Buffer.alloc(0));
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(r.log.some((l) => l.startsWith("DELETE")), false);
+  assert.match(r.stderr, /did not save whole; it stays on the backend/);
+  assert.match(r.stdout, /0 photo\(s\) deleted/);
 });
