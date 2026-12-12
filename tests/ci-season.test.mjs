@@ -4,7 +4,7 @@ import { withRuns } from "../lib/occurrences.mjs";
 import { seasonMarkdown } from "../scripts/ci/season-report.mjs";
 import { notice, run, series, source } from "./fixtures/build.mjs";
 import { seasonLines } from "../scripts/season.mjs";
-import { calendar, gantt, pie, readiness, dataDiff, mermaidSafe, FAT_TUESDAY_MARK } from "../scripts/ci/season-lib.mjs";
+import { calendar, gantt, pie, readiness, dataDiff, staleWarning, mermaidSafe, FAT_TUESDAY_MARK } from "../scripts/ci/season-lib.mjs";
 
 const rows = [
   { id: "a", name: "Alpha parade", city: "Biloxi", date: "2027-01-30", status: "confirmed" },
@@ -146,6 +146,33 @@ test("seasonMarkdown: the season's counts, and what a change does when a base is
   const changed = seasonMarkdown(here, [], "2026-12-11", { ref: "base", data: there, routes: [] });
   assert.match(changed, /### What this change does to the data\n\n- \*\*Alpha\*\* 2027: `2027-02-06 12:00 reported` → `2027-02-06 12:00 confirmed`/);
   assert.match(seasonMarkdown(here, [], "2026-12-11", { ref: "gone", error: "bad ref" }), /Could not read the data at `gone`: bad ref/);
+});
+
+test("seasonMarkdown: in season, a warning lists the parades checked more than 14 days ago, oldest first", () => {
+  const at = (id, name, checked) => alpha({ id, name, seasons: { 2027: { runs: [run({ checked })] } } });
+  const data = view([at("a", "Alpha", "2026-11-23"), at("b", "Bravo", "2026-11-02"), at("c", "Charlie", "2026-12-05")], [notice({ events: ["a"] })], { org: source() });
+  const md = seasonMarkdown(data, [], "2026-12-11");
+  const section = md.split("### Checked more than 14 days ago\n")[1].split(/\n### |\n<details>/)[0];
+  assert.match(section, /^\n> \[!WARNING\]/);
+  assert.ok(section.indexOf("Bravo") < section.indexOf("Alpha"));
+  assert.match(section, /Bravo.*2026-11-02, 39 days ago/);
+  assert.doesNotMatch(section, /Charlie/);
+  assert.doesNotMatch(seasonMarkdown(view([at("c", "Charlie", "2026-12-05")], [notice({ events: ["c"] })], { org: source() }), [], "2026-12-11"), /Checked more than 14 days ago/);
+});
+
+test("staleWarning: names each parade, caps a long list, and is empty with none", () => {
+  assert.deepEqual(staleWarning([], new Map()), []);
+  const list = ["a", "b", "c"].map((id) => ({ id, checked: "2026-11-01", days: 40 }));
+  const lines = staleWarning(list, new Map([["a", "Alpha"]]), 2);
+  assert.ok(lines.includes("> - **Alpha**: checked 2026-11-01, 40 days ago"));
+  assert.ok(lines.includes("> - **b**: checked 2026-11-01, 40 days ago"));
+  assert.ok(lines.includes("> - and 1 more"));
+  assert.ok(staleWarning(list.slice(0, 1), new Map()).includes("> 1 parade was last checked more than 14 days ago, oldest first."));
+});
+
+test("seasonMarkdown: out of season there is no stale warning", () => {
+  const data = view([alpha()], [notice({ events: ["a"] })], { org: source() });
+  assert.doesNotMatch(seasonMarkdown(data, [], "2027-06-01"), /Checked more than 14 days ago/);
 });
 
 test("a postponed run and a not-held run do not break the season report or the season script", () => {

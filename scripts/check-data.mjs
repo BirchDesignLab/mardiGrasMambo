@@ -1,5 +1,5 @@
 // Checks the data model against the route definitions, traced lines, route history, drive times,
-// traced closures and the season ledger.
+// traced closures, the season ledger and the source watcher's notes.
 // Usage: node scripts/check-data.mjs [--root <dir>]
 //   --root   the folder that holds data/ (default: this checkout)
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -63,6 +63,13 @@ try {
   extra.closures = existsSync(at("closures.json")) ? json(at("closures.json")) : { closures: {} };
 } catch (e) {
   stop("closures", e);
+}
+if (existsSync(at("watch.json"))) {
+  try {
+    extra.watch = json(at("watch.json"));
+  } catch (e) {
+    stop("watch notes", e);
+  }
 }
 try {
   extra.seasonLedgers = filesIn(at("ledger"), ".jsonl", (p) => readFileSync(p, "utf8"));
