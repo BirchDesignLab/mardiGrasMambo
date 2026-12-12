@@ -20,14 +20,12 @@ test("the About page shows exactly the generated line, for every flag on and eve
   }
 });
 
-test("the line follows the reports flag and the bot check", () => {
-  const all = privacyLine({ flags: resolveFlags(names, "all") });
-  const none = privacyLine({ flags: resolveFlags(names, "none") });
-  assert.match(all, /A correction sends the parade, the kind of mistake, your words and your link/);
-  assert.doesNotMatch(none, /correction/);
-  assert.match(none, /A sighting sends only which parade/);
-  assert.doesNotMatch(all, /bot check/);
-  assert.match(privacyLine({ flags: resolveFlags(names, "all"), botCheck: true }), /a one-time token from the bot check/);
+test("the line carries the correction clause, and the bot check only with a site key", () => {
+  const line = privacyLine();
+  assert.match(line, /A correction sends the parade, the kind of mistake, your words and your link/);
+  assert.match(line, /A sighting sends only which parade/);
+  assert.doesNotMatch(line, /bot check/);
+  assert.match(privacyLine({ botCheck: true }), /a one-time token from the bot check/);
 });
 
 test("the page asks the wire for the line, from the flags it runs with", () => {
@@ -38,7 +36,7 @@ test("the page asks the wire for the line, from the flags it runs with", () => {
 test("the policy and the line name the same outside hosts, each only under its condition", () => {
   const words = (o) => new RegExp(o.words.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   for (const o of OUTSIDE) {
-    const cases = [{ flags: { [o.flag]: true }, botCheck: true }, { flags: { [o.flag]: true }, botCheck: false }, { flags: { [o.flag]: false }, botCheck: true }];
+    const cases = [{ botCheck: true }, { botCheck: false }];
     for (const opts of cases) {
       const allowed = outsideHosts(opts).includes(o.origin);
       assert.equal(words(o).test(privacyLine(opts)), allowed, `${o.origin} ${JSON.stringify(opts)}`);

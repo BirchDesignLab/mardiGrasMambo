@@ -31,8 +31,8 @@ export function mount({ app: root, notices: bar, state: page, say: tell, render:
   addNotice = add;
 }
 
-// The form shows only with the reports flag on and a backend to send to.
-export const enabled = () => state.on("reports") && Boolean(state.config.live);
+// The form shows only with a backend to send to.
+export const enabled = () => Boolean(state.config.live);
 
 const queueKey = () => `${state.config.storagePrefix}unsent`;
 

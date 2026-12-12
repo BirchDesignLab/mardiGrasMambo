@@ -330,7 +330,7 @@ function render() {
         parking, rules: rulesInfo(state.data, row, state.season), hasRings: withMap,
         krewe: kreweCardInfo(state.data, row, state.season), places: placesInfo(state.data, row, state.season),
         dayOthers: othersOnDay(rows, row), sightings: liveBlocks.sightings, ready: readyHtml(),
-        parkLive: liveBlocks.parkLive, reports: report.enabled(),
+        parkLive: liveBlocks.parkLive,
       });
     } else {
       html = notFoundView();

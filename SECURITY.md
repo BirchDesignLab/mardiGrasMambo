@@ -20,4 +20,4 @@ Please do not put security details in a public issue or pull request. The reposi
 
 ## What is deployed
 
-The page is live at mardigrasmambo.app and its backend at api.mardigrasmambo.app. The report form is still off, so reports about code come through the private security report above.
+The page is live at mardigrasmambo.app and its backend at api.mardigrasmambo.app. The "Something wrong?" form is for mistakes in the parade information; reports about code come through the private security report above.

@@ -189,18 +189,18 @@ test("paradeView: expected row shows last season", () => {
   assert.match(h, /Expected/);
 });
 
-test("paradeView: spot, and the corrections link only when the form is on", () => {
+test("paradeView: spot, and the corrections link only when a backend is set", () => {
   const row = byId("a");
   const ri = routeInfo(row, null, 2027);
-  const h = paradeView({ row, routeInfo: ri, config, spot: { lat: 30.41123, lon: -88.82789 } });
+  const h = paradeView({ row, routeInfo: ri, config: { ...config, live: null }, spot: { lat: 30.41123, lon: -88.82789 } });
   assert.match(h, /Someone shared a spot with you: 30\.4112, -88\.8279\./);
   assert.doesNotMatch(h, /Something wrong\?/);
-  const h2 = paradeView({ row, routeInfo: ri, config, spot: null, reports: true });
+  const h2 = paradeView({ row, routeInfo: ri, config, spot: null });
   assert.match(h2, /<a href="#\/p\/a\/fix"[^>]*>Something wrong\?<\/a>/);
 });
 
 test("aboutView and notFoundView", () => {
-  const privacy = privacyLine({ flags: { reports: true } });
+  const privacy = privacyLine();
   const h = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 26, confirmed: 7, expected: 19 }, year: 2027, privacy });
   assert.match(h, /Mardi Gras Mambo/);
   // moved here from the list (developer, 11-29-26)
@@ -252,7 +252,7 @@ test("no em dash and no claim of live tracking in any output", () => {
   const about = (mode) => aboutView({ config, build: { built: "x" }, counts: { total: 1, confirmed: 1, expected: 0 }, privacy: privacyLine({ flags: resolveFlags(flagNames, mode) }) });
   const outs = [
     list(), list({ rows: [] }),
-    paradeView({ row, routeInfo: routeInfo(row, feature, 2027), config, spot: { lat: 1, lon: 2 }, reports: true }),
+    paradeView({ row, routeInfo: routeInfo(row, feature, 2027), config, spot: { lat: 1, lon: 2 } }),
     paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config, spot: null }),
     about("all"), about("none"),
     notFoundView(),
@@ -465,7 +465,7 @@ test("fixView: what is sent is the wire's own words for the correction call", ()
 
 test("fixView: the correction form's line is the privacy line's correction clause, with and without a bot check", () => {
   for (const botCheck of [false, true]) {
-    const clause = /A correction sends ([^.]*)\./.exec(privacyLine({ flags: { reports: true }, botCheck }))[1];
+    const clause = /A correction sends ([^.]*)\./.exec(privacyLine({ botCheck }))[1];
     assert.equal(sentLine(botCheck ? keyed : {}), esc(clause), `bot check ${botCheck}`);
   }
 });
@@ -513,7 +513,7 @@ test("unsentBarView", () => {
   assert.match(one, /data-action="discard-queued"[^>]*>Discard/);
 });
 
-test("no link on the parade page when the form is off", () => {
+test("no link on the parade page when no backend is set", () => {
   const h = paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), null, 2027), config: { name: "N", corrections: null }, spot: null });
   assert.doesNotMatch(h, /Something wrong\?|\/fix/);
 });
@@ -641,15 +641,15 @@ test("paradeView: the krewe's card and places open during the parade, each with 
   const row = byId("a");
   const krewe = { lines: [["Theme", "Under <the> sea"], ["Floats", "24"]], lastSeasonYear: null, sourceLinks: [{ name: "Krewe page", url: "https://example.org/k" }], checkedText: "Tue, Dec 1, 2026" };
   const places = { year: 2027, items: [{ name: "Corner Cafe", where: "Howard Avenue at Lameuse Street", offers: "Open during the parade, Restroom for customers", hours: null, sourceLinks: [{ name: "Listing", url: "https://example.org/c" }], checkedText: "Tue, Dec 1, 2026" }] };
-  const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null, krewe, places, reports: true });
+  const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null, krewe, places });
   assert.match(h, /<h2>The krewe<\/h2>[\s\S]*From the krewe:[\s\S]*<dt>Theme<\/dt><dd>Under &lt;the&gt; sea<\/dd>/);
   assert.match(h, /<h2>Open during the parade<\/h2>[\s\S]*Each business sent this in for 2027\. Hours change on the day: check with them\./);
   assert.match(h, /<strong>Corner Cafe<\/strong> Howard Avenue at Lameuse Street\.<br>Open during the parade, Restroom for customers\./);
   assert.match(h, /Checked Tue, Dec 1, 2026\./);
   assert.match(h, /<a href="#\/p\/a\/krewe-card">Is this your krewe\? Send its card<\/a>/);
   assert.match(h, /<a href="#\/p\/a\/add-place">Open on the route\? Add your business<\/a>/);
-  const plain = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
-  assert.doesNotMatch(plain, /The krewe<\/h2>|Open during the parade<\/h2>|krewe-card|add-place/, "nothing without data, no forms with the flag off");
+  const plain = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config: { ...config, live: null }, spot: null });
+  assert.doesNotMatch(plain, /The krewe<\/h2>|Open during the parade<\/h2>|krewe-card|add-place/, "nothing without data, no forms without a backend");
   const old = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null, krewe: { ...krewe, lastSeasonYear: 2026 } });
   assert.match(old, /From the krewe, for the 2026 season:/);
 });
