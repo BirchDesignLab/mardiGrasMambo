@@ -3,7 +3,7 @@
 import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, queueFrom, SUBMIT_FIELDS } from "./lib/report.mjs";
 import { fixHash } from "./lib/links.mjs";
 import { fixView, unsentBarView } from "./lib/live-views.mjs";
-import { liveBase } from "./lib/sightings.mjs";
+import { liveBase } from "./lib/live-fetch.mjs";
 import { pack } from "./lib/wire.mjs";
 
 const CHECK_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js";

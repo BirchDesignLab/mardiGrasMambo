@@ -1,7 +1,7 @@
 // The parade page's live reads, driven by a fake clock and a fake backend.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { livePoller, keepPoller } from "../lib/sightings.mjs";
+import { livePoller, keepPoller } from "../lib/live-poll.mjs";
 import { liveWindow, POLL } from "../lib/live.mjs";
 import { writeIfChanged } from "../lib/live-views.mjs";
 

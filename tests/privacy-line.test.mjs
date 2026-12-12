@@ -53,7 +53,7 @@ test("About leaves out the privacy paragraph rather than drawing an empty one", 
 });
 
 // Everything the page sends to the backend goes through `pack`: no body from JSON.stringify and no query written by hand next to a call.
-const SCANNED = ["site/live.mjs", "site/report.mjs", "site/status.mjs", "lib/sightings.mjs", "lib/parking-reports.mjs", "lib/status.mjs"];
+const SCANNED = ["site/live.mjs", "site/report.mjs", "site/status.mjs", "lib/sightings.mjs", "lib/live-words.mjs", "lib/live-fetch.mjs", "lib/live-outbox.mjs", "lib/live-poll.mjs", "lib/route-geometry.mjs", "lib/parking-reports.mjs", "lib/status.mjs"];
 const CALL = /\b(?:fetch|callLive)\(/;
 const HAND = /JSON\.stringify\(|URLSearchParams\(|["'`][^"'`\n]*\?[A-Za-z_]+=|\+\s*["'`]\?|["'`]\?["'`]/;
 const REACH = 4;

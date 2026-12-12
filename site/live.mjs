@@ -2,7 +2,12 @@
 // The glue (site/app.mjs) mounts it when a parade page is drawn and unmounts it on the next screen.
 import { alongRoute } from "./lib/along.mjs";
 import { seenHash } from "./lib/links.mjs";
-import { sightingText, sightingLabel, markerText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, readingLines, routeIsAmbiguous, fetchLive, postSighting, keepOutbox, flushOutbox, livePoller, keepPoller, LIVE_WORDS, CROWD_WORDS, SIGHT_MAX_OFF } from "./lib/sightings.mjs";
+import { acceptLink, keepSighting, freshSightings } from "./lib/sightings.mjs";
+import { sightingText, sightingLabel, markerText, smsText, readingLines, LIVE_WORDS, CROWD_WORDS } from "./lib/live-words.mjs";
+import { fetchLive } from "./lib/live-fetch.mjs";
+import { postSighting, keepOutbox, flushOutbox } from "./lib/live-outbox.mjs";
+import { livePoller, keepPoller } from "./lib/live-poll.mjs";
+import { pointAlong, snapSighting, routeIsAmbiguous, SIGHT_MAX_OFF } from "./lib/route-geometry.mjs";
 import { parkingSpots, reportParking, parkingNote } from "./lib/parking-reports.mjs";
 import { sightingsView, sightingsList, parkingLive, parkingList, writeIfChanged } from "./lib/live-views.mjs";
 import { statusBanner } from "./lib/views.mjs";

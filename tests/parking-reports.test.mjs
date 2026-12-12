@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { reportParking, parkingSpots, ageParking, parkingOpacity, parkingLine, PARK_WORDS, PARK_MAX_M, PARK_LABEL } from "../lib/parking-reports.mjs";
 import { pack } from "../lib/wire.mjs";
-import { LIVE_WORDS } from "../lib/sightings.mjs";
+import { LIVE_WORDS } from "../lib/live-words.mjs";
 import { parkingLive } from "../lib/live-views.mjs";
 
 const LIVE = "https://live.example.test";
@@ -106,7 +106,7 @@ test("parkingLive: buttons only when reporting is on; list, label and note", () 
 
 test("parkingNote: a failed live read says so in the parking words, never the sightings words", async () => {
   const { parkingNote } = await import("../lib/parking-reports.mjs");
-  const { CROWD_WORDS } = await import("../lib/sightings.mjs");
+  const { CROWD_WORDS } = await import("../lib/live-words.mjs");
   assert.equal(parkingNote(CROWD_WORDS.unreachable), "Could not reach the parking reports service. The rest of this page still works.");
   assert.equal(parkingNote(CROWD_WORDS.odd), "The parking reports service sent something this page could not read. The rest of this page still works.");
   assert.equal(parkingNote(LIVE_WORDS.resting), LIVE_WORDS.resting, "resting names no service");
