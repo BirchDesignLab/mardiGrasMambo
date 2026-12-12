@@ -305,3 +305,91 @@ test("source-watch.yml: an open pull request whose notes match main again is clo
   assert.match(step, /gh pr close "\$number" --comment "The notes match main again; nothing to merge\." --delete-branch/);
   assert.equal(step.split("gh pr close").length - 1, 1);
 });
+
+test("a nested workflow_run block under on: is read whole, and its siblings still count", () => {
+  const secret = "      - run: echo ${{ secrets.CLOUDFLARE_API_TOKEN }}\n";
+  const nested = "  workflow_run:\n    workflows: [CI]\n    types: [completed]\n    branches: [main]\n";
+  const viaRun = good.replace("  push:\n", nested) + secret;
+  assert.deepEqual(workflowProblems("d.yml", viaRun), []);
+  const after = workflowProblems("d.yml", good.replace("  push:\n", nested + "  pull_request:\n") + secret);
+  assert.equal(after.length, 1);
+  assert.match(after[0], /runs on pull_request/);
+  const before = workflowProblems("d.yml", good.replace("  push:\n", "  pull_request:\n" + nested) + secret);
+  assert.equal(before.length, 1);
+  assert.match(before[0], /runs on pull_request/);
+});
+
+const deployText = () => readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+const jobOf = (text, name) => {
+  const start = text.indexOf(`\n  ${name}:\n`);
+  assert.ok(start >= 0, name);
+  const next = /\n {2}[a-z-]+:\n/.exec(text.slice(start + 1));
+  return text.slice(start, next ? start + 1 + next.index : undefined);
+};
+
+test("deploy.yml: starts on a finished CI run on main or by hand, never on a push", () => {
+  const text = deployText();
+  const lines = text.split("\n");
+  const on = lines.findIndex((l) => l === "on:");
+  const names = [];
+  for (const l of lines.slice(on + 1)) {
+    if (l.trim() && !/^\s/.test(l)) break;
+    const m = /^ {2}([a-z_]+):/.exec(l);
+    if (m) names.push(m[1]);
+  }
+  assert.deepEqual(names, ["workflow_run", "workflow_dispatch"]);
+  assert.match(text, /^ {2}workflow_run:\n {4}workflows: \[CI\]\n {4}types: \[completed\]\n {4}branches: \[main\]\n/m);
+  assert.deepEqual(workflowProblems("deploy.yml", text), []);
+});
+
+test("deploy.yml: the commit is DEPLOY_SHA, never github.sha, and every checkout in the deploying jobs uses it", () => {
+  const text = deployText();
+  assert.match(text, /^env:\n {2}DEPLOY_SHA: \$\{\{ github\.event\.workflow_run\.head_sha \|\| github\.sha \}\}$/m);
+  assert.equal(text.replaceAll("github.event.workflow_run.head_sha || github.sha", "").includes("github.sha"), false);
+  for (const name of ["build", "offline-drill", "deploy"]) {
+    const job = jobOf(text, name);
+    const checkouts = job.match(/uses: actions\/checkout@/g) ?? [];
+    assert.equal(checkouts.length, 1, name);
+    assert.match(job, /uses: actions\/checkout@[0-9a-f]{40} # [^\n]*\n {8}with:\n {10}ref: \$\{\{ env\.DEPLOY_SHA \}\}\n/, name);
+  }
+  assert.ok(jobOf(text, "build").includes("MAMBO_COMMIT: ${{ env.DEPLOY_SHA }}"));
+});
+
+test("deploy.yml: CI must be green, on a push to main of this repository, before a CI-started deploy builds", () => {
+  const text = deployText();
+  const build = jobOf(text, "build");
+  const cond = /\n {4}if: (.+)\n/.exec(build)[1];
+  for (const part of [
+    "github.event_name == 'workflow_run'",
+    "github.event.workflow_run.conclusion == 'success'",
+    "github.event.workflow_run.event == 'push'",
+    "github.event.workflow_run.head_branch == 'main'",
+    "github.event.workflow_run.head_repository.full_name == github.repository",
+  ]) assert.ok(cond.includes(part), part);
+  assert.match(cond, /github\.event_name == 'workflow_dispatch' && inputs\.action != 'rollback'/);
+  assert.match(jobOf(text, "deploy"), /\n {4}needs: \[build, offline-drill\]\n {4}if: vars\.DEPLOY_ENABLED == 'true' && \(github\.event_name == 'workflow_run' \|\| inputs\.action == 'deploy'\)\n/);
+});
+
+test("deploy.yml: the first deploy step checks main's tip and the live commit, on workflow_run only", () => {
+  const deploy = jobOf(deployText(), "deploy");
+  const first = deploy.slice(deploy.indexOf("    steps:\n"), deploy.indexOf("      - id: checkout"));
+  assert.match(first, /gh api "repos\/\$REPO\/commits\/main" --jq \.sha/);
+  assert.match(first, /GH_TOKEN: \$\{\{ github\.token \}\}/);
+  assert.match(first, /https:\/\/mardigrasmambo\.app\/build\.json/);
+  assert.match(first, /EVENT: \$\{\{ github\.event_name \}\}/);
+  assert.match(first, /\[ "\$EVENT" = "workflow_run" \]/);
+  assert.match(first, /is no longer the head of main/);
+  assert.match(first, /already live; nothing to deploy/);
+  assert.match(first, /CLOUDFLARE_D1_DATABASE_ID/);
+});
+
+test("deploy.yml: only a real deploy takes the production queue; cancel-in-progress stays false", () => {
+  const text = deployText();
+  assert.match(text, /^concurrency:\n {2}group: >-\n {4}\$\{\{ \(github\.event_name == 'workflow_dispatch' \|\| \(/m);
+  const block = /^concurrency:\n((?: {2}.*\n)+)/m.exec(text)[1];
+  assert.ok(block.includes("&& 'production' || format('deploy-skip-{0}', github.run_id)"));
+  for (const part of ["conclusion == 'success'", "workflow_run.event == 'push'", "head_branch == 'main'", "head_repository.full_name == github.repository"]) {
+    assert.ok(block.includes(part), part);
+  }
+  assert.match(block, /^ {2}cancel-in-progress: false$/m);
+});

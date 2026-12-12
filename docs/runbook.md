@@ -21,7 +21,7 @@ How fast a change reaches phones, for every section below:
 
 The backend answers only under `/v1`. Its readings are in the tables `sighting_reports` and `parking_reports`, device keys in `keys`, beside `counts`, `statuses`, `holds`, `reports`, `notes` and `note_photos`. The first backend's `sightings`, `parking` and `admin_keys` stay until the clean-up after the season; nothing reads them.
 
-The Deploy workflow (`.github/workflows/deploy.yml`) deploys the database migrations, the backend and the page, in that order, on every merge to `main`, then smoke-tests both addresses. The Watch live workflow checks the live site every 30 minutes. Three labels each keep at most one open issue: `deploy-failed`, `drift` and `uptime` (see the last section).
+The Deploy workflow (`.github/workflows/deploy.yml`) deploys the database migrations, the backend and the page, in that order, when CI finishes green on a push to `main` (a red CI deploys nothing; run Deploy by hand for a rollback or hotfix), then smoke-tests both addresses. The Watch live workflow checks the live site every 30 minutes. Three labels each keep at most one open issue: `deploy-failed`, `drift` and `uptime` (see the last section).
 
 The deploy tool is Wrangler, pinned in `tools/deploy/`. Every command below that names `scripts/deploy/` needs it installed once, from the repository root: `npm ci --prefix tools/deploy --ignore-scripts`. A command run from the maintainer's machine also needs a sign-in to the account: `node scripts/deploy/wrangler.mjs login`, or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment.
 

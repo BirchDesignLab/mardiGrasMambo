@@ -934,7 +934,7 @@ test("smoke CLI refuses bad arguments before any request", async () => {
 
 test("deploy.yml: the deploy needs the token, the account id and the database id; the key-value id is no longer one", () => {
   const yml = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
-  const check = yml.slice(yml.indexOf("      - name: Secrets present?\n"), yml.indexOf("      - id: checkout\n"));
+  const check = yml.slice(yml.indexOf("      - name: Secrets present"), yml.indexOf("      - id: checkout\n"));
   assert.ok(check.length > 0);
   assert.ok(check.includes("for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_D1_DATABASE_ID; do"));
   assert.doesNotMatch(check, /KV_NAMESPACE/);
