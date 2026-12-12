@@ -189,9 +189,7 @@ async function sendSighting(row, kind) {
   location.href = `sms:?&body=${encodeURIComponent(text)}`;
 }
 
-// Takes the parade page in hand and returns its two blocks as HTML, for the page to place:
-// { sightings, parkLive }, both empty when the route has no line to measure along.
-// `seen` is a sighting link from the address, kept when it is fresh.
+// Returns { sightings, parkLive } HTML for the page to place, both empty when the route has no line to measure along.
 export function mount({ row, feature, seen, app: root, state: page, say: tell, getMap: map, store: kept, parkedSpot: spot }) {
   app = root;
   state = page;

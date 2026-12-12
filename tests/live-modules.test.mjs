@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
 import { readBuildInputs } from "../lib/build-inputs.mjs";
 import { stripCommentLines } from "../lib/strip-comments.mjs";
@@ -8,7 +9,7 @@ import { flat } from "../lib/data-files.mjs";
 import { edition, model as buildModel, region, run, series, source } from "./fixtures/build.mjs";
 
 const site = (name) => readFileSync(new URL(`../site/${name}`, import.meta.url), "utf8");
-const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const root = fileURLToPath(new URL("..", import.meta.url));
 
 test("the page's live and report code lives in site/live.mjs and site/report.mjs, not in the glue", () => {
   const glue = stripCommentLines(site("app.mjs"));
@@ -43,4 +44,10 @@ test("the build reads site/live.mjs and site/report.mjs and ships both in the co
     assert.ok(core.includes(name), name);
     assert.equal(out.files.get(name), stripCommentLines(name.startsWith("lib/") ? libFiles["live-views.mjs"] : site(name)));
   }
+});
+
+test("the admin screen is handed the build, so it can list the built flags with their sentences", () => {
+  const call = stripCommentLines(site("app.mjs")).match(/m\.mountAdmin\(\{([^}]*)\}\)/);
+  assert.ok(call, "site/app.mjs calls mountAdmin");
+  assert.match(call[1], /\bbuild: state\.build\b/);
 });

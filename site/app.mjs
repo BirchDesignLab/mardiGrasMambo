@@ -374,7 +374,7 @@ function render() {
 function mountAdminScreen(turn) {
   const root = document.getElementById("admin-root");
   import("./admin/app.mjs")
-    .then((m) => { if (turn === renderCount) m.mountAdmin({ root, config: state.config, rows: state.rows, region: regionById(state.regions, state.region), today: state.today }); })
+    .then((m) => { if (turn === renderCount) m.mountAdmin({ root, config: state.config, rows: state.rows, region: regionById(state.regions, state.region), today: state.today, build: state.build }); })
     .catch(() => { root.innerHTML = "<h1>Admin</h1><p>Could not open the admin screen. Reload with a signal once, and it is kept for next time.</p>"; });
 }
 
