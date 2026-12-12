@@ -112,7 +112,7 @@ test("mapPackOf: a series' map is the pack of its route group, when its needs li
 const page = (name) => readFileSync(new URL(`../site/${name}`, import.meta.url), "utf8");
 
 test("page glue: only site/offline.mjs talks to the worker and Cache Storage", () => {
-  for (const name of ["app.mjs", "map.mjs"]) {
+  for (const name of ["app.mjs", "map.mjs", "live.mjs", "report.mjs", "status.mjs"]) {
     assert.ok(!/navigator\.serviceWorker|\bcaches\./.test(page(name)), name);
   }
   const off = page("offline.mjs");
@@ -120,7 +120,7 @@ test("page glue: only site/offline.mjs talks to the worker and Cache Storage", (
 });
 
 test("page glue: no page code reads the old region map, the old picked list or the old region message", () => {
-  for (const name of ["app.mjs", "map.mjs", "offline.mjs"]) {
+  for (const name of ["app.mjs", "map.mjs", "offline.mjs", "live.mjs", "report.mjs", "status.mjs"]) {
     const text = page(name);
     assert.ok(!text.includes("map/region-"), name);
     assert.ok(!text.includes("__picked-regions"), name);
@@ -129,7 +129,7 @@ test("page glue: no page code reads the old region map, the old picked list or t
 });
 
 test("page glue: storage is asked to persist only from site/offline.mjs, at the moment persistMoment names", () => {
-  for (const name of ["app.mjs", "map.mjs"]) assert.ok(!/\.persist\(/.test(page(name)), name);
+  for (const name of ["app.mjs", "map.mjs", "live.mjs", "report.mjs", "status.mjs"]) assert.ok(!/\.persist\(/.test(page(name)), name);
   const off = page("offline.mjs");
   assert.match(off, /\.persist\?\.\(\)/);
   assert.match(off, /persistMoment\(/);
