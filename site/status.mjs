@@ -1,6 +1,7 @@
 // Asks the backend what it says about today's runs. The page code that places the answer is in app.mjs.
 import { readStatusReply } from "./lib/status.mjs";
 import { callLive, liveBase } from "./lib/sightings.mjs";
+import { pack } from "./lib/wire.mjs";
 
 const LIMIT_MS = 8000;
 const UNREACHABLE = "Could not reach the status service.";
@@ -10,7 +11,7 @@ const UNREACHABLE = "Could not reach the status service.";
 // and nothing is kept.
 export async function fetchStatuses({ live, region, date, fetchFn = globalThis.fetch, limitMs = LIMIT_MS }) {
   if (!live) return { statuses: null, note: "" };
-  const url = `${liveBase(live)}/v1/status?region=${encodeURIComponent(region)}&date=${encodeURIComponent(date)}`;
+  const url = `${liveBase(live)}/v1/status${pack("status", { region, date })}`;
   try {
     const res = await callLive(url, { cache: "no-store" }, fetchFn, limitMs);
     if (!res || !res.ok) return { statuses: null, note: UNREACHABLE };

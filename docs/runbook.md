@@ -19,18 +19,24 @@ How fast a change reaches phones, for every section below:
 | Database (D1) | `mardi-gras-mambo`, binding `DB` | |
 | Preview Worker (pull request previews) | `mardi-gras-mambo-preview`, `wrangler.preview.jsonc` | workers.dev only |
 
+The backend answers only under `/v1`. Its readings are in the tables `sighting_reports` and `parking_reports`, device keys in `keys`, beside `counts`, `statuses`, `holds`, `reports`, `notes` and `note_photos`. The first backend's `sightings`, `parking` and `admin_keys` stay until the clean-up after the season; nothing reads them.
+
 The Deploy workflow (`.github/workflows/deploy.yml`) deploys the database migrations, the backend and the page, in that order, on every merge to `main`, then smoke-tests both addresses. The Watch live workflow checks the live site every 30 minutes. Three labels each keep at most one open issue: `deploy-failed`, `drift` and `uptime` (see the last section).
 
 The deploy tool is Wrangler, pinned in `tools/deploy/`. Every command below that names `scripts/deploy/` needs it installed once, from the repository root: `npm ci --prefix tools/deploy --ignore-scripts`. A command run from the maintainer's machine also needs a sign-in to the account: `node scripts/deploy/wrangler.mjs login`, or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment.
 
 ## Pause live intake
 
-When sightings or parking reports need to stop (a flood of bad reports, a cost scare):
+For one parade, or for every parade, with no deploy: on the admin screen (`#/admin`), Live section, pick the parade, then pause its live reports, or all of them, for a number of hours (`POST /v1/admin/hold`, a key with `live:hide`). The parade page says "Live reports are paused for this parade." and shows no readings; new ones are refused. Resume there too (`DELETE /v1/admin/hold/<occurrence or *>`), or let the hours run out. To delete one parade's readings, "Clear this parade's readings" in the same section (`POST /v1/admin/clear`).
+
+Reaches phones: on their next live read, at most 20 seconds after the pause plus the page's own wait.
+
+When everything has to stop for longer, or no key is at hand (a flood of bad reports, a cost scare):
 
 1. Settings, Secrets and variables, Actions, Variables: set `LIVE_PAUSED` to `true`.
 2. Actions, Deploy, Run workflow, branch `main`, action `deploy`.
 
-The backend is deployed again with a daily cap of 0 for sightings and for parking reports. It refuses each new one as busy; the page says too many were sent just now (a sighting stays saved on the phone). Everything else works: the page, the crowd readings already stored, the admin screen. Every merge while `LIVE_PAUSED` is `true` stays paused.
+The backend is deployed again with a daily cap of 0 for sightings and for parking reports (`LIVE_DAILY_CAP` 0). It refuses each new one as busy; the page says too many were sent just now (a sighting stays saved on the phone). Everything else works: the page, the crowd readings already stored, the admin screen. Every merge while `LIVE_PAUSED` is `true` stays paused.
 
 Reaches phones: as soon as the Deploy run's backend step finishes.
 
@@ -60,22 +66,22 @@ Reaches phones: the backend at once; the page as at the top of this page. A phon
 
 ## Post a status
 
-The interim way, until the status banner of the live protocol work exists: add a notice for the parade to its region's `notices.json` under `data/regions/` (see [data-format.md](data-format.md#notices)) and open a pull request. The merge deploys it.
+On the admin screen (`#/admin`), Live section: pick the parade, choose what happened (rolled, delayed, cancelled, moved, postponed, ended), add the source's own words for a delay and the source's name and link, and post it (`POST /v1/admin/status`, a key with `live:status`). The parade page shows it as a banner under the date with its source and age; the list and Today show it as a chip on the row. Clear it in the same section (`DELETE /v1/admin/status/<occurrence>`). A status is for that day only.
 
-Reaches phones: as a page change, the next time each phone opens with a signal (top of this page). Phones with no signal do not see it, so say the same thing wherever the parade's own source posts.
+A cancellation, a move or a postponement also belongs in the dated record: `MAMBO_ADMIN_KEY=<key> node scripts/admin/pull-status.mjs`, then again with `--apply`, then `npm run check` and a pull request. The merge deploys it.
+
+Reaches phones: the parade page on its next live read, the list and Today within about a minute and on their next status read (on open, on return to the tab, and every 10 minutes). Phones with no signal do not see it, so say the same thing wherever the parade's own source posts.
 
 ## Revoke a key
 
-On the admin screen (`#/admin`), Keys, Revoke next to the key. A key cannot revoke itself.
+On the admin screen (`#/admin`), Device keys, Revoke next to the key (`POST /v1/admin/keys/<id>/revoke`, a key with `keys:manage` and no scope). A key cannot revoke itself. Any such key can revoke any other, an owner key included.
 
-If the only owner key is lost, from the maintainer's machine:
+If the only owner key is lost:
 
-```sh
-node scripts/deploy/wrangler.mjs d1 execute mardi-gras-mambo --remote --command "UPDATE admin_keys SET revoked = <milliseconds since 1970> WHERE id = '<key id>'"
-node scripts/admin/new-key.mjs "<device name>"
-```
-
-The second prints a new key once and the database command that stores its hash; run that command, then paste the key at `#/admin` on the device.
+1. On the maintainer's machine, make a new one: `node scripts/admin/new-key.mjs --name "<device name>" --preset owner --expires <YYYY-MM-DD> --out <a folder outside the repository>`. It writes the key, its QR code and the workflow's inputs to that folder and prints the inputs. The name shows in the public run log: a device's name, never a person's.
+2. Add it with the "Add admin key" workflow: Actions, Add admin key, Run workflow, paste the seven inputs. Start it only when no Deploy run is running or waiting: the two share one queue, and a run waiting behind it can be dropped. When it has finished, check that the latest Deploy run on `main` ran; if it was cancelled, run Deploy with action `deploy`. The first time the workflow is used, read its database step's log (the `d1 execute`) and check that it added one row.
+3. Show `key-qr.svg` on the machine's screen and scan it with the phone. `#/admin` says "Signed in on this device as <name>". Delete the folder.
+4. On that phone's admin screen, Device keys: revoke the lost key.
 
 Reaches phones: a revoked key is refused on its next request to the backend.
 
@@ -85,7 +91,7 @@ Reaches phones: a revoked key is refused on its next request to the backend.
 
 Time Travel keeps 7 days of the database on the free plan. Never restore or export during a parade: an export blocks the database's requests while it runs.
 
-The commands use the backend's filled-in config, `worker/wrangler.local.jsonc` (not in the repository; `node scripts/deploy/worker-config.mjs` writes it from `CLOUDFLARE_D1_DATABASE_ID` and `CLOUDFLARE_KV_NAMESPACE_ID`).
+The commands use the backend's filled-in config, `worker/wrangler.local.jsonc` (not in the repository; `node scripts/deploy/worker-config.mjs` writes it from `CLOUDFLARE_D1_DATABASE_ID`).
 
 1. Export first, to a file outside the repository. **Not yet run:** the rehearsal does not run this command; nothing has proved it yet.
 
@@ -99,7 +105,7 @@ The commands use the backend's filled-in config, `worker/wrangler.local.jsonc` (
    node scripts/deploy/wrangler.mjs d1 time-travel restore DB --timestamp=<time> --json --config worker/wrangler.local.jsonc
    ```
 
-3. Check the backend's health and one read. **Not yet run after a restore:** the rehearsal runs the smoke test after its deploys (step 5), never after its restore drill.
+3. Check the backend's health (`/v1/health`) and one live read (`/v1/live`, the parade's occurrence today or the next one). **Not yet run after a restore:** the rehearsal runs the smoke test after its deploys (step 5), never after its restore drill.
 
    ```sh
    node scripts/deploy/smoke.mjs --page https://mardigrasmambo.app --api https://api.mardigrasmambo.app --commit "" --parade <a parade id from a region's events.json under data/regions/>
@@ -112,5 +118,5 @@ Reaches phones: at once. Rows written after the restore time are gone (they are 
 | Label | What it means | First thing to look at |
 |---|---|---|
 | `deploy-failed` | A Deploy run failed. The issue names the commit, the step that failed, the run, and whether the rollback and its smoke test passed. A hand rollback adds a comment. The next good deploy closes it. | The run linked in the issue. If the rollback or its smoke test failed, roll back by hand (above), only the Workers listed under Problems, with the ids from the run. |
-| `drift` | Live is not running the commit at the head of `main`: the page's `/build.json` or the backend's `/health` names another commit, and no Deploy run is under way or finished in the last 20 minutes. "Live was deployed by hand before the pipeline" means the page or the backend reports no commit at all. With deploys off, the issue says so. | The Deploy runs on `main`. If the last one failed, see `deploy-failed`; if none ran, run Deploy with action `deploy`. |
-| `uptime` | The page, its `/build.json` or the backend's `/health` did not answer as expected, twice, 60 seconds apart. `/health` answers 503 when the database does not answer. The issue closes when a later check passes. | Open the three addresses. Then the provider's status page, and the last Deploy run. |
+| `drift` | Live is not running the commit at the head of `main`: the page's `/build.json` or the backend's `/v1/health` names another commit, and no Deploy run is under way or finished in the last 20 minutes. "Live was deployed by hand before the pipeline" means the page or the backend reports no commit at all. With deploys off, the issue says so. | The Deploy runs on `main`. If the last one failed, see `deploy-failed`; if none ran, run Deploy with action `deploy`. |
+| `uptime` | The page, its `/build.json` or the backend's `/v1/health` did not answer as expected, twice, 60 seconds apart. `/v1/health` answers 503 when the database does not answer. The issue closes when a later check passes. | Open the three addresses. Then the provider's status page, and the last Deploy run. |

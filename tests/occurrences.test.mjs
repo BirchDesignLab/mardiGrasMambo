@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   seasonOf, today, msUntilNextDay, slotDate, keyOf, runs, occurrencesOn, nextRun, routeFor, followsFor,
-  seasonsOf, writtenRuns, allWrittenRuns, withRuns, routeGroups, newestSeason, currentSeason, upcomingSeason, acceptsOn, isRolling,
+  seasonsOf, writtenRuns, allWrittenRuns, withRuns, routeGroups, seasonRoutes, newestSeason, currentSeason, upcomingSeason, acceptsOn, isRolling,
 } from "../lib/occurrences.mjs";
 import { addDays } from "../lib/calendars/dates.mjs";
 
@@ -206,6 +206,17 @@ test("routeGroups: the series' own group and every season's, a season with no ru
   } });
   assert.deepEqual(routeGroups(s), ["g1", "g-old", "g-next"]);
   assert.deepEqual(routeGroups(series({ route: { status: "none", group: null, note: "" }, seasons: undefined })), []);
+});
+
+test("seasonRoutes: each season that carries its own route, in season order, a season with no runs included", () => {
+  const seasonRoute = (group) => ({ status: "text", group, note: "" });
+  const s = series({ seasons: {
+    2028: { runs: [], route: seasonRoute("g-next") },
+    2026: { runs: [run({ date: "2026-01-03" })], route: seasonRoute("g-old") },
+    2027: { runs: [run()] },
+  } });
+  assert.deepEqual(seasonRoutes(s), [["2026", seasonRoute("g-old")], ["2028", seasonRoute("g-next")]]);
+  assert.deepEqual(seasonRoutes(series({ seasons: undefined })), []);
 });
 
 test("routeFor and followsFor, with and without a season override", () => {

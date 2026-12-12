@@ -5,8 +5,8 @@ import { parseHash, fixHash } from "../lib/links.mjs";
 import { checkData } from "../lib/check-data.mjs";
 import { model, series, source } from "./fixtures/build.mjs";
 import { kreweCardInfo, placesInfo } from "../lib/view-model.mjs";
-import { fixView } from "../lib/views.mjs";
-import { handleReport } from "../worker/src/handle.mjs";
+import { fixView } from "../lib/live-views.mjs";
+import { validate as wireValidate } from "../lib/wire.mjs";
 import { frozenModel } from "./fixtures/model.mjs";
 
 const frozen = frozenModel();
@@ -36,9 +36,9 @@ test("composeSubmission: a business needs a name, where, and at least one thing 
 });
 
 test("validateReport takes the new kinds and needs their link; labels and kinds", () => {
-  assert.equal(validateReport({ parade: "gcca", kind: "krewe-card", text: "Theme: x", source: "https://example.org/k" }).ok, true);
-  assert.match(validateReport({ parade: "gcca", kind: "open-place", text: "Name: x", source: "" }).errors.source, /link is needed/);
-  assert.equal(validateReport({ parade: "gcca", kind: "route", text: "x", source: "" }).ok, true, "a report's link stays optional");
+  assert.equal(validateReport({ event: "gcca", kind: "krewe-card", text: "Theme: x", source: "https://example.org/k" }).ok, true);
+  assert.match(validateReport({ event: "gcca", kind: "open-place", text: "Name: x", source: "" }).errors.source, /link is needed/);
+  assert.equal(validateReport({ event: "gcca", kind: "route", text: "x", source: "" }).ok, true, "a report's link stays optional");
   assert.equal(kindLabel("open-place"), "Open during the parade");
   assert.equal(kindLabel("nope"), null);
   assert.ok(isSubmitKind("krewe-card") && !isSubmitKind("route"));
@@ -53,25 +53,11 @@ test("links: the two forms have their own addresses", () => {
   assert.deepEqual(parseHash("#/p/gcca/fix"), { view: "fix", id: "gcca" });
 });
 
-test("worker: a submission is labeled apart from a report, and needs its link", async () => {
-  const ORIGIN = "https://parade.example.test";
-  const sent = [];
-  const env = {
-    ALLOWED_ORIGIN: ORIGIN, INBOX_REPO: "owner/inbox", DAILY_CAP: "50", GITHUB_TOKEN: "not-a-token",
-    SENDER_LIMIT: { limit: async () => ({ success: true }) },
-    COUNTS: { get: async () => null, put: async () => {} },
-  };
-  const fetchFn = async (url, init) => { sent.push(JSON.parse(init.body)); return new Response("{}", { status: 201 }); };
-  const post = (body) => handleReport(new Request("https://worker.example.test/", {
-    method: "POST", headers: { origin: ORIGIN, "content-type": "application/json" }, body: JSON.stringify(body),
-  }), env, { fetch: fetchFn });
-  assert.equal((await post({ parade: "gcca", kind: "krewe-card", text: "Theme: Under the sea", source: "https://example.org/k" })).status, 201);
-  assert.deepEqual(sent[0].labels, ["submission", "krewe-card"]);
-  assert.equal(sent[0].title, "gcca: A card from the krewe");
-  assert.equal((await post({ parade: "gcca", kind: "route", text: "The turn is wrong." })).status, 201);
-  assert.deepEqual(sent[1].labels, ["report"]);
-  assert.equal((await post({ parade: "gcca", kind: "open-place", text: "Name: A shop", source: "" })).status, 400);
-  assert.equal(sent.length, 2);
+test("a submission and a correction are both a call the wire accepts, so the page can send them", () => {
+  const body = { event: "gcca", kind: "krewe-card", text: "Theme: Under the sea", source: "https://example.org/k" };
+  assert.equal(validateReport(body).ok, true);
+  assert.equal(wireValidate("report", { body }).ok, true);
+  assert.equal(wireValidate("report", { body: { ...body, kind: "open-place" } }).ok, true);
 });
 
 const withSubmitted = (over = {}) => {
@@ -142,7 +128,7 @@ test("placesInfo: this season only, sorted, offers in words", () => {
   assert.equal(placesInfo(d, { id: "neptune" }, "2027"), null);
 });
 
-const config = { name: "Mardi Gras Mambo", origin: "https://example.test", corrections: "https://example.test/report", timeZone: "America/Chicago" };
+const config = { name: "Mardi Gras Mambo", origin: "https://example.test", timeZone: "America/Chicago" };
 
 test("fixView: the krewe and business forms ask for their fields and a link that is needed", () => {
   const k = fixView({ row, config, form: "krewe-card" });

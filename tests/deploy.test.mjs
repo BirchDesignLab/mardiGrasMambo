@@ -9,7 +9,8 @@ import { expectedSchema, liveSchema, diffSchemas, main as schemaDiffMain } from 
 import { renderWorkerConfig, main as workerConfigMain } from "../scripts/deploy/worker-config.mjs";
 import { pickVersions, main as versionsMain } from "../scripts/deploy/versions.mjs";
 import {
-  checkBuild, checkHeaders, checkHealth, checkRead, checkHttps, checkHsts, runSmoke, defaultParade, firstSeries, main as smokeMain,
+  checkBuild, checkHeaders, checkHealth, checkLegacyHealth, checkLive, checkHttps, checkHsts, runSmoke, defaultParade, firstSeries, occurrenceFor,
+  main as smokeMain,
 } from "../scripts/deploy/smoke.mjs";
 
 const init = readFileSync(new URL("../worker/migrations/0001_init.sql", import.meta.url), "utf8");
@@ -268,11 +269,27 @@ const D1_ID = "d1-test-id-0123456789";
 const KV_ID = "kv-test-id-9876543210";
 const REHEARSAL_D1_ID = "d1-rehearsal-id-5555";
 
-test("renderWorkerConfig, production: strips comment lines and fills only the D1 and KV ids", () => {
+// A copy of the tracked config as it was while it still named the key-value namespace.
+const withKv = workerText.replace('"d1_databases"', '"kv_namespaces": [{ "binding": "OLD_KV", "id": "REPLACE-WITH-THE-NAMESPACE-ID" }], "d1_databases"');
+const withKvJson = JSON.parse(withKv.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"));
+
+test("the tracked config names no key-value namespace", () => {
+  assert.equal(Object.hasOwn(workerJson, "kv_namespaces"), false);
+});
+
+test("renderWorkerConfig, production: strips comment lines and fills only the D1 id; a key-value id given is ignored", () => {
   const want = structuredClone(workerJson);
   want.d1_databases[0].database_id = D1_ID;
+  assert.deepEqual(renderWorkerConfig(workerText, { d1Id: D1_ID }), want);
+  assert.deepEqual(renderWorkerConfig(workerText, { d1Id: D1_ID, kvId: KV_ID }), want, "the deploy may still pass one");
+});
+
+test("renderWorkerConfig, production: a config that still names the key-value namespace gets its id, and throws without one", () => {
+  const want = structuredClone(withKvJson);
+  want.d1_databases[0].database_id = D1_ID;
   want.kv_namespaces[0].id = KV_ID;
-  assert.deepEqual(renderWorkerConfig(workerText, { d1Id: D1_ID, kvId: KV_ID }), want);
+  assert.deepEqual(renderWorkerConfig(withKv, { d1Id: D1_ID, kvId: KV_ID }), want);
+  assert.throws(() => renderWorkerConfig(withKv, { d1Id: D1_ID }), /placeholder left: kv_namespaces\[0\]\.id/);
 });
 
 test("renderWorkerConfig, rehearsal: scratch names, no KV, cron or routes, workers.dev on, origins from the page", () => {
@@ -292,11 +309,10 @@ test("renderWorkerConfig, rehearsal: scratch names, no KV, cron or routes, worke
   assert.equal(c.compatibility_date, workerJson.compatibility_date);
 });
 
-test("renderWorkerConfig throws naming where a REPLACE-WITH- placeholder remains, never the ids; REPLACE-OWNER is allowed", () => {
-  assert.match(workerJson.vars.INBOX_REPO, /^REPLACE-OWNER\//);
-  assert.throws(() => renderWorkerConfig(workerText, { d1Id: D1_ID }), (e) => /placeholder left: kv_namespaces\[0\]\.id/.test(e.message) && !e.message.includes(D1_ID));
+test("renderWorkerConfig throws naming where a REPLACE-WITH- placeholder remains, never the ids", () => {
+  assert.throws(() => renderWorkerConfig(withKv, { d1Id: D1_ID }), (e) => /placeholder left: kv_namespaces\[0\]\.id/.test(e.message) && !e.message.includes(D1_ID));
   assert.throws(() => renderWorkerConfig(workerText, { kvId: KV_ID, d1Id: "" }), (e) => /placeholder left: d1_databases\[0\]\.database_id/.test(e.message) && !e.message.includes(KV_ID));
-  const extra = workerText.replace(`"DAILY_CAP": "50",`, `"DAILY_CAP": "50", "OTHER": "REPLACE-WITH-SOMETHING",`);
+  const extra = workerText.replace(`"LIVE_DAILY_CAP": "5000",`, `"LIVE_DAILY_CAP": "5000", "OTHER": "REPLACE-WITH-SOMETHING",`);
   assert.throws(() => renderWorkerConfig(extra, { d1Id: D1_ID, kvId: KV_ID }), /placeholder left: vars\.OTHER/);
   assert.throws(() => renderWorkerConfig(workerText, { rehearsal: { suffix: "1", pageOrigin: "https://p.example.dev" } }), /placeholder left: d1_databases\[0\]\.database_id/);
 });
@@ -328,7 +344,7 @@ test("worker-config CLI writes the production config to worker/wrangler.local.js
     assert.equal(workerConfigMain([], { env: PROD_ENV, root, cwd: root, log, error: log }), 0);
     const written = JSON.parse(readFileSync(join(root, "worker", "wrangler.local.jsonc"), "utf8"));
     assert.equal(written.d1_databases[0].database_id, D1_ID);
-    assert.equal(written.kv_namespaces[0].id, KV_ID);
+    assert.equal(written.kv_namespaces, undefined, "the tracked config names none, so none is added");
     assert.equal(written.main, "src/index.mjs");
     assert.equal(written.d1_databases[0].migrations_dir, "migrations");
     assert.deepEqual(out, [`wrote ${join("worker", "wrangler.local.jsonc")} (production)`]);
@@ -348,7 +364,7 @@ test("worker-config CLI refuses to overwrite --out without --force, and overwrit
     assert.equal(readFileSync(target, "utf8"), "keep me");
     assert.match(out.join("\n"), /exists; pass --force to overwrite it/);
     assert.equal(workerConfigMain(["--force"], { env: PROD_ENV, root, cwd: root, log, error: log }), 0);
-    assert.equal(JSON.parse(readFileSync(target, "utf8")).kv_namespaces[0].id, KV_ID);
+    assert.equal(JSON.parse(readFileSync(target, "utf8")).d1_databases[0].database_id, D1_ID);
     noIds(out);
   } finally {
     done();
@@ -378,7 +394,7 @@ test("worker-config CLI exits 1 on missing ids or a half-given rehearsal, printi
   const { root, done } = workerRoot();
   try {
     const cases = [
-      [[], { CLOUDFLARE_D1_DATABASE_ID: D1_ID }, /placeholder left: kv_namespaces\[0\]\.id/],
+      [[], {}, /placeholder left: d1_databases\[0\]\.database_id/],
       [["--rehearsal", "77"], PROD_ENV, /--rehearsal needs --page-origin/],
       [["--page-origin", "https://page.example.dev"], PROD_ENV, /--page-origin needs --rehearsal/],
       [["--rehearsal", "77", "--page-origin", "https://page.example.dev"], PROD_ENV, /placeholder left: d1_databases\[0\]\.database_id/],
@@ -541,18 +557,48 @@ test("checkHeaders: CSP, nosniff, no-referrer and Permissions-Policy, naming eac
   assert.equal(checkHeaders(new Headers({ ...GOOD_HEADERS, "x-content-type-options": "NoSniff", "referrer-policy": " no-referrer " })), null);
 });
 
-test("checkHealth: { ok: true } and, unless --commit is empty, the same commit", () => {
-  assert.equal(checkHealth({ ok: true, commit: "abc" }, "abc"), null);
-  assert.equal(checkHealth({ ok: true, commit: null }, ""), null);
-  assert.equal(checkHealth({ ok: false }, "abc"), "/health is not { ok: true }: {\"ok\":false}");
-  assert.equal(checkHealth(null, ""), "/health is not { ok: true }: null");
-  assert.equal(checkHealth({ ok: true, commit: "old" }, "abc"), "/health commit is old, expected abc");
+test("checkHealth: /v1/health is { ok: true, db: true } and, unless --commit is empty, the same commit", () => {
+  assert.equal(checkHealth({ ok: true, db: true, commit: "abc" }, "abc"), null);
+  assert.equal(checkHealth({ ok: true, db: true, commit: "unknown" }, ""), null);
+  assert.equal(checkHealth({ ok: false, db: false, commit: "abc" }, "abc"), "/v1/health is not { ok: true, db: true }: {\"ok\":false,\"db\":false,\"commit\":\"abc\"}");
+  assert.equal(checkHealth({ ok: true, commit: "abc" }, "abc"), "/v1/health is not { ok: true, db: true }: {\"ok\":true,\"commit\":\"abc\"}");
+  assert.equal(checkHealth(null, ""), "/v1/health is not { ok: true, db: true }: null");
+  assert.equal(checkHealth({ ok: true, db: true, commit: "old" }, "abc"), "/v1/health commit is old, expected abc");
 });
 
-test("checkRead: 200 with ok: true", () => {
-  assert.equal(checkRead(200, { ok: true, count: 0 }), null);
-  assert.equal(checkRead(403, { ok: false, error: "origin" }), "/sightings answered 403: {\"ok\":false,\"error\":\"origin\"}");
-  assert.equal(checkRead(200, { ok: false }), "/sightings answered 200: {\"ok\":false}");
+test("checkLegacyHealth: an older backend's /health is { ok: true } and, unless --commit is empty, the same commit", () => {
+  assert.equal(checkLegacyHealth({ ok: true, commit: "abc" }, "abc"), null);
+  assert.equal(checkLegacyHealth({ ok: true, commit: null }, ""), null);
+  assert.equal(checkLegacyHealth({ ok: false }, "abc"), "/health is not { ok: true }: {\"ok\":false}");
+  assert.equal(checkLegacyHealth({ ok: true, commit: "old" }, "abc"), "/health commit is old, expected abc");
+});
+
+const LIVE = { ok: true, v: 1, o: "krewe-one@2027-02-06", status: null, front: null, end: null, parking: [], poll: 120, rest: null, at: 1800000000000 };
+
+test("checkLive: 200 with the live read's shape", () => {
+  assert.equal(checkLive(200, LIVE), null);
+  assert.equal(checkLive(200, { ...LIVE, front: { miles: 1, count: 2, age: 0, basis: "crowd" }, parking: null, rest: "paused", status: { state: "delayed" } }), null);
+  assert.equal(checkLive(404, { ok: false, error: "none" }), "/v1/live answered 404: {\"ok\":false,\"error\":\"none\"}");
+  assert.equal(checkLive(200, null), "/v1/live answered 200: null");
+  for (const [field, bad] of [["v", 2], ["o", 5], ["poll", "120"], ["at", null], ["front", "x"], ["end", 1], ["parking", {}], ["rest", 0], ["status", "delayed"]]) {
+    assert.equal(checkLive(200, { ...LIVE, [field]: bad }), `/v1/live reply has a bad ${field}: ${JSON.stringify(bad)}`, field);
+  }
+});
+
+test("occurrenceFor maps a series or a former id to today's occurrence key, or the next one", () => {
+  const rules = {
+    timeZone: "America/Chicago",
+    was: { "krewe-old": "krewe-one" },
+    events: {
+      "krewe-one": { id: "krewe-one", calendar: "carnival", slot: { type: "offset", days: -3 }, usualTime: "18:00", route: { group: null }, retired: null, seasons: { 2027: { runs: [{ date: "2027-02-06", time: null }, { date: "2027-02-13", time: null }] } } },
+    },
+  };
+  const noon = (d) => Date.parse(`${d}T18:00:00Z`);
+  assert.equal(occurrenceFor(rules, "krewe-one", noon("2027-02-06")), "krewe-one@2027-02-06");
+  assert.equal(occurrenceFor(rules, "krewe-one", noon("2027-02-07")), "krewe-one@2027-02-13");
+  assert.equal(occurrenceFor(rules, "krewe-old", noon("2027-01-10")), "krewe-one@2027-02-06");
+  assert.equal(occurrenceFor(rules, "nobody", noon("2027-01-10")), null);
+  assert.equal(occurrenceFor(rules, "toString", noon("2027-01-10")), null);
 });
 
 test("checkHttps and checkHsts are warnings: plain http must redirect to https on the same host, and HSTS must be set", () => {
@@ -579,10 +625,10 @@ function fakeSites(over = {}) {
   const routes = {
     [`${PAGE}/build.json`]: [jsonAnswer({ commit: "abc", version: "1" })],
     [`${PAGE}/`]: [() => new Response("<!doctype html>", { status: 200, headers: GOOD_HEADERS })],
-    [`${API}/health`]: [jsonAnswer({ ok: true, commit: "abc" })],
-    [`${API}/sightings?parade=krewe-one`]: [jsonAnswer({ ok: true, count: 0 })],
+    [`${API}/v1/health`]: [jsonAnswer({ ok: true, db: true, commit: "abc" })],
+    [`${API}/v1/live?o=krewe-one%402027-02-06`]: [jsonAnswer(LIVE)],
     "http://page.example.test/": [() => new Response(null, { status: 301, headers: { location: `${PAGE}/` } })],
-    "http://api.example.test/health": [() => new Response(null, { status: 301, headers: { location: `${API}/health` } })],
+    "http://api.example.test/v1/health": [() => new Response(null, { status: 301, headers: { location: `${API}/v1/health` } })],
     ...over,
   };
   const calls = [];
@@ -598,7 +644,7 @@ function fakeSites(over = {}) {
 }
 const smokeOpts = (sites, extra = {}) => {
   const sleeps = [];
-  const opts = { page: PAGE, api: API, commit: "abc", parade: "krewe-one", tries: 12, wait: 10, fetch: sites.fetch, sleep: async (ms) => void sleeps.push(ms), log: () => {}, ...extra };
+  const opts = { page: PAGE, api: API, commit: "abc", occurrence: "krewe-one@2027-02-06", tries: 12, wait: 10, fetch: sites.fetch, sleep: async (ms) => void sleeps.push(ms), log: () => {}, ...extra };
   return { sleeps, opts };
 };
 
@@ -610,31 +656,64 @@ test("runSmoke passes when every check passes; the read sends the page's Origin 
     lines: [
       "ok   page /build.json commit",
       "ok   page / security headers",
-      "ok   backend /health",
-      "ok   backend /sightings read",
+      "ok   backend /v1/health",
+      "ok   backend /v1/live read",
+      "ok   backend /v1/live edge cache",
       "ok   page http:// redirects to https://",
       "ok   page Strict-Transport-Security",
       "ok   backend http:// redirects to https://",
       "ok   backend Strict-Transport-Security",
     ],
   });
-  assert.deepEqual(sleeps, []);
-  const read = sites.calls.find((c) => c.url.includes("/sightings"));
-  assert.equal(new Headers(read.init.headers).get("origin"), PAGE);
+  assert.deepEqual(sleeps, [2000], "the two live reads are 2 seconds apart");
+  const reads = sites.calls.filter((c) => c.url.includes("/v1/live"));
+  assert.equal(reads.length, 2);
+  assert.equal(new Headers(reads[0].init.headers).get("origin"), PAGE);
   for (const c of sites.calls.filter((x) => x.url.startsWith("http:"))) assert.equal(c.init.redirect, "manual");
+});
+
+test("runSmoke: the edge cache check passes when a later pair of reads matches, after a first pair that differs", async () => {
+  const at = (n) => jsonAnswer({ ...LIVE, at: LIVE.at + n });
+  const sites = fakeSites({ [`${API}/v1/live?o=krewe-one%402027-02-06`]: [at(0), at(1), at(2)] });
+  const { opts, sleeps } = smokeOpts(sites);
+  const r = await runSmoke(opts);
+  assert.equal(r.ok, true, r.lines.join("\n"));
+  assert.equal(r.lines[4], "ok   backend /v1/live edge cache");
+  assert.deepEqual(sleeps, [2000, 2000], "a fresh pair of reads, 2 s apart, for the second try");
+  assert.equal(sites.calls.filter((c) => c.url.includes("/v1/live")).length, 4);
+});
+
+test("runSmoke: three pairs of live reads that all differ fail the edge cache check, and only warn against a workers.dev backend", async () => {
+  const answers = () => [0, 1, 2, 3, 4, 5].map((n) => jsonAnswer({ ...LIVE, at: LIVE.at + n * 2000 }));
+  const sites = fakeSites({ [`${API}/v1/live?o=krewe-one%402027-02-06`]: answers() });
+  const { opts, sleeps } = smokeOpts(sites);
+  const r = await runSmoke(opts);
+  assert.equal(r.ok, false);
+  assert.equal(r.lines[4], `FAIL backend /v1/live edge cache: 3 pairs of reads 2 s apart all gave different at, last ${LIVE.at + 8000} and ${LIVE.at + 10000}; the edge cache is not answering`);
+  assert.deepEqual(sleeps, [2000, 2000, 2000]);
+  assert.equal(sites.calls.filter((c) => c.url.includes("/v1/live")).length, 6);
+  const DEV = "https://backend-77.example.workers.dev";
+  const dev = fakeSites({
+    [`${DEV}/v1/health`]: [jsonAnswer({ ok: true, db: true, commit: "abc" })],
+    [`${DEV}/v1/live?o=krewe-one%402027-02-06`]: answers(),
+    "http://backend-77.example.workers.dev/v1/health": [() => new Response(null, { status: 301, headers: { location: `${DEV}/v1/health` } })],
+  });
+  const w = await runSmoke(smokeOpts(dev, { api: DEV }).opts);
+  assert.equal(w.ok, true, w.lines.join("\n"));
+  assert.match(w.lines[4], /^warn backend \/v1\/live edge cache: 3 pairs of reads 2 s apart all gave different at/);
 });
 
 test("runSmoke retries the commit checks --tries times, --wait seconds apart, until they pass", async () => {
   const sites = fakeSites({
     [`${PAGE}/build.json`]: [jsonAnswer({ commit: "old" }), () => { throw new Error("connection reset"); }, jsonAnswer({ commit: "abc" })],
-    [`${API}/health`]: [jsonAnswer({ ok: true, commit: "old" }), jsonAnswer({ ok: true, commit: "abc" })],
+    [`${API}/v1/health`]: [jsonAnswer({ ok: true, db: true, commit: "old" }), jsonAnswer({ ok: true, db: true, commit: "abc" })],
   });
   const { opts, sleeps } = smokeOpts(sites);
   const r = await runSmoke(opts);
   assert.equal(r.ok, true, r.lines.join("\n"));
-  assert.deepEqual(sleeps, [10000, 10000, 10000]);
+  assert.deepEqual(sleeps, [10000, 10000, 10000, 2000]);
   assert.equal(sites.calls.filter((c) => c.url === `${PAGE}/build.json`).length, 3);
-  assert.equal(sites.calls.filter((c) => c.url === `${API}/health`).length, 2);
+  assert.equal(sites.calls.filter((c) => c.url === `${API}/v1/health`).length, 2);
 });
 
 test("runSmoke fails a commit check that never passes, after exactly --tries tries", async () => {
@@ -643,36 +722,83 @@ test("runSmoke fails a commit check that never passes, after exactly --tries tri
   const r = await runSmoke(opts);
   assert.equal(r.ok, false);
   assert.equal(r.lines[0], "FAIL page /build.json commit: build.json commit is old, expected abc (after 3 tries)");
-  assert.deepEqual(sleeps, [2000, 2000]);
+  assert.deepEqual(sleeps, [2000, 2000, 2000]);
   assert.equal(sites.calls.filter((c) => c.url === `${PAGE}/build.json`).length, 3);
 });
 
 test("runSmoke with an empty --commit skips the build.json check and does not compare the health commit", async () => {
-  const sites = fakeSites({ [`${API}/health`]: [jsonAnswer({ ok: true, commit: "anything" })] });
+  const sites = fakeSites({ [`${API}/v1/health`]: [jsonAnswer({ ok: true, db: true, commit: "anything" })] });
   const { opts } = smokeOpts(sites, { commit: "" });
   const r = await runSmoke(opts);
   assert.equal(r.ok, true);
   assert.equal(r.lines[0], "skip page /build.json commit: --commit is empty");
-  assert.equal(r.lines[2], "ok   backend /health");
+  assert.equal(r.lines[2], "ok   backend /v1/health");
   assert.equal(sites.calls.some((c) => c.url.endsWith("/build.json")), false);
+});
+
+test("runSmoke: a backend without /v1 (the one before it, after a rollback) is checked on /health, and the live checks are skipped", async () => {
+  const sites = fakeSites({
+    [`${API}/v1/health`]: [jsonAnswer({ ok: false, error: "method" }, 405)],
+    [`${API}/health`]: [jsonAnswer({ ok: true, commit: "abc" })],
+  });
+  const { opts } = smokeOpts(sites);
+  const r = await runSmoke(opts);
+  assert.equal(r.ok, true, r.lines.join("\n"));
+  assert.deepEqual(r.lines.slice(2, 5), [
+    "ok   backend /health (an older backend, without /v1)",
+    "skip backend /v1/live read: an older backend, without /v1",
+    "skip backend /v1/live edge cache: an older backend, without /v1",
+  ]);
+  assert.equal(sites.calls.some((c) => c.url.includes("/v1/live")), false);
+  const stale = fakeSites({
+    [`${API}/v1/health`]: [jsonAnswer({ ok: false, error: "method" }, 405)],
+    [`${API}/health`]: [jsonAnswer({ ok: true, commit: "old" })],
+  });
+  const s = await runSmoke(smokeOpts(stale, { tries: 2 }).opts);
+  assert.equal(s.ok, false);
+  assert.equal(s.lines[2], "FAIL backend /v1/health: /health commit is old, expected abc (after 2 tries)");
+  const notFound = fakeSites({
+    [`${API}/v1/health`]: [jsonAnswer({ ok: false, error: "route" }, 404)],
+    [`${API}/health`]: [jsonAnswer({ ok: true, commit: "abc" })],
+  });
+  const n = await runSmoke(smokeOpts(notFound).opts);
+  assert.equal(n.ok, true, n.lines.join("\n"));
+  assert.equal(n.lines[2], "ok   backend /health (an older backend, without /v1)");
+  // A /v1 backend refusing with a db field is not the older one.
+  const refused = fakeSites({ [`${API}/v1/health`]: [jsonAnswer({ ok: false, db: false, commit: "abc" }, 405)] });
+  const f = await runSmoke(smokeOpts(refused, { tries: 1 }).opts);
+  assert.equal(f.ok, false);
+  assert.match(f.lines[2], /^FAIL backend \/v1\/health: \/v1\/health is not/);
+  assert.equal(refused.calls.some((c) => c.url === `${API}/health`), false);
 });
 
 test("runSmoke fails on missing headers, a bad health answer and a refused read; headers and read are not retried", async () => {
   const sites = fakeSites({
     [`${PAGE}/`]: [() => new Response("x", { status: 200, headers: { "referrer-policy": "no-referrer" } })],
-    [`${API}/health`]: [jsonAnswer({ ok: false }, 503)],
-    [`${API}/sightings?parade=krewe-one`]: [() => { throw new Error("getaddrinfo ENOTFOUND"); }],
+    [`${API}/v1/health`]: [jsonAnswer({ ok: false, db: false, commit: "abc" }, 503)],
+    [`${API}/v1/live?o=krewe-one%402027-02-06`]: [() => { throw new Error("getaddrinfo ENOTFOUND"); }],
   });
   const { opts } = smokeOpts(sites, { tries: 2 });
   const r = await runSmoke(opts);
   assert.equal(r.ok, false);
-  assert.deepEqual(r.lines.slice(1, 4), [
+  assert.deepEqual(r.lines.slice(1, 5), [
     "FAIL page / security headers: missing Content-Security-Policy; X-Content-Type-Options is none, expected nosniff; missing Permissions-Policy",
-    "FAIL backend /health: /health is not { ok: true }: {\"ok\":false} (after 2 tries)",
-    "FAIL backend /sightings read: request failed: getaddrinfo ENOTFOUND",
+    "FAIL backend /v1/health: /v1/health is not { ok: true, db: true }: {\"ok\":false,\"db\":false,\"commit\":\"abc\"} (after 2 tries)",
+    "FAIL backend /v1/live read: request failed: getaddrinfo ENOTFOUND",
+    "skip backend /v1/live edge cache: the first read failed",
   ]);
   assert.equal(sites.calls.filter((c) => c.url === `${PAGE}/`).length, 1);
-  assert.equal(sites.calls.filter((c) => c.url.includes("/sightings")).length, 1);
+  assert.equal(sites.calls.filter((c) => c.url.includes("/v1/live")).length, 1);
+});
+
+test("runSmoke: with no occurrence to read, the live checks are skipped with a warning", async () => {
+  const sites = fakeSites();
+  const r = await runSmoke(smokeOpts(sites, { occurrence: null }).opts);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.lines.slice(3, 5), [
+    "warn backend /v1/live read: no occurrence of the parade today or ahead to read",
+    "skip backend /v1/live edge cache: no occurrence to read",
+  ]);
 });
 
 test("runSmoke: no https redirect and no HSTS are warnings only", async () => {
@@ -681,12 +807,12 @@ test("runSmoke: no https redirect and no HSTS are warnings only", async () => {
   const sites = fakeSites({
     [`${PAGE}/`]: [() => new Response("x", { status: 200, headers: plain })],
     "http://page.example.test/": [() => new Response("x", { status: 200 })],
-    "http://api.example.test/health": [() => { throw new Error("refused"); }],
+    "http://api.example.test/v1/health": [() => { throw new Error("refused"); }],
   });
   const { opts } = smokeOpts(sites);
   const r = await runSmoke(opts);
   assert.equal(r.ok, true);
-  assert.deepEqual(r.lines.slice(4), [
+  assert.deepEqual(r.lines.slice(5), [
     "warn page http:// redirects to https://: http:// answered 200 without a redirect to https://page.example.test",
     "warn page Strict-Transport-Security: no Strict-Transport-Security header",
     "warn backend http:// redirects to https://: request failed: refused",
@@ -697,12 +823,12 @@ test("runSmoke: no https redirect and no HSTS are warnings only", async () => {
 test("runSmoke warns when the http redirect leaves the host that was asked", async () => {
   const sites = fakeSites({
     "http://page.example.test/": [() => new Response(null, { status: 301, headers: { location: "https://other.example.test/" } })],
-    "http://api.example.test/health": [() => new Response(null, { status: 301, headers: { location: `${PAGE}/health` } })],
+    "http://api.example.test/v1/health": [() => new Response(null, { status: 301, headers: { location: `${PAGE}/v1/health` } })],
   });
   const { opts } = smokeOpts(sites);
   const r = await runSmoke(opts);
   assert.equal(r.ok, true);
-  assert.deepEqual(r.lines.slice(4), [
+  assert.deepEqual(r.lines.slice(5), [
     "warn page http:// redirects to https://: http:// answered 301 without a redirect to https://page.example.test",
     "ok   page Strict-Transport-Security",
     "warn backend http:// redirects to https://: http:// answered 301 without a redirect to https://api.example.test",
@@ -710,12 +836,25 @@ test("runSmoke warns when the http redirect leaves the host that was asked", asy
   ]);
 });
 
+// The worker's rules as a checkout holds them: each of these series rolls on 2027-02-06.
+const SMOKE_RULES = {
+  timeZone: "America/Chicago",
+  was: {},
+  events: Object.fromEntries(["krewe-one", "other-one", "zulu-krewe"].map((id) => [id, {
+    id, calendar: "carnival", slot: { type: "offset", days: -3 }, usualTime: "18:00", route: { group: null }, retired: null,
+    seasons: { 2027: { runs: [{ date: "2027-02-06", time: null }] } },
+  }])),
+};
+const SMOKE_NOW = Date.parse("2027-02-06T18:00:00Z");
+
 function smokeDir({ regions = { "ms-coast": ["zulu-krewe"], "al-mobile": ["krewe-one", "krewe-two"] } } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), "mambo-smoke-"));
   for (const [region, ids] of Object.entries(regions)) {
     mkdirSync(join(cwd, "dist", "data", "r", region), { recursive: true });
     writeFileSync(join(cwd, "dist", "data", "r", region, "events.json"), JSON.stringify({ version: 1, region: { id: region }, events: ids.map((id) => ({ id })) }));
   }
+  mkdirSync(join(cwd, "worker", "src"), { recursive: true });
+  writeFileSync(join(cwd, "worker", "src", "rules.json"), JSON.stringify(SMOKE_RULES));
   writeFileSync(join(cwd, "summary.md"), "earlier\n");
   return { cwd, done: () => rmSync(cwd, { recursive: true, force: true }) };
 }
@@ -748,29 +887,29 @@ test("smoke CLI writes ci-out/report-smoke.md, appends it to GITHUB_STEP_SUMMARY
   try {
     const argv = ["--page", PAGE, "--api", API, "--commit", "abc", "--tries", "2", "--wait", "1"];
     const summary = join(cwd, "summary.md");
-    const run = (sites) => smokeMain(argv, { fetch: sites.fetch, sleep: async () => {}, env: { GITHUB_STEP_SUMMARY: summary }, cwd, log: () => {}, error: () => {} });
+    const run = (sites) => smokeMain(argv, { fetch: sites.fetch, sleep: async () => {}, now: () => SMOKE_NOW, env: { GITHUB_STEP_SUMMARY: summary }, cwd, log: () => {}, error: () => {} });
     assert.equal(await run(fakeSites()), 0);
     const report = readFileSync(join(cwd, "ci-out", "report-smoke.md"), "utf8");
     assert.match(report, /^## Smoke test: passed\n/);
     assert.match(report, /Page https:\/\/page\.example\.test, backend https:\/\/api\.example\.test, commit abc/);
-    assert.match(report, /\nok   backend \/sightings read\n/);
+    assert.match(report, /\nok   backend \/v1\/live read\n/);
     assert.equal(readFileSync(summary, "utf8"), `earlier\n${report}\n`);
 
-    assert.equal(await run(fakeSites({ [`${API}/health`]: [jsonAnswer({ ok: false }, 503)] })), 1);
-    assert.match(readFileSync(join(cwd, "ci-out", "report-smoke.md"), "utf8"), /^## Smoke test: FAILED\n[\s\S]*FAIL backend \/health/);
+    assert.equal(await run(fakeSites({ [`${API}/v1/health`]: [jsonAnswer({ ok: false, db: false }, 503)] })), 1);
+    assert.match(readFileSync(join(cwd, "ci-out", "report-smoke.md"), "utf8"), /^## Smoke test: FAILED\n[\s\S]*FAIL backend \/v1\/health/);
   } finally {
     done();
   }
 });
 
-test("smoke CLI: --commit may be empty, --parade overrides the default, and the report says commit checks were skipped", async () => {
+test("smoke CLI: --commit may be empty, --parade overrides the default and reads that series' occurrence, and the report says commit checks were skipped", async () => {
   const { cwd, done } = smokeDir();
   try {
-    const sites = fakeSites({ [`${API}/sightings?parade=other-one`]: [jsonAnswer({ ok: true, count: 0 })] });
+    const sites = fakeSites({ [`${API}/v1/live?o=other-one%402027-02-06`]: [jsonAnswer({ ...LIVE, o: "other-one@2027-02-06" })] });
     const argv = ["--page", PAGE, "--api", API, "--commit", "", "--parade", "other-one"];
-    assert.equal(await smokeMain(argv, { fetch: sites.fetch, sleep: async () => {}, env: {}, cwd, log: () => {}, error: () => {} }), 0);
+    assert.equal(await smokeMain(argv, { fetch: sites.fetch, sleep: async () => {}, now: () => SMOKE_NOW, env: {}, cwd, log: () => {}, error: () => {} }), 0);
     assert.match(readFileSync(join(cwd, "ci-out", "report-smoke.md"), "utf8"), /commit none \(commit checks skipped\)/);
-    assert.ok(sites.calls.some((c) => c.url === `${API}/sightings?parade=other-one`));
+    assert.ok(sites.calls.some((c) => c.url === `${API}/v1/live?o=other-one%402027-02-06`));
   } finally {
     done();
   }
@@ -791,4 +930,15 @@ test("smoke CLI refuses bad arguments before any request", async () => {
     assert.match(out.join("\n"), message, argv.join(" "));
     assert.deepEqual(sites.calls, []);
   }
+});
+
+test("deploy.yml: the deploy needs the token, the account id and the database id; the key-value id is no longer one", () => {
+  const yml = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const check = yml.slice(yml.indexOf("      - name: Secrets present?\n"), yml.indexOf("      - id: checkout\n"));
+  assert.ok(check.length > 0);
+  assert.ok(check.includes("for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_D1_DATABASE_ID; do"));
+  assert.doesNotMatch(check, /KV_NAMESPACE/);
+  const header = yml.slice(0, yml.indexOf("name: Deploy"));
+  assert.doesNotMatch(header, /KV_NAMESPACE/);
+  assert.match(yml, /COMMIT/, "the deploy passes the commit to the worker");
 });

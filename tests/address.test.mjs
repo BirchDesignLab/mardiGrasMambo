@@ -14,8 +14,13 @@ const wrangler = readFileSync(new URL("../worker/wrangler.jsonc", import.meta.ur
 test("edition.json holds the real origin and the backend address", () => {
   assert.equal(site.origin, ORIGIN);
   assert.equal(site.live, "https://api.mardigrasmambo.app");
-  assert.equal(site.corrections, null, "the report form stays off until the inbox is settled");
-  assert.deepEqual(checkDist({ files: new Map([["index.html", "<p>x</p>"]]), patterns: [], config: site }), []);
+  assert.equal(site.corrections, null, "the key stays in the edition; the form posts to the backend");
+  assert.equal(site.turnstileSiteKey, null, "the form's bot check stays off until a key is set");
+  const flags = (reports) => JSON.stringify({ flags: { reports } });
+  for (const reports of [true, false]) {
+    const files = new Map([["index.html", "<p>x</p>"], ["build.json", flags(reports)]]);
+    assert.deepEqual(checkDist({ files, patterns: [], config: site }), [], `the real edition passes with reports ${reports}`);
+  }
 });
 
 test("share links, calendar file, route card text and sign code use the real origin", () => {
@@ -36,6 +41,5 @@ test("share links, calendar file, route card text and sign code use the real ori
 test("worker config is filled from the origin; ids stay placeholders", () => {
   assert.match(wrangler, new RegExp(`"ALLOWED_ORIGIN": "${ORIGIN}"`));
   assert.match(wrangler, /"TURNSTILE_HOSTNAMES": "mardigrasmambo\.app"/);
-  assert.match(wrangler, /REPLACE-WITH-THE-NAMESPACE-ID/);
-  assert.match(wrangler, /REPLACE-OWNER/);
+  assert.match(wrangler, /REPLACE-WITH-THE-DATABASE-ID/);
 });

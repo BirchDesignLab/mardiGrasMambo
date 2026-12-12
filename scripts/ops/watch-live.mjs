@@ -1,6 +1,6 @@
 // Ops: the scheduled checks on the live site. Plain GETs only.
 //   node scripts/ops/watch-live.mjs uptime|drift
-// uptime: the page, its build.json and the backend's /health answer. drift: live runs the commit at the
+// uptime: the page, its build.json and the backend's /v1/health answer. drift: live runs the commit at the
 // head of main (a Deploy run under way, or just finished, is not drift). Writes the result lines to
 // ci-out/watch-<mode>.md for keep-issue --body-file, appends them to GITHUB_STEP_SUMMARY, exits 1 on failure.
 import { execFileSync } from "node:child_process";
@@ -48,7 +48,7 @@ function uptimeChecks(site) {
       },
     },
     {
-      url: join(site.live, "/health"),
+      url: join(site.live, "/v1/health"),
       what: "backend health",
       async run(fetch, url) {
         const health = await getJson(fetch, url);
@@ -103,7 +103,7 @@ export async function checkDrift({ fetch: rawFetch, site, now, git, gh, env = pr
   const head = git(["rev-parse", "HEAD"]).trim();
   const targets = [
     { what: "page", url: join(site.origin, "/build.json") },
-    { what: "backend", url: join(site.live, "/health") },
+    { what: "backend", url: join(site.live, "/v1/health") },
   ];
   const lines = [];
   const drifted = [];

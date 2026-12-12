@@ -194,6 +194,56 @@ test("deploy.yml: the automatic rollback also covers a Worker whose deploy step 
   assert.ok(text.includes('[ "$ran" = "success" ] || [ "$ran" = "failure" ] || [ "$ran" = "cancelled" ] || continue'));
 });
 
+// Each run: value, a one-line one or the indented block under `run: |`.
+function runValues(lines) {
+  const out = [];
+  lines.forEach((line, i) => {
+    const m = /^(\s*)(?:-\s+)?run:\s*(.*)$/.exec(line);
+    if (!m) return;
+    const indent = m[1].length + (line.slice(m[1].length).startsWith("-") ? 2 : 0);
+    const block = [m[2]];
+    for (const next of lines.slice(i + 1)) {
+      if (next.trim() && next.length - next.trimStart().length <= indent) break;
+      block.push(next);
+    }
+    out.push({ at: i, text: block.join("\n") });
+  });
+  return out;
+}
+
+test("add-admin-key.yml: started by hand only, in production, never beside a deploy, inputs only through env", () => {
+  const text = readFileSync(new URL("../.github/workflows/add-admin-key.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const lines = text.split("\n");
+  const on = lines.findIndex((l) => l === "on:");
+  assert.ok(on >= 0, "an on: block");
+  const triggers = [];
+  for (const l of lines.slice(on + 1)) {
+    if (l.trim() && !/^\s/.test(l)) break;
+    const m = /^ {2}([a-z_]+):/.exec(l);
+    if (m) triggers.push(m[1]);
+  }
+  assert.deepEqual(triggers, ["workflow_dispatch"]);
+  for (const input of ["hash", "id", "name", "label", "capabilities", "scope", "expires"]) {
+    assert.match(text, new RegExp(`\\n {6}${input}:\\n {8}description: .+\\n {8}required: true\\n {8}type: string\\n`), input);
+  }
+  assert.match(text, /\n {6}name:\n {8}description: .*a device name, never a person's/i);
+  assert.match(text, /^permissions: \{\}$/m);
+  assert.match(text, /^ {4}environment: production$/m);
+  assert.match(text, /^ {4}concurrency:\n {6}group: production\n {6}cancel-in-progress: false$/m);
+  assert.match(text, /^ {4}if: vars\.DEPLOY_ENABLED == 'true'$/m);
+  assert.deepEqual(workflowProblems("add-admin-key.yml", text), []);
+
+  const runs = runValues(lines);
+  for (const r of runs) assert.doesNotMatch(r.text, /\$\{\{\s*(github\.event\.)?inputs\./, `line ${r.at + 1}`);
+  const at = (re) => runs.findIndex((r) => re.test(r.text));
+  const sql = at(/node scripts\/admin\/key-sql\.mjs/);
+  const config = at(/node scripts\/deploy\/worker-config\.mjs/);
+  const execute = at(/d1 execute DB --remote --config worker\/wrangler\.local\.jsonc --file ci-out\/add-key\.sql --yes\b/);
+  assert.ok(sql >= 0 && config >= 0 && execute >= 0, "the three steps");
+  assert.ok(sql < execute && config < execute, "the inputs are checked and the config written before the database is touched");
+  assert.equal(runs.filter((r) => /--remote/.test(r.text)).length, 1, "one remote call");
+});
+
 test("deploy.yml: the manual rollback comments on the deploy-failed issue, never replaces its body", () => {
   const text = readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
   const job = text.slice(text.indexOf("\n  rollback:\n"), text.indexOf("\n  off:\n"));
