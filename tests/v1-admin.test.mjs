@@ -152,8 +152,9 @@ test("notes: a scoped key reads only notes in its scope and writes only there", 
   const reader = await r.addKey({ capabilities: ["notes:read"], scope: { regions: ["ms-coast"] } });
   const seen = await answer(await r.call("GET", "/v1/admin/notes", { key: reader.key }));
   assert.deepEqual(seen.notes.map((n) => n.id), [coast.id]);
-  assert.equal((await r.call("GET", `/v1/admin/notes/${coast.id}/photo`, { key: reader.key })).status, 404, "in reach, no photo yet");
-  assert.deepEqual(await errorOf(await r.call("GET", `/v1/admin/notes/${nola.id}/photo`, { key: reader.key })), [404, "none"]);
+  for (const n of [coast, nola]) await r.store.putPhoto(n.id, "image/jpeg", JPEG);
+  assert.equal((await r.call("GET", `/v1/admin/notes/${coast.id}/photo`, { key: reader.key })).status, 200, "in reach");
+  assert.deepEqual(await errorOf(await r.call("GET", `/v1/admin/notes/${nola.id}/photo`, { key: reader.key })), [404, "none"], "a photo out of reach");
 
   const writer = await r.addKey({ capabilities: ["notes:write"], scope: { events: ["night-krewe"] } });
   const mine = note();
@@ -161,6 +162,32 @@ test("notes: a scoped key reads only notes in its scope and writes only there", 
   const out = await answer(await r.call("POST", "/v1/admin/notes", { key: writer.key, body: { notes: [mine, away] } }));
   assert.deepEqual(out.saved, [mine.id]);
   assert.ok(out.errors[away.id].scope);
+});
+
+test("notes: a scoped reader reaches its notes behind more than a store page of others", async () => {
+  const r = await rig();
+  const away = () => note({ parade: "nola-krewe", region: "la-nola" });
+  await r.store.addNotes(Array.from({ length: 499 }, away), r.owner.id, NOW - 3 * MIN);
+  // Two notes received together where a store page ends: the first is read on both sides of it.
+  const first = note({ id: "0".repeat(32) });
+  await r.store.addNotes([first, away(), { ...away(), id: "f".repeat(32) }], r.owner.id, NOW - 2 * MIN);
+  await r.store.addNotes(Array.from({ length: 400 }, away), r.owner.id, NOW - 2 * MIN + 1);
+  const later = note();
+  await r.store.addNotes([later], r.owner.id, NOW - MIN);
+  const reader = await r.addKey({ capabilities: ["notes:read"], scope: { regions: ["ms-coast"] } });
+  const list = async (q = "") => (await answer(await r.call("GET", `/v1/admin/notes${q}`, { key: reader.key }))).notes.map((n) => n.id);
+  assert.deepEqual(await list(), [first.id, later.id]);
+  assert.deepEqual(await list("?limit=1"), [first.id]);
+  assert.deepEqual(await list(`?since=${NOW - 2 * MIN + 1}`), [later.id]);
+});
+
+test("notes: more than a store page received at one time does not stop a scoped reader", async () => {
+  const r = await rig();
+  await r.store.addNotes(Array.from({ length: 501 }, () => note({ parade: "nola-krewe", region: "la-nola" })), r.owner.id, NOW - 2 * MIN);
+  const later = note();
+  await r.store.addNotes([later], r.owner.id, NOW - MIN);
+  const reader = await r.addKey({ capabilities: ["notes:read"], scope: { regions: ["ms-coast"] } });
+  assert.deepEqual((await answer(await r.call("GET", "/v1/admin/notes", { key: reader.key }))).notes.map((n) => n.id), [later.id]);
 });
 
 test("notes: marking needs notes:write and the note in reach", async () => {
@@ -195,6 +222,8 @@ test("photos: put, get and delete; the delete clears the note's photo", async ()
   assert.equal(got.headers.get("content-type"), "image/jpeg");
   assert.deepEqual(new Uint8Array(await got.arrayBuffer()), JPEG);
   assert.equal((await r.call("GET", `/v1/admin/notes/${a.id}/photo`, { key: r.qa.key })).status, 200, "its own");
+  assert.equal((await put(others.id, JPEG, "image/jpeg", r.owner.key)).status, 200);
+  assert.deepEqual(await errorOf(await r.call("GET", `/v1/admin/notes/${others.id}/photo`, { key: r.qa.key })), [404, "none"], "a qa key cannot read others' photos");
   assert.equal((await answer(await r.call("GET", "/v1/admin/notes", { key: r.owner.key }))).notes.find((n) => n.id === a.id).photo, true);
 
   assert.deepEqual(await errorOf(await r.call("DELETE", `/v1/admin/notes/${a.id}/photo`, { key: r.status.key })), [403, "not-allowed"]);

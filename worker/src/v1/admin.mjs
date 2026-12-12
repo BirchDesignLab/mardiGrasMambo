@@ -84,6 +84,27 @@ async function noteToChange(c) {
   return note && c.allowed("notes:write", noteTarget(c.rules, note)) ? note : null;
 }
 
+// A scoped reader, or a key seeing only its own: the store cannot filter by reach, so read store
+// pages and keep what the key sees until `limit` are kept or the store runs out. `since` is
+// inclusive, so each next page starts at the last row's time and skips the ids already read.
+async function notesInReach(c, { since, status, limit }) {
+  const keyId = c.holds("notes:read") ? null : c.key.id;
+  const kept = [];
+  const read = new Set();
+  let from = since;
+  for (;;) {
+    const rows = await c.store.notes({ since: from, status, keyId, limit: NOTES_PAGE_MAX });
+    const fresh = rows.filter((n) => !read.has(n.id));
+    for (const n of fresh) {
+      read.add(n.id);
+      if (sees(c, n) && kept.push(n) === limit) return kept;
+    }
+    if (rows.length < NOTES_PAGE_MAX) return kept;
+    // A full page of rows already read all share one time: step past it rather than loop.
+    from = fresh.length === 0 ? from + 1 : rows.at(-1).received;
+  }
+}
+
 const dropLiveRead = (c, o) => viaCache(c.deps, c.route, (cache) => cache.delete(liveCacheKey(c.request, o)));
 
 const statusWords = { status: `One of: ${NOTE_STATUSES.join(", ")}.` };
@@ -113,10 +134,7 @@ const ROUTES = {
     const { since = 0, status = null, limit = NOTES_PAGE } = c.query;
     if (status !== null && !NOTE_STATUSES.includes(status)) return c.fail("invalid", { errors: statusWords });
     if (c.allowed("notes:read")) return c.ok({ notes: (await c.store.notes({ since, status, limit })).map(noteOut) });
-    // A scoped reader, or a key seeing only its own: the store cannot filter by reach, so read wide and keep what it sees.
-    const own = !c.holds("notes:read");
-    const rows = await c.store.notes({ since, status, keyId: own ? c.key.id : null, limit: own ? limit : NOTES_PAGE_MAX });
-    return c.ok({ notes: rows.filter((n) => sees(c, n)).slice(0, limit).map(noteOut) });
+    return c.ok({ notes: (await notesInReach(c, { since, status, limit })).map(noteOut) });
   },
 
   async "admin.notes.status"(c) {
