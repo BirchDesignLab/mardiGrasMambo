@@ -1,27 +1,22 @@
 // A stand-in for the whole backend, for trying the page's forms and live readings on this machine.
-// It runs the real worker code (worker/src/) with everything outside it faked: /v1/* goes to the
-// version 1 router with an in-memory store and cache, the old paths to the old handlers (the report
-// form's "issue" is printed here instead of filed). All of it is gone when this stops. Nothing
-// leaves this machine.
+// It runs the real worker code (worker/src/v1/) with everything outside it faked: an in-memory store
+// and cache, and a stored correction printed here. Only /v1/* is answered. All of it is gone when
+// this stops. Nothing leaves this machine.
 //
 // Usage: node scripts/serve-fake-backend.mjs [port] [page origin]
 //   default port 8787, default page origin http://localhost:4174
-// Then set "corrections" to http://127.0.0.1:8787/report and "live" to http://127.0.0.1:8787 in
+// Then set "corrections" to http://127.0.0.1:8787/v1/report and "live" to http://127.0.0.1:8787 in
 // dist/data/edition.json (not in data/edition.json) and open a parade page.
-// To act broken: GET /mode/down (no store bound; the old inbox fails), /mode/busy (the sender limits
-// trip), /mode/resting (every store call throws), /mode/ok.
+// To act broken: GET /mode/down (no store bound), /mode/busy (the sender limits trip), /mode/resting
+// (every store call throws), /mode/ok.
 // Sightings are only taken on a parade's own date; GET /day/<YYYY-MM-DD> pretends it is noon that day
 // in Central time, GET /day/<YYYY-MM-DD>T<HH:MM> a given local time. The pretend clock keeps ticking,
 // so fading can be watched. GET /day/off goes back to the real clock.
 // The admin routes run too: an owner key for this run only (every capability, no scope, good for 30
 // days) is printed at start. Paste it at #/admin.
 import { createServer } from "node:http";
-import { handleReport } from "../worker/src/handle.mjs";
-import { handleLive } from "../worker/src/live.mjs";
-import { handleAdmin } from "../worker/src/admin.mjs";
-import { memoryStore } from "../worker/src/store.mjs";
 import { makeHandler } from "../worker/src/v1/index.mjs";
-import { memoryStore as memoryStoreV1 } from "../worker/src/v1/store.mjs";
+import { memoryStore } from "../worker/src/v1/store.mjs";
 import { keyHash, newId, newKey } from "../lib/admin.mjs";
 import rules from "../worker/src/rules.json" with { type: "json" };
 
@@ -35,23 +30,18 @@ const CAPABILITIES = ["live:post", "live:status", "live:hide", "reports:read", "
 const DAY_MS = 24 * 60 * 60 * 1000;
 let mode = "ok";
 let pretend = null; // { label, offset } while pretending, or null for the real clock
-const counts = new Map();
 const store = memoryStore();
-const storeV1 = memoryStoreV1();
+const addReport = store.addReport;
+store.addReport = async (report) => {
+  await addReport(report);
+  console.log(["--- stored report ---", `event: ${report.event}`, `kind: ${report.kind}`, report.text, report.source, "---"].filter(Boolean).join("\n"));
+};
 // Every call on the store throws, as when the database is unreachable.
 const resting = new Proxy({}, { get: () => async () => { throw new Error("the store is resting"); } });
 const limiter = { limit: async () => ({ success: mode !== "busy" }) };
 const env = {
-  ALLOWED_ORIGIN: origin, INBOX_REPO: "nobody/nowhere", DAILY_CAP: "50", LIVE_DAILY_CAP: "5000", TURNSTILE_HOSTNAMES: "localhost",
-  GITHUB_TOKEN: "not-a-token",
+  ALLOWED_ORIGIN: origin, LIVE_DAILY_CAP: "5000", TURNSTILE_HOSTNAMES: "localhost",
   SENDER_LIMIT: limiter, SIGHTING_LIMIT: limiter, PARKING_LIMIT: limiter, ADMIN_LIMIT: limiter,
-  COUNTS: { get: async (k) => counts.get(k) ?? null, put: async (k, v) => { counts.set(k, v); } },
-};
-const fakeFetch = async (url, init) => {
-  if (mode === "down") return new Response("{}", { status: 500 });
-  const issue = JSON.parse(init.body);
-  console.log(["--- would file ---", issue.title, issue.body, "---"].join("\n"));
-  return new Response("{}", { status: 201 });
 };
 // The pretend time is read as Central standard time (UTC-6), which is what carnival season is in.
 const clock = () => Date.now() + (pretend?.offset ?? 0);
@@ -73,14 +63,13 @@ const cache = {
   async delete(key) { return cached.delete(typeof key === "string" ? key : key.url); },
 };
 const v1 = makeHandler({
-  storeFor: () => (mode === "down" ? null : mode === "resting" ? resting : storeV1),
+  storeFor: () => (mode === "down" ? null : mode === "resting" ? resting : store),
   cache, rules, now: clock, log: (line) => console.error("v1 failure:", line.route, line.code),
 });
 
 const ownerKey = newKey();
 const ownerHash = await keyHash(ownerKey);
-await store.addKey({ id: newId(), hash: ownerHash, name: "this machine", role: "owner", made: Date.now() });
-await storeV1.addKey({
+await store.addKey({
   id: newId(), hash: ownerHash, name: "this machine", label: "volunteer", capabilities: CAPABILITIES, scope: {},
   expires: Date.now() + 30 * DAY_MS, made: Date.now(), madeBy: null,
 });
@@ -105,20 +94,7 @@ createServer(async (req, res) => {
   for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
   const hasBody = !["GET", "HEAD", "OPTIONS"].includes(req.method);
   const request = new Request(`http://127.0.0.1:${port}${req.url}`, { method: req.method, headers, body: hasBody ? Buffer.concat(chunks) : undefined });
-  const path = new URL(request.url).pathname.replace(/\/+$/, "");
-  if (path === "/v1" || path.startsWith("/v1/")) {
-    const out = await v1(request, env, { waitUntil() {} });
-    res.writeHead(out.status, Object.fromEntries(out.headers));
-    res.end(out.status === 204 ? undefined : await out.text());
-    return;
-  }
-  const live = ["/sighting", "/sightings", "/parking"].includes(path);
-  const admin = path === "/admin" || path.startsWith("/admin/");
-  const out = live
-    ? await handleLive(request, env, { store: mode === "down" ? null : store, rules, now: clock })
-    : admin
-      ? await handleAdmin(request, env, { store: mode === "down" ? null : store, rules, now: clock })
-      : await handleReport(request, env, { fetch: fakeFetch });
+  const out = await v1(request, env, { waitUntil() {} });
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(out.status === 204 ? undefined : await out.text());
 }).listen(port, "127.0.0.1", () => console.log(`fake backend on http://127.0.0.1:${port}/ for ${origin}

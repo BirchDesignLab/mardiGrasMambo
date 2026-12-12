@@ -68,7 +68,7 @@ test("a sighting inside the window is 201 and stored under its occurrence, untru
   assert.equal(res.status, 201);
   assert.deepEqual(await res.json(), { ok: true });
   assert.equal(res.headers.get("access-control-allow-origin"), ORIGIN);
-  assert.deepEqual(await r.store.sightings(O, 0), [{ o: O, what: "front", miles: 1.2, at: NOW, trusted: false }]);
+  assert.deepEqual(await r.store.sightings(O, 0), [{ o: O, what: "front", miles: 1.2, at: NOW, trusted: false, label: null }]);
 });
 
 test("a parking report inside the window is 201 and stored in its canonical cell", async () => {
@@ -248,11 +248,34 @@ test("acceptReading: a trusted sighting skips the sender limit and the end check
   const got = await acceptReading(r.deps, { o: O, what: "end", miles: 2.0 }, { trusted: true, env: r.env });
   assert.equal(got.ok, true);
   const rows = await r.store.sightings(O, 0);
-  assert.deepEqual(rows[0], { o: O, what: "end", miles: 2, at: NOW, trusted: true });
+  assert.deepEqual(rows[0], { o: O, what: "end", miles: 2, at: NOW, trusted: true, label: null });
   const held = rig();
   await held.store.setHold({ target: "*", kinds: "all", until: NOW + HOUR, note: "", keyId: "k1", at: NOW });
   assert.deepEqual(await acceptReading(held.deps, { o: O, what: "front", miles: 1 }, { trusted: true }), { ok: false, error: "paused" });
   assert.deepEqual(await acceptReading(held.deps, { o: "cx@2027-02-06", what: "front", miles: 1 }, { trusted: true }), { ok: false, error: "not-open" });
+});
+
+test("acceptReading: a trusted reading stores the key label, from options or the key, only when it is a known one", async () => {
+  const r = rig();
+  const put = async (miles, options, deps = r.deps) => {
+    assert.equal((await acceptReading(deps, { o: O, what: "front", miles }, { trusted: true, env: r.env, ...options })).ok, true);
+    return (await r.store.sightings(O, 0)).find((x) => x.miles === miles).label;
+  };
+  assert.equal(await put(1, { label: "organiser" }), "organiser");
+  assert.equal(await put(1.1, {}, { ...r.deps, key: { label: "volunteer" } }), "volunteer");
+  assert.equal(await put(1.2, { label: "city" }, { ...r.deps, key: { label: "volunteer" } }), "city", "options win");
+  assert.equal(await put(1.3, { label: "mayor" }), null, "not on the list");
+  assert.equal(await put(1.4, {}), null, "none given");
+});
+
+test("the live read carries a label on a trusted front and end only", async () => {
+  const r = rig();
+  await acceptReading(r.deps, { o: O, what: "front", miles: 1 }, { trusted: true, env: r.env, label: "city" });
+  await r.store.addSighting({ o: O, what: "end", miles: 0.5, at: NOW - MIN });
+  const body = await (await r.send(read())).json();
+  assert.equal(body.front.basis, "trusted");
+  assert.equal(body.front.label, "city");
+  assert.equal(Object.hasOwn(body.end, "label"), false);
 });
 
 // The admin route gets the router's deps and calls acceptReading(deps, body, { trusted: true }), nothing more.

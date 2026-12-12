@@ -85,13 +85,13 @@ for (const { name, skip, make } of BACKINGS) {
 
   t("sightings come newest first, for one occurrence, since a time, up to a limit", async ({ store }) => {
     await store.addSighting({ o: O, what: "front", miles: 1, at: 100 });
-    await store.addSighting({ o: O, what: "end", miles: 0.5, at: 300, trusted: true });
+    await store.addSighting({ o: O, what: "end", miles: 0.5, at: 300, trusted: true, label: "city" });
     await store.addSighting({ o: O, what: "front", miles: 1.5, at: 200 });
     await store.addSighting({ o: P, what: "front", miles: 9, at: 400 });
     assert.deepEqual(await store.sightings(O, 0), [
-      { o: O, what: "end", miles: 0.5, at: 300, trusted: true },
-      { o: O, what: "front", miles: 1.5, at: 200, trusted: false },
-      { o: O, what: "front", miles: 1, at: 100, trusted: false },
+      { o: O, what: "end", miles: 0.5, at: 300, trusted: true, label: "city" },
+      { o: O, what: "front", miles: 1.5, at: 200, trusted: false, label: null },
+      { o: O, what: "front", miles: 1, at: 100, trusted: false, label: null },
     ]);
     assert.deepEqual((await store.sightings(O, 200)).map((r) => r.at), [300, 200], "since is inclusive");
     assert.deepEqual((await store.sightings(O, 0, 2)).map((r) => r.at), [300, 200]);

@@ -229,11 +229,9 @@ test("the D1 backing issues the right statements", async () => {
   assert.match(schema, /INDEX IF NOT EXISTS sightings_parade_at ON sightings \(parade, at\)/);
 });
 
-test("index routes live paths to the live handler, the rest (and /) to the report service, and has a cron handler", async () => {
+test("index answers only /v1/*, and has a cron handler", async () => {
   const env = { ALLOWED_ORIGIN: ORIGIN };
-  assert.equal((await worker.fetch(req("/parking", null, { method: "GET" }), env)).status, 503);
-  assert.equal((await worker.fetch(req("/report", null, { method: "GET" }), env)).status, 405);
-  assert.equal((await worker.fetch(req("/", null, { method: "GET" }), env)).status, 405);
+  for (const path of ["/parking", "/report", "/"]) assert.equal((await worker.fetch(req(path, null, { method: "GET" }), env)).status, 404, path);
   assert.equal(typeof worker.scheduled, "function");
   await worker.scheduled({}, {}); // no database: nothing to do
   let ran = null;
@@ -457,6 +455,21 @@ const POOLING = [
     name: "a trusted reading beats a crowd",
     rows: [at(1, 2.0), at(2, 2.0), at(3, 2.2, { trusted: true }), at(4, 2.0), at(5, 2.1), at(6, 2.0)],
     want: { miles: 2.2, count: 1, age: 180, basis: "trusted" },
+  },
+  {
+    name: "a trusted reading carries its key label",
+    rows: [at(1, 2.2, { trusted: true, label: "city" }), at(2, 2.0), at(3, 2.0)],
+    want: { miles: 2.2, count: 1, age: 60, basis: "trusted", label: "city" },
+  },
+  {
+    name: "a trusted reading without a label shows none",
+    rows: [at(1, 2.2, { trusted: true })],
+    want: { miles: 2.2, count: 1, age: 60, basis: "trusted" },
+  },
+  {
+    name: "a crowd shows no label even when a row has one",
+    rows: [at(1, 2.0, { label: "city" }), at(2, 2.0)],
+    want: { miles: 2, count: 2, age: 60, basis: "crowd" },
   },
   {
     name: "a trusted reading well behind an agreed earlier cluster is held out too",

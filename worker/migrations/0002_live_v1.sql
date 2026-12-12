@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS sighting_reports (
   what    TEXT NOT NULL,
   miles   REAL NOT NULL,
   at      INTEGER NOT NULL,
-  trusted INTEGER NOT NULL DEFAULT 0
+  trusted INTEGER NOT NULL DEFAULT 0,
+  label   TEXT
 );
 CREATE INDEX IF NOT EXISTS sighting_reports_o_at ON sighting_reports (o, at);
 CREATE INDEX IF NOT EXISTS sighting_reports_at ON sighting_reports (at);

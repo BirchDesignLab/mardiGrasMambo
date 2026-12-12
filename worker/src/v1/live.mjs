@@ -14,6 +14,7 @@ import { statusOut } from "./status.mjs";
 const BODY_MAX = 1024;
 const LIVE_CACHE_CONTROL = "public, max-age=20";
 const SLACK = 1e-9; // miles come in 0.01 steps; a float sum must not push one at the limit over it
+const LABELS = ["organiser", "city", "volunteer"];
 const LIMITERS = { sighting: "SIGHTING_LIMIT", parking: "PARKING_LIMIT" };
 
 const seriesIdFor = (rules, id) => {
@@ -85,7 +86,7 @@ function dayCap(env, kind) {
 
 const no = (error, extra = {}) => ({ ok: false, error, ...extra });
 
-async function intake(deps, input, { trusted, kind, request, env }) {
+async function intake(deps, input, { trusted, kind, request, env, label }) {
   let value = input;
   if (!trusted) {
     // A late sighting past the limit is told too-old, not invalid, so the page can say why.
@@ -135,7 +136,7 @@ async function intake(deps, input, { trusted, kind, request, env }) {
   const [dayCount, occCount] = await store.bumpMany([{ day, scope: "", kind }, { day, scope: occ.o, kind }]);
   if (dayCount > dayCap(env, kind) || occCount > CAPS[kind].occurrence) return no("busy");
 
-  if (kind === "sighting") await store.addSighting({ o: occ.o, what: value.what, miles: value.miles, at, trusted });
+  if (kind === "sighting") await store.addSighting({ o: occ.o, what: value.what, miles: value.miles, at, trusted, label: trusted && LABELS.includes(label) ? label : null });
   else await store.addParking({ o: occ.o, cell: value.cell, state: value.state, at });
   // The reading is kept either way; a cached read left behind expires within 20 seconds.
   if (request) await viaCache(deps, `/v1/${kind}`, (cache) => cache.delete(liveCacheKey(request, occ.o)));
@@ -143,15 +144,15 @@ async function intake(deps, input, { trusted, kind, request, env }) {
 }
 
 // The one intake both public POST routes and the admin's trusted sighting go through.
-// `options`: { trusted, kind ("sighting" or "parking", default sighting) }. env (caps, limits) and the
+// `options`: { trusted, kind ("sighting" or "parking", default sighting), label }; a trusted reading keeps the label (or the key's own) when it is a known one. env (caps, limits) and the
 // request (the sender's key, this colo's cached read) come from the router's deps. A trusted call
 // passes a body already validated. Answers { ok: true, o, at } or { ok: false, error, errors? }.
 export async function acceptReading(deps, input, options) {
-  const { trusted = false, kind = "sighting", request = deps.request ?? null, env = deps.env } = options ?? {};
+  const { trusted = false, kind = "sighting", request = deps.request ?? null, env = deps.env, label = deps.key?.label } = options ?? {};
   // Without env the operator's pause cannot be read, so refuse rather than take readings uncapped.
   if (!env) return no("resting");
   try {
-    return await intake(deps, input, { trusted, kind, request, env });
+    return await intake(deps, input, { trusted, kind, request, env, label });
   } catch (error) {
     deps.log({ route: `/v1/${kind}`, code: "resting", error });
     return no("resting");

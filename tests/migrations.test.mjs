@@ -29,6 +29,11 @@ test("migrations only add: no DROP anywhere, so a rollback never has data to und
   for (const f of files) assert.doesNotMatch(sql(f), /\bDROP\b/i, f);
 });
 
+test("sighting_reports keeps the key label of a trusted reading, as a column that may be empty", () => {
+  const table = /CREATE TABLE IF NOT EXISTS sighting_reports \(([^;]*?)\);/s.exec(sql("0002_live_v1.sql"))?.[1] ?? "";
+  assert.match(table, /^\s*label\s+TEXT\s*,?\s*$/m);
+});
+
 test("the worker config points the DB binding at the migrations folder", () => {
   const text = readFileSync(new URL("../worker/wrangler.jsonc", import.meta.url), "utf8");
   const json = JSON.parse(text.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"));

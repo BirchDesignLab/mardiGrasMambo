@@ -162,9 +162,9 @@ test("keys: only an owner makes and revokes; the key shows once; no key revokes 
   assert.equal((await call("POST", `/admin/keys/${made.id}/revoke`, { key: keys.owner.key })).status, 404);
 });
 
-test("the worker sends /admin to the admin routes and keeps notes through the hourly purge", async () => {
+test("the worker no longer answers /admin, and the schema keeps notes", async () => {
   const res = await worker.fetch(new Request("https://api.example.test/admin/me", { headers: { origin: ORIGIN } }), env());
-  assert.equal(res.status, 503, "no database bound: the admin routes answer, not the report form");
+  assert.equal(res.status, 404, "the unversioned admin path is gone; the worker answers route");
   const wrangler = readFileSync(new URL("../worker/wrangler.jsonc", import.meta.url), "utf8");
   assert.match(wrangler, /"name": "ADMIN_LIMIT"/);
   const schema = readFileSync(new URL("../worker/migrations/0001_init.sql", import.meta.url), "utf8");

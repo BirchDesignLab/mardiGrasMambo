@@ -137,19 +137,18 @@ test("acceptReading is a slot with the signature the admin routes call", () => {
   assert.equal(acceptReading.length, 3);
 });
 
-test("the worker sends /v1/* to the v1 router and leaves the old paths to the old handlers", async () => {
+test("the worker sends /v1/* to the v1 router and answers route for every other path", async () => {
   const env = { ALLOWED_ORIGIN: ORIGIN };
   const v1 = await worker.fetch(ask("/v1/x"), env, {});
   assert.equal(v1.status, 404);
   assert.equal((await v1.json()).error, "route");
-  const health = await worker.fetch(ask("/health"), env, {});
-  assert.equal(health.status, 503, "the old health check, with no database bound");
-  assert.deepEqual(await health.json(), { ok: false });
-  const pre = await worker.fetch(ask("/sighting", { method: "OPTIONS" }), env, {});
-  assert.equal(pre.status, 204);
-  assert.equal(pre.headers.get("access-control-max-age"), null, "the old handler's own preflight");
-  const report = await worker.fetch(ask("/report", { method: "GET" }), env, {});
-  assert.equal(report.status, 405);
+  const health = await worker.fetch(ask("/v1/health"), env, {});
+  assert.equal(health.status, 503, "no database bound");
+  for (const [path, method] of [["/health", "GET"], ["/sighting", "OPTIONS"], ["/report", "GET"], ["/", "GET"]]) {
+    const res = await worker.fetch(ask(path, { method }), env, {});
+    assert.equal(res.status, 404, `${method} ${path}`);
+    assert.equal((await res.json()).error, "route");
+  }
 });
 
 // ---- the hourly purge ----

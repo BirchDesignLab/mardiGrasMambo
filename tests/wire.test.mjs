@@ -209,7 +209,7 @@ test("pack: drops optional fields that are undefined or empty", () => {
 
 test("ERRORS: every code has an HTTP status; fail builds the reply and its status", () => {
   const codes = ["method", "origin", "type", "size", "json", "invalid", "unknown-field", "route", "none", "not-open", "no-route", "beyond-route",
-    "end-ahead", "too-old", "busy", "paused", "resting", "key", "key-expired", "not-allowed", "scope", "self", "store"];
+    "end-ahead", "too-old", "busy", "paused", "resting", "key", "key-expired", "not-allowed", "scope", "self", "check", "store"];
   assert.deepEqual(Object.keys(ERRORS).sort(), [...codes].sort());
   for (const [code, status] of Object.entries(ERRORS)) assert.ok(Number.isInteger(status) && status >= 400 && status < 600, code);
   assert.equal(ERRORS["not-open"], 409);

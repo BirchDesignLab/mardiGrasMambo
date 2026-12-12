@@ -260,9 +260,10 @@ test("every answer is JSON with CORS for the allowed origin only, and has no em 
   }
 });
 
-test("index.mjs hands the request and the global fetch to handleReport", async () => {
+test("index.mjs no longer routes to the old report service", async () => {
   const r = await worker.fetch(post("", { method: "GET" }), { ALLOWED_ORIGIN: ORIGIN });
-  assert.equal(r.status, 405);
+  assert.equal(r.status, 404);
+  assert.equal((await r.json()).error, "route");
 });
 
 test("a daily cap of 0 pauses intake", async () => {
@@ -273,66 +274,10 @@ test("a daily cap of 0 pauses intake", async () => {
 });
 
 // /health is for scripts: no Origin needed, nothing about the request comes back.
-function healthDb({ fail = false } = {}) {
+function healthDb() {
   const sql = [];
-  return { sql, prepare: (q) => ({ bind: () => ({ all: async () => { sql.push(q); if (fail) throw new Error("db down"); return { results: [{ ok: 1 }] }; } }) }) };
+  return { sql, prepare: (q) => ({ bind: () => ({ all: async () => { sql.push(q); return { results: [{ ok: 1 }] }; } }) }) };
 }
-const health = (path, env, init) => worker.fetch(new Request("https://api.example.test" + path, init), env);
-
-test("GET /health pings the database and answers 200 with the commit, uncached, without an Origin", async () => {
-  const db = healthDb();
-  const r = await health("/health", { DB: db, COMMIT: "abc123" });
-  assert.equal(r.status, 200);
-  assert.equal(r.headers.get("cache-control"), "no-store");
-  assert.match(r.headers.get("content-type"), /^application\/json/);
-  assert.deepEqual(await r.json(), { ok: true, commit: "abc123" });
-  assert.deepEqual(db.sql, ["SELECT 1"]);
-});
-
-test("/health gives commit null when COMMIT is empty or unset", async () => {
-  for (const COMMIT of ["", undefined]) {
-    const r = await health("/health", { DB: healthDb(), COMMIT });
-    assert.deepEqual(await r.json(), { ok: true, commit: null });
-  }
-});
-
-test("/health is 503 { ok: false } with no database or when the ping throws, still uncached", async (t) => {
-  t.mock.method(console, "error", () => {});
-  for (const env of [{ COMMIT: "abc123" }, { DB: healthDb({ fail: true }), COMMIT: "abc123" }]) {
-    const r = await health("/health", env);
-    assert.equal(r.status, 503);
-    assert.equal(r.headers.get("cache-control"), "no-store");
-    assert.deepEqual(await r.json(), { ok: false });
-  }
-});
-
-test("a failed /health ping is logged with console.error, and the error stays out of the response", async (t) => {
-  const logged = t.mock.method(console, "error", () => {});
-  const r = await health("/health", { DB: healthDb({ fail: true }), COMMIT: "abc123" });
-  assert.equal(r.status, 503);
-  assert.doesNotMatch(await r.text(), /db down/);
-  assert.equal(logged.mock.callCount(), 1);
-  assert.match(logged.mock.calls[0].arguments.map(String).join(" "), /db down/);
-});
-
-test("/health with no database is 503 without trying a ping and without an error log", async (t) => {
-  const logged = t.mock.method(console, "error", () => {});
-  const r = await health("/health", { COMMIT: "abc123" });
-  assert.equal(r.status, 503);
-  assert.deepEqual(await r.json(), { ok: false });
-  assert.equal(logged.mock.callCount(), 0);
-});
-
-test("POST /health is 405, and /health/ behaves as /health", async () => {
-  const db = healthDb();
-  const post405 = await health("/health", { DB: db }, { method: "POST", body: "{}" });
-  assert.equal(post405.status, 405);
-  assert.equal(post405.headers.get("cache-control"), "no-store");
-  assert.deepEqual(db.sql, []);
-  const slash = await health("/health/", { DB: db, COMMIT: "c1" });
-  assert.equal(slash.status, 200);
-  assert.deepEqual(await slash.json(), { ok: true, commit: "c1" });
-});
 
 test("both stores have ping()", async () => {
   assert.equal(await memoryStore().ping(), true);
@@ -341,11 +286,8 @@ test("both stores have ping()", async () => {
   assert.deepEqual(db.sql, ["SELECT 1"]);
 });
 
-test("the worker bundles the rules: a series in them is known to the live route, one that is not is refused", async () => {
+test("the old live paths are not served by the worker", async () => {
   const [id] = Object.keys(rules.events);
-  const db = { prepare: () => ({ bind: () => ({ all: async () => ({ results: [] }) }) }) };
-  const env = { ALLOWED_ORIGIN: ORIGIN, DB: db };
-  const get = (parade) => worker.fetch(new Request(`https://api.example.test/sightings?parade=${parade}`, { headers: { origin: ORIGIN } }), env);
-  assert.equal((await get(id)).status, 200);
-  assert.equal((await get("nobody")).status, 400);
+  const res = await worker.fetch(new Request(`https://api.example.test/sightings?parade=${id}`, { headers: { origin: ORIGIN } }), { ALLOWED_ORIGIN: ORIGIN });
+  assert.equal(res.status, 404);
 });

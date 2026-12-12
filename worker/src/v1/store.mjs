@@ -15,7 +15,7 @@ export function noteOut(row) {
   };
 }
 
-const sightingOut = (r) => ({ o: r.o, what: r.what, miles: r.miles, at: r.at, trusted: Boolean(r.trusted) });
+const sightingOut = (r) => ({ o: r.o, what: r.what, miles: r.miles, at: r.at, trusted: Boolean(r.trusted), label: r.label ?? null });
 const parkingOut = (r) => ({ o: r.o, cell: r.cell, state: r.state, at: r.at });
 const statusOut = (r) => ({
   o: r.o, series: r.series, region: r.region, date: r.date, newDate: r.new_date ?? null, state: r.state, note: r.note,
@@ -58,7 +58,7 @@ export function memoryStore() {
   return {
     async ping() { return true; },
 
-    async addSighting(r) { sightings.push({ o: r.o, what: r.what, miles: r.miles, at: r.at, trusted: Boolean(r.trusted), seq: seq++ }); },
+    async addSighting(r) { sightings.push({ o: r.o, what: r.what, miles: r.miles, at: r.at, trusted: Boolean(r.trusted), label: r.label ?? null, seq: seq++ }); },
     async sightings(o, since, limit = 200) {
       return sightings.filter((r) => r.o === o && r.at >= since).sort(byNewest).slice(0, limit).map((r) => sightingOut(strip(r)));
     },
@@ -157,10 +157,10 @@ export function d1Store(db) {
     },
 
     async addSighting(r) {
-      await run("INSERT INTO sighting_reports (o, what, miles, at, trusted) VALUES (?, ?, ?, ?, ?)", r.o, r.what, r.miles, r.at, r.trusted ? 1 : 0);
+      await run("INSERT INTO sighting_reports (o, what, miles, at, trusted, label) VALUES (?, ?, ?, ?, ?, ?)", r.o, r.what, r.miles, r.at, r.trusted ? 1 : 0, r.label ?? null);
     },
     async sightings(o, since, limit = 200) {
-      return (await all("SELECT o, what, miles, at, trusted FROM sighting_reports WHERE o = ? AND at >= ? ORDER BY at DESC, rowid DESC LIMIT ?", o, since, limit)).map(sightingOut);
+      return (await all("SELECT o, what, miles, at, trusted, label FROM sighting_reports WHERE o = ? AND at >= ? ORDER BY at DESC, rowid DESC LIMIT ?", o, since, limit)).map(sightingOut);
     },
     async addParking(r) {
       await run("INSERT INTO parking_reports (o, cell, state, at) VALUES (?, ?, ?, ?)", r.o, r.cell, r.state, r.at);
