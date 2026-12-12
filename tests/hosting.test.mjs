@@ -21,7 +21,7 @@ function build(config = site, headers = read("site/_headers"), flags = {}) {
     libFiles, model: { regions: {}, events: [], notices: [], sources: {}, organisers: {} }, routeFeatures: {}, edition: config, builtIso: "2026-11-30T00:00:00.000Z", flags,
   });
 }
-const csp = (config, flags) => build(config, undefined, flags).files.get("_headers").match(/Content-Security-Policy: (.*)/)[1];
+const csp = (config) => build(config).files.get("_headers").match(/Content-Security-Policy: (.*)/)[1];
 const directive = (policy, name) => policy.split("; ").find((d) => d.startsWith(`${name} `));
 
 test("_headers is built, filled in, and never saved on the phone", () => {

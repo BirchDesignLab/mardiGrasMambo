@@ -245,6 +245,15 @@ try {
     await tap(tab, `[data-action="locate-retry"]`, true);
     const retried = await tab.waitFor(`!document.querySelector('[data-loc-help]') && /north/.test(document.querySelector('.parked-far')?.textContent ?? '')`, 8000);
     await save(tab, "tools-location-help");
+    // Back from settings: refused again, then allowed, then the page comes to the foreground by itself.
+    await tab.send("Browser.setPermission", { permission: { name: "geolocation" }, setting: "denied", origin }).catch(() => {});
+    await tab.send("Page.navigate", { url: `${BASE}#/saved` });
+    await tab.send("Page.navigate", { url: `${BASE}#/parked` });
+    const deniedAgain = await tab.waitFor(panel, 8000);
+    await tab.send("Browser.setPermission", { permission: { name: "geolocation" }, setting: "granted", origin }).catch(() => {});
+    await tab.eval(`document.dispatchEvent(new Event("visibilitychange"))`);
+    const backFromSettings = await tab.waitFor(`!document.querySelector('[data-loc-help]') && /north/.test(document.querySelector('.parked-far')?.textContent ?? '')`, 8000);
+    if (!deniedAgain || !backFromSettings) problems.push("coming back to the page did not ask for the position again");
     if (!deniedPanel) problems.push("a refused location did not show the help panel");
     if (!unavailablePanel) problems.push("an unavailable position did not show the help panel");
     if (!retried) problems.push("Try again did not find the position once it was allowed");
