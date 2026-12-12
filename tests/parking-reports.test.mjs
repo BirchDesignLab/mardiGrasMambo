@@ -24,14 +24,14 @@ test("reportParking: refuses past 1.5 km from the route, sends nothing", async (
   assert.equal(n, 0);
 });
 
-test("reportParking: rounds to about 100 metres, posts state and place, names what it sent", async () => {
+test("reportParking: rounds to about 300 feet, posts state and place, names what it sent", async () => {
   const calls = [];
   const fetchFn = async (url, init) => { calls.push([url, init.method, JSON.parse(init.body)]); return { ok: true, status: 201 }; };
   const got = await reportParking(LIVE, coords, O, { lat: north(300) + 0.00004, lon: -88.99512345 }, "spaces", { fetchFn });
-  assert.deepEqual(got, { sent: "Sent: spaces, near here, rounded to about 100 metres.", cell: "30.393,-88.995" });
+  assert.deepEqual(got, { sent: "Sent: spaces, near here, rounded to about 300 feet.", cell: "30.393,-88.995" });
   assert.deepEqual(calls, [[`${LIVE}/v1/parking`, "POST", JSON.parse(pack("parking", { o: O, cell: "30.393,-88.995", state: "spaces" }))]]);
   const full = await reportParking(LIVE, coords, O, { lat: north(300), lon: -88.995 }, "full", { fetchFn });
-  assert.equal(full.sent, "Sent: full, near here, rounded to about 100 metres.");
+  assert.equal(full.sent, "Sent: full, near here, rounded to about 300 feet.");
 });
 
 test("reportParking: no backend, a bad state, 429, 5xx, a throw and a timeout", async () => {
@@ -52,9 +52,9 @@ const cellOf = (over = {}) => ({ cell: "30.393,-88.995", state: "full", count: 2
 const spotsOf = (cells, mine = []) => parkingSpots({ cells, receivedAt: NOW - min(1), now: NOW, coords, mine });
 
 test("parkingSpots: a cell's words, from the live read", () => {
-  assert.deepEqual(spotsOf([cellOf()]).map((s) => s.text), ["2 reports: full, about 350 m from the route, 12 minutes ago."]);
-  assert.deepEqual(spotsOf([cellOf({ state: "spaces", count: 3 })]).map((s) => s.text), ["3 reports: spaces, about 350 m from the route, 12 minutes ago."]);
-  assert.deepEqual(spotsOf([cellOf({ state: "mixed", count: 4 })]).map((s) => s.text), ["Mixed reports: about 350 m from the route, 12 minutes ago."]);
+  assert.deepEqual(spotsOf([cellOf()]).map((s) => s.text), ["2 reports: full, about 0.2 miles from the route, 12 minutes ago."]);
+  assert.deepEqual(spotsOf([cellOf({ state: "spaces", count: 3 })]).map((s) => s.text), ["3 reports: spaces, about 0.2 miles from the route, 12 minutes ago."]);
+  assert.deepEqual(spotsOf([cellOf({ state: "mixed", count: 4 })]).map((s) => s.text), ["Mixed reports: about 0.2 miles from the route, 12 minutes ago."]);
   const [one] = spotsOf([cellOf()]);
   assert.equal(one.lat, 30.393);
   assert.equal(one.lon, -88.995);
@@ -64,8 +64,8 @@ test("parkingSpots: a cell's words, from the live read", () => {
 
 test("parkingSpots: your own report shows on your phone only, until someone agrees", () => {
   const mine = [{ cell: "30.391,-88.995", state: "full", at: NOW - min(3) }];
-  assert.deepEqual(spotsOf([], mine).map((s) => s.text), ["Your report: full, about 100 m from the route, 3 minutes ago. It shows to others once someone else agrees."]);
-  assert.deepEqual(spotsOf([cellOf({ cell: "30.391,-88.995" })], mine).map((s) => s.text), ["2 reports: full, about 100 m from the route, 12 minutes ago."], "agreed: the cell's own words");
+  assert.deepEqual(spotsOf([], mine).map((s) => s.text), ["Your report: full, about 370 feet from the route, 3 minutes ago. It shows to others once someone else agrees."]);
+  assert.deepEqual(spotsOf([cellOf({ cell: "30.391,-88.995" })], mine).map((s) => s.text), ["2 reports: full, about 370 feet from the route, 12 minutes ago."], "agreed: the cell's own words");
   assert.deepEqual(spotsOf([], [{ ...mine[0], at: NOW - min(31) }]), [], "faded after 30 minutes");
 });
 
@@ -77,14 +77,14 @@ test("parkingSpots: nearest first, at most 8, nothing past 1,500 m or 30 minutes
   assert.equal(got.length, 8);
   assert.deepEqual(got.map((s) => s.metres), [...got.map((s) => s.metres)].sort((a, b) => a - b));
   assert.ok(got.every((s) => s.metres <= PARK_MAX_M));
-  assert.equal(got[0].text, "2 reports: full, about 100 m from the route, 12 minutes ago.");
+  assert.equal(got[0].text, "2 reports: full, about 370 feet from the route, 12 minutes ago.");
   assert.ok(!spotsOf([cellOf({ cell: cellAt(1560) })]).length, "the page's own 1,500 m check stays");
 });
 
 test("parkingLine and opacity: words, distance rounding, fading with age", () => {
-  assert.equal(parkingLine("full", 300, 12), "Full, about 300 m from the route, 12 minutes ago.");
-  assert.equal(parkingLine("spaces", 1240, 1), "Spaces, about 1.2 km from the route, 1 minute ago.");
-  assert.equal(parkingLine("spaces", 10, 0), "Spaces, less than 50 m from the route, just now.");
+  assert.equal(parkingLine("full", 300, 12), "Full, about 0.2 miles from the route, 12 minutes ago.");
+  assert.equal(parkingLine("spaces", 1240, 1), "Spaces, about 0.8 miles from the route, 1 minute ago.");
+  assert.equal(parkingLine("spaces", 10, 0), "Spaces, about 30 feet from the route, just now.");
   assert.equal(parkingOpacity(0), 1);
   assert.ok(parkingOpacity(15) < parkingOpacity(5));
   assert.equal(parkingOpacity(30), 0.3);
@@ -94,12 +94,12 @@ test("parkingLine and opacity: words, distance rounding, fading with age", () =>
 });
 
 test("parkingLive: buttons only when reporting is on; list, label and note", () => {
-  const spots = [{ text: "Full, about 300 m from the route, 12 minutes ago." }];
+  const spots = [{ text: "Full, about 0.2 miles from the route, 12 minutes ago." }];
   const on = parkingLive({ canReport: true, spots, note: "" });
   assert.match(on, /data-action="park-report" data-state="full">Full here/);
   assert.match(on, /data-action="park-report" data-state="spaces">Spaces here/);
   assert.match(on, /<p class="note">Reports from other people, not checked\. They fade after 30 minutes\.<\/p>/);
-  assert.match(on, /Full, about 300 m from the route, 12 minutes ago\./);
+  assert.match(on, /Full, about 0.2 miles from the route, 12 minutes ago\./);
   assert.ok(!parkingLive({ canReport: false, spots: [], note: "" }).includes("park-report"));
   assert.match(parkingLive({ canReport: true, spots: [], note: "words here" }), /words here/);
 });
@@ -128,7 +128,7 @@ test("ageParking: ages, text and opacity follow the clock; reports past 30 minut
   const spots = spotsOf([cellOf()]);
   const later = ageParking(spots, NOW + min(10));
   assert.equal(later[0].ageMinutes, 22);
-  assert.equal(later[0].text, "2 reports: full, about 350 m from the route, 22 minutes ago.");
+  assert.equal(later[0].text, "2 reports: full, about 0.2 miles from the route, 22 minutes ago.");
   assert.ok(later[0].opacity < spots[0].opacity);
   assert.deepEqual(ageParking(spots, NOW + min(19)), []);
   assert.deepEqual(ageParking([], NOW), []);

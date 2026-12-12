@@ -93,7 +93,7 @@ test("todo lists each open series in the region by its date, with the organiser 
     ["krewe-of-made-up", "2027-02-06", "expected", ["https://made-up.example/krewe"]],
   ]);
   assert.deepEqual(todo(events, { region: "nowhere", today: "2026-12-11", sources: SOURCES }), items, "the season defaults to the one coming");
-  assert.match(todoLine(items[1]), /^2027-02-04 krewe-of-new .*no organiser page on file$/);
+  assert.match(todoLine(items[1]), /^2027-02-04 krewe-of-new .*no organizer page on file$/);
   assert.match(todoLine(items[0]), /https:\/\/city\.example\/parades/);
 });
 
@@ -265,7 +265,7 @@ test("add-run --todo lists the region's open series", () => {
   assert.equal(r.status, 0, r.stderr);
   const lines = r.stdout.trim().split("\n");
   assert.match(lines[0], /^2027-01-30 krewe-of-pretend/);
-  assert.match(lines[1], /^2027-02-04 krewe-of-new .*no organiser page on file$/);
+  assert.match(lines[1], /^2027-02-04 krewe-of-new .*no organizer page on file$/);
   assert.match(lines.at(-1), /3 open in nowhere, season 2027/);
 });
 

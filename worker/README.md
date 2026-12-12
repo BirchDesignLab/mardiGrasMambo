@@ -54,7 +54,7 @@ The rules (each series' slot and written runs, its former ids, the time zone, th
 Each public call carries only what its fields say in `lib/wire.mjs`, and the About line on the page is generated from them:
 
 - A sighting: which parade, front or end, how far along the route you are and, if it waited for signal, how long ago you saw it.
-- A parking report: which parade, a spot rounded to about 100 metres, and full or spaces.
+- A parking report: which parade, a spot rounded to about 300 feet, and full or spaces.
 - A correction: the parade, the kind of mistake, your words and your link (and a one-time bot check token, only when a bot check is set up).
 - To show live reports, the page asks only for which parade page is open, or the region and date on screen.
 

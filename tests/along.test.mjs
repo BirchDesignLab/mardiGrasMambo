@@ -31,7 +31,7 @@ test("alongText: along, at the ends, too far, unknown direction; never a clock t
   assert.equal(t, "You are about 0.6 miles along the route from the start (along Beach Boulevard), 0.6 miles before the end.");
   assert.match(alongText({ miles: 0.01, offMetres: 5, leg: 0, totalMiles: 1.2 }, legs), /at the start of the route \(along Main Street\): the front reaches you first/);
   assert.match(alongText({ miles: 1.19, offMetres: 5, leg: 1, totalMiles: 1.2 }, legs), /at the end of the route .*the front reaches you last/);
-  assert.equal(alongText({ miles: 0.5, offMetres: 650, leg: 0, totalMiles: 1.2 }, legs), "You are about 650 metres from the route, too far to say where along it.");
+  assert.equal(alongText({ miles: 0.5, offMetres: 650, leg: 0, totalMiles: 1.2 }, legs), "You are about 0.4 miles from the route, too far to say where along it.");
   assert.match(alongText({ miles: 0.5, offMetres: 2000, leg: 0, totalMiles: 1.2 }, legs), /about 1\.2 miles from the route/);
   const loop = alongText({ miles: 0.3, offMetres: 10, leg: 0, totalMiles: 1.2 }, legs, false);
   assert.match(loop, /0\.3 miles along the route from the start one way round, or 0\.9 miles the other/);

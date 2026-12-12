@@ -51,8 +51,8 @@ test("formatDate and formatTime", () => {
 });
 
 test("STATUS labels and meanings", () => {
-  assert.deepEqual(STATUS.confirmed, { label: "Confirmed", meaning: "Read on the organiser's or the city's page." });
-  assert.deepEqual(STATUS.expected, { label: "Expected", meaning: "Not yet confirmed on the organiser's or the city's page. Either another source gives the date, or it is worked out from the parade's usual slot." });
+  assert.deepEqual(STATUS.confirmed, { label: "Confirmed", meaning: "Read on the organizer's or the city's page." });
+  assert.deepEqual(STATUS.expected, { label: "Expected", meaning: "Not yet confirmed on the organizer's or the city's page. Either another source gives the date, or it is worked out from the parade's usual slot." });
   assert.deepEqual(Object.keys(STATUS), ["confirmed", "expected"]);
   assert.equal(shownStatus("reported"), "expected");
   assert.equal(shownStatus("confirmed"), "confirmed");
@@ -75,7 +75,7 @@ test("real rows: confirmed, reported, expected", () => {
   assert.equal(c.checkedText, formatDate(c.checked));
   assert.equal(r.status, "expected");
   assert.equal(r.statusLabel, "Expected");
-  assert.equal(r.statusMeaning, "A news or tourism source gives this date. Not yet confirmed on the organiser's or the city's page.");
+  assert.equal(r.statusMeaning, "A news or tourism source gives this date. Not yet confirmed on the organizer's or the city's page.");
   assert.ok(r.sourceLinks.length > 0);
   assert.equal(r.lastSeason, null);
   assert.equal(e.statusMeaning, "Worked out from this parade's usual slot. Not yet published.");
@@ -263,11 +263,11 @@ test("routeInfo lots: rows with name, distance, fee and boxed-in, and the note",
   ]);
   const { lots } = routeInfo(lotRow, f, 2026);
   assert.equal(lots.rows[0].name, "Harbor Lot");
-  assert.equal(lots.rows[0].distanceText, "about 300 m from the route");
+  assert.equal(lots.rows[0].distanceText, "about 0.2 miles from the route");
   assert.equal(lots.rows[0].feeText, "Marked as charging a fee");
   assert.equal(lots.rows[0].boxedText, "Boxed in while it runs");
   assert.equal(lots.rows[1].name, "Parking lot");
-  assert.equal(lots.rows[1].distanceText, "about 50 m from the route");
+  assert.equal(lots.rows[1].distanceText, "about 100 feet from the route");
   assert.equal(lots.rows[1].feeText, "Marked as free");
   assert.equal(lots.rows[1].boxedText, null);
   assert.equal(lots.rows[2].distanceText, "about 1.1 miles from the route");

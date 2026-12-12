@@ -128,7 +128,7 @@ test("paradeView: confirmed row", () => {
   assert.match(h, /12:00 pm/);
   assert.doesNotMatch(h, /usual time/);
   assert.match(h, /Confirmed/);
-  assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
+  assert.match(h, /Read on the organizer&#39;s or the city&#39;s page\./);
   assert.match(h, /Rain date applies\./);
   assert.match(h, /Sources:/);
   assert.match(h, /<a href="https:\/\/example\.org\/1" rel="noopener">/);
@@ -204,12 +204,12 @@ test("aboutView and notFoundView", () => {
   const h = aboutView({ config, build: { built: "2026-11-23" }, counts: { total: 26, confirmed: 7, expected: 19 }, year: 2027, privacy });
   assert.match(h, /Mardi Gras Mambo/);
   // moved here from the list (developer, 11-29-26)
-  assert.match(h, /2027 season\. Dates marked Expected are not yet confirmed on the organiser&#39;s or the city&#39;s page\./);
-  assert.match(h, /status status-confirmed">Confirmed<\/span> <span>Read on the organiser/);
+  assert.match(h, /2027 season\. Dates marked Expected are not yet confirmed on the organizer&#39;s or the city&#39;s page\./);
+  assert.match(h, /status status-confirmed">Confirmed<\/span> <span>Read on the organizer/);
   assert.doesNotMatch(h, /not official/i);
   assert.match(h, /This page is not run by any krewe, city or carnival association\./);
   assert.match(h, /Type: <a href="https:\/\/fonts\.google\.com\/specimen\/Hepta\+Slab"[^>]*>Hepta Slab<\/a> by the Hepta Slab Project Authors and <a [^>]*>Archivo<\/a> by the Archivo Project Authors, under the <a [^>]*>SIL Open Font License<\/a>/);
-  assert.match(h, /Read on the organiser&#39;s or the city&#39;s page\./);
+  assert.match(h, /Read on the organizer&#39;s or the city&#39;s page\./);
   assert.match(h, /Either another source gives the date, or it is worked out from the parade&#39;s usual slot\./);
   assert.doesNotMatch(h, /Reported/);
   assert.ok(h.includes(`<p>${esc(privacy)}</p>`), "the privacy line is the generated one, whole");
@@ -333,7 +333,7 @@ test("paradeView: an expected row's note is not shown beside the same meaning; l
 });
 
 // Parking and getting there.
-const ONLY_PUBLISHED = "Only what a city, the transit authority or an organiser has published. This page does not know where there are free spaces.";
+const ONLY_PUBLISHED = "Only what a city, the transit authority or an organizer has published. This page does not know where there are free spaces.";
 const RINGS_LINE = "The rings on the map are an estimate: about 5, 10 and 15 minutes on foot from the route, measured in a straight line. Real streets take longer.";
 const item = (over = {}) => ({
   text: "The route closes.", timeText: null, lastSeasonYear: null, reported: false,
@@ -386,9 +386,9 @@ test("parking section: last season's item and a reported item", () => {
 
 test("parking section: the empty case", () => {
   const h = parkingView({ groups: [], empty: true });
-  assert.ok(h.includes("No city, transit or organiser page has published closure, bus or towing details for this parade yet."));
+  assert.ok(h.includes("No city, transit or organizer page has published closure, bus or towing details for this parade yet."));
   assert.ok(h.includes(ONLY_PUBLISHED));
-  assert.ok(!parkingView(group([item()])).includes("No city, transit or organiser page"));
+  assert.ok(!parkingView(group([item()])).includes("No city, transit or organizer page"));
 });
 
 test("parking section: the rings line only with hasRings", () => {
@@ -626,11 +626,11 @@ test("pageTitle: day view", () => {
 });
 
 test("parking section: lots come after the posted notices, with their note, with or without the map", () => {
-  const lots = { rows: [{ name: "Harbor Lot", distanceText: "about 300 m from the route", feeText: "Free", boxedText: "Boxed in while it runs" }, { name: "Parking lot", distanceText: "about 50 m from the route", feeText: null, boxedText: null }], note: "NOTE TEXT." };
+  const lots = { rows: [{ name: "Harbor Lot", distanceText: "about 0.2 miles from the route", feeText: "Free", boxedText: "Boxed in while it runs" }, { name: "Parking lot", distanceText: "about 160 feet from the route", feeText: null, boxedText: null }], note: "NOTE TEXT." };
   for (const hasRings of [false, true]) {
     const h = paradeView({ row: byId("a"), routeInfo: { ...routeInfo(byId("a"), null, 2027), lots }, config: { name: "N", corrections: null }, spot: null, parking: group([item()]), hasRings });
     assert.ok(h.includes("<h3>Parking lots near the route</h3>"));
-    assert.ok(h.includes("Harbor Lot, about 300 m from the route. Free. Boxed in while it runs."));
+    assert.ok(h.includes("Harbor Lot, about 0.2 miles from the route. Free. Boxed in while it runs."));
     assert.ok(h.includes("NOTE TEXT."));
     assert.ok(h.indexOf("Parking lots near the route") > h.indexOf("The route closes."));
   }

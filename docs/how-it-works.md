@@ -132,7 +132,7 @@ All of these are estimates and the page labels them that way.
 - **Boxed-in streets** (`lib/boxed-in-build.mjs`). Take every road within 2 km of the route. Remove the points the route runs over. Group what is left into connected pieces. A piece that touches the route, cannot reach the edge of that area, and adds up to at least 60 m of street is boxed in while the parade runs.
 - **Walking rings** (`lib/walk-rings.mjs`). The lines 5, 10 and 15 minutes from the route at 80 m a minute (about 3 miles an hour), in a straight line, not along streets.
 - **Sun at your back** (`lib/sun.mjs`). The sun's position for the parade's date, time and place from a short almanac formula, then, for each stretch, which side of the street has it behind you. It ignores clouds, buildings and trees, and says nothing when the sun is low or down.
-- **Places to sit** (`lib/sit-down.mjs`). Named parks, squares and plazas within about 100 m of the route, and benches mapped beside it, from the open data. Nobody checks these by hand, and the page says they come from open map data.
+- **Places to sit** (`lib/sit-down.mjs`). Named parks, squares and plazas within about 300 feet of the route, and benches mapped beside it, from the open data. Nobody checks these by hand, and the page says they come from open map data.
 - **Drive times** (`lib/drive-graph.mjs`). The quickest road route between two parade towns, each road driven at a typical speed for its kind (or its posted speed, where the open data has one), with no traffic.
 
 ## The report path

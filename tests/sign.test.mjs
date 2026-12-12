@@ -49,7 +49,7 @@ test("links: the sign page", () => {
 });
 
 const row = { id: "jcca", name: "JCCA parade", city: "Pascagoula", dateText: "Sat, Feb 13, 2027", timeText: "12:00 pm", timeIsUsual: false,
-  status: "confirmed", statusLabel: "Confirmed", statusMeaning: "Read on the organiser's or the city's page.",
+  status: "confirmed", statusLabel: "Confirmed", statusMeaning: "Read on the organizer's or the city's page.",
   sourceLinks: [{ name: "City of Pascagoula", url: "https://example.org/x" }], checkedText: "Mon, Nov 23, 2026", tags: [], followedBy: [] };
 const spot = { lat: 30.36, lon: -88.55 };
 const door = "This door is about 0.8 miles along the route from the start (along Market Street). The front passes the start first, then reaches here.";

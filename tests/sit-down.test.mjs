@@ -75,7 +75,7 @@ test("routeInfo: places to sit in words, labeled as open map data", () => {
   assert.match(s.first, /^From open map data, not checked/);
   assert.deepEqual(s.items, [
     "Market Square, a square: on the route along Beach Boulevard.",
-    "Town Green, a park: about 15 m from the route along Main Street.",
+    "Town Green, a park: about 50 feet from the route along Main Street.",
     "2 benches along Beach Boulevard.",
   ]);
   assert.match(s.last, /not always open to the public/);
@@ -89,7 +89,7 @@ test("parade page: the list sits in the route section", () => {
   const row = { id: "x", name: "X", city: "Biloxi", tags: [], dateText: "d", timeText: "t", status: "confirmed", statusLabel: "Confirmed", statusMeaning: "", sourceLinks: [], checkedText: null, followedBy: [] };
   const html = paradeView({ row, routeInfo: routeInfo(row, feature(found), 2027), config: {} });
   assert.match(html, /<h3>Places to sit nearby<\/h3>/);
-  assert.match(html, /<li>Town Green, a park: about 15 m from the route along Main Street\.<\/li>/);
+  assert.match(html, /<li>Town Green, a park: about 50 feet from the route along Main Street\.<\/li>/);
   assert.match(html, /data-sit-text data-no-map="/);
 });
 

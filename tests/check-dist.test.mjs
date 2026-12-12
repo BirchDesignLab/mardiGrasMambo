@@ -130,3 +130,49 @@ test("isTextFile: reads _headers, which has no extension, and skips binaries", (
   for (const f of ["_headers", "index.html", "app.mjs", "data/edition.json", "card/x.svg"]) assert.ok(isTextFile(f), f);
   for (const f of ["map/band.pmtiles", "vendor/fonts/a.pbf", "x_headers.png", "my_headers"]) assert.ok(!isTextFile(f), f);
 });
+
+// Issue 251 rule: a person reads feet and miles and American spelling, never metres, km, "N m", centre, colour, neighbour.
+const units = (files) => checkDist({ files: new Map([["index.html", goodIndex], ...Object.entries(files)]), patterns: [], config: goodConfig }).filter((p) => /units|spelling/.test(p.problem));
+
+test("units rule: code that only uses metres inside is fine; strings a person reads are not", () => {
+  assert.deepEqual(units({ "app.mjs": "const offMetres = 5; // metres, centre of the map\nconst metres = d * 1000; /* colour */\nexport const km = 1;" }), []);
+  assert.deepEqual(units({ "app.mjs": 'const row = `<p class="organiser">${name}</p>`;' }), []);
+  assert.deepEqual(units({ "data/r.json": JSON.stringify({ metres: 80, bridgeGapsMetres: 30, note: "about 300 feet from the route" }) }), []);
+  assert.equal(units({ "app.mjs": 'const s = "You are 300 metres from the route";' }).length, 1);
+  assert.equal(units({ "app.mjs": "const s = `good to about ${m} m.`;" }).length, 1);
+  assert.equal(units({ "app.mjs": "const s = `${n} km away`;" }).length, 1);
+  assert.equal(units({ "app.mjs": "const s = 'the centre of town';" }).length, 1);
+  assert.equal(units({ "app.mjs": 'const s = "Pick a colour";' }).length, 1);
+  assert.equal(units({ "app.mjs": 'const s = "Good neighbours";' }).length, 1);
+  assert.equal(units({ "data/r.json": JSON.stringify({ note: "within 17 m of the line" }) }).length, 1);
+  assert.equal(units({ "data/r.json": JSON.stringify({ lots: [{ name: "Ten metres Lot" }] }) }).length, 1);
+});
+
+test("spelling rule: -ise words are British too; a bare data token is not reader text", () => {
+  assert.equal(units({ "app.mjs": 'const s = "From the parade\'s organisers";' }).length, 1);
+  assert.equal(units({ "about.html": "<p>Read on the organiser's page.</p>" }).length, 1);
+  assert.equal(units({ "app.mjs": 'const s = "We normalise and recognise it, then summarise";' }).length, 1);
+  assert.equal(units({ "data/r.json": JSON.stringify({ note: "the organisation of the day" }) }).length, 1);
+  assert.deepEqual(units({ "app.mjs": 'const kinds = ["organiser", "city"], s = "From the parade\'s organizers";' }), []);
+  assert.deepEqual(units({ "data/r.json": JSON.stringify({ kind: "organiser", organiser: "organisers", id: "st-pauls-tow-organiser" }) }), []);
+});
+
+test("units rule: page text is read too, tags and scripts are told apart", () => {
+  assert.equal(units({ "about.html": "<p>Rounded to about 100 metres.</p>" }).length, 1);
+  assert.equal(units({ "about.html": '<p class="centre">Fine</p><script>const metres = 3;</script>' }).length, 0);
+  assert.equal(units({ "about.html": '<script>const s = "5 km";</script>' }).length, 1);
+});
+
+test("units rule: minutes, miles, feet and American words pass; the line is reported, not the file", () => {
+  assert.deepEqual(units({ "app.mjs": 'const a = "12m ago", b = `${h}h${m}m`, c = "0.4 miles", d = "300 feet", e = "center", f = "color", g = "neighbor", h = "3 mi along";' }), []);
+  const r = units({ "app.mjs": 'const ok = 1;\nconst s = "300 metres";' });
+  assert.equal(r[0].where, "app.mjs:2");
+  assert.equal(units({ "vendor/lib.js": 'const s = "300 metres, colour";' }).length, 0);
+  assert.equal(units({ "app.css": '.a::before { content: "5 m"; }' }).length, 0);
+});
+
+test("the map style's tile schema values are not words a person reads, but a notice with the same word is", () => {
+  const style = JSON.stringify({ layers: [{ id: "places_subplace", filter: ["in", "kind", "neighbourhood", "macrohood"] }] });
+  assert.deepEqual(units({ "map/layers-light.json": style, "map/layers-dark.json": style }), []);
+  assert.equal(units({ "data/notice.json": style }).length, 1);
+});

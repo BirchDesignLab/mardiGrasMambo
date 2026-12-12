@@ -65,7 +65,7 @@ test("snapSighting: on the route, and refused past 300 metres", () => {
   assert.ok(Math.abs(ok.sighting.miles - 1) < 0.05);
   assert.equal(SIGHT_MAX_OFF, 300);
   const far = snapSighting(coords, lg, { lat: 30.0145, lon: -89.01 }, "end", "p1", NOW);
-  assert.equal(far.problem, "You look to be more than 300 metres from the route.");
+  assert.equal(far.problem, "You look to be about 1,000 feet or more from the route.");
   assert.equal(far.sighting, undefined);
 });
 
@@ -261,11 +261,11 @@ test("live sentences: crowd, single and trusted, with the server's age plus the 
   const single = lines({ front: reading({ count: 1, basis: "single" }) }, { spot: { miles: 1.0 } });
   assert.deepEqual(textOf(single), ["1 report, not confirmed: front about 0.8 miles along, on Howard Avenue, 6 minutes ago."]);
   assert.equal(single.items[0].muted, true, "one report is muted, and makes no claim about your spot");
-  assert.deepEqual(textOf(lines({ front: reading({ count: 1, basis: "trusted", label: "organiser" }) })), ["From the parade's organisers: front about 0.8 miles along, on Howard Avenue, 6 minutes ago."]);
+  assert.deepEqual(textOf(lines({ front: reading({ count: 1, basis: "trusted", label: "organiser" }) })), ["From the parade's organizers: front about 0.8 miles along, on Howard Avenue, 6 minutes ago."]);
   assert.deepEqual(textOf(lines({ front: reading({ count: 1, basis: "trusted", label: "city" }) })), ["From a city source: front about 0.8 miles along, on Howard Avenue, 6 minutes ago."]);
   assert.deepEqual(textOf(lines({ front: reading({ count: 1, basis: "trusted", label: "volunteer" }) })), ["From a volunteer on the route: front about 0.8 miles along, on Howard Avenue, 6 minutes ago."]);
   assert.deepEqual(textOf(lines({ front: reading({ count: 1, basis: "trusted" }) })), [`${TRUSTED_DEFAULT}: front about 0.8 miles along, on Howard Avenue, 6 minutes ago.`]);
-  assert.deepEqual(TRUSTED_WORDS, { organiser: "From the parade's organisers", city: "From a city source", volunteer: "From a volunteer on the route" });
+  assert.deepEqual(TRUSTED_WORDS, { organiser: "From the parade's organizers", city: "From a city source", volunteer: "From a volunteer on the route" });
 });
 
 test("live sentences: your saved spot, under 45 minutes, only for agreed readings", () => {
