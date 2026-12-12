@@ -54,6 +54,7 @@ const parades = data.events.map((e) => ({ id: e.id, name: e.name, city: e.place,
 mkdirSync(join(out, "photos"), { recursive: true });
 const extensions = new Map();
 let deleted = 0;
+let kept = 0;
 for (const n of notes.filter((x) => x.photo)) {
   const res = await call("GET", `notes/${n.id}/photo`);
   const bytes = Buffer.from(await res.arrayBuffer());
@@ -65,14 +66,20 @@ for (const n of notes.filter((x) => x.photo)) {
     console.error(`Photo ${n.id} did not save whole; it stays on the backend.`);
     continue;
   }
-  await call("DELETE", `notes/${n.id}/photo`);
-  deleted++;
+  try {
+    await call("DELETE", `notes/${n.id}/photo`);
+    deleted++;
+  } catch (e) {
+    kept++;
+    console.error(`Photo ${n.id} could not be deleted from the backend and stays there: ${e.message}`);
+  }
 }
 const report = buildReport(notes, { parades, routes, timeZone: edition.timeZone, today, photoPath: (id) => `photos/${id}.${extensions.get(id) ?? "jpg"}` });
 const file = join(out, `notes-${today}.md`);
 writeFileSync(file, report.markdown);
 console.log(`${notes.length} note(s) written to ${file}`);
 console.log(`${deleted} photo(s) deleted from the database after saving.`);
+if (kept) console.log(`${kept} photo(s) could not be deleted and stay on the backend; they are saved here.`);
 
 if (flag("--apply") && report.reviewed.length) {
   const defsFile = new URL("data/route-defs.json", repo);

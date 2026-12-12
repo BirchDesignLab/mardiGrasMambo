@@ -145,6 +145,17 @@ test("a new source needs a kind and a publisher the status cannot give: it stops
   assert.match(noLink.stops[0], /link/);
 });
 
+test("a kind that is not one of the source kinds stops with words instead of throwing", () => {
+  const fresh_ = { name: "Krewe Facebook page", url: "https://social.example/krewe" };
+  const p = plan([status({ source: fresh_ })], { kind: "organizer", publisher: "made-up-press" });
+  assert.equal(p.changes.length, 0);
+  assert.equal(p.stops.length, 1);
+  assert.match(p.stops[0], /krewe-of-made-up@2027-02-06/);
+  assert.match(p.stops[0], /a kind \(organiser, /);
+  assert.match(p.stops[0], /"organizer"/);
+  assert.deepEqual(p.after, model(), "nothing is half done");
+});
+
 test("given a kind and a publisher, a new source is added with its id entry and the run cites it", () => {
   const p = plan([status({ source: { name: "Krewe of Made Up, Facebook page", url: "https://social.example/krewe" }, state: "moved", newDate: "2027-02-13" })], { kind: "organiser", publisher: "made-up-press" });
   assert.deepEqual(p.stops, []);
@@ -259,6 +270,19 @@ test("pull-status stops, writes nothing and says what is missing when a new sour
   const ok = await pullStatus([status({ source: { name: "Krewe Facebook page", url: "https://social.example/krewe" } })], ["--apply", "--kind", "organiser", "--publisher", "made-up-press"], { root });
   assert.equal(ok.code, 0, ok.stderr);
   assert.match(readFileSync(join(root, "data", "regions", "nowhere", "sources.json"), "utf8"), /social\.example\/krewe/);
+});
+
+test("pull-status with a bad --kind stops with words, no stack trace, and writes nothing", async () => {
+  const root = fresh();
+  writeModel(root, model());
+  const had = snapshot(root);
+  const r = await pullStatus([status({ source: { name: "Krewe Facebook page", url: "https://social.example/krewe" } })], ["--apply", "--kind", "organizer", "--publisher", "made-up-press"], { root });
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /Stopped, nothing written/);
+  assert.match(r.stderr, /a kind \(organiser, /);
+  assert.doesNotMatch(r.stderr, /\n\s+at /, "no stack trace");
+  assert.deepEqual(snapshot(root), had);
+  assert.equal(existsSync(join(root, "data", "ledger")), false);
 });
 
 test("pull-status needs the key and says so", async () => {

@@ -394,6 +394,86 @@ test("a key from a link is saved, then the address is replaced, before anything 
   }
 });
 
+test("a key link never replaces a different saved key until the person says yes; the address is cleaned at once", async () => {
+  const { takeKeyFromLink } = await loadScreen();
+  const mine = newKey();
+  const theirs = newKey();
+  const link = { hash: `#/admin/key/${theirs}` };
+  const calls = [];
+  const history = { replaceState: (...a) => calls.push(["replace", ...a]) };
+  const storage = new Map([["admin-key", mine]]);
+  const save = (v) => { calls.push(["save", v]); storage.set("admin-key", v); };
+
+  const asked = [];
+  const no = (k) => { asked.push(k); return false; };
+  assert.equal(takeKeyFromLink(link, history, save, { saved: storage.get("admin-key"), ask: no }), false);
+  assert.deepEqual(calls, [["replace", null, "", "#/admin"]], "the link is gone from the address, nothing saved");
+  assert.deepEqual(asked, [theirs]);
+  assert.equal(storage.get("admin-key"), mine, "the saved key stays");
+
+  calls.length = 0;
+  assert.equal(takeKeyFromLink(link, history, save, { saved: mine }), false, "no way to ask: the saved key stays");
+  assert.deepEqual(calls, [["replace", null, "", "#/admin"]]);
+
+  calls.length = 0;
+  const order = [];
+  const yes = () => { order.push(calls.map((c) => c[0]).join(",")); return true; };
+  assert.equal(takeKeyFromLink(link, history, save, { saved: mine, ask: yes }), true);
+  assert.deepEqual(order, ["replace"], "the address is cleaned before the question");
+  assert.deepEqual(calls, [["replace", null, "", "#/admin"], ["save", theirs]]);
+  assert.equal(storage.get("admin-key"), theirs);
+
+  calls.length = 0;
+  let questions = 0;
+  const count = () => { questions++; return false; };
+  assert.equal(takeKeyFromLink({ hash: `#/admin/key/${mine}` }, history, save, { saved: mine, ask: count }), true, "the same key saves as before");
+  assert.equal(takeKeyFromLink(link, history, save, { saved: null, ask: count }), true, "no saved key saves as before");
+  assert.equal(questions, 0);
+  assert.equal(takeKeyFromLink({ hash: "#/admin/key/mk_short" }, history, save, { saved: mine, ask: count }), false);
+  assert.equal(questions, 0, "a bad key is never asked about");
+});
+
+// A fetch reply as the panels read it.
+const reply = (ok, body, status = ok ? 200 : 403) => ({ ok, status, json: async () => body });
+
+test("reports panel: a refusal or a reply that is not a list says what failed, never 'No reports.'", async () => {
+  const { reportsPanel } = await loadScreen();
+  const opts = { timeZone: "America/Chicago", names: {} };
+  const refused = await reportsPanel(reply(false, { ok: false, error: "not-allowed" }), opts);
+  assert.equal(refused.html, undefined);
+  assert.match(refused.words, /may not do that/);
+  const odd = await reportsPanel(reply(false, "not json", 502), opts);
+  assert.match(odd.words, /said no \(502\)/);
+  assert.doesNotMatch(`${refused.words} ${odd.words}`, /No reports/);
+  const empty = await reportsPanel(reply(true, { ok: true, reports: [] }), opts);
+  assert.match(empty.html, /No reports\./, "a real empty list still says so");
+});
+
+test("reports panel: newest first, and a full page says the newer ones wait behind the oldest", async () => {
+  const { reportsPanel } = await loadScreen();
+  const opts = { timeZone: "America/Chicago", names: {} };
+  const some = [
+    { id: "1".repeat(32), event: "os-night", kind: "other", text: "Older one", source: "", received: NOW - 1000 },
+    { id: "2".repeat(32), event: "os-night", kind: "other", text: "Newer one", source: "", received: NOW },
+  ];
+  const few = await reportsPanel(reply(true, { ok: true, reports: some }), opts);
+  assert.ok(few.html.indexOf("Newer one") < few.html.indexOf("Older one"));
+  assert.doesNotMatch(few.html, /oldest/);
+  const page = Array.from({ length: 200 }, (_, i) => ({ id: String(i).padStart(32, "0"), event: "os-night", kind: "other", text: `r${i}`, source: "", received: NOW - (200 - i) * 1000 }));
+  const full = await reportsPanel(reply(true, { ok: true, reports: page }), opts);
+  assert.match(full.html, /oldest 200[^<]*Done/);
+  assert.ok(full.html.indexOf("r199") < full.html.indexOf("r0<"), "newest of the page first");
+});
+
+test("counts panel: a refusal says what failed and never throws", async () => {
+  const { countsPanel } = await loadScreen();
+  const refused = await countsPanel(reply(false, { ok: false, error: "resting" }, 503), { names: {} });
+  assert.equal(refused.html, undefined);
+  assert.match(refused.words, /resting/);
+  const ok = await countsPanel(reply(true, { ok: true, day: "2027-01-02", counts: [] }), { names: {} });
+  assert.match(ok.html, /0 sightings, 0 parking/);
+});
+
 test("the admin storage keys come from the edition's prefix", async () => {
   const { storageKeys } = await loadScreen();
   assert.deepEqual(storageKeys("made-up-"), { key: "made-up-admin-key", me: "made-up-admin-me" });
@@ -480,25 +560,25 @@ test("build: the admin screen goes under admin/, in the admin pack, never in the
 
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 
 // pull-notes against a stand-in backend: what it asked for, in order, and what was on disk when it did.
-async function pullNotes(photoBytes) {
+async function pullNotes(photoBytes, { deleteStatus = 200, ids = ["a".repeat(32)] } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "pull-notes-"));
-  const id = "a".repeat(32);
   const log = [];
   const server = createServer((req, res) => {
     const [path] = req.url.split("?");
     log.push(`${req.method} ${path}${path === "/v1/admin/notes" ? `?${req.url.split("?")[1]}` : ""}`);
     if (req.headers.authorization !== `Bearer ${KEY}`) { res.writeHead(401).end("{}"); return; }
     if (path === "/v1/admin/notes") {
-      const n = { id, kind: "general", parade: null, region: null, at: NOW, lat: null, lon: null, acc: null, text: "hello", fields: {}, status: "open", photo: true, by: "phone" };
-      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ok: true, notes: [n] }));
+      const notes = ids.map((id) => ({ id, kind: "general", parade: null, region: null, at: NOW, lat: null, lon: null, acc: null, text: "hello", fields: {}, status: "open", photo: true, by: "phone" }));
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ok: true, notes }));
     } else if (req.method === "GET") {
       res.writeHead(200, { "content-type": "image/jpeg" }).end(photoBytes);
     } else {
+      const id = path.split("/")[4];
       log.push(`on disk at delete: ${existsSync(join(dir, "photos", `${id}.jpg`)) ? readFileSync(join(dir, "photos", `${id}.jpg`)).length : "nothing"}`);
-      res.writeHead(200, { "content-type": "application/json" }).end('{"ok":true}');
+      res.writeHead(deleteStatus, { "content-type": "application/json" }).end(deleteStatus === 200 ? '{"ok":true}' : '{"ok":false,"error":"not-allowed"}');
     }
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -510,9 +590,12 @@ async function pullNotes(photoBytes) {
   child.stderr.on("data", (d) => { stderr += d; });
   const code = await new Promise((resolve) => child.on("close", resolve));
   server.close();
-  const saved = existsSync(join(dir, "photos", `${id}.jpg`)) ? readFileSync(join(dir, "photos", `${id}.jpg`)).length : null;
+  const first = join(dir, "photos", `${ids[0]}.jpg`);
+  const saved = existsSync(first) ? readFileSync(first).length : null;
+  const savedAll = ids.filter((id) => existsSync(join(dir, "photos", `${id}.jpg`))).length;
+  const report = readdirSync(dir).filter((f) => /^notes-\d{4}-\d{2}-\d{2}\.md$/.test(f));
   rmSync(dir, { recursive: true, force: true });
-  return { code, stdout, stderr, log, saved };
+  return { code, stdout, stderr, log, saved, savedAll, report };
 }
 const KEY = newKey();
 
@@ -535,4 +618,16 @@ test("pull-notes: a photo that came empty is never deleted from the backend", as
   assert.equal(r.log.some((l) => l.startsWith("DELETE")), false);
   assert.match(r.stderr, /did not save whole; it stays on the backend/);
   assert.match(r.stdout, /0 photo\(s\) deleted/);
+});
+
+test("pull-notes: a photo whose DELETE is refused is reported and counted, the rest go on, and the report is still written", async () => {
+  const ids = ["a".repeat(32), "b".repeat(32)];
+  const r = await pullNotes(Buffer.alloc(2048, 1), { deleteStatus: 403, ids });
+  assert.equal(r.savedAll, 2, "both photos are saved");
+  assert.equal(r.log.filter((l) => l.startsWith("DELETE")).length, 2, "the second photo is still tried");
+  assert.deepEqual(r.report.length, 1, "notes-<day>.md is written");
+  assert.match(r.stderr, new RegExp(`Photo ${ids[0]} could not be deleted from the backend and stays there`));
+  assert.match(r.stdout, /0 photo\(s\) deleted from the database after saving\./);
+  assert.match(r.stdout, /2 photo\(s\) could not be deleted and stay on the backend/);
+  assert.equal(r.code, 0, r.stderr);
 });

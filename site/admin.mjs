@@ -18,14 +18,26 @@ export const PHOTO_LADDER = [[1200, 0.75], [1200, 0.6], [1000, 0.55], [800, 0.5]
 
 // `#/admin/key/<key>` puts a key on this device from a scanned code. The key is saved and the address
 // replaced at once, so the key does not stay in the address bar or the history. Anything after the
-// key is ignored; an address that is not a key link is left alone.
-export function takeKeyFromLink(location, history, save) {
+// key is ignored; an address that is not a key link is left alone. A link holding a different key than
+// the one already saved (`saved`) is a swap: anyone can hand over a link, so the saved key stays unless
+// `ask(key)` says yes, and the address is cleaned before the question.
+export function takeKeyFromLink(location, history, save, { saved = null, ask = null } = {}) {
   const link = /^#\/admin\/key\/([^/?&#]*)/.exec(location.hash ?? "");
   if (!link) return false;
-  const good = KEY_PATTERN.test(link[1]);
-  if (good) save(link[1]);
+  const key = link[1];
+  if (!KEY_PATTERN.test(key)) {
+    history.replaceState(null, "", "#/admin");
+    return false;
+  }
+  if (saved && saved !== key) {
+    history.replaceState(null, "", "#/admin");
+    if (!ask?.(key)) return false;
+    save(key);
+    return true;
+  }
+  save(key);
   history.replaceState(null, "", "#/admin");
-  return good;
+  return true;
 }
 
 let K = null; // storageKeys(prefix), set on mount
@@ -254,24 +266,44 @@ async function loadKeys() {
   }
 }
 
+// The backend answers its oldest reports first and in pages of this many; the screen sorts what it got.
+const REPORTS_PAGE = 200;
+
+// What the Reports panel shows for the backend's reply: { html } for a list, { words } for a refusal.
+// A refusal is never drawn as an empty list.
+export async function reportsPanel(res, { timeZone, names }) {
+  if (!res.ok) return { words: await refusal(res) };
+  const reports = (await res.json()).reports ?? [];
+  const kinds = Object.fromEntries(reports.map((r) => [r.kind, kindLabel(r.kind)]).filter(([, label]) => label));
+  return { html: reportsHtml(reports, { timeZone, names, kinds, capped: reports.length >= REPORTS_PAGE }) };
+}
+
+// The same for today's counts.
+export async function countsPanel(res, { names }) {
+  if (!res.ok) return { words: await refusal(res) };
+  return { html: countsHtml(await res.json(), { names }) };
+}
+
+// Draws a panel's answer, or says what went wrong where the list would be.
+function show(el, panel) {
+  if (panel.html !== undefined) { el.innerHTML = panel.html; return; }
+  el.textContent = panel.words;
+  status(panel.words);
+}
+
 async function loadReports() {
-  const el = $("#adm-reports");
   try {
-    const out = await (await api("GET", "reports")).json();
-    const reports = out.reports ?? [];
-    const kinds = Object.fromEntries(reports.map((r) => [r.kind, kindLabel(r.kind)]).filter(([, label]) => label));
-    el.innerHTML = reportsHtml(reports, { timeZone: ctx.config.timeZone, names, kinds });
-  } catch {
-    status("Could not load the reports. Check the signal.");
+    show($("#adm-reports"), await reportsPanel(await api("GET", "reports"), { timeZone: ctx.config.timeZone, names }));
+  } catch (e) {
+    status(KEY_WORDS[e.code] ?? "Could not load the reports. Check the signal.");
   }
 }
 
 async function loadCounts() {
-  const el = $("#adm-counts");
   try {
-    el.innerHTML = countsHtml(await (await api("GET", "counts")).json(), { names });
-  } catch {
-    status("Could not load the counts. Check the signal.");
+    show($("#adm-counts"), await countsPanel(await api("GET", "counts"), { names }));
+  } catch (e) {
+    status(KEY_WORDS[e.code] ?? "Could not load the counts. Check the signal.");
   }
 }
 
@@ -389,7 +421,10 @@ let listening = false;
 export async function mountAdmin(context) {
   ctx = context;
   K = storageKeys(ctx.config.storagePrefix);
-  takeKeyFromLink(location, history, (key) => { write(K.key, key); write(K.me, null); });
+  takeKeyFromLink(location, history, (key) => { write(K.key, key); write(K.me, null); }, {
+    saved: read(K.key),
+    ask: () => confirm("This link holds a different key. Use it on this device?"),
+  });
   names = Object.fromEntries(ctx.rows.map((r) => [r.id, r.name]));
   const turn = ++mounted;
   if (!listening) {
