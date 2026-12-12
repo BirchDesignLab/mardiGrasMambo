@@ -192,7 +192,7 @@ test("the worker no longer answers /admin, and the schema keeps notes", async ()
   for (const t of ["admin_keys", "notes", "note_photos"]) assert.match(schema, new RegExp(`CREATE TABLE IF NOT EXISTS ${t} `));
 });
 
-import { adminView, noteFormHtml, notesListHtml, outboxHtml, keysHtml, paradeOptions, liveHtml, reportsHtml, countsHtml, scopeWords } from "../lib/admin-views.mjs";
+import { adminView, noteFormHtml, notesListHtml, outboxHtml, keysHtml, paradeOptions, liveHtml, reportsHtml, countsHtml, deviceHtml, scopeWords } from "../lib/admin-views.mjs";
 import { buildReport } from "../lib/admin-report.mjs";
 import { ADMIN_LIBS, BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
 import { parseHash } from "../lib/links.mjs";
@@ -225,7 +225,7 @@ test("admin screen: key form first", () => {
 
 test("admin screen: sections appear only for a key that can use them", () => {
   const COUNTS = "Today's counts";
-  assert.deepEqual(headings(screen(ME())), ["New note", "Waiting to send", "Notes", "Live", "Reports", "Device keys", COUNTS]);
+  assert.deepEqual(headings(screen(ME())), ["New note", "Waiting to send", "Notes", "Live", "Reports", "Device keys", "This device", COUNTS]);
   assert.deepEqual(headings(screen(ME({ capabilities: PRESETS.qa }))), ["New note", "Waiting to send", "Sent from this key", COUNTS]);
   assert.deepEqual(headings(screen(ME({ capabilities: PRESETS.status }))), ["Live", "Reports", COUNTS]);
   assert.deepEqual(headings(screen(ME({ capabilities: ["notes:read"] }))), ["Notes", COUNTS]);
@@ -234,8 +234,11 @@ test("admin screen: sections appear only for a key that can use them", () => {
   assert.deepEqual(headings(screen(ME({ capabilities: ["live:post"] }))), [COUNTS], "a trusted sighting has no section here");
   assert.deepEqual(headings(screen(ME({ capabilities: ["keys:manage"] }))), ["Device keys", COUNTS]);
   const scoped = screen(ME({ scope: { regions: ["ms-coast"] } }));
-  assert.deepEqual(headings(scoped), ["New note", "Waiting to send", "Notes", "Live", COUNTS], "a scoped key never opens reports or keys");
+  assert.deepEqual(headings(scoped), ["New note", "Waiting to send", "Notes", "Live", "This device", COUNTS], "a scoped key never opens reports or keys");
   assert.deepEqual(headings(screen(null)), ["New note", "Waiting to send", "Sent from this key", COUNTS], "before the backend has said");
+  assert.deepEqual(headings(screen(ME({ capabilities: ["flags:device"] }))), ["This device", COUNTS]);
+  assert.deepEqual(headings(screen(ME({ capabilities: ["flags:device"], scope: { regions: ["ms-coast"] } }))), ["This device", COUNTS], "flags change this phone only, so scope does not matter");
+  assert.doesNotMatch(screen(ME({ capabilities: PRESETS.qa })), /This device|adm-device/);
   assert.match(screen(ME()), /id="adm-keys"/);
   assert.doesNotMatch(screen(ME({ capabilities: PRESETS.qa })), /adm-keys|adm-live|adm-reports/);
 });
@@ -361,6 +364,7 @@ async function loadScreen() {
   writeFileSync(join(dir, "admin", "app.mjs"), read("../site/admin.mjs"));
   for (const n of ADMIN_LIBS) writeFileSync(join(dir, "admin", "lib", n), read(`../lib/${n}`));
   writeFileSync(join(dir, "lib", "report.mjs"), read("../lib/report.mjs"));
+  writeFileSync(join(dir, "lib", "flags.mjs"), read("../lib/flags.mjs"));
   try {
     return await import(pathToFileURL(join(dir, "admin", "app.mjs")).href);
   } finally {
@@ -630,4 +634,43 @@ test("pull-notes: a photo whose DELETE is refused is reported and counted, the r
   assert.match(r.stdout, /0 photo\(s\) deleted from the database after saving\./);
   assert.match(r.stdout, /2 photo\(s\) could not be deleted and stay on the backend/);
   assert.equal(r.code, 0, r.stderr);
+});
+
+test("this device: one checkbox per built flag with its sentence, ticked from the device copy, unknown names never listed", () => {
+  const html = deviceHtml({ flags: { "alpha-map": false, "beta-<x>": false }, words: { "alpha-map": "Shows the new map.", "beta-<x>": "Tries <b>this</b>." }, device: { "alpha-map": true, "gone-flag": true } });
+  assert.match(html, /<input type="checkbox" name="flag" value="alpha-map" checked>/);
+  assert.match(html, /<input type="checkbox" name="flag" value="beta-&lt;x&gt;">/);
+  assert.match(html, /Shows the new map\./);
+  assert.match(html, /Tries &lt;b&gt;this&lt;\/b&gt;\./);
+  assert.doesNotMatch(html, /gone-flag/);
+  assert.equal((html.match(/type="checkbox"/g) ?? []).length, 2);
+  assert.match(html, /These switches change this phone only\. They turn on features that are not finished\./);
+  assert.match(html, /data-adm="device-save"/);
+  assert.match(html, /data-adm="device-off"/);
+  assert.doesNotMatch(deviceHtml({ flags: {}, words: {}, device: {} }), /type="checkbox"/, "no build, no flags listed");
+  assert.match(deviceHtml({ flags: {}, words: {}, device: {} }), /No unfinished features in this build/);
+});
+
+test("this device: save writes only ticked, known names under the prefix key; turn all off removes it; nothing is sent", async () => {
+  const { saveDeviceFlags, clearDeviceFlags, mountAdmin } = await loadScreen();
+  const store = new Map();
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+  const known = { "alpha-map": false, "beta-two": false };
+  const realFetch = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = async () => { asked += 1; throw new Error("no request may leave"); };
+  try {
+    saveDeviceFlags(storage, "made-up-", ["alpha-map", "gone-flag"], known);
+    assert.deepEqual([...store.keys()], ["made-up-flags"]);
+    assert.deepEqual(JSON.parse(store.get("made-up-flags")), { "alpha-map": true });
+    saveDeviceFlags(storage, "made-up-", [], known);
+    assert.equal(store.has("made-up-flags"), false, "nothing ticked leaves no copy");
+    saveDeviceFlags(storage, "made-up-", ["beta-two"], known);
+    clearDeviceFlags(storage, "made-up-");
+    assert.equal(store.has("made-up-flags"), false);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.equal(asked, 0);
+  assert.equal(typeof mountAdmin, "function");
 });

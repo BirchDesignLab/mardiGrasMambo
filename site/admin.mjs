@@ -7,7 +7,8 @@
 // kept, so nothing inside the file says where or with what phone it was taken.
 import { KEY_PATTERN, PRESETS, newId } from "./lib/admin.mjs";
 import { BATCH_MAX, PHOTO_MAX_BYTES, kindOf, validateNote } from "./lib/admin-notes.mjs";
-import { adminView, countsHtml, keysHtml, liveHtml, noteFormHtml, notesListHtml, outboxHtml, reportsHtml, scopeWords } from "./lib/admin-views.mjs";
+import { adminView, countsHtml, deviceHtml, keysHtml, liveHtml, noteFormHtml, notesListHtml, outboxHtml, reportsHtml, scopeWords } from "./lib/admin-views.mjs";
+import { deviceKey, readDeviceFlags } from "../lib/flags.mjs";
 import { kindLabel } from "../lib/report.mjs";
 
 // Where this device keeps its key and what the backend last said about it, under the edition's prefix.
@@ -40,8 +41,16 @@ export function takeKeyFromLink(location, history, save, { saved = null, ask = n
   return true;
 }
 
+// This phone's copy of the flags it turned on: only ticked names the build knows, none ticked leaves no copy.
+export function saveDeviceFlags(storage, prefix, ticked, known) {
+  const on = Object.fromEntries(ticked.filter((n) => Object.hasOwn(known, n)).map((n) => [n, true]));
+  if (Object.keys(on).length === 0) storage.removeItem(deviceKey(prefix));
+  else storage.setItem(deviceKey(prefix), JSON.stringify(on));
+}
+export const clearDeviceFlags = (storage, prefix) => storage.removeItem(deviceKey(prefix));
+
 let K = null; // storageKeys(prefix), set on mount
-let ctx = null; // { root, config, rows, region, today }
+let ctx = null; // { root, config, rows, region, today, build }
 let mounted = 0;
 
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -207,6 +216,11 @@ function showLive() {
   if (el) el.innerHTML = liveHtml({ rows: ctx.rows, today: ctx.today, region: ctx.region, me: me() });
 }
 
+function showDevice() {
+  const el = $("#adm-device");
+  if (el) el.innerHTML = deviceHtml({ flags: ctx.build?.flags ?? {}, words: ctx.build?.flagWords ?? {}, device: readDeviceFlags(localStorage, ctx.config.storagePrefix) });
+}
+
 function paint() {
   ctx.root.innerHTML = adminView({ hasKey: Boolean(read(K.key)), me: me(), live: Boolean(live()), region: ctx.region, now: Date.now() });
   const form = $("#adm-form");
@@ -343,6 +357,11 @@ async function onClick(e) {
   } else if (act_ === "report-done") {
     if (!confirm("Delete this report? It cannot be undone.")) return;
     if (await act(() => api("DELETE", `reports/${b.dataset.id}`), "Deleted the report.")) loadReports();
+  } else if (act_ === "device-save") {
+    const ticked = [...ctx.root.querySelectorAll("#adm-device input[name=flag]:checked")].map((i) => i.value);
+    try { saveDeviceFlags(localStorage, ctx.config.storagePrefix, ticked, ctx.build?.flags ?? {}); location.reload(); } catch { status("This phone would not keep it."); }
+  } else if (act_ === "device-off") {
+    try { clearDeviceFlags(localStorage, ctx.config.storagePrefix); location.reload(); } catch { status("This phone would not keep it."); }
   } else if (act_ === "photo") {
     const res = await api("GET", `notes/${b.dataset.id}/photo`).catch(() => null);
     if (!res?.ok) { status("Could not load the photo."); return; }
