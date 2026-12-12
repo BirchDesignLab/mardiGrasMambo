@@ -17,6 +17,10 @@ import {
   watchNotes,
   watchBody,
   baseNotes,
+  watchAction,
+  watchMode,
+  writeReading,
+  readReading,
 } from "../lib/source-watch.mjs";
 
 const realData = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
@@ -358,6 +362,47 @@ test("baseNotes: the open pull request's notes win over main's; without one, mai
   assert.deepEqual(baseNotes(main, { version: 1, generated: "2027-01-28T13:20:00.000Z", notes: [pending] }), [pending]);
   assert.deepEqual(baseNotes(main, null), []);
   assert.deepEqual(baseNotes(main, { notes: "broken" }), []);
+});
+
+test("watchAction: new notes open or update the pull request; notes back to main's close an open one", () => {
+  const note = { key: "neptune@2027-02-06", source: "near", url: "https://example.org/near", changed: "2027-01-28", words: "changed" };
+  const main = { version: 1, generated: "2027-01-20T13:20:00.000Z", notes: [] };
+  const open = { version: 1, generated: "2027-01-28T13:20:00.000Z", notes: [note] };
+  assert.equal(watchAction({ notes: [note], main, pending: null }), "open-or-update");
+  assert.equal(watchAction({ notes: [note], main, pending: open }), "none");
+  assert.equal(watchAction({ notes: [{ ...note, words: "cancel" }], main, pending: open }), "open-or-update");
+  assert.equal(watchAction({ notes: [], main, pending: open }), "close");
+  assert.equal(watchAction({ notes: [], main, pending: null }), "none");
+  assert.equal(watchAction({ notes: [], main, pending: { notes: "broken" } }), "none");
+  assert.equal(watchAction({ notes: [], main: { ...main, generated: null }, pending: { ...open, notes: [] } }), "close", "generated is not compared");
+});
+
+test("watchMode: --keep-snapshot keeps the issue from a file; the daily run on GitHub names where its reading goes", () => {
+  assert.deepEqual(watchMode([]), { mode: "local" });
+  assert.deepEqual(watchMode(["--github"]), { mode: "github" });
+  assert.deepEqual(watchMode(["--keep-snapshot", "r.json", "--github"]), { mode: "keep", file: "r.json" });
+  assert.match(watchMode(["--keep-snapshot", "r.json"]).error, /needs --github/);
+  assert.match(watchMode(["--keep-snapshot", "--github"]).error, /needs a file/);
+  assert.match(watchMode(["--github", "--keep-snapshot"]).error, /needs a file/);
+  assert.match(watchMode(["--daily", "--keep-snapshot", "r.json", "--github"]).error, /alone/);
+  assert.deepEqual(watchMode(["--daily"]), { mode: "daily", snapshotOut: null });
+  assert.deepEqual(watchMode(["--daily", "--github", "--snapshot-out", "r.json"]), { mode: "daily", snapshotOut: "r.json" });
+  assert.match(watchMode(["--daily", "--github"]).error, /--snapshot-out/);
+  assert.match(watchMode(["--daily", "--github", "--snapshot-out"]).error, /--snapshot-out/);
+  assert.deepEqual(watchMode(["--daily", "--github", "--dry-run"]), { mode: "daily", snapshotOut: null });
+  assert.match(watchMode(["--daily", "--snapshot-out", "r.json"]).error, /needs --github/);
+});
+
+test("writeReading and readReading: the kept issue body is the one the run would have written", () => {
+  const data = { events: [], sources: { s: { name: "S", url: "https://example.org/s", kind: "page" } } };
+  const first = buildRun(data, "2027", { s: { ok: true, kind: "text", text: "Feb 6, 2027" } }, null);
+  const run = buildRun(data, "2027", { s: { ok: true, kind: "text", text: "Feb 13, 2027" } }, first.snapshot);
+  const back = readReading(writeReading(run, W_TODAY));
+  assert.equal(back.today, W_TODAY);
+  assert.equal(reportMarkdown(back.run, { today: back.today, withSnapshot: true }), reportMarkdown(run, { today: W_TODAY, withSnapshot: true }));
+  assert.equal(changeComment(back.run, back.today), changeComment(run, W_TODAY));
+  assert.equal(readReading("not json"), null);
+  assert.equal(readReading(JSON.stringify({ today: W_TODAY })), null);
 });
 
 test("watchNotes: a note waiting in the unmerged pull request survives a day its page did not change, when another page did", () => {

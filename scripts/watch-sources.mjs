@@ -9,16 +9,21 @@
 //   node scripts/watch-sources.mjs --github
 //     Keeps one issue (label source-watch) up to date, with the last run's reading in a hidden
 //     comment in its body. Needs GITHUB_TOKEN and GITHUB_REPOSITORY.
-//   node scripts/watch-sources.mjs --daily [--github] [--today 2027-02-01] [--body <file>] [--notes <file>] [--dry-run]
-//     What the daily workflow runs. Out of season (lib/source-health.mjs inSeason) it does nothing
+//   node scripts/watch-sources.mjs --daily [--github --snapshot-out <file>] [--today 2027-02-01] [--body <file>] [--notes <file>] [--dry-run]
+//     What the daily workflow runs. Out of season (lib/stale.mjs inSeason) it does nothing
 //     but on a Monday, when it runs the watch as above. In season it runs the watch, keeps the
-//     reading (the issue, or the local file), and writes data/watch.json from the notes
-//     (lib/source-watch.mjs watchNotes); the pull request's body is printed and written to --body.
+//     reading (with --github, written to --snapshot-out for --keep-snapshot; else the local file),
+//     and writes data/watch.json from the notes (lib/source-watch.mjs watchNotes); the pull
+//     request's body is printed and written to --body.
 //     --notes names the open pull request's data/watch.json, whose notes the run builds on and is
 //     compared with in place of main's; a missing or unreadable file falls back to main's.
-//     Prints `changed=true` or `changed=false` last (whether the notes changed) and writes it to
-//     GITHUB_OUTPUT; the workflow opens or updates the pull request. --dry-run writes nothing: no
+//     Prints `changed=` and `close=` last and writes them to GITHUB_OUTPUT: changed when the notes
+//     changed (the workflow opens or updates the pull request), close when they match main's again
+//     while a pull request is open (the workflow closes it). --dry-run writes nothing: no
 //     data/watch.json, no reading kept, no issue written.
+//   node scripts/watch-sources.mjs --keep-snapshot <file> --github
+//     The workflow's last step: keeps the issue from the reading the daily run wrote, so a failed
+//     push or pull request leaves the issue's reading where it was. No file, nothing to keep.
 //
 // Pages are read one at a time, with a timeout each. Commits nothing; only --daily writes a data file.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from "node:fs";
@@ -27,11 +32,16 @@ import { weekdayOf } from "../lib/calendars/dates.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { formatJson } from "../lib/format-data.mjs";
 import { upcomingSeason } from "../lib/occurrences.mjs";
-import { inSeason } from "../lib/source-health.mjs";
-import { buildRun, reportMarkdown, changeComment, readSnapshot, normaliseText, hashText, watchNotes, watchBody, baseNotes } from "../lib/source-watch.mjs";
+import { inSeason } from "../lib/stale.mjs";
+import { buildRun, reportMarkdown, changeComment, readSnapshot, normaliseText, hashText, watchNotes, watchBody, baseNotes, watchAction, watchMode, writeReading, readReading } from "../lib/source-watch.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
+const mode = watchMode(args);
+if (mode.error) {
+  console.error(mode.error);
+  process.exit(1);
+}
 const value = (name) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
@@ -120,8 +130,8 @@ async function readIssue() {
   return { issue, previous: issue ? readSnapshot(issue.body) : null };
 }
 
-async function keepIssue(issue, run) {
-  const body = reportMarkdown(run, { today, withSnapshot: true });
+async function keepIssue(issue, run, day = today) {
+  const body = reportMarkdown(run, { today: day, withSnapshot: true });
   let number;
   if (issue) {
     await gh(`/issues/${issue.number}`, { method: "PATCH", body: { body } });
@@ -132,15 +142,29 @@ async function keepIssue(issue, run) {
     }
     number = (await gh("/issues", { method: "POST", body: { title: TITLE, body, labels: [LABEL] } })).number;
   }
-  const comment = changeComment(run, today);
+  const comment = changeComment(run, day);
   if (comment) await gh(`/issues/${number}/comments`, { method: "POST", body: { body: comment } });
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, reportMarkdown(run, { today }));
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, reportMarkdown(run, { today: day }));
   console.log(`issue #${number} ${issue ? "updated" : "opened"}${comment ? ", change comment posted" : ""}`);
 }
 
 async function runGithub() {
   const { issue, previous } = await readIssue();
   await keepIssue(issue, buildRun(data, season, await readAll(), previous));
+}
+
+async function runKeep() {
+  if (!existsSync(mode.file)) {
+    console.log(`No reading to keep: ${mode.file} was not written: no in-season watch ran today.`);
+    return;
+  }
+  const reading = readReading(readFileSync(mode.file, "utf8"));
+  if (!reading) {
+    console.error(`${mode.file} is not a reading written by --snapshot-out`);
+    process.exit(1);
+  }
+  const { issue } = await readIssue();
+  await keepIssue(issue, reading.run, reading.today);
 }
 
 // ---------------------------------------------------------------- local mode
@@ -176,16 +200,19 @@ const WATCH_FILE = new URL("../data/watch.json", import.meta.url);
 function readPending() {
   const path = value("--notes");
   if (!path || !existsSync(path)) return null;
+  // The file exists only while a pull request is open; unreadable, the close or update choice would be a guess.
   try {
     return JSON.parse(readFileSync(path, "utf8"));
-  } catch {
-    return null;
+  } catch (e) {
+    console.error(`${path}: the open pull request's notes could not be read (${e.message})`);
+    process.exit(1);
   }
 }
 
-function sayChanged(changed) {
-  console.log(`changed=${changed}${dryRun ? " (dry run: nothing written)" : ""}`);
-  if (process.env.GITHUB_OUTPUT && !dryRun) appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
+function sayAction(action) {
+  const out = `changed=${action === "open-or-update"}\nclose=${action === "close"}\n`;
+  console.log(`${out.trimEnd()}${dryRun ? " (dry run: nothing written)" : ""}`);
+  if (process.env.GITHUB_OUTPUT && !dryRun) appendFileSync(process.env.GITHUB_OUTPUT, out);
 }
 
 async function runDaily() {
@@ -193,16 +220,18 @@ async function runDaily() {
     const monday = weekdayOf(today) === "mon";
     if (monday && !dryRun) await (github ? runGithub() : runLocal());
     else console.log(`${today} is out of season${monday ? "" : " and not a Monday"}: no watch run, no notes.`);
-    return sayChanged(false);
+    return sayAction("none");
   }
-  const { issue, previous } = github ? await readIssue() : { issue: null, previous: readLocalSnapshot() };
+  const { previous } = github ? await readIssue() : { previous: readLocalSnapshot() };
   const pages = await readAll();
   const run = buildRun(data, season, pages, previous);
-  if (!dryRun) await (github ? keepIssue(issue, run) : keepLocalSnapshot(run));
-  const base = baseNotes(JSON.parse(readFileSync(WATCH_FILE, "utf8")), readPending());
-  const notes = watchNotes({ snapshot: previous, run, events: data.events, today, pages, notes: base });
-  // Only the notes count: a new `generated` alone opens no pull request.
-  const changed = JSON.stringify(notes) !== JSON.stringify(base);
+  if (!dryRun && github) writeFileSync(mode.snapshotOut, writeReading(run, today));
+  else if (!dryRun) keepLocalSnapshot(run);
+  const main = JSON.parse(readFileSync(WATCH_FILE, "utf8"));
+  const pending = readPending();
+  const notes = watchNotes({ snapshot: previous, run, events: data.events, today, pages, notes: baseNotes(main, pending) });
+  const action = watchAction({ notes, main, pending });
+  const changed = action === "open-or-update";
   const body = watchBody(notes, { data, today });
   if (value("--body")) writeFileSync(value("--body"), body);
   if (changed) {
@@ -210,10 +239,10 @@ async function runDaily() {
     if (!dryRun) writeFileSync(WATCH_FILE, text);
     console.log(`data/watch.json${dryRun ? ", as it would be written" : ""}:\n${text}`);
   } else {
-    console.log("The notes did not change.\n");
+    console.log(action === "close" ? "The notes match main's again: the open pull request has nothing to merge.\n" : "The notes did not change.\n");
   }
   console.log(`Pull request body:\n${body}`);
-  sayChanged(changed);
+  sayAction(action);
 }
 
-await (flag("--daily") ? runDaily() : github ? runGithub() : runLocal());
+await { keep: runKeep, daily: runDaily, github: runGithub, local: runLocal }[mode.mode]();
