@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { distanceWords, FEET_PER_METRE } from "../lib/distance-words.mjs";
+import { distanceWords, feetRounded, FEET_PER_METRE } from "../lib/distance-words.mjs";
 import { distanceText } from "../lib/tools.mjs";
 
 // Issue 251: every distance a person reads goes through distanceWords, so it is feet or miles.
@@ -26,4 +26,10 @@ test("distanceWords: never says a metric unit", () => {
 test("tools.distanceText is the same helper", () => {
   assert.equal(distanceText(250), distanceWords(250));
   assert.ok(FEET_PER_METRE > 3.28 && FEET_PER_METRE < 3.29);
+});
+
+test("distanceWords: no distance in words for a value that is not one; feetRounded rounds to a step", () => {
+  for (const bad of [NaN, undefined, Infinity, -5]) assert.equal(distanceWords(bad), "an unknown distance");
+  assert.equal(feetRounded(300, 100), 1000);
+  assert.equal(feetRounded(100, 10), 330);
 });
