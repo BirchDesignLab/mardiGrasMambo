@@ -44,7 +44,7 @@ function rig({ env = {}, store = memoryStore(), now = NOW } = {}) {
   const cache = ttlCache(() => clock.now);
   const deps = { storeFor: () => store, cache, rules: RULES, now: () => clock.now, log: (l) => logged.push(l) };
   const handler = makeHandler(deps);
-  return { clock, store, cache, limits, logged, env: full, handler, send: (r) => handler(r, full, { waitUntil() {} }), deps: { ...deps, store, ctx: {} } };
+  return { clock, store, cache, limits, logged, env: full, handler, send: (r) => handler(r, full, { waitUntil() {} }), deps: { ...deps, store, ctx: {}, env: full } };
 }
 
 const post = (path, body, { origin = ORIGIN, ip = "203.0.113.9" } = {}) => {
@@ -252,6 +252,27 @@ test("acceptReading: a trusted sighting skips the sender limit and the end check
   await held.store.setHold({ target: "*", kinds: "all", until: NOW + HOUR, note: "", keyId: "k1", at: NOW });
   assert.deepEqual(await acceptReading(held.deps, { o: O, what: "front", miles: 1 }, { trusted: true }), { ok: false, error: "paused" });
   assert.deepEqual(await acceptReading(held.deps, { o: "cx@2027-02-06", what: "front", miles: 1 }, { trusted: true }), { ok: false, error: "not-open" });
+});
+
+// The admin route gets the router's deps and calls acceptReading(deps, body, { trusted: true }), nothing more.
+function adminRig(opts) {
+  const r = rig(opts);
+  const slots = { admin: async (_request, _env, deps) => Response.json(await acceptReading(deps, { o: O, what: "front", miles: 1 }, { trusted: true })) };
+  const handler = makeHandler({ ...r.deps, storeFor: () => r.store, slots });
+  return { ...r, trusted: async () => (await handler(new Request(`${HOST}/v1/admin/sighting`, { method: "POST", body: "{}" }), r.env, {})).json() };
+}
+
+test("acceptReading: a trusted call with the router's deps keeps LIVE_DAILY_CAP's pause and clears the cached read", async () => {
+  const paused = adminRig({ env: { LIVE_DAILY_CAP: "0" } });
+  assert.deepEqual(await paused.trusted(), { ok: false, error: "busy" });
+  assert.equal((await paused.store.sightings(O, 0)).length, 0);
+  const r = adminRig();
+  await r.send(read());
+  assert.ok(await r.cache.match(liveCacheKey(read(), O)), "the read is cached");
+  assert.equal((await r.trusted()).ok, true);
+  assert.equal(await r.cache.match(liveCacheKey(read(), O)), undefined, "the trusted sighting cleared it");
+  const { env: _env, ...bare } = r.deps;
+  assert.deepEqual(await acceptReading(bare, { o: O, what: "front", miles: 1 }, { trusted: true }), { ok: false, error: "resting" }, "no env: refused, never an open cap");
 });
 
 // ---- the live read ----

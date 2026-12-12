@@ -132,11 +132,13 @@ async function intake(deps, input, { trusted, kind, request, env }) {
 }
 
 // The one intake both public POST routes and the admin's trusted sighting go through.
-// `options`: { trusted, kind ("sighting" or "parking", default sighting), request, env }. A public
-// call passes the raw body, the request (for the rate limit and this colo's cached read) and env;
-// a trusted call passes a body already validated. Answers { ok: true, o, at } or { ok: false, error, errors? }.
+// `options`: { trusted, kind ("sighting" or "parking", default sighting) }. env (caps, limits) and the
+// request (the sender's key, this colo's cached read) come from the router's deps. A trusted call
+// passes a body already validated. Answers { ok: true, o, at } or { ok: false, error, errors? }.
 export async function acceptReading(deps, input, options) {
-  const { trusted = false, kind = "sighting", request = null, env = {} } = options ?? {};
+  const { trusted = false, kind = "sighting", request = deps.request ?? null, env = deps.env } = options ?? {};
+  // Without env the operator's pause cannot be read, so refuse rather than take readings uncapped.
+  if (!env) return no("resting");
   try {
     return await intake(deps, input, { trusted, kind, request, env });
   } catch (error) {

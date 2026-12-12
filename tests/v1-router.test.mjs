@@ -108,6 +108,8 @@ test("each path goes to its module with the store, rules, cache, clock and log",
   assert.equal(deps.rules, RULES);
   assert.equal(deps.now(), 1000);
   assert.equal(deps.ctx, ctx);
+  assert.equal(deps.env, ENV, "acceptReading's caps and limits read env from deps");
+  assert.equal(new URL(deps.request.url).pathname, "/v1/live", "and the request, for the cached read's key");
   deps.log({ route: "x" });
   assert.deepEqual(logged, [{ route: "x" }]);
 });

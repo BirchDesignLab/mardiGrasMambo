@@ -1,5 +1,5 @@
 // The version 1 router. Each path goes to one module with the same three arguments:
-// (request, env, deps), where deps is { store, cache, rules, now, log, ctx }. Which methods and
+// (request, env, deps), where deps is { store, cache, rules, now, log, ctx, env, request }. Which methods and
 // headers a path takes comes from the wire's call list, so a preflight and a 405 cannot drift from it.
 import { CALLS } from "../../../lib/wire.mjs";
 import { PREFLIGHT_MAX_AGE, failReply, reply } from "./http.mjs";
@@ -46,7 +46,7 @@ export function makeHandler({ storeFor, cache, rules, now, log, slots = {} }) {
     if (!calls.methods.includes(request.method)) return failReply(env, "method");
 
     try {
-      return await modules[slot](request, env, { store: storeFor(env), cache, rules, now, log, ctx });
+      return await modules[slot](request, env, { store: storeFor(env), cache, rules, now, log, ctx, env, request });
     } catch (error) {
       log({ route: pathname, code: "store", error });
       return failReply(env, "store");
