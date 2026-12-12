@@ -214,7 +214,7 @@ async function showOutbox() {
 
 function showLive() {
   const el = $("#adm-live");
-  if (el) el.innerHTML = liveHtml({ rows: ctx.rows, today: ctx.today, region: ctx.region, me: me() });
+  if (el) el.innerHTML = liveHtml({ rows: ctx.rows, today: ctx.today, region: ctx.region, me: me(), now: Date.now() });
 }
 
 function showDevice() {
@@ -264,7 +264,7 @@ async function loadNotes() {
   try {
     const res = await api("GET", `notes?since=${Date.now() - 30 * 86_400_000}`);
     const out = await res.json();
-    el.innerHTML = notesListHtml(out.notes ?? [], { me: me(), timeZone: ctx.config.timeZone, names });
+    el.innerHTML = notesListHtml(out.notes ?? [], { me: me(), timeZone: ctx.config.timeZone, names, now: Date.now() });
   } catch {
     status("Could not load the notes. Check the signal.");
   }

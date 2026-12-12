@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
-  bearer, can, keyHash, newId, newKey, validateNewKey, validName, validCapabilities, validScope, validExpires,
+  bearer, can, holdsNow, keyHash, newId, newKey, validateNewKey, validName, validCapabilities, validScope, validExpires,
   CAPABILITIES, KEY_PATTERN, LABELS, PRESETS,
 } from "../lib/admin.mjs";
 import { KINDS, validateNote, noteSummary, photoOk, PHOTO_EDGE, PHOTO_MAX_BYTES } from "../lib/admin-notes.mjs";
@@ -281,14 +281,14 @@ test("admin screen: today's parades first, names escaped, fields from the kind",
   const waiting = outboxHtml([{ note: { kind: "general", text: "<b>hi</b>", at: NOW, lat: null, parade: null }, photo: {} }], { live: true, timeZone: "America/Chicago" });
   assert.match(waiting, /&lt;b&gt;hi.*with a photo.*no position/s);
   const sent = { id: "a".repeat(32), kind: "lot", fields: { state: "full" }, text: "", parade: "os-night", at: NOW, lat: 30.4, lon: -88.8, photo: true, status: "open", by: "helper" };
-  const list = notesListHtml([sent], { me: ME(), timeZone: "America/Chicago", names: { "os-night": "Night" } });
+  const list = notesListHtml([sent], { me: ME(), now: NOW, timeZone: "America/Chicago", names: { "os-night": "Night" } });
   assert.match(list, /openstreetmap\.org/);
   assert.match(list, /data-status="used"/);
-  assert.doesNotMatch(notesListHtml([sent], { me: ME({ capabilities: ["notes:read"] }), timeZone: "America/Chicago" }), /data-status=/, "reading alone cannot mark a note");
+  assert.doesNotMatch(notesListHtml([sent], { me: ME({ capabilities: ["notes:read"] }), now: NOW, timeZone: "America/Chicago" }), /data-status=/, "reading alone cannot mark a note");
 });
 
 test("live section: today's parades in the region, then the status, hold and clear controls", () => {
-  const html = liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, me: ME() });
+  const html = liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, now: NOW, me: ME() });
   assert.match(html, /<option value="os-night@2027-01-02">Night &lt;Parade&gt;, Ocean Springs<\/option>/);
   assert.match(html, /<option value="plain@2027-01-02">Plain Parade, Gulfport<\/option>/, "no recorded key: the series id and date");
   assert.doesNotMatch(html, /later@|moved-one@/, "not today, or not this region");
@@ -296,21 +296,43 @@ test("live section: today's parades in the region, then the status, hold and cle
   for (const s of ["rolled", "delayed", "cancelled", "moved", "postponed", "ended"]) assert.match(html, new RegExp(`<option value="${s}"`), s);
   assert.match(html, /name="note"/);
   assert.match(html, /<div id="adm-lnew" hidden>[^]*name="newDate"[^]*<\/div>/, "the new date waits behind moved");
-  assert.match(liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, me: ME(), state: "moved" }), /<div id="adm-lnew">/);
+  assert.match(liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, now: NOW, me: ME(), state: "moved" }), /<div id="adm-lnew">/);
   assert.match(html, /name="sourceName"[^>]*required/);
   assert.match(html, /name="sourceUrl"/);
   for (const words of ["Post status", "Clear status", "Pause live reports", "Resume", "Clear this parade's readings"]) assert.match(html, new RegExp(words), words);
   assert.match(html, /name="hours"/);
   for (const k of ["sighting", "parking", "all"]) assert.match(html, new RegExp(`<option value="${k}"`), k);
   assert.match(html, /name="everything"/, "an unscoped key may pause every parade");
-  assert.doesNotMatch(liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, me: ME({ scope: { regions: ["ms-coast"] } }) }), /name="everything"/);
-  const statusOnly = liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, me: ME({ capabilities: ["live:status"] }) });
+  assert.doesNotMatch(liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, now: NOW, me: ME({ scope: { regions: ["ms-coast"] } }) }), /name="everything"/);
+  const statusOnly = liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, now: NOW, me: ME({ capabilities: ["live:status"] }) });
   assert.match(statusOnly, /Post status/);
   assert.doesNotMatch(statusOnly, /Pause live reports|Clear this parade/);
-  const hideOnly = liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, me: ME({ capabilities: ["live:hide"] }) });
+  const hideOnly = liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, now: NOW, me: ME({ capabilities: ["live:hide"] }) });
   assert.match(hideOnly, /Pause live reports/);
   assert.doesNotMatch(hideOnly, /Post status|Clear status/);
-  assert.match(liveHtml({ rows: [], today: "2027-01-02", region: COAST, me: ME() }), /No parades today in Coast/);
+  assert.match(liveHtml({ rows: [], today: "2027-01-02", region: COAST, now: NOW, me: ME() }), /No parades today in Coast/);
+});
+
+test("holdsNow: the expiry and capability rule alone, scope aside", () => {
+  assert.equal(holdsNow(ME(), "live:status", NOW), true);
+  assert.equal(holdsNow(ME({ scope: { regions: ["ms-coast"] } }), "live:status", NOW), true, "scope is the backend's to judge");
+  assert.equal(holdsNow(ME({ expires: NOW }), "live:status", NOW), false, "expired at the instant");
+  assert.equal(holdsNow(ME({ expires: null }), "live:status", NOW), false);
+  assert.equal(holdsNow(ME({ revoked: NOW - 1 }), "live:status", NOW), false);
+  assert.equal(holdsNow(ME({ capabilities: ["notes:read"] }), "live:status", NOW), false);
+  assert.equal(holdsNow(ME(), "not:a-capability", NOW), false);
+  assert.equal(holdsNow(null, "live:status", NOW), false);
+  assert.equal(holdsNow([], "live:status", NOW), false);
+});
+
+test("an expired or revoked key sees no controls in the views", () => {
+  const sent = { id: "a".repeat(32), kind: "lot", fields: { state: "full" }, text: "", parade: "os-night", at: NOW, lat: null, lon: null, photo: false, status: "open", by: "helper" };
+  const late = { me: ME({ expires: NOW - 1 }), now: NOW, timeZone: "America/Chicago" };
+  assert.doesNotMatch(notesListHtml([sent], late), /data-status=/, "expired: no update buttons");
+  assert.doesNotMatch(notesListHtml([sent], { ...late, me: ME({ revoked: NOW - 1, expires: NOW + DAY_MS }) }), /data-status=/, "revoked");
+  const live = liveHtml({ rows: ROWS, today: "2027-01-02", region: COAST, me: late.me, now: NOW });
+  assert.doesNotMatch(live, /Post status|Pause live reports/);
+  assert.deepEqual(headings(screen(ME({ revoked: NOW - 1, expires: NOW + DAY_MS }))), ["Today's counts"], "revoked: no sections");
 });
 
 test("reports section: newest first, each with parade, kind, words, link and time; deleted on Done", () => {

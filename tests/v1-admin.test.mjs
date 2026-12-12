@@ -215,6 +215,14 @@ test("notes: a scoped writer gets none for the status or photo of its own note o
   assert.deepEqual(await errorOf(await r.call("PATCH", `/v1/admin/notes/${nola.id}`, { key: writer.key, body: { status: "used" } })), [404, "none"], "status");
   assert.deepEqual(await errorOf(await r.call("DELETE", `/v1/admin/notes/${nola.id}/photo`, { key: writer.key })), [404, "none"], "photo");
   assert.notEqual(await r.store.photo(nola.id), null, "the photo stays");
+  const own = note({ parade: "os-night", region: "ms-coast" });
+  await r.store.addNotes([own], writer.id, NOW);
+  await r.store.putPhoto(own.id, "image/jpeg", JPEG);
+  assert.equal((await r.call("PATCH", `/v1/admin/notes/${own.id}`, { key: writer.key, body: { status: "used" } })).status, 200, "inside the scope the same calls work");
+  assert.equal((await r.call("DELETE", `/v1/admin/notes/${own.id}/photo`, { key: writer.key })).status, 200);
+  assert.equal(await r.store.photo(own.id), null, "its photo is cleared");
+  const mine = await answer(await r.call("GET", "/v1/admin/notes", { key: writer.key }));
+  assert.equal(mine.notes.find((n) => n.id === own.id)?.status, "used", "its status changed");
 });
 
 test("photos: put, get and delete; the delete clears the note's photo", async () => {
