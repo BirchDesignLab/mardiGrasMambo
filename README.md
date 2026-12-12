@@ -7,6 +7,7 @@ Parades get moved and rained out, so every parade links its own source: check it
 [![CI](https://github.com/BirchDesignLab/mardiGrasMambo/actions/workflows/ci.yml/badge.svg)](https://github.com/BirchDesignLab/mardiGrasMambo/actions/workflows/ci.yml)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-2ea44f)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-2ea44f)](LICENSE)
+[![On GitHub's Eye View](https://img.shields.io/badge/on-GitHub's_Eye_View-39d0ff)](https://johnnythetank.github.io/githubs-eye-view/#layers=mardi-gras-parades)
 
 <p align="center">
   <img src=".github/readme/list.png" width="24%" alt="The top of the list: the days to the next parade, then that parade with its date, usual time, town and Expected label">
