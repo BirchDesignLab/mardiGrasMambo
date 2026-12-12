@@ -700,8 +700,9 @@ test("watch file: good notes pass, an empty file passes, and no file is fine", (
 
 test("watch file: an unknown key, an unknown source, an http address, a bad date or unknown words is a problem", () => {
   const each = [
-    [watchNote({ key: "p1@2027-02-07" }), "unknown occurrence"],
-    [watchNote({ key: "nobody@2027-02-06" }), "unknown occurrence"],
+    [watchNote({ key: "nobody@2027-02-06" }), "unknown series"],
+    [watchNote({ key: "p1@2027-02-30" }), "key must be"],
+    [watchNote({ key: "p1" }), "key must be"],
     [watchNote({ source: "nowhere" }), "unknown source"],
     [watchNote({ url: "http://example.org/" }), "https://"],
     [watchNote({ changed: "2027-02-30" }), "changed"],
@@ -712,6 +713,10 @@ test("watch file: an unknown key, an unknown source, an http address, a bad date
     const found = watchProblems(watchFile([note]));
     assert.ok(found.some((p) => p.problem.includes(expected)), `expected "${expected}" for ${JSON.stringify(note)}, got ${JSON.stringify(found)}`);
   }
+});
+
+test("watch file: a note on a date the data no longer holds passes, so moving a run never fails on the bot's file", () => {
+  assert.deepEqual(watchProblems(watchFile([watchNote({ key: "p1@2027-02-13" })])), []);
 });
 
 test("watch file: the shape is checked", () => {

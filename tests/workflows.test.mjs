@@ -215,3 +215,13 @@ test("source-watch.yml: runs daily, writes only from its job, pins every action,
   assert.match(job, /node scripts\/watch-sources\.mjs --daily --github/);
   assert.deepEqual(text.match(/git add .*/g), ["git add data/watch.json"]);
 });
+
+test("source-watch.yml: builds on the notes waiting in the open pull request, not only main's", () => {
+  const text = readFileSync(new URL("../.github/workflows/source-watch.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const job = text.slice(text.indexOf("\njobs:\n"));
+  const read = job.indexOf("git show FETCH_HEAD:data/watch.json");
+  assert.ok(read > 0, "reads data/watch.json from the fetched bot branch");
+  assert.match(job.slice(0, read), /git fetch [^\n]*origin bot\/source-watch/);
+  assert.match(job, /node scripts\/watch-sources\.mjs --daily --github [^\n]*--notes "\$RUNNER_TEMP\/source-watch-pending\.json"/);
+  assert.ok(read < job.indexOf("node scripts/watch-sources.mjs"), "the pending notes are read before the run");
+});

@@ -16,6 +16,7 @@ import {
   formatTime,
   watchNotes,
   watchBody,
+  baseNotes,
 } from "../lib/source-watch.mjs";
 
 const realData = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
@@ -349,6 +350,30 @@ test("watchNotes: a kept note whose page has not changed again keeps its date; a
   const old = { key: "neptune@2027-02-06", source: "near", url: "https://example.org/near", changed: "2027-01-28", words: "cancel" };
   assert.deepEqual(watch({ notes: [old] }), [old]);
   assert.deepEqual(watch({ altered: ["near"], notes: [old] }), [{ ...old, changed: W_TODAY, words: "changed" }]);
+});
+
+test("baseNotes: the open pull request's notes win over main's; without one, main's", () => {
+  const pending = { key: "neptune@2027-02-06", source: "near", url: "https://example.org/near", changed: "2027-01-28", words: "changed" };
+  const main = { version: 1, generated: null, notes: [] };
+  assert.deepEqual(baseNotes(main, { version: 1, generated: "2027-01-28T13:20:00.000Z", notes: [pending] }), [pending]);
+  assert.deepEqual(baseNotes(main, null), []);
+  assert.deepEqual(baseNotes(main, { notes: "broken" }), []);
+});
+
+test("watchNotes: a note waiting in the unmerged pull request survives a day its page did not change, when another page did", () => {
+  const two = { ...watchData, events: [
+    ...watchData.events,
+    series("other", "Other Parade", { seasons: { 2027: { runs: [written("2027-02-03", "18:00", ["nobody"])] } } }),
+  ] };
+  const pending = { key: "neptune@2027-02-06", source: "near", url: "https://example.org/near", changed: "2027-01-28", words: "changed" };
+  const pages = watchPages();
+  const snapshot = buildRun(two, "2027", pages, null).snapshot;
+  snapshot.sources.nobody = { ...snapshot.sources.nobody, hash: "0" };
+  const run = buildRun(two, "2027", pages, snapshot);
+  const main = { version: 1, generated: null, notes: [] };
+  const open = { version: 1, generated: "2027-01-28T13:20:00.000Z", notes: [pending] };
+  const notes = watchNotes({ snapshot, run, events: two.events, today: W_TODAY, pages, notes: baseNotes(main, open) });
+  assert.deepEqual(notes.map((n) => `${n.key} ${n.source} ${n.changed}`), [`neptune@2027-02-06 near 2027-01-28`, `other@2027-02-03 nobody ${W_TODAY}`]);
 });
 
 test("watchNotes: a note for a date already past is dropped", () => {

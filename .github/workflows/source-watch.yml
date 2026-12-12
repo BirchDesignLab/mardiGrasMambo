@@ -37,11 +37,22 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      # The issue's reading moves on daily, so notes not yet merged live only on the open pull request's branch.
+      - name: Read the notes waiting in the open pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          number=$(gh pr list --head bot/source-watch --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            git fetch --no-tags --depth=1 origin bot/source-watch
+            git show FETCH_HEAD:data/watch.json > "$RUNNER_TEMP/source-watch-pending.json"
+          fi
       - name: Read the pages, update the issue and the notes
         id: run
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/watch-sources.mjs --daily --github --body "$RUNNER_TEMP/source-watch-body.md"
+        run: node scripts/watch-sources.mjs --daily --github --body "$RUNNER_TEMP/source-watch-body.md" --notes "$RUNNER_TEMP/source-watch-pending.json"
       - name: Push the branch and open or update the pull request
         if: steps.run.outputs.changed == 'true'
         env:
