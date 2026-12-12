@@ -108,7 +108,7 @@ Every file the table marks as hand-edited or script-written, from `data/edition.
 | `tagline` | One line, shown on the page and in its description. |
 | `origin` | The page's public address, `https://` with no path. Share links, calendar files, the window sign's code and route cards use it. The go-live check (`scripts/check-dist.mjs`) fails while it is `null`. |
 | `live` | The backend's address (sightings and parking reports), `https://` with no path. `null` hides the send buttons and sends and fetches nothing; your own sightings and text links still work. |
-| `corrections` | Kept as `null`; nothing reads it. Corrections go to the backend at `live` (`POST /v1/report`), and the "Something wrong?" form shows while the `reports` flag is on and `live` is set. |
+| `corrections` | Kept as `null`; nothing reads it. Corrections go to the backend at `live` (`POST /v1/report`), and the "Something wrong?" form shows whenever `live` is set. |
 | `turnstileSiteKey` | The bot check's site key, or `null` for no bot check. |
 | `timeZone` | An IANA zone name. Calendar files need its rules in `lib/ics.mjs`; the sun side assumes US Central time (see [how-it-works.md](how-it-works.md#use-it-for-another-region)). |
 | `storagePrefix` | What the page's saved settings are named after: lowercase letters, digits and dashes, ending in a dash. |

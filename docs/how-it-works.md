@@ -137,7 +137,7 @@ All of these are estimates and the page labels them that way.
 
 ## The report path
 
-The "Something wrong?" form and the backend both read the `report` call in `lib/wire.mjs` and the rules in `lib/report.mjs`, so what the form sends and what the backend accepts cannot drift apart. The form shows while the `reports` flag is on and a backend is set. A report that cannot be sent (no signal, or the service is busy) waits on the phone, up to five, and the page offers to send them later.
+The "Something wrong?" form and the backend both read the `report` call in `lib/wire.mjs` and the rules in `lib/report.mjs`, so what the form sends and what the backend accepts cannot drift apart. The form shows whenever a backend is set. A report that cannot be sent (no signal, or the service is busy) waits on the phone, up to five, and the page offers to send them later.
 
 The backend (`POST /v1/report`) refuses other origins and oversized bodies, drops reports that filled a hidden trap field, limits each sender to 3 reports a minute, caps the day's total at 50, and stores each report in its database. A person reads them on the admin screen's Reports section, newest first, and presses Done once a report is handled, which deletes it; one never read is deleted after 90 days. Real reports go into the data by pull request. Details: [worker/README.md](../worker/README.md).
 

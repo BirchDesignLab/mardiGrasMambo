@@ -45,21 +45,19 @@ test("the policy allows the inline import map by hash, and no unsafe script", ()
   assert.doesNotMatch(directive(p, "script-src"), /unsafe/);
 });
 
-test("the form's check is allowed only when a site key is set and the reports flag is on", () => {
-  const on = csp({ ...site, turnstileSiteKey: "k" }, { reports: true });
+test("the form's check is allowed only when a site key is set", () => {
+  const on = csp({ ...site, turnstileSiteKey: "k" });
   assert.match(directive(on, "script-src"), /https:\/\/challenges\.cloudflare\.com/);
   assert.equal(directive(on, "frame-src"), "frame-src https://challenges.cloudflare.com");
-  for (const [config, flags] of [[{ turnstileSiteKey: null }, { reports: true }], [{ turnstileSiteKey: "k" }, { reports: false }], [{ turnstileSiteKey: "k" }, {}]]) {
-    assert.doesNotMatch(csp({ ...site, ...config }, flags), /challenges\.cloudflare\.com/);
-  }
+  assert.doesNotMatch(csp({ ...site, turnstileSiteKey: null }), /challenges\.cloudflare\.com/);
 });
 
 test("the hosts the policy lets the page call are the wire's, under its conditions", () => {
-  const policy = csp({ ...site, live: "https://live.example.org", turnstileSiteKey: "k" }, { reports: true });
+  const policy = csp({ ...site, live: "https://live.example.org", turnstileSiteKey: "k" });
   const hosts = [...policy.matchAll(/https:\/\/[a-z.]+/g)].map((m) => m[0]);
   assert.deepEqual([...new Set(hosts)].sort(), ["https://challenges.cloudflare.com", "https://live.example.org"]);
-  assert.deepEqual(outsideHosts({ flags: { reports: true }, botCheck: true }), ["https://challenges.cloudflare.com"]);
-  assert.deepEqual(outsideHosts({ flags: { reports: true }, botCheck: false }), []);
+  assert.deepEqual(outsideHosts({ botCheck: true }), ["https://challenges.cloudflare.com"]);
+  assert.deepEqual(outsideHosts({ botCheck: false }), []);
 });
 
 test("the map's blob worker and data images are allowed", () => {

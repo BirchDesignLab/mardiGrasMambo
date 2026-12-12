@@ -61,7 +61,7 @@ test("CALLS: public calls under /v1 with no key; admin calls under /v1/admin wit
   }
   assert.equal(CALLS.live.path, "/v1/live");
   assert.equal(CALLS.sighting.method, "POST");
-  assert.equal(CALLS.report.flag, "reports");
+  assert.equal(CALLS.report.flag, undefined);
   assert.deepEqual(CALLS["admin.status.set"].capability, ["live:status"]);
   assert.deepEqual(CALLS["admin.counts"].capability, [], "any valid key");
 });
@@ -82,9 +82,8 @@ test("CALLS: the report kinds are the report and submit kind ids", () => {
 test("OUTSIDE: the bot check's host, listed only when a bot check site key is set", () => {
   assert.ok(OUTSIDE.length >= 1);
   for (const o of OUTSIDE) assert.ok(o.origin.startsWith("https://") && o.words, o.origin);
-  assert.deepEqual(outsideHosts({ flags: { reports: true }, botCheck: false }), []);
-  assert.deepEqual(outsideHosts({ flags: { reports: true }, botCheck: true }), ["https://challenges.cloudflare.com"]);
-  assert.deepEqual(outsideHosts({ flags: {}, botCheck: true }), [], "no form, no check");
+  assert.deepEqual(outsideHosts({ botCheck: false }), []);
+  assert.deepEqual(outsideHosts({ botCheck: true }), ["https://challenges.cloudflare.com"]);
 });
 
 test("validate: values come back trimmed and rounded", () => {
@@ -236,11 +235,11 @@ test("ERRORS: every code has an HTTP status; fail builds the reply and its statu
 });
 
 // Each field's words appear once for every public field whose words hold them.
-function wordsCount(flags, botCheck) {
+function wordsCount(botCheck) {
   const expected = new Map();
   const fields = [];
   for (const call of Object.values(CALLS)) {
-    if (call.auth || !call.privacy || (call.flag && !flags[call.flag])) continue;
+    if (call.auth || !call.privacy) continue;
     for (const f of [...Object.values(call.query ?? {}), ...Object.values(call.body ?? {})]) {
       if (f.words && (f.when !== "botCheck" || botCheck)) fields.push(f.words);
     }
@@ -250,33 +249,23 @@ function wordsCount(flags, botCheck) {
 }
 const countIn = (line, w) => line.split(w).length - 1;
 
-test("privacyLine: every public field's words, once per field, with every flag on", () => {
+test("privacyLine: every public field's words, once per field, with and without a bot check", () => {
   for (const botCheck of [false, true]) {
-    const line = privacyLine({ flags: { reports: true }, botCheck });
-    for (const [w, n] of wordsCount({ reports: true }, botCheck)) assert.equal(countIn(line, w), n, `${w} in: ${line}`);
+    const line = privacyLine({ botCheck });
+    for (const [w, n] of wordsCount(botCheck)) assert.equal(countIn(line, w), n, `${w} in: ${line}`);
   }
 });
 
 test("privacyLine: lists read a, b and c, with a comma after and when the last item has its own", () => {
-  const line = privacyLine({ flags: { reports: true }, botCheck: false });
+  const line = privacyLine({ botCheck: false });
   assert.ok(line.includes("how far along the route you are and, if it waited for signal, how long ago you saw it;"), line);
   assert.ok(line.includes("a spot rounded to about 100 metres and full or spaces."), line);
   assert.ok(line.includes("Sightings and parking reports are deleted within about a day, corrections once they are read, or after 90 days."), line);
 });
 
-test("privacyLine: with the reports flag off, no correction clause", () => {
-  const line = privacyLine({ flags: { reports: false }, botCheck: true });
-  for (const [w, n] of wordsCount({}, false)) assert.equal(countIn(line, w), n, w);
-  assert.ok(!/correction/i.test(line), line);
-  assert.ok(!line.includes("your words") && !line.includes("the kind of mistake"), line);
-  assert.ok(!line.includes(RETAIN_WORDS.reports), line);
-  assert.ok(line.includes(RETAIN_WORDS.readings), line);
-  assert.equal(privacyLine({ flags: {}, botCheck: false }), line, "botCheck changes nothing without the form");
-});
-
 test("privacyLine: the token and the bot check's host only with a bot check", () => {
-  const without = privacyLine({ flags: { reports: true }, botCheck: false });
-  const withCheck = privacyLine({ flags: { reports: true }, botCheck: true });
+  const without = privacyLine({ botCheck: false });
+  const withCheck = privacyLine({ botCheck: true });
   const token = CALLS.report.body.token.words;
   assert.ok(!without.includes(token), without);
   assert.ok(withCheck.includes(token), withCheck);
@@ -287,15 +276,13 @@ test("privacyLine: the token and the bot check's host only with a bot check", ()
 });
 
 test("privacyLine: the fixed parts, no em dash and no Not official", () => {
-  for (const flags of [{ reports: true }, {}]) {
-    for (const botCheck of [false, true]) {
-      const line = privacyLine({ flags, botCheck });
-      assert.ok(line.startsWith("Your position never leaves your phone unless you tap"), line);
-      assert.ok(line.includes("None of these carries your name."), line);
-      assert.ok(line.includes("the backend notes the error without your address or anything you sent"), line);
-      assert.ok(!line.includes(String.fromCharCode(0x2014)) && !/not official/i.test(line), line);
-      assert.ok(!line.includes("  ") && !/\s[.,;]/.test(line), line);
-    }
+  for (const botCheck of [false, true]) {
+    const line = privacyLine({ botCheck });
+    assert.ok(line.startsWith("Your position never leaves your phone unless you tap"), line);
+    assert.ok(line.includes("None of these carries your name."), line);
+    assert.ok(line.includes("the backend notes the error without your address or anything you sent"), line);
+    assert.ok(!line.includes(String.fromCharCode(0x2014)) && !/not official/i.test(line), line);
+    assert.ok(!line.includes("  ") && !/\s[.,;]/.test(line), line);
   }
   assert.equal(RETAIN_WORDS.readings, "within about a day");
 });
