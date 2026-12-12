@@ -410,3 +410,8 @@ test("watchBody: each note with its parade, date and source link; never that a p
   assert.ok(!body.includes(EM_DASH));
   assert.match(watchBody([], { data: watchData, today: W_TODAY }), /No parade in the next 14 days has a source page that changed/);
 });
+
+test("watchBody: brackets in an address do not break the link", () => {
+  const notes = [{ key: "neptune@2027-02-06", source: "near", url: "https://example.org/a_(b)", changed: W_TODAY, words: "changed" }];
+  assert.match(watchBody(notes, { data: watchData, today: W_TODAY }), /\]\(https:\/\/example\.org\/a_%28b%29\) changed/);
+});

@@ -114,9 +114,10 @@ function noteChoice({ id, via }) {
   state.via = via;
 }
 
-// Each row carries its source watcher's notes, by occurrence key.
+// Each row carries its source watcher's notes, by occurrence key. Out of season nothing prunes the
+// file, so a note for a day already past is dropped here.
 const withWatch = (rows) => rows.map((r) => {
-  const notes = state.watch.filter((n) => n.key === r.key);
+  const notes = state.watch.filter((n) => n.key === r.key && n.key.slice(n.key.lastIndexOf("@") + 1) >= state.today);
   return notes.length ? { ...r, watch: notes } : r;
 });
 // The rows as shown: with today's same-day statuses added when the flag is on (lib/status.mjs).
