@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { markerText, ageText, sightingLabel, sightingText, pointAlong, snapSighting, acceptLink, keepSighting, freshSightings, smsText, SIGHT_MAX_OFF, SIGHT_WINDOW_MIN } from "../lib/sightings.mjs";
+import { acceptLink, keepSighting, freshSightings, SIGHT_WINDOW_MIN } from "../lib/sightings.mjs";
+import { markerText, ageText, sightingLabel, sightingText, smsText } from "../lib/live-words.mjs";
+import { pointAlong, snapSighting, SIGHT_MAX_OFF } from "../lib/route-geometry.mjs";
 import { seenHash, parseHash } from "../lib/links.mjs";
 import { sightingsView } from "../lib/live-views.mjs";
 
@@ -148,7 +150,7 @@ test("markerText: letter and short age", () => {
 test("browser wiring: the module ships, the page asks for sightings, the map takes markers", async () => {
   const { readFileSync } = await import("node:fs");
   const { BROWSER_LIBS } = await import("../lib/build-site.mjs");
-  assert.ok(BROWSER_LIBS.includes("sightings.mjs"));
+  for (const name of ["sightings.mjs", "live-words.mjs", "live-fetch.mjs", "live-outbox.mjs", "live-poll.mjs", "route-geometry.mjs"]) assert.ok(BROWSER_LIBS.includes(name), name);
   const map = readFileSync(new URL("../site/map.mjs", import.meta.url), "utf8");
   assert.match(map, /setSightings/);
   const css = readFileSync(new URL("../site/app.css", import.meta.url), "utf8");
@@ -157,7 +159,7 @@ test("browser wiring: the module ships, the page asks for sightings, the map tak
 });
 
 import { sightingsList } from "../lib/live-views.mjs";
-import { CROWD_WORDS } from "../lib/sightings.mjs";
+import { CROWD_WORDS } from "../lib/live-words.mjs";
 
 test("sightingsList: a crowd line has no separate label; a note shows with or without items", () => {
   const crowd = { kind: "front", label: "", text: "3 people saw the front about 0.8 miles along, 6 minutes ago." };
@@ -179,7 +181,9 @@ test("a hidden page does not ask the backend", async () => {
 });
 
 test("withoutYours: your own sent sighting is taken out of the crowd's count", async () => {
-  const { withoutYours, sightingLabel, liveBase } = await import("../lib/sightings.mjs");
+  const { withoutYours } = await import("../lib/sightings.mjs");
+  const { sightingLabel } = await import("../lib/live-words.mjs");
+  const { liveBase } = await import("../lib/live-fetch.mjs");
   const at = Date.UTC(2027, 1, 9, 19, 0);
   const crowd = [{ kind: "front", miles: 0.8, at, from: "crowd", count: 3 }, { kind: "end", miles: 0.2, at, from: "crowd", count: 1 }];
   const own = [{ kind: "front", miles: 0.85, at: at - 60000, from: "you", sent: true }, { kind: "end", miles: 0.2, at, from: "you", sent: true }];
@@ -231,10 +235,16 @@ test("sightingsView: an old reading shows under Last report on the first draw to
 
 // ---- version 1: one live read, its sentences, the outbox ----
 import { readdirSync, readFileSync as readText } from "node:fs";
-import { withoutYours, readingLines, routeIsAmbiguous, fetchLive, readLive, postSighting, keepOutbox, flushOutbox, LIVE_WORDS, TRUSTED_WORDS, TRUSTED_DEFAULT } from "../lib/sightings.mjs";
+import { withoutYours } from "../lib/sightings.mjs";
+import { readingLines, LIVE_WORDS, TRUSTED_WORDS, TRUSTED_DEFAULT } from "../lib/live-words.mjs";
+import { fetchLive, readLive } from "../lib/live-fetch.mjs";
+import { postSighting, keepOutbox, flushOutbox } from "../lib/live-outbox.mjs";
+import { routeIsAmbiguous } from "../lib/route-geometry.mjs";
 import { pack } from "../lib/wire.mjs";
 import { POOL_MILES, POOL_MS } from "../lib/live.mjs";
 
+// Every module the old lib/sightings.mjs became, so a text guard over it still covers all of it.
+const SIGHTING_LIBS = ["../lib/sightings.mjs", "../lib/live-words.mjs", "../lib/live-fetch.mjs", "../lib/live-outbox.mjs", "../lib/live-poll.mjs", "../lib/route-geometry.mjs"];
 const LIVE = "https://live.example.test";
 const O = "p1@2027-01-01";
 const sec = (m) => m * 60;
@@ -295,7 +305,7 @@ test("withoutYours pools as the backend does: POOL_MILES and POOL_MS", () => {
   assert.equal(withoutYours(crowd, near(POOL_MILES - 0.01, POOL_MS - 60000))[0].count, 2);
   assert.equal(withoutYours(crowd, near(POOL_MILES + 0.01, 0))[0].count, 3);
   assert.equal(withoutYours(crowd, near(0, POOL_MS + 60000))[0].count, 3);
-  assert.ok(!/CLUSTER_/.test(readText(new URL("../lib/sightings.mjs", import.meta.url), "utf8")));
+  for (const f of SIGHTING_LIBS) assert.ok(!/CLUSTER_/.test(readText(new URL(f, import.meta.url), "utf8")), f);
 });
 
 test("the state words, exactly", () => {
@@ -392,7 +402,7 @@ test("postSighting: the public call only, built by the wire; a server answer and
 });
 
 test("the public page never calls the admin sighting route, even with an admin key saved on the phone", async () => {
-  for (const f of ["../site/live.mjs", "../lib/sightings.mjs", "../lib/parking-reports.mjs", "../lib/live-views.mjs"]) {
+  for (const f of ["../site/live.mjs", ...SIGHTING_LIBS, "../lib/parking-reports.mjs", "../lib/live-views.mjs"]) {
     const src = readText(new URL(f, import.meta.url), "utf8");
     assert.ok(!/admin|authorization|bearer/i.test(src), f);
   }

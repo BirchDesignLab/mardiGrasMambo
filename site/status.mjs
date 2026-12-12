@@ -1,6 +1,6 @@
 // Asks the backend what it says about today's runs. The page code that places the answer is in app.mjs.
 import { readStatusReply } from "./lib/status.mjs";
-import { callLive, liveBase } from "./lib/sightings.mjs";
+import { callLive, liveBase } from "./lib/live-fetch.mjs";
 import { pack } from "./lib/wire.mjs";
 
 const LIMIT_MS = 8000;

@@ -25,7 +25,7 @@ test("every parade page starts the live part, routed or not: the status banner's
 });
 
 test("the live part says its words through the shared constants, never a copy of them", async () => {
-  const { CROWD_WORDS, LIVE_WORDS } = await import("../lib/sightings.mjs");
+  const { CROWD_WORDS, LIVE_WORDS } = await import("../lib/live-words.mjs");
   const { PARK_WORDS } = await import("../lib/parking-reports.mjs");
   const code = stripCommentLines(site("live.mjs"));
   for (const w of [...Object.values(CROWD_WORDS), ...Object.values(LIVE_WORDS), ...Object.values(PARK_WORDS)]) assert.ok(!code.includes(w), w);
