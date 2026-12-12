@@ -54,10 +54,10 @@ test("compassWord: eight points, wrapping", () => {
   assert.equal(compassWord(-90), "west");
 });
 
-test("distanceText: feet under a tenth of a mile, then miles", () => {
+test("distanceText: feet up to 1,000 feet, then miles", () => {
   assert.equal(distanceText(1), "about 10 feet");
-  assert.equal(distanceText(100), "about 330 feet");
-  assert.equal(distanceText(160), "about 520 feet");
+  assert.equal(distanceText(100), "about 350 feet");
+  assert.equal(distanceText(160), "about 500 feet");
   assert.equal(distanceText(500), "about 0.3 miles");
   assert.equal(distanceText(1609.344), "about 1 mile");
 });
@@ -81,7 +81,7 @@ test("parkedView: with a spot and a position, distance and direction in words", 
   const spot = { lat: a.lat + 0.005, lon: a.lon, at: null };
   const html = parkedView({ spot, savedText: "at Sat 6:00 PM", here: { ...a, accuracy: 8 } });
   assert.ok(html.includes("Spot saved at Sat 6:00 PM."));
-  assert.ok(html.includes("About 0.3 miles north, in a straight line."));
+  assert.ok(html.includes("About 0.35 miles north, in a straight line."));
   assert.ok(html.includes("good to within about 30 feet"));
   assert.ok(html.includes("park-clear"));
   assert.ok(!html.includes("parked-arrow"));
