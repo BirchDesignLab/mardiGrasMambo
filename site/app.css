@@ -258,6 +258,12 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 .foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 800; font-size: var(--fs-2); }
 
 /* The region picker: one card per place. */
+.region-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-height: 44px; padding: var(--s1) max(var(--s4), calc((100% - var(--col)) / 2)); background: var(--paper-2); border-bottom: 1px solid var(--rule-soft); color: var(--ink); text-decoration: none; }
+.region-bar[hidden] { display: none; }
+.region-bar strong { font-weight: 800; }
+.region-bar .change { margin-left: auto; font-weight: 800; text-decoration: underline; text-decoration-color: var(--line); }
+.region-keep { margin: var(--s2) 0 0; }
+.region-list .actions { margin-top: var(--s2); }
 .region-list { list-style: none; margin: var(--s5) 0; padding: 0; display: grid; gap: var(--s4); }
 .region-pick { display: grid; gap: var(--s1); min-height: 44px; padding: var(--s3) var(--s4); background: var(--paper); color: var(--ink); border: var(--bar) solid var(--ink); border-radius: var(--r); box-shadow: var(--hard); text-decoration: none; }
 .region-pick strong { font: 900 1.5rem/1.05 var(--slab); }

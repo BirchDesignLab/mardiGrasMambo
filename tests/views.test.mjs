@@ -287,7 +287,7 @@ const NOLA = { id: "la-nola", slug: "nola", name: "New Orleans area", shortName:
 
 test("linkRegionLine: a place reached by a link, with a way to keep it and a way home", () => {
   const h = linkRegionLine({ region: NOLA, home: COAST });
-  assert.match(h, /<p>Viewing New Orleans\.<\/p>/);
+  assert.match(h, /<p>Showing New Orleans\.<\/p>/);
   assert.match(h, /<button[^>]*data-action="keep-region"[^>]*data-region="la-nola"[^>]*>Keep it on this phone<\/button>/);
   assert.match(h, /<a href="#\/r\/coast">Back to the Coast<\/a>/);
   const none = linkRegionLine({ region: NOLA, home: null });
@@ -310,9 +310,9 @@ test("listView: the stale line is one note above the rows, and absent without it
 test("listView: the link-reached line sits under the band", () => {
   const line = linkRegionLine({ region: NOLA, home: COAST });
   const l = listView({ rows: [], cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: {}, regionLine: line });
-  assert.ok(l.indexOf("Viewing New Orleans.") > l.indexOf("</h1>"));
-  assert.ok(l.indexOf("Viewing New Orleans.") < l.indexOf("list-tools"));
-  assert.doesNotMatch(listView({ rows: [], cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: {} }), /Viewing/);
+  assert.ok(l.indexOf("Showing New Orleans.") > l.indexOf("</h1>"));
+  assert.ok(l.indexOf("Showing New Orleans.") < l.indexOf("list-tools"));
+  assert.doesNotMatch(listView({ rows: [], cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: {} }), /Showing/);
 });
 
 test("regionFailedView: a place this phone has not saved, with no signal", () => {
