@@ -363,6 +363,7 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 .map-park { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #111; }
 .map-park-full { background: #c62828; }
 .map-park-spaces { background: #2e7d32; }
+.map-car { padding: 2px 7px; border-radius: var(--r); border: 2px solid #fff; background: #b3261e; color: #fff; font: 800 12px/1.3 var(--sans); box-shadow: 0 0 0 1px #111; }
 .map-dot-spot { border-radius: 3px; } /* a square: the map library owns this element's transform */
 .park-live .actions button { min-height: 44px; }
 .park-list li, .sight-list li { margin: 0; padding: var(--s3) 0; }

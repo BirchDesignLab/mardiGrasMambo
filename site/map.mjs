@@ -87,8 +87,91 @@ function lotImage(dark) {
   return g.getImageData(0, 0, size, size);
 }
 
+function carMark(label) {
+  const el = dot("map-car", label);
+  el.textContent = "Car";
+  return el;
+}
+
+// A circle of `meters` around a point, as a polygon the map can fill (the accuracy ring).
+function ringAround(lon, lat, meters) {
+  const dLat = meters / 111320;
+  const dLon = dLat / Math.max(0.01, Math.cos((lat * Math.PI) / 180));
+  const ring = Array.from({ length: 49 }, (_, i) => [lon + dLon * Math.cos((i / 48) * 2 * Math.PI), lat + dLat * Math.sin((i / 48) * 2 * Math.PI)]);
+  return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } };
+}
+
+// The map on the Where I parked page: the pack that holds the car, the car, the person and a ring for
+// how sure the phone is. bounds is the pack's cut [west, south, east, north]. onPin(lat, lon) is a tap.
+// Resolves to { update, centerMe, centerCar, resize, destroy }. Nothing here asks for the position.
+export async function showParkedMap(container, { group, mapPath, bounds, spot, here: first, onPin }) {
+  shared ??= await loadShared().catch((e) => { shared = null; throw e; });
+  const tiles = await loadPack(group, mapPath);
+  const { maplibre } = shared;
+  const chosen = document.documentElement.getAttribute("data-theme");
+  const dark = chosen ? chosen === "dark" : window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
+  const box = [[bounds[0], bounds[1]], [bounds[2], bounds[3]]];
+  const style = mapStyle({
+    baseLayers: await baseLayers(dark),
+    glyphs: `${here("vendor/fonts/")}{fontstack}/{range}.pbf`,
+    tilesUrl: `pmtiles://${tiles}`,
+    attribution: CREDIT,
+  });
+  const map = new maplibre.Map({
+    container, style, bounds: box, maxBounds: box, minZoom: 11, maxZoom: 18,
+    ...(spot && inBounds(box, spot.lon, spot.lat) ? { center: [spot.lon, spot.lat], zoom: 16, bounds: undefined } : {}),
+    dragRotate: false, pitchWithRotate: false, attributionControl: { compact: false },
+  });
+  map.touchZoomRotate?.disableRotation?.();
+  map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
+  await new Promise((resolve, reject) => {
+    map.once("load", resolve);
+    map.once("error", (e) => reject(e?.error ?? new Error("map error")));
+  });
+  map.addSource("accuracy", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  map.addLayer({ id: "accuracy-fill", type: "fill", source: "accuracy", paint: { "fill-color": "#1a73e8", "fill-opacity": 0.15 } });
+  map.addLayer({ id: "accuracy-line", type: "line", source: "accuracy", paint: { "line-color": "#1a73e8", "line-width": 1.5 } });
+  map.on("click", (e) => {
+    if (e.originalEvent?.target?.closest?.(".maplibregl-marker")) return;
+    onPin?.(e.lngLat.lat, e.lngLat.lng);
+  });
+
+  let car = null;
+  let me = null;
+  let fitted = false;
+  const inside = (p) => p && inBounds(box, p.lon, p.lat);
+  function update({ spot: s, here: h }) {
+    if (inside(s)) {
+      car ??= new maplibre.Marker({ element: carMark("Your car") }).setLngLat([s.lon, s.lat]).addTo(map);
+      car.setLngLat([s.lon, s.lat]);
+    } else { car?.remove(); car = null; }
+    if (inside(h)) {
+      me ??= new maplibre.Marker({ element: dot("map-dot map-dot-me", "Your position") }).setLngLat([h.lon, h.lat]).addTo(map);
+      me.setLngLat([h.lon, h.lat]);
+      map.getSource("accuracy")?.setData({ type: "FeatureCollection", features: Number.isFinite(h.accuracy) && h.accuracy > 0 ? [ringAround(h.lon, h.lat, h.accuracy)] : [] });
+    } else {
+      me?.remove(); me = null;
+      map.getSource("accuracy")?.setData({ type: "FeatureCollection", features: [] });
+    }
+    // Both in view, once: after that the person is left to pan.
+    if (!fitted && car && me) {
+      fitted = true;
+      const b = new maplibre.LngLatBounds([s.lon, s.lat], [s.lon, s.lat]).extend([h.lon, h.lat]);
+      map.fitBounds(b, { padding: { top: 48, right: 56, bottom: 48, left: 48 }, maxZoom: 17, duration: 0 });
+    }
+  }
+  update({ spot, here: first });
+  return {
+    update,
+    centerMe: () => { if (!me) return false; map.easeTo({ center: me.getLngLat(), zoom: Math.max(map.getZoom(), 16) }); return true; },
+    centerCar: () => { if (!car) return false; map.easeTo({ center: car.getLngLat(), zoom: Math.max(map.getZoom(), 16) }); return true; },
+    resize: () => map.resize(),
+    destroy: () => map.remove(),
+  };
+}
+
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { group, mapPath, feature, spot, sightings, parking, say, noRings, noBoxed, noSit, noLots, closures, noClosures, noWait }) {
+export async function showMap(container, { group, mapPath, feature, spot, car, sightings, parking, say, noRings, noBoxed, noSit, noLots, closures, noClosures, noWait }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const tiles = await loadPack(group, mapPath);
   const { maplibre } = shared;
@@ -187,6 +270,11 @@ export async function showMap(container, { group, mapPath, feature, spot, sighti
   }
   if (spot && inBounds(bounds, spot.lon, spot.lat)) {
     new maplibre.Marker({ element: dot("map-dot map-dot-spot", "The spot someone shared with you") }).setLngLat([spot.lon, spot.lat]).addTo(map);
+  }
+
+  // The person's own saved car, when it falls inside this map.
+  if (car && inBounds(bounds, car.lon, car.lat)) {
+    new maplibre.Marker({ element: carMark("Your car") }).setLngLat([car.lon, car.lat]).addTo(map);
   }
 
   // Sightings of the front and the end, small markers on the line with their age. Redrawn as they age.

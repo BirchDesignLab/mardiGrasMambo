@@ -7,11 +7,13 @@
 //    the first parade like a thumb would and check its page opens with its sources.
 // 3. Tools: tap the light and dark switch, reload, and check the dark page; tick a bingo line
 //    and reload; save a parked spot, fake a walk away with an emulated
-//    position and expect it to point back.
+//    position and expect it to point back; with the map not saved, the page says so and links the picker.
 // 4. No signal: stop the web server outright, reload, and walk the list, a parade page, a day
 //    page, throw bingo, the first-timer card and the About page from what the phone saved. A build
 //    that lists packs saves its region the new way first: pick the Coast on #/regions with a tap,
 //    open a parade that has a map, and wait until the worker's pack-status lists the region.
+//    The parked page then shows the car and the person on the saved map, a tap moves the car pin
+//    (and "Put the pin back" undoes it), and the parade's own map draws the car.
 //
 // Screenshots go to ci-out/ for the workflow to upload. Build first: npm run build
 //   node scripts/ci/phone.mjs            (CHROME=path to pick the browser; REPORT=name files the report as report-<name>.md, default phone)
@@ -44,6 +46,11 @@ const parades = data.events.filter((e) => e.region === coastId);
 // The season's busiest day: the day page has the most to draw there.
 const rowsNow = seasonRows({ events: parades }, currentSeason(parades, new Date().toISOString().slice(0, 10)));
 const perDay = Object.groupBy(rowsNow, (r) => r.date);
+// A parade whose map pack holds the tour's parked car: the parked page can show a map once it is saved.
+const TOUR_CAR = { latitude: 30.396, longitude: -88.8853, accuracy: 8 };
+const holdsCar = ([w, s, e, n]) => TOUR_CAR.longitude >= w && TOUR_CAR.longitude <= e && TOUR_CAR.latitude >= s && TOUR_CAR.latitude <= n;
+const carGroup = (e) => (build.needs?.[e.id] ?? []).map((id) => id.replace(/^map:/, "")).find((g, i) => (build.needs[e.id][i].startsWith("map:")) && build.mapBounds?.[g] && holdsCar(build.mapBounds[g]));
+const carParade = parades.find((e) => carGroup(e));
 const busiestDay = Object.keys(perDay).sort((a, b) => perDay[b].length - perDay[a].length || (a < b ? -1 : 1))[0];
 
 const DEVICES = [
@@ -215,8 +222,8 @@ try {
     if (!bingo) problems.push("three in a row did not make a bingo");
     if (!kept) problems.push("the bingo card was not kept after a reload");
 
-    // Where I parked: save the spot, walk 550 m south, expect "north" and a distance.
-    const car = { latitude: 30.396, longitude: -88.8853, accuracy: 8 };
+    // Where I parked: save the spot, walk about 1,800 feet south, expect "north" and a distance.
+    const car = TOUR_CAR;
     await tab.send("Browser.grantPermissions", { permissions: ["geolocation"], origin: BASE.slice(0, -1) }).catch(() => {});
     await tab.send("Emulation.setGeolocationOverride", car);
     await tab.send("Page.navigate", { url: `${BASE}#/parked` });
@@ -226,6 +233,11 @@ try {
     await tab.send("Emulation.setGeolocationOverride", { ...car, latitude: car.latitude - 0.005 });
     const back = await tab.waitFor(`(() => { const t = document.querySelector('.parked-far')?.textContent ?? ''; return /north/.test(t) && /mile|feet/.test(t) && t; })()`, 8000);
     await save(tab, "tools-parked");
+    // The map is not saved yet: the page says so, links the picker, and draws no empty map.
+    if (carParade) {
+      const unsaved = await tab.waitFor(`!!document.querySelector('[data-map-unsaved] a[href="#/regions"]') && !document.querySelector('[data-parked-map]')`, 8000);
+      if (!unsaved) problems.push("the parked page with no saved map did not say so and link the picker");
+    }
     if (!savedSpot) problems.push("saving the spot did not work");
     if (!back) problems.push("walking away did not point back north with a distance");
 
@@ -277,7 +289,7 @@ try {
         if (!(await tab.waitFor(LIST_READY, 15000))) how.problems.push("tapping the Coast card did not show its list");
       }
       // A parade with a map, when the build has map packs: opening it saves its map.
-      const withMap = parades.find((e) => build.needs?.[e.id]?.some((id) => id.startsWith("map:")));
+      const withMap = carParade ?? parades.find((e) => build.needs?.[e.id]?.some((id) => id.startsWith("map:")));
       if (withMap) {
         await tab.eval(`location.hash = ${JSON.stringify(paradeHash(withMap.id))}`);
         if (!(await tab.waitFor(`document.querySelector('article.parade h1')`, 10000))) how.problems.push(`the parade with a map (${withMap.id}) did not open`);
@@ -292,6 +304,14 @@ try {
         if (!isSaved && reply?.type === "save-failed") how.problems.push(`save-pack failed for ${reply.pack}: ${reply.reason}`);
       }
       if (!isSaved) how.problems.push(`pack-status never listed ${region}`);
+      if (carParade) {
+        // The parade's map is saved by opening it: wait until the worker lists it and the map code.
+        const mapId = `map:${carGroup(carParade)}`;
+        const hasMap = async () => { const s = (await ask(tab, { type: "pack-status" }, ["status"], 5000))?.saved ?? []; return s.includes(mapId) && s.includes("mapcode"); };
+        let mapSaved = false;
+        for (const until = Date.now() + 20000; !mapSaved && Date.now() < until; await sleep(500)) mapSaved = await hasMap();
+        if (!mapSaved) how.problems.push(`pack-status never listed ${mapId} and mapcode`);
+      }
       await tab.eval(`location.hash = '#/'`);
     }
     const saved = await tab.waitFor(`navigator.serviceWorker.ready.then(async () => {
@@ -318,6 +338,20 @@ try {
     await tab.eval(`location.hash = '#/'`);
     await step("Parade list", () => tab.send("Page.reload", { ignoreCache: true }), LIST_READY, "offline-list");
     await step("A parade page", () => tab.eval(`location.hash = ${JSON.stringify(listed ?? `#/p/${parades[0].id}`)}`), `document.querySelector('article.parade h1')`, "offline-parade");
+    if (carParade) {
+      // The car and the person on the saved map with no signal; a tap moves the pin; "Put the pin back" undoes it.
+      const spotOf = `JSON.parse(localStorage.getItem('mambo-parked') ?? 'null')`;
+      await tab.eval(`localStorage.setItem('mambo-parked', JSON.stringify({ lat: ${TOUR_CAR.latitude}, lon: ${TOUR_CAR.longitude}, at: new Date().toISOString() }))`);
+      await tab.send("Browser.grantPermissions", { permissions: ["geolocation"], origin: BASE.slice(0, -1) }).catch(() => {});
+      await tab.send("Emulation.setGeolocationOverride", { ...TOUR_CAR, latitude: TOUR_CAR.latitude - 0.005 });
+      await step("Where I parked, on the map", () => tab.eval(`location.hash = '#/parked'`), `!!document.querySelector('[data-parked-map] canvas') && !!document.querySelector('.map-car') && !!document.querySelector('.map-dot-me')`, "offline-parked-map");
+      await tap(tab, "[data-parked-map]", true);
+      const pinned = await tab.waitFor(`!!document.querySelector('[data-action="park-undo"]') && Math.abs(${spotOf}.lat - ${TOUR_CAR.latitude}) > 0.0001`, 6000);
+      await tap(tab, '[data-action="park-undo"]', true);
+      const undone = await tab.waitFor(`!document.querySelector('[data-action="park-undo"]') && Math.abs(${spotOf}.lat - ${TOUR_CAR.latitude}) < 1e-9`, 6000);
+      steps.push({ label: "Tap the map to move the car pin, then put it back", ok: Boolean(pinned && undone), problems: [!pinned && "a tap on the map did not move the car pin", pinned && !undone && "Put the pin back did not restore the spot"].filter(Boolean) });
+      await step("Parade map, with my car", () => tab.eval(`location.hash = ${JSON.stringify(paradeHash(carParade.id))}`), `!!document.querySelector('.map .map-car')`, "offline-parade-car");
+    }
     await step("A day page", () => tab.eval(`location.hash = ${JSON.stringify(dayHash(busiestDay))}`), `document.querySelector('section.day h1')`, "offline-day");
     await step("Throw bingo", () => tab.eval(`location.hash = '#/bingo'`), `document.querySelector('.bingo-card')`, null);
     await step("First-timer card", () => tab.eval(`location.hash = '#/first-time'`), `document.querySelector('section.first-timer h1')`, "offline-first-time");
@@ -365,7 +399,7 @@ const md = [
   "|---|---|---|",
   `| Light and dark switch | tapped it on the list: ${t.theme ? "dark, kept after a reload, then light again" : "did not switch"} | ${verdict(t.problems.filter((p) => /switch|dark/.test(p)))} |`,
   `| Throw bingo | tapped the top row: ${t.bingo || "no bingo"}; still ticked after a reload | ${verdict(t.problems.filter((p) => /bingo/.test(p)))} |`,
-  `| Where I parked | saved the spot, then a faked walk 550 m south: ${t.back || "no direction"} | ${verdict(t.problems.filter((p) => /spot|walking|location|Try again|position/.test(p)))} |`,
+  `| Where I parked | saved the spot, then a faked walk about 1,800 feet south: ${t.back || "no direction"} | ${verdict(t.problems.filter((p) => /spot|walking|location|Try again|position/.test(p)))} |`,
   ...(t.problems.some((p) => p.startsWith("console")) ? ["", `Console errors: ${t.problems.filter((p) => p.startsWith("console")).join("; ")}`] : []),
   "",
   "### No signal",
