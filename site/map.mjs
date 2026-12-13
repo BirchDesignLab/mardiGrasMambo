@@ -3,7 +3,7 @@
 import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, boxedInLayers, closureMarks, closureLayers, lotMarks, lotLayers, sitDownMarks, sitDownLayers, waitLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
 import { waitStretches } from "./lib/view-model.mjs";
 import { sliceAlong } from "./lib/along.mjs";
-import { isRefusal } from "./lib/location-help.mjs";
+import { isNoFix, isSlow } from "./lib/location-help.mjs";
 import { showLocationHelp } from "./location-help.mjs";
 import { whereNote } from "./lib/boxed-in.mjs";
 import { walkRings, RING_MINUTES } from "./lib/walk-rings.mjs";
@@ -329,7 +329,7 @@ export async function showMap(container, { group, mapPath, feature, spot, car, s
       me.setLngLat([lon, lat]);
     }, (err) => {
       stopWatching();
-      if (isRefusal(err)) { say(""); showLocationHelp(locate); } else say("Your phone did not give a position.");
+      if (isNoFix(err)) { say(""); showLocationHelp(locate, { slow: isSlow(err) }); } else say("Your phone did not give a position.");
     }, { enableHighAccuracy: true, maximumAge: 10000 });
   }
 
