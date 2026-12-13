@@ -66,6 +66,7 @@ The logic lives in `lib/`, split so it can be tested without a browser:
 - **View model** (`lib/view-model.mjs`, `lib/season.mjs`): data in, what the screen should say out. No HTML. This is where "Expected" and "Confirmed" are decided, and where every estimate gets its label.
 - **Views** (`lib/views.mjs`): what the screen should say in, HTML text out. Text goes through one escaping function, `esc`.
 - **Tools** (`lib/tools.mjs`, `lib/sun.mjs`, `lib/along.mjs`, `lib/walk-rings.mjs`, `lib/boxed-in.mjs`, `lib/qr.mjs`, `lib/ics.mjs`): pure functions for bingo, the parked spot, the sun, distances along the route, rings, how near you are to the route and to a boxed-in street, QR codes and calendar files.
+- **Asking for the position** (`lib/location-help.mjs`, `site/location-help.mjs`). The first ask comes from a tap, with the reason beside the button. A phone that already said yes (the permission query says granted, or an earlier visit succeeded) is not asked to tap again. Safari on iPhone may not answer the permission query, so an iPhone that has never given a position needs one tap per visit until it has: a limit of the platform, not something the page can work around. A refusal, a phone with Location off and a timeout all show one help panel with the steps for that phone, and the page asks again when the person comes back from settings.
 
 The build copies only the modules the browser needs, and refuses to build if one of them imports a file the browser would not get.
 

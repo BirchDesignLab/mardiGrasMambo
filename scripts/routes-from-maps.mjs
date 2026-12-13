@@ -25,6 +25,7 @@ import { buildIndex, matchName } from "../lib/parsers/match.mjs";
 import { addSource, appendIds, flat as flatModel, readModel, readPublisherTable, writeModel } from "../lib/data-files.mjs";
 import { publisherOf } from "./migrations/2026-12-events-with-runs.lib.mjs";
 import { appendLedger, ledgerLine } from "../lib/runs-edit.mjs";
+import { feetWords } from "../lib/distance-words.mjs";
 import * as M from "../lib/route-from-map.mjs";
 
 const MAPS = {
@@ -247,14 +248,14 @@ for (const [letter, id] of Object.entries(MAPS.routes)) {
   const cmp = M.compareLines([lineM], line.coordinates.map(flat.toM), { within: LINE_METRES });
   const words = `${streets.map((x) => x.street).join(" > ")}`;
   if (cmp.mapToTrace > LINE_METRES || cmp.traceToMap > LINE_METRES) {
-    const where = cmp.far.map((f) => `${Math.round(f.metres)} m up to ${Math.round(f.worst)} m off near ${flat.toLonLat(f.from).map((v) => v.toFixed(5)).join(",")}`).join("; ");
-    report.push(`${group}: fails: the map's line strays ${Math.round(cmp.mapToTrace)} m from the trace, the trace ${Math.round(cmp.traceToMap)} m from the map's line${where ? ` (${where})` : ""}. Read as: ${words}`);
+    const where = cmp.far.map((f) => `${feetWords(f.metres)} up to ${feetWords(f.worst)} off near ${flat.toLonLat(f.from).map((v) => v.toFixed(5)).join(",")}`).join("; ");
+    report.push(`${group}: fails: the map's line strays ${feetWords(cmp.mapToTrace)} from the trace, the trace ${feetWords(cmp.traceToMap)} from the map's line${where ? ` (${where})` : ""}. Read as: ${words}`);
     continue;
   }
-  const detail = `${on.near} of ${on.of} street labels on their street once placed; traced line within ${Math.round(cmp.traceToMap)} m of the map's route line and the map's line within ${Math.round(cmp.mapToTrace)} m of it; ${line.lengthMiles.toFixed(2)} miles`;
+  const detail = `${on.near} of ${on.of} street labels on their street once placed; traced line within ${feetWords(cmp.traceToMap)} of the map's route line and the map's line within ${feetWords(cmp.mapToTrace)} of it; ${line.lengthMiles.toFixed(2)} miles`;
   def["checked by script"] = { read, against: "map", detail };
   passed[group] = def;
-  report.push(`${group}: passes, ${line.lengthMiles.toFixed(2)} miles. ${words}. Start ${first.cross} (${Math.round(first.metres)} m), finish ${finishCross}${closesLoop ? " (back to the start)" : ` (${Math.round(last.metres)} m)`}. ${detail}`);
+  report.push(`${group}: passes, ${line.lengthMiles.toFixed(2)} miles. ${words}. Start ${first.cross} (${feetWords(first.metres)}), finish ${finishCross}${closesLoop ? " (back to the start)" : ` (${feetWords(last.metres)})`}. ${detail}`);
 }
 
 const linked = [...links].filter(([, l]) => passed[l.group]);

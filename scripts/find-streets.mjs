@@ -6,6 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { flat, readModel } from "../lib/data-files.mjs";
+import { feetWords } from "../lib/distance-words.mjs";
 
 const argv = process.argv.slice(2);
 const at = argv.indexOf("--region");
@@ -63,7 +64,7 @@ if (args[0] === "--meets") {
       found.set(label, Math.min(found.get(label) ?? Infinity, d));
     }
   }
-  for (const [label, d] of [...found].sort((a, b) => a[1] - b[1])) console.log(`${Math.round(d)} m  ${label}`);
+  for (const [label, d] of [...found].sort((a, b) => a[1] - b[1])) console.log(`${feetWords(d)}  ${label}`);
 } else {
   const pattern = new RegExp(args[0] ?? ".", "i");
   const box = args[1] ? args[1].split(",").map(Number) : extract.bbox;
