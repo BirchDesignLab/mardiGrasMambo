@@ -47,7 +47,7 @@ The three public reads need no `Origin` (the answer is the same for everyone, an
 
 **Reports:** validate; drop quietly a report that filled the hidden trap field (and still answer success); apply the per-sender limit; if `TURNSTILE_SECRET` is set, require and confirm the bot check; apply the daily cap, counted in the database; store it.
 
-The rules (each series' slot and written runs, its former ids, the time zone, the region and organiser, the route lengths and the box around each route) come from `worker/src/rules.json`, made from the events files and the traced routes by `node scripts/build-worker-data.mjs`. Run the script after the data changes; `npm run check` reports the file when it is stale.
+The rules (each series' slot and written runs, its former ids, the time zone, the region and organizer, the route lengths and the box around each route) come from `worker/src/rules.json`, made from the events files and the traced routes by `node scripts/build-worker-data.mjs`. Run the script after the data changes; `npm run check` reports the file when it is stale.
 
 ## Privacy
 
@@ -132,7 +132,7 @@ Schema changes are numbered files in [`migrations/`](migrations/), applied by th
 
 ## Admin
 
-A key is `{ name, label, capabilities, scope, expires }`. One check, `can(key, capability, target)` in `lib/admin.mjs`, decides every route: a revoked or expired key is refused, a capability the key does not hold is refused, and a scope (regions, events or organisers) limits which parades a capability reaches. A key can make only keys that hold no more than it does, and none that outlives it.
+A key is `{ name, label, capabilities, scope, expires }`. One check, `can(key, capability, target)` in `lib/admin.mjs`, decides every route: a revoked or expired key is refused, a capability the key does not hold is refused, and a scope (regions, events or organizers) limits which parades a capability reaches. A key can make only keys that hold no more than it does, and none that outlives it.
 
 | Capability | Allows |
 |---|---|

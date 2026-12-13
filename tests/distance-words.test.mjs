@@ -4,19 +4,34 @@ import { distanceWords, feetRounded, FEET_PER_METRE } from "../lib/distance-word
 import { distanceText } from "../lib/tools.mjs";
 
 // Issue 251: every distance a person reads goes through distanceWords, so it is feet or miles.
-test("distanceWords: feet to the nearest 10 under a tenth of a mile, then miles to a tenth", () => {
+test("distanceWords: feet to the nearest 10 under 200 feet, nearest 50 up to 1,000 feet", () => {
   assert.equal(distanceWords(0), "about 10 feet");
   assert.equal(distanceWords(3), "about 10 feet");
-  assert.equal(distanceWords(100), "about 330 feet");
+  assert.equal(distanceWords(30), "about 100 feet");
   assert.equal(distanceWords(50), "about 160 feet");
+  assert.equal(distanceWords(100), "about 350 feet");
+  assert.equal(distanceWords(160.9), "about 550 feet");
+  assert.equal(distanceWords(250), "about 800 feet");
+});
+
+test("distanceWords: past 1,000 feet, miles to a twentieth under a mile, a tenth from a mile", () => {
+  assert.equal(distanceWords(305), "about 0.2 miles");
+  assert.equal(distanceWords(400), "about 0.25 miles");
   assert.equal(distanceWords(500), "about 0.3 miles");
+  assert.equal(distanceWords(800), "about 0.5 miles");
   assert.equal(distanceWords(1609.344), "about 1 mile");
+  assert.equal(distanceWords(1700), "about 1.1 miles");
   assert.equal(distanceWords(4000), "about 2.5 miles");
 });
 
-test("distanceWords: the boundary is a tenth of a mile, about 161 meters", () => {
-  assert.equal(distanceWords(160.9), "about 530 feet");
-  assert.equal(distanceWords(161), "about 0.1 miles");
+test("distanceWords: a walking distance never jumps by more than a step", () => {
+  let last = null;
+  for (let m = 0; m <= 3000; m += 5) {
+    const words = distanceWords(m);
+    const value = words.includes("feet") ? Number(words.replace(/[^0-9]/g, "")) / 5280 : Number(words.split(" ")[1]);
+    if (last !== null) assert.ok(value >= last - 1e-9 && value - last <= 0.12, `${m}: ${words}`);
+    last = value;
+  }
 });
 
 test("distanceWords: never says a metric unit", () => {

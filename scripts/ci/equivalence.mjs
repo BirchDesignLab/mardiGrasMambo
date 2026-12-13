@@ -1,9 +1,11 @@
 // The before-and-after comparison: snapshots every computed date, label, row, screen, calendar file
 // and backend answer of a tree, and compares two snapshots.
-//   node scripts/ci/equivalence.mjs baseline <ref>
+//   node scripts/ci/equivalence.mjs baseline <ref> [--flags none|all|<names>]
 //     export <ref> into <tmp>/mambo-eq/<sha12>/tree and snapshot it into <tmp>/mambo-eq/<sha12>/snap
 //     (reused when already there); prints the path
-//   node scripts/ci/equivalence.mjs snapshot <out> [--repo <dir>] [--model <dir>]
+//   node scripts/ci/equivalence.mjs snapshot <out> [--repo <dir>] [--model <dir>] [--flags none|all|<names>]
+//     --flags: which feature flags the snapshot runs with (default none). Snapshot both sides with the same
+//     value; a change that deletes a flag compares empty with --flags all (a name a tree lacks is ignored)
 //   node scripts/ci/equivalence.mjs compare <before> <after> [--explained <file>] [--all]
 //     --explained: a JSON list of { "path": "<glob>", "reason": "<sentence>" }; exits 0 only when
 //     every difference is explained
@@ -24,11 +26,11 @@ export const FIXTURE_GOLDEN = join(REPO, "tests", "fixtures", "equivalence", "go
 
 export const pickAdapter = (repoDir) => (existsSync(join(repoDir, "lib", "occurrences.mjs")) ? "model" : "legacy");
 
-async function writeSnapshot(out, { repo, model }) {
+async function writeSnapshot(out, { repo, model, flags }) {
   const kind = pickAdapter(repo);
   const adapter = new URL(`./equivalence/adapter-${kind}.mjs`, import.meta.url);
   if (!existsSync(adapter)) throw new Error(`${repo} needs the ${kind} adapter, which is not written yet`);
-  const files = await (await import(adapter.href)).snapshotFiles({ repo, model });
+  const files = await (await import(adapter.href)).snapshotFiles({ repo, model, flags });
   if (existsSync(out) && readdirSync(out).length > 0) {
     if (!existsSync(join(out, "current.json"))) throw new Error(`${out} is not empty and holds no snapshot; pick another folder`);
     rmSync(out, { recursive: true, force: true });
@@ -95,19 +97,20 @@ function option(args, name) {
   return args[i + 1];
 }
 
-const USAGE = "usage: equivalence.mjs baseline <ref> | snapshot <out> [--repo <dir>] [--model <dir>] | compare <before> <after> [--explained <file>] [--all] | check-fixtures [--update]";
+const USAGE = "usage: equivalence.mjs baseline <ref> | snapshot <out> [--repo <dir>] [--model <dir>] [--flags none|all|<names>] | compare <before> <after> [--explained <file>] [--all] | check-fixtures [--update]";
 
 export async function main(argv) {
   const [cmd, first, second] = argv;
   if (cmd === "baseline" && first) {
     const sha = revParse(first);
-    const dir = join(tmpdir(), "mambo-eq", sha.slice(0, 12));
+    const flags = option(argv, "--flags") ?? "none";
+    const dir = join(tmpdir(), "mambo-eq", flags === "none" ? sha.slice(0, 12) : `${sha.slice(0, 12)}-flags-${flags.replace(/[^A-Za-z0-9,-]/g, "_")}`);
     const snap = join(dir, "snap");
     if (!existsSync(join(snap, "current.json"))) {
       const { tree } = exportRef(sha, dir);
       const part = join(dir, "snap.part");
       rmSync(part, { recursive: true, force: true });
-      await writeSnapshot(part, { repo: tree });
+      await writeSnapshot(part, { repo: tree, flags });
       rmSync(snap, { recursive: true, force: true });
       renameSync(part, snap);
     }
@@ -119,7 +122,7 @@ export async function main(argv) {
     const repo = resolve(option(argv, "--repo") ?? REPO);
     const model = option(argv, "--model");
     const out = resolve(first);
-    const kind = await writeSnapshot(out, { repo, model: model === undefined ? undefined : resolve(model) });
+    const kind = await writeSnapshot(out, { repo, model: model === undefined ? undefined : resolve(model), flags: option(argv, "--flags") ?? "none" });
     for (const line of summary(out)) console.log(line);
     console.log(`${kind} snapshot of ${repo}: ${out}`);
     return 0;

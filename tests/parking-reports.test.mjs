@@ -64,8 +64,8 @@ test("parkingSpots: a cell's words, from the live read", () => {
 
 test("parkingSpots: your own report shows on your phone only, until someone agrees", () => {
   const mine = [{ cell: "30.391,-88.995", state: "full", at: NOW - min(3) }];
-  assert.deepEqual(spotsOf([], mine).map((s) => s.text), ["Your report: full, about 370 feet from the route, 3 minutes ago. It shows to others once someone else agrees."]);
-  assert.deepEqual(spotsOf([cellOf({ cell: "30.391,-88.995" })], mine).map((s) => s.text), ["2 reports: full, about 370 feet from the route, 12 minutes ago."], "agreed: the cell's own words");
+  assert.deepEqual(spotsOf([], mine).map((s) => s.text), ["Your report: full, about 350 feet from the route, 3 minutes ago. It shows to others once someone else agrees."]);
+  assert.deepEqual(spotsOf([cellOf({ cell: "30.391,-88.995" })], mine).map((s) => s.text), ["2 reports: full, about 350 feet from the route, 12 minutes ago."], "agreed: the cell's own words");
   assert.deepEqual(spotsOf([], [{ ...mine[0], at: NOW - min(31) }]), [], "faded after 30 minutes");
 });
 
@@ -77,13 +77,13 @@ test("parkingSpots: nearest first, at most 8, nothing past 1,500 m or 30 minutes
   assert.equal(got.length, 8);
   assert.deepEqual(got.map((s) => s.metres), [...got.map((s) => s.metres)].sort((a, b) => a - b));
   assert.ok(got.every((s) => s.metres <= PARK_MAX_M));
-  assert.equal(got[0].text, "2 reports: full, about 370 feet from the route, 12 minutes ago.");
+  assert.equal(got[0].text, "2 reports: full, about 350 feet from the route, 12 minutes ago.");
   assert.ok(!spotsOf([cellOf({ cell: cellAt(1560) })]).length, "the page's own 1,500 m check stays");
 });
 
 test("parkingLine and opacity: words, distance rounding, fading with age", () => {
-  assert.equal(parkingLine("full", 300, 12), "Full, about 0.2 miles from the route, 12 minutes ago.");
-  assert.equal(parkingLine("spaces", 1240, 1), "Spaces, about 0.8 miles from the route, 1 minute ago.");
+  assert.equal(parkingLine("full", 300, 12), "Full, about 1,000 feet from the route, 12 minutes ago.");
+  assert.equal(parkingLine("spaces", 1240, 1), "Spaces, about 0.75 miles from the route, 1 minute ago.");
   assert.equal(parkingLine("spaces", 10, 0), "Spaces, about 30 feet from the route, just now.");
   assert.equal(parkingOpacity(0), 1);
   assert.ok(parkingOpacity(15) < parkingOpacity(5));

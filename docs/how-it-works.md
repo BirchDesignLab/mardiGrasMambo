@@ -97,7 +97,7 @@ The two web fonts (small woff2 files in `site/fonts/`, with their licences, cut 
 
 ## How a route gets traced
 
-Organisers publish routes as a picture or a paragraph. A route here starts as words in `data/route-defs.json`:
+Organizers publish routes as a picture or a paragraph. A route here starts as words in `data/route-defs.json`:
 
 ```json
 "start": { "street": "Main Street", "cross": "Esters Boulevard" },
@@ -155,7 +155,7 @@ CI runs six checks side by side on every pull request: code and data, the season
 
 Routes barely change, so they are stored once with their year and carried forward. Each season needs:
 
-1. **Dates.** Reread each organiser's or city's page. Add the season's run, mark its evidence `confirmed` when it was read there, and record the day it was checked. A parade that moved, was postponed or was cancelled gets a `state` on its run (see [data-format.md](data-format.md#runs)). The weekly source watcher (`scripts/watch-sources.mjs`, run by the Source watch workflow) keeps one issue saying which source pages changed, which dates and times on them differ from the data, and which pages it could not read; start from that issue, and open by hand only the pages it flags or could not read.
+1. **Dates.** Reread each organizer's or city's page. Add the season's run, mark its evidence `confirmed` when it was read there, and record the day it was checked. A parade that moved, was postponed or was cancelled gets a `state` on its run (see [data-format.md](data-format.md#runs)). The weekly source watcher (`scripts/watch-sources.mjs`, run by the Source watch workflow) keeps one issue saying which source pages changed, which dates and times on them differ from the data, and which pages it could not read; start from that issue, and open by hand only the pages it flags or could not read.
 
    The Season data workflow (`scripts/season-data-pr.mjs`, every Thursday) goes one step further: it reads the published schedules, applies the agreement rules (`lib/agree.mjs`) to the season under way, and when the data would change, opens one pull request from the branch `bot/season-data` (or updates the one already open) with the edits. Each change names its source, the body says how many of the season's parades are still not confirmed, and possible new parades are listed for a yes or no, never added. A maintainer reviews and merges; nobody types dates. Future seasons stay Expected, worked out from each parade's usual slot, until a source publishes them. Two notes: a pull request opened with the workflow's built-in token does not start CI, so close and reopen it to run the checks; and the repository setting "Allow GitHub Actions to create and approve pull requests" must be on.
 2. **Notices.** Reread the closure, bus and tow pages. `npm run season` lists the parades with no closure, bus or tow notice for the season.

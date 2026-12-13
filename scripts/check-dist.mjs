@@ -9,7 +9,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkDist, isTextFile } from "../lib/check-dist.mjs";
+import { execFileSync } from "node:child_process";
+import { checkDist, docsProblems, isTextFile } from "../lib/check-dist.mjs";
 
 const args = process.argv.slice(2);
 const allowUnsetOrigin = args.includes("--allow-unset-origin");
@@ -45,6 +46,9 @@ if (!existsSync(editionPath)) {
 const config = JSON.parse(readFileSync(editionPath, "utf8"));
 
 const problems = checkDist({ files, patterns, config, allowUnsetOrigin });
+// The hand-written docs (tracked .md files) get the spelling rule too.
+const docs = execFileSync("git", ["ls-files", "*.md"], { encoding: "utf8", cwd: join(dist, "..") }).split("\n").filter(Boolean);
+for (const rel of docs) problems.push(...docsProblems(rel, readFileSync(join(dist, "..", rel), "utf8").replaceAll("\r\n", "\n")));
 for (const { where, problem } of problems) console.log(`${where}: ${problem}`);
-console.log(`${files.size} files checked, ${problems.length} found`);
+console.log(`${files.size} files and ${docs.length} docs checked, ${problems.length} found`);
 process.exit(problems.length ? 1 : 0);

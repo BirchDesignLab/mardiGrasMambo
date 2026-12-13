@@ -21,7 +21,7 @@ function aboutCountsOld(rows) {
 const firstPoint = (coords) => (typeof coords[0] === "number" ? coords : firstPoint(coords[0]));
 
 // Returns Map<path, JSON value or text>: every file and field the vocabulary names.
-export async function snapshotFiles({ repo, model }) {
+export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
   const mod = (name) => import(pathToFileURL(join(repo, "lib", name)).href);
   const [vm, viewModule, regionsLib, mapData, along, links, ics, build, occ, files, flagsLib] = await Promise.all(
     ["view-model.mjs", "views.mjs", "regions.mjs", "map-data.mjs", "along.mjs", "links.mjs", "ics.mjs", "build-site.mjs", "occurrences.mjs", "data-files.mjs", "flags.mjs"].map(mod));
@@ -40,8 +40,11 @@ export async function snapshotFiles({ repo, model }) {
   for (const f of (existsSync(routesDir) ? readdirSync(routesDir) : []).filter((n) => n.endsWith(".geojson")).sort()) {
     routeFeatures[f.slice(0, -".geojson".length)] = JSON.parse(dataRead("data", "routes", f));
   }
-  // The live page's flags: every one off.
-  const flags = has("data", "flags.json") ? flagsLib.resolveFlags(flagsLib.readFlagList(JSON.parse(read("data", "flags.json"))), "none") : {};
+  // The page's flags as the run asks: every one off (the default), every one on, or a list of names.
+  // A name this tree does not have is ignored, and a tree with no flag list has none, so a change that
+  // deletes a flag compares empty when both sides run with that flag on: pass --flags all (or its name).
+  const flagNames = has("data", "flags.json") ? flagsLib.readFlagList(JSON.parse(read("data", "flags.json"))) : [];
+  const flags = flagsLib.resolveFlags(flagNames, mode === "all" || mode === "none" ? mode : String(mode).split(",").map((s) => s.trim()).filter((n) => flagNames.includes(n)).join(",") || "none");
   const plan = build.planBuild({
     siteFiles: Object.fromEntries(SITE_FILES.filter((n) => has("site", n)).map((n) => [n, read("site", n)])),
     libFiles: Object.fromEntries([...build.BROWSER_LIBS, ...(build.ADMIN_LIBS ?? [])].map((n) => [n, read("lib", n)])),

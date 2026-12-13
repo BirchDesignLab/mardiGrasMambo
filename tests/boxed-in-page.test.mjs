@@ -112,11 +112,11 @@ test("whereNote: inside, else a distance and a side, with rounding", () => {
   assert.equal(whereNote(streets, route, on), "You look to be on a boxed-in street: you cannot drive out until the route reopens. An estimate.");
   // about 300 m west of the route line: 0.00315 deg lon at this latitude
   const west = whereNote([], route, [-88.79 - 0.00315, 30.405]);
-  assert.equal(west, "You are about 0.2 miles west of the route.");
+  assert.equal(west, "You are about 1,000 feet west of the route.");
   const far = whereNote([], route, [-88.79 - 0.0315, 30.405]);
   assert.match(far, /^You are about 1\.9 miles west of the route\.$/);
   assert.equal(whereNote([], route, [-88.79, 30.405]), "You are on the route.");
-  assert.equal(whereNote(null, route, [-88.79 - 0.00315, 30.405]), "You are about 0.2 miles west of the route.");
+  assert.equal(whereNote(null, route, [-88.79 - 0.00315, 30.405]), "You are about 1,000 feet west of the route.");
 });
 
 test("positionNote adds the where sentence after the accuracy sentence, only inside the map", () => {

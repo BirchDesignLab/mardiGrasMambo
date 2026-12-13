@@ -56,10 +56,10 @@ A date on this page is one of two things, and it always says which:
 
 | Label | Means |
 |---|---|
-| **Confirmed** | Read on the organiser's, city's or transit authority's own page. |
+| **Confirmed** | Read on the organizer's, city's or transit authority's own page. |
 | **Expected** | Not confirmed there yet. Either another source, such as a news list, gives the date, or it is worked out from the parade's usual slot ("the Saturday before Fat Tuesday"). |
 
-Each date also shows its source and the day it was checked. A date worked out from the slot has no source of its own yet, so the page shows last season's date and sources instead, and says so. The data checker refuses a Confirmed date without an organiser, city or transit source, a date that does not fall on the parade's usual slot (unless a written reason says why), and any entry with no source or no checked date.
+Each date also shows its source and the day it was checked. A date worked out from the slot has no source of its own yet, so the page shows last season's date and sources instead, and says so. The data checker refuses a Confirmed date without an organizer, city or transit source, a date that does not fall on the parade's usual slot (unless a written reason says why), and any entry with no source or no checked date.
 
 ## What else it does
 
@@ -98,7 +98,7 @@ A first-timer card covers what to bring and what the words mean (labeled as comm
 
 ## Spot a mistake?
 
-A wrong date, a moved route, a missing closure: [open an issue](https://github.com/BirchDesignLab/mardiGrasMambo/issues/new/choose) and link the page where you read the right answer. A link to the organiser's, city's or transit authority's own page is what turns Expected into Confirmed.
+A wrong date, a moved route, a missing closure: [open an issue](https://github.com/BirchDesignLab/mardiGrasMambo/issues/new/choose) and link the page where you read the right answer. A link to the organizer's, city's or transit authority's own page is what turns Expected into Confirmed.
 
 No GitHub account? Once the page and its report service are live, every parade page has a "Something wrong?" form that needs no account and asks for no name. Until then, an issue here is the only way in.
 
@@ -157,7 +157,7 @@ The page code names no place. Regions, counties, towns and the tagline live in t
 Everything above is built and tested. The page is live at mardigrasmambo.app. It was deployed by hand before the deploy pipeline existed; from now on a merge to `main` is the only way a change reaches it, once deploys are turned on. They stay off until a scripted rehearsal on scratch names has passed and the map files are published. [docs/deploy.md](docs/deploy.md) says how it works.
 
 - **Places.** Three regions, picked on the first screen: the Mississippi Gulf Coast, the New Orleans area, and Mobile and Baldwin County. Each region's parades and map download only when it is picked.
-- **Dates.** Most 2027 dates on the Coast are still Expected, because most organisers have not published yet. `npm run season` shows the count today. They get rechecked as the season's pages go up. Mobile's are Confirmed from the City of Mobile's schedule; New Orleans dates are as reported by the tourism lists until the City Council's motion in January.
+- **Dates.** Most 2027 dates on the Coast are still Expected, because most organizers have not published yet. `npm run season` shows the count today. They get rechecked as the season's pages go up. Mobile's are Confirmed from the City of Mobile's schedule; New Orleans dates are as reported by the tourism lists until the City Council's motion in January.
 - **New Orleans and Mobile.** Their parades come from the published schedules by script (`scripts/agree-sources.mjs --seed`), with no hand typing: 76 in the New Orleans area and 45 in Mobile. Nine New Orleans routes (Uptown A to G, Mid-City, Central City, 32 parades) are written from the City Council's street-by-street text and checked by script against it (`scripts/routes-from-blocks.mjs`). Mobile's nine routes (A to I, 45 parades) are read by script off the City of Mobile's 2027 route maps, placed on the street data by the maps' own street labels, and checked against each map's route line (`scripts/routes-from-maps.mjs`). 21 more parades in Baldwin County and Mobile County's other towns (Dauphin Island, Saraland, Prichard) carry 2026's dates from Mobile County's and the City of Gulf Shores' pages and a news list, so their 2027 dates show as Expected until the towns publish; their routes are in words where a source gives one. St. Tammany's 24 parades and Chalmette's Nemesis carry 2026's dates the same way, from the parish tourism board's schedule and the St. Bernard Sheriff's Office. Jefferson Parish's Metairie and Kenner routes are traced from the parish's 2025 route maps; its Marrero route and New Orleans' Algiers route are in words. Nine town routes (14 parades) are traced from the route as written: Slidell's three, Covington's two (checked against the Covington Police's 2025 route maps), Abita Springs, Chalmette, Daphne and Gulf Shores. Towns whose route text names no end, or whose streets the open data leaves unnamed, stay in words. Mobile's and New Orleans' posted parking, towing, transit and conduct rules, and New Orleans' first aid stations, are on each parade's page, read from the cities' and transit authorities' own pages.
 - **Routes.** Every Coast parade but one has a traced route. A traced line is marked unreviewed until someone who knows the route has checked it, and until then the page says so.
 - **Report form.** It sends to the backend's database, read on the admin screen. It shows whenever the backend is set.
@@ -172,6 +172,6 @@ The code is under the [MIT License](LICENSE). The traced routes, boxed-in street
 
 ## Credits
 
-Map and street data: (c) OpenStreetMap contributors, Open Database License. Map styles from Protomaps basemaps (BSD-3-Clause). Map drawing by MapLibre GL JS and PMTiles (both BSD-3-Clause). Parade dates, routes and notices come from each organiser's, city's and transit authority's own pages, and from news lists where those are all there is, linked from each entry.
+Map and street data: (c) OpenStreetMap contributors, Open Database License. Map styles from Protomaps basemaps (BSD-3-Clause). Map drawing by MapLibre GL JS and PMTiles (both BSD-3-Clause). Parade dates, routes and notices come from each organizer's, city's and transit authority's own pages, and from news lists where those are all there is, linked from each entry.
 
 "Mardi Gras Mambo" (short name "Mambo", the name under the home-screen icon) is a working title.

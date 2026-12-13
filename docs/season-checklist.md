@@ -24,8 +24,8 @@ Start once the coast-wide lists and the city pages for the season are out.
 
 1. Find the season's lists. The finder's proposals are in the "Season data: source health" issue. Set each parser's address to the new page (`lib/parsers/index.mjs`; a source's `note` there says when its address changes).
 2. Run the Season data workflow by hand: Actions, Season data, Run workflow. Read the pull request body for what it entered and what it held.
-3. List what is still open: `node scripts/add-run.mjs --todo <region>`. Open the organiser and city pages it lists. Pages that refuse scripts are read by a person in a browser.
-4. Add each date read from a page: `node scripts/add-run.mjs --series <id> --date YYYY-MM-DD --source <id>` (add `--new-source` for a page not yet in the region's sources, `--slot-exception "<reason>"` for a date off the usual slot). A date two separate readings agree on goes in; where they disagree, enter the organiser's or city's own page and record the other reading with `--note`.
+3. List what is still open: `node scripts/add-run.mjs --todo <region>`. Open the organizer and city pages it lists. Pages that refuse scripts are read by a person in a browser.
+4. Add each date read from a page: `node scripts/add-run.mjs --series <id> --date YYYY-MM-DD --source <id>` (add `--new-source` for a page not yet in the region's sources, `--slot-exception "<reason>"` for a date off the usual slot). A date two separate readings agree on goes in; where they disagree, enter the organizer's or city's own page and record the other reading with `--note`.
 5. Open a pull request. A maintainer reviews it.
 
 ## Notices (January)

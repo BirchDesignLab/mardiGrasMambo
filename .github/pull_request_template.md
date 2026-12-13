@@ -7,7 +7,7 @@ Closes #
 For a data change:
 
 - [ ] Each changed date or notice links its source, and `checked` is the day I read it
-- [ ] `confirmed` only where I read it on the organiser's, city's or transit authority's own page
+- [ ] `confirmed` only where I read it on the organizer's, city's or transit authority's own page
 
 For a code change:
 
