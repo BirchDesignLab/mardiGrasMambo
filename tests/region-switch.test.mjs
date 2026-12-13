@@ -60,3 +60,16 @@ test("picker: no em dash, no metres", () => {
   const h = view();
   assert.ok(!h.includes(String.fromCharCode(0x2014)));
 });
+
+test("picker: one saved line per place, the list and the maps in the same words", () => {
+  const h = view({ saved: ["region:coast"] });
+  assert.doesNotMatch(h, /saved on this phone<\/span>/, "the card's own line no longer says saved when the status line does");
+  assert.equal((h.match(/class="sub region-keep"/g) ?? []).length, 2);
+  assert.match(view(), /Picking a place saves its list, so it opens with no signal\. Its route maps are saved with Save for no signal\./);
+});
+
+test("picker: progress while saving says about how much is left", () => {
+  const h = view({ saving: ["map:g2"], progress: { pack: "map:g2", done: 1, total: 3, bytesLeft: 1500000 } });
+  assert.match(h, /Saving for no signal\. About 1\.5 MB left\./);
+  assert.match(view({ saving: ["map:g2"], progress: { pack: "map:g1", bytesLeft: 9 } }), /Saving for no signal\.<\/p>/);
+});

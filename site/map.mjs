@@ -153,7 +153,8 @@ export async function showParkedMap(container, { group, mapPath, bounds, spot, h
       me?.remove(); me = null;
       map.getSource("accuracy")?.setData({ type: "FeatureCollection", features: [] });
     }
-    // Both in view, once: after that the person is left to pan.
+    // Both in view on the first fix only (a rule, not an accident): after that the person is left to pan,
+    // and "Center on me" and "Center on my car" bring either back.
     if (!fitted && car && me) {
       fitted = true;
       const b = new maplibre.LngLatBounds([s.lon, s.lat], [s.lon, s.lat]).extend([h.lon, h.lat]);
