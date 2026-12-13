@@ -80,3 +80,22 @@ test("parkedView: undo shows after a pin; a failed map says so and keeps the pag
   const failed = parkedView({ spot: car, map: { state: "failed" } });
   assert.ok(failed.includes("The map could not be loaded") && !failed.includes("data-parked-map"));
 });
+
+test("parkedMap: with no position, a tap starts in the person's own region when its map is saved", () => {
+  const saved = ["map:east", "map:west", "mapcode"];
+  assert.equal(parkedMap({ build, saved, any: true }).group, "east");
+  assert.equal(parkedMap({ build, saved, any: true, prefer: ["west"] }).group, "west");
+  assert.equal(parkedMap({ build, saved: ["map:east", "mapcode"], any: true, prefer: ["west"] }).group, "east", "an unsaved preferred pack is passed over");
+});
+
+test("parkedMap: a spot no map holds is outside, not unsaved; no maps at all is plain none", () => {
+  const far = parkedMap({ build, saved: [], point: { lat: 40, lon: -100 } });
+  assert.deepEqual(far, { state: "none", outside: true });
+  assert.deepEqual(parkedMap({ build: {}, saved: [], point: car }), { state: "none" });
+});
+
+test("parkedView: unsaved says the map for this area is not saved; outside says no map covers it", () => {
+  assert.ok(parkedView({ spot: car, map: { state: "unsaved" } }).includes("The map for this area is not saved on this phone."));
+  const out = parkedView({ spot: car, map: { state: "none", outside: true } });
+  assert.ok(out.includes("outside the areas the maps cover") && !out.includes("Save this region"));
+});

@@ -4,7 +4,7 @@ import { parseHash, dayHash, paradeHash, spotHash, signHash } from "./lib/links.
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { regionChoice, regionById, pickable, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
-import { installHint, needsReload, packsToSave, mapPackOf, parkedMap, savedList, saveFailLine } from "./lib/offline.mjs";
+import { installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, savedList, saveFailLine } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView, STALE_FIX_MS } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
@@ -98,7 +98,7 @@ async function loadRegion(id) {
 
 // The picker: every place, what this phone holds for it, and one tap to save it for no signal.
 function regionsHtml() {
-  return regionsView({ regions: pickable(state.regions), current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, index: state.index, built: state.build.built, timeZone: state.config.timeZone });
+  return regionsView({ regions: pickable(state.regions), current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], progress: offline.progress ?? null, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, index: state.index, built: state.build.built, timeZone: state.config.timeZone });
 }
 
 // The picker follows what is saved, but never under a finger: a redraw between a press and its release
@@ -488,8 +488,14 @@ function parkedHtml() {
   return parkedView({ spot, savedText, here: parked.here, problem: parked.problem, heading: parked.heading, canCompass: canCompass(), platform: thisPlatform(), ask: parked.ask, map, undo: parked.undo !== null, fixAge: parked.here?.at ? Date.now() - parked.here.at : 0 });
 }
 
+// The route-map groups of the person's own region (home, else the one on show): where a tap starts when no position is found.
+function homeMapGroups() {
+  const home = readSaved(REGION_KEY) ?? state.region;
+  return regionPacks({ needs: state.build.needs ?? {}, index: state.index, id: home }).filter((id) => id.startsWith("map:")).map((id) => id.slice(4));
+}
+
 // The saved map that holds the car (else the person, else any saved map); never fetched at the curb.
-const parkedMapNow = (spot) => parkedMap({ build: state.build, saved: offline.saved, point: spot ?? parked.here, any: parked.problem !== null });
+const parkedMapNow = (spot) => parkedMap({ build: state.build, saved: offline.saved, point: spot ?? parked.here, any: parked.problem !== null, prefer: homeMapGroups() });
 
 function dropParkedMap() {
   parked.handle?.destroy();
@@ -754,7 +760,7 @@ function offlineChanged(o, what) {
     notices.querySelector("[data-update-bar]")?.remove();
     addNotice(`<div data-update-bar>${updateBarView({ built: o.waiting.built, timeZone: state.config.timeZone })}</div>`);
   }
-  if (what !== "progress" && what !== "verified") redrawRegions();
+  if (what !== "verified") redrawRegions();
   if (!state.on("offline-ui")) return;
   if (what === "progress") refreshReadyLine();
   else if (parseHash(location.hash).view === "saved") { if (what !== "verified") drawSaved(); }
