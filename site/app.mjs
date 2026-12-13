@@ -1,12 +1,12 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
-import { parseHash, dayHash, paradeHash, spotHash, signHash } from "./lib/links.mjs";
+import { parseHash, dayHash, paradeHash, spotHash, signHash, regionHash } from "./lib/links.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
-import { regionChoice, regionById, pickable, REGION_KEY } from "./lib/regions.mjs";
+import { regionChoice, regionById, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, savedList, saveFailLine } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
-import { readCard, bingoView, readSpot, parkedView, STALE_FIX_MS } from "./lib/tools.mjs";
+import { readCard, bingoView, readSpot, parkedView, STALE_FIX_MS, fixAgeLine } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
 import { currentSeason } from "./lib/occurrences.mjs";
@@ -96,9 +96,24 @@ async function loadRegion(id) {
   armStatus();
 }
 
+// "Suggest my place": the position is asked for on the tap, worked out here against the regions' boxes, and
+// only offered; Yes is a pick, No leaves everything as it was. Never on first open, never switching alone.
+let suggest = null;
+function suggestPlace() {
+  if (!navigator.geolocation) { suggest = { kind: "failed", text: "Your phone did not give a position." }; redrawRegions(); return; }
+  suggest = { kind: "asking", text: "Finding your position." };
+  redrawRegions();
+  navigator.geolocation.getCurrentPosition((pos) => {
+    suggest = suggestion(guessRegion({ regions: state.regions, lat: pos.coords.latitude, lon: pos.coords.longitude }));
+    redrawRegions();
+  }, (err) => {
+    if (isRefusal(err)) { suggest = null; redrawRegions(); showLocationHelp(suggestPlace); } else { suggest = { kind: "failed", text: "Your position could not be found." }; redrawRegions(); }
+  }, { maximumAge: 300000, timeout: 20000 });
+}
+
 // The picker: every place, what this phone holds for it, and one tap to save it for no signal.
 function regionsHtml() {
-  return regionsView({ regions: pickable(state.regions), current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], progress: offline.progress ?? null, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, index: state.index, built: state.build.built, timeZone: state.config.timeZone });
+  return regionsView({ regions: pickable(state.regions), current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], progress: offline.progress ?? null, suggest, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, index: state.index, built: state.build.built, timeZone: state.config.timeZone });
 }
 
 // The picker follows what is saved, but never under a finger: a redraw between a press and its release
@@ -266,7 +281,7 @@ function startMap(pack, feature, spot, turn, closures, sightings, parking, car) 
       if (same) return import("./map.mjs");
       throw new Error("newer version");
     })
-    .then((m) => m.showMap(box, { group: pack.group, mapPath: pack.path, feature, spot, car, sightings, parking, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, noWait: dropWaitNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
+    .then((m) => m.showMap(box, { group: pack.group, mapPath: pack.path, feature, spot, car, onPin: pinFromParade, sightings, parking, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, noWait: dropWaitNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
     .then((handle) => {
       if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
       mapHandle = handle;
@@ -328,6 +343,7 @@ function render() {
     h.focus();
     return;
   }
+  suggest = null;
   const turn = ++renderCount;
   showRegionBar(regionFree ? null : state.region);
   mapHandle?.destroy();
@@ -531,6 +547,16 @@ function syncParkedMap() {
     .catch(() => { if (mounted()) { dropParkedMap(); parked.mapFailed = true; redrawParked(); } });
 }
 
+// "Pin my car here" on a parade map: the next tap saves the car there. Where I parked shows it.
+function pinFromParade(lat, lon) {
+  const button = app.querySelector("[data-action='map-pin']");
+  button?.setAttribute("aria-pressed", "false");
+  if (button) button.textContent = "Pin my car here";
+  if (!save(PARKED_KEY, { lat, lon, at: new Date().toISOString() })) { say("This phone would not save the spot."); return; }
+  mapHandle?.setCar?.({ lat, lon });
+  say("Car pinned. Where I parked shows it.");
+}
+
 // A tap on the map drops or moves the car pin; "Put the pin back" undoes it.
 function pinSpot(lat, lon) {
   const prev = readSaved(PARKED_KEY);
@@ -581,8 +607,16 @@ function startParked() {
     (err) => { parked.problem = problemOf(err); redrawParked(); },
     { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 },
   );
-  // A fix that stops coming says how old it is: the page redraws now and then once it is stale.
-  parked.timer ??= setInterval(() => { if (parked.here?.at && Date.now() - parked.here.at >= STALE_FIX_MS) redrawParked(); }, 30000);
+  // The age of the position on show ticks by itself, in place, every 15 seconds.
+  parked.timer ??= setInterval(tickFixAge, 15000);
+}
+
+function tickFixAge() {
+  const el = app.querySelector("[data-fix-age]");
+  if (!el || !parked.here?.at) return;
+  const age = Date.now() - parked.here.at;
+  el.textContent = fixAgeLine(age);
+  el.className = age >= STALE_FIX_MS ? "warn" : "credit";
 }
 
 function stopParked() {
@@ -895,6 +929,17 @@ document.addEventListener("click", (e) => {
   if (el && el.dataset.action === "bingo-reset") { save(BINGO_KEY, null); render(); say("New card."); return; }
   if (el && el.dataset.action === "park-report") { live.parkReport(el.dataset.state); return; }
   if (el && el.dataset.action === "park-here") { parkHere(); return; }
+  if (el && el.dataset.action === "map-pin") {
+    const on = mapHandle?.togglePin?.();
+    if (on === undefined) return;
+    el.setAttribute("aria-pressed", String(on));
+    el.textContent = on ? "Tap the map to drop the pin (cancel)" : "Pin my car here";
+    say(on ? "Tap the map where your car is." : "Cancelled.");
+    return;
+  }
+  if (el && el.dataset.action === "suggest-region") { suggestPlace(); return; }
+  if (el && el.dataset.action === "suggest-no") { suggest = null; redrawRegions(); return; }
+  if (el && el.dataset.action === "suggest-yes") { pickedSlug = el.dataset.slug; suggest = null; location.hash = regionHash(el.dataset.slug); return; }
   if (el && el.dataset.action === "map-me") { if (!parked.handle?.centerMe()) say("Your position is not known yet."); return; }
   if (el && el.dataset.action === "map-car") { if (!parked.handle?.centerCar()) say("No car is saved yet."); return; }
   if (el && el.dataset.action === "park-undo") { save(PARKED_KEY, parked.undo?.prev ?? null); parked.undo = null; say("Car pin put back."); redrawParked(); return; }

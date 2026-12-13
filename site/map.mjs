@@ -93,12 +93,16 @@ function carMark(label) {
   return el;
 }
 
-// A circle of `meters` around a point, as a polygon the map can fill (the accuracy ring).
-function ringAround(lon, lat, meters) {
-  const dLat = meters / 111320;
-  const dLon = dLat / Math.max(0.01, Math.cos((lat * Math.PI) / 180));
-  const ring = Array.from({ length: 49 }, (_, i) => [lon + dLon * Math.cos((i / 48) * 2 * Math.PI), lat + dLat * Math.sin((i / 48) * 2 * Math.PI)]);
-  return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } };
+const MIN_RING_PX = 22;
+
+// The accuracy ring as a point with its radius in screen pixels at each whole zoom, 11 to 18: the true
+// radius (512-pixel tiles: 78,271.5 meters per pixel at zoom 0, times cos of the latitude, halved each zoom),
+// but never under MIN_RING_PX. A style cannot take max() of a zoom curve, so the floor is in the stops; between
+// whole zooms the layer doubles exactly, so the true part is exact.
+const RING_ZOOMS = [11, 12, 13, 14, 15, 16, 17, 18];
+function ringPoint(lon, lat, meters) {
+  const px = (zoom) => (meters * 2 ** zoom) / (78271.517 * Math.max(0.01, Math.cos((lat * Math.PI) / 180)));
+  return { type: "Feature", properties: Object.fromEntries(RING_ZOOMS.map((z) => [`r${z}`, Math.max(MIN_RING_PX, px(z))])), geometry: { type: "Point", coordinates: [lon, lat] } };
 }
 
 // The map on the Where I parked page: the pack that holds the car, the car, the person and a ring for
@@ -128,9 +132,17 @@ export async function showParkedMap(container, { group, mapPath, bounds, spot, h
     map.once("load", resolve);
     map.once("error", (e) => reject(e?.error ?? new Error("map error")));
   });
+  // The accuracy ring is true to the phone's own figure (meters on the ground, so it grows as you zoom in),
+  // but never smaller than MIN_RING_PX on screen, so a good fix still shows a ring.
   map.addSource("accuracy", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-  map.addLayer({ id: "accuracy-fill", type: "fill", source: "accuracy", paint: { "fill-color": "#1a73e8", "fill-opacity": 0.15 } });
-  map.addLayer({ id: "accuracy-line", type: "line", source: "accuracy", paint: { "line-color": "#1a73e8", "line-width": 1.5 } });
+  map.addLayer({
+    id: "accuracy", type: "circle", source: "accuracy",
+    paint: {
+      "circle-radius": ["interpolate", ["exponential", 2], ["zoom"], ...RING_ZOOMS.flatMap((z) => [z, ["get", `r${z}`]])],
+      "circle-color": "#1a73e8", "circle-opacity": 0.2, "circle-stroke-color": "#1a73e8", "circle-stroke-width": 2,
+    },
+  });
+  container.dataset.ring = map.getLayer("accuracy") ? "on" : "";
   map.on("click", (e) => {
     if (e.originalEvent?.target?.closest?.(".maplibregl-marker")) return;
     onPin?.(e.lngLat.lat, e.lngLat.lng);
@@ -148,7 +160,7 @@ export async function showParkedMap(container, { group, mapPath, bounds, spot, h
     if (inside(h)) {
       me ??= new maplibre.Marker({ element: dot("map-dot map-dot-me", "Your position") }).setLngLat([h.lon, h.lat]).addTo(map);
       me.setLngLat([h.lon, h.lat]);
-      map.getSource("accuracy")?.setData({ type: "FeatureCollection", features: Number.isFinite(h.accuracy) && h.accuracy > 0 ? [ringAround(h.lon, h.lat, h.accuracy)] : [] });
+      map.getSource("accuracy")?.setData({ type: "FeatureCollection", features: Number.isFinite(h.accuracy) && h.accuracy > 0 ? [ringPoint(h.lon, h.lat, h.accuracy)] : [] });
     } else {
       me?.remove(); me = null;
       map.getSource("accuracy")?.setData({ type: "FeatureCollection", features: [] });
@@ -172,7 +184,7 @@ export async function showParkedMap(container, { group, mapPath, bounds, spot, h
 }
 
 // Draws the route in `container`. Resolves to { locate, destroy }, or throws if the map cannot be shown.
-export async function showMap(container, { group, mapPath, feature, spot, car, sightings, parking, say, noRings, noBoxed, noSit, noLots, closures, noClosures, noWait }) {
+export async function showMap(container, { group, mapPath, feature, spot, car, onPin, sightings, parking, say, noRings, noBoxed, noSit, noLots, closures, noClosures, noWait }) {
   shared ??= await loadShared().catch((e) => { shared = null; throw e; });
   const tiles = await loadPack(group, mapPath);
   const { maplibre } = shared;
@@ -274,9 +286,25 @@ export async function showMap(container, { group, mapPath, feature, spot, car, s
   }
 
   // The person's own saved car, when it falls inside this map.
-  if (car && inBounds(bounds, car.lon, car.lat)) {
-    new maplibre.Marker({ element: carMark("Your car") }).setLngLat([car.lon, car.lat]).addTo(map);
+  let carMarker = null;
+  function setCar(c) {
+    carMarker?.remove();
+    carMarker = c && inBounds(bounds, c.lon, c.lat) ? new maplibre.Marker({ element: carMark("Your car") }).setLngLat([c.lon, c.lat]).addTo(map) : null;
   }
+  setCar(car);
+  // "Pin my car here": an explicit mode, so a plain tap never moves the car. One tap on the map ends it.
+  let pinning = false;
+  map.on("click", (e) => {
+    if (!pinning || e.originalEvent?.target?.closest?.(".maplibregl-marker")) return;
+    pinning = false;
+    map.getCanvas().style.cursor = "";
+    onPin?.(e.lngLat.lat, e.lngLat.lng);
+  });
+  const togglePin = (on = !pinning) => {
+    pinning = on;
+    map.getCanvas().style.cursor = on ? "crosshair" : "";
+    return pinning;
+  };
 
   // Sightings of the front and the end, small markers on the line with their age. Redrawn as they age.
   let sightMarks = [];
@@ -336,6 +364,8 @@ export async function showMap(container, { group, mapPath, feature, spot, car, s
 
   return {
     locate,
+    togglePin,
+    setCar,
     setSightings,
     setParking,
     destroy() {

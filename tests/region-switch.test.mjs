@@ -73,3 +73,47 @@ test("picker: progress while saving says about how much is left", () => {
   assert.match(h, /Saving for no signal\. About 1\.5 MB left\./);
   assert.match(view({ saving: ["map:g2"], progress: { pack: "map:g1", bytesLeft: 9 } }), /Saving for no signal\.<\/p>/);
 });
+
+import { guessRegion, suggestion } from "../lib/regions.mjs";
+import { regionBoxes } from "../lib/region-split.mjs";
+
+const boxed = [
+  { id: "coast", slug: "coast", name: "Mississippi Coast", count: 2, box: [-89.4, 30.2, -88.4, 30.6] },
+  { id: "mobile", slug: "mobile", name: "Mobile and Baldwin County", count: 1, box: [-88.2, 30.2, -87.6, 30.8] },
+  { id: "bare", slug: "bare", name: "No Box", count: 1 },
+];
+
+test("guessRegion: the region whose box holds the position; else the nearest within 40 miles; else nothing", () => {
+  const inMobile = guessRegion({ regions: boxed, lat: 30.69, lon: -88.05 });
+  assert.equal(inMobile.region.id, "mobile");
+  assert.equal(inMobile.inside, true);
+  const near = guessRegion({ regions: boxed, lat: 30.69, lon: -88.0 + 0.62 }); // just east of Mobile's box
+  assert.equal(near.region.id, "mobile");
+  assert.equal(near.inside, false);
+  assert.ok(near.miles > 0 && near.miles <= 40);
+  assert.equal(guessRegion({ regions: boxed, lat: 40.7, lon: -74 }), null);
+  assert.equal(guessRegion({ regions: [boxed[2]], lat: 30.4, lon: -88.9 }), null, "a region with no box is never guessed");
+});
+
+test("suggestion: in, near and none, in feet-and-miles words, offered not forced", () => {
+  assert.deepEqual(suggestion(guessRegion({ regions: boxed, lat: 30.69, lon: -88.05 })), { kind: "offer", slug: "mobile", name: "Mobile and Baldwin County", text: "You look to be in Mobile and Baldwin County. Show Mobile and Baldwin County?" });
+  const near = suggestion({ region: boxed[1], inside: false, miles: 12.3 });
+  assert.match(near.text, /^You look to be about 12\.3 miles from Mobile and Baldwin County\. Show Mobile and Baldwin County\?$/);
+  assert.equal(suggestion(null).kind, "none");
+});
+
+test("picker: Suggest my place appears only when regions have boxes; the offer has Yes and No and never switches", () => {
+  const withBoxes = regionsView({ regions: boxed.slice(0, 2), current: "coast", config: { name: "Mambo" } });
+  assert.match(withBoxes, /data-action="suggest-region">Suggest my place/);
+  assert.match(withBoxes, /stays on this phone and works with no signal/);
+  assert.doesNotMatch(regionsView({ regions: [boxed[2]], current: null, config: { name: "Mambo" } }), /Suggest my place/);
+  const offer = regionsView({ regions: boxed.slice(0, 2), current: "coast", config: { name: "Mambo" }, suggest: suggestion(guessRegion({ regions: boxed, lat: 30.69, lon: -88.05 })) });
+  assert.match(offer, /You look to be in Mobile and Baldwin County\. Show Mobile and Baldwin County\?/);
+  assert.match(offer, /data-action="suggest-yes" data-slug="mobile">Yes, show Mobile and Baldwin County<\/button><button type="button" data-action="suggest-no">No<\/button>/);
+});
+
+test("regionBoxes: each region's routes padded about 3.5 miles; a region with no drawn route has none", () => {
+  const events = [{ id: "a", region: "r1", route: { group: "g" }, seasons: {} }, { id: "b", region: "r2", route: { group: "none" }, seasons: {} }];
+  const routeFeatures = { g: { geometry: { coordinates: [[-88.9, 30.39], [-88.8, 30.41]] } } };
+  assert.deepEqual(regionBoxes(events, routeFeatures), { r1: [-88.95, 30.34, -88.75, 30.46] });
+});

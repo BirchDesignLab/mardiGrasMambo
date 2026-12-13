@@ -310,6 +310,33 @@ try {
         if (!back) how.problems.push("switching back to the Coast did not change the list and the bar");
         await save(tab, "region-bar");
       }
+      // Suggest my place: never on its own; the tap asks, the phone offers, No leaves things as they were,
+      // Yes switches. A position in Mobile offers Mobile.
+      const mobile = Object.values(data.regions).find((r) => r.slug === "mobile");
+      if (mobile && packed) {
+        await tab.send("Browser.grantPermissions", { permissions: ["geolocation"], origin: BASE.slice(0, -1) }).catch(() => {});
+        await tab.send("Emulation.setGeolocationOverride", { latitude: 30.69, longitude: -88.05, accuracy: 20 });
+        await tab.eval(`location.hash = '#/regions'`);
+        await tab.waitFor(`!!document.querySelector('[data-action="suggest-region"]')`, 8000);
+        const quiet = await tab.eval(`!document.querySelector('[data-suggest-text]')`);
+        if (!quiet) how.problems.push("the picker guessed a place before Suggest my place was tapped");
+        await tap(tab, '[data-action="suggest-region"]', true);
+        const offered = await tab.waitFor(`(document.querySelector('[data-suggest-text]')?.textContent ?? '').includes(${JSON.stringify(`You look to be in ${mobile.name}`)}) && !!document.querySelector('[data-action="suggest-yes"]')`, 10000);
+        if (!offered) how.problems.push("Suggest my place did not offer Mobile for a position in Mobile");
+        await save(tab, "regions-suggest");
+        await tap(tab, '[data-action="suggest-no"]', true);
+        const declined = await tab.waitFor(`!document.querySelector('[data-suggest-text]')`, 4000);
+        if (!declined) how.problems.push("No did not leave the picker as it was");
+        await tap(tab, '[data-action="suggest-region"]', true);
+        await tab.waitFor(`!!document.querySelector('[data-action="suggest-yes"]')`, 10000);
+        await tap(tab, '[data-action="suggest-yes"]', true);
+        const went = await tab.waitFor(`${LIST_READY} && ${barText} && document.querySelector('[data-region-bar]').textContent.includes(${JSON.stringify(mobile.name)})`, 15000);
+        if (!went) how.problems.push("Yes did not show Mobile's list");
+        await tap(tab, "[data-region-bar]", true);
+        await tab.waitFor(`!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`, 8000);
+        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
+        await tab.waitFor(`${LIST_READY} && /Mississippi/.test(document.querySelector('[data-region-bar]')?.textContent ?? '')`, 15000);
+      }
       await tab.eval(`location.hash = '#/regions'`);
       const keepBtn = `document.querySelector('button[data-action="save-packs"][data-region="${coastId}"]')`;
       if (!(await tab.waitFor(`!!${keepBtn}`, 8000))) how.problems.push("the picker offered no save for no signal on the Coast");
@@ -379,13 +406,33 @@ try {
       await tab.eval(`localStorage.setItem('mambo-parked', JSON.stringify({ lat: ${TOUR_CAR.latitude}, lon: ${TOUR_CAR.longitude}, at: new Date().toISOString() }))`);
       await tab.send("Browser.grantPermissions", { permissions: ["geolocation"], origin: BASE.slice(0, -1) }).catch(() => {});
       await tab.send("Emulation.setGeolocationOverride", { ...TOUR_CAR, latitude: TOUR_CAR.latitude - 0.005 });
-      await step("Where I parked, on the map", () => tab.eval(`location.hash = '#/parked'`), `!!document.querySelector('[data-parked-map] canvas') && !!document.querySelector('.map-car') && !!document.querySelector('.map-dot-me')`, "offline-parked-map");
+      await step("Where I parked, on the map", () => tab.eval(`location.hash = '#/parked'`), `!!document.querySelector('[data-parked-map] canvas') && !!document.querySelector('.map-car') && !!document.querySelector('.map-dot-me') && document.querySelector('[data-parked-map]').dataset.ring === 'on'`, "offline-parked-map");
       await tap(tab, "[data-parked-map]", true);
       const pinned = await tab.waitFor(`!!document.querySelector('[data-action="park-undo"]') && Math.abs(${spotOf}.lat - ${TOUR_CAR.latitude}) > 0.0001`, 6000);
       await tap(tab, '[data-action="park-undo"]', true);
       const undone = await tab.waitFor(`!document.querySelector('[data-action="park-undo"]') && Math.abs(${spotOf}.lat - ${TOUR_CAR.latitude}) < 1e-9`, 6000);
       steps.push({ label: "Tap the map to move the car pin, then put it back", ok: Boolean(pinned && undone), problems: [!pinned && "a tap on the map did not move the car pin", pinned && !undone && "Put the pin back did not restore the spot"].filter(Boolean) });
       await step("Parade map, with my car", () => tab.eval(`location.hash = ${JSON.stringify(paradeHash(carParade.id))}`), `!!document.querySelector('.map .map-car')`, "offline-parade-car");
+      // "Pin my car here" is a mode: a plain tap on the map leaves the car where it is; in the mode one tap moves it.
+      // The taps land low on the map, away from the car's label and the buttons.
+      const mapTap = async () => {
+        const r = await tab.eval(`(() => { const el = document.querySelector('.map'); el.scrollIntoView({ block: 'center' }); const b = el.getBoundingClientRect(); return { x: b.x + b.width * 0.6, y: b.y + b.height * 0.7 }; })()`);
+        await sleep(200);
+        await tab.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: r.x, y: r.y }] });
+        await tab.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      };
+      await mapTap();
+      await sleep(400);
+      const stayed = await tab.eval(`Math.abs(${spotOf}.lat - ${TOUR_CAR.latitude}) < 1e-9`);
+      await tap(tab, '[data-action="map-pin"]', true);
+      const armed = await tab.eval(`document.querySelector('[data-action="map-pin"]')?.getAttribute('aria-pressed') === 'true'`);
+      await mapTap();
+      const moved = await tab.waitFor(`Math.abs(${spotOf}.lat - ${TOUR_CAR.latitude}) > 0.0001 && document.querySelector('[data-action="map-pin"]')?.getAttribute('aria-pressed') === 'false'`, 6000);
+      await tab.eval(`localStorage.setItem('mambo-parked', JSON.stringify({ lat: ${TOUR_CAR.latitude}, lon: ${TOUR_CAR.longitude}, at: new Date().toISOString() }))`);
+      steps.push({ label: "Pin my car here on a parade map: a plain tap does nothing, the mode moves it", ok: Boolean(stayed && armed && moved), problems: [!stayed && "a plain tap on the parade map moved the car", !armed && "Pin my car here did not arm", armed && !moved && "a tap in the pin mode did not move the car"].filter(Boolean) });
+      // Suggest my place with no signal: the Coast's own position offers the Coast, with no network.
+      await tab.send("Emulation.setGeolocationOverride", TOUR_CAR);
+      await step("Suggest my place, no signal", async () => { await tab.eval(`location.hash = '#/regions'`); await tab.waitFor(`!!document.querySelector('[data-action="suggest-region"]')`, 8000); await tap(tab, '[data-action="suggest-region"]', true); }, `/You look to be in Mississippi/.test(document.querySelector('[data-suggest-text]')?.textContent ?? '')`, "offline-suggest");
     }
     await step("Region picker, what is saved", () => tab.eval(`location.hash = '#/regions'`), `/All saved on this phone/.test(document.querySelector('.region-list')?.textContent ?? '')`, "offline-regions");
     await step("Header names the region", () => tab.eval(`location.hash = '#/'`), `document.querySelector('[data-region-bar]')?.hidden === false && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, null);
