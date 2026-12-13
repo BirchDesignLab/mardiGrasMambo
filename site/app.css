@@ -351,6 +351,8 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 #app .map-frame .maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--paper) 88%, transparent); color: var(--ink-2); }
 #app .map-frame .maplibregl-ctrl-attrib a { color: var(--ink-2); }
 #app .map-frame .maplibregl-ctrl-icon { filter: invert(var(--ctrl-invert)); }
+#app .map-frame [data-action=map-pin] { position: absolute; left: var(--s3); top: var(--s3); z-index: 2; min-height: 44px; padding: 0 var(--s3); font-size: var(--fs-1); box-shadow: 3px 3px 0 var(--shadow-c); }
+#app .map-frame [data-action=map-pin][aria-pressed=true] { background: var(--gold); color: var(--on-gold); }
 #app .map-frame [data-action=locate] { position: absolute; left: var(--s3); bottom: var(--s3); z-index: 2; min-height: 44px; padding: 0 var(--s3); font-size: var(--fs-1); box-shadow: 3px 3px 0 var(--shadow-c); }
 .key { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: var(--s3) 0 0; padding: 0; list-style: none; font-size: var(--fs-1); }
 .key li { display: inline-flex; align-items: center; gap: 6px; }

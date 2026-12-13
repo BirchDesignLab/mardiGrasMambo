@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parkedMap } from "../lib/offline.mjs";
-import { parkedView, fixAgeText, STALE_FIX_MS } from "../lib/tools.mjs";
+import { parkedView, fixAgeText, fixAgeLine, STALE_FIX_MS } from "../lib/tools.mjs";
 
 const build = {
   mapBounds: { east: [-88.95, 30.35, -88.8, 30.45], west: [-89.2, 30.3, -89.0, 30.4] },
@@ -68,8 +68,10 @@ test("parkedView: a position outside the saved map is said, not drawn", () => {
 
 test("parkedView: a stale fix shows its age; a fresh one says nothing", () => {
   const here = { lat: 30.401, lon: -88.9, accuracy: 10 };
-  assert.ok(parkedView({ spot: car, here, fixAge: 5 * 60000 }).includes("about 5 minutes old"));
-  assert.ok(!parkedView({ spot: car, here, fixAge: STALE_FIX_MS - 1 }).includes("old."));
+  assert.match(parkedView({ spot: car, here, fixAge: 5 * 60000 }), /class="warn" data-fix-age>Position found about 5 minutes ago\. Distances may be off/);
+  assert.match(parkedView({ spot: car, here, fixAge: STALE_FIX_MS - 1 }), /class="credit" data-fix-age>Position found 60 seconds ago\./);
+  assert.match(parkedView({ spot: car, here, fixAge: 3000 }), /Position found just now\./);
+  assert.equal(fixAgeLine(25000), "Position found 25 seconds ago.");
   assert.equal(fixAgeText(60000), "1 minute");
   assert.equal(fixAgeText(2 * 3600000), "2 hours");
 });
@@ -98,4 +100,10 @@ test("parkedView: unsaved says the map for this area is not saved; outside says 
   assert.ok(parkedView({ spot: car, map: { state: "unsaved" } }).includes("The map for this area is not saved on this phone."));
   const out = parkedView({ spot: car, map: { state: "none", outside: true } });
   assert.ok(out.includes("outside the areas the maps cover") && !out.includes("Save this region"));
+});
+
+test("parkedView: the ring is labeled with the real accuracy in feet, and drawn at a visible minimum", () => {
+  const html = parkedView({ spot: car, map: ready, here: { lat: 30.401, lon: -88.9, accuracy: 8 } });
+  assert.match(html, /The ring on the map shows how sure your phone is: within about 30 feet\. It is never drawn smaller than a thumb/);
+  assert.ok(!parkedView({ spot: car, map: ready, here: { lat: 31.5, lon: -88.9, accuracy: 8 } }).includes("The ring on the map"), "no ring label when the position is off the map");
 });
