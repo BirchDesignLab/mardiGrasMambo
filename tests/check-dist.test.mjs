@@ -193,4 +193,16 @@ test("docsProblems: the spelling rule on hand-written prose, not on code spans, 
   const md = ["The organiser publishes it.", "Use `organiser` or `data/organisers.json`: [x](https://example.org/organiser)", "```", "organiser", "```", "Summarise it."].join("\n");
   assert.deepEqual(docsProblems("README.md", md).map((p) => p.where), ["README.md:1", "README.md:6"]);
   assert.deepEqual(docsProblems("README.md", "The organizer publishes it."), []);
+  assert.equal(docsProblems("docs/x.md", "Roads within 2 km of the route, at 80 m a minute, thinned to a metre.").length, 1, "a line is reported once");
+  assert.deepEqual(docsProblems("docs/x.md", "The key `bridgeGapsMetres` holds `metres: 60`. About 200 feet, 5m ago."), []);
+});
+
+test("the units check reads a large text file in linear time and still reports the right line", () => {
+  const lines = Array.from({ length: 60000 }, (_, i) => `<p>Line ${i} is fine.</p>`);
+  lines[41999] = "<p>Rounded to about 100 metres.</p>";
+  const started = Date.now();
+  const r = units({ "big.html": lines.join("\n") });
+  assert.equal(r.length, 1);
+  assert.equal(r[0].where, "big.html:42000");
+  assert.ok(Date.now() - started < 3000, "no quadratic scan");
 });

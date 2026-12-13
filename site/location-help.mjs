@@ -15,11 +15,11 @@ export function clearLocationHelp() {
 }
 
 // again: what to run to ask for the position once more.
-export function showLocationHelp(again, { canPin = false } = {}) {
+export function showLocationHelp(again, { canPin = false, slow = false } = {}) {
   clearLocationHelp();
   const el = document.createElement("div");
   el.dataset.locHelpHost = "";
-  el.innerHTML = locationHelp({ platform: thisPlatform(), canPin });
+  el.innerHTML = locationHelp({ platform: thisPlatform(), canPin, slow });
   el.addEventListener("click", (e) => {
     if (!e.target.closest?.("[data-action='locate-retry']")) return;
     e.stopPropagation();

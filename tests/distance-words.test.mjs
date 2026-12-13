@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { distanceWords, feetRounded, FEET_PER_METRE } from "../lib/distance-words.mjs";
+import { distanceWords, feetRounded, fromRouteWords, FEET_PER_METRE } from "../lib/distance-words.mjs";
 import { distanceText } from "../lib/tools.mjs";
 
 // Issue 251: every distance a person reads goes through distanceWords, so it is feet or miles.
@@ -47,4 +47,11 @@ test("distanceWords: no distance in words for a value that is not one; feetRound
   for (const bad of [NaN, undefined, Infinity, -5]) assert.equal(distanceWords(bad), "an unknown distance");
   assert.equal(feetRounded(300, 100), 1000);
   assert.equal(feetRounded(100, 10), 330);
+});
+
+test("fromRouteWords: a point on the line is on it, not about 10 feet from it", () => {
+  assert.equal(fromRouteWords(0), "on the route");
+  assert.equal(fromRouteWords(2.9), "on the route");
+  assert.equal(fromRouteWords(3), "about 10 feet from the route");
+  assert.equal(fromRouteWords(100), "about 350 feet from the route");
 });

@@ -16,6 +16,7 @@ import { flat, readModel } from "../lib/data-files.mjs";
 import { extractRoads } from "../lib/osm-pbf.mjs";
 import { readPerRegion } from "../lib/region-files.mjs";
 import { boxedInStreets } from "../lib/boxed-in-build.mjs";
+import { feetWords } from "../lib/distance-words.mjs";
 
 const MARGIN_KM = 2;
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -57,6 +58,6 @@ for (const { file, feature } of routes) {
     changed++;
   }
   const n = found.streets.length;
-  console.log(`${feature.properties.group}: ${n === 0 ? "none" : `${n} lines, ${found.metres} m`}`);
+  console.log(`${feature.properties.group}: ${n === 0 ? "none" : `${n} lines, ${feetWords(found.metres)}`}`);
 }
 console.log(`${changed} route files written`);

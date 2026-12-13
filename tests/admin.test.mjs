@@ -811,7 +811,7 @@ test("pull report: accuracy and distance off the line are in feet, never metres 
   const far = { ...near, id: "5".repeat(32), lat: 30.4, acc: null };
   const r = buildReport([near, far], { parades: [{ id: "os-night", name: "Night", city: "Ocean Springs", route: { group: "g1" } }], routes: { g1: route }, timeZone: "America/Chicago", today: "2027-01-03" });
   assert.match(r.markdown, /\(within about 30 feet\)/);
-  assert.match(r.markdown, /about 10 feet off the line/);
+  assert.match(r.markdown, /mi along, on the line/);
   assert.match(r.markdown, /about 0\.7 miles off the route/);
   assert.doesNotMatch(r.markdown, /metre|\d m\b|\bkm\b/);
 });

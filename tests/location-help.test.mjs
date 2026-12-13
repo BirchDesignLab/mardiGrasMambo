@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { platformOf, isRefusal, locationHelp, LOCATION_WHY } from "../lib/location-help.mjs";
+import { platformOf, isRefusal, isSlow, isNoFix, locationHelp, LOCATION_WHY } from "../lib/location-help.mjs";
 import { parkedView } from "../lib/tools.mjs";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
@@ -20,6 +20,8 @@ test("isRefusal: denied and position-unavailable are one case; a timeout is not"
   assert.equal(isRefusal({ code: 2 }), true);
   assert.equal(isRefusal({ code: 3 }), false);
   assert.equal(isRefusal(null), false);
+  assert.equal(isSlow({ code: 3 }), true);
+  assert.deepEqual([1, 2, 3, 0, undefined].map((code) => isNoFix({ code })), [true, true, true, false, false]);
 });
 
 test("locationHelp: steps for the phone in hand, both when unsure, a Try again button, no metric words", () => {
@@ -49,4 +51,17 @@ test("parkedView: the first ask explains why and waits for a tap; a refusal show
     assert.ok(!html.includes("not allowed to use your location"));
   }
   assert.ok(parkedView({ spot: null }).includes(LOCATION_WHY));
+});
+
+test("a timeout shows the same panel with a still-looking line, and Try again", () => {
+  const slow = locationHelp({ platform: "ios", slow: true });
+  assert.ok(slow.includes("Still looking for your position") && slow.includes("not answered yet"));
+  assert.ok(slow.includes("Location Services") && slow.includes('data-action="locate-retry"') && slow.includes("data-loc-help"));
+  assert.ok(!slow.includes("Location is off for this page"));
+  const spot = { lat: 30.4, lon: -88.9, at: null };
+  for (const args of [{ spot, problem: "slow" }, { spot: null, problem: "slow" }]) {
+    const html = parkedView(args);
+    assert.ok(html.includes("Still looking for your position") && html.includes("Try again"), JSON.stringify(args));
+    assert.ok(!html.includes("could not be found"));
+  }
 });
