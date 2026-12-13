@@ -15,7 +15,7 @@ import { newestChecked, staleLine } from "./lib/stale.mjs";
 import { planClock, shouldRerender } from "./lib/clock.mjs";
 import { withStatus, planStatusPoll, statusWanted, statusSig, statusParts, statusIndex, shouldRedrawStatus } from "./lib/status.mjs";
 import { fetchStatuses } from "./status.mjs";
-import { isRefusal } from "./lib/location-help.mjs";
+import { isNoFix, isRefusal, isSlow } from "./lib/location-help.mjs";
 import { showLocationHelp, thisPlatform } from "./location-help.mjs";
 import * as live from "./live.mjs";
 import * as report from "./report.mjs";
@@ -477,8 +477,9 @@ function onBingo(form, changed) {
 const parked = { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0, ask: false, timer: null, handle: null, mapEl: null, mapGroup: null, mapFailed: false, undo: null };
 const LOC_OK_KEY = "mambo-location-ok";
 const canCompass = () => typeof window.DeviceOrientationEvent === "function" && (navigator.maxTouchPoints ?? 0) > 0;
-// A refusal and a phone with Location off get one help panel ("denied"); a timeout is just slow.
-const problemOf = (err) => (isRefusal(err) ? "denied" : "unavailable");
+// A refusal and a phone with Location off get one help panel ("denied"); a timeout gets it too, with
+// a "still looking" line ("slow").
+const problemOf = (err) => (isRefusal(err) ? "denied" : isSlow(err) ? "slow" : "unavailable");
 const toHere = (pos) => ({ lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy, at: pos.timestamp || Date.now() });
 
 function parkedHtml() {
@@ -689,7 +690,7 @@ function howFar(row) {
     },
     (err) => {
       if (!note.isConnected) return;
-      if (isRefusal(err)) { note.textContent = ""; showLocationHelp(() => howFar(row)); } else note.textContent = "Your position could not be found.";
+      if (isNoFix(err)) { note.textContent = ""; showLocationHelp(() => howFar(row), { slow: isSlow(err) }); } else note.textContent = "Your position could not be found.";
     },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
   );
@@ -708,7 +709,7 @@ function download(row) {
 }
 
 function shareSpot(row) {
-  const refused = (err) => (isRefusal(err) ? showLocationHelp(() => shareSpot(row)) : say("Your phone did not give a position."));
+  const refused = (err) => (isNoFix(err) ? showLocationHelp(() => shareSpot(row), { slow: isSlow(err) }) : say("Your phone did not give a position."));
   if (!navigator.geolocation) return refused();
   navigator.geolocation.getCurrentPosition(
     (pos) => share(new URL(spotHash(row.id, pos.coords.latitude, pos.coords.longitude), location.href).href, row.name),
@@ -718,7 +719,7 @@ function shareSpot(row) {
 
 // A window sign for where the phone is now: the position goes into this page's address only.
 function makeSign(row) {
-  const refused = (err) => (isRefusal(err) ? showLocationHelp(() => makeSign(row)) : say("Your phone did not give a position."));
+  const refused = (err) => (isNoFix(err) ? showLocationHelp(() => makeSign(row), { slow: isSlow(err) }) : say("Your phone did not give a position."));
   if (!navigator.geolocation) return refused();
   navigator.geolocation.getCurrentPosition(
     (pos) => { location.hash = signHash(row.id, pos.coords.latitude, pos.coords.longitude); },
@@ -958,7 +959,7 @@ document.addEventListener("visibilitychange", () => { if (state.config) { if (do
 document.addEventListener("visibilitychange", armStatus);
 
 // Back from the phone's settings: ask again by itself when the help panel is showing.
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && parked.problem === "denied") retryParked(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && (parked.problem === "denied" || parked.problem === "slow")) retryParked(); });
 
 window.addEventListener("hashchange", () => { say(""); if (state.config) render(); });
 

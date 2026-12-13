@@ -66,6 +66,7 @@ The logic lives in `lib/`, split so it can be tested without a browser:
 - **View model** (`lib/view-model.mjs`, `lib/season.mjs`): data in, what the screen should say out. No HTML. This is where "Expected" and "Confirmed" are decided, and where every estimate gets its label.
 - **Views** (`lib/views.mjs`): what the screen should say in, HTML text out. Text goes through one escaping function, `esc`.
 - **Tools** (`lib/tools.mjs`, `lib/sun.mjs`, `lib/along.mjs`, `lib/walk-rings.mjs`, `lib/boxed-in.mjs`, `lib/qr.mjs`, `lib/ics.mjs`): pure functions for bingo, the parked spot, the sun, distances along the route, rings, how near you are to the route and to a boxed-in street, QR codes and calendar files.
+- **Asking for the position** (`lib/location-help.mjs`, `site/location-help.mjs`). The first ask comes from a tap, with the reason beside the button. A phone that already said yes (the permission query says granted, or an earlier visit succeeded) is not asked to tap again. Safari on iPhone may not answer the permission query, so an iPhone that has never given a position needs one tap per visit until it has: a limit of the platform, not something the page can work around. A refusal, a phone with Location off and a timeout all show one help panel with the steps for that phone, and the page asks again when the person comes back from settings.
 
 The build copies only the modules the browser needs, and refuses to build if one of them imports a file the browser would not get.
 
@@ -129,8 +130,8 @@ When a route fails to trace, `node scripts/find-streets.mjs "Howard"` shows how 
 
 All of these are estimates and the page labels them that way.
 
-- **Boxed-in streets** (`lib/boxed-in-build.mjs`). Take every road within 2 km of the route. Remove the points the route runs over. Group what is left into connected pieces. A piece that touches the route, cannot reach the edge of that area, and adds up to at least 60 m of street is boxed in while the parade runs.
-- **Walking rings** (`lib/walk-rings.mjs`). The lines 5, 10 and 15 minutes from the route at 80 m a minute (about 3 miles an hour), in a straight line, not along streets.
+- **Boxed-in streets** (`lib/boxed-in-build.mjs`). Take every road within about 1.2 miles of the route. Remove the points the route runs over. Group what is left into connected pieces. A piece that touches the route, cannot reach the edge of that area, and adds up to at least about 200 feet of street is boxed in while the parade runs.
+- **Walking rings** (`lib/walk-rings.mjs`). The lines 5, 10 and 15 minutes from the route at about 260 feet a minute (3 miles an hour), in a straight line, not along streets.
 - **Sun at your back** (`lib/sun.mjs`). The sun's position for the parade's date, time and place from a short almanac formula, then, for each stretch, which side of the street has it behind you. It ignores clouds, buildings and trees, and says nothing when the sun is low or down.
 - **Places to sit** (`lib/sit-down.mjs`). Named parks, squares and plazas within about 300 feet of the route, and benches mapped beside it, from the open data. Nobody checks these by hand, and the page says they come from open map data.
 - **Drive times** (`lib/drive-graph.mjs`). The quickest road route between two parade towns, each road driven at a typical speed for its kind (or its posted speed, where the open data has one), with no traffic.

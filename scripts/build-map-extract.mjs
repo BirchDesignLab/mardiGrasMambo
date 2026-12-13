@@ -74,5 +74,5 @@ execFileSync(tool, [
 ], { stdio: ["ignore", "ignore", "inherit"] });
 
 const mb = statSync(outFile).size / 1048576;
-console.log(`${region}: ${features.length} routes${box ? " and a box" : ""}, pad ${padKm} km, zoom ${maxzoom}: ${mb.toFixed(1)} MB`);
+console.log(`${region}: ${features.length} routes${box ? " and a box" : ""}, pad ${(padKm / 1.609344).toFixed(1)} miles, zoom ${maxzoom}: ${mb.toFixed(1)} MB`);
 if (mb > 25) console.log("over 25 MiB: too big for one file on the free host; lower the zoom or the pad");
