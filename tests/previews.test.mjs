@@ -106,3 +106,25 @@ test("the region shows its title, the site and each visible route group once", (
   assert.equal(html.match(/var\(--m-start\)/g).length, 2);
   assert.equal(html.match(/var\(--m-end\)/g).length, 2);
 });
+
+for (const group of [null, undefined]) {
+  test(`a missing group cannot borrow another region's "${group}" route`, () => {
+    const data = flat(model({
+      regions: [region(), region({ id: "b" })],
+      events: [
+        series({ route: { group } }),
+        series({ id: "traced", region: "b", route: { group: String(group) } }),
+      ],
+    }));
+    const routes = { [String(group)]: line([[0, 0], [1, 0]]) };
+    const jobs = previewJobs({ data, config: data.edition, routes, flags: { events: false }, cssUrl });
+    const counts = Object.fromEntries(jobs.map(({ path, html }) => [path, [...html.matchAll(/<polyline/g)].length]));
+    assert.deepEqual(counts, {
+      "og/site.png": 0,
+      "og/p/p1.png": 0,
+      "og/r/r.png": 0,
+      "og/p/traced.png": 1,
+      "og/r/b.png": 1,
+    });
+  });
+}
