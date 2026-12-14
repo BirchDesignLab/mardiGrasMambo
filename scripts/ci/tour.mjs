@@ -20,7 +20,7 @@ const text = (selector) => `document.querySelector(${JSON.stringify(selector)})?
 const LIST_ROWS = `document.querySelectorAll('ol.parades li').length`;
 const FIRST_ROW = `(document.querySelector('ol.parades li')?.textContent ?? '').replace(/\\s+/g, ' ').trim()`;
 
-// `ctx`: { chrome, emulate, device, origin (with a trailing slash), data, coastId, routed, routePoint, save }
+// `ctx`: { chrome, emulate, device, origin (with a trailing slash), data, coastId, routed, routePoint, build }
 export async function runTour(ctx) {
   const { chrome, emulate, device, origin, data, coastId, routed, routePoint } = ctx;
   const steps = [];
@@ -137,6 +137,112 @@ export async function runTour(ctx) {
       !(await tab.eval(`!!document.querySelector('.sign-code svg')`)) && "the sign has no QR image",
     ];
   });
+
+  // The install invite and what counts as a save (flag offline-ui): only on a build with the flag on.
+  // The page is given an Android phone's name; what it keeps about inviting is read from storage.
+  const INVITE_KEY = "mambo-install";
+  const invite = async () => JSON.parse((await tab.eval(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`)) ?? "null");
+  const shown = async () => (await invite())?.shown ?? 0;
+  const LINE = `[data-ready] > [data-invite]`;
+  const freshPhone = async () => {
+    await tab.eval(`localStorage.clear(); caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k))))`);
+    await sleep(300);
+    // The worker must be answering this page before a save can be asked of it.
+    await go("", `${LIST_ROWS} || document.querySelector('a.region-pick')`);
+    if (!(await tab.waitFor(`navigator.serviceWorker.controller`, 8000))) { await go("", `${LIST_ROWS} || document.querySelector('a.region-pick')`); await tab.waitFor(`navigator.serviceWorker.controller`, 8000); }
+    await tab.eval(`localStorage.clear()`);
+  };
+  // A parade with a map pack: opening it is what the page saves on its own. Without map packs in the build there is none.
+  const onCoast = data.events.filter((e) => e.region === coastId);
+  const withMap = onCoast.find((e) => ctx.build?.needs?.[e.id]?.some((id) => id.startsWith("map:")));
+  const mapped = withMap ?? onCoast[0];
+  const savedSet = `(async () => { const k = (await caches.keys()).find((n) => n.endsWith("saved")); const r = k && (await (await caches.open(k)).match("./saved.json")); return r ? (await r.json()).packs ?? [] : []; })()`;
+  const inviteSteps = ctx.build?.flags?.["offline-ui"] === true && mapped;
+  if (!inviteSteps) {
+    steps.push({ label: "Install invite and first save (skipped: this build has offline-ui off)", problems: [] });
+  } else {
+    const ua = await tab.eval(`navigator.userAgent`);
+    await tab.send("Emulation.setUserAgentOverride", { userAgent: ua.replace(/\([^)]*\)/, "(Linux; Android 14; Pixel 8)").replace(/ Mobile Safari/, " Mobile Safari"), platform: "Android" });
+    try {
+      await step("Invite: a pick is the person's first save and shows the invite once", async () => {
+        await freshPhone();
+        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`);
+        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
+        const saved = await tab.waitFor(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`, 20000);
+        return [!saved && "a region pick did not count as a first save (no invite was shown)", saved && (await shown()) !== 1 && `the invite was counted ${await shown()} times`];
+      });
+
+      await step("Invite: the page's own save of the admin code is not a first save; the strip's Save is, and Dismiss removes the invite", async () => {
+        await freshPhone();
+        await tab.eval(`localStorage.setItem('mambo-region', ${JSON.stringify(JSON.stringify(coastId))})`);
+        const home = await tab.eval(`localStorage.getItem('mambo-region')`);
+        await go(regionHash("coast"), LIST_ROWS);
+        if (!String(await tab.eval(`localStorage.getItem('mambo-region')`)).includes(coastId)) return [`could not make the Coast home (${home})`];
+        await go("#/admin", `document.getElementById("admin-root")`);
+        await sleep(2500);
+        const out = [];
+        if ((await shown()) !== 0) out.push("saving the admin code counted as a first save");
+        await go(`#/p/${mapped.id}`, `document.querySelector('[data-ready]')`);
+        if (withMap) {
+          // The page saves the parade's map on its own: wait until it has, then it must not have counted or invited.
+          const kept = await tab.waitFor(`${savedSet}.then((s) => s.some((id) => id.startsWith("map:")))`, 30000);
+          if (!kept) out.push("opening a parade with a map did not save its map");
+        } // a build with no map packs has nothing for a parade to save: that save is then not driven
+        if (await tab.eval(`!!document.querySelector(${JSON.stringify(LINE)})`)) out.push("the page's own save showed the invite line");
+        if ((await shown()) !== 0) out.push("a visit counted as a first save");
+        const button = `[data-ready] [data-action="save-packs"]`;
+        if (!(await tab.eval(`!!document.querySelector(${JSON.stringify(button)})`))) return [...out, "the strip has no Save button to press"];
+        await tap(tab, button, true);
+        if (!(await tab.waitFor(`document.querySelector(${JSON.stringify(LINE)})`, 25000))) out.push("the strip's Save did not show the invite line");
+        if ((await shown()) !== 1) out.push(`the strip's Save counted ${await shown()} showings, not 1`);
+        // Dismiss: the line and the invite in the details both go.
+        await tap(tab, `${LINE} [data-action="dismiss-invite"]`, true);
+        if (!(await tab.waitFor(`!document.querySelector('[data-invite]')`, 5000))) out.push("Dismiss did not remove the invite");
+        if (!(await invite())?.last) out.push("Dismiss was not remembered");
+        return out;
+      });
+
+      await step("Invite: Install uses the browser's prompt once and the invite is done for good", async () => {
+        await freshPhone();
+        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`);
+        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
+        await tab.waitFor(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`, 20000);
+        await go(`#/p/${mapped.id}`, `document.querySelector('[data-ready]')`);
+        await tap(tab, "[data-action='toggle-ready']", true);
+        await tab.eval(`globalThis.__prompted = 0; window.dispatchEvent(Object.assign(new Event("beforeinstallprompt", { cancelable: true }), { prompt: () => { globalThis.__prompted++; return Promise.resolve(); }, userChoice: Promise.resolve({ outcome: "accepted" }) }))`);
+        if (!(await tab.waitFor(`document.querySelector('[data-ready] [data-action="install-app"]')`, 25000))) return ["no Install button once the browser offered one"];
+        await tap(tab, `[data-ready] [data-action="install-app"]`, true);
+        const done = await tab.waitFor(`!document.querySelector('[data-invite]')`, 5000);
+        return [!done && "the invite stayed after Install", (await tab.eval(`globalThis.__prompted`)) !== 1 && "the browser's prompt was not used exactly once", (await invite())?.done !== true && "an accepted install was not kept"];
+      });
+
+      await step("Saved screen and admin: the saved list matches what is saved; admin is saved once and is not a first save", async () => {
+        await freshPhone();
+        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`);
+        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
+        await tab.waitFor(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`, 20000);
+        const before = await shown();
+        const out = [];
+        await tab.eval(`globalThis.__admin = 0; globalThis.__verify = 0; const post = ServiceWorker.prototype.postMessage; ServiceWorker.prototype.postMessage = function (m, ...r) { if (m?.type === "save-pack" && m.packs?.includes("admin")) globalThis.__admin++; if (m?.type === "verify" && m.packs?.some((p) => p.startsWith("region:"))) globalThis.__verify++; return post.call(this, m, ...r); }`);
+        await tab.eval(`location.hash = "#/admin"; for (let i = 0; i < 3; i++) window.dispatchEvent(new HashChangeEvent("hashchange"))`);
+        await sleep(2500);
+        const asked = await tab.eval(`globalThis.__admin`);
+        if (asked !== 1) out.push(`the admin code was asked for ${asked} times in one visit, not once`);
+        if ((await shown()) !== before) out.push("saving the admin code counted as a first save");
+        await go("#/saved", `document.querySelector('section.saved')`);
+        if (!(await tab.waitFor(`globalThis.__verify > 0`, 5000))) out.push("the saved screen did not check what is saved (no verify ask for the saved region)");
+        if (!(await tab.waitFor(`document.querySelectorAll('section.saved [data-action="remove-packs"]').length > 0`, 15000))) out.push("the saved screen lists nothing after a save");
+        return out;
+      });
+
+      await step("Ready strip: none on a day with no parades", async () => {
+        const drawn = await go("#/day/2001-01-01", `/No parades on this day/.test(document.querySelector('section.day')?.textContent ?? "")`);
+        return [!drawn && "a day with no parades did not draw its own page", (await tab.eval(`!!document.querySelector('[data-ready]')`)) && "a day with no parades drew the ready strip"];
+      });
+    } finally {
+      await tab.send("Emulation.setUserAgentOverride", { userAgent: ua });
+    }
+  }
 
   await step("A list that cannot load says so, with no blank page", async () => {
     await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: `

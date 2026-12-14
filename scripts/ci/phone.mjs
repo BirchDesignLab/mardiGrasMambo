@@ -335,7 +335,7 @@ try {
   }
 
   // 2d. The tour: flows no other browser job drives, on the phone, at the second address.
-  results.tour = await runTour({ chrome, emulate, device: DEVICES[0], origin: `http://127.0.0.1:${PORT}/`, data, coastId, routed, routePoint });
+  results.tour = await runTour({ chrome, emulate, device: DEVICES[0], origin: `http://127.0.0.1:${PORT}/`, data, coastId, routed, routePoint, build });
 
   // 3. No signal. Wait until the phone has saved the site, then pull the plug on the server.
   {
