@@ -11,8 +11,8 @@ import { findChrome, launch } from "./ci/chrome.mjs";
 import { builtCss, FONT_FILES } from "../lib/build-site.mjs";
 
 export const BUDGET = { perPicture: 200 * 1024, total: 25 * 1024 * 1024, seconds: 120 };
+export const PAGE_SIZE = { width: 1200, height: 630 };
 export const MODES = ["auto", "off", "required"];
-const SIZE = { width: 1200, height: 630 };
 const EXT = "png";
 const KEEP_DAYS = 30;
 const defaultCache = fileURLToPath(new URL("../.cache/previews/", import.meta.url));
@@ -76,7 +76,7 @@ function prune(cacheDir) {
 
 // jobs: [{ path, html }]. Returns path -> bytes, and marks `job.cached` on those copied from the cache.
 // `timeouts` ({ startMs, jobMs, closeMs }) and `now` are for tests.
-export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = defaultCache, chrome = { find: findChrome, launch }, log = console.log, timeouts, now = Date.now }) {
+export async function drawPreviews(jobs, { mode, cssFile, fontDir, size = PAGE_SIZE, cacheDir = defaultCache, chrome = { find: findChrome, launch }, log = console.log, timeouts, now = Date.now }) {
   const limit = { ...TIMEOUTS, ...timeouts };
   mode = previewMode(mode);
   if (mode === "off") return {};
@@ -94,7 +94,7 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
     const hasFonts = Boolean(fontDir) && FONT_FILES.every((p) => existsSync(fontFile(p)));
     let css = readFileSync(cssFile);
     // What a picture depends on besides its html: the stylesheet, the font files, the frame size and the format.
-    const keyed = [Buffer.from(JSON.stringify([SIZE, EXT, hasFonts]))];
+    const keyed = [Buffer.from(JSON.stringify([size, EXT, hasFonts]))];
     if (hasFonts) {
       mkdirSync(join(work, "fonts"));
       for (const p of FONT_FILES) {
@@ -116,7 +116,7 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
       browser ??= await chrome.launch();
       const fresh = await browser.newTab();
       tab = fresh;
-      await fresh.send("Emulation.setDeviceMetricsOverride", { ...SIZE, deviceScaleFactor: 1, mobile: false });
+      await fresh.send("Emulation.setDeviceMetricsOverride", { ...size, deviceScaleFactor: 1, mobile: false });
     })(), limit.startMs, "starting the browser");
     const draw = async (tab, html, file) => {
       writeFileSync(file, html);

@@ -9,12 +9,12 @@ import { join } from "node:path";
 import { publicInputs } from "../lib/build-site.mjs";
 import { readBuildInputs } from "../lib/build-inputs.mjs";
 import { previewJobs } from "../lib/previews.mjs";
-import { socialPreviewJob } from "../lib/social.mjs";
+import { socialPreviewJob, SOCIAL_SIZE } from "../lib/social.mjs";
 import { drawPreviews } from "./draw-previews.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const inputs = readBuildInputs(root, { flags: {} });
 const site = socialPreviewJob(previewJobs(publicInputs(inputs)));
-const drawn = await drawPreviews([site], { mode: "required", cssFile: join(root, "site", "app.css"), fontDir: join(root, "site", "fonts") });
+const drawn = await drawPreviews([site], { mode: "required", cssFile: join(root, "site", "app.css"), fontDir: join(root, "site", "fonts"), size: SOCIAL_SIZE });
 writeFileSync(join(root, ".github", "readme", "social-preview.png"), drawn[site.path]);
 console.log("wrote .github/readme/social-preview.png; upload it in the repo's settings");

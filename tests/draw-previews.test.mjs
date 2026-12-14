@@ -180,11 +180,16 @@ test("a page that fails on the first job is one missing picture, not a browser t
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test("the repo's social preview is the site's own picture job", async () => {
-  const { socialPreviewJob } = await import("../lib/social.mjs");
-  const site = { path: "og/site.png", html: L + "<p>site</p>" };
-  assert.equal(socialPreviewJob([{ path: "og/p/x.png", html: L + "x" }, site]), site);
+test("the repo's social preview is the site's own picture job, in GitHub's 1280 by 640 frame", async () => {
+  const { socialPreviewJob, SOCIAL_SIZE } = await import("../lib/social.mjs");
+  assert.deepEqual(SOCIAL_SIZE, { width: 1280, height: 640 });
+  const site = { path: "og/site.png", html: L + "<style>body { width: 1200px; height: 630px; }</style><p>site</p>" };
+  const social = socialPreviewJob([{ path: "og/p/x.png", html: L + "x" }, site]);
+  assert.equal(social.path, "og/site.png");
+  assert.match(social.html, /width: 1280px; height: 640px/);
+  assert.doesNotMatch(social.html, /1200px/);
   assert.throws(() => socialPreviewJob([{ path: "og/p/x.png", html: L + "x" }]), /site/);
+  assert.throws(() => socialPreviewJob([{ path: "og/site.png", html: L + "no frame" }]), /frame/);
 });
 
 // One scratch folder with a stylesheet; `run` gets its paths.

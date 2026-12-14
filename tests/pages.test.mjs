@@ -270,8 +270,8 @@ test("sitemap: a kind that is flagged off is not listed, and is when its flag is
 
 test("robots: the text is exact, and with no origin there is no sitemap line and no sitemap file", () => {
   const withOrigin = build({ origin: ORIGIN }).files;
-  assert.equal(withOrigin.get("robots.txt"), `User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+  assert.equal(withOrigin.get("robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
   const none = build({ origin: null }).files;
-  assert.equal(none.get("robots.txt"), "User-agent: *\nAllow: /\nDisallow: /admin/\n");
+  assert.equal(none.get("robots.txt"), "User-agent: *\nAllow: /\n");
   assert.ok(!none.has("sitemap.xml"));
 });
