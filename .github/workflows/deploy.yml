@@ -95,9 +95,10 @@ jobs:
       - name: Build
         env:
           MAMBO_COMMIT: ${{ env.DEPLOY_SHA }}
+          MAMBO_PREVIEWS: required
         run: node scripts/build-site.mjs
       - name: Built site, go-live check
-        run: node scripts/check-dist.mjs "$RUNNER_TEMP/words.txt"
+        run: node scripts/check-dist.mjs "$RUNNER_TEMP/words.txt" --previews
       - name: Preflight (this commit, every flag off, the maps)
         env:
           COMMIT: ${{ env.DEPLOY_SHA }}

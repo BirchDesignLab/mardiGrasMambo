@@ -54,7 +54,8 @@ test("region pages use slugs and the four absolute feed addresses use permanent 
 test("local midnight on December 1 selects two Carnival seasons with published and computed provenance", () => {
   const file = read(fixture(), "r/events.json");
   assert.deepEqual(file.region, { id: "r", name: "Region" });
-  assert.deepEqual(file.seasons, ["2027", "2028"]);
+  const { seasons } = file;
+  assert.deepEqual(seasons, ["2027", "2028"]);
   assert.deepEqual(file.events, [{
     id: "p1", was: ["old"], kind: "parade", shape: "route", name: "Parade one", place: "Town", counties: ["A"],
     organiser: { id: "krewe-one", name: "Krewe One" }, tags: ["day"], page: origin + "/p/p1/",
@@ -67,7 +68,8 @@ test("local midnight on December 1 selects two Carnival seasons with published a
     ],
   }]);
   const earlier = fixture(undefined, { built: "2026-12-01T05:59:59.999Z" });
-  assert.deepEqual(read(earlier, "r/events.json").seasons, ["2026", "2027"]);
+  const { seasons: earlySeasons } = read(earlier, "r/events.json");
+  assert.deepEqual(earlySeasons, ["2026", "2027"]);
   assert.match(earlier[root + "r/season.ics"], /UID:p1-2026@mambo/);
 });
 
@@ -75,7 +77,8 @@ test("in December a civil series and a Carnival series each use their own two se
   const civil = series({ id: "fair", calendar: "civil", slot: { type: "date", month: 12, day: 3 }, seasons: {} });
   const files = fixture([series(), civil], { flags: { events: true } });
   const file = read(files, "r/events.json");
-  assert.deepEqual(file.seasons, ["2026", "2027", "2028"]);
+  const { seasons: allSeasons } = file;
+  assert.deepEqual(allSeasons, ["2026", "2027", "2028"]);
   assert.deepEqual(file.events.map((e) => e.occurrences.map((o) => o.season)), [["2027", "2028"], ["2026", "2027"]]);
   assert.deepEqual(files[root + "r/season.ics"].match(/UID:fair-\d+/g), ["UID:fair-2026", "UID:fair-2027"]);
 });
