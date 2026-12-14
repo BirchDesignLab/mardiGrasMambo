@@ -70,12 +70,13 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
     const out = {};
     const failed = [];
     let tab, browser, startError;
+    // Starting the browser is its own step: a failure here is the browser's, a failure in draw() is one picture's.
+    const start = async () => {
+      browser = await chrome.launch();
+      tab = await browser.newTab();
+      await tab.send("Emulation.setDeviceMetricsOverride", { ...SIZE, deviceScaleFactor: 1, mobile: false });
+    };
     const draw = async (html, file) => {
-      if (!browser) {
-        browser = await chrome.launch();
-        tab = await browser.newTab();
-        await tab.send("Emulation.setDeviceMetricsOverride", { ...SIZE, deviceScaleFactor: 1, mobile: false });
-      }
       writeFileSync(file, html);
       await tab.send("Page.navigate", { url: pathToFileURL(file).href });
       if (!(await tab.waitFor("document.readyState === 'complete'", 20000))) fail("the page did not finish loading");
@@ -92,15 +93,21 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
           continue;
         }
         if (startError) continue;
-        const starting = !tab;
+        if (!tab) {
+          try {
+            await start();
+          } catch (error) {
+            // A browser that will not start fails the whole run once, not once per picture.
+            startError = error;
+            continue;
+          }
+        }
         try {
           const bytes = await draw(html, join(work, `job-${i}.html`));
           writeFileSync(cached, bytes);
           out[job.path] = bytes;
         } catch (error) {
-          // A browser that will not start fails the whole run once, not once per picture.
-          if (starting) startError = error;
-          else failed.push(`${job.path}: ${error.message}`);
+          failed.push(`${job.path}: ${error.message}`);
         }
       }
     } finally {

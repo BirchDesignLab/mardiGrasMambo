@@ -142,6 +142,43 @@ test("a browser that will not start is one failure for the whole run", async () 
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test("a page that fails on the first job is one missing picture, not a browser that would not start", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "mambo-prev-"));
+  try {
+    const css = join(dir, "app.css");
+    writeFileSync(css, "x");
+    let launches = 0;
+    let loads = 0;
+    const flaky = { find: () => "fake", launch: async () => {
+      launches++;
+      return {
+        newTab: async () => {
+          let url = "";
+          return {
+            send: async (method, params) => { if (method === "Page.navigate") url = params.url; },
+            waitFor: async () => ++loads > 1,
+            eval: async () => true,
+            screenshot: async () => Buffer.from(`png:${readFileSync(new URL(url), "utf8")}`),
+            close: async () => {},
+          };
+        },
+        close: async () => {},
+      };
+    } };
+    const jobs = () => [{ path: "og/a.png", html: "a" }, { path: "og/b.png", html: "b" }, { path: "og/c.png", html: "c" }];
+    const lines = [];
+    const out = await drawPreviews(jobs(), { mode: "auto", cssFile: css, cacheDir: join(dir, "c1"), chrome: flaky, log: (l) => lines.push(l) });
+    assert.deepEqual(Object.keys(out).sort(), ["og/b.png", "og/c.png"]);
+    assert.equal(launches, 1);
+    const text = lines.join("\n");
+    assert.doesNotMatch(text, /would not start/);
+    assert.equal(lines.filter((l) => /not drawn, og\/a\.png/.test(l)).length, 1);
+    assert.equal(lines.filter((l) => /not drawn/.test(l)).length, 1);
+    loads = 0;
+    await assert.rejects(drawPreviews(jobs(), { mode: "required", cssFile: css, cacheDir: join(dir, "c2"), chrome: flaky, ...quiet }), /previews failed \(1\).*og\/a\.png/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("the repo's social preview is the site's own picture job", async () => {
   const { socialPreviewJob } = await import("../lib/social.mjs");
   const site = { path: "og/site.png", html: "<p>site</p>" };
