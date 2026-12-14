@@ -1,0 +1,3 @@
+# Keep every text file LF in the repo and on checkout, so tools that rewrite files
+# (tests, builds, generators) never show a file as modified when only line endings differ.
+* text=auto eol=lf
