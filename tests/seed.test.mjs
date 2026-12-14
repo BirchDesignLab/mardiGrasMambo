@@ -136,9 +136,23 @@ test("a name a small slip from an existing parade is held with the match named, 
     {
       source: "vm",
       name: "Krewe of Bogue Fayala",
-      why: 'close to krewe-of-bogue-falaya ("Krewe of Bogue Falaya parade"): add an alias in data/aliases.json if it is the same parade, or put the name in skip in data/seed.json if it is not',
+      why: 'close to krewe-of-bogue-falaya ("Krewe of Bogue Falaya parade"): add an alias in data/aliases.json if it is the same parade, or put the name in skip in data/seed.json if it is not. If it is a real, separate parade, put its normalized name in distinct in data/seed.json.',
     },
   ]);
+});
+
+test("seeding holds Morpheus near Orpheus unless Morpheus is listed as distinct", () => {
+  const m = fixture();
+  m.regions["la-nola"].events.push(series({ id: "krewe-of-orpheus", name: "Krewe of Orpheus parade", region: "la-nola", place: "New Orleans", counties: ["Orleans"] }));
+  const results = [src("list", [c("Krewe of Morpheus", "2027-02-05", { place: "Uptown New Orleans", region: "la-nola" })], { region: "la-nola" })];
+
+  const held = seedOn(m, results);
+  assert.deepEqual(held.added, []);
+  assert.match(held.held[0].why, /^close to krewe-of-orpheus /);
+
+  const accepted = seedOn(m, results, { ...SEED, distinct: ["morpheus"] });
+  assert.deepEqual(accepted.held, []);
+  assert.deepEqual(accepted.added.map((a) => a.id), ["krewe-of-morpheus"]);
 });
 
 test("an alias for the slipped spelling makes it the same parade, and a skip clears it", () => {

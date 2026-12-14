@@ -115,5 +115,5 @@ test("nearNames also measures against a parade's aliases; nearWhy names every pa
   const index = buildIndex(tiny, { p: ["Pelican Society"] });
   const hit = nearNames("Pelicon Society", "x", index);
   assert.deepEqual(hit, [{ id: "p", word: "pelicon", near: "pelican" }]);
-  assert.equal(nearWhy(hit, "x", index), 'close to p ("Krewe of Sample Harbor parade"): add an alias in data/aliases.json if it is the same parade, or put the name in skip in data/seed.json if it is not');
+  assert.equal(nearWhy(hit, "x", index), 'close to p ("Krewe of Sample Harbor parade"): add an alias in data/aliases.json if it is the same parade, or put the name in skip in data/seed.json if it is not. If it is a real, separate parade, put its normalized name in distinct in data/seed.json.');
 });

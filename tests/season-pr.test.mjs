@@ -142,9 +142,25 @@ test("newParadeCandidates: an unmatched name a small slip from a parade is held 
     index: buildIndex(data, {}),
     regionOf: { list: "la-nola" },
   });
-  assert.equal(out[0].why, 'close to bogue ("Krewe of Bogue Falaya parade"): add an alias in data/aliases.json if it is the same parade, or put the name in skip in data/seed.json if it is not');
+  assert.equal(out[0].why, 'close to bogue ("Krewe of Bogue Falaya parade"): add an alias in data/aliases.json if it is the same parade, or put the name in skip in data/seed.json if it is not. If it is a real, separate parade, put its normalized name in distinct in data/seed.json.');
   assert.equal(out[0].seedable, false);
   assert.equal(out[1].why, "its list is not one that seeds parades");
+});
+
+test("newParadeCandidates skips the near-name hold for a distinct parade", () => {
+  const index = buildIndex({ events: [series({ id: "orpheus", name: "Krewe of Orpheus parade", region: "la-nola" })] });
+  const options = {
+    unmatched: [{ name: "Krewe of Morpheus", source: "list" }],
+    index,
+    regionOf: { list: "la-nola" },
+  };
+
+  const [held] = newParadeCandidates(options);
+  assert.match(held.why, /^close to orpheus /);
+
+  const [distinct] = newParadeCandidates({ ...options, distinct: ["morpheus"] });
+  assert.equal(distinct.why, "its list is not one that seeds parades");
+  assert.equal(distinct.seedable, false);
 });
 
 test("prBody: marker, changes with sources, held, candidates, unread, the CI note; no em dash", () => {
