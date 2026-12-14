@@ -42,17 +42,24 @@ export async function launch({ profile: given } = {}) {
     "about:blank",
   ];
   const proc = spawn(path, args, { stdio: ["ignore", "ignore", "pipe"] });
+  // A browser that does not come up is killed, so a failed start leaves nothing running.
+  const giveUp = (error) => { proc.kill(); throw error; };
   const wsUrl = await new Promise((resolve, reject) => {
     let err = "";
+    const timer = setTimeout(() => reject(new Error(`Chrome did not start: ${err}`)), 45000);
     proc.stderr.on("data", (d) => {
       err += d;
       const m = err.match(/DevTools listening on (ws:\/\/\S+)/);
-      if (m) resolve(m[1]);
+      if (m) { clearTimeout(timer); resolve(m[1]); }
     });
-    setTimeout(() => reject(new Error(`Chrome did not start: ${err}`)), 45000);
-  });
+    proc.once("exit", () => { clearTimeout(timer); reject(new Error(`Chrome exited before it was ready: ${err}`)); });
+  }).catch(giveUp);
   const ws = new WebSocket(wsUrl);
-  await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Chrome's debugging socket did not open")), 15000);
+    ws.addEventListener("open", () => { clearTimeout(timer); resolve(); }, { once: true });
+    ws.addEventListener("error", () => { clearTimeout(timer); reject(new Error("Chrome's debugging socket failed to open")); }, { once: true });
+  }).catch(giveUp);
 
   let seq = 0;
   const pending = new Map();
@@ -68,7 +75,13 @@ export async function launch({ profile: given } = {}) {
       for (const f of listeners) f(m);
     }
   });
+  // A socket that closes answers every call still waiting with an error, so nothing waits for good.
+  ws.addEventListener("close", () => {
+    for (const { reject } of pending.values()) reject(new Error("Chrome's debugging socket closed"));
+    pending.clear();
+  });
   const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+    if (ws.readyState !== WebSocket.OPEN) return reject(new Error("Chrome's debugging socket is closed"));
     const id = ++seq;
     pending.set(id, { resolve, reject });
     ws.send(JSON.stringify({ id, method, params, sessionId }));
@@ -138,7 +151,12 @@ export async function launch({ profile: given } = {}) {
   // keepProfile leaves the folder for the next launch, once the browser has let go of it.
   async function close({ keepProfile = false } = {}) {
     const exited = proc.exitCode !== null || proc.signalCode !== null ? Promise.resolve() : new Promise((r) => proc.once("exit", r));
-    try { await send("Browser.close"); } catch { /* already gone */ }
+    // A browser that does not answer is killed below, not waited on.
+    let timer;
+    try {
+      await Promise.race([send("Browser.close"), new Promise((r) => { timer = setTimeout(r, 5000); })]);
+    } catch { /* already gone */ }
+    clearTimeout(timer);
     if (keepProfile) {
       // A kept profile is reopened: let the browser finish writing it (local storage is written
       // late, on shutdown) before anything is killed. Killed only if it hangs.
