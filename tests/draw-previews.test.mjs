@@ -124,6 +124,24 @@ test("a failed job is left out in auto and fails the build in required", async (
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test("a browser that will not start is one failure for the whole run", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "mambo-prev-"));
+  try {
+    const css = join(dir, "app.css");
+    writeFileSync(css, "x");
+    let launches = 0;
+    const dead = { find: () => "fake", launch: async () => { launches++; throw new Error("no start"); } };
+    const jobs = () => [{ path: "og/a.png", html: "a" }, { path: "og/b.png", html: "b" }];
+    const lines = [];
+    assert.deepEqual(await drawPreviews(jobs(), { mode: "auto", cssFile: css, cacheDir: join(dir, "c1"), chrome: dead, log: (l) => lines.push(l) }), {});
+    assert.equal(launches, 1);
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /no start/);
+    await assert.rejects(drawPreviews(jobs(), { mode: "required", cssFile: css, cacheDir: join(dir, "c2"), chrome: dead, ...quiet }), /no start/);
+    assert.equal(launches, 2);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("the repo's social preview is the site's own picture job", async () => {
   const { socialPreviewJob } = await import("../lib/social.mjs");
   const site = { path: "og/site.png", html: "<p>site</p>" };

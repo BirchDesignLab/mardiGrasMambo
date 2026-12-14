@@ -69,7 +69,7 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
     const started = Date.now();
     const out = {};
     const failed = [];
-    let tab, browser;
+    let tab, browser, startError;
     const draw = async (html, file) => {
       if (!browser) {
         browser = await chrome.launch();
@@ -86,17 +86,21 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
       for (const [i, job] of jobs.entries()) {
         const html = job.html.replace(LINK, '<link rel="stylesheet" href="app.css">');
         const cached = join(cacheDir, `${cacheKey(html, css)}.${EXT}`);
+        if (existsSync(cached)) {
+          out[job.path] = readFileSync(cached);
+          job.cached = true;
+          continue;
+        }
+        if (startError) continue;
+        const starting = !tab;
         try {
-          if (existsSync(cached)) {
-            out[job.path] = readFileSync(cached);
-            job.cached = true;
-          } else {
-            const bytes = await draw(html, join(work, `job-${i}.html`));
-            writeFileSync(cached, bytes);
-            out[job.path] = bytes;
-          }
+          const bytes = await draw(html, join(work, `job-${i}.html`));
+          writeFileSync(cached, bytes);
+          out[job.path] = bytes;
         } catch (error) {
-          failed.push(`${job.path}: ${error.message}`);
+          // A browser that will not start fails the whole run once, not once per picture.
+          if (starting) startError = error;
+          else failed.push(`${job.path}: ${error.message}`);
         }
       }
     } finally {
@@ -104,6 +108,10 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
       await browser?.close();
     }
     const seconds = (Date.now() - started) / 1000;
+    if (startError) {
+      if (mode === "required") fail(`the browser would not start: ${startError.message}`);
+      log(`previews: the browser would not start (${startError.message}), pictures not drawn`);
+    }
     if (failed.length) {
       if (mode === "required") fail(`previews failed (${failed.length}): ${failed.join("; ")}`);
       for (const f of failed) log(`previews: not drawn, ${f}`);
