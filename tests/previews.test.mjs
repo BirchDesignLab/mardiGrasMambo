@@ -128,3 +128,38 @@ for (const group of [null, undefined]) {
     });
   });
 }
+
+test("the end square has the same halo as the start mark", () => {
+  const html = pictures()["og/p/p1.png"];
+  assert.match(html, /<rect [^>]*fill="var\(--m-end\)"[^>]*stroke="var\(--m-halo\)"/);
+});
+
+test("a malformed route is skipped, never thrown on", () => {
+  const bad = [{ geometry: null }, {}, { geometry: { type: "MultiLineString", coordinates: [[[0, 0], [1, 0]]] } },
+    { geometry: { type: "LineString", coordinates: [[0, 0]] } }, { geometry: { type: "LineString", coordinates: [[0, 0], ["x", 1]] } }];
+  for (const route of bad) {
+    const base = inputs();
+    const jobs = previewJobs({ ...base, routes: { east: route, north: route, west: route } });
+    assert.equal(jobs.length, previewJobs(base).length);
+    assert.ok(jobs.every((job) => !job.html.includes("<polyline")), JSON.stringify(route));
+  }
+});
+
+test("the picture follows the same season as the built pages and cards", async () => {
+  const { publicInputs } = await import("../lib/build-site.mjs");
+  const { cardFiles } = await import("../lib/card.mjs");
+  const { newestSeason } = await import("../lib/occurrences.mjs");
+  const base = inputs();
+  const routeFeatures = { east: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[0, 0], [1, 0]] } },
+    north: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[0, 0], [0, 1]] } } };
+  const festival = series({ id: "later", kind: "festival", seasons: { 2029: { runs: [run({ date: "2029-02-06" })] } } });
+  const model = { ...base.data, events: [...base.data.events, festival] };
+  const shown = publicInputs({ model, edition: base.config, routeFeatures, flags: { events: false } });
+  const jobs = Object.fromEntries(previewJobs({ ...shown, cssUrl }).map((job) => [job.path, job.html]));
+  const season = newestSeason(shown.data.events);
+  assert.equal(season, "2027", "a series that is not shown does not move the season");
+  const cards = cardFiles({ events: shown.data.events, routeFeatures, siteName: "x", season });
+  assert.ok(cards["card/p1.svg"], "the card has p1's 2027 route");
+  assert.ok(jobs["og/p/p1.png"].includes("<polyline"), "so does the picture");
+  assert.match(jobs["og/p/p1.png"], /points="([\d.]+),([\d.]+) ([\d.]+),\2"/, "and it is the east line, as the card's");
+});
