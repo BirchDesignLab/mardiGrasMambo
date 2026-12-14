@@ -28,9 +28,10 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20271205T170000
 SUMMARY:Expected: Krewe of December
 URL:https://example.test/p/fx-december/
-DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
- ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/p/fx-december/
+DESCRIPTION:Time not published. The usual start time is shown.\nGulfport\nE
+ xpected: Worked out from this parade's usual slot. Not yet published.\nPar
+ ades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-december/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -50,9 +51,10 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280115T130000
 SUMMARY:Expected: Krewe of Nth
 URL:https://example.test/p/fx-nth/
-DESCRIPTION:Ocean Springs\nExpected: Worked out from this parade's usual sl
- ot. Not yet published.\nParades get moved and rained out: check the source
-  on the day.\nPage: https://example.test/p/fx-nth/
+DESCRIPTION:Time not published. The usual start time is shown.\nOcean Sprin
+ gs\nExpected: Worked out from this parade's usual slot. Not yet published.
+ \nParades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-nth/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -61,9 +63,10 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280122T130000
 SUMMARY:Expected: Krewe of After
 URL:https://example.test/p/fx-after/
-DESCRIPTION:Ocean Springs\nExpected: Worked out from this parade's usual sl
- ot. Not yet published.\nParades get moved and rained out: check the source
-  on the day.\nPage: https://example.test/p/fx-after/
+DESCRIPTION:Time not published. The usual start time is shown.\nOcean Sprin
+ gs\nExpected: Worked out from this parade's usual slot. Not yet published.
+ \nParades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-after/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -83,9 +86,10 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280225T100000
 SUMMARY:Expected: Krewe of Postponed
 URL:https://example.test/p/fx-postponed/
-DESCRIPTION:Ocean Springs\nExpected: Worked out from this parade's usual sl
- ot. Not yet published.\nParades get moved and rained out: check the source
-  on the day.\nPage: https://example.test/p/fx-postponed/
+DESCRIPTION:Time not published. The usual start time is shown.\nOcean Sprin
+ gs\nExpected: Worked out from this parade's usual slot. Not yet published.
+ \nParades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-postponed/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -94,9 +98,10 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280225T130000
 SUMMARY:Expected: Krewe of Moved
 URL:https://example.test/p/fx-moved/
-DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
- ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/p/fx-moved/
+DESCRIPTION:Time not published. The usual start time is shown.\nGulfport\nE
+ xpected: Worked out from this parade's usual slot. Not yet published.\nPar
+ ades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-moved/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -105,9 +110,10 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280226T120000
 SUMMARY:Expected: Krewe of Offset
 URL:https://example.test/p/fx-offset/
-DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
-  yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/p/fx-offset/
+DESCRIPTION:Time not published. The usual start time is shown.\nBiloxi\nExp
+ ected: Worked out from this parade's usual slot. Not yet published.\nParad
+ es get moved and rained out: check the source on the day.\nPage: https://e
+ xample.test/p/fx-offset/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -116,9 +122,10 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280226T143000
 SUMMARY:Expected: Krewe of Followers
 URL:https://example.test/p/fx-follows/
-DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
-  yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/p/fx-follows/
+DESCRIPTION:Time not published. The usual start time is shown.\nBiloxi\nExp
+ ected: Worked out from this parade's usual slot. Not yet published.\nParad
+ es get moved and rained out: check the source on the day.\nPage: https://e
+ xample.test/p/fx-follows/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -127,9 +134,10 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280226T180000
 SUMMARY:Expected: Krewe of Two Runs
 URL:https://example.test/p/fx-two/
-DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
-  yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/p/fx-two/
+DESCRIPTION:Time not published. The usual start time is shown.\nBiloxi\nExp
+ ected: Worked out from this parade's usual slot. Not yet published.\nParad
+ es get moved and rained out: check the source on the day.\nPage: https://e
+ xample.test/p/fx-two/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -138,9 +146,10 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280227T150000
 SUMMARY:Expected: Krewe of Not Held
 URL:https://example.test/p/fx-not-held/
-DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
- ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/p/fx-not-held/
+DESCRIPTION:Time not published. The usual start time is shown.\nGulfport\nE
+ xpected: Worked out from this parade's usual slot. Not yet published.\nPar
+ ades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-not-held/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -149,9 +158,10 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280229T110000
 SUMMARY:Expected: Krewe of Cancelled
 URL:https://example.test/p/fx-cancelled/
-DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
-  yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/p/fx-cancelled/
+DESCRIPTION:Time not published. The usual start time is shown.\nBiloxi\nExp
+ ected: Worked out from this parade's usual slot. Not yet published.\nParad
+ es get moved and rained out: check the source on the day.\nPage: https://e
+ xample.test/p/fx-cancelled/
 LOCATION:Biloxi
 END:VEVENT
 END:VCALENDAR

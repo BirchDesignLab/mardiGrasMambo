@@ -1,13 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
+import { publicInputs } from "../lib/build-site.mjs";
+import { checkData, SOURCE_KINDS } from "../lib/check-data.mjs";
 import { flat } from "../lib/data-files.mjs";
 import { feedFiles, checkFeed } from "../lib/feed.mjs";
 import { feedSchema } from "../lib/feed-schema.mjs";
 import { validate } from "../lib/schema-check.mjs";
-import { edition, model, notice, region, run, series } from "./fixtures/build.mjs";
+import { edition, model, notice, region, run, series, source } from "./fixtures/build.mjs";
 
-const built = "2026-12-01T00:00:00.000Z";
+const built = "2026-12-01T06:00:00.000Z";
 const root = "feed/v1/";
 const origin = "https://example.test";
 const repo = "https://github.com/BirchDesignLab/mardiGrasMambo";
@@ -29,9 +31,11 @@ function fixture(events = [series({ was: ["old"], organiser: "krewe-one", route 
     notices: [notice(), notice({ id: "other" })],
   }));
   const closures = { closures: { n1: { points: [line[0]], lines: [line], defHash: "internal" } } };
-  return feedFiles({
-    data, config: data.edition, routes: { main: trace, unused: trace }, closures, built, flags: { events: false }, ...options,
+  const shared = publicInputs({
+    model: options.data ?? data, edition: options.config ?? data.edition,
+    routeFeatures: { main: trace, unused: trace }, flags: options.flags ?? { events: false },
   });
+  return feedFiles({ ...shared, closures: options.closures ?? closures, built: options.built ?? built });
 }
 
 const read = (files, path) => JSON.parse(files[root + path]);
@@ -47,7 +51,7 @@ test("region pages use slugs and the four absolute feed addresses use permanent 
   assert.deepEqual(fixture(undefined, { config: { origin: null } }), {});
 });
 
-test("the build date in UTC selects two seasons with published and computed provenance", () => {
+test("local midnight on December 1 selects two Carnival seasons with published and computed provenance", () => {
   const file = read(fixture(), "r/events.json");
   assert.deepEqual(file.region, { id: "r", name: "Region" });
   assert.deepEqual(file.seasons, ["2027", "2028"]);
@@ -62,8 +66,18 @@ test("the build date in UTC selects two seasons with published and computed prov
         evidence: "expected", state: "scheduled", movedFrom: null, sources: [], checked: null },
     ],
   }]);
-  const earlier = fixture(undefined, { built: "2026-11-30T23:59:59.999Z" });
+  const earlier = fixture(undefined, { built: "2026-12-01T05:59:59.999Z" });
   assert.deepEqual(read(earlier, "r/events.json").seasons, ["2026", "2027"]);
+  assert.match(earlier[root + "r/season.ics"], /UID:p1-2026@mambo/);
+});
+
+test("in December a civil series and a Carnival series each use their own two seasons", () => {
+  const civil = series({ id: "fair", calendar: "civil", slot: { type: "date", month: 12, day: 3 }, seasons: {} });
+  const files = fixture([series(), civil], { flags: { events: true } });
+  const file = read(files, "r/events.json");
+  assert.deepEqual(file.seasons, ["2026", "2027", "2028"]);
+  assert.deepEqual(file.events.map((e) => e.occurrences.map((o) => o.season)), [["2027", "2028"], ["2026", "2027"]]);
+  assert.deepEqual(files[root + "r/season.ics"].match(/UID:fair-\d+/g), ["UID:fair-2026", "UID:fair-2027"]);
 });
 
 test("state and original dates survive sorting, including runs without a new date or key", () => {
@@ -135,7 +149,7 @@ test("every feed document starts with its version, build time, credit, license a
   const header = {
     feed: "v1", generated: built,
     attribution: "Mardi Gras Mambo, https://example.test. Route lines and drawn closures (c) OpenStreetMap contributors.",
-    licence: { name: "Open Database License (ODbL) 1.0", url: "https://opendatacommons.org/licenses/odbl/1-0/" },
+    license: { name: "Open Database License (ODbL) 1.0", url: "https://opendatacommons.org/licenses/odbl/1-0/" },
     source: repo, docs: repo + "/blob/main/docs/feed.md",
   };
   for (const [path, text] of Object.entries(files)) {
@@ -143,6 +157,21 @@ test("every feed document starts with its version, build time, credit, license a
     assert.deepEqual(Object.entries(JSON.parse(text)).slice(0, 6), Object.entries(header));
   }
   assert.equal(Object.keys(files).length, 6);
+});
+
+test("the feed gets its project and docs links from About when present", () => {
+  const url = "https://example.test/project";
+  const file = read(fixture(undefined, { config: edition({ about: { source: { url } } }) }), "regions.json");
+  assert.equal(file.source, url);
+  assert.equal(file.docs, url + "/blob/main/docs/feed.md");
+});
+
+test("closures follow the data check's rule for which sources can confirm a run", () => {
+  for (const kind of SOURCE_KINDS) {
+    const input = model({ sources: { org: source({ kind }) }, notices: [notice()] });
+    const [feature] = read(fixture(undefined, { data: flat(input) }), "r/closures.geojson").features;
+    assert.equal(feature.properties.evidence, checkData(input).length ? "reported" : "confirmed", kind);
+  }
 });
 
 test("a line from a news notice is reported and carries its own source", () => {
@@ -162,7 +191,7 @@ test("the published schema validates every feed file and requires credit, licens
     if (path.endsWith(".ics")) continue;
     const file = JSON.parse(text);
     assert.deepEqual(validate(schema, file), [], path);
-    for (const key of ["licence", "attribution", "generated"]) {
+    for (const key of ["license", "attribution", "generated"]) {
       const copy = { ...file };
       delete copy[key];
       assert.match(validate(schema, copy).join(), new RegExp(key), path);
@@ -175,7 +204,7 @@ test("the schema checks dates, patterns, enums, constants, nested properties and
   const schema = read(files, "schema.json");
   for (const change of [
     { checked: "2027-02-29" }, { season: "27" }, { state: "late" }, { evidence: "official" },
-    { timeIsUsual: 0 }, { time: "25:30" }, { sources: [{ name: "Org" }] }, { internal: true },
+    { timeIsUsual: 0 }, { time: "25:30" }, { sources: [{ name: "Org" }] },
   ]) {
     const file = read(files, "r/events.json");
     Object.assign(file.events[0].occurrences[0], change);
@@ -183,6 +212,40 @@ test("the schema checks dates, patterns, enums, constants, nested properties and
   }
   assert.ok(validate(schema, { ...read(files, "regions.json"), feed: "v2" }).length);
   assert.ok(validate({ oneOf: [{ type: "number" }, { type: "integer" }] }, 1).length);
+});
+
+test("v1 readers accept added fields while the build rejects undeclared fields", () => {
+  const files = fixture();
+  const schema = read(files, "schema.json");
+  for (const [path, select] of [
+    ["regions.json", (f) => f],
+    ["regions.json", (f) => f.regions[0]],
+    ["r/events.json", (f) => f.events[0]],
+    ["r/events.json", (f) => f.events[0].occurrences[0]],
+    ["r/events.json", (f) => f.events[0].occurrences[0].sources[0]],
+    ["r/routes.geojson", (f) => f.features[0].properties.legs[0]],
+    ["r/closures.geojson", (f) => f.features[0].properties],
+  ]) {
+    const file = read(files, path);
+    select(file).extra = true;
+    assert.deepEqual(validate(schema, file), [], path);
+    assert.ok(problemsAfter(path, (f) => select(f).extra = true).length, path);
+  }
+});
+
+test("a position needs two numbers, a line two positions and a ring four", () => {
+  const files = fixture();
+  const schema = read(files, "schema.json");
+  const routes = read(files, "r/routes.geojson");
+  for (const [type, coordinates] of [
+    ["Point", [-89]], ["LineString", [line[0]]], ["MultiLineString", [[]]],
+    ["Polygon", [[...line, line[0]]]], ["MultiPolygon", [[line]]],
+  ]) {
+    routes.features[0].geometry = { type, coordinates };
+    assert.ok(validate(schema, routes).length, type);
+  }
+  routes.features[0].geometry = { type: "MultiPoint", coordinates: [line[0]] };
+  assert.deepEqual(validate(schema, routes), []);
 });
 
 test("all GeoJSON geometry types validate, with coordinate nesting and geometry collections checked", () => {
@@ -227,9 +290,38 @@ test("the distribution check validates by file and requires every region and eve
     if (!path.startsWith(root) || path.endsWith(".ics")) continue;
     const files = site();
     const file = JSON.parse(text);
-    delete file.licence;
+    delete file.license;
     files.set(path, JSON.stringify(file));
-    assert.ok(checkFeed(files).some(({ where, problem }) => where === path && problem.includes("licence")), path);
+    assert.ok(checkFeed(files).some(({ where, problem }) => where === path && problem.includes("license")), path);
+  }
+});
+
+test("a partial feed cannot lose its region index or schema", () => {
+  for (const name of ["regions.json", "schema.json"]) {
+    const files = site();
+    files.delete(root + name);
+    assert.ok(checkFeed(files).some(({ where }) => where === root + name));
+  }
+});
+
+test("region links must use the built origin and point to the right existing files", () => {
+  for (const key of ["events", "routes", "closures", "calendar"]) {
+    const link = read(fixture(), "regions.json").regions[0][key];
+    const path = link.slice(origin.length + 1);
+    for (const bad of [link.replace(origin, "https://other.example"), link.replace("/r/", "/wrong/")]) {
+      assert.ok(problemsAfter("regions.json", (f) => f.regions[0][key] = bad).length, key);
+    }
+    const files = site();
+    files.delete(path);
+    assert.ok(checkFeed(files).some(({ problem }) => problem.includes(path)), path);
+  }
+});
+
+test("a season calendar must be a complete calendar for its own region", () => {
+  const path = root + "r/season.ics";
+  const text = site().get(path);
+  for (const bad of ["", text.split("END:VCALENDAR")[0], text.replace("/r/season.ics", "/wrong/season.ics")]) {
+    assert.ok(checkFeed(site().set(path, bad)).some(({ where }) => where === path));
   }
 });
 
@@ -327,6 +419,14 @@ test("the distribution check rejects impossible UTC clock readings in build time
   }
 });
 
+test("the feed guide names every field in the region, event and map tables", () => {
+  const guide = readFileSync(new URL("../docs/feed.md", import.meta.url), "utf8");
+  const { regions, event, occurrence, route, closure } = feedSchema.$defs;
+  for (const rule of [feedSchema, regions.properties.regions.items, event, occurrence, route, route.properties.legs.items, closure]) {
+    for (const key of Object.keys(rule.properties)) assert.ok(guide.includes("`" + key + "`"), key);
+  }
+});
+
 const frozen = new URL("./fixtures/feed-schema-v1.json", import.meta.url);
 
 // Freeze once. The exclusive write keeps a later run from moving the baseline.
@@ -340,15 +440,12 @@ function assertAdditive(before, after, path = "$") {
   const fixed = ({ required, type, enum: values, properties, $defs, items, oneOf, ...rest }) => rest;
   assert.deepEqual(fixed(after), fixed(before), path);
   assert.deepEqual(new Set(after.required), new Set(before.required), path + ".required");
-  if (!before.type) assert.equal(after.type, undefined, path + ".type");
-  if (before.type && after.type) {
-    const types = [after.type].flat();
-    for (const type of [before.type].flat()) {
-      assert.ok(types.includes(type) || (type === "integer" && types.includes("number")), path + ".type");
-    }
-  }
+  // A new type (including null) can break a reader of the original field.
+  assert.deepEqual(new Set([after.type].flat()), new Set([before.type].flat()), path + ".type");
   if (!before.enum) assert.equal(after.enum, undefined, path + ".enum");
   for (const value of before.enum ?? []) assert.ok(after.enum?.includes(value), path + ".enum");
+  const enumTypes = (rule) => new Set(rule.enum?.map((value) => value === null ? "null" : typeof value));
+  assert.deepEqual(enumTypes(after), enumTypes(before), path + ".enum");
   for (const key of ["properties", "$defs"]) {
     for (const [name, child] of Object.entries(before[key] ?? {})) {
       assertAdditive(child, after[key]?.[name], path + "." + key + "." + name);
@@ -375,6 +472,10 @@ for (const [name, change] of [
   ["a tighter pattern", (def) => def.occurrence.properties.season.pattern = "^2027$"],
   ["an extra overlapping alternative", (def) => def.geometry.oneOf.push(def.geometry.oneOf[0])],
   ["a new restriction on object keys", (def) => def.regions.additionalProperties = false],
+  ["a closed event", (def) => def.event.additionalProperties = false],
+  ["a newly nullable field", (def) => def.event.properties.place.type = ["string", "null"]],
+  ["a newly nullable enum", (def) => def.occurrence.properties.state.enum.push(null)],
+  ["a missing type", (def) => delete def.event.properties.place.type],
   ["a new string restriction", (def) => def.event.properties.place.minLength = 3],
 ]) {
   test(`the compatibility check rejects ${name} on an existing rule`, () => {
@@ -411,8 +512,18 @@ test("each region has a subscribable season calendar for the current and next se
   assert.ok(lines.includes("X-WR-CALNAME:" + (edition().shortName ?? edition().name) + ": Region"));
   assert.ok(lines.includes("REFRESH-INTERVAL;VALUE=DURATION:PT12H"));
   assert.ok(lines.some((l) => l.startsWith("X-WR-CALDESC:") && l.includes("Open Database License")));
-  assert.ok(lines.includes("DTSTAMP:20261201T000000Z"));
+  assert.ok(lines.includes("DTSTAMP:20261201T060000Z"));
+  const header = lines.slice(0, lines.indexOf("BEGIN:VEVENT"));
+  assert.ok(header.includes("URL:" + origin + "/coast/"));
+  assert.ok(header.includes("SOURCE;VALUE=URI:" + origin + "/feed/v1/r/season.ics"));
   assert.deepEqual(lines.filter((l) => l.startsWith("UID:")), ["UID:p1-2027@mambo", "UID:p1-2028@mambo"]);
   assert.ok(lines.includes("URL:" + origin + "/p/p1/"));
   assert.deepEqual(fixture(undefined, { config: { origin: null } }), {});
+});
+
+test("the feed labels both a confirmed run's fallback time and the next season's usual time", () => {
+  const files = fixture([series({ seasons: { 2027: { runs: [run({ time: null })] } } })]);
+  const descriptions = files[root + "r/season.ics"].replace(/\r\n /g, "").split("\r\n").filter((l) => l.startsWith("DESCRIPTION:"));
+  assert.equal(descriptions.length, 2);
+  for (const line of descriptions) assert.match(line, /Time not published.*usual/i);
 });

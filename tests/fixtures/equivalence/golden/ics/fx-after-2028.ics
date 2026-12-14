@@ -25,9 +25,10 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280122T130000
 SUMMARY:Expected: Krewe of After
 URL:https://example.test/p/fx-after/
-DESCRIPTION:Ocean Springs\nExpected: Worked out from this parade's usual sl
- ot. Not yet published.\nParades get moved and rained out: check the source
-  on the day.\nPage: https://example.test/p/fx-after/
+DESCRIPTION:Time not published. The usual start time is shown.\nOcean Sprin
+ gs\nExpected: Worked out from this parade's usual slot. Not yet published.
+ \nParades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-after/
 LOCATION:Ocean Springs
 END:VEVENT
 END:VCALENDAR

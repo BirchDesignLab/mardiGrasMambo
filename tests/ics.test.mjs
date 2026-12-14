@@ -29,6 +29,15 @@ test("timed event", () => {
   assert.ok(u.includes("Page: https://example.test/p/os-night/"));
   assert.ok(t.split("\r\n").includes("URL:https://example.test/p/os-night/"));
   assert.ok(u.includes("Confirmed"));
+  assert.doesNotMatch(u, /Time not published/);
+});
+
+test("a confirmed day with no published time identifies the usual start in both calendars", () => {
+  const row = { ...base, timeIsUsual: true };
+  for (const text of [paradeIcs(row, config, { stamp }), seasonIcs([row], config, { stamp })]) {
+    assert.ok(text.includes("DTSTART;TZID=America/Chicago:20270206T183000"));
+    assert.match(unfold(text), /DESCRIPTION:.*Time not published.*usual/i);
+  }
 });
 
 test("all-day event, no origin, no checked", () => {
@@ -56,6 +65,17 @@ test("folding at 75 octets, escaping", () => {
   assert.ok(unfold(t).includes(`SUMMARY:A${BS}, B${BS}; C${BS}${BS}D long`));
   const nl = paradeIcs({ ...base, statusMeaning: "one\ntwo" }, config, { stamp });
   assert.ok(unfold(nl).includes(`one${BS}ntwo`));
+});
+
+test("folding keeps URL schemes together so a continuation cannot look like a drive path", () => {
+  for (const scheme of ["http://", "https://"]) {
+    const name = "x".repeat(67 - scheme.indexOf(":")) + " " + scheme + "example.test/";
+    const text = paradeIcs({ ...base, name }, config, { stamp });
+    assert.ok(unfold(text).includes("SUMMARY:" + name));
+    assert.ok(text.includes("\r\n  " + scheme + "example.test/"));
+    assert.doesNotMatch(text, /\r\n [a-z]:\//i);
+    for (const line of text.split("\r\n")) assert.ok(new TextEncoder().encode(line).length <= 75);
+  }
 });
 
 test("season: order kept, none skipped, file name", () => {
@@ -128,7 +148,7 @@ test("a moved run keeps its UID and says where it moved from", () => {
   const t = unfold(paradeIcs(row, config, { stamp }));
   assert.ok(t.includes("\r\nUID:os-night-2027@mambo\r\n"));
   assert.ok(t.includes("DTSTART;TZID=America/Chicago:20270206T183000"));
-  assert.ok(t.includes(`Moved from Fri${BS}, Feb 5${BS}, 2027. (City page${BS}, checked Mon${BS}, Jan 4${BS}, 2027)`));
+  assert.ok(t.includes("Moved from Fri\\, Feb 5\\, 2027. See City page (checked Mon\\, Jan 4\\, 2027)."));
   assert.ok(!t.includes("STATUS:"));
 });
 

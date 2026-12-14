@@ -5,7 +5,7 @@
     "feed",
     "generated",
     "attribution",
-    "licence",
+    "license",
     "source",
     "docs"
   ],
@@ -21,7 +21,7 @@
       "type": "string",
       "pattern": "\\S"
     },
-    "licence": {
+    "license": {
       "type": "object",
       "required": [
         "name",
@@ -36,8 +36,7 @@
           "type": "string",
           "pattern": "^https://[^\\s/]+"
         }
-      },
-      "additionalProperties": false
+      }
     },
     "source": {
       "type": "string",
@@ -121,8 +120,7 @@
                 "type": "string",
                 "pattern": "^https://[^\\s/]+"
               }
-            },
-            "additionalProperties": false
+            }
           }
         }
       }
@@ -150,8 +148,7 @@
               "type": "string",
               "pattern": "\\S"
             }
-          },
-          "additionalProperties": false
+          }
         },
         "seasons": {
           "type": "array",
@@ -238,8 +235,7 @@
               "type": "string",
               "pattern": "\\S"
             }
-          },
-          "additionalProperties": false
+          }
         },
         "tags": {
           "type": "array",
@@ -281,8 +277,7 @@
                 null
               ]
             }
-          },
-          "additionalProperties": false
+          }
         },
         "retired": {
           "type": [
@@ -314,8 +309,7 @@
               "type": "string",
               "format": "date"
             }
-          },
-          "additionalProperties": false
+          }
         },
         "occurrences": {
           "type": "array",
@@ -323,8 +317,7 @@
             "$ref": "#/$defs/occurrence"
           }
         }
-      },
-      "additionalProperties": false
+      }
     },
     "occurrence": {
       "type": "object",
@@ -405,8 +398,7 @@
           ],
           "format": "date"
         }
-      },
-      "additionalProperties": false
+      }
     },
     "source": {
       "type": "object",
@@ -423,8 +415,7 @@
           "type": "string",
           "pattern": "^https://[^\\s/]+"
         }
-      },
-      "additionalProperties": false
+      }
     },
     "collection": {
       "type": "object",
@@ -512,12 +503,10 @@
               "lengthMiles": {
                 "type": "number"
               }
-            },
-            "additionalProperties": false
+            }
           }
         }
-      },
-      "additionalProperties": false
+      }
     },
     "closure": {
       "type": "object",
@@ -558,8 +547,7 @@
           "type": "string",
           "format": "date"
         }
-      },
-      "additionalProperties": false
+      }
     },
     "geometry": {
       "oneOf": [
@@ -577,7 +565,8 @@
               "type": "array",
               "items": {
                 "type": "number"
-              }
+              },
+              "minItems": 2
             }
           }
         },
@@ -597,7 +586,8 @@
                 "type": "array",
                 "items": {
                   "type": "number"
-                }
+                },
+                "minItems": 2
               }
             }
           }
@@ -618,8 +608,10 @@
                 "type": "array",
                 "items": {
                   "type": "number"
-                }
-              }
+                },
+                "minItems": 2
+              },
+              "minItems": 2
             }
           }
         },
@@ -641,8 +633,10 @@
                   "type": "array",
                   "items": {
                     "type": "number"
-                  }
-                }
+                  },
+                  "minItems": 2
+                },
+                "minItems": 2
               }
             }
           }
@@ -665,8 +659,10 @@
                   "type": "array",
                   "items": {
                     "type": "number"
-                  }
-                }
+                  },
+                  "minItems": 2
+                },
+                "minItems": 4
               }
             }
           }
@@ -691,8 +687,10 @@
                     "type": "array",
                     "items": {
                       "type": "number"
-                    }
-                  }
+                    },
+                    "minItems": 2
+                  },
+                  "minItems": 4
                 }
               }
             }

@@ -26,9 +26,9 @@ DTSTART;TZID=America/Chicago:20270206T120000
 SUMMARY:Krewe of Offset
 URL:https://example.test/p/fx-offset/
 DESCRIPTION:Biloxi\nConfirmed: Read on the organizer's or the city's page.\
- nParades get moved and rained out: check the source on the day.\nOrg: http
- s://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/
- p/fx-offset/
+ nParades get moved and rained out: check the source on the day.\nOrg:
+  https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.
+ test/p/fx-offset/
 LOCATION:Biloxi
 END:VEVENT
 END:VCALENDAR
