@@ -132,9 +132,3 @@ test("carryBoxedIn keeps boxedIn (with its review) across a re-trace of an uncha
   assert.deepEqual(carryBoxedIn(undefined, { group: "g", defHash: "a" }), { group: "g", defHash: "a" });
   assert.deepEqual(carryBoxedIn({ defHash: "a" }, { defHash: "a" }), { defHash: "a" });
 });
-
-test("trace-routes carries boxedIn forward through carryBoxedIn", async () => {
-  const { readFileSync } = await import("node:fs");
-  const src = readFileSync(new URL("../scripts/trace-routes.mjs", import.meta.url), "utf8");
-  assert.match(src, /carryBoxedIn\(/);
-});

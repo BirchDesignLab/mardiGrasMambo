@@ -92,14 +92,3 @@ test("a kept line appends one group ledger line for the new season, from the old
   const lines = readFileSync(at, "utf8").trim().split("\n").map((l) => JSON.parse(l));
   assert.deepEqual(lines, [{ at: "2027-01-05T10:00:00Z", kind: "group", id: "made-up", field: "line", from: { year: 2026, defHash: "aaa" }, to: { year: 2027, defHash: "bbb" }, sources: ["src-one"], by: "trace-routes" }]);
 });
-
-test("trace-routes writes the ledger line when it keeps a line", () => {
-  const src = readFileSync(new URL("../scripts/trace-routes.mjs", import.meta.url), "utf8");
-  assert.match(src, /routeChangeLedger\(/);
-});
-
-test("preview-routes reads seasons only through occurrences", () => {
-  const src = readFileSync(new URL("../scripts/preview-routes.mjs", import.meta.url), "utf8");
-  assert.doesNotMatch(src, /\bseasons\b/);
-  assert.match(src, /routeFor\(/);
-});

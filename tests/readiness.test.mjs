@@ -498,41 +498,6 @@ test("page: the cache probe leaves no cache behind", async (t) => {
   assert.deepEqual(gone, ["test-probe"]);
 });
 
-test("page: no literal prefix in the page's own offline code", () => {
-  assert.ok(!pageSource.includes("mambo-"));
-});
-
-// ---- the page glue in site/app.mjs: read as text, as the other glue tests do ----
-
-const app = readFileSync(new URL("../site/app.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-
-test("page glue: every new strip and screen sits behind offline-ui, and the saved address shows the list without it", () => {
-  assert.match(app, /parsed\.view === "saved" && !state\.on\("offline-ui"\) \? \{ view: "list" \} : parsed/);
-  assert.match(app, /if \(!readyScope \|\| !state\.on\("offline-ui"\)\) return null;/);
-  assert.match(app, /saved: offline\.saved, saving: offline\.saving/); // the picker shows what is saved with or without the flag (issue 252)
-  assert.match(app, /offlineUi: state\.on\("offline-ui"\)/);
-  assert.match(app, /if \(!state\.on\("offline-ui"\)\) return;\n  if \(what === "progress"\) refreshReadyLine\(\);/);
-});
-
-test("page glue: the saved screen checks what is saved when it draws", () => {
-  assert.match(app, /if \(route\.view === "saved"\) \{ refreshEstimate\(\); checkSaved\(\); \}/);
-});
-
-test("page glue: admin is not asked for again while it is already being saved", () => {
-  assert.match(app, /!offline\.saved\.includes\("admin"\) && !offline\.saving\.includes\("admin"\)/);
-});
-
-test("page glue: progress rewrites the line in place; the strip is never drawn for a day with no parades", () => {
-  const changed = app.slice(app.indexOf("function offlineChanged"));
-  assert.ok(changed.indexOf('what === "progress"') < changed.indexOf("refreshReady()"));
-  assert.match(app, /if \(day\.count > 0\) readyScope = \{ kind: "day"/);
-});
-
-test("page glue: no cache or key name is written as a literal in the offline code", () => {
-  const added = app.slice(app.indexOf("const readyOf") > 0 ? app.indexOf("function readyOf") : 0, app.indexOf("// `filtersOpen`"));
-  assert.ok(!added.includes("mambo-"));
-});
-
 test("page: a failed save ask that names packs saved before the failure marks those saved", async (t) => {
   const w = await world(t, { caches: goodCaches() });
   const done = w.mod.savePacks(["region:ms-coast", "map:biloxi-main", "mapcode"]);

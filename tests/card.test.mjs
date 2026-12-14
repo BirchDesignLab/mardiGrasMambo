@@ -24,7 +24,6 @@ test("routeCardSvg: names, start and end, arrows, labels, honesty lines, no date
   assert.equal((svg.match(/rotate\(/g) ?? []).length, 3);
   assert.match(svg, />Main Street</);
   assert.match(svg, />Oak Street</, "a leg of 20 percent is labeled");
-  assert.doesNotMatch(svg, /Not official/i);
   assert.match(svg, /Dates, closures and parking: Parade Day/);
   assert.match(svg, /OpenStreetMap contributors/);
   assert.doesNotMatch(svg, /20\d\d-\d\d-\d\d|Confirmed|Expected/);

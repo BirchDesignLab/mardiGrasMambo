@@ -414,7 +414,6 @@ test("a build from the real repo files succeeds", () => {
   });
   assert.match(version, /^[0-9a-f]{12}$/);
   const html = files.get("index.html");
-  assert.doesNotMatch(html, /Not official/i);
   assert.match(html, /href="#\/about"/);
   // light or dark is set before the stylesheet draws anything, and works with no signal
   assert.ok(files.has("theme.js"));

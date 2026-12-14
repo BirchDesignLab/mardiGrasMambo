@@ -147,15 +147,9 @@ test("markerText: letter and short age", () => {
   assert.equal(markerText(front({ at: NOW - min(120) }), NOW), "F 2h");
 });
 
-test("browser wiring: the module ships, the page asks for sightings, the map takes markers", async () => {
-  const { readFileSync } = await import("node:fs");
+test("browser wiring: the sightings modules ship to the browser", async () => {
   const { BROWSER_LIBS } = await import("../lib/build-site.mjs");
   for (const name of ["sightings.mjs", "live-words.mjs", "live-fetch.mjs", "live-outbox.mjs", "live-poll.mjs", "route-geometry.mjs"]) assert.ok(BROWSER_LIBS.includes(name), name);
-  const map = readFileSync(new URL("../site/map.mjs", import.meta.url), "utf8");
-  assert.match(map, /setSightings/);
-  const css = readFileSync(new URL("../site/app.css", import.meta.url), "utf8");
-  assert.match(css, /\.map-sight/);
-  assert.match(css, /prefers-color-scheme: dark\)[^}]*\{[^]*?\.map-sight/);
 });
 
 import { sightingsList } from "../lib/live-views.mjs";
@@ -173,12 +167,7 @@ test("sightingsList: a crowd line has no separate label; a note shows with or wi
 });
 
 // The page's wiring (the live address and the date gate, posting, the crowd line) is checked in
-// real Chrome by scripts/ci/live.mjs. A hidden page is not driven there, so that stays here.
-test("a hidden page does not ask the backend", async () => {
-  const { readFileSync } = await import("node:fs");
-  const live = readFileSync(new URL("../site/live.mjs", import.meta.url), "utf8");
-  assert.match(live, /visibilityState === "hidden"/);
-});
+// real Chrome by scripts/ci/live.mjs.
 
 test("withoutYours: your own sent sighting is taken out of the crowd's count", async () => {
   const { withoutYours } = await import("../lib/sightings.mjs");

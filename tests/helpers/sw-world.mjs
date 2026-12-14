@@ -18,6 +18,7 @@ export function makeWorld() {
     server: new Map(), // path -> { body, status, headers }
     signal: true,
     asked: [], // every network request, by path, in order
+    modes: new Map(), // path -> the cache mode of its last request ("reload" asks the network, not the browser's copy)
     held: new Map(), // path -> promise a request for it waits on
     stores: new Map(), // cache name -> Map(path -> { body: Uint8Array, headers })
     page: [], // messages the window received
@@ -25,9 +26,10 @@ export function makeWorld() {
     pending: new Set(),
   };
 
-  world.fetch = async (input) => {
+  world.fetch = async (input, init) => {
     const path = relOf(input);
     world.asked.push(path);
+    world.modes.set(path, init?.cache ?? input?.cache ?? "default");
     if (!world.signal) throw new TypeError("Failed to fetch");
     if (world.held.has(path)) await world.held.get(path);
     if (!world.signal) throw new TypeError("Failed to fetch");
