@@ -24,6 +24,12 @@
       "kind": "tourism",
       "url": "https://jeffdavis.org/plan-your-mardigras/",
       "publisher": "visit-jeff-davis"
+    },
+    "visit-lake-charles-events-2027": {
+      "name": "Visit Lake Charles, Southwest Louisiana Mardi Gras events calendar (2027)",
+      "kind": "tourism",
+      "url": "https://www.visitlakecharles.org/swlamardigras/events/",
+      "publisher": "visit-lake-charles"
     }
   }
 }
