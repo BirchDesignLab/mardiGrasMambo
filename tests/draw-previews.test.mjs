@@ -300,3 +300,129 @@ test("a changed font file, with the same stylesheet text, draws again", async ()
     assert.equal(drawn.length, 3, "no fonts at all is another picture");
   });
 });
+
+// A browser whose tabs come from `tabs`: each entry is { eval, ... } overrides of a working tab.
+function hangingChrome({ tabs, launch = async () => {}, hangClose = false } = {}) {
+  const opened = [];
+  const never = new Promise(() => {});
+  const chrome = { opened, find: () => "fake", launch: async () => {
+    await launch();
+    return {
+      newTab: async () => {
+        const make = tabs[Math.min(opened.length, tabs.length - 1)];
+        opened.push(1);
+        let url = "";
+        return {
+          send: async (method, params) => { if (method === "Page.navigate") url = params.url; },
+          waitFor: async () => true,
+          eval: async () => true,
+          screenshot: async () => Buffer.from(`png:${readFileSync(new URL(url), "utf8")}`),
+          close: async () => { if (hangClose) await never; },
+          ...make,
+        };
+      },
+      close: async () => { if (hangClose) await never; },
+    };
+  } };
+  return chrome;
+}
+const stuck = { eval: () => new Promise(() => {}) };
+const fast = { jobMs: 40, startMs: 40, closeMs: 40 };
+
+test("a Chrome that never answers cannot hang the build: the job times out", async () => {
+  await withCss(async ({ dir, css }) => {
+    const lines = [];
+    const jobs = () => [{ path: "og/a.png", html: L + "a" }];
+    const out = await drawPreviews(jobs(), { mode: "auto", cssFile: css, cacheDir: join(dir, "c1"), chrome: hangingChrome({ tabs: [stuck], hangClose: true }), timeouts: fast, log: (l) => lines.push(l) });
+    assert.deepEqual(out, {});
+    assert.match(lines.join("\n"), /og\/a\.png.*timed out/);
+    assert.deepEqual(readdirSync(join(dir, "c1")), []);
+    await assert.rejects(drawPreviews(jobs(), { mode: "required", cssFile: css, cacheDir: join(dir, "c2"), chrome: hangingChrome({ tabs: [stuck], hangClose: true }), timeouts: fast, ...quiet }), /timed out/);
+  });
+});
+
+test("a job that times out costs one picture: the next one gets a fresh tab", async () => {
+  await withCss(async ({ dir, css }) => {
+    const chrome = hangingChrome({ tabs: [stuck, {}] });
+    const out = await drawPreviews([{ path: "og/a.png", html: L + "a" }, { path: "og/b.png", html: L + "b" }], { mode: "auto", cssFile: css, cacheDir: join(dir, "c"), chrome, timeouts: fast, ...quiet });
+    assert.deepEqual(Object.keys(out), ["og/b.png"]);
+    assert.equal(chrome.opened.length, 2);
+  });
+});
+
+test("two timeouts in a row stop the run; the rest are not tried", async () => {
+  await withCss(async ({ dir, css }) => {
+    const chrome = hangingChrome({ tabs: [stuck] });
+    const lines = [];
+    const jobs = ["a", "b", "c", "d"].map((n) => ({ path: `og/${n}.png`, html: L + n }));
+    const out = await drawPreviews(jobs, { mode: "auto", cssFile: css, cacheDir: join(dir, "c1"), chrome, timeouts: fast, log: (l) => lines.push(l) });
+    assert.deepEqual(out, {});
+    assert.equal(chrome.opened.length, 2);
+    assert.equal(lines.filter((l) => /not drawn, og\//.test(l)).length, 2);
+    assert.match(lines.join("\n"), /stopped.*in a row/);
+    await assert.rejects(drawPreviews(jobs, { mode: "required", cssFile: css, cacheDir: join(dir, "c2"), chrome: hangingChrome({ tabs: [stuck] }), timeouts: fast, ...quiet }), /stopped.*in a row/);
+  });
+});
+
+test("a browser that never starts times out once for the whole run", async () => {
+  await withCss(async ({ dir, css }) => {
+    let launches = 0;
+    const chrome = hangingChrome({ tabs: [{}], launch: () => { launches++; return new Promise(() => {}); } });
+    const lines = [];
+    const out = await drawPreviews([{ path: "og/a.png", html: L + "a" }, { path: "og/b.png", html: L + "b" }], { mode: "auto", cssFile: css, cacheDir: join(dir, "c"), chrome, timeouts: fast, log: (l) => lines.push(l) });
+    assert.deepEqual(out, {});
+    assert.equal(launches, 1);
+    assert.match(lines.join("\n"), /would not start.*timed out/);
+  });
+});
+
+test("a cached picture is still served when the browser hangs", async () => {
+  await withCss(async ({ dir, css }) => {
+    const jobs = () => [{ path: "og/a.png", html: L + "a" }];
+    await drawPreviews(jobs(), { mode: "required", cssFile: css, cacheDir: join(dir, "c"), chrome: fakeChrome([]), ...quiet });
+    const out = await drawPreviews(jobs(), { mode: "required", cssFile: css, cacheDir: join(dir, "c"), chrome: hangingChrome({ tabs: [stuck] }), timeouts: fast, ...quiet });
+    assert.deepEqual(Object.keys(out), ["og/a.png"]);
+  });
+});
+
+// A clock that moves `step` ms each time it is read.
+const clock = (step) => { let t = 1e12; return () => (t += step); };
+
+test("the time limit: over 120 s is a problem, 120 s is not", () => {
+  assert.equal(BUDGET.seconds, 120);
+  assert.deepEqual(checkBudget({ "a.png": 1 }, 120), []);
+  assert.match(checkBudget({ "a.png": 1 }, 120.5).join(), /took .* over the 120 s limit/);
+});
+
+test("a slow run is a warning in auto and a failure in required", async () => {
+  await withCss(async ({ dir, css }) => {
+    const jobs = () => [{ path: "og/a.png", html: L + "a" }];
+    const lines = [];
+    const out = await drawPreviews(jobs(), { mode: "auto", cssFile: css, cacheDir: join(dir, "c1"), chrome: fakeChrome([]), now: clock(100000), log: (l) => lines.push(l) });
+    assert.ok(out["og/a.png"]);
+    assert.match(lines.join("\n"), /warning, drawing took/);
+    await assert.rejects(drawPreviews(jobs(), { mode: "required", cssFile: css, cacheDir: join(dir, "c2"), chrome: fakeChrome([]), now: clock(100000), ...quiet }), /over budget.*took/);
+  });
+});
+
+test("a warm run is not judged on time, however slow the clock", async () => {
+  await withCss(async ({ dir, css }) => {
+    const jobs = () => [{ path: "og/a.png", html: L + "a" }];
+    await drawPreviews(jobs(), { mode: "required", cssFile: css, cacheDir: join(dir, "c"), chrome: fakeChrome([]), ...quiet });
+    const lines = [];
+    await drawPreviews(jobs(), { mode: "required", cssFile: css, cacheDir: join(dir, "c"), chrome: fakeChrome([]), now: clock(500000), log: (l) => lines.push(l) });
+    assert.doesNotMatch(lines.join("\n"), /took/);
+  });
+});
+
+test("a run that passes the time limit stops drawing instead of running on", async () => {
+  await withCss(async ({ dir, css }) => {
+    const drawn = [];
+    const lines = [];
+    const jobs = ["a", "b", "c"].map((n) => ({ path: `og/${n}.png`, html: L + n }));
+    const out = await drawPreviews(jobs, { mode: "auto", cssFile: css, cacheDir: join(dir, "c"), chrome: fakeChrome(drawn), now: clock(70000), log: (l) => lines.push(l) });
+    assert.ok(drawn.length < 3);
+    assert.equal(Object.keys(out).length, drawn.length);
+    assert.match(lines.join("\n"), /stopped.*120 s/);
+  });
+});

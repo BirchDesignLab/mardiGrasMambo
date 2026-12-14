@@ -50,8 +50,22 @@ function localize(html) {
   return html.replace(LINK, LOCAL_LINK);
 }
 
+// Each step that waits on Chrome gets a limit, so a Chrome that stops answering cannot hold the build.
+const TIMEOUTS = { startMs: 60000, jobMs: 20000, closeMs: 5000 };
+
+// `promise`, or an error with `timedOut` set once `ms` pass. The work itself cannot be cancelled; it is left behind.
+function within(promise, ms, what) {
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error(`${what} timed out after ${ms / 1000} s`), { timedOut: true })), ms);
+  });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
 // jobs: [{ path, html }]. Returns path -> bytes, and marks `job.cached` on those copied from the cache.
-export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = defaultCache, chrome = { find: findChrome, launch }, log = console.log }) {
+// `timeouts` ({ startMs, jobMs, closeMs }) and `now` are for tests.
+export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = defaultCache, chrome = { find: findChrome, launch }, log = console.log, timeouts, now = Date.now }) {
+  const limit = { ...TIMEOUTS, ...timeouts };
   mode = previewMode(mode);
   if (mode === "off") return {};
   const fail = (message) => { throw new Error(message); };
@@ -80,17 +94,19 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
     writeFileSync(join(work, "app.css"), css);
     mkdirSync(cacheDir, { recursive: true });
 
-    const started = Date.now();
+    const started = now();
     const out = {};
     const failed = [];
-    let tab, browser, startError;
+    let tab, browser, startError, stopped, hung = 0;
     // Starting the browser is its own step: a failure here is the browser's, a failure in draw() is one picture's.
-    const start = async () => {
-      browser = await chrome.launch();
-      tab = await browser.newTab();
-      await tab.send("Emulation.setDeviceMetricsOverride", { ...SIZE, deviceScaleFactor: 1, mobile: false });
-    };
-    const draw = async (html, file) => {
+    // A tab is opened again after a job times out; the browser is launched once.
+    const start = () => within((async () => {
+      browser ??= await chrome.launch();
+      const fresh = await browser.newTab();
+      tab = fresh;
+      await fresh.send("Emulation.setDeviceMetricsOverride", { ...SIZE, deviceScaleFactor: 1, mobile: false });
+    })(), limit.startMs, "starting the browser");
+    const draw = async (tab, html, file) => {
       writeFileSync(file, html);
       const nav = await tab.send("Page.navigate", { url: pathToFileURL(file).href });
       if (nav?.errorText) fail(`the page did not open: ${nav.errorText}`);
@@ -115,7 +131,11 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
           job.cached = true;
           continue;
         }
-        if (startError) continue;
+        if (startError || stopped) continue;
+        if (now() - started > BUDGET.seconds * 1000) {
+          stopped = `drawing passed the ${BUDGET.seconds} s limit`;
+          continue;
+        }
         if (!tab) {
           try {
             await start();
@@ -126,21 +146,36 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
           }
         }
         try {
-          const bytes = await draw(html, join(work, `job-${i}.html`));
+          const bytes = await within(draw(tab, html, join(work, `job-${i}.html`)), limit.jobMs, `drawing ${job.path}`);
           writeFileSync(cached, bytes);
           out[job.path] = bytes;
+          hung = 0;
         } catch (error) {
           failed.push(`${job.path}: ${error.message}`);
+          if (!error.timedOut) {
+            hung = 0;
+            continue;
+          }
+          // A tab that stopped answering is dropped; a second one in a row means the browser itself is stuck.
+          const dead = tab;
+          tab = undefined;
+          await within(Promise.resolve(dead.close()), limit.closeMs, "closing the tab").catch(() => {});
+          if (++hung >= 2) stopped = "two pictures in a row timed out";
         }
       }
     } finally {
-      await tab?.close();
-      await browser?.close();
+      // Closing is bounded too: a Chrome that does not answer is left to the browser's own close to kill.
+      await within(Promise.resolve(tab?.close()), limit.closeMs, "closing the tab").catch(() => {});
+      await within(Promise.resolve(browser?.close()), limit.closeMs, "closing the browser").catch(() => {});
     }
-    const seconds = (Date.now() - started) / 1000;
+    const seconds = (now() - started) / 1000;
     if (startError) {
       if (mode === "required") fail(`the browser would not start: ${startError.message}`);
       log(`previews: the browser would not start (${startError.message}), pictures not drawn`);
+    }
+    if (stopped) {
+      if (mode === "required") fail(`previews stopped, ${stopped}`);
+      log(`previews: stopped, ${stopped}; the pictures after it were not tried`);
     }
     if (failed.length) {
       if (mode === "required") fail(`previews failed (${failed.length}): ${failed.join("; ")}`);
