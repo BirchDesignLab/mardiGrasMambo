@@ -5,7 +5,7 @@ import { flat } from "../lib/data-files.mjs";
 import { feedFiles, checkFeed } from "../lib/feed.mjs";
 import { feedSchema } from "../lib/feed-schema.mjs";
 import { validate } from "../lib/schema-check.mjs";
-import { model, notice, region, run, series } from "./fixtures/build.mjs";
+import { edition, model, notice, region, run, series } from "./fixtures/build.mjs";
 
 const built = "2026-12-01T00:00:00.000Z";
 const root = "feed/v1/";
@@ -201,8 +201,17 @@ test("all GeoJSON geometry types validate, with coordinate nesting and geometry 
   }
 });
 
-function site() {
-  return new Map([...Object.entries(fixture()), ["coast/index.html", "region"], ["p/p1/index.html", "event"]]);
+function site(files = fixture()) {
+  return new Map([...Object.entries(files), ["data/edition.json", JSON.stringify(edition())],
+    ["coast/index.html", "region"], ["p/p1/index.html", "event"]]);
+}
+
+function problemsAfter(path, change, files = site()) {
+  const where = root + path;
+  const file = JSON.parse(files.get(where));
+  change(file);
+  files.set(where, JSON.stringify(file));
+  return checkFeed(files).filter((p) => p.where === where).map((p) => p.problem);
 }
 
 test("the distribution check validates by file and requires every region and event page", () => {
@@ -220,6 +229,29 @@ test("the distribution check validates by file and requires every region and eve
     files.set(path, JSON.stringify(file));
     assert.ok(checkFeed(files).some(({ where, problem }) => where === path && problem.includes("licence")), path);
   }
+});
+
+for (const [path, key] of [["regions.json", "regions"], ["r/events.json", "events"]]) {
+  test(`the distribution check requires the complete canonical page URL in ${path}`, () => {
+    for (const change of [(url) => url.replace(origin, "https://elsewhere.example"), (url) => url + "?extra"]) {
+      const problems = problemsAfter(path, (file) => {
+        const row = file[key][0];
+        row.page = change(row.page);
+      });
+      assert.match(problems.join(), /expected page/);
+    }
+  });
+}
+
+test("the distribution check takes its origin from the built edition and fails closed without it", () => {
+  for (const body of [JSON.stringify({ origin: "https://other.example" }), "{", "null", '{"origin":42}']) {
+    const problems = checkFeed(site().set("data/edition.json", body));
+    assert.ok(problems.length, body);
+  }
+  const files = site();
+  files.delete("data/edition.json");
+  assert.ok(checkFeed(files).length);
+  assert.deepEqual(checkFeed(new Map()), []);
 });
 
 test("the distribution check reports unreadable, misplaced and mislinked data", () => {
@@ -246,6 +278,53 @@ test("the distribution check rejects a damaged published schema and the wrong do
   }
 });
 
+test("the distribution check rejects extra restrictions on the published schema", () => {
+  const problems = problemsAfter("schema.json", (file) => file.additionalProperties = false);
+  assert.match(problems.join(), /published schema differs/);
+});
+
+for (const [evidence, changes] of [
+  ["expected", [{ sources: [org] }, { checked }]],
+  ["confirmed", [{ sources: [] }, { checked: null }]],
+  ["reported", [{ sources: [] }, { checked: null }]],
+]) {
+  test(`the distribution check requires consistent sources and checked dates for ${evidence} runs`, () => {
+    for (const change of changes) {
+      const problems = problemsAfter("r/events.json", (file) => {
+        const occurrence = file.events[0].occurrences[evidence === "expected" ? 1 : 0];
+        Object.assign(occurrence, { evidence }, change);
+      });
+      assert.match(problems.join(), /provenance/, JSON.stringify(change));
+    }
+  });
+}
+
+test("the distribution check rejects a computed run relabeled as confirmed", () => {
+  const problems = problemsAfter("r/events.json", (file) => file.events[0].occurrences[1].evidence = "confirmed");
+  assert.match(problems.join(), /provenance/);
+});
+
+test("drawn notices and retirement records require sources", () => {
+  const retired = { since: "2028", note: "Last season", sources: ["org"], checked };
+  const files = site(fixture([series({ retired })]));
+  assert.deepEqual(checkFeed(files), []);
+  assert.match(problemsAfter("r/events.json", (file) => file.events[0].retired.sources = [], files).join(), /provenance/);
+  assert.match(problemsAfter("r/closures.geojson", (file) => file.features[0].properties.sources = []).join(), /provenance/);
+});
+
+test("the distribution check rejects impossible UTC calendar days in build timestamps", () => {
+  const problems = problemsAfter("regions.json", (file) => file.generated = "2026-02-31T12:30:00Z");
+  assert.match(problems.join(), /generated/);
+  assert.deepEqual(problemsAfter("regions.json", (file) => file.generated = "2028-02-29T23:59:59Z"), []);
+});
+
+test("the distribution check rejects impossible UTC clock readings in build timestamps", () => {
+  for (const time of ["24:00:00", "23:60:00", "23:59:60.001"]) {
+    const problems = problemsAfter("schema.json", (file) => file.generated = `2026-02-28T${time}Z`);
+    assert.match(problems.join(), /generated/, time);
+  }
+});
+
 const frozen = new URL("./fixtures/feed-schema-v1.json", import.meta.url);
 
 // Freeze once. The exclusive write keeps a later run from moving the baseline.
@@ -255,8 +334,10 @@ if (process.env.FREEZE_FEED_V1 === "1") {
 
 function assertAdditive(before, after, path = "$") {
   assert.ok(after, path);
+  // Only the keywords checked below have known compatible extensions.
+  const fixed = ({ required, type, enum: values, properties, $defs, items, oneOf, ...rest }) => rest;
+  assert.deepEqual(fixed(after), fixed(before), path);
   assert.deepEqual(new Set(after.required), new Set(before.required), path + ".required");
-  for (const key of ["const", "$ref"]) assert.equal(after[key], before[key], path + "." + key);
   if (!before.type) assert.equal(after.type, undefined, path + ".type");
   if (before.type && after.type) {
     const types = [after.type].flat();
@@ -264,6 +345,7 @@ function assertAdditive(before, after, path = "$") {
       assert.ok(types.includes(type) || (type === "integer" && types.includes("number")), path + ".type");
     }
   }
+  if (!before.enum) assert.equal(after.enum, undefined, path + ".enum");
   for (const value of before.enum ?? []) assert.ok(after.enum?.includes(value), path + ".enum");
   for (const key of ["properties", "$defs"]) {
     for (const [name, child] of Object.entries(before[key] ?? {})) {
@@ -271,7 +353,10 @@ function assertAdditive(before, after, path = "$") {
     }
   }
   if (before.items) assertAdditive(before.items, after.items, path + ".items");
-  const tag = (option) => option.$ref ?? option.properties.type.const;
+  else assert.equal(after.items, undefined, path + ".items");
+  // An extra matching branch invalidates a value under oneOf.
+  assert.equal(after.oneOf?.length, before.oneOf?.length, path + ".oneOf");
+  const tag = (option) => option.$ref ?? option.properties?.type?.const;
   for (const option of before.oneOf ?? []) {
     const match = after.oneOf?.find((candidate) => tag(candidate) === tag(option));
     assertAdditive(option, match, path + ".oneOf." + tag(option));
@@ -281,6 +366,21 @@ function assertAdditive(before, after, path = "$") {
 test("the published contract stays additive against the frozen v1 schema", () => {
   assertAdditive(JSON.parse(readFileSync(frozen, "utf8")), feedSchema);
 });
+
+for (const [name, change] of [
+  ["a new enum", (def) => def.event.properties.place.enum = ["Town"]],
+  ["a new oneOf", (def) => def.occurrence.properties.date.oneOf = [{ type: "string" }]],
+  ["a tighter pattern", (def) => def.occurrence.properties.season.pattern = "^2027$"],
+  ["an extra overlapping alternative", (def) => def.geometry.oneOf.push(def.geometry.oneOf[0])],
+  ["a new restriction on object keys", (def) => def.regions.additionalProperties = false],
+  ["a new string restriction", (def) => def.event.properties.place.minLength = 3],
+]) {
+  test(`the compatibility check rejects ${name} on an existing rule`, () => {
+    const copy = structuredClone(feedSchema);
+    change(copy.$defs);
+    assert.throws(() => assertAdditive(feedSchema, copy), assert.AssertionError);
+  });
+}
 
 test("the compatibility check rejects lost fields, changed requirements and narrower types or enums", () => {
   for (const change of [
