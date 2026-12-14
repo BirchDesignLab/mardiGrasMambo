@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseHash, dayHash, paradeHash, spotHash, fixHash, savedHash, absolute, correctionsLink } from "../lib/links.mjs";
+import {
+  parseHash, dayHash, paradeHash, spotHash, fixHash, savedHash, absolute, correctionsLink,
+  pagePath, pageUrl, spotUrl, seenUrl, regionUrl, feedUrl, webcalUrl, routeFromLocation, hashFor,
+} from "../lib/links.mjs";
 
 test("parseHash: list cases", () => {
   for (const h of ["", "#", "#/", "#/nope", "#/p/", "#/p/Bad_Id", undefined]) {
@@ -77,4 +80,67 @@ test("#/saved is the screen of what this phone has saved", () => {
   assert.equal(savedHash(), "#/saved");
   assert.deepEqual(parseHash(savedHash()), { view: "saved" });
   for (const h of ["#/saved/", "#/saved/x", "#/Saved", "#/savedx"]) assert.deepEqual(parseHash(h), { view: "list" }, h);
+});
+
+const config = { origin: "https://example.test/" };
+const local = { origin: null };
+const id = "moss-point-kings";
+
+test("pagePath is relative and pageUrl joins the origin with one slash", () => {
+  assert.equal(pagePath(id), "p/moss-point-kings/");
+  for (const origin of ["https://example.test", "https://example.test/"]) {
+    assert.equal(pageUrl({ origin }, id), "https://example.test/p/moss-point-kings/");
+  }
+  assert.equal(pageUrl(local, id), "#/p/moss-point-kings");
+});
+
+test("spotUrl and seenUrl put shared details in the fragment and fall back to hash routes", () => {
+  assert.equal(spotUrl(config, id, 30.41123456, -88.82789), "https://example.test/p/moss-point-kings/#at=30.4112,-88.8279");
+  assert.equal(spotUrl(local, id, 30.39, -88.88), "#/p/moss-point-kings/at/30.39,-88.88");
+  assert.equal(seenUrl(config, id, "front", 0.8, 29012345), "https://example.test/p/moss-point-kings/#seen=front/0.80/29012345");
+  assert.equal(seenUrl(local, id, "end", 1.236, 29012345), "#/p/moss-point-kings/seen/end/1.24/29012345");
+});
+
+test("regionUrl takes a slug and the season calendar uses the region id", () => {
+  assert.equal(regionUrl(config, "coast"), "https://example.test/coast/");
+  assert.equal(regionUrl(local, "coast"), "#/r/coast");
+  assert.equal(feedUrl(config, "ms-coast/season.ics"), "https://example.test/feed/v1/ms-coast/season.ics");
+  assert.equal(webcalUrl(config, "ms-coast"), "webcal://example.test/feed/v1/ms-coast/season.ics");
+});
+
+test("routeFromLocation reads parade pages and shared spots and sightings", () => {
+  const path = "/p/moss-point-kings/";
+  assert.deepEqual(routeFromLocation(path, ""), { view: "parade", id });
+  assert.deepEqual(routeFromLocation(path, "#at=30.39,-88.88"), {
+    view: "parade", id, spot: { lat: 30.39, lon: -88.88 },
+  });
+  assert.deepEqual(routeFromLocation(path, "#seen=front/0.80/29012345"), {
+    view: "parade", id, seen: { kind: "front", miles: 0.8, atMinutes: 29012345 },
+  });
+});
+
+test("routeFromLocation reads region slugs and gives hash routes priority", () => {
+  assert.deepEqual(routeFromLocation("/coast/", ""), { view: "list", region: "coast" });
+  assert.deepEqual(routeFromLocation("/p/x/", "#/about"), { view: "about" });
+  assert.deepEqual(routeFromLocation("/", "#/p/x"), parseHash("#/p/x"));
+});
+
+test("routeFromLocation rejects malformed paths and drops only invalid shared details", () => {
+  for (const path of ["/p/BAD/", "/p/a/b/", "/p/x/card/", "/p/a%2Fb/", "/1coast/"]) {
+    assert.deepEqual(routeFromLocation(path, ""), { view: "list" }, path);
+  }
+  for (const hash of ["#at=91,0", "#at=1e1,0", "#seen=side/0.80/1", "#seen=end/0.8/1", "#seen=front/0.80/1234567890"]) {
+    assert.deepEqual(routeFromLocation("/p/x/", hash), { view: "parade", id: "x" }, hash);
+  }
+});
+
+test("hashFor restores the app address for a page or an overriding hash route", () => {
+  assert.equal(hashFor({ view: "parade", id }), "#/p/moss-point-kings");
+  assert.equal(hashFor({ view: "parade", id, spot: { lat: 30.39, lon: -88.88 } }), "#/p/moss-point-kings/at/30.39,-88.88");
+  assert.equal(hashFor({ view: "parade", id, seen: { kind: "end", miles: 0.8, atMinutes: 29012345 } }),
+    "#/p/moss-point-kings/seen/end/0.80/29012345");
+  assert.equal(hashFor({ view: "list", region: "coast" }), "#/r/coast");
+  for (const hash of ["#/", "#/about", "#/day/2027-01-30/a+b", "#/p/x/card", "#/p/x/add-place", "#/p/x/sign/30,-88"]) {
+    assert.equal(hashFor(parseHash(hash)), hash);
+  }
 });
