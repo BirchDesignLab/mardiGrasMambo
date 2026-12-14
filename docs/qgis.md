@@ -32,7 +32,7 @@ The check runs in QGIS with its GEOS geometry engine, over the exported layers:
 2. Every route lies wholly inside the region whose box holds its middle.
 3. Every parade's town point lies inside its own region's box.
 
-`node scripts/qgis-export.mjs` also runs checks that need no map (`routeProblems` in `lib/qgis-layers.mjs`): the length is between 0.1 and 10 miles, every point is inside the route's own box in `data/route-defs.json`, the middle is inside its region, and there are no jumps of more than about a kilometre between points.
+`node scripts/qgis-export.mjs` also runs checks that need no map (`routeProblems` in `lib/qgis-layers.mjs`): the length is between 0.1 and 10 miles, every point is inside the route's own box in `data/route-defs.json`, the middle is inside its region, and there are no jumps of more than about half a mile between points.
 
 ## Reviewing a trace
 
