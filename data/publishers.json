@@ -149,6 +149,170 @@
     "wxxv": {
       "name": "WXXV",
       "url": "https://www.wxxv25.com"
+    },
+    "city-of-kenner": {
+      "name": "City of Kenner",
+      "url": "https://www.kenner.la.us"
+    },
+    "city-of-gretna": {
+      "name": "City of Gretna",
+      "url": "https://www.gretnala.com"
+    },
+    "explore-houma": {
+      "name": "Explore Houma",
+      "url": "https://explorehouma.com"
+    },
+    "225-baton-rouge": {
+      "name": "225 Baton Rouge",
+      "url": "https://www.225batonrouge.com"
+    },
+    "town-of-grand-isle": {
+      "name": "Town of Grand Isle",
+      "url": "https://townofgrandisle.com"
+    },
+    "the-herald-guide": {
+      "name": "The Herald-Guide",
+      "url": "https://www.heraldguide.com"
+    },
+    "krewe-of-orion": {
+      "name": "Krewe of Orion",
+      "url": "https://www.kreweoforion.com"
+    },
+    "spanish-town-mardi-gras": {
+      "name": "Spanish Town Mardi Gras",
+      "url": "https://mardigrasspanishtown.com"
+    },
+    "krewe-of-comogo": {
+      "name": "Krewe of Comogo",
+      "url": "https://sites.google.com/kreweofcomogo.org/koc"
+    },
+    "zachary-mardi-gras": {
+      "name": "Zachary Mardi Gras",
+      "url": "https://zmardigras.com"
+    },
+    "visit-baton-rouge": {
+      "name": "Visit Baton Rouge",
+      "url": "https://www.visitbatonrouge.com"
+    },
+    "downtown-baton-rouge": {
+      "name": "Downtown Development District",
+      "url": "https://downtownbatonrouge.org"
+    },
+    "wbrz": {
+      "name": "WBRZ",
+      "url": "https://www.wbrz.com"
+    },
+    "west-baton-rouge-tourism": {
+      "name": "West Baton Rouge Tourism",
+      "url": "https://www.westbatonrouge.net"
+    },
+    "carencro-mardi-gras-association": {
+      "name": "Carencro Mardi Gras Association",
+      "url": "https://www.carencroparade.com"
+    },
+    "greater-southwest-louisiana-mardi-gras-association": {
+      "name": "Greater Southwest Louisiana Mardi Gras Association",
+      "url": "https://www.gomardigras.com"
+    },
+    "acadia-parish-tourism": {
+      "name": "Acadia Parish Tourist Commission",
+      "url": "https://acadiaparishtourism.com"
+    },
+    "st-landry-tourism": {
+      "name": "St. Landry Parish Tourist Commission",
+      "url": "https://cajuntravel.com"
+    },
+    "iberia-tourism": {
+      "name": "Iberia Parish Convention and Visitors Bureau",
+      "url": "https://iberiatravel.com"
+    },
+    "city-of-lafayette": {
+      "name": "City of Lafayette",
+      "url": "https://www.lafayettela.gov"
+    },
+    "cajun-coast": {
+      "name": "St. Mary Parish Convention and Visitors Bureau",
+      "url": "https://cajuncoast.com"
+    },
+    "visit-lake-charles": {
+      "name": "Visit Lake Charles",
+      "url": "https://www.visitlakecharles.org"
+    },
+    "talk-radio-960": {
+      "name": "Talk Radio 960",
+      "url": "https://talkradio960.com"
+    },
+    "nws-lake-charles": {
+      "name": "National Weather Service Lake Charles",
+      "url": "https://www.weather.gov"
+    },
+    "visit-jeff-davis": {
+      "name": "Visit Jeff Davis",
+      "url": "https://jeffdavis.org"
+    },
+    "visit-shreveport-bossier": {
+      "name": "Visit Shreveport-Bossier",
+      "url": "https://www.visitshreveportbossier.org"
+    },
+    "710-keel": {
+      "name": "710 KEEL",
+      "url": "https://710keel.com"
+    },
+    "alexandria-mardi-gras-association": {
+      "name": "Alexandria Mardi Gras Association",
+      "url": "https://alexmardigras.net"
+    },
+    "minden-main-street": {
+      "name": "Minden Main Street",
+      "url": "https://mainstreetminden.com"
+    },
+    "monroe-west-monroe-cvb": {
+      "name": "Monroe-West Monroe Convention and Visitors Bureau",
+      "url": "https://www.monroe-westmonroe.org"
+    },
+    "kedm": {
+      "name": "KEDM",
+      "url": "https://www.kedm.org"
+    },
+    "rapides-parish-journal": {
+      "name": "Rapides Parish Journal",
+      "url": "https://rapidesparishjournal.com"
+    },
+    "natchitoches-parish-journal": {
+      "name": "Natchitoches Parish Journal",
+      "url": "https://natchitochesparishjournal.com"
+    },
+    "avoyelles-today": {
+      "name": "Avoyelles Today",
+      "url": "https://www.avoyellestoday.com"
+    },
+    "krewe-of-southdowns": {
+      "name": "Krewe of Southdowns",
+      "url": "https://www.southdowns.org"
+    },
+    "caaws": {
+      "name": "Capital Area Animal Welfare Society",
+      "url": "https://www.caaws.org"
+    },
+    "krewe-of-sobek": {
+      "name": "Krewe of Sobek",
+      "url": "https://www.kreweofsobek.org"
+    },
+    "krewe-of-centaur": {
+      "name": "Krewe of Centaur",
+      "url": "https://www.kreweofcentaur.org"
+    },
+    "krewe-of-gemini": {
+      "name": "Krewe of Gemini",
+      "url": "https://www.kreweofgemini.com"
+    },
+    "krewe-of-highland": {
+      "name": "Krewe of Highland",
+      "url": "https://kreweofhighland.org"
+    },
+    "krewe-of-janus": {
+      "name": "Krewe of Janus",
+      "url": "https://www.kreweofjanus.com"
     }
   }
 }

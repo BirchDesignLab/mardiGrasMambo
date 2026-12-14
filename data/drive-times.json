@@ -79,6 +79,10 @@
       -90.1873,
       30.63019
     ],
+    "Gretna": [
+      -90.05396,
+      29.91465
+    ],
     "Kenner": [
       -90.24178,
       29.99423
@@ -154,6 +158,242 @@
     "Saraland": [
       -88.07056,
       30.82074
+    ],
+    "Chackbay": [
+      -90.79732,
+      29.88354
+    ],
+    "Chauvin": [
+      -90.59537,
+      29.43855
+    ],
+    "Des Allemands": [
+      -90.47508,
+      29.82382
+    ],
+    "Golden Meadow": [
+      -90.26008,
+      29.37911
+    ],
+    "Grand Isle": [
+      -89.98729,
+      29.23662
+    ],
+    "Houma": [
+      -90.71953,
+      29.59577
+    ],
+    "LaPlace": [
+      -90.48578,
+      30.07717
+    ],
+    "Larose": [
+      -90.38304,
+      29.57219
+    ],
+    "Lockport": [
+      -90.53925,
+      29.64605
+    ],
+    "Luling": [
+      -90.36647,
+      29.93215
+    ],
+    "Montegut": [
+      -90.55703,
+      29.47439
+    ],
+    "Reserve": [
+      -90.55175,
+      30.05381
+    ],
+    "Thibodaux": [
+      -90.82287,
+      29.79576
+    ],
+    "Addis": [
+      -91.26539,
+      30.3538
+    ],
+    "Baton Rouge": [
+      -91.18697,
+      30.44942
+    ],
+    "Bogalusa": [
+      -89.84869,
+      30.79102
+    ],
+    "Denham Springs": [
+      -90.95621,
+      30.48686
+    ],
+    "Franklinton": [
+      -90.15314,
+      30.84713
+    ],
+    "Gonzales": [
+      -90.9201,
+      30.23853
+    ],
+    "Livonia": [
+      -91.55594,
+      30.55908
+    ],
+    "New Roads": [
+      -91.4343,
+      30.69325
+    ],
+    "Plaquemine": [
+      -91.23708,
+      30.28407
+    ],
+    "Port Allen": [
+      -91.21006,
+      30.45335
+    ],
+    "St. Francisville": [
+      -91.37634,
+      30.78072
+    ],
+    "Zachary": [
+      -91.1565,
+      30.64852
+    ],
+    "Baldwin": [
+      -91.54428,
+      29.83798
+    ],
+    "Berwick": [
+      -91.2234,
+      29.69328
+    ],
+    "Cankton": [
+      -92.10957,
+      30.34603
+    ],
+    "Carencro": [
+      -92.04901,
+      30.31714
+    ],
+    "Church Point": [
+      -92.21484,
+      30.4031
+    ],
+    "Crowley": [
+      -92.37458,
+      30.21409
+    ],
+    "Eunice": [
+      -92.41763,
+      30.49437
+    ],
+    "Franklin": [
+      -91.50067,
+      29.79255
+    ],
+    "Iota": [
+      -92.49558,
+      30.33133
+    ],
+    "Jeanerette": [
+      -91.66345,
+      29.91104
+    ],
+    "Krotz Springs": [
+      -91.75289,
+      30.53686
+    ],
+    "Lafayette": [
+      -92.01782,
+      30.22622
+    ],
+    "Lebeau": [
+      -91.97706,
+      30.73131
+    ],
+    "Morgan City": [
+      -91.20677,
+      29.69937
+    ],
+    "Opelousas": [
+      -92.08151,
+      30.53353
+    ],
+    "Patterson": [
+      -91.30513,
+      29.6943
+    ],
+    "Rayne": [
+      -92.26846,
+      30.23493
+    ],
+    "Siracusaville": [
+      -91.14816,
+      29.68715
+    ],
+    "DeRidder": [
+      -93.28928,
+      30.8462
+    ],
+    "Elton": [
+      -92.6957,
+      30.48131
+    ],
+    "Iowa": [
+      -93.01376,
+      30.23688
+    ],
+    "Jennings": [
+      -92.65708,
+      30.22243
+    ],
+    "Lake Arthur": [
+      -92.67153,
+      30.08076
+    ],
+    "Lake Charles": [
+      -93.21698,
+      30.23051
+    ],
+    "Oberlin": [
+      -92.76265,
+      30.6202
+    ],
+    "Welsh": [
+      -92.82213,
+      30.2369
+    ],
+    "Alexandria": [
+      -92.44536,
+      31.31195
+    ],
+    "Bossier City": [
+      -93.73365,
+      32.51589
+    ],
+    "Marksville": [
+      -92.06624,
+      31.12797
+    ],
+    "Minden": [
+      -93.28684,
+      32.61543
+    ],
+    "Natchitoches": [
+      -93.08602,
+      31.76067
+    ],
+    "Pineville": [
+      -92.4343,
+      31.3224
+    ],
+    "Shreveport": [
+      -93.74778,
+      32.51354
+    ],
+    "West Monroe": [
+      -92.14764,
+      32.51848
     ]
   },
   "pairs": {
@@ -537,6 +777,10 @@
       "miles": 16.1,
       "minutes": 25
     },
+    "Abita Springs|Gretna": {
+      "miles": 47.9,
+      "minutes": 55
+    },
     "Abita Springs|Kenner": {
       "miles": 43.2,
       "minutes": 50
@@ -585,6 +829,10 @@
       "miles": 32.3,
       "minutes": 45
     },
+    "Bush|Gretna": {
+      "miles": 64.6,
+      "minutes": 65
+    },
     "Bush|Kenner": {
       "miles": 59.4,
       "minutes": 70
@@ -629,6 +877,10 @@
       "miles": 68.1,
       "minutes": 70
     },
+    "Chalmette|Gretna": {
+      "miles": 14.5,
+      "minutes": 25
+    },
     "Chalmette|Kenner": {
       "miles": 20.1,
       "minutes": 30
@@ -669,6 +921,10 @@
       "miles": 12.5,
       "minutes": 20
     },
+    "Covington|Gretna": {
+      "miles": 45.5,
+      "minutes": 50
+    },
     "Covington|Kenner": {
       "miles": 40.7,
       "minutes": 45
@@ -705,6 +961,10 @@
       "miles": 26.6,
       "minutes": 30
     },
+    "Folsom|Gretna": {
+      "miles": 57.1,
+      "minutes": 65
+    },
     "Folsom|Kenner": {
       "miles": 52.4,
       "minutes": 60
@@ -740,6 +1000,42 @@
     "Folsom|Slidell": {
       "miles": 38,
       "minutes": 45
+    },
+    "Gretna|Kenner": {
+      "miles": 18.1,
+      "minutes": 20
+    },
+    "Gretna|Lacombe": {
+      "miles": 47.5,
+      "minutes": 55
+    },
+    "Gretna|Madisonville": {
+      "miles": 42.6,
+      "minutes": 50
+    },
+    "Gretna|Mandeville": {
+      "miles": 39.2,
+      "minutes": 45
+    },
+    "Gretna|Marrero": {
+      "miles": 3.9,
+      "minutes": 5
+    },
+    "Gretna|Metairie": {
+      "miles": 12.7,
+      "minutes": 15
+    },
+    "Gretna|New Orleans": {
+      "miles": 5.8,
+      "minutes": 10
+    },
+    "Gretna|Pearl River": {
+      "miles": 45.1,
+      "minutes": 45
+    },
+    "Gretna|Slidell": {
+      "miles": 37.1,
+      "minutes": 40
     },
     "Kenner|Lacombe": {
       "miles": 42.6,
@@ -1064,6 +1360,1418 @@
     "Prichard|Saraland": {
       "miles": 5.9,
       "minutes": 10
+    },
+    "Chackbay|Chauvin": {
+      "miles": 39.8,
+      "minutes": 50
+    },
+    "Chackbay|Des Allemands": {
+      "miles": 31.6,
+      "minutes": 35
+    },
+    "Chackbay|Golden Meadow": {
+      "miles": 56.2,
+      "minutes": 65
+    },
+    "Chackbay|Grand Isle": {
+      "miles": 86.6,
+      "minutes": 100
+    },
+    "Chackbay|Houma": {
+      "miles": 22.6,
+      "minutes": 30
+    },
+    "Chackbay|LaPlace": {
+      "miles": 32,
+      "minutes": 40
+    },
+    "Chackbay|Larose": {
+      "miles": 41.3,
+      "minutes": 50
+    },
+    "Chackbay|Lockport": {
+      "miles": 29.1,
+      "minutes": 35
+    },
+    "Chackbay|Luling": {
+      "miles": 36.3,
+      "minutes": 40
+    },
+    "Chackbay|Montegut": {
+      "miles": 38.2,
+      "minutes": 50
+    },
+    "Chackbay|Reserve": {
+      "miles": 29.2,
+      "minutes": 35
+    },
+    "Chackbay|Thibodaux": {
+      "miles": 6.6,
+      "minutes": 10
+    },
+    "Chauvin|Des Allemands": {
+      "miles": 37.3,
+      "minutes": 45
+    },
+    "Chauvin|Golden Meadow": {
+      "miles": 38.3,
+      "minutes": 50
+    },
+    "Chauvin|Grand Isle": {
+      "miles": 68.7,
+      "minutes": 85
+    },
+    "Chauvin|Houma": {
+      "miles": 16.9,
+      "minutes": 25
+    },
+    "Chauvin|LaPlace": {
+      "miles": 66.7,
+      "minutes": 75
+    },
+    "Chauvin|Larose": {
+      "miles": 24.4,
+      "minutes": 35
+    },
+    "Chauvin|Lockport": {
+      "miles": 32.7,
+      "minutes": 40
+    },
+    "Chauvin|Luling": {
+      "miles": 47.9,
+      "minutes": 55
+    },
+    "Chauvin|Montegut": {
+      "miles": 5.5,
+      "minutes": 10
+    },
+    "Chauvin|Reserve": {
+      "miles": 70.1,
+      "minutes": 80
+    },
+    "Chauvin|Thibodaux": {
+      "miles": 33.2,
+      "minutes": 45
+    },
+    "Des Allemands|Golden Meadow": {
+      "miles": 43.2,
+      "minutes": 50
+    },
+    "Des Allemands|Grand Isle": {
+      "miles": 73.6,
+      "minutes": 85
+    },
+    "Des Allemands|Houma": {
+      "miles": 23.3,
+      "minutes": 25
+    },
+    "Des Allemands|LaPlace": {
+      "miles": 29.5,
+      "minutes": 35
+    },
+    "Des Allemands|Larose": {
+      "miles": 28.3,
+      "minutes": 35
+    },
+    "Des Allemands|Lockport": {
+      "miles": 16,
+      "minutes": 20
+    },
+    "Des Allemands|Luling": {
+      "miles": 10.8,
+      "minutes": 15
+    },
+    "Des Allemands|Montegut": {
+      "miles": 35.3,
+      "minutes": 40
+    },
+    "Des Allemands|Reserve": {
+      "miles": 32.9,
+      "minutes": 40
+    },
+    "Des Allemands|Thibodaux": {
+      "miles": 26.4,
+      "minutes": 35
+    },
+    "Golden Meadow|Grand Isle": {
+      "miles": 30.5,
+      "minutes": 40
+    },
+    "Golden Meadow|Houma": {
+      "miles": 38.9,
+      "minutes": 50
+    },
+    "Golden Meadow|LaPlace": {
+      "miles": 72.5,
+      "minutes": 80
+    },
+    "Golden Meadow|Larose": {
+      "miles": 16,
+      "minutes": 20
+    },
+    "Golden Meadow|Lockport": {
+      "miles": 28.3,
+      "minutes": 35
+    },
+    "Golden Meadow|Luling": {
+      "miles": 53.7,
+      "minutes": 60
+    },
+    "Golden Meadow|Montegut": {
+      "miles": 35.3,
+      "minutes": 45
+    },
+    "Golden Meadow|Reserve": {
+      "miles": 75.8,
+      "minutes": 85
+    },
+    "Golden Meadow|Thibodaux": {
+      "miles": 50.4,
+      "minutes": 60
+    },
+    "Grand Isle|Houma": {
+      "miles": 69.3,
+      "minutes": 85
+    },
+    "Grand Isle|LaPlace": {
+      "miles": 102.9,
+      "minutes": 115
+    },
+    "Grand Isle|Larose": {
+      "miles": 46.4,
+      "minutes": 55
+    },
+    "Grand Isle|Lockport": {
+      "miles": 58.7,
+      "minutes": 70
+    },
+    "Grand Isle|Luling": {
+      "miles": 84.1,
+      "minutes": 100
+    },
+    "Grand Isle|Montegut": {
+      "miles": 65.7,
+      "minutes": 80
+    },
+    "Grand Isle|Reserve": {
+      "miles": 106.2,
+      "minutes": 120
+    },
+    "Grand Isle|Thibodaux": {
+      "miles": 80.8,
+      "minutes": 95
+    },
+    "Houma|LaPlace": {
+      "miles": 52.8,
+      "minutes": 60
+    },
+    "Houma|Larose": {
+      "miles": 25,
+      "minutes": 35
+    },
+    "Houma|Lockport": {
+      "miles": 18.8,
+      "minutes": 25
+    },
+    "Houma|Luling": {
+      "miles": 34,
+      "minutes": 40
+    },
+    "Houma|Montegut": {
+      "miles": 15.3,
+      "minutes": 25
+    },
+    "Houma|Reserve": {
+      "miles": 56.1,
+      "minutes": 60
+    },
+    "Houma|Thibodaux": {
+      "miles": 16,
+      "minutes": 25
+    },
+    "LaPlace|Larose": {
+      "miles": 57.6,
+      "minutes": 65
+    },
+    "LaPlace|Lockport": {
+      "miles": 45.3,
+      "minutes": 50
+    },
+    "LaPlace|Luling": {
+      "miles": 19.2,
+      "minutes": 25
+    },
+    "LaPlace|Montegut": {
+      "miles": 64.8,
+      "minutes": 75
+    },
+    "LaPlace|Reserve": {
+      "miles": 5.4,
+      "minutes": 10
+    },
+    "LaPlace|Thibodaux": {
+      "miles": 38.6,
+      "minutes": 45
+    },
+    "Larose|Lockport": {
+      "miles": 13.4,
+      "minutes": 20
+    },
+    "Larose|Luling": {
+      "miles": 38.8,
+      "minutes": 45
+    },
+    "Larose|Montegut": {
+      "miles": 21.5,
+      "minutes": 30
+    },
+    "Larose|Reserve": {
+      "miles": 60.9,
+      "minutes": 70
+    },
+    "Larose|Thibodaux": {
+      "miles": 35.5,
+      "minutes": 45
+    },
+    "Lockport|Luling": {
+      "miles": 26.5,
+      "minutes": 35
+    },
+    "Lockport|Montegut": {
+      "miles": 30.7,
+      "minutes": 40
+    },
+    "Lockport|Reserve": {
+      "miles": 48.7,
+      "minutes": 55
+    },
+    "Lockport|Thibodaux": {
+      "miles": 23.3,
+      "minutes": 30
+    },
+    "Luling|Montegut": {
+      "miles": 46,
+      "minutes": 55
+    },
+    "Luling|Reserve": {
+      "miles": 22.6,
+      "minutes": 30
+    },
+    "Luling|Thibodaux": {
+      "miles": 37.1,
+      "minutes": 45
+    },
+    "Montegut|Reserve": {
+      "miles": 68.1,
+      "minutes": 75
+    },
+    "Montegut|Thibodaux": {
+      "miles": 31.6,
+      "minutes": 40
+    },
+    "Reserve|Thibodaux": {
+      "miles": 35.8,
+      "minutes": 40
+    },
+    "Addis|Baton Rouge": {
+      "miles": 9.8,
+      "minutes": 15
+    },
+    "Addis|Bogalusa": {
+      "miles": 105.2,
+      "minutes": 110
+    },
+    "Addis|Denham Springs": {
+      "miles": 25.1,
+      "minutes": 30
+    },
+    "Addis|Franklinton": {
+      "miles": 94.9,
+      "minutes": 100
+    },
+    "Addis|Gonzales": {
+      "miles": 32,
+      "minutes": 35
+    },
+    "Addis|Livonia": {
+      "miles": 31.7,
+      "minutes": 35
+    },
+    "Addis|New Roads": {
+      "miles": 38.5,
+      "minutes": 45
+    },
+    "Addis|Plaquemine": {
+      "miles": 5.9,
+      "minutes": 10
+    },
+    "Addis|Port Allen": {
+      "miles": 7.8,
+      "minutes": 15
+    },
+    "Addis|St. Francisville": {
+      "miles": 40.2,
+      "minutes": 45
+    },
+    "Addis|Zachary": {
+      "miles": 25.3,
+      "minutes": 35
+    },
+    "Baton Rouge|Bogalusa": {
+      "miles": 97.5,
+      "minutes": 100
+    },
+    "Baton Rouge|Denham Springs": {
+      "miles": 17.7,
+      "minutes": 20
+    },
+    "Baton Rouge|Franklinton": {
+      "miles": 87.5,
+      "minutes": 90
+    },
+    "Baton Rouge|Gonzales": {
+      "miles": 24.3,
+      "minutes": 25
+    },
+    "Baton Rouge|Livonia": {
+      "miles": 27.6,
+      "minutes": 30
+    },
+    "Baton Rouge|New Roads": {
+      "miles": 34.5,
+      "minutes": 40
+    },
+    "Baton Rouge|Plaquemine": {
+      "miles": 15.1,
+      "minutes": 20
+    },
+    "Baton Rouge|Port Allen": {
+      "miles": 4.1,
+      "minutes": 5
+    },
+    "Baton Rouge|St. Francisville": {
+      "miles": 31,
+      "minutes": 35
+    },
+    "Baton Rouge|Zachary": {
+      "miles": 16,
+      "minutes": 20
+    },
+    "Bogalusa|Denham Springs": {
+      "miles": 84.2,
+      "minutes": 90
+    },
+    "Bogalusa|Franklinton": {
+      "miles": 20.5,
+      "minutes": 30
+    },
+    "Bogalusa|Gonzales": {
+      "miles": 97.1,
+      "minutes": 110
+    },
+    "Bogalusa|Livonia": {
+      "miles": 122.8,
+      "minutes": 125
+    },
+    "Bogalusa|New Roads": {
+      "miles": 129.7,
+      "minutes": 135
+    },
+    "Bogalusa|Plaquemine": {
+      "miles": 110.2,
+      "minutes": 115
+    },
+    "Bogalusa|Port Allen": {
+      "miles": 99.3,
+      "minutes": 105
+    },
+    "Bogalusa|St. Francisville": {
+      "miles": 123.7,
+      "minutes": 130
+    },
+    "Bogalusa|Zachary": {
+      "miles": 104.8,
+      "minutes": 115
+    },
+    "Denham Springs|Franklinton": {
+      "miles": 74,
+      "minutes": 80
+    },
+    "Denham Springs|Gonzales": {
+      "miles": 24.9,
+      "minutes": 30
+    },
+    "Denham Springs|Livonia": {
+      "miles": 43,
+      "minutes": 45
+    },
+    "Denham Springs|New Roads": {
+      "miles": 48,
+      "minutes": 55
+    },
+    "Denham Springs|Plaquemine": {
+      "miles": 30.4,
+      "minutes": 35
+    },
+    "Denham Springs|Port Allen": {
+      "miles": 19.4,
+      "minutes": 25
+    },
+    "Denham Springs|St. Francisville": {
+      "miles": 41.2,
+      "minutes": 45
+    },
+    "Denham Springs|Zachary": {
+      "miles": 21,
+      "minutes": 30
+    },
+    "Franklinton|Gonzales": {
+      "miles": 86.8,
+      "minutes": 100
+    },
+    "Franklinton|Livonia": {
+      "miles": 112.8,
+      "minutes": 120
+    },
+    "Franklinton|New Roads": {
+      "miles": 93,
+      "minutes": 115
+    },
+    "Franklinton|Plaquemine": {
+      "miles": 100.3,
+      "minutes": 110
+    },
+    "Franklinton|Port Allen": {
+      "miles": 89.3,
+      "minutes": 95
+    },
+    "Franklinton|St. Francisville": {
+      "miles": 81,
+      "minutes": 105
+    },
+    "Franklinton|Zachary": {
+      "miles": 74.1,
+      "minutes": 95
+    },
+    "Gonzales|Livonia": {
+      "miles": 49.6,
+      "minutes": 55
+    },
+    "Gonzales|New Roads": {
+      "miles": 56.5,
+      "minutes": 60
+    },
+    "Gonzales|Plaquemine": {
+      "miles": 37.4,
+      "minutes": 40
+    },
+    "Gonzales|Port Allen": {
+      "miles": 26.1,
+      "minutes": 30
+    },
+    "Gonzales|St. Francisville": {
+      "miles": 50,
+      "minutes": 55
+    },
+    "Gonzales|Zachary": {
+      "miles": 35.1,
+      "minutes": 45
+    },
+    "Livonia|New Roads": {
+      "miles": 13.3,
+      "minutes": 20
+    },
+    "Livonia|Plaquemine": {
+      "miles": 37,
+      "minutes": 45
+    },
+    "Livonia|Port Allen": {
+      "miles": 24.4,
+      "minutes": 30
+    },
+    "Livonia|St. Francisville": {
+      "miles": 29.9,
+      "minutes": 40
+    },
+    "Livonia|Zachary": {
+      "miles": 35,
+      "minutes": 45
+    },
+    "New Roads|Plaquemine": {
+      "miles": 43.8,
+      "minutes": 55
+    },
+    "New Roads|Port Allen": {
+      "miles": 31.3,
+      "minutes": 40
+    },
+    "New Roads|St. Francisville": {
+      "miles": 16.6,
+      "minutes": 20
+    },
+    "New Roads|Zachary": {
+      "miles": 26.6,
+      "minutes": 35
+    },
+    "Plaquemine|Port Allen": {
+      "miles": 13.1,
+      "minutes": 20
+    },
+    "Plaquemine|St. Francisville": {
+      "miles": 45.2,
+      "minutes": 50
+    },
+    "Plaquemine|Zachary": {
+      "miles": 30.6,
+      "minutes": 40
+    },
+    "Port Allen|St. Francisville": {
+      "miles": 31.2,
+      "minutes": 35
+    },
+    "Port Allen|Zachary": {
+      "miles": 16.8,
+      "minutes": 25
+    },
+    "St. Francisville|Zachary": {
+      "miles": 19.8,
+      "minutes": 25
+    },
+    "Baldwin|Berwick": {
+      "miles": 27.3,
+      "minutes": 30
+    },
+    "Baldwin|Cankton": {
+      "miles": 56.4,
+      "minutes": 65
+    },
+    "Baldwin|Carencro": {
+      "miles": 50.5,
+      "minutes": 55
+    },
+    "Baldwin|Church Point": {
+      "miles": 66.7,
+      "minutes": 75
+    },
+    "Baldwin|Crowley": {
+      "miles": 66.7,
+      "minutes": 70
+    },
+    "Baldwin|Eunice": {
+      "miles": 86.1,
+      "minutes": 90
+    },
+    "Baldwin|Franklin": {
+      "miles": 5,
+      "minutes": 10
+    },
+    "Baldwin|Iota": {
+      "miles": 79.9,
+      "minutes": 85
+    },
+    "Baldwin|Jeanerette": {
+      "miles": 8.9,
+      "minutes": 15
+    },
+    "Baldwin|Krotz Springs": {
+      "miles": 83.6,
+      "minutes": 85
+    },
+    "Baldwin|Lafayette": {
+      "miles": 42.7,
+      "minutes": 45
+    },
+    "Baldwin|Lebeau": {
+      "miles": 81,
+      "minutes": 85
+    },
+    "Baldwin|Morgan City": {
+      "miles": 28.5,
+      "minutes": 30
+    },
+    "Baldwin|Opelousas": {
+      "miles": 65.6,
+      "minutes": 65
+    },
+    "Baldwin|Patterson": {
+      "miles": 21.8,
+      "minutes": 25
+    },
+    "Baldwin|Rayne": {
+      "miles": 60,
+      "minutes": 65
+    },
+    "Baldwin|Siracusaville": {
+      "miles": 32.4,
+      "minutes": 35
+    },
+    "Berwick|Cankton": {
+      "miles": 80.2,
+      "minutes": 85
+    },
+    "Berwick|Carencro": {
+      "miles": 74.2,
+      "minutes": 75
+    },
+    "Berwick|Church Point": {
+      "miles": 90.5,
+      "minutes": 95
+    },
+    "Berwick|Crowley": {
+      "miles": 90.3,
+      "minutes": 90
+    },
+    "Berwick|Eunice": {
+      "miles": 109.7,
+      "minutes": 110
+    },
+    "Berwick|Franklin": {
+      "miles": 20.5,
+      "minutes": 25
+    },
+    "Berwick|Iota": {
+      "miles": 103.6,
+      "minutes": 105
+    },
+    "Berwick|Jeanerette": {
+      "miles": 35.3,
+      "minutes": 40
+    },
+    "Berwick|Krotz Springs": {
+      "miles": 107.4,
+      "minutes": 105
+    },
+    "Berwick|Lafayette": {
+      "miles": 66.5,
+      "minutes": 70
+    },
+    "Berwick|Lebeau": {
+      "miles": 104.7,
+      "minutes": 105
+    },
+    "Berwick|Morgan City": {
+      "miles": 1.2,
+      "minutes": 5
+    },
+    "Berwick|Opelousas": {
+      "miles": 89.2,
+      "minutes": 90
+    },
+    "Berwick|Patterson": {
+      "miles": 6.6,
+      "minutes": 10
+    },
+    "Berwick|Rayne": {
+      "miles": 83.7,
+      "minutes": 85
+    },
+    "Berwick|Siracusaville": {
+      "miles": 5.6,
+      "minutes": 10
+    },
+    "Cankton|Carencro": {
+      "miles": 5.9,
+      "minutes": 15
+    },
+    "Cankton|Church Point": {
+      "miles": 9.8,
+      "minutes": 20
+    },
+    "Cankton|Crowley": {
+      "miles": 24.7,
+      "minutes": 30
+    },
+    "Cankton|Eunice": {
+      "miles": 29.4,
+      "minutes": 40
+    },
+    "Cankton|Franklin": {
+      "miles": 60.9,
+      "minutes": 70
+    },
+    "Cankton|Iota": {
+      "miles": 27.8,
+      "minutes": 40
+    },
+    "Cankton|Jeanerette": {
+      "miles": 48.7,
+      "minutes": 55
+    },
+    "Cankton|Krotz Springs": {
+      "miles": 34.9,
+      "minutes": 40
+    },
+    "Cankton|Lafayette": {
+      "miles": 14.1,
+      "minutes": 20
+    },
+    "Cankton|Lebeau": {
+      "miles": 32.2,
+      "minutes": 40
+    },
+    "Cankton|Morgan City": {
+      "miles": 81.3,
+      "minutes": 90
+    },
+    "Cankton|Opelousas": {
+      "miles": 17,
+      "minutes": 20
+    },
+    "Cankton|Patterson": {
+      "miles": 74.7,
+      "minutes": 80
+    },
+    "Cankton|Rayne": {
+      "miles": 18.2,
+      "minutes": 25
+    },
+    "Cankton|Siracusaville": {
+      "miles": 85.2,
+      "minutes": 95
+    },
+    "Carencro|Church Point": {
+      "miles": 18.6,
+      "minutes": 25
+    },
+    "Carencro|Crowley": {
+      "miles": 26.7,
+      "minutes": 30
+    },
+    "Carencro|Eunice": {
+      "miles": 37.4,
+      "minutes": 40
+    },
+    "Carencro|Franklin": {
+      "miles": 54.9,
+      "minutes": 60
+    },
+    "Carencro|Iota": {
+      "miles": 39.9,
+      "minutes": 45
+    },
+    "Carencro|Jeanerette": {
+      "miles": 42.7,
+      "minutes": 45
+    },
+    "Carencro|Krotz Springs": {
+      "miles": 34.8,
+      "minutes": 35
+    },
+    "Carencro|Lafayette": {
+      "miles": 8.5,
+      "minutes": 10
+    },
+    "Carencro|Lebeau": {
+      "miles": 32.1,
+      "minutes": 35
+    },
+    "Carencro|Morgan City": {
+      "miles": 75.4,
+      "minutes": 80
+    },
+    "Carencro|Opelousas": {
+      "miles": 16.9,
+      "minutes": 20
+    },
+    "Carencro|Patterson": {
+      "miles": 68.8,
+      "minutes": 70
+    },
+    "Carencro|Rayne": {
+      "miles": 20,
+      "minutes": 25
+    },
+    "Carencro|Siracusaville": {
+      "miles": 79.4,
+      "minutes": 85
+    },
+    "Church Point|Crowley": {
+      "miles": 20,
+      "minutes": 25
+    },
+    "Church Point|Eunice": {
+      "miles": 16.6,
+      "minutes": 25
+    },
+    "Church Point|Franklin": {
+      "miles": 71.2,
+      "minutes": 80
+    },
+    "Church Point|Iota": {
+      "miles": 21.2,
+      "minutes": 30
+    },
+    "Church Point|Jeanerette": {
+      "miles": 59,
+      "minutes": 65
+    },
+    "Church Point|Krotz Springs": {
+      "miles": 36.4,
+      "minutes": 45
+    },
+    "Church Point|Lafayette": {
+      "miles": 24.5,
+      "minutes": 30
+    },
+    "Church Point|Lebeau": {
+      "miles": 34.2,
+      "minutes": 45
+    },
+    "Church Point|Morgan City": {
+      "miles": 91.7,
+      "minutes": 100
+    },
+    "Church Point|Opelousas": {
+      "miles": 16.6,
+      "minutes": 25
+    },
+    "Church Point|Patterson": {
+      "miles": 85,
+      "minutes": 90
+    },
+    "Church Point|Rayne": {
+      "miles": 13.3,
+      "minutes": 20
+    },
+    "Church Point|Siracusaville": {
+      "miles": 95.6,
+      "minutes": 105
+    },
+    "Crowley|Eunice": {
+      "miles": 20.3,
+      "minutes": 30
+    },
+    "Crowley|Franklin": {
+      "miles": 71.2,
+      "minutes": 75
+    },
+    "Crowley|Iota": {
+      "miles": 15.6,
+      "minutes": 20
+    },
+    "Crowley|Jeanerette": {
+      "miles": 59,
+      "minutes": 65
+    },
+    "Crowley|Krotz Springs": {
+      "miles": 62.2,
+      "minutes": 60
+    },
+    "Crowley|Lafayette": {
+      "miles": 24.6,
+      "minutes": 25
+    },
+    "Crowley|Lebeau": {
+      "miles": 59.5,
+      "minutes": 60
+    },
+    "Crowley|Morgan City": {
+      "miles": 91.5,
+      "minutes": 95
+    },
+    "Crowley|Opelousas": {
+      "miles": 44.4,
+      "minutes": 45
+    },
+    "Crowley|Patterson": {
+      "miles": 85.1,
+      "minutes": 85
+    },
+    "Crowley|Rayne": {
+      "miles": 9.3,
+      "minutes": 15
+    },
+    "Crowley|Siracusaville": {
+      "miles": 95.7,
+      "minutes": 100
+    },
+    "Eunice|Franklin": {
+      "miles": 90.5,
+      "minutes": 95
+    },
+    "Eunice|Iota": {
+      "miles": 15.9,
+      "minutes": 25
+    },
+    "Eunice|Jeanerette": {
+      "miles": 78.3,
+      "minutes": 80
+    },
+    "Eunice|Krotz Springs": {
+      "miles": 40.5,
+      "minutes": 45
+    },
+    "Eunice|Lafayette": {
+      "miles": 39.8,
+      "minutes": 45
+    },
+    "Eunice|Lebeau": {
+      "miles": 38.3,
+      "minutes": 45
+    },
+    "Eunice|Morgan City": {
+      "miles": 110.8,
+      "minutes": 115
+    },
+    "Eunice|Opelousas": {
+      "miles": 20.8,
+      "minutes": 25
+    },
+    "Eunice|Patterson": {
+      "miles": 104.4,
+      "minutes": 105
+    },
+    "Eunice|Rayne": {
+      "miles": 24.5,
+      "minutes": 30
+    },
+    "Eunice|Siracusaville": {
+      "miles": 115,
+      "minutes": 120
+    },
+    "Franklin|Iota": {
+      "miles": 84.3,
+      "minutes": 90
+    },
+    "Franklin|Jeanerette": {
+      "miles": 16,
+      "minutes": 20
+    },
+    "Franklin|Krotz Springs": {
+      "miles": 88.1,
+      "minutes": 90
+    },
+    "Franklin|Lafayette": {
+      "miles": 47.2,
+      "minutes": 50
+    },
+    "Franklin|Lebeau": {
+      "miles": 85.4,
+      "minutes": 90
+    },
+    "Franklin|Morgan City": {
+      "miles": 21.7,
+      "minutes": 25
+    },
+    "Franklin|Opelousas": {
+      "miles": 70.1,
+      "minutes": 70
+    },
+    "Franklin|Patterson": {
+      "miles": 15,
+      "minutes": 20
+    },
+    "Franklin|Rayne": {
+      "miles": 64.5,
+      "minutes": 70
+    },
+    "Franklin|Siracusaville": {
+      "miles": 25.6,
+      "minutes": 30
+    },
+    "Iota|Jeanerette": {
+      "miles": 72.1,
+      "minutes": 80
+    },
+    "Iota|Krotz Springs": {
+      "miles": 56.4,
+      "minutes": 70
+    },
+    "Iota|Lafayette": {
+      "miles": 37.6,
+      "minutes": 40
+    },
+    "Iota|Lebeau": {
+      "miles": 54.2,
+      "minutes": 70
+    },
+    "Iota|Morgan City": {
+      "miles": 104.8,
+      "minutes": 110
+    },
+    "Iota|Opelousas": {
+      "miles": 36.7,
+      "minutes": 50
+    },
+    "Iota|Patterson": {
+      "miles": 98.1,
+      "minutes": 100
+    },
+    "Iota|Rayne": {
+      "miles": 22.3,
+      "minutes": 25
+    },
+    "Iota|Siracusaville": {
+      "miles": 108.7,
+      "minutes": 115
+    },
+    "Jeanerette|Krotz Springs": {
+      "miles": 75.9,
+      "minutes": 80
+    },
+    "Jeanerette|Lafayette": {
+      "miles": 35,
+      "minutes": 40
+    },
+    "Jeanerette|Lebeau": {
+      "miles": 73.2,
+      "minutes": 75
+    },
+    "Jeanerette|Morgan City": {
+      "miles": 36.5,
+      "minutes": 40
+    },
+    "Jeanerette|Opelousas": {
+      "miles": 57.8,
+      "minutes": 60
+    },
+    "Jeanerette|Patterson": {
+      "miles": 29.8,
+      "minutes": 35
+    },
+    "Jeanerette|Rayne": {
+      "miles": 52.3,
+      "minutes": 55
+    },
+    "Jeanerette|Siracusaville": {
+      "miles": 40.3,
+      "minutes": 45
+    },
+    "Krotz Springs|Lafayette": {
+      "miles": 41.4,
+      "minutes": 40
+    },
+    "Krotz Springs|Lebeau": {
+      "miles": 19.9,
+      "minutes": 30
+    },
+    "Krotz Springs|Morgan City": {
+      "miles": 108.6,
+      "minutes": 110
+    },
+    "Krotz Springs|Opelousas": {
+      "miles": 20.1,
+      "minutes": 25
+    },
+    "Krotz Springs|Patterson": {
+      "miles": 101.9,
+      "minutes": 100
+    },
+    "Krotz Springs|Rayne": {
+      "miles": 55.5,
+      "minutes": 55
+    },
+    "Krotz Springs|Siracusaville": {
+      "miles": 112.5,
+      "minutes": 115
+    },
+    "Lafayette|Lebeau": {
+      "miles": 38.8,
+      "minutes": 40
+    },
+    "Lafayette|Morgan City": {
+      "miles": 67.6,
+      "minutes": 70
+    },
+    "Lafayette|Opelousas": {
+      "miles": 23.6,
+      "minutes": 25
+    },
+    "Lafayette|Patterson": {
+      "miles": 61,
+      "minutes": 65
+    },
+    "Lafayette|Rayne": {
+      "miles": 17.9,
+      "minutes": 20
+    },
+    "Lafayette|Siracusaville": {
+      "miles": 71.6,
+      "minutes": 75
+    },
+    "Lebeau|Morgan City": {
+      "miles": 105.9,
+      "minutes": 110
+    },
+    "Lebeau|Opelousas": {
+      "miles": 17.9,
+      "minutes": 20
+    },
+    "Lebeau|Patterson": {
+      "miles": 99.2,
+      "minutes": 100
+    },
+    "Lebeau|Rayne": {
+      "miles": 53.2,
+      "minutes": 55
+    },
+    "Lebeau|Siracusaville": {
+      "miles": 109.8,
+      "minutes": 110
+    },
+    "Morgan City|Opelousas": {
+      "miles": 90.3,
+      "minutes": 90
+    },
+    "Morgan City|Patterson": {
+      "miles": 7.8,
+      "minutes": 10
+    },
+    "Morgan City|Rayne": {
+      "miles": 84.9,
+      "minutes": 85
+    },
+    "Morgan City|Siracusaville": {
+      "miles": 4.3,
+      "minutes": 10
+    },
+    "Opelousas|Patterson": {
+      "miles": 83.9,
+      "minutes": 85
+    },
+    "Opelousas|Rayne": {
+      "miles": 38,
+      "minutes": 35
+    },
+    "Opelousas|Siracusaville": {
+      "miles": 94.6,
+      "minutes": 95
+    },
+    "Patterson|Rayne": {
+      "miles": 78.4,
+      "minutes": 80
+    },
+    "Patterson|Siracusaville": {
+      "miles": 11.7,
+      "minutes": 15
+    },
+    "Rayne|Siracusaville": {
+      "miles": 89,
+      "minutes": 90
+    },
+    "DeRidder|Elton": {
+      "miles": 56.7,
+      "minutes": 70
+    },
+    "DeRidder|Iowa": {
+      "miles": 56,
+      "minutes": 60
+    },
+    "DeRidder|Jennings": {
+      "miles": 78.2,
+      "minutes": 80
+    },
+    "DeRidder|Lake Arthur": {
+      "miles": 88,
+      "minutes": 95
+    },
+    "DeRidder|Lake Charles": {
+      "miles": 47.8,
+      "minutes": 55
+    },
+    "DeRidder|Oberlin": {
+      "miles": 36.9,
+      "minutes": 50
+    },
+    "DeRidder|Welsh": {
+      "miles": 67.5,
+      "minutes": 70
+    },
+    "Elton|Iowa": {
+      "miles": 30.3,
+      "minutes": 35
+    },
+    "Elton|Jennings": {
+      "miles": 20.1,
+      "minutes": 35
+    },
+    "Elton|Lake Arthur": {
+      "miles": 29.8,
+      "minutes": 45
+    },
+    "Elton|Lake Charles": {
+      "miles": 42.1,
+      "minutes": 45
+    },
+    "Elton|Oberlin": {
+      "miles": 20,
+      "minutes": 25
+    },
+    "Elton|Welsh": {
+      "miles": 24.9,
+      "minutes": 35
+    },
+    "Iowa|Jennings": {
+      "miles": 24.1,
+      "minutes": 25
+    },
+    "Iowa|Lake Arthur": {
+      "miles": 33.9,
+      "minutes": 40
+    },
+    "Iowa|Lake Charles": {
+      "miles": 14,
+      "minutes": 15
+    },
+    "Iowa|Oberlin": {
+      "miles": 31.7,
+      "minutes": 35
+    },
+    "Iowa|Welsh": {
+      "miles": 13.6,
+      "minutes": 15
+    },
+    "Jennings|Lake Arthur": {
+      "miles": 10.4,
+      "minutes": 20
+    },
+    "Jennings|Lake Charles": {
+      "miles": 36,
+      "minutes": 35
+    },
+    "Jennings|Oberlin": {
+      "miles": 40.2,
+      "minutes": 50
+    },
+    "Jennings|Welsh": {
+      "miles": 12.6,
+      "minutes": 15
+    },
+    "Lake Arthur|Lake Charles": {
+      "miles": 45.7,
+      "minutes": 50
+    },
+    "Lake Arthur|Oberlin": {
+      "miles": 49.9,
+      "minutes": 65
+    },
+    "Lake Arthur|Welsh": {
+      "miles": 22.3,
+      "minutes": 30
+    },
+    "Lake Charles|Oberlin": {
+      "miles": 43.6,
+      "minutes": 45
+    },
+    "Lake Charles|Welsh": {
+      "miles": 25.4,
+      "minutes": 25
+    },
+    "Oberlin|Welsh": {
+      "miles": 40.1,
+      "minutes": 40
+    },
+    "Alexandria|Bossier City": {
+      "miles": 124.1,
+      "minutes": 105
+    },
+    "Alexandria|Marksville": {
+      "miles": 34.1,
+      "minutes": 40
+    },
+    "Alexandria|Minden": {
+      "miles": 130,
+      "minutes": 130
+    },
+    "Alexandria|Natchitoches": {
+      "miles": 58.9,
+      "minutes": 55
+    },
+    "Alexandria|Pineville": {
+      "miles": 1,
+      "minutes": 5
+    },
+    "Alexandria|Shreveport": {
+      "miles": 123.7,
+      "minutes": 105
+    },
+    "Alexandria|West Monroe": {
+      "miles": 97.2,
+      "minutes": 110
+    },
+    "Bossier City|Marksville": {
+      "miles": 157.6,
+      "minutes": 140
+    },
+    "Bossier City|Minden": {
+      "miles": 29.8,
+      "minutes": 30
+    },
+    "Bossier City|Natchitoches": {
+      "miles": 76.3,
+      "minutes": 70
+    },
+    "Bossier City|Pineville": {
+      "miles": 124.9,
+      "minutes": 110
+    },
+    "Bossier City|Shreveport": {
+      "miles": 1.5,
+      "minutes": 5
+    },
+    "Bossier City|West Monroe": {
+      "miles": 95.6,
+      "minutes": 85
+    },
+    "Marksville|Minden": {
+      "miles": 163.2,
+      "minutes": 165
+    },
+    "Marksville|Natchitoches": {
+      "miles": 92.1,
+      "minutes": 90
+    },
+    "Marksville|Pineville": {
+      "miles": 35.1,
+      "minutes": 40
+    },
+    "Marksville|Shreveport": {
+      "miles": 157,
+      "minutes": 140
+    },
+    "Marksville|West Monroe": {
+      "miles": 130.1,
+      "minutes": 145
+    },
+    "Minden|Natchitoches": {
+      "miles": 72.5,
+      "minutes": 90
+    },
+    "Minden|Pineville": {
+      "miles": 130.7,
+      "minutes": 135
+    },
+    "Minden|Shreveport": {
+      "miles": 30.5,
+      "minutes": 30
+    },
+    "Minden|West Monroe": {
+      "miles": 70.4,
+      "minutes": 65
+    },
+    "Natchitoches|Pineville": {
+      "miles": 59.6,
+      "minutes": 55
+    },
+    "Natchitoches|Shreveport": {
+      "miles": 75.9,
+      "minutes": 70
+    },
+    "Natchitoches|West Monroe": {
+      "miles": 100.3,
+      "minutes": 115
+    },
+    "Pineville|Shreveport": {
+      "miles": 124.4,
+      "minutes": 105
+    },
+    "Pineville|West Monroe": {
+      "miles": 95.8,
+      "minutes": 110
+    },
+    "Shreveport|West Monroe": {
+      "miles": 96.3,
+      "minutes": 90
     }
   }
 }

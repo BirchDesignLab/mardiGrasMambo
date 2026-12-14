@@ -1,0 +1,843 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "mystic-krewe-of-mutts",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystic Krewe of Mutts parade",
+      "region": "la-capital",
+      "place": "Baton Rouge",
+      "counties": ["East Baton Rouge"],
+      "organiser": "caaws",
+      "tags": ["day", "pets"],
+      "slot": {
+        "type": "offset",
+        "days": -16
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet. Starts at 222 North Boulevard."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["mutts-2027", "vbr-mardi-gras-2027", "downtown-br-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-artemis",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Artemis parade",
+      "region": "la-capital",
+      "place": "Baton Rouge",
+      "counties": ["East Baton Rouge"],
+      "organiser": "krewe-of-artemis",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["vbr-mardi-gras-2027", "downtown-br-2027"],
+              "checked": "2026-12-14",
+              "note": "The two sources give different start times, 7:00 pm and 7:30 pm."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-orion",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Orion parade",
+      "region": "la-capital",
+      "place": "Baton Rouge",
+      "counties": ["East Baton Rouge"],
+      "organiser": "krewe-of-orion",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet. Downtown, near St. Philip Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["orion-2027", "vbr-mardi-gras-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-oshun-baton-rouge",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Oshun Baton Rouge parade",
+      "region": "la-capital",
+      "place": "Baton Rouge",
+      "counties": ["East Baton Rouge"],
+      "organiser": "krewe-of-oshun-baton-rouge",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A new route is planned for 2027 and is not published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["vbr-mardi-gras-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-mystique-de-la-capitale",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe Mystique de la Capitale parade",
+      "region": "la-capital",
+      "place": "Baton Rouge",
+      "counties": ["East Baton Rouge"],
+      "organiser": "le-krewe-mystique-de-la-capitale",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["downtown-br-2027", "vbr-mardi-gras-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mid-city-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mid City Gras parade",
+      "region": "la-capital",
+      "place": "Baton Rouge",
+      "counties": ["East Baton Rouge"],
+      "organiser": "mid-city-gras",
+      "tags": ["day", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at North Boulevard and 19th Street and ends at Baton Rouge Community College (as the listing words it)."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["vbr-mardi-gras-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-southdowns",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Southdowns parade",
+      "region": "la-capital",
+      "place": "Baton Rouge",
+      "counties": ["East Baton Rouge"],
+      "organiser": "krewe-of-southdowns",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No 2027 route yet. In 2026 it began at Glasgow Middle School and ended at Acadian-Perkins Shopping Center."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["southdowns-2027", "southdowns-events-2027", "vbr-mardi-gras-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-spanish-town",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Spanish Town parade",
+      "region": "la-capital",
+      "place": "Baton Rouge",
+      "counties": ["East Baton Rouge"],
+      "organiser": "society-for-the-preservation-of-lagniappe-in-louisiana",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The organizer links a parade map."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["spanish-town-2027", "vbr-mardi-gras-2027", "downtown-br-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "zachary-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Zachary Mardi Gras parade",
+      "region": "la-capital",
+      "place": "Zachary",
+      "counties": ["East Baton Rouge"],
+      "organiser": "our-beloved-community-united",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No 2027 route yet. In 2026 it started at Church Street Park, went along Main Street and ended at Ridgeway."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["zachary-2027", "vbr-mardi-gras-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-comogo",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Comogo parade",
+      "region": "la-capital",
+      "place": "Plaquemine",
+      "counties": ["Iberville"],
+      "organiser": "krewe-of-comogo",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at Main Street and Highway 1, goes south to Belleview Drive, then west on Belleview to the Carl F. Grant Civic Center."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["comogo-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-shenandoah",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Shenandoah parade",
+      "region": "la-capital",
+      "place": "Baton Rouge",
+      "counties": ["East Baton Rouge"],
+      "organiser": "krewe-of-shenandoah",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at Jones Creek Road and Tiger Bend. The full route is not published."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "18:30",
+              "evidence": "reported",
+              "sources": ["vbr-mardi-gras-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-odysseus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Odysseus parade",
+      "region": "la-capital",
+      "place": "Franklinton",
+      "counties": ["Washington"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-06",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["wafb-capital-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-mcca",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of MCCA parade",
+      "region": "la-capital",
+      "place": "Bogalusa",
+      "counties": ["Washington"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["225-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-ascension-mambo",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Ascension Mambo parade",
+      "region": "la-capital",
+      "place": "Gonzales",
+      "counties": ["Ascension"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In 2026 it began at Irma Boulevard and East Cornerview and ended at Highway 30."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["wbrz-mambo-2026", "225-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-denham-springs",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Denham Springs parade",
+      "region": "la-capital",
+      "place": "Denham Springs",
+      "counties": ["Livingston"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In 2026 it rolled from Denham Springs High School along Range Avenue to Veterans Boulevard."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-31",
+              "time": "15:00",
+              "evidence": "reported",
+              "sources": ["225-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-de-canines",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe de Canines parade",
+      "region": "la-capital",
+      "place": "St. Francisville",
+      "counties": ["West Feliciana"],
+      "organiser": null,
+      "tags": ["day", "pets"],
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-24",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["225-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pointe-coupee-carnival-club",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Community Center Carnival Club of Pointe Coupee parade",
+      "region": "la-capital",
+      "place": "New Roads",
+      "counties": ["Pointe Coupee"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["wbrz-new-roads-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "new-roads-lions-club",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "New Roads Lions Club parade",
+      "region": "la-capital",
+      "place": "New Roads",
+      "counties": ["Pointe Coupee"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": "pointe-coupee-carnival-club",
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["wbrz-new-roads-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-chemin-neuf",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Chemin Neuf parade",
+      "region": "la-capital",
+      "place": "New Roads",
+      "counties": ["Pointe Coupee"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-31",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["225-2026"],
+              "checked": "2026-12-14",
+              "note": "Sources gave 5 pm and 6 pm."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "livonia-carnival-association",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Livonia Carnival Association parade",
+      "region": "la-capital",
+      "place": "Livonia",
+      "counties": ["Pointe Coupee"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["225-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "addis-firemans",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Addis Fireman's parade",
+      "region": "la-capital",
+      "place": "Addis",
+      "counties": ["West Baton Rouge"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["wbr-parades-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "good-friends-of-the-oaks",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Good Friends of the Oaks parade",
+      "region": "la-capital",
+      "place": "Port Allen",
+      "counties": ["West Baton Rouge"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["wbr-parades-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sources": {
+    "explore-houma-2027": {
+      "name": "Explore Houma, Mardi Gras parades (2027)",
+      "kind": "tourism",
+      "url": "https://explorehouma.com/do/mardi-gras/",
+      "publisher": "explore-houma"
+    },
+    "225-bayou-2026": {
+      "name": "225 Baton Rouge, Mardi Gras parades (2026)",
+      "kind": "news",
+      "url": "https://www.225batonrouge.com/?p=227711",
+      "publisher": "225-baton-rouge"
+    },
+    "grand-isle-2026": {
+      "name": "Town of Grand Isle, calendar of events (2026)",
+      "kind": "city",
+      "url": "https://townofgrandisle.com/events/",
+      "publisher": "town-of-grand-isle"
+    },
+    "herald-guide-lul-2026": {
+      "name": "The Herald-Guide, Krewe of Lul to roll (2026)",
+      "kind": "news",
+      "url": "https://www.heraldguide.com/featured/krewe-of-lul-to-roll-with-28-floats-saturday/",
+      "publisher": "the-herald-guide"
+    }
+  }
+}

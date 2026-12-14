@@ -1,0 +1,26 @@
+{
+  "id": "la-bayou",
+  "slug": "bayou",
+  "name": "Bayou and River Parishes",
+  "shortName": "the Bayou",
+  "title": "Every parade on the bayou and river parishes",
+  "counties": ["Lafourche", "St. Charles", "St. John the Baptist", "Terrebonne"],
+  "bbox": [29, -91.2, 30.2, -89.9],
+  "osm": "louisiana-latest.osm.pbf",
+  "places": [
+    "Chackbay",
+    "Chauvin",
+    "Des Allemands",
+    "Golden Meadow",
+    "Grand Isle",
+    "Houma",
+    "LaPlace",
+    "Larose",
+    "Lockport",
+    "Luling",
+    "Montegut",
+    "Reserve",
+    "Thibodaux"
+  ],
+  "steward": null
+}
