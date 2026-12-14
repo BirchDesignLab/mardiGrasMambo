@@ -24,9 +24,11 @@ UID:fx-two-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280226T180000
 SUMMARY:Expected: Krewe of Two Runs
-DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
-  yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/#/p/fx-two
+URL:https://example.test/p/fx-two/
+DESCRIPTION:Time not published. The usual start time is shown.\nBiloxi\nExp
+ ected: Worked out from this parade's usual slot. Not yet published.\nParad
+ es get moved and rained out: check the source on the day.\nPage: https://e
+ xample.test/p/fx-two/
 LOCATION:Biloxi
 END:VEVENT
 END:VCALENDAR

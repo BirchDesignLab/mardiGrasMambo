@@ -24,10 +24,11 @@ UID:fx-december-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20261205T170000
 SUMMARY:Krewe of December
+URL:https://example.test/p/fx-december/
 DESCRIPTION:Gulfport\nConfirmed: Read on the organizer's or the city's page
- .\nParades get moved and rained out: check the source on the day.\nOrg: ht
- tps://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.tes
- t/#/p/fx-december
+ .\nParades get moved and rained out: check the source on the day.\nOrg:
+  https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.
+ test/p/fx-december/
 LOCATION:Gulfport
 END:VEVENT
 END:VCALENDAR

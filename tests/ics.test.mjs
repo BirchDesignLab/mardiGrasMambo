@@ -26,8 +26,18 @@ test("timed event", () => {
   assert.ok(u.includes("City page: https://example.test/city"));
   assert.ok(u.includes("Parades get moved and rained out: check the source on the day.".replace(/[,;]/g, `${BS}$&`)));
   assert.ok(u.includes(`Mon${BS}, Jan 4${BS}, 2027`));
-  assert.ok(u.includes("https://example.test/#/p/os-night"));
+  assert.ok(u.includes("Page: https://example.test/p/os-night/"));
+  assert.ok(t.split("\r\n").includes("URL:https://example.test/p/os-night/"));
   assert.ok(u.includes("Confirmed"));
+  assert.doesNotMatch(u, /Time not published/);
+});
+
+test("a confirmed day with no published time identifies the usual start in both calendars", () => {
+  const row = { ...base, timeIsUsual: true };
+  for (const text of [paradeIcs(row, config, { stamp }), seasonIcs([row], config, { stamp })]) {
+    assert.ok(text.includes("DTSTART;TZID=America/Chicago:20270206T183000"));
+    assert.match(unfold(text), /DESCRIPTION:.*Time not published.*usual/i);
+  }
 });
 
 test("all-day event, no origin, no checked", () => {
@@ -36,6 +46,7 @@ test("all-day event, no origin, no checked", () => {
   assert.ok(t.includes("DTSTART;VALUE=DATE:20270206\r\n"));
   assert.ok(!t.includes("TZID"));
   assert.ok(!unfold(t).includes("example.test"));
+  assert.ok(!t.includes("URL:"));
   assert.ok(!unfold(t).includes("Checked"));
 });
 
@@ -54,6 +65,17 @@ test("folding at 75 octets, escaping", () => {
   assert.ok(unfold(t).includes(`SUMMARY:A${BS}, B${BS}; C${BS}${BS}D long`));
   const nl = paradeIcs({ ...base, statusMeaning: "one\ntwo" }, config, { stamp });
   assert.ok(unfold(nl).includes(`one${BS}ntwo`));
+});
+
+test("folding keeps URL schemes together so a continuation cannot look like a drive path", () => {
+  for (const scheme of ["http://", "https://"]) {
+    const name = "x".repeat(67 - scheme.indexOf(":")) + " " + scheme + "example.test/";
+    const text = paradeIcs({ ...base, name }, config, { stamp });
+    assert.ok(unfold(text).includes("SUMMARY:" + name));
+    assert.ok(text.includes("\r\n  " + scheme + "example.test/"));
+    assert.doesNotMatch(text, /\r\n [a-z]:\//i);
+    for (const line of text.split("\r\n")) assert.ok(new TextEncoder().encode(line).length <= 75);
+  }
 });
 
 test("season: order kept, none skipped, file name", () => {
@@ -119,4 +141,40 @@ test("a cancelled run is marked cancelled; a postponed one has no single downloa
   assert.ok(s.includes("DTSTART;VALUE=DATE:20270206"));
   assert.ok(s.includes("\r\nSUMMARY:Postponed: Night Parade\r\nSTATUS:CANCELLED\r\n"));
   assert.ok(s.includes("DESCRIPTION:New date not published yet.\\n"));
+});
+
+test("a moved run keeps its UID and says where it moved from", () => {
+  const row = { ...base, state: "moved", movedFrom: "2027-02-05", stateText: "Moved from Fri, Feb 5, 2027." };
+  const t = unfold(paradeIcs(row, config, { stamp }));
+  assert.ok(t.includes("\r\nUID:os-night-2027@mambo\r\n"));
+  assert.ok(t.includes("DTSTART;TZID=America/Chicago:20270206T183000"));
+  assert.ok(t.includes("Moved from Fri\\, Feb 5\\, 2027. See City page (checked Mon\\, Jan 4\\, 2027)."));
+  assert.ok(!t.includes("STATUS:"));
+});
+
+test("not-held runs have no event, and the one-parade file throws", () => {
+  assert.throws(() => paradeIcs({ ...base, state: "not-held", date: null }, config, { stamp }), /not-held/);
+  const t = seasonIcs([base, { ...base, id: "x", state: "not-held", date: null }], config, { stamp });
+  assert.equal(t.match(/BEGIN:VEVENT/g).length, 1);
+});
+
+test("season file headers; the one-parade file has none", () => {
+  const t = seasonIcs([base], config, { stamp, title: "Mambo: Coast", description: "Data by Mambo. ODbL 1.0." });
+  const lines = t.split("\r\n");
+  for (const l of ["NAME:Mambo: Coast", "X-WR-CALNAME:Mambo: Coast", "X-WR-CALDESC:Data by Mambo. ODbL 1.0.",
+    "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H", "X-WR-TIMEZONE:America/Chicago"]) assert.ok(lines.includes(l), l);
+  assert.ok(lines.indexOf("X-WR-TIMEZONE:America/Chicago") < lines.indexOf("BEGIN:VEVENT"));
+  assert.ok(!paradeIcs(base, config, { stamp }).includes("X-WR-CALNAME"));
+});
+
+test("a 200-character calendar name folds at 75 octets", () => {
+  const t = seasonIcs([base], config, { stamp, title: "N".repeat(200), description: "d" });
+  for (const l of t.split("\r\n")) assert.ok(new TextEncoder().encode(l).length <= 75, l);
+  assert.ok(unfold(t).includes("X-WR-CALNAME:" + "N".repeat(200)));
+});
+
+test("a postponed run in the season file is cancelled on its own date and links its page", () => {
+  const t = unfold(seasonIcs([{ ...base, state: "postponed" }], config, { stamp }));
+  assert.ok(t.includes("SUMMARY:Postponed: Night Parade\r\nSTATUS:CANCELLED"));
+  assert.ok(t.includes("\r\nURL:https://example.test/p/os-night/\r\n"));
 });

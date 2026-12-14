@@ -1,0 +1,742 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "feed",
+    "generated",
+    "attribution",
+    "license",
+    "source",
+    "docs"
+  ],
+  "properties": {
+    "feed": {
+      "const": "v1"
+    },
+    "generated": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "attribution": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "license": {
+      "type": "object",
+      "required": [
+        "name",
+        "url"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s/]+"
+        }
+      }
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^https://[^\\s/]+"
+    },
+    "docs": {
+      "type": "string",
+      "pattern": "^https://[^\\s/]+"
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/regions"
+    },
+    {
+      "$ref": "#/$defs/events"
+    },
+    {
+      "$ref": "#/$defs/collection"
+    },
+    {
+      "$ref": "#/$defs/schema"
+    }
+  ],
+  "$defs": {
+    "regions": {
+      "type": "object",
+      "required": [
+        "regions"
+      ],
+      "properties": {
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "slug",
+              "name",
+              "timeZone",
+              "page",
+              "events",
+              "routes",
+              "closures",
+              "calendar"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "slug": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "name": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "timeZone": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "page": {
+                "type": "string",
+                "pattern": "^https://[^\\s/]+"
+              },
+              "events": {
+                "type": "string",
+                "pattern": "^https://[^\\s/]+"
+              },
+              "routes": {
+                "type": "string",
+                "pattern": "^https://[^\\s/]+"
+              },
+              "closures": {
+                "type": "string",
+                "pattern": "^https://[^\\s/]+"
+              },
+              "calendar": {
+                "type": "string",
+                "pattern": "^https://[^\\s/]+"
+              }
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "object",
+      "required": [
+        "region",
+        "seasons",
+        "events"
+      ],
+      "properties": {
+        "region": {
+          "type": "object",
+          "required": [
+            "id",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        },
+        "seasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "id",
+        "was",
+        "kind",
+        "shape",
+        "name",
+        "place",
+        "counties",
+        "organiser",
+        "tags",
+        "page",
+        "route",
+        "retired",
+        "occurrences"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "was": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "shape": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "place": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "counties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "organiser": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "id",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "page": {
+          "type": "string",
+          "pattern": "^https://[^\\s/]+"
+        },
+        "route": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "group",
+            "status",
+            "review"
+          ],
+          "properties": {
+            "group": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "status": {
+              "enum": [
+                "map-seen",
+                "image-reported",
+                "text"
+              ]
+            },
+            "review": {
+              "enum": [
+                "unreviewed",
+                "developer-reviewed",
+                null
+              ]
+            }
+          }
+        },
+        "retired": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "since",
+            "note",
+            "sources",
+            "checked"
+          ],
+          "properties": {
+            "since": {
+              "type": "string",
+              "pattern": "^[0-9]{4}$"
+            },
+            "note": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/source"
+              }
+            },
+            "checked": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        "occurrences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/occurrence"
+          }
+        }
+      }
+    },
+    "occurrence": {
+      "type": "object",
+      "required": [
+        "key",
+        "season",
+        "date",
+        "time",
+        "timeIsUsual",
+        "evidence",
+        "state",
+        "movedFrom",
+        "sources",
+        "checked"
+      ],
+      "properties": {
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "season": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "timeIsUsual": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "enum": [
+            "confirmed",
+            "reported",
+            "expected"
+          ]
+        },
+        "state": {
+          "enum": [
+            "scheduled",
+            "cancelled",
+            "moved",
+            "postponed",
+            "not-held"
+          ]
+        },
+        "movedFrom": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "checked": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "name",
+        "url"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s/]+"
+        }
+      }
+    },
+    "collection": {
+      "type": "object",
+      "required": [
+        "type",
+        "features"
+      ],
+      "properties": {
+        "type": {
+          "const": "FeatureCollection"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "geometry",
+              "properties"
+            ],
+            "properties": {
+              "type": {
+                "const": "Feature"
+              },
+              "geometry": {
+                "$ref": "#/$defs/geometry"
+              },
+              "properties": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/route"
+                  },
+                  {
+                    "$ref": "#/$defs/closure"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "required": [
+        "group",
+        "review",
+        "year",
+        "lengthMiles",
+        "legs"
+      ],
+      "properties": {
+        "group": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "review": {
+          "enum": [
+            "unreviewed",
+            "developer-reviewed"
+          ]
+        },
+        "year": {
+          "type": "integer"
+        },
+        "lengthMiles": {
+          "type": "number"
+        },
+        "legs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "along",
+              "to",
+              "lengthMiles"
+            ],
+            "properties": {
+              "along": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "lengthMiles": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "closure": {
+      "type": "object",
+      "required": [
+        "notice",
+        "title",
+        "season",
+        "evidence",
+        "sources",
+        "checked"
+      ],
+      "properties": {
+        "notice": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "season": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        },
+        "evidence": {
+          "enum": [
+            "confirmed",
+            "reported"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "checked": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "geometry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "const": "Point"
+            },
+            "coordinates": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "const": "MultiPoint"
+            },
+            "coordinates": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "const": "LineString"
+            },
+            "coordinates": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2
+              },
+              "minItems": 2
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "const": "MultiLineString"
+            },
+            "coordinates": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2
+                },
+                "minItems": 2
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "const": "Polygon"
+            },
+            "coordinates": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2
+                },
+                "minItems": 4
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "const": "MultiPolygon"
+            },
+            "coordinates": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2
+                  },
+                  "minItems": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "geometries"
+          ],
+          "properties": {
+            "type": {
+              "const": "GeometryCollection"
+            },
+            "geometries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/geometry"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "schema": {
+      "type": "object",
+      "required": [
+        "$schema",
+        "$defs",
+        "oneOf"
+      ],
+      "properties": {
+        "$schema": {
+          "const": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "$defs": {
+          "type": "object"
+        },
+        "oneOf": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

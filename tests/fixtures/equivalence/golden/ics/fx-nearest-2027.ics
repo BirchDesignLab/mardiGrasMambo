@@ -7,9 +7,10 @@ UID:fx-nearest-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;VALUE=DATE:20270131
 SUMMARY:Expected: Krewe of Nearest
+URL:https://example.test/p/fx-nearest/
 DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
  ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-nearest
+ he day.\nPage: https://example.test/p/fx-nearest/
 LOCATION:Gulfport
 END:VEVENT
 END:VCALENDAR

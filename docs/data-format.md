@@ -489,6 +489,14 @@ The hand-kept part of seeding.
 | `distinct` | Normalized names of separate parades that should bypass the near-name check. Use lowercase and omit filler words like "Krewe of" and "parade". |
 | `names` | Spellings to fix before matching ("Joe CainSociety" from a PDF's spacing). |
 
+## What is public and what is internal
+
+**`/feed/v1/` is the public contract.** It is documented in [feed.md](feed.md), it only ever grows, and other people may build on it.
+
+**`/data/` is the phone's own data.** It is internal: its files and their shape may change with any release, and nothing outside the app should read it. Use the feed instead.
+
+**`/p/`, the region pages, `sitemap.xml` and `og/`** are built from the data on every deploy. Never edit them by hand; change the data and the build rewrites them.
+
 ## Generated files
 
 **`data/drive-times.json`.** Road miles and minutes for every pair of parade towns in the same region, under `pairs`, keyed `"Town A|Town B"` in alphabetical order. The checker requires a pair for every two towns of a region, so adding a parade in a new town means running `scripts/build-drive-times.mjs` again; each region is read from its own state file.
