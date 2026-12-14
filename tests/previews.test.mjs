@@ -45,7 +45,9 @@ test("one preview per site, populated region and visible series, including retir
 
 test("every picture fits the frame and uses only the local stylesheet and its classes", () => {
   const css = readFileSync(new URL("../site/app.css", import.meta.url), "utf8");
-  const classes = new Set([...css.matchAll(/\.([a-z][\w-]*)/gi)].map((m) => m[1]));
+  // Class names in selector position only: comments, url(...) and declaration blocks are cut out first.
+  const selectors = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/url\([^)]*\)/g, "").match(/[^{}]*(?=\{)/g).join(" ");
+  const classes = new Set([...selectors.matchAll(/\.([a-z][\w-]*)/gi)].map((m) => m[1]));
   const jobs = previewJobs(inputs(true));
   assert.ok(jobs.length);
   for (const { path, html } of jobs) {

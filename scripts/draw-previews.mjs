@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { findChrome, launch } from "./ci/chrome.mjs";
-import { FONT_CSS, FONT_FILES } from "../lib/build-site.mjs";
+import { builtCss, FONT_FILES } from "../lib/build-site.mjs";
 
 export const BUDGET = { perPicture: 200 * 1024, total: 25 * 1024 * 1024, seconds: 120 };
 export const MODES = ["auto", "off", "required"];
@@ -101,7 +101,7 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
         copyFileSync(fontFile(p), join(work, p));
         keyed.push(readFileSync(fontFile(p)));
       }
-      css = Buffer.from(css.toString().replace(/\n*$/, "\n") + FONT_CSS);
+      css = Buffer.from(builtCss(css.toString(), true));
     }
     writeFileSync(join(work, "app.css"), css);
     mkdirSync(cacheDir, { recursive: true });
