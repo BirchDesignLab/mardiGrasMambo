@@ -61,3 +61,9 @@ tmp/
 
 # The deploy copy of the worker config, with the account and resource ids filled in.
 worker/wrangler.local.jsonc
+
+# QGIS: layers and the project are rebuilt from data/ (docs/qgis.md)
+qgis/layers/
+qgis/*.qgz
+qgis/*.qgs
+qgis/mobile/
