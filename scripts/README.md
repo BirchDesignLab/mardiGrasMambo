@@ -33,6 +33,7 @@ Run in this order after downloading the state street file (the top of `build-str
 | `research/2026-12-10-street-gap.mjs` | How close two named streets come in a region's extract, and what lies around that spot. For routes that fail with "never meet". |
 | `routes-from-blocks.mjs` | Writes route definitions from a source's block ranges (the New Orleans City Council), traces and checks each one against the named blocks, and with `--write` keeps those that pass and points their parades at them. Cuts address points from the state file once. |
 | `find-streets.mjs` | When a route fails: how the open data spells a street, and what is near a point. |
+| `qgis.mjs`, `qgis-export.mjs` | Authoring time only, with the QGIS you already have: `qgis.mjs export` writes the regions, traced routes and parades as GeoJSON layers under `qgis/layers/`; `project` builds a QGIS project; `check` checks the layers with QGIS's geometry engine; `render <box> <png>` draws a box over the street map; `package` writes a GeoPackage, GPX and KML for a phone. Nothing here is needed by the page or CI. See `docs/qgis.md`. |
 | `preview-routes.mjs`, `serve-preview.mjs` | A local page with every traced line, for review. The preview loads its map library and tiles from the network. |
 
 ## Once a week, for dates
