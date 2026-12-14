@@ -343,7 +343,7 @@ function render() {
     app.innerHTML = lastRegions = regionsHtml();
     showRegionBar(null);
     markTab(null);
-    document.title = pageTitle(route, null, state.config);
+    document.title = pageTitle({ view: "regions" }, null, state.config);
     const h = app.querySelector("h1") ?? app;
     h.setAttribute("tabindex", "-1");
     h.focus();

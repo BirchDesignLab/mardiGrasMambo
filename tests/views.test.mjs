@@ -935,3 +935,11 @@ test("pageTitle: the list, About and the region picker each have their own title
   assert.equal(pageTitle({ view: "about" }, null, config), "About | Mardi Gras Mambo");
   assert.equal(pageTitle({ view: "regions" }, null, config), "Pick a place | Mardi Gras Mambo");
 });
+
+test("the region picker branch titles the tab 'Pick a place' whatever route led to it", () => {
+  const src = readFileSync(new URL("../site/app.mjs", import.meta.url), "utf8");
+  const at = src.indexOf("app.innerHTML = lastRegions = regionsHtml();");
+  assert.ok(at > 0, "picker branch found");
+  const branch = src.slice(at, src.indexOf("return;", at));
+  assert.ok(branch.includes('document.title = pageTitle({ view: "regions" }, null, state.config);'));
+});
