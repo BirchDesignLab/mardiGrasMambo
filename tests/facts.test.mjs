@@ -8,6 +8,7 @@ import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { facts, readme } from "../lib/facts.mjs";
 import { aboutView } from "../lib/views.mjs";
+import { aboutCounts } from "../lib/view-model.mjs";
 import { checkData } from "../lib/check-data.mjs";
 import { flat } from "../lib/data-files.mjs";
 import { model, region, run, series } from "./fixtures/build.mjs";
@@ -45,6 +46,23 @@ test("facts: counts from the data, the routes and the build", () => {
   assert.equal(f.coreKB, 150);
   assert.equal(f.builtDate, "2026-12-14");
   assert.deepEqual(f.byRegion.map((r) => [r.id, r.name, r.total, r.confirmed, r.expected]), [["r", "Region One", 2, 1, 1], ["s", "Region Two", 1, 1, 0]]);
+});
+
+test("reported dates count as Expected both in facts and in the local fallback", () => {
+  const data = flat(model({ events: [series({ seasons: { 2027: { runs: [run({ evidence: "reported" })] } } })] }));
+  const f = facts(inputs({ data }));
+  assert.deepEqual([f.confirmed, f.expected, f.byRegion[0].expected], [0, 1, 1]);
+  assert.deepEqual(aboutCounts([{ status: "reported" }]), { total: 1, confirmed: 0, expected: 1 });
+});
+
+test("About can select the displayed season even with later data and after the last written season", () => {
+  const data = flat(model({ events: [series({ seasons: {
+    2027: { runs: [run()] }, 2028: { runs: [run({ date: "2028-02-26", evidence: "reported" })] },
+  } })] }));
+  const f = facts(inputs({ data, today: "2028-01-01" }));
+  assert.equal(f.bySeason["2027"][0].confirmed, 1);
+  assert.equal(f.bySeason["2028"][0].expected, 1);
+  assert.equal(f.bySeason["2029"][0].expected, 1);
 });
 
 test("facts: a build with no size or date yet leaves them null", () => {
@@ -121,7 +139,7 @@ test("About: the promise, maker, source and feed lines come from the edition's a
   assert.match(html, /<p>Free, no ads, no accounts\.<\/p>/);
   assert.match(html, /<a href="https:\/\/maker\.example\/">Made by Someone<\/a>/);
   assert.match(html, /<a href="https:\/\/github\.com\/x\/y">The code is open<\/a>/);
-  assert.match(html, /<a href="https:\/\/github\.com\/BirchDesignLab\/mardiGrasMambo\/blob\/main\/docs\/feed\.md">Data for other sites and programs<\/a>/);
+  assert.match(html, /<a href="https:\/\/github\.com\/x\/y\/blob\/main\/docs\/feed\.md">Data for other sites and programs<\/a>/);
 });
 
 test("About: the subscribe link only with an address, the tip link only when set", () => {

@@ -189,6 +189,10 @@ test("check-fixtures: the committed golden matches the model adapter, About carr
   const about = readFileSync(join(FIXTURE_GOLDEN, "html", "about", "fx-2026.html"), "utf8");
   assert.doesNotMatch(about, /<p><\/p>/);
   assert.match(about, /Your position never leaves your phone/);
+  for (const line of ["Free to use.", "Made by the test group", "Browse the source", "Support the project", "Data for other sites and programs"]) {
+    assert.ok(about.includes(line), line);
+  }
+  assert.match(about, /: \d+ parades?, \d+ confirmed, \d+ expected/);
 });
 
 test("snapshot --flags: every flag on differs from every flag off, and two runs with the same flags match", async () => {

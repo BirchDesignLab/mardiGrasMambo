@@ -89,6 +89,6 @@ Pull requests written with a coding agent are welcome. You are still the author:
 
 See [SECURITY.md](SECURITY.md). Do not put the details of a security problem in a public issue.
 
-## Licence
+## License
 
 Code you contribute is released under the [MIT License](LICENSE), like the rest of the code. Data you add is published with the rest of the data, with its sources linked.

@@ -360,7 +360,7 @@ test("regions: the list, each parade's region, a short address, and no files for
   assert.deepEqual(idx.index, { p1: "r1" });
   assert.deepEqual(idx.regions.map((r) => [r.id, r.slug, r.count, r.first]), [["r1", "one", 1, "2027-02-06"], ["r2", "two", 0, null]]);
   assert.ok(![...files.keys()].some((p) => p.startsWith("data/r/r2/") || p.startsWith("two/")));
-  assert.match(files.get("one/index.html"), /<title>Every parade in Region, 2027 \| Parade Day<\/title>/);
+  assert.match(files.get("one/index.html"), /<title>Every parade in Region \| Parade Day<\/title>/);
   assert.ok(!files.get("one/index.html").includes("http-equiv"));
   const data = JSON.parse(files.get("data/r/r1/events.json"));
   assert.deepEqual(Object.keys(data.sources), ["s1"]); // only the sources its parades cite
@@ -397,7 +397,7 @@ test("every relative href and src in index.html names a planned file", () => {
 
 test("a build from the real repo files succeeds", () => {
   const siteFiles = {};
-  for (const n of ["index.html", "theme.js", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg"]) siteFiles[n] = read(`site/${n}`);
+  for (const n of ["index.html", "theme.js", "address.js", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg"]) siteFiles[n] = read(`site/${n}`);
   for (const n of readdirSync(new URL("../site/icons/", import.meta.url)).filter((f) => f.endsWith(".png"))) {
     siteFiles[`icons/${n}`] = readFileSync(new URL(`../site/icons/${n}`, import.meta.url));
   }
@@ -418,6 +418,12 @@ test("a build from the real repo files succeeds", () => {
   assert.match(html, /href="#\/about"/);
   // light or dark is set before the stylesheet draws anything, and works with no signal
   assert.ok(files.has("theme.js"));
+  assert.ok(JSON.parse(files.get("build.json")).packs.core.files.some(([p]) => p === "address.js"));
+  for (const [path, page] of files) {
+    if (path.endsWith("index.html") && page.includes('src="app.mjs"')) {
+      assert.match(page, /<script src="address\.js"><\/script>[\s\S]*<\/head>[\s\S]*src="app.mjs"/, path);
+    }
+  }
   assert.ok(html.indexOf('src="theme.js"') < html.indexOf('href="app.css"'));
   assert.ok(JSON.parse(files.get("build.json")).packs.core.files.some(([p]) => p === "theme.js"));
   assert.match(html, /data-action="theme" aria-pressed="false"/);

@@ -2,6 +2,12 @@
   "name": "Mardi Gras Mambo",
   "shortName": "Mambo",
   "tagline": "Every parade, made up for the test.",
+  "about": {
+    "promise": "Free to use.",
+    "maker": { "text": "Made by the test group", "url": "https://example.test/" },
+    "source": { "text": "Browse the source", "url": "https://example.test/repo" },
+    "tip": { "text": "Support the project", "url": "https://example.test/support" }
+  },
   "origin": "https://example.test",
   "live": "https://api.example.test",
   "corrections": null,

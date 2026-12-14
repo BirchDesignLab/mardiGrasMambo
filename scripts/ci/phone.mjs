@@ -33,7 +33,7 @@ import { flat, readModel } from "../../lib/data-files.mjs";
 import { dayHash, paradeHash, regionHash, spotHash } from "../../lib/links.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const PORT = 4199;
+const PORT = Number(process.env.MAMBO_PHONE_PORT ?? 4199);
 const BASE = `http://localhost:${PORT}/`;
 // The Coast by its address: with three regions listed, the bare address shows the picker first.
 const COAST = `${BASE}#/r/coast`;
@@ -290,6 +290,20 @@ try {
     const tab = await chrome.newTab();
     await emulate(tab, DEVICES[0]);
     const problems = [];
+    // A previous worker may still serve a module that only reads the hash at startup.
+    await tab.send("Fetch.enable", { patterns: [{ urlPattern: OTHER + "app.mjs" }] });
+    tab.on("Fetch.requestPaused", ({ requestId }) => tab.send("Fetch.fulfillRequest", {
+      requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "text/javascript" }],
+      body: Buffer.from("window.initialHash = location.hash;").toString("base64"),
+    }));
+    await tab.send("Page.navigate", { url: OTHER + "coast/" });
+    if (!(await tab.waitFor(`window.initialHash === "#/r/coast"`))) problems.push("the cached app missed the region");
+    await tab.send("Fetch.disable");
+    // About can lose its optional counts without losing the list.
+    await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: `
+      const get = window.fetch;
+      window.fetch = (url, ...args) => url === "facts.json" ? Promise.reject(new Error("missing facts")) : get(url, ...args);
+    ` });
     if (!routed) problems.push("no Coast parade with a route to open by its page address");
     else {
       const [lon, lat] = routePoint;
@@ -380,10 +394,12 @@ try {
       }
       await tab.eval(`location.hash = '#/regions'`);
       const keepBtn = `document.querySelector('button[data-action="save-packs"][data-region="${coastId}"]')`;
-      if (!(await tab.waitFor(`!!${keepBtn}`, 8000))) how.problems.push("the picker offered no save for no signal on the Coast");
+      // Without map packs the pick itself can finish saving everything.
+      const allSaved = `/All saved on this phone/.test([...document.querySelectorAll('.region-list li')].find((li) => li.querySelector('a[href="${regionHash("coast")}"]'))?.textContent ?? '')`;
+      if (!(await tab.waitFor(`!!${keepBtn} || ${allSaved}`, 8000))) how.problems.push("the Coast was neither saved nor available to save");
       else {
-        await tap(tab, `button[data-action="save-packs"][data-region="${coastId}"]`, true);
-        const all = await tab.waitFor(`/All saved on this phone/.test([...document.querySelectorAll('.region-list li')].find((li) => li.querySelector('a[href="${regionHash("coast")}"]'))?.textContent ?? '')`, 60000);
+        if (await tab.eval(`!!${keepBtn}`)) await tap(tab, `button[data-action="save-packs"][data-region="${coastId}"]`, true);
+        const all = await tab.waitFor(allSaved, 60000);
         if (!all) how.problems.push("the picker never said the Coast was all saved after Save for no signal");
         await save(tab, "regions-saved");
         const held = (await ask(tab, { type: "pack-status" }, ["status"], 5000))?.saved ?? [];
@@ -478,8 +494,10 @@ try {
     await step("Region picker, what is saved", () => tab.eval(`location.hash = '#/regions'`), `/All saved on this phone/.test(document.querySelector('.region-list')?.textContent ?? '')`, "offline-regions");
     await step("Header names the region", () => tab.eval(`location.hash = '#/'`), `document.querySelector('[data-region-bar]')?.hidden === false && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, null);
     // A page address and a short region address, answered from the saved copy: the app reads the path.
-    if (routed) await step("A page address, no signal", () => tab.send("Page.navigate", { url: `${BASE}p/${routed.id}/` }), `document.querySelector('article.parade h1')?.textContent === ${JSON.stringify(routed.name)} && location.hash === ${JSON.stringify(paradeHash(routed.id))}`, null);
-    await step("A short region address, no signal", () => tab.send("Page.navigate", { url: `${BASE}coast/` }), `document.querySelector('[data-region-bar]')?.hidden === false && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent) && location.pathname === '/' && location.hash === ${JSON.stringify(regionHash("coast"))} && !!document.querySelector('ol.parades li a')`, null);
+    for (const suffix of ["/", ""]) {
+      if (routed) await step(`/p/${routed.id}${suffix}, no signal`, () => tab.send("Page.navigate", { url: `${BASE}p/${routed.id}${suffix}` }), `document.querySelector('article.parade h1')?.textContent === ${JSON.stringify(routed.name)} && location.hash === ${JSON.stringify(paradeHash(routed.id))}`, null);
+      await step(`/coast${suffix}, no signal`, () => tab.send("Page.navigate", { url: `${BASE}coast${suffix}` }), `document.querySelector('[data-region-bar]')?.hidden === false && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent) && location.pathname === '/' && location.hash === ${JSON.stringify(regionHash("coast"))} && !!document.querySelector('ol.parades li a')`, null);
+    }
     await step("A day page", () => tab.eval(`location.hash = ${JSON.stringify(dayHash(busiestDay))}`), `document.querySelector('section.day h1')`, "offline-day");
     await step("Throw bingo", () => tab.eval(`location.hash = '#/bingo'`), `document.querySelector('.bingo-card')`, null);
     await step("First-timer card", () => tab.eval(`location.hash = '#/first-time'`), `document.querySelector('section.first-timer h1')`, "offline-first-time");
@@ -528,7 +546,7 @@ const md = [
   `| Light and dark switch | tapped it on the list: ${t.theme ? "dark, kept after a reload, then light again" : "did not switch"} | ${verdict(t.problems.filter((p) => /switch|dark/.test(p)))} |`,
   `| Throw bingo | tapped the top row: ${t.bingo || "no bingo"}; still ticked after a reload | ${verdict(t.problems.filter((p) => /bingo/.test(p)))} |`,
   `| Where I parked | saved the spot, then a faked walk about 1,800 feet south: ${t.back || "no direction"} | ${verdict(t.problems.filter((p) => /spot|walking|location|Try again|position/.test(p)))} |`,
-  `| Page addresses | opened a page address with a shared spot, and the root with a query string, then tapped a region | ${verdict(t.problems.filter((p) => p.startsWith("page address")))} |`,
+  `| Page addresses | opened a region with a hash-only app, a shared spot without facts, and the root with a query string, then tapped a region | ${verdict(t.problems.filter((p) => p.startsWith("page address")))} |`,
   ...(t.problems.some((p) => p.startsWith("console")) ? ["", `Console errors: ${t.problems.filter((p) => p.startsWith("console")).join("; ")}`] : []),
   "",
   "### No signal",
@@ -539,6 +557,7 @@ const md = [
   "",
   "| Screen, offline | Result |",
   "|---|---|",
+  `| Saving before going offline | ${verdict(o.how.problems)} |`,
   ...o.steps.map((st) => `| ${st.label} | ${verdict(st.problems)} |`),
   ...(o.errors.length ? ["", `Console errors offline: ${o.errors.join("; ")}`] : []),
   "",

@@ -244,7 +244,10 @@ if (open) {
   if (!dryRun) {
     write(root);
     // The README's and how-it-works' numbers, after the data they come from is written.
-    refreshFacts({ changed: changed.length > 0, run: (script, ...rest) => spawnSync(process.execPath, [join(root, script), ...rest], { cwd: root, stdio: "inherit" }).status });
+    await refreshFacts({
+      changed: changed.length > 0, keepHealth,
+      run: (script, ...rest) => spawnSync(process.execPath, [join(root, script), ...rest], { cwd: root, stdio: "inherit" }).status,
+    }).catch((error) => fail(`Data written, public numbers not refreshed: ${error.message}`));
   }
 }
 

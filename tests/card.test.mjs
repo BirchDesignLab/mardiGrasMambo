@@ -39,6 +39,13 @@ test("routeCardSvg: with an address, the footer names the page's address in word
   assert.match(files["card/a.svg"], /parking: example\.org\/p\/a</);
 });
 
+test("the longest printed address has its own line clear of the map credit", () => {
+  const svg = routeCardSvg({ name: "X", town: "Y", feature: feature({ review: "unreviewed" }),
+    origin: "https://mardigrasmambo.app", id: "mlk-business-and-civic-organization" });
+  const baseline = (text) => Number(new RegExp('<text [^>]*y="(\\d+)"[^>]*>' + text).exec(svg)[1]);
+  assert.ok(Math.abs(baseline("Dates, closures and parking") - baseline("Map data")) >= 15);
+});
+
 test("routeCardSvg: loops say start and end; unknown direction draws no arrows; unreviewed said", () => {
   const loop = feature({ directionKnown: false, review: "unreviewed" });
   loop.geometry.coordinates.push([-88.9, 30.4]);

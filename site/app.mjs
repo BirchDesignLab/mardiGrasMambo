@@ -1,8 +1,8 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
-import { webcalUrl, parseHash, dayHash, paradeHash, pageUrl, spotUrl, signHash, regionHash, takeover } from "./lib/links.mjs";
+import { webcalUrl, parseHash, dayHash, resolveHash, pageUrl, spotUrl, signHash, regionHash, takeover } from "./lib/links.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
-import { regionChoice, regionById, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
+import { regionChoice, regionById, pickable, guessRegion, suggestion, screenFor, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, savedList, saveFailLine } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
@@ -66,7 +66,7 @@ const getJson = async (p) => {
 // What every region shares: the list of regions, the edition, the build.
 async function load() {
   let list;
-  [list, state.config, state.build, state.facts] = await Promise.all(["data/regions.json", "data/edition.json", "build.json", "facts.json"].map(getJson));
+  [list, state.config, state.build] = await Promise.all(["data/regions.json", "data/edition.json", "build.json"].map(getJson));
   // Flags: the build's, plus any this device turned on for itself. Page code asks state.on("<name>").
   let storage = null;
   try { storage = localStorage; } catch { /* storage blocked: the build's flags only */ }
@@ -76,6 +76,10 @@ async function load() {
   state.index = list.index;
   state.former = list.former ?? {};
   state.today = todayIn(state.config.timeZone);
+  getJson("facts.json").catch(() => null).then((facts) => {
+    state.facts = facts;
+    if (facts && app.querySelector("section.about") && parseHash(location.hash).view === "about") render();
+  });
 }
 
 // One region's data: its series, routes, drive times and drawn closures (lib/region-split.mjs).
@@ -306,12 +310,8 @@ function dayPairBlock(day, ids) {
 }
 
 function render() {
-  const parsed = parseHash(location.hash);
-  if (parsed.id && Object.hasOwn(state.former, parsed.id)) {
-    const old = paradeHash(parsed.id);
-    parsed.id = state.former[parsed.id];
-    history.replaceState(null, "", paradeHash(parsed.id) + location.hash.slice(old.length));
-  }
+  const { route: parsed, replaceWith } = resolveHash(location.hash, state.former);
+  if (replaceWith) history.replaceState(null, "", replaceWith);
   // The saved screen is behind the flag: without it the address shows the list, as before.
   const route = parsed.view === "saved" && !state.on("offline-ui") ? { view: "list" } : parsed;
   // Another screen starts with the detail closed and no invite line (the detail keeps the invite).
@@ -331,9 +331,8 @@ function render() {
     });
     return;
   }
-  // Throw bingo and where I parked need no region; everything else does.
-  const regionFree = route.view === "bingo" || route.view === "parked" || route.view === "saved";
-  if ((!wanted && !regionFree) || route.view === "regions") {
+  const displayed = screenFor(route.view, wanted);
+  if (displayed.view === "regions") {
     renderCount++;
     mapHandle?.destroy();
     mapHandle = null;
@@ -343,7 +342,7 @@ function render() {
     app.innerHTML = lastRegions = regionsHtml();
     showRegionBar(null);
     markTab(null);
-    document.title = pageTitle({ view: "regions" }, null, state.config);
+    document.title = pageTitle(displayed, null, state.config);
     const h = app.querySelector("h1") ?? app;
     h.setAttribute("tabindex", "-1");
     h.focus();
@@ -351,7 +350,7 @@ function render() {
   }
   suggest = null;
   const turn = ++renderCount;
-  showRegionBar(regionFree ? null : state.region);
+  showRegionBar(displayed.region);
   mapHandle?.destroy();
   mapHandle = null;
   stopParked();
@@ -366,7 +365,7 @@ function render() {
   if (route.view === "about") {
     const counts = aboutCounts(state.rows);
     // The counts for every region, from the build's facts; this region's own rows when there are none.
-    const byRegion = state.facts?.byRegion ?? null;
+    const byRegion = state.facts?.bySeason?.[state.season] ?? null;
     const sum = (k) => byRegion.reduce((n, r) => n + r[k], 0);
     const all = byRegion ? { total: sum("total"), confirmed: sum("confirmed"), expected: sum("expected") } : counts;
     const subscribe = state.on("subscribe") && state.region ? webcalUrl(state.config, state.region) : null;
@@ -1022,9 +1021,8 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 window.addEventListener("hashchange", () => { say(""); if (state.config) render(); });
 
-// Opened at a page address (/p/<id>/, /coast/) or with a query string: show the hash form from here on,
-// so every #/ link behaves the same. A visit saves nothing; the region is read from the route.
-{
+// Fall back to the module parser if the early script could not load.
+if (location.pathname !== "/" || location.search) {
   const { replaceWith } = takeover(location.pathname, location.hash, location.search);
   if (replaceWith !== null) history.replaceState(null, "", replaceWith);
 }

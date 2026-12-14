@@ -67,7 +67,7 @@ Each date also shows its source and the day it was checked. A date worked out fr
 
 **Planning the day.** The season's list, filtered by town, day or night, kids, pets, walking, golf carts and jeeps, with the season as a calendar on top. A time published for the season is set in large type; a time that is not published yet is set plain, with the words that say what it is ("usual time", or "Time not published" and when it rolled before). A page for each busy day with every roll time on one scale. Today: the day's parades, the ones still to roll first. A two-parade check: both roll times, the gap, and an estimated drive between the towns (no traffic). Add to calendar. Share a parade.
 
-**Pages, previews and the feed.** Every parade, every town and every day has its own address, so a search finds it and a link opens that page. A shared link unfurls with a picture. Programs and other sites can read the same facts as plain files under `/feed/v1/`; [docs/feed.md](docs/feed.md) lists them.
+**Pages, previews and the feed.** Each parade has its own address at `/p/<id>/`, and each region has one too, such as `/coast/`. Shared links can show a preview picture. Programs and other sites can read the same facts as plain files under `/feed/v1/`. [docs/feed.md](docs/feed.md) lists them.
 
 **Getting there.** Published street closures, bus changes and tow rules, each with its season and source. Restrooms, medical help and lost-child help only where a city posts them. Nothing guessed.
 

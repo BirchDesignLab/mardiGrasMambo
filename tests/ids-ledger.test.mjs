@@ -1,12 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { BROWSER_LIBS, planBuild } from "../lib/build-site.mjs";
 import { checkDist } from "../lib/check-dist.mjs";
 import { flat } from "../lib/data-files.mjs";
 import { appendOnlyProblems } from "../lib/ids-ledger.mjs";
-import { parseHash, paradeHash } from "../lib/links.mjs";
+import { parseHash, paradeHash, resolveHash } from "../lib/links.mjs";
 import { regionChoice } from "../lib/regions.mjs";
 import { addId, edition, model, series } from "./fixtures/build.mjs";
 
@@ -49,8 +48,8 @@ for (const enabled of [false, true]) {
   });
 }
 
-function build() {
-  const m = model({ events: [series({ was: ["old"] }), series({ id: "hidden", calendar: "civil", was: ["earlier"] })] });
+function build(config = edition()) {
+  const m = model({ edition: config, events: [series({ was: ["old"] }), series({ id: "hidden", calendar: "civil", was: ["earlier"] })] });
   addId(m, old);
   addId(m, { ...old, id: "first", resolves: "p1" });
   addId(m, { ...old, id: "older", resolves: "hidden" });
@@ -76,28 +75,25 @@ test("former ids from was and the ledger get permanent redirects and script-free
   for (const id of ["earlier", "older", "group"]) assert.ok(!files.has(`p/${id}/index.html`));
 });
 
+test("a former id without an origin redirects without a fragment canonical", () => {
+  const html = build(edition({ origin: null })).get("p/old/index.html");
+  assert.doesNotMatch(html, /canonical/);
+  assert.ok(html.includes('href="/p/p1/"'));
+});
+
 test("the region list points former ids to visible series and keeps the region index intact", () => {
   const { index, former } = JSON.parse(build().get("data/regions.json"));
   assert.deepEqual(index, { p1: "r" });
   assert.deepEqual(former, { first: "p1", old: "p1" });
 });
 
-test("render replaces a former hash before choosing the region and keeps the spot or sighting", () => {
-  const app = readFileSync(new URL("../site/app.mjs", import.meta.url), "utf8");
-  assert.match(app, /state.former = list.former/);
-  const start = app.indexOf("function render() {");
-  const beforeLoad = app.slice(start, app.indexOf("if (choice) noteChoice", start));
-  const state = JSON.parse(build().get("data/regions.json"));
-  for (const [id, tail] of [["old", ""], ["old", "/at/30.40,-88.91"], ["first", "/seen/front/1.20/29999999"], ["p1", ""]]) {
-    const calls = [];
-    const result = runInNewContext(`${beforeLoad}return { route, choice }; } render()`, {
-      state, location: { hash: paradeHash(id) + tail }, history: { replaceState: (...args) => calls.push(args) },
-      parseHash, paradeHash, regionChoice, readSaved: () => "home", REGION_KEY: "region",
-      readyKey: null, pickedSlug: null, quietInvite() {},
-    });
-    assert.deepEqual(calls, id === "p1" ? [] : [[null, "", "#/p/p1" + tail]]);
-    assert.deepEqual(result.route, parseHash("#/p/p1" + tail));
-    assert.deepEqual(result.choice, { id: "r", via: "link" });
+test("resolve a former hash before choosing the region and keep the full suffix", () => {
+  const { former, index, regions } = JSON.parse(build().get("data/regions.json"));
+  for (const [id, tail] of [["old", ""], ["old", "/at/30.40,-88.91"], ["first", "/seen/front/1.20/29999999"], ["old", "/card"], ["p1", ""]]) {
+    const { route, replaceWith } = resolveHash(paradeHash(id) + tail, former);
+    assert.equal(replaceWith, id === "p1" ? null : "#/p/p1" + tail);
+    assert.deepEqual(route, parseHash("#/p/p1" + tail));
+    assert.deepEqual(regionChoice({ route, index, regions, home: "home" }), { id: "r", via: "link" });
   }
 });
 

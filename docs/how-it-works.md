@@ -94,7 +94,7 @@ CI runs an offline drill on every change: it saves a parade, updates, goes offli
 
 If a route group has no map, the page knows (the build says so in `build.json`) and shows that route in words only. It does not ask for a map it does not have.
 
-The two web fonts (small woff2 files in `site/fonts/`, with their licences, cut down to the letters the page sets) are part of the core. A build without them uses system fonts.
+The two web fonts (small woff2 files in `site/fonts/`, with their licenses, cut down to the letters the page sets) are part of the core. A build without them uses system fonts.
 
 ## How a route gets traced
 

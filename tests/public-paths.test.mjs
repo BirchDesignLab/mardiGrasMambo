@@ -11,7 +11,7 @@ test("public pages, previews, feeds and discovery files stay separate from app f
   for (const path of ["p/x/index.html", "og/p/x.png", "feed/v1/regions.json", "sitemap.xml", "robots.txt", "_redirects", "coast/index.html", "one/index.html"]) {
     assert.equal(isPublicOnly(path), true, path);
   }
-  for (const path of ["index.html", "app.mjs", "lib/views.mjs", "data/r/ms-coast/parades.json", "data/r/ms-coast/events.json", "map/layers-light.json", "map/index.html", "admin/index.html", "data/index.html", "build.json"]) {
+  for (const path of ["index.html", "app.mjs", "lib/views.mjs", "data/r/ms-coast/events.json", "map/layers-light.json", "map/index.html", "admin/index.html", "data/index.html", "build.json"]) {
     assert.equal(isPublicOnly(path), false, path);
   }
 });
@@ -23,7 +23,7 @@ test("site, region and parade previews have distinct PNG paths", () => {
 });
 
 test("the public writers see the published data and their files stay out of packs and the core budget", () => {
-  const data = flat(model({ events: [series(), series({ id: "other", calendar: "civil" })] }));
+  const data = flat(model({ events: [series(), series({ id: "other", calendar: "civil", slot: { type: "date", month: 2, day: 6 } })] }));
   data.edition.live = "https://live.example.org";
   const previewFiles = { "og/p/x.png": Buffer.from([1, 2]) };
   const builtIso = "2026-12-11T12:00:00.000Z";

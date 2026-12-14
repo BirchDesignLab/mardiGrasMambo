@@ -1,6 +1,30 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { takeover } from "../lib/links.mjs";
+
+test("printed addresses keep their target without a redirect to a trailing slash", () => {
+  for (const path of ["/p/x", "/coast"]) {
+    assert.deepEqual(takeover(path, ""), takeover(path + "/", ""));
+  }
+});
+
+test("the classic script alone gives a cached hash-only app the right screen", () => {
+  const script = readFileSync(new URL("../site/address.js", import.meta.url), "utf8");
+  for (const [pathname, hash, search = ""] of [
+    ["/p/x/", "#at=30.4,-88.9"], ["/p/x", "#seen=end/1.25/29000000"], ["/coast", ""], ["/coast/", ""],
+    ["/p/x/", "#/about"], ["/p/x/", "#/admin/key/test"], ["/", "#/r/coast", "?ref=x"], ["/", "#/today"],
+    ["/p/x/", "#at=30.38969,-88.5354"], ["/p/x/", "#at=999,0"], ["/p/x/", "#seen=end/1.2/42"],
+    ["/p/BAD/", ""], ["/p/x/card", ""],
+  ]) {
+    const calls = [];
+    const location = { pathname, hash, search };
+    runInNewContext(script, { location, history: { replaceState: (...args) => calls.push(args) } });
+    const { replaceWith } = takeover(pathname, hash, search);
+    assert.deepEqual(calls, replaceWith === null ? [] : [[null, "", replaceWith]], pathname + hash);
+  }
+});
 
 test("takeover: a parade page address becomes its hash address", () => {
   assert.deepEqual(takeover("/p/os-night/", ""), { route: { view: "parade", id: "os-night" }, replaceWith: "/#/p/os-night" });

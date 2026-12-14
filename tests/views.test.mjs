@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { screenFor } from "../lib/regions.mjs";
 import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
   esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, previewNote, previewNoteSafe, readyStripView, savedView, regionsView,
@@ -937,9 +938,12 @@ test("pageTitle: the list, About and the region picker each have their own title
 });
 
 test("the region picker branch titles the tab 'Pick a place' whatever route led to it", () => {
-  const src = readFileSync(new URL("../site/app.mjs", import.meta.url), "utf8");
-  const at = src.indexOf("app.innerHTML = lastRegions = regionsHtml();");
-  assert.ok(at > 0, "picker branch found");
-  const branch = src.slice(at, src.indexOf("return;", at));
-  assert.ok(branch.includes('document.title = pageTitle({ view: "regions" }, null, state.config);'));
+  for (const view of ["list", "about", "parade", "regions"]) {
+    assert.equal(pageTitle(screenFor(view, null), null, config), "Pick a place | Mardi Gras Mambo");
+  }
+  assert.deepEqual(screenFor("list", "r"), { view: "list", region: "r" });
+  for (const view of ["bingo", "parked", "saved"]) {
+    assert.deepEqual(screenFor(view, null), { view, region: null });
+    assert.deepEqual(screenFor(view, "r"), { view, region: null });
+  }
 });

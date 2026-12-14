@@ -340,17 +340,20 @@ test("prBody lists each new page found with how to use it; nothing when there ar
   for (const p of [undefined, []]) assert.ok(!prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, proposals: p }).includes("New page"));
 });
 
-test("refreshFacts: with a data change it builds, then rewrites the README's spans; with none it runs nothing", () => {
+test("refreshFacts: with a data change it builds, then rewrites the README's spans; with none it runs nothing", async () => {
   const calls = [];
   const run = (...cmd) => { calls.push(cmd); return 0; };
-  refreshFacts({ changed: false, run });
+  await refreshFacts({ changed: false, run });
   assert.deepEqual(calls, []);
-  refreshFacts({ changed: true, run });
+  await refreshFacts({ changed: true, run });
   assert.deepEqual(calls, [["scripts/build-site.mjs"], ["scripts/facts.mjs", "--write"]]);
 });
 
-test("refreshFacts: a failed build stops before the spans are written", () => {
+test("refreshFacts: a failed build keeps health before reporting failure and stops before writing spans", async () => {
   const calls = [];
-  assert.throws(() => refreshFacts({ changed: true, run: (...cmd) => { calls.push(cmd); return 1; } }), /scripts\/build-site\.mjs/);
-  assert.equal(calls.length, 1);
+  await assert.rejects(refreshFacts({
+    changed: true, run: (script) => { calls.push(script); return 1; },
+    keepHealth: async () => { calls.push("health"); },
+  }), /scripts\/build-site\.mjs/);
+  assert.deepEqual(calls, ["scripts/build-site.mjs", "health"]);
 });

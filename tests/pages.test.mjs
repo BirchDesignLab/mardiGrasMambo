@@ -6,6 +6,7 @@ import { flat } from "../lib/data-files.mjs";
 import { seasonRows } from "../lib/season.mjs";
 import { isRolling } from "../lib/occurrences.mjs";
 import { isPageShell, staticLinks, zoneOffset } from "../lib/pages.mjs";
+import { pageTitle } from "../lib/views.mjs";
 import { edition, model, region, run, series } from "./fixtures/build.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
@@ -29,7 +30,7 @@ const events = () => [
   series({ id: "talk", name: "A talk", kind: "talk", place: "Biloxi", region: "ms-coast", seasons: { 2027: { runs: [run({ date: "2027-02-01", ...base })] } } }),
 ];
 
-function build({ flags = { events: false }, previewFiles = {}, list = events(), origin } = {}) {
+function build({ flags = { events: false }, previewFiles = { "og/site.png": new Uint8Array([1]) }, list = events(), origin } = {}) {
   const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, `export const x = "${n}";\n`]));
   const ed = edition({ kinds: ["parade", "talk"], name: "Parade Day", ...(origin === undefined ? {} : { origin }) });
   const m = model({ events: list, regions: [region({ id: "ms-coast", slug: "coast", name: "Gulf Coast", title: "Every parade on the Coast" })], edition: ed });
@@ -82,6 +83,16 @@ test("the picture is the parade's, else the region's, else the site's", () => {
   assert.equal(meta(files.get("p/rep/index.html"), "og:image"), `${ORIGIN}/og/r/ms-coast.png`);
   assert.equal(meta(files.get("coast/index.html"), "og:image"), `${ORIGIN}/og/r/ms-coast.png`);
   assert.equal(meta(build().files.get("p/rep/index.html"), "og:image"), `${ORIGIN}/og/site.png`);
+});
+
+test("a missing preview leaves out the image tags and event image, even on a partial build", () => {
+  const files = build({ previewFiles: { "og/p/rep.png": new Uint8Array([1]) } }).files;
+  for (const path of ["index.html", "coast/index.html", "p/conf/index.html"]) {
+    assert.doesNotMatch(files.get(path), /og:image|summary_large_image/, path);
+    assert.ok(meta(files.get(path), "og:url"));
+  }
+  assert.ok(!("image" in jsonLd(files.get("p/conf/index.html"))[0]));
+  assert.equal(meta(files.get("p/rep/index.html"), "og:image"), ORIGIN + "/og/p/rep.png");
 });
 
 test("every case's description carries its label, source and checked date, and says the state", () => {
@@ -163,14 +174,20 @@ test("the body has no relative time, no map and no hash links to parades, and ke
   assert.match(files.get("p/conf/index.html"), /<noscript>/);
 });
 
-test("links to a parade and a region become addresses", () => {
+test("only parade and region pages have static addresses, app actions keep their hash routes", () => {
+  for (const action of ["card", "fix", "krewe-card", "add-place"]) {
+    const link = `<a href="#/p/a-1/${action}">open</a>`;
+    assert.equal(staticLinks(link), link);
+  }
   assert.equal(staticLinks('<a href="#/p/a-1">x</a><a href="#/r/coast">y</a><a href="#/p/a-1/card">c</a><a href="#/about">z</a>'),
     '<a href="/p/a-1/">x</a><a href="/coast/">y</a><a href="#/p/a-1/card">c</a><a href="#/about">z</a>');
 });
 
 test("a region page: title, description from the season's rolling parades, canonical, and the date groups", () => {
-  const html = build().files.get("coast/index.html");
-  assert.match(html, /<title>Every parade on the Coast, 2027 \| Parade Day<\/title>/);
+  const { files, edition: config } = build();
+  const html = files.get("coast/index.html");
+  const [region] = JSON.parse(files.get("data/regions.json")).regions;
+  assert.equal(/<title>([^<]+)<\/title>/.exec(html)[1], pageTitle({ view: "list" }, null, config, region));
   const rows = seasonRows({ events: events().filter((e) => e.kind === "parade") }, "2027").filter(isRolling);
   const dates = rows.map((r) => r.date).sort();
   const text = meta(html, "description");
