@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { findChrome, launch } from "./ci/chrome.mjs";
 import { FONT_CSS, FONT_FILES } from "../lib/build-site.mjs";
@@ -40,6 +40,14 @@ export function checkBudget(sizes, seconds = 0) {
 }
 
 const LINK = /<link rel="stylesheet" href="[^"]*">/;
+const LOCAL_LINK = '<link rel="stylesheet" href="app.css">';
+
+// The job's html with its stylesheet link pointed at the copy beside it. A page that does not have the
+// link (lib/previews.mjs changed its frame) would draw with some other stylesheet: that is a failed job.
+function localize(html) {
+  if (!LINK.test(html)) throw new Error("the page has no stylesheet link to point at the copied app.css");
+  return html.replace(LINK, LOCAL_LINK);
+}
 
 // jobs: [{ path, html }]. Returns path -> bytes, and marks `job.cached` on those copied from the cache.
 export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = defaultCache, chrome = { find: findChrome, launch }, log = console.log }) {
@@ -78,14 +86,23 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
     };
     const draw = async (html, file) => {
       writeFileSync(file, html);
-      await tab.send("Page.navigate", { url: pathToFileURL(file).href });
-      if (!(await tab.waitFor("document.readyState === 'complete'", 20000))) fail("the page did not finish loading");
+      const nav = await tab.send("Page.navigate", { url: pathToFileURL(file).href });
+      if (nav?.errorText) fail(`the page did not open: ${nav.errorText}`);
+      // The previous job's page is also complete, so ask about this job's own file.
+      const mine = `location.pathname.endsWith(${JSON.stringify("/" + basename(file))}) && document.readyState === 'complete'`;
+      if (!(await tab.waitFor(mine, 20000))) fail("the page did not finish loading");
       await tab.eval("document.fonts.ready.then(() => true)");
       return tab.screenshot({ format: EXT });
     };
     try {
       for (const [i, job] of jobs.entries()) {
-        const html = job.html.replace(LINK, '<link rel="stylesheet" href="app.css">');
+        let html;
+        try {
+          html = localize(job.html);
+        } catch (error) {
+          failed.push(`${job.path}: ${error.message}`);
+          continue;
+        }
         const cached = join(cacheDir, `${cacheKey(html, css)}.${EXT}`);
         if (existsSync(cached)) {
           out[job.path] = readFileSync(cached);
