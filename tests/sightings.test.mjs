@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { acceptLink, keepSighting, freshSightings, SIGHT_WINDOW_MIN } from "../lib/sightings.mjs";
 import { markerText, ageText, sightingLabel, sightingText, smsText } from "../lib/live-words.mjs";
 import { pointAlong, snapSighting, SIGHT_MAX_OFF } from "../lib/route-geometry.mjs";
-import { seenHash, parseHash } from "../lib/links.mjs";
+import { seenHash, seenUrl, parseHash } from "../lib/links.mjs";
 import { sightingsView } from "../lib/live-views.mjs";
 
 const legs = [
@@ -433,4 +433,9 @@ test("outbox: kept with seenAt, sent with its real age under 20 minutes, dropped
   assert.deepEqual(none.left, [entry(1), entry(2)], "still no signal: kept, and the rest not tried");
   assert.equal((await flushOutbox(LIVE, [entry(19.99)], NOW, { fetchFn: async () => ({ ok: true, status: 201 }) })).sent.length, 1);
   assert.equal((await flushOutbox(LIVE, [entry(20)], NOW, { fetchFn: async () => assert.fail("too old") })).dropped.length, 1);
+});
+
+test("seenUrl: the page address with the sighting after the #; no origin keeps the hash form", () => {
+  assert.equal(seenUrl({ origin: "https://x.test/" }, "os-night", "front", 0.8, 29_000_000), "https://x.test/p/os-night/#seen=front/0.80/29000000");
+  assert.equal(seenUrl({ origin: null }, "os-night", "front", 0.8, 29_000_000), seenHash("os-night", "front", 0.8, 29_000_000));
 });

@@ -1,6 +1,6 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
-import { parseHash, dayHash, paradeHash, spotHash, signHash, regionHash, takeover } from "./lib/links.mjs";
+import { parseHash, dayHash, paradeHash, pageUrl, spotUrl, signHash, regionHash, takeover } from "./lib/links.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { regionChoice, regionById, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
@@ -748,11 +748,14 @@ function download(row) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// An absolute address as is; the hash form (no origin set) resolved against this page.
+const shareAddress = (u) => new URL(u, location.href).href;
+
 function shareSpot(row) {
   const refused = (err) => (isNoFix(err) ? showLocationHelp(() => shareSpot(row), { slow: isSlow(err) }) : say("Your phone did not give a position."));
   if (!navigator.geolocation) return refused();
   navigator.geolocation.getCurrentPosition(
-    (pos) => share(new URL(spotHash(row.id, pos.coords.latitude, pos.coords.longitude), location.href).href, row.name),
+    (pos) => share(shareAddress(spotUrl(state.config, row.id, pos.coords.latitude, pos.coords.longitude)), row.name),
     refused,
   );
 }
@@ -975,7 +978,7 @@ document.addEventListener("click", (e) => {
   say("");
   const action = el.dataset.action;
   if (action === "calendar") { if (canDownload(current)) download(current); }
-  else if (action === "share") share(new URL(paradeHash(current.id), location.href).href, current.name);
+  else if (action === "share") share(shareAddress(pageUrl(state.config, current.id)), current.name);
   else if (action === "share-spot") shareSpot(current);
   else if (action === "make-sign") makeSign(current);
   else if (action === "locate") mapHandle?.locate();

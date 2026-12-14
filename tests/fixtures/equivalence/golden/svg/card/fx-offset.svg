@@ -19,7 +19,7 @@
 <text x="410.1" y="112" font-size="12" font-weight="700" fill="#b00020" stroke="#fdfcff" stroke-width="3" paint-order="stroke">End</text>
 <text x="24" y="356" font-size="12" fill="#4e4566">Traced from the 2026 published map.</text>
 <text x="24" y="371" font-size="12" fill="#4e4566">Not yet checked by someone who knows the route.</text>
-<text x="24" y="388" font-size="12" fill="#4b2a7b" font-weight="700">Dates, closures and parking: Mardi Gras Mambo</text>
+<text x="24" y="388" font-size="12" fill="#4b2a7b" font-weight="700">Dates, closures and parking: example.test/p/fx-offset</text>
 <text x="576" y="388" font-size="10" fill="#4e4566" text-anchor="end">Map data © OpenStreetMap contributors</text>
 </g>
 </svg>
