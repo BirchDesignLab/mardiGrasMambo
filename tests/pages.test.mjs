@@ -29,9 +29,9 @@ const events = () => [
   series({ id: "talk", name: "A talk", kind: "talk", place: "Biloxi", region: "ms-coast", seasons: { 2027: { runs: [run({ date: "2027-02-01", ...base })] } } }),
 ];
 
-function build({ flags = { events: false }, previewFiles = {}, list = events() } = {}) {
+function build({ flags = { events: false }, previewFiles = {}, list = events(), origin } = {}) {
   const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, `export const x = "${n}";\n`]));
-  const ed = edition({ kinds: ["parade", "talk"], name: "Parade Day" });
+  const ed = edition({ kinds: ["parade", "talk"], name: "Parade Day", ...(origin === undefined ? {} : { origin }) });
   const m = model({ events: list, regions: [region({ id: "ms-coast", slug: "coast", name: "Gulf Coast", title: "Every parade on the Coast" })], edition: ed });
   const inputs = {
     siteFiles: {
@@ -216,4 +216,45 @@ test("the root page head holds the canonical address and the site's picture", ()
 test("the real shell has every place a page changes, and a stub shell gets no pages", () => {
   assert.ok(isPageShell(read("site/index.html")));
   assert.ok(!isPageShell("<title>{{name}}</title>"));
+});
+
+const locs = (xml) => [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+const sitemapOf = (options) => build({ ...options, origin: ORIGIN }).files.get("sitemap.xml");
+
+test("sitemap: well-formed, one absolute https address per page, nothing else", () => {
+  const xml = build({ origin: ORIGIN }).files.get("sitemap.xml");
+  assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">\n/);
+  assert.match(xml, /<\/urlset>\n$/);
+  const found = locs(xml);
+  assert.deepEqual([...found].sort(), [
+    `${ORIGIN}/`, `${ORIGIN}/coast/`,
+    ...["conf", "confnotime", "rep", "exp", "canc", "moved", "post", "nh", "ret", "two"].map((id) => `${ORIGIN}/p/${id}/`),
+  ].sort());
+  assert.equal((xml.match(/<url>/g) ?? []).length, 12);
+  assert.ok(found.every((u) => u.startsWith("https://")));
+  assert.ok(!/changefreq|priority/.test(xml));
+});
+
+test("sitemap: lastmod is the newest checked date among the current season's runs, else left out", () => {
+  const list = events();
+  list[0] = series({ id: "conf", name: "C", place: "Biloxi", region: "ms-coast", seasons: { 2027: { runs: [run({ date: "2027-01-23", time: "14:00", sources: ["org"], checked: "2026-11-01" }), run({ date: "2027-02-08", time: "14:00", sources: ["org"], checked: "2026-11-23" })] } } });
+  const xml = sitemapOf({ list });
+  const entry = (id) => new RegExp(`<url><loc>${ORIGIN}/p/${id}/</loc>(<lastmod>[^<]*</lastmod>)?</url>`).exec(xml);
+  assert.equal(entry("conf")[1], "<lastmod>2026-11-23</lastmod>");
+  assert.equal(entry("exp")[1], undefined);
+  assert.equal(entry("ret")[1], undefined);
+  assert.ok(!xml.includes(`<loc>${ORIGIN}/</loc><lastmod>`));
+});
+
+test("sitemap: a kind that is flagged off is not listed, and is when its flag is on", () => {
+  assert.ok(!sitemapOf().includes("/p/talk/"));
+  assert.ok(build({ flags: { events: true }, origin: ORIGIN }).files.get("sitemap.xml").includes(`${ORIGIN}/p/talk/`));
+});
+
+test("robots: the text is exact, and with no origin there is no sitemap line and no sitemap file", () => {
+  const withOrigin = build({ origin: ORIGIN }).files;
+  assert.equal(withOrigin.get("robots.txt"), `User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+  const none = build({ origin: null }).files;
+  assert.equal(none.get("robots.txt"), "User-agent: *\nAllow: /\nDisallow: /admin/\n");
+  assert.ok(!none.has("sitemap.xml"));
 });

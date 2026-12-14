@@ -343,7 +343,7 @@ function render() {
     app.innerHTML = lastRegions = regionsHtml();
     showRegionBar(null);
     markTab(null);
-    document.title = state.config.name;
+    document.title = pageTitle(route, null, state.config);
     const h = app.querySelector("h1") ?? app;
     h.setAttribute("tabindex", "-1");
     h.focus();
@@ -430,7 +430,7 @@ function render() {
   }
   app.innerHTML = html;
   markTab(route.view);
-  document.title = pageTitle(route, row, state.config);
+  document.title = pageTitle(route, row, state.config, regionById(state.regions, state.region));
   const heading = app.querySelector("h1") ?? app;
   heading.setAttribute("tabindex", "-1");
   heading.focus();

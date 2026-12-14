@@ -927,3 +927,11 @@ test("watch line: a row with two notes shows the one that mentions a cancellatio
   const h = textOf(paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null }));
   assert.ok(h.includes(CANCEL) && h.includes("Its source page changed on Jan 27. Check it before you go."));
 });
+
+test("pageTitle: the list, About and the region picker each have their own title", () => {
+  const region = { title: "Every parade on the Coast" };
+  assert.equal(pageTitle({ view: "list" }, null, config, region), "Every parade on the Coast | Mardi Gras Mambo");
+  assert.equal(pageTitle({ view: "list" }, null, config), "Mardi Gras Mambo");
+  assert.equal(pageTitle({ view: "about" }, null, config), "About | Mardi Gras Mambo");
+  assert.equal(pageTitle({ view: "regions" }, null, config), "Pick a place | Mardi Gras Mambo");
+});
