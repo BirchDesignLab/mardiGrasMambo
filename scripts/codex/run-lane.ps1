@@ -17,6 +17,6 @@ if (-not (Test-Path $tree)) { git -C $repo worktree add -b "codex/$Name" $tree m
 # AGENTS.md is untracked; carry it into the worktree.
 Copy-Item (Join-Path $repo 'AGENTS.md') $tree -Force
 $prompt = "Read AGENTS.md and CLAUDE.md first. Then do the lane brief below. Stay on branch codex/$Name. Do not push.`n`n" + (Get-Content $Brief -Raw)
-$cargs = @('exec', '-C', $tree, '-m', $t.model, '-s', $t.sandbox, '-c', "model_reasoning_effort=`"$($t.effort)`"")
+$cargs = @('exec', '-C', $tree, '--add-dir', (Join-Path $repo '.git'), '-m', $t.model, '-s', $t.sandbox, '-c', "model_reasoning_effort=`"$($t.effort)`"")
 $prompt | codex @cargs -
 Write-Host "Done. Review: git -C $tree log main..HEAD; git -C $tree diff main"
