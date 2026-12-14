@@ -3,7 +3,7 @@
 // MAMBO_PREVIEWS: auto (default; no Chrome means no pictures, said plainly), off, required (no Chrome,
 // a failed job or a picture over budget fails the build).
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -14,6 +14,7 @@ export const BUDGET = { perPicture: 200 * 1024, total: 25 * 1024 * 1024, seconds
 export const MODES = ["auto", "off", "required"];
 const SIZE = { width: 1200, height: 630 };
 const EXT = "png";
+const KEEP_DAYS = 30;
 const defaultCache = fileURLToPath(new URL("../.cache/previews/", import.meta.url));
 
 export const previewMode = (value) => {
@@ -62,6 +63,17 @@ function within(promise, ms, what) {
   return Promise.race([promise, late]).finally(() => clearTimeout(timer));
 }
 
+// Deletes cached pictures nobody used for KEEP_DAYS, so the folder does not grow with every change of look.
+function prune(cacheDir) {
+  const cutoff = Date.now() - KEEP_DAYS * 86400000;
+  for (const name of readdirSync(cacheDir)) {
+    if (!/^[0-9a-f]{64}\.png$/.test(name)) continue;
+    try {
+      if (statSync(join(cacheDir, name)).mtimeMs < cutoff) rmSync(join(cacheDir, name));
+    } catch { /* gone already */ }
+  }
+}
+
 // jobs: [{ path, html }]. Returns path -> bytes, and marks `job.cached` on those copied from the cache.
 // `timeouts` ({ startMs, jobMs, closeMs }) and `now` are for tests.
 export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = defaultCache, chrome = { find: findChrome, launch }, log = console.log, timeouts, now = Date.now }) {
@@ -75,7 +87,7 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
     log("previews: no Chrome found, built without pictures (pages use the site picture, or none)");
     return {};
   }
-  const work = mkdtempSync(join(tmpdir(), "mambo-previews-"));
+  const work = mkdtempSync(join(tmpdir(), `mambo-previews-${process.pid}-`));
   try {
     // The stylesheet as the built site will have it: the app's rules, then the two fonts when both are there.
     const fontFile = (p) => join(fontDir ?? "", p.slice("fonts/".length));
@@ -129,6 +141,7 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
         if (existsSync(cached)) {
           out[job.path] = readFileSync(cached);
           job.cached = true;
+          utimesSync(cached, new Date(), new Date()); // a hit is use: the prune below goes by this
           continue;
         }
         if (startError || stopped) continue;
@@ -168,6 +181,7 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
       await within(Promise.resolve(tab?.close()), limit.closeMs, "closing the tab").catch(() => {});
       await within(Promise.resolve(browser?.close()), limit.closeMs, "closing the browser").catch(() => {});
     }
+    prune(cacheDir); // after the loop: a picture used in this run has just been touched
     const seconds = (now() - started) / 1000;
     if (startError) {
       if (mode === "required") fail(`the browser would not start: ${startError.message}`);

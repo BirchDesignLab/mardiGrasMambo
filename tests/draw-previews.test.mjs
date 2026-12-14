@@ -426,3 +426,40 @@ test("a run that passes the time limit stops drawing instead of running on", asy
     assert.match(lines.join("\n"), /stopped.*120 s/);
   });
 });
+
+test("the cache keeps what a run used and drops pictures not used for 30 days", async () => {
+  const { utimesSync, existsSync } = await import("node:fs");
+  await withCss(async ({ dir, css }) => {
+    const cacheDir = join(dir, "c");
+    const jobs = () => [{ path: "og/a.png", html: L + "a" }];
+    await drawPreviews(jobs(), { mode: "required", cssFile: css, cacheDir, chrome: fakeChrome([]), ...quiet });
+    const [used] = readdirSync(cacheDir);
+    const day = 86400000;
+    const old = (name, age) => { writeFileSync(join(cacheDir, name), "x"); utimesSync(join(cacheDir, name), new Date(Date.now() - age), new Date(Date.now() - age)); };
+    const stale = `${"a".repeat(64)}.png`;
+    const recent = `${"b".repeat(64)}.png`;
+    old(stale, 40 * day);
+    old(recent, 5 * day);
+    writeFileSync(join(cacheDir, "notes.txt"), "mine");
+    old(used, 60 * day); // used today even though it was old: a hit counts as use
+    const drawn = [];
+    await drawPreviews(jobs(), { mode: "required", cssFile: css, cacheDir, chrome: fakeChrome(drawn), ...quiet });
+    assert.equal(drawn.length, 0, "it was a hit");
+    assert.ok(existsSync(join(cacheDir, used)), "a hit keeps its picture");
+    assert.ok(existsSync(join(cacheDir, recent)));
+    assert.ok(!existsSync(join(cacheDir, stale)));
+    assert.ok(existsSync(join(cacheDir, "notes.txt")), "only picture files are touched");
+  });
+});
+
+test("the scratch folder is named for the process", async () => {
+  const { readdirSync: ls } = await import("node:fs");
+  await withCss(async ({ dir, css }) => {
+    let seen = "";
+    const chrome = fakeChrome([]);
+    const launch = chrome.launch;
+    chrome.launch = async () => { seen = ls(tmpdir()).find((n) => n.startsWith(`mambo-previews-${process.pid}-`)) ?? ""; return launch(); };
+    await drawPreviews([{ path: "og/a.png", html: L + "a" }], { mode: "required", cssFile: css, cacheDir: join(dir, "c"), chrome, ...quiet });
+    assert.ok(seen);
+  });
+});
