@@ -3413,6 +3413,11 @@
     },
     {
       "kind": "source",
+      "id": "visit-lake-charles-events-2027",
+      "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
       "id": "visit-mobile-2027",
       "appeared": "2026-12-09"
     },

@@ -188,6 +188,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
         }
       }
     },
@@ -223,6 +234,17 @@
               "time": null,
               "evidence": "reported",
               "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027"],
               "checked": "2026-12-14"
             }
           ]
@@ -264,6 +286,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
         }
       }
     },
@@ -299,6 +332,17 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027"],
               "checked": "2026-12-14"
             }
           ]
@@ -340,6 +384,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "15:30",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
         }
       }
     },
@@ -375,6 +430,17 @@
               "time": "09:00",
               "evidence": "reported",
               "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "09:30",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027"],
               "checked": "2026-12-14"
             }
           ]
@@ -451,6 +517,17 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027", "visit-lake-charles-2027"],
               "checked": "2026-12-14"
             }
           ]
