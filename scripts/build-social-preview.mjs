@@ -1,29 +1,20 @@
 // Draws the repository's social preview (issue 93) and saves it as .github/readme/social-preview.png.
-// GitHub has no API for this picture: upload the PNG by hand under the repo's Settings, General,
-// Social preview. Rerun after a new name, pitch or the drawn route changes.
+// It is the site's own preview picture (lib/previews.mjs), drawn the same way the build draws it, so the two
+// match. GitHub has no API for this picture: upload the PNG by hand under the repo's Settings, General,
+// Social preview. Rerun after a new name, pitch or look.
 //   node scripts/build-social-preview.mjs           (CHROME=path to pick the browser)
-// Also writes the SVG beside it, so a change shows up in a diff.
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { launch } from "./ci/chrome.mjs";
-import { socialPreviewSvg, SOCIAL_W, SOCIAL_H } from "../lib/social.mjs";
+import { join } from "node:path";
+import { publicInputs } from "../lib/build-site.mjs";
+import { readBuildInputs } from "../lib/build-inputs.mjs";
+import { previewJobs } from "../lib/previews.mjs";
+import { socialPreviewJob } from "../lib/social.mjs";
+import { drawPreviews } from "./draw-previews.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const ROUTE = "diamondhead"; // a reviewed route, about as tall as it is wide, so it fills the circle
-const edition = JSON.parse(readFileSync(`${root}data/edition.json`, "utf8"));
-const feature = JSON.parse(readFileSync(`${root}data/routes/${ROUTE}.geojson`, "utf8"));
-const pitch = edition.tagline;
-const svg = socialPreviewSvg({ name: edition.name, pitch, feature });
-writeFileSync(`${root}.github/readme/social-preview.svg`, svg);
-
-const chrome = await launch();
-try {
-  const tab = await chrome.newTab();
-  await tab.send("Emulation.setDeviceMetricsOverride", { width: SOCIAL_W, height: SOCIAL_H, deviceScaleFactor: 1, mobile: false });
-  await tab.eval(`document.documentElement.innerHTML = '<body style="margin:0">' + ${JSON.stringify(svg)} + '</body>'; document.fonts.ready.then(() => true)`);
-  writeFileSync(`${root}.github/readme/social-preview.png`, await tab.screenshot());
-  await tab.close();
-} finally {
-  await chrome.close();
-}
-console.log("wrote .github/readme/social-preview.png and .svg; upload the PNG in the repo's settings");
+const inputs = readBuildInputs(root, { flags: {} });
+const site = socialPreviewJob(previewJobs(publicInputs(inputs)));
+const drawn = await drawPreviews([site], { mode: "required", cssFile: join(root, "site", "app.css"), fontDir: join(root, "site", "fonts") });
+writeFileSync(join(root, ".github", "readme", "social-preview.png"), drawn[site.path]);
+console.log("wrote .github/readme/social-preview.png; upload it in the repo's settings");

@@ -118,8 +118,9 @@ export async function launch({ profile: given } = {}) {
         }
         return null;
       },
-      async screenshot() {
-        const { data } = await send("Page.captureScreenshot", { format: "png" }, sessionId);
+      // `format` is png (the default), jpeg or webp; `quality` (0 to 100) applies to the last two.
+      async screenshot({ format = "png", quality } = {}) {
+        const { data } = await send("Page.captureScreenshot", { format, ...(quality === undefined ? {} : { quality }) }, sessionId);
         return Buffer.from(data, "base64");
       },
       async close() {

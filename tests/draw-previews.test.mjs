@@ -1,0 +1,132 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { cacheKey, previewMode, checkBudget, BUDGET, drawPreviews } from "../scripts/draw-previews.mjs";
+
+const noChrome = { find: () => undefined };
+const quiet = { log: () => {} };
+
+test("the cache key changes with the html or the stylesheet and not otherwise", () => {
+  const a = cacheKey("<p>a</p>", Buffer.from("css"));
+  assert.match(a, /^[0-9a-f]{64}$/);
+  assert.equal(cacheKey("<p>a</p>", Buffer.from("css")), a);
+  assert.notEqual(cacheKey("<p>b</p>", Buffer.from("css")), a);
+  assert.notEqual(cacheKey("<p>a</p>", Buffer.from("css2")), a);
+  assert.notEqual(cacheKey("<p>a</p", Buffer.from(">css")), a);
+});
+
+test("the mode comes from MAMBO_PREVIEWS: auto by default, and a typo stops the build", () => {
+  assert.equal(previewMode(undefined), "auto");
+  assert.equal(previewMode(""), "auto");
+  for (const m of ["auto", "off", "required"]) assert.equal(previewMode(m), m);
+  assert.throws(() => previewMode("always"), /MAMBO_PREVIEWS/);
+});
+
+test("required with no Chrome throws", async () => {
+  await assert.rejects(drawPreviews([{ path: "og/site.png", html: "x" }], { mode: "required", cssFile: "none", chrome: noChrome, ...quiet }), /Chrome/);
+});
+
+test("auto with no Chrome returns nothing, and says so", async () => {
+  const lines = [];
+  const out = await drawPreviews([{ path: "og/site.png", html: "x" }], { mode: "auto", cssFile: "none", chrome: noChrome, log: (l) => lines.push(l) });
+  assert.deepEqual(out, {});
+  assert.match(lines.join("\n"), /no Chrome/i);
+});
+
+test("off draws nothing and does not look for Chrome", async () => {
+  const chrome = { find: () => assert.fail("looked for Chrome") };
+  assert.deepEqual(await drawPreviews([{ path: "og/site.png", html: "x" }], { mode: "off", cssFile: "none", chrome, ...quiet }), {});
+});
+
+test("the budget check flags a picture over the limit, and a total over the limit", () => {
+  assert.equal(BUDGET.perPicture, 200 * 1024);
+  assert.deepEqual(checkBudget({ "a.png": 1000 }), []);
+  const over = checkBudget({ "a.png": 1000, "b.png": BUDGET.perPicture + 1 });
+  assert.equal(over.length, 1);
+  assert.match(over[0], /b\.png/);
+  const many = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`${i}.png`, 150 * 1024]));
+  assert.match(checkBudget(many).join("\n"), /together/);
+});
+
+// A stand-in browser: "draws" the html as bytes, so cache hits and misses can be counted.
+function fakeChrome(drawn) {
+  return {
+    find: () => "fake",
+    launch: async () => ({
+      newTab: async () => {
+        let url = "";
+        return {
+          send: async (method, params) => { if (method === "Page.navigate") url = params.url; },
+          waitFor: async () => true,
+          eval: async () => true,
+          screenshot: async () => { drawn.push(1); return Buffer.from(`png:${readFileSync(new URL(url), "utf8")}`); },
+          close: async () => {},
+        };
+      },
+      close: async () => {},
+    }),
+  };
+}
+
+test("an unchanged picture is copied from the cache, not drawn again", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "mambo-prev-"));
+  try {
+    const css = join(dir, "app.css");
+    writeFileSync(css, "body{}");
+    const cacheDir = join(dir, "cache");
+    const drawn = [];
+    const jobs = () => [{ path: "og/site.png", html: "<p>one</p>" }, { path: "og/p/x.png", html: "<p>two</p>" }];
+    const first = jobs();
+    const out = await drawPreviews(first, { mode: "auto", cssFile: css, cacheDir, chrome: fakeChrome(drawn), ...quiet });
+    assert.deepEqual(Object.keys(out).sort(), ["og/p/x.png", "og/site.png"]);
+    assert.equal(drawn.length, 2);
+    assert.equal(readdirSync(cacheDir).length, 2);
+    assert.ok(first.every((j) => !j.cached));
+    const again = jobs();
+    const out2 = await drawPreviews(again, { mode: "auto", cssFile: css, cacheDir, chrome: fakeChrome(drawn), ...quiet });
+    assert.equal(drawn.length, 2, "nothing drawn on the second run");
+    assert.ok(again.every((j) => j.cached));
+    assert.deepEqual(out2["og/site.png"], out["og/site.png"]);
+    writeFileSync(css, "body{color:red}");
+    await drawPreviews(jobs(), { mode: "auto", cssFile: css, cacheDir, chrome: fakeChrome(drawn), ...quiet });
+    assert.equal(drawn.length, 4, "a new stylesheet draws everything again");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a picture over budget is kept with a warning in auto and fails the build in required", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "mambo-prev-"));
+  try {
+    const css = join(dir, "app.css");
+    writeFileSync(css, "x");
+    const big = { find: () => "fake", launch: async () => ({
+      newTab: async () => ({ send: async () => {}, waitFor: async () => true, eval: async () => true, screenshot: async () => Buffer.alloc(BUDGET.perPicture + 1), close: async () => {} }),
+      close: async () => {} }) };
+    const lines = [];
+    const out = await drawPreviews([{ path: "og/site.png", html: "x" }], { mode: "auto", cssFile: css, cacheDir: join(dir, "c1"), chrome: big, log: (l) => lines.push(l) });
+    assert.ok(out["og/site.png"]);
+    assert.match(lines.join("\n"), /over/);
+    await assert.rejects(drawPreviews([{ path: "og/site.png", html: "x" }], { mode: "required", cssFile: css, cacheDir: join(dir, "c2"), chrome: big, ...quiet }), /budget/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a failed job is left out in auto and fails the build in required", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "mambo-prev-"));
+  try {
+    const css = join(dir, "app.css");
+    writeFileSync(css, "x");
+    const broken = { find: () => "fake", launch: async () => ({
+      newTab: async () => ({ send: async () => {}, waitFor: async () => true, eval: async () => { throw new Error("boom"); }, screenshot: async () => Buffer.from("x"), close: async () => {} }),
+      close: async () => {} }) };
+    assert.deepEqual(await drawPreviews([{ path: "og/site.png", html: "x" }], { mode: "auto", cssFile: css, cacheDir: join(dir, "c1"), chrome: broken, ...quiet }), {});
+    await assert.rejects(drawPreviews([{ path: "og/site.png", html: "x" }], { mode: "required", cssFile: css, cacheDir: join(dir, "c2"), chrome: broken, ...quiet }), /boom|failed/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("the repo's social preview is the site's own picture job", async () => {
+  const { socialPreviewJob } = await import("../lib/social.mjs");
+  const site = { path: "og/site.png", html: "<p>site</p>" };
+  assert.equal(socialPreviewJob([{ path: "og/p/x.png", html: "x" }, site]), site);
+  assert.throws(() => socialPreviewJob([{ path: "og/p/x.png", html: "x" }]), /site/);
+});
