@@ -486,6 +486,7 @@ The hand-kept part of seeding.
 |---|---|
 | `towns` | Per region, each place as a source writes it, with the `city` shown and the `county` it is in. A place not listed is held for a person, never guessed. |
 | `skip` | Names a schedule lists that are not parades. |
+| `distinct` | Normalized names of separate parades that should bypass the near-name check. Use lowercase and omit filler words like "Krewe of" and "parade". |
 | `names` | Spellings to fix before matching ("Joe CainSociety" from a PDF's spacing). |
 
 ## Generated files

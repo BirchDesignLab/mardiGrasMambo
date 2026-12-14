@@ -35,6 +35,7 @@
     }
   },
   "skip": ["Mardi Gras Indians", "Krewe of the Pearl"],
+  "distinct": ["morpheus", "orpheus", "athena", "antheia", "barkus", "argus", "muses", "music"],
   "names": {
     "Joe CainSociety": "Joe Cain Society"
   }

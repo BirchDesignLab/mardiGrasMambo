@@ -174,7 +174,15 @@ const outcome = agree({ model: before, results, read, at: new Date().toISOString
 outcome.unmatched = outcome.unmatched.filter((u) => !(table.skip ?? []).includes(u.name));
 // What seeding would do, for the list in the body only: nothing it adds is written.
 const seeded = seedParades({ model: before, results, seed: table, aliases, read });
-const candidates = newParadeCandidates({ unmatched: outcome.unmatched, seeded, seededData: seeded.model, projected: SOURCES.filter((s) => s.projected).map((s) => s.id), index: buildIndex(data, aliases), regionOf: Object.fromEntries(results.map((r) => [r.id, r.region])) });
+const candidates = newParadeCandidates({
+  unmatched: outcome.unmatched,
+  seeded,
+  seededData: seeded.model,
+  projected: SOURCES.filter((s) => s.projected).map((s) => s.id),
+  index: buildIndex(data, aliases),
+  regionOf: Object.fromEntries(results.map((r) => [r.id, r.region])),
+  distinct: table.distinct,
+});
 
 const after = outcome.changes.length ? outcome.model : before;
 const rulesText = rulesFor(root, flat(after));
