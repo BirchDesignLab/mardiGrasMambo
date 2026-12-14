@@ -31,6 +31,21 @@ test("routeCardSvg: names, start and end, arrows, labels, honesty lines, no date
   assert.ok(!svg.includes(EM));
 });
 
+test("routeCardSvg: with an address, the footer names the page's address in words", () => {
+  const svg = routeCardSvg({ name: "X", town: "Y", feature: feature(), siteName: "Parade Day", origin: "https://example.org/", id: "jcca" });
+  assert.match(svg, />Dates, closures and parking: example\.org\/p\/jcca</);
+  assert.doesNotMatch(svg, /https:/);
+  const files = cardFiles({ events: [series({ id: "a", name: "A", place: "Biloxi", route: { status: "text", group: "g", note: "" } })], routeFeatures: { g: feature() }, siteName: "Parade Day", origin: "https://example.org", season: "2027" });
+  assert.match(files["card/a.svg"], /parking: example\.org\/p\/a</);
+});
+
+test("the longest printed address has its own line clear of the map credit", () => {
+  const svg = routeCardSvg({ name: "X", town: "Y", feature: feature({ review: "unreviewed" }),
+    origin: "https://mardigrasmambo.app", id: "mlk-business-and-civic-organization" });
+  const baseline = (text) => Number(new RegExp('<text [^>]*y="(\\d+)"[^>]*>' + text).exec(svg)[1]);
+  assert.ok(Math.abs(baseline("Dates, closures and parking") - baseline("Map data")) >= 15);
+});
+
 test("routeCardSvg: loops say start and end; unknown direction draws no arrows; unreviewed said", () => {
   const loop = feature({ directionKnown: false, review: "unreviewed" });
   loop.geometry.coordinates.push([-88.9, 30.4]);
@@ -105,10 +120,10 @@ test("cardView: the picture, and the code once the page has its address", () => 
   assert.equal(cardSnippet({ origin: null }, row), null);
   const config = { name: "Parade Day", origin: "https://example.org/" };
   assert.equal(cardSnippet(config, row),
-    `<a href="https://example.org/#/p/jcca"><img src="https://example.org/card/jcca.svg" alt="Route of JCCA parade, Pascagoula. Dates, closures and parking on Parade Day." width="600" height="400" style="max-width:100%;height:auto"></a>`);
+    `<a href="https://example.org/p/jcca/"><img src="https://example.org/card/jcca.svg" alt="Route of JCCA parade, Pascagoula. Dates, closures and parking on Parade Day." width="600" height="400" style="max-width:100%;height:auto"></a>`);
   const after = cardView({ row, config });
   assert.match(after, /<textarea class="card-code" readonly/);
-  assert.match(after, /&lt;a href=&quot;https:\/\/example.org\/#\/p\/jcca&quot;&gt;/);
+  assert.match(after, /&lt;a href=&quot;https:\/\/example.org\/p\/jcca\/&quot;&gt;/);
   assert.match(after, /data-action="copy-card"/);
   assert.equal(pageTitle({ view: "card" }, row, config), "Route card: JCCA parade | Parade Day");
 });

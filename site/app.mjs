@@ -1,8 +1,8 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
-import { parseHash, dayHash, paradeHash, spotHash, signHash, regionHash } from "./lib/links.mjs";
+import { webcalUrl, parseHash, dayHash, resolveHash, pageUrl, spotUrl, signHash, regionHash, takeover } from "./lib/links.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
-import { regionChoice, regionById, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
+import { regionChoice, regionById, pickable, guessRegion, suggestion, screenFor, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, savedList, saveFailLine } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
@@ -74,7 +74,12 @@ async function load() {
   state.on = makeOn(state.flags);
   state.regions = list.regions;
   state.index = list.index;
+  state.former = list.former ?? {};
   state.today = todayIn(state.config.timeZone);
+  getJson("facts.json").catch(() => null).then((facts) => {
+    state.facts = facts;
+    if (facts && app.querySelector("section.about") && parseHash(location.hash).view === "about") render();
+  });
 }
 
 // One region's data: its series, routes, drive times and drawn closures (lib/region-split.mjs).
@@ -305,8 +310,9 @@ function dayPairBlock(day, ids) {
 }
 
 function render() {
+  const { route: parsed, replaceWith } = resolveHash(location.hash, state.former);
+  if (replaceWith) history.replaceState(null, "", replaceWith);
   // The saved screen is behind the flag: without it the address shows the list, as before.
-  const parsed = parseHash(location.hash);
   const route = parsed.view === "saved" && !state.on("offline-ui") ? { view: "list" } : parsed;
   // Another screen starts with the detail closed and no invite line (the detail keeps the invite).
   const screen = `${route.view}/${route.id ?? route.date ?? ""}`;
@@ -325,9 +331,8 @@ function render() {
     });
     return;
   }
-  // Throw bingo and where I parked need no region; everything else does.
-  const regionFree = route.view === "bingo" || route.view === "parked" || route.view === "saved";
-  if ((!wanted && !regionFree) || route.view === "regions") {
+  const displayed = screenFor(route.view, wanted);
+  if (displayed.view === "regions") {
     renderCount++;
     mapHandle?.destroy();
     mapHandle = null;
@@ -337,7 +342,7 @@ function render() {
     app.innerHTML = lastRegions = regionsHtml();
     showRegionBar(null);
     markTab(null);
-    document.title = state.config.name;
+    document.title = pageTitle(displayed, null, state.config);
     const h = app.querySelector("h1") ?? app;
     h.setAttribute("tabindex", "-1");
     h.focus();
@@ -345,7 +350,7 @@ function render() {
   }
   suggest = null;
   const turn = ++renderCount;
-  showRegionBar(regionFree ? null : state.region);
+  showRegionBar(displayed.region);
   mapHandle?.destroy();
   mapHandle = null;
   stopParked();
@@ -359,7 +364,12 @@ function render() {
   readyScope = null;
   if (route.view === "about") {
     const counts = aboutCounts(state.rows);
-    html = aboutView({ config: state.config, build: state.build, counts, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions), offlineUi: state.on("offline-ui"), privacy: privacyLine({ botCheck: Boolean(state.config.turnstileSiteKey) }) });
+    // The counts for every region, from the build's facts; this region's own rows when there are none.
+    const byRegion = state.facts?.bySeason?.[state.season] ?? null;
+    const sum = (k) => byRegion.reduce((n, r) => n + r[k], 0);
+    const all = byRegion ? { total: sum("total"), confirmed: sum("confirmed"), expected: sum("expected") } : counts;
+    const subscribe = state.on("subscribe") && state.region ? webcalUrl(state.config, state.region) : null;
+    html = aboutView({ config: state.config, build: state.build, counts: all, about: state.config.about ?? null, regionCounts: byRegion, subscribe, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions), offlineUi: state.on("offline-ui"), privacy: privacyLine({ botCheck: Boolean(state.config.turnstileSiteKey) }) });
   } else if (route.view === "saved") {
     html = savedHtml();
   } else if (route.view === "first-time") {
@@ -424,7 +434,7 @@ function render() {
   }
   app.innerHTML = html;
   markTab(route.view);
-  document.title = pageTitle(route, row, state.config);
+  document.title = pageTitle(route, row, state.config, regionById(state.regions, state.region));
   const heading = app.querySelector("h1") ?? app;
   heading.setAttribute("tabindex", "-1");
   heading.focus();
@@ -742,11 +752,14 @@ function download(row) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// An absolute address as is; the hash form (no origin set) resolved against this page.
+const shareAddress = (u) => new URL(u, location.href).href;
+
 function shareSpot(row) {
   const refused = (err) => (isNoFix(err) ? showLocationHelp(() => shareSpot(row), { slow: isSlow(err) }) : say("Your phone did not give a position."));
   if (!navigator.geolocation) return refused();
   navigator.geolocation.getCurrentPosition(
-    (pos) => share(new URL(spotHash(row.id, pos.coords.latitude, pos.coords.longitude), location.href).href, row.name),
+    (pos) => share(shareAddress(spotUrl(state.config, row.id, pos.coords.latitude, pos.coords.longitude)), row.name),
     refused,
   );
 }
@@ -969,7 +982,7 @@ document.addEventListener("click", (e) => {
   say("");
   const action = el.dataset.action;
   if (action === "calendar") { if (canDownload(current)) download(current); }
-  else if (action === "share") share(new URL(paradeHash(current.id), location.href).href, current.name);
+  else if (action === "share") share(shareAddress(pageUrl(state.config, current.id)), current.name);
   else if (action === "share-spot") shareSpot(current);
   else if (action === "make-sign") makeSign(current);
   else if (action === "locate") mapHandle?.locate();
@@ -1007,6 +1020,12 @@ document.addEventListener("visibilitychange", armStatus);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && (parked.problem === "denied" || parked.problem === "slow")) retryParked(); });
 
 window.addEventListener("hashchange", () => { say(""); if (state.config) render(); });
+
+// Fall back to the module parser if the early script could not load.
+if (location.pathname !== "/" || location.search) {
+  const { replaceWith } = takeover(location.pathname, location.hash, location.search);
+  if (replaceWith !== null) history.replaceState(null, "", replaceWith);
+}
 
 save("mambo-night", null); // night mode was removed; forget a setting saved before
 showTheme();

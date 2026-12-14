@@ -398,3 +398,12 @@ test("deploy.yml: only a real deploy takes the production queue; cancel-in-progr
   }
   assert.match(block, /^ {2}cancel-in-progress: false$/m);
 });
+
+test("season-data.yml: the bot's commit carries the README and the how-it-works page its refreshed spans are in", () => {
+  const text = readFileSync(new URL("../.github/workflows/season-data.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const adds = text.match(/git add .*/g);
+  assert.equal(adds.length, 1);
+  assert.match(adds[0], /\bREADME\.md\b/);
+  assert.match(adds[0], /\bdocs\/how-it-works\.md\b/);
+  assert.match(adds[0], /\bdata\b/);
+});

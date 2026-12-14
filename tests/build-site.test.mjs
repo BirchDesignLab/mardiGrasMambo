@@ -23,7 +23,7 @@ function input(over = {}) {
   const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, `export const x = "${n}";\n`]));
   return {
     siteFiles: {
-      "index.html": `<!doctype html><html lang="en"><head><title>{{name}}</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4b2a7b"><link rel="stylesheet" href="app.css"><script type="module" src="app.mjs"></script></head><body><p>{{tagline}}</p><a href="#/about">About</a><a href="https://example.org/">x</a></body></html>`,
+      "index.html": `<!doctype html><html lang="en"><head><meta name="description" content="{{tagline}}"><title>{{name}}</title>{{head}}<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4b2a7b"><link rel="stylesheet" href="app.css"><script type="module" src="app.mjs"></script></head><body><p>{{tagline}}</p><main id="app" tabindex="-1"></main><a href="#/about">About</a><a href="https://example.org/">x</a></body></html>`,
       "app.css": "body{margin:0}",
       "app.mjs": "export {};",
       "sw.js": `const VERSION = /*VERSION*/;
@@ -49,7 +49,7 @@ const PREFIX = /*PREFIX*/;
 test("output paths", () => {
   const { files, version } = planBuild(input());
   const want = ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg", ...BROWSER_LIBS.map((n) => `lib/${n}`),
-    "data/regions.json", "data/r/r1/events.json", "data/r/r1/routes.json", "data/r/r1/watch.json", "one/index.html", "card/p1.svg", "data/edition.json", "build.json"].sort();
+    "data/regions.json", "data/r/r1/events.json", "data/r/r1/routes.json", "data/r/r1/watch.json", "one/index.html", "p/p1/index.html", "card/p1.svg", "data/edition.json", "facts.json", "build.json", "robots.txt"].sort();
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
@@ -57,6 +57,14 @@ test("output paths", () => {
   assert.deepEqual({ ...b, packs: null }, { version, built: "2026-11-23T12:00:00.000Z", commit: null, dirty: null, flags: {}, flagWords: {}, packs: null, needs: { p1: ["region:r1"] } });
   assert.ok(!("map" in b) && !("maps" in b));
   assert.deepEqual(Object.keys(b.packs), ["core", "region:r1"]);
+});
+
+test("facts.json is in the core, from the data, and does not move with the build clock", () => {
+  const { files } = planBuild(input());
+  const f = JSON.parse(files.get("facts.json"));
+  assert.deepEqual([f.series, f.regions.count, f.season, f.confirmed, f.coreKB, f.builtDate], [1, 1, "2027", 1, null, null]);
+  assert.equal(JSON.parse(files.get("build.json")).packs.core.files.some(([path]) => path === "facts.json"), true);
+  assert.equal(planBuild(input({ builtIso: "2027-03-01T00:00:00.000Z" })).files.get("facts.json"), files.get("facts.json"));
 });
 
 const packsOfBuild = (files) => JSON.parse(files.get("build.json")).packs;
@@ -78,7 +86,7 @@ test("build.json lists every cached file in exactly one pack, with its hash and 
   for (const path of files.keys()) assert.equal(listed.has(path), packOf(path) !== UNCACHED, path);
   assert.ok(!listed.has("build.json") && !listed.has("sw.js") && !listed.has("card/p1.svg"));
   assert.equal(listed.get("data/regions.json"), "core");
-  assert.equal(listed.get("one/index.html"), "core");
+  assert.ok(!listed.has("one/index.html"));
   assert.equal(listed.get("data/r/r1/events.json"), "region:r1");
 });
 
@@ -257,6 +265,23 @@ test("MAMBO_FLAGS is the default when --flags is absent", () => {
   assert.match(r.stderr, /nope/);
 });
 
+test("the root base precedes every resource and the head slot is filled", () => {
+  const i = input();
+  i.siteFiles["index.html"] = read("site/index.html");
+  assert.match(i.siteFiles["index.html"], /<\/title>\s*{{head}}/);
+  const html = planBuild(i).files.get("index.html");
+  assert.match(html, /<head>\s*<meta charset="utf-8">\s*<base href="\/">/);
+  assert.equal(html.search(/\b(?:src|href)=/), html.indexOf('href="/"'));
+  assert.ok(!html.includes("{{"));
+});
+
+test("no public writer may replace an app file", () => {
+  const bad = { "app.mjs": "replacement" };
+  for (const options of [{ pageFiles: () => bad }, { feedFiles: () => bad }, { previewFiles: bad }, { previewFiles: { "og/../app.mjs": "" } }]) {
+    assert.throws(() => planBuild(input(options)), /app\.mjs/);
+  }
+});
+
 test("placeholders filled and escaped", () => {
   const cfg = { name: 'A <b> "q"', tagline: "T & U", origin: null, corrections: null, storagePrefix: "mambo-", timeZone: "America/Chicago" };
   const html = planBuild(input({ edition: cfg })).files.get("index.html");
@@ -335,7 +360,8 @@ test("regions: the list, each parade's region, a short address, and no files for
   assert.deepEqual(idx.index, { p1: "r1" });
   assert.deepEqual(idx.regions.map((r) => [r.id, r.slug, r.count, r.first]), [["r1", "one", 1, "2027-02-06"], ["r2", "two", 0, null]]);
   assert.ok(![...files.keys()].some((p) => p.startsWith("data/r/r2/") || p.startsWith("two/")));
-  assert.match(files.get("one/index.html"), /url=\.\.\/#\/r\/one/);
+  assert.match(files.get("one/index.html"), /<title>Every parade in Region \| Parade Day<\/title>/);
+  assert.ok(!files.get("one/index.html").includes("http-equiv"));
   const data = JSON.parse(files.get("data/r/r1/events.json"));
   assert.deepEqual(Object.keys(data.sources), ["s1"]); // only the sources its parades cite
 });
@@ -371,7 +397,7 @@ test("every relative href and src in index.html names a planned file", () => {
 
 test("a build from the real repo files succeeds", () => {
   const siteFiles = {};
-  for (const n of ["index.html", "theme.js", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg"]) siteFiles[n] = read(`site/${n}`);
+  for (const n of ["index.html", "theme.js", "address.js", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg"]) siteFiles[n] = read(`site/${n}`);
   for (const n of readdirSync(new URL("../site/icons/", import.meta.url)).filter((f) => f.endsWith(".png"))) {
     siteFiles[`icons/${n}`] = readFileSync(new URL(`../site/icons/${n}`, import.meta.url));
   }
@@ -392,12 +418,18 @@ test("a build from the real repo files succeeds", () => {
   assert.match(html, /href="#\/about"/);
   // light or dark is set before the stylesheet draws anything, and works with no signal
   assert.ok(files.has("theme.js"));
+  assert.ok(JSON.parse(files.get("build.json")).packs.core.files.some(([p]) => p === "address.js"));
+  for (const [path, page] of files) {
+    if (path.endsWith("index.html") && page.includes('src="app.mjs"')) {
+      assert.match(page, /<script src="address\.js"><\/script>[\s\S]*<\/head>[\s\S]*src="app.mjs"/, path);
+    }
+  }
   assert.ok(html.indexOf('src="theme.js"') < html.indexOf('href="app.css"'));
   assert.ok(JSON.parse(files.get("build.json")).packs.core.files.some(([p]) => p === "theme.js"));
   assert.match(html, /data-action="theme" aria-pressed="false"/);
   assert.match(html, /href="#\/today" class="tab-today"/);
   for (const [path, text] of files) assert.ok(!text.includes(EM), `em dash in ${path}`);
-  for (const r of [...html.matchAll(/\b(?:href|src)="([^"]*)"/g)].map((m) => m[1])
+  for (const r of [...html.replace('<base href="/">', "").matchAll(/\b(?:href|src)="([^"]*)"/g)].map((m) => m[1])
     .filter((r) => !r.startsWith("#") && !/^[a-z]+:/.test(r))) assert.ok(files.has(r), r);
 });
 
@@ -405,12 +437,12 @@ test("no output text holds an em dash", () => {
   for (const [path, text] of planBuild(input()).files) assert.ok(!text.includes(EM), path);
 });
 
-test("the core pack holds every file but the worker, the build record, the route cards and a region's own", () => {
+test("the core pack leaves out the worker, build record, route cards and region files", () => {
   const { files } = planBuild(input());
   const core = packsOfBuild(files).core.files.map((f) => f[0]);
   assert.ok(!core.includes("sw.js") && !core.includes("build.json"));
   assert.ok(core.includes("index.html"));
-  for (const p of files.keys()) if (p !== "sw.js" && p !== "build.json" && !p.startsWith("card/") && !p.startsWith("data/r/")) assert.ok(core.includes(p), p);
+  for (const p of files.keys()) if (!["sw.js", "build.json", "one/index.html", "p/p1/index.html", "robots.txt", "sitemap.xml"].includes(p) && !p.startsWith("card/") && !p.startsWith("data/r/")) assert.ok(core.includes(p), p);
 });
 
 test("version changes when sw.js, the manifest or the icon changes", () => {

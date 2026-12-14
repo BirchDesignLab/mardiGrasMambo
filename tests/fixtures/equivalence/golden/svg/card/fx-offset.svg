@@ -6,20 +6,20 @@
 <g font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
 <text x="24" y="36" font-size="22" font-weight="800" fill="#fdfcff">Krewe of Offset</text>
 <text x="24" y="58" font-size="15" fill="#ddd0f0">Biloxi</text>
-<polyline points="199.9,328 199.9,212 300,212 400.1,212 400.1,96" fill="none" stroke="#fdfcff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="199.9,328 199.9,212 300,212 400.1,212 400.1,96" fill="none" stroke="#6a1b9a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M-6,-5 L5,0 L-6,5 Z" fill="#f5c842" stroke="#1c1530" stroke-width="1" transform="translate(199.9,241.6) rotate(-90)"/>
-<path d="M-6,-5 L5,0 L-6,5 Z" fill="#f5c842" stroke="#1c1530" stroke-width="1" transform="translate(278.4,212) rotate(0)"/>
-<path d="M-6,-5 L5,0 L-6,5 Z" fill="#f5c842" stroke="#1c1530" stroke-width="1" transform="translate(386.4,212) rotate(0)"/>
-<text x="207.9" y="212" font-size="12" fill="#1c1530" stroke="#fdfcff" stroke-width="3" paint-order="stroke">First Street</text>
-<text x="408.1" y="196" font-size="12" fill="#1c1530" stroke="#fdfcff" stroke-width="3" paint-order="stroke">Second Street</text>
-<circle cx="199.9" cy="328" r="7" fill="#1a7f37" stroke="#fdfcff" stroke-width="2"/>
-<text x="209.9" y="344" font-size="12" font-weight="700" fill="#1a7f37" stroke="#fdfcff" stroke-width="3" paint-order="stroke">Start</text>
-<rect x="394.1" y="90" width="12" height="12" fill="#b00020" stroke="#fdfcff" stroke-width="2"/>
-<text x="410.1" y="112" font-size="12" font-weight="700" fill="#b00020" stroke="#fdfcff" stroke-width="3" paint-order="stroke">End</text>
-<text x="24" y="356" font-size="12" fill="#4e4566">Traced from the 2026 published map.</text>
-<text x="24" y="371" font-size="12" fill="#4e4566">Not yet checked by someone who knows the route.</text>
-<text x="24" y="388" font-size="12" fill="#4b2a7b" font-weight="700">Dates, closures and parking: Mardi Gras Mambo</text>
+<polyline points="207.3,311 207.3,203.5 300,203.5 392.7,203.5 392.7,96" fill="none" stroke="#fdfcff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="207.3,311 207.3,203.5 300,203.5 392.7,203.5 392.7,96" fill="none" stroke="#6a1b9a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-6,-5 L5,0 L-6,5 Z" fill="#f5c842" stroke="#1c1530" stroke-width="1" transform="translate(207.3,230.9) rotate(-90)"/>
+<path d="M-6,-5 L5,0 L-6,5 Z" fill="#f5c842" stroke="#1c1530" stroke-width="1" transform="translate(280,203.5) rotate(0)"/>
+<path d="M-6,-5 L5,0 L-6,5 Z" fill="#f5c842" stroke="#1c1530" stroke-width="1" transform="translate(380.1,203.5) rotate(0)"/>
+<text x="215.3" y="202.9" font-size="12" fill="#1c1530" stroke="#fdfcff" stroke-width="3" paint-order="stroke">First Street</text>
+<text x="400.7" y="188.1" font-size="12" fill="#1c1530" stroke="#fdfcff" stroke-width="3" paint-order="stroke">Second Street</text>
+<circle cx="207.3" cy="311" r="7" fill="#1a7f37" stroke="#fdfcff" stroke-width="2"/>
+<text x="217.3" y="327" font-size="12" font-weight="700" fill="#1a7f37" stroke="#fdfcff" stroke-width="3" paint-order="stroke">Start</text>
+<rect x="386.7" y="90" width="12" height="12" fill="#b00020" stroke="#fdfcff" stroke-width="2"/>
+<text x="402.7" y="112" font-size="12" font-weight="700" fill="#b00020" stroke="#fdfcff" stroke-width="3" paint-order="stroke">End</text>
+<text x="24" y="339" font-size="12" fill="#4e4566">Traced from the 2026 published map.</text>
+<text x="24" y="354" font-size="12" fill="#4e4566">Not yet checked by someone who knows the route.</text>
+<text x="24" y="371" font-size="12" fill="#4b2a7b" font-weight="700">Dates, closures and parking: example.test/p/fx-offset</text>
 <text x="576" y="388" font-size="10" fill="#4e4566" text-anchor="end">Map data © OpenStreetMap contributors</text>
 </g>
 </svg>

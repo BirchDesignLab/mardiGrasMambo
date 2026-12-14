@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 import { FILES, PAGE_TODAY, STAMP, TODAYS, TODAY_MINUTES, gateWindow, reduceDay, reduceRow, seasonsFor } from "./vocabulary.mjs";
 
 // The site files scripts/build-site.mjs hands the build; the ones a tree lacks are left out.
-const SITE_FILES = ["index.html", "theme.js", "app.css", "app.mjs", "map.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"];
+const SITE_FILES = ["index.html", "address.js", "theme.js", "app.css", "app.mjs", "map.mjs", "admin.mjs", "sw.js", "manifest.webmanifest", "icon.svg", "_headers"];
 
 // Older trees count every row on the About page.
 function aboutCountsOld(rows) {
@@ -54,6 +54,7 @@ export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
   });
   const fetched = (path) => (plan.files.has(path) ? JSON.parse(plan.files.get(path)) : null);
   const config = fetched("data/edition.json");
+  const facts = fetched("facts.json");
   const buildInfo = fetched("build.json");
   const list = fetched("data/regions.json");
 
@@ -127,7 +128,11 @@ export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
       put(FILES.seasonIcs(region.id, season), ics.seasonIcs(rows, config, { stamp: STAMP }));
       put(FILES.firstTime(region.id, season), views.firstTimerView({ posted: vm.postedByCity(data, season), year: season }));
       const counts = vm.aboutCounts ? vm.aboutCounts(rows) : aboutCountsOld(rows);
-      put(FILES.about(region.id, season), views.aboutView({ config, build: buildInfo, counts, year: season, region: regionsLib.regionById(list.regions, region.id), regions: pickable, privacy: wire ? wire.privacyLine({ botCheck: Boolean(config.turnstileSiteKey) }) : undefined }));
+      put(FILES.about(region.id, season), views.aboutView({
+        config, build: buildInfo, counts, year: season, about: config.about, regionCounts: facts?.bySeason?.[season],
+        region: regionsLib.regionById(list.regions, region.id), regions: pickable,
+        privacy: wire ? wire.privacyLine({ botCheck: Boolean(config.turnstileSiteKey) }) : undefined,
+      }));
     }
 
     // The route card and window sign pages, for the newest season; the sign stands at the route's start.

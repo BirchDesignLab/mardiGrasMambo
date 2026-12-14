@@ -2,6 +2,9 @@ BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//mambo//EN
 CALSCALE:GREGORIAN
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+X-WR-TIMEZONE:America/Chicago
 BEGIN:VTIMEZONE
 TZID:America/Chicago
 BEGIN:STANDARD
@@ -24,9 +27,11 @@ UID:fx-december-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20251205T170000
 SUMMARY:Expected: Krewe of December
-DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
- ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-december
+URL:https://example.test/p/fx-december/
+DESCRIPTION:Time not published. The usual start time is shown.\nGulfport\nE
+ xpected: Worked out from this parade's usual slot. Not yet published.\nPar
+ ades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-december/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -34,9 +39,10 @@ UID:fx-date-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;VALUE=DATE:20260109
 SUMMARY:Expected: Krewe of Date
+URL:https://example.test/p/fx-date/
 DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
  ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-date
+ he day.\nPage: https://example.test/p/fx-date/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -44,10 +50,11 @@ UID:fx-nth-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20260117T130000
 SUMMARY:Krewe of Nth
+URL:https://example.test/p/fx-nth/
 DESCRIPTION:Ocean Springs\nConfirmed: Read on the organizer's or the city's
   page.\nParades get moved and rained out: check the source on the day.\nOr
  g: https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://exampl
- e.test/#/p/fx-nth
+ e.test/p/fx-nth/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -55,9 +62,11 @@ UID:fx-after-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20260124T130000
 SUMMARY:Expected: Krewe of After
-DESCRIPTION:Ocean Springs\nExpected: Worked out from this parade's usual sl
- ot. Not yet published.\nParades get moved and rained out: check the source
-  on the day.\nPage: https://example.test/#/p/fx-after
+URL:https://example.test/p/fx-after/
+DESCRIPTION:Time not published. The usual start time is shown.\nOcean Sprin
+ gs\nExpected: Worked out from this parade's usual slot. Not yet published.
+ \nParades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-after/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -65,9 +74,10 @@ UID:fx-nearest-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;VALUE=DATE:20260201
 SUMMARY:Expected: Krewe of Nearest
+URL:https://example.test/p/fx-nearest/
 DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
  ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-nearest
+ he day.\nPage: https://example.test/p/fx-nearest/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -75,10 +85,11 @@ UID:fx-retired-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20260210T120000
 SUMMARY:Krewe of Retired
+URL:https://example.test/p/fx-retired/
 DESCRIPTION:Ocean Springs\nConfirmed: Read on the organizer's or the city's
   page.\nParades get moved and rained out: check the source on the day.\nOr
  g: https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://exampl
- e.test/#/p/fx-retired
+ e.test/p/fx-retired/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -86,9 +97,11 @@ UID:fx-postponed-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20260213T100000
 SUMMARY:Expected: Krewe of Postponed
-DESCRIPTION:Ocean Springs\nExpected: Worked out from this parade's usual sl
- ot. Not yet published.\nParades get moved and rained out: check the source
-  on the day.\nPage: https://example.test/#/p/fx-postponed
+URL:https://example.test/p/fx-postponed/
+DESCRIPTION:Time not published. The usual start time is shown.\nOcean Sprin
+ gs\nExpected: Worked out from this parade's usual slot. Not yet published.
+ \nParades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-postponed/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -96,9 +109,11 @@ UID:fx-moved-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20260213T130000
 SUMMARY:Expected: Krewe of Moved
-DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
- ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-moved
+URL:https://example.test/p/fx-moved/
+DESCRIPTION:Time not published. The usual start time is shown.\nGulfport\nE
+ xpected: Worked out from this parade's usual slot. Not yet published.\nPar
+ ades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-moved/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -106,10 +121,11 @@ UID:fx-offset-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20260214T120000
 SUMMARY:Krewe of Offset
+URL:https://example.test/p/fx-offset/
 DESCRIPTION:Biloxi\nConfirmed: Read on the organizer's or the city's page.\
- nParades get moved and rained out: check the source on the day.\nOrg: http
- s://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/
- #/p/fx-offset
+ nParades get moved and rained out: check the source on the day.\nOrg:
+  https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.
+ test/p/fx-offset/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -117,9 +133,11 @@ UID:fx-follows-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20260214T143000
 SUMMARY:Expected: Krewe of Followers
-DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
-  yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/#/p/fx-follows
+URL:https://example.test/p/fx-follows/
+DESCRIPTION:Time not published. The usual start time is shown.\nBiloxi\nExp
+ ected: Worked out from this parade's usual slot. Not yet published.\nParad
+ es get moved and rained out: check the source on the day.\nPage: https://e
+ xample.test/p/fx-follows/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -127,9 +145,11 @@ UID:fx-two-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20260214T180000
 SUMMARY:Expected: Krewe of Two Runs
-DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
-  yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/#/p/fx-two
+URL:https://example.test/p/fx-two/
+DESCRIPTION:Time not published. The usual start time is shown.\nBiloxi\nExp
+ ected: Worked out from this parade's usual slot. Not yet published.\nParad
+ es get moved and rained out: check the source on the day.\nPage: https://e
+ xample.test/p/fx-two/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -137,9 +157,11 @@ UID:fx-not-held-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20260215T150000
 SUMMARY:Expected: Krewe of Not Held
-DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
- ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-not-held
+URL:https://example.test/p/fx-not-held/
+DESCRIPTION:Time not published. The usual start time is shown.\nGulfport\nE
+ xpected: Worked out from this parade's usual slot. Not yet published.\nPar
+ ades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-not-held/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -147,9 +169,11 @@ UID:fx-cancelled-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20260217T110000
 SUMMARY:Expected: Krewe of Cancelled
-DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
-  yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/#/p/fx-cancelled
+URL:https://example.test/p/fx-cancelled/
+DESCRIPTION:Time not published. The usual start time is shown.\nBiloxi\nExp
+ ected: Worked out from this parade's usual slot. Not yet published.\nParad
+ es get moved and rained out: check the source on the day.\nPage: https://e
+ xample.test/p/fx-cancelled/
 LOCATION:Biloxi
 END:VEVENT
 END:VCALENDAR

@@ -26,9 +26,9 @@ test("share links, calendar file, route card text and sign code use the real ori
     status: "confirmed", statusLabel: "Confirmed", statusMeaning: "Read on the organizer's page.",
     sourceLinks: [], checkedText: "Mon, Jan 4, 2027", season: "2027", index: 0, dateText: "Sat, Feb 6, 2027", timeText: "6:30 pm", timeIsUsual: false, tags: [], followedBy: [] };
   const ics = paradeIcs(row, site, { stamp: "2027-01-05T12:30:45Z" }).replace(/\r\n /g, "");
-  assert.ok(ics.includes(`${ORIGIN}/#/p/os-night`));
+  assert.ok(ics.includes(`${ORIGIN}/p/os-night/`));
   const snippet = cardSnippet(site, row);
-  assert.ok(snippet.includes(`href="${ORIGIN}/#/p/os-night"`));
+  assert.ok(snippet.includes(`href="${ORIGIN}/p/os-night/"`));
   assert.ok(snippet.includes(`src="${ORIGIN}/card/os-night.svg"`));
   const sign = signView({ row, config: site, spot: { lat: 30.36, lon: -88.55 }, door: "Near the start." });
   assert.match(sign, /<div class="sign-code"><svg/);

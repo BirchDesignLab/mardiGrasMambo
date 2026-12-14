@@ -3,7 +3,7 @@
 import { alongRoute } from "./lib/along.mjs";
 import { isNoFix, isSlow } from "./lib/location-help.mjs";
 import { showLocationHelp } from "./location-help.mjs";
-import { seenHash } from "./lib/links.mjs";
+import { seenUrl } from "./lib/links.mjs";
 import { acceptLink, keepSighting, freshSightings } from "./lib/sightings.mjs";
 import { sightingText, sightingLabel, markerText, smsText, readingLines, LIVE_WORDS, CROWD_WORDS } from "./lib/live-words.mjs";
 import { fetchLive } from "./lib/live-fetch.mjs";
@@ -286,7 +286,7 @@ async function sendSighting(row, kind) {
   const feature = state.routes[row.routeGroup];
   const mine = feature ? readSightings(row.id).find((s) => s.kind === kind && s.from === "you") : null;
   if (!mine) return;
-  const link = new URL(seenHash(row.id, kind, mine.miles, Math.floor(mine.at / 60000)), location.href).href;
+  const link = new URL(seenUrl(state.config, row.id, kind, mine.miles, Math.floor(mine.at / 60000)), location.href).href;
   const text = smsText(mine, routeOf(feature), link, state.config.timeZone);
   if (navigator.share) {
     try { await navigator.share({ title: row.name, text }); } catch { /* the person closed the sheet */ }

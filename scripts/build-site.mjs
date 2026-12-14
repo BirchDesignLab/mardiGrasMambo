@@ -12,7 +12,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { planBuild, resolveCommit, writeBuild } from "../lib/build-site.mjs";
+import { previewJobs } from "../lib/previews.mjs";
+import { drawPreviews } from "./draw-previews.mjs";
+import { planBuild, publicInputs, resolveCommit, writeBuild } from "../lib/build-site.mjs";
 import { readBuildInputs } from "../lib/build-inputs.mjs";
 import { regionOfGroups, routesOffMap } from "../lib/map-coverage.mjs";
 import { MAP_ZOOMS, cutFile, cutPacks, missingPacks, packPlan, packsOffRoute, pmtilesHeader } from "../lib/map-cut.mjs";
@@ -129,10 +131,20 @@ else {
   if (bad.length > 0) process.exit(1);
   mapChecked = `map checks passed: every route inside its map source, ${Object.keys(mapPacks).length} cuts hold their route at zoom ${MAP_ZOOMS.min} to ${MAP_ZOOMS.max}, every series with a drawn route has its pack`;
 }
-const plan = planBuild({ ...inputs, mapPacks, builtIso: new Date().toISOString(), commit });
+const jobs = previewJobs(publicInputs(inputs));
+const previewFiles = await drawPreviews(jobs, {
+  mode: process.env.MAMBO_PREVIEWS || "auto",
+  cssFile: join(root, "site", "app.css"),
+  fontDir: join(root, "site", "fonts"),
+});
+const plan = planBuild({ ...inputs, previewFiles, mapPacks, builtIso: new Date().toISOString(), commit });
 writeBuild(plan, join(root, "dist"));
 const bytes = [...plan.files.values()].reduce((n, t) => n + Buffer.byteLength(t), 0);
 console.log(`dist/: ${plan.files.size} files, ${(bytes / 1048576).toFixed(1)} MB, version ${plan.version}`);
+// The renderer can mark cache hits on jobs without adding metadata to the file map.
+const ready = jobs.filter(({ path }) => Object.hasOwn(previewFiles, path));
+const cached = ready.filter((job) => job.cached).length;
+console.log(`previews: ${ready.length - cached} drawn, ${cached} cached, ${jobs.length - ready.length} missing`);
 if (mapNote) console.log(mapNote);
 else if (unsourced.length) console.log(`no map source for ${unsourced.join(", ")}: built without their map packs (fetch it: node scripts/fetch-map.mjs)`);
 const packNames = Object.keys(mapPacks);

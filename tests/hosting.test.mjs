@@ -10,15 +10,15 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8").re
 const site = JSON.parse(read("data/edition.json"));
 const IMPORTMAP = `{"imports":{"fflate":"./map/no-fflate.mjs"}}`;
 
-function build(config = site, headers = read("site/_headers"), flags = {}) {
+function build(config = site, preview) {
   const libFiles = Object.fromEntries(BROWSER_LIBS.map((n) => [n, `export const x = "${n}";\n`]));
   return planBuild({
     siteFiles: {
       "index.html": `<!doctype html><title>{{name}}</title><p>{{tagline}}</p><script type="importmap">${IMPORTMAP}</script><script type="module" src="app.mjs"></script>`,
       "app.css": "", "app.mjs": "", "sw.js": "const VERSION = /*VERSION*/;\nconst PRECACHE = /*PRECACHE*/;\nconst EXTRA = /*EXTRA*/;\n",
-      "manifest.webmanifest": "{}", "icon.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"/>", "_headers": headers,
+      "manifest.webmanifest": "{}", "icon.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"/>", "_headers": read("site/_headers"),
     },
-    libFiles, model: { regions: {}, events: [], notices: [], sources: {}, organisers: {} }, routeFeatures: {}, edition: config, builtIso: "2026-11-30T00:00:00.000Z", flags,
+    libFiles, model: { regions: {}, events: [], notices: [], sources: {}, organisers: {} }, routeFeatures: {}, edition: config, builtIso: "2026-11-30T00:00:00.000Z", preview,
   });
 }
 const csp = (config) => build(config).files.get("_headers").match(/Content-Security-Policy: (.*)/)[1];
@@ -78,7 +78,7 @@ test("security and cache headers", () => {
 });
 
 test("each path is named once, and the policy is set under one rule only", () => {
-  const text = read("site/_headers");
+  const text = build().files.get("_headers");
   const rules = text.split("\n").filter((l) => l.startsWith("/"));
   assert.equal(new Set(rules).size, rules.length);
   assert.equal([...text.matchAll(/Content-Security-Policy/g)].length, 1);
@@ -148,5 +148,34 @@ test("every page module at the root is asked for fresh, so a phone never runs a 
   const headers = read("site/_headers");
   for (const name of ["app.mjs", "map.mjs", "offline.mjs", "live.mjs", "location-help.mjs", "report.mjs", "status.mjs"]) {
     assert.match(headers, new RegExp(`^/${name.replace(".", "\\.")}\\r?\\n  Cache-Control: no-cache`, "m"), name);
+  }
+});
+
+test("the policy permits the root base on the page's own origin only", () => {
+  assert.equal(directive(csp(site), "base-uri"), "base-uri 'self'");
+});
+
+test("public pages and feeds have one cache rule each and only previews carry noindex", () => {
+  const paths = {
+    "/p/x/": 300, "/coast/": 300, "/nola/": 300, "/mobile/": 300,
+    "/og/p/x.png": 3600, "/feed/v1/regions.json": 900, "/sitemap.xml": 3600, "/robots.txt": 3600,
+  };
+  for (const preview of [undefined, { pr: 1 }]) {
+    const text = build(site, preview).files.get("_headers");
+    const rules = [...text.matchAll(/^(\/\S*)\n((?:  .*\n?)+)/gm)];
+    assert.equal((text.match(/X-Robots-Tag/g) ?? []).length, preview ? 1 : 0);
+    if (preview) assert.match(rules.find(([, rule]) => rule === "/*")[2], /^  X-Robots-Tag: noindex$/m);
+    for (const [path, seconds] of Object.entries(paths)) {
+      const headers = new Map();
+      for (const [, rule, lines] of rules) {
+        if (rule.endsWith("*") ? !path.startsWith(rule.slice(0, -1)) : path !== rule) continue;
+        for (const [, name, value] of lines.matchAll(/^  ([^:]+): (.*)$/gm)) {
+          assert.ok(!headers.has(name), `${path} repeats ${name}`);
+          headers.set(name, value);
+        }
+      }
+      assert.equal(headers.get("Cache-Control"), `public, max-age=${seconds}`, path);
+      assert.equal(headers.get("Access-Control-Allow-Origin"), path.startsWith("/feed/") ? "*" : undefined, path);
+    }
   }
 });

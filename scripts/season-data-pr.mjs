@@ -51,7 +51,7 @@ import { flat, readModel, writeModel } from "../lib/data-files.mjs";
 import { currentSeason } from "../lib/occurrences.mjs";
 import { appendLedger, ledgerText } from "../lib/runs-edit.mjs";
 import { RULES_FILE, rulesStale, rulesText as rulesFor, writeRules } from "../lib/rules-file.mjs";
-import { keepSeasonsFrom, dataChanges, confirmedCount, newParadeCandidates, prBody, shouldOpen, MONTHLY_REFRESH } from "../lib/season-pr.mjs";
+import { refreshFacts, keepSeasonsFrom, dataChanges, confirmedCount, newParadeCandidates, prBody, shouldOpen, MONTHLY_REFRESH } from "../lib/season-pr.mjs";
 import { echoEnded, echoSources, echoTimes, markEchoes } from "../lib/echo.mjs";
 import { findHealthIssue, healthOf, healthMarkdown, healthSnapshot, isHealthSnapshot, keepHealthIssue, loud, writeHealthSnapshot } from "../lib/source-health.mjs";
 
@@ -241,7 +241,14 @@ if (open) {
     await keepHealth();
     fail(`Not written: ${refused.message}`);
   }
-  if (!dryRun) write(root);
+  if (!dryRun) {
+    write(root);
+    // The README's and how-it-works' numbers, after the data they come from is written.
+    await refreshFacts({
+      changed: changed.length > 0, keepHealth,
+      run: (script, ...rest) => spawnSync(process.execPath, [join(root, script), ...rest], { cwd: root, stdio: "inherit" }).status,
+    }).catch((error) => fail(`Data written, public numbers not refreshed: ${error.message}`));
+  }
 }
 
 // Seeding is off, so towns cannot change here; drive times are still flagged if they ever do.

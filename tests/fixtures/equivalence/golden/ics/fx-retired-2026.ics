@@ -24,10 +24,11 @@ UID:fx-retired-2026@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20260210T120000
 SUMMARY:Krewe of Retired
+URL:https://example.test/p/fx-retired/
 DESCRIPTION:Ocean Springs\nConfirmed: Read on the organizer's or the city's
   page.\nParades get moved and rained out: check the source on the day.\nOr
  g: https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://exampl
- e.test/#/p/fx-retired
+ e.test/p/fx-retired/
 LOCATION:Ocean Springs
 END:VEVENT
 END:VCALENDAR

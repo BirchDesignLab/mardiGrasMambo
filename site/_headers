@@ -61,3 +61,21 @@
   Cache-Control: no-cache
 /vendor/*
   Cache-Control: no-cache
+
+/p/*
+  Cache-Control: public, max-age=300
+/coast/*
+  Cache-Control: public, max-age=300
+/nola/*
+  Cache-Control: public, max-age=300
+/mobile/*
+  Cache-Control: public, max-age=300
+/og/*
+  Cache-Control: public, max-age=3600
+/feed/*
+  Cache-Control: public, max-age=900
+  Access-Control-Allow-Origin: *
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+/robots.txt
+  Cache-Control: public, max-age=3600

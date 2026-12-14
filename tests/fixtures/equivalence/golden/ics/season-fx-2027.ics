@@ -2,6 +2,9 @@ BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//mambo//EN
 CALSCALE:GREGORIAN
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+X-WR-TIMEZONE:America/Chicago
 BEGIN:VTIMEZONE
 TZID:America/Chicago
 BEGIN:STANDARD
@@ -24,10 +27,11 @@ UID:fx-december-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20261205T170000
 SUMMARY:Krewe of December
+URL:https://example.test/p/fx-december/
 DESCRIPTION:Gulfport\nConfirmed: Read on the organizer's or the city's page
- .\nParades get moved and rained out: check the source on the day.\nOrg: ht
- tps://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.tes
- t/#/p/fx-december
+ .\nParades get moved and rained out: check the source on the day.\nOrg:
+  https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.
+ test/p/fx-december/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -35,10 +39,11 @@ UID:fx-date-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;VALUE=DATE:20270109
 SUMMARY:Krewe of Date
+URL:https://example.test/p/fx-date/
 DESCRIPTION:Gulfport\nConfirmed: Read on the organizer's or the city's page
- .\nParades get moved and rained out: check the source on the day.\nOrg: ht
- tps://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.tes
- t/#/p/fx-date
+ .\nParades get moved and rained out: check the source on the day.\nOrg:
+  https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.
+ test/p/fx-date/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -46,9 +51,11 @@ UID:fx-nth-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270116T130000
 SUMMARY:Expected: Krewe of Nth
-DESCRIPTION:Ocean Springs\nExpected: Worked out from this parade's usual sl
- ot. Not yet published.\nParades get moved and rained out: check the source
-  on the day.\nPage: https://example.test/#/p/fx-nth
+URL:https://example.test/p/fx-nth/
+DESCRIPTION:Time not published. The usual start time is shown.\nOcean Sprin
+ gs\nExpected: Worked out from this parade's usual slot. Not yet published.
+ \nParades get moved and rained out: check the source on the day.\nPage:
+  https://example.test/p/fx-nth/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -56,10 +63,11 @@ UID:fx-after-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:Expected: Krewe of After
+URL:https://example.test/p/fx-after/
 DESCRIPTION:Ocean Springs\nExpected: A news or tourism source gives this da
  te. Not yet confirmed on the organizer's or the city's page.\nParades get 
  moved and rained out: check the source on the day.\nOrg: https://example.o
- rg/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/#/p/fx-after
+ rg/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/p/fx-after/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -67,9 +75,10 @@ UID:fx-nearest-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;VALUE=DATE:20270131
 SUMMARY:Expected: Krewe of Nearest
+URL:https://example.test/p/fx-nearest/
 DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
  ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-nearest
+ he day.\nPage: https://example.test/p/fx-nearest/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -78,10 +87,11 @@ DTSTAMP:20261210T120000Z
 DTSTART;VALUE=DATE:20270205
 SUMMARY:Postponed: Krewe of Postponed
 STATUS:CANCELLED
+URL:https://example.test/p/fx-postponed/
 DESCRIPTION:New date not published yet.\nOcean Springs\nConfirmed: Read on 
  the organizer's or the city's page.\nParades get moved and rained out: che
  ck the source on the day.\nOrg: https://example.org/\nChecked: Wed\, Dec 9
- \, 2026\nPage: https://example.test/#/p/fx-postponed
+ \, 2026\nPage: https://example.test/p/fx-postponed/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -89,10 +99,11 @@ UID:fx-offset-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270206T120000
 SUMMARY:Krewe of Offset
+URL:https://example.test/p/fx-offset/
 DESCRIPTION:Biloxi\nConfirmed: Read on the organizer's or the city's page.\
- nParades get moved and rained out: check the source on the day.\nOrg: http
- s://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/
- #/p/fx-offset
+ nParades get moved and rained out: check the source on the day.\nOrg:
+  https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.
+ test/p/fx-offset/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -100,10 +111,11 @@ UID:fx-follows-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270206T143000
 SUMMARY:Krewe of Followers
+URL:https://example.test/p/fx-follows/
 DESCRIPTION:Biloxi\nConfirmed: Read on the organizer's or the city's page.\
- nParades get moved and rained out: check the source on the day.\nOrg: http
- s://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/
- #/p/fx-follows
+ nParades get moved and rained out: check the source on the day.\nOrg:
+  https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.
+ test/p/fx-follows/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -111,10 +123,11 @@ UID:fx-two-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270206T180000
 SUMMARY:Krewe of Two Runs
+URL:https://example.test/p/fx-two/
 DESCRIPTION:Biloxi\nConfirmed: Read on the organizer's or the city's page.\
- nParades get moved and rained out: check the source on the day.\nOrg: http
- s://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/
- #/p/fx-two
+ nParades get moved and rained out: check the source on the day.\nOrg:
+  https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.
+ test/p/fx-two/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -122,10 +135,12 @@ UID:fx-moved-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270207T130000
 SUMMARY:Krewe of Moved
-DESCRIPTION:Moved from Fri\, Feb 5\, 2027.\nGulfport\nConfirmed: Read on th
- e organizer's or the city's page.\nParades get moved and rained out: check
-  the source on the day.\nOrg: https://example.org/\nChecked: Wed\, Dec 9\,
-  2026\nPage: https://example.test/#/p/fx-moved
+URL:https://example.test/p/fx-moved/
+DESCRIPTION:Moved from Fri\, Feb 5\, 2027. See Org (checked Wed\, Dec 9\, 2
+ 026).\nGulfport\nConfirmed: Read on the organizer's or the city's page.\nP
+ arades get moved and rained out: check the source on the day.\nOrg:
+  https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.
+ test/p/fx-moved/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -134,10 +149,11 @@ DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270209T110000
 SUMMARY:Cancelled: Krewe of Cancelled
 STATUS:CANCELLED
+URL:https://example.test/p/fx-cancelled/
 DESCRIPTION:Cancelled.\nBiloxi\nConfirmed: Read on the organizer's or the c
  ity's page.\nParades get moved and rained out: check the source on the day
  .\nOrg: https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://e
- xample.test/#/p/fx-cancelled
+ xample.test/p/fx-cancelled/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -145,10 +161,11 @@ UID:fx-two-2027-2@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270213T120000
 SUMMARY:Krewe of Two Runs
+URL:https://example.test/p/fx-two/
 DESCRIPTION:Biloxi\nConfirmed: Read on the organizer's or the city's page.\
- nParades get moved and rained out: check the source on the day.\nOrg: http
- s://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.test/
- #/p/fx-two
+ nParades get moved and rained out: check the source on the day.\nOrg:
+  https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.
+ test/p/fx-two/
 LOCATION:Biloxi
 END:VEVENT
 END:VCALENDAR

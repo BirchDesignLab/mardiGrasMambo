@@ -65,7 +65,7 @@ The December date pass and the January notices. `docs/season-checklist.md` gives
 | `cache-manifest.mjs` | Lists `.cache/` (path, bytes, SHA-256, where each file came from) as JSON; `--out <file>` writes it, `--dir` names another cache. Keep it with the backup of the files only this machine holds. |
 | `fetch-fonts.mjs` | Refreshes the two web fonts and their licence texts in `site/fonts/` (committed). Uses the network. See `site/fonts/README.md`. |
 | `readme-shots.mjs` | Retakes the pictures in the root README from the built site, in headless Chrome, into `.github/readme/`. |
-| `build-social-preview.mjs` | Draws the repository's social preview into `.github/readme/social-preview.png` (and `.svg`). Upload the PNG by hand: Settings, General, Social preview. |
+| `build-social-preview.mjs` | Draws the repository's social preview into `.github/readme/social-preview.png`. Upload the PNG by hand: Settings, General, Social preview. |
 
 ## CI
 

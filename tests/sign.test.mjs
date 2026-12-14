@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { qrMatrix, qrSvg } from "../lib/qr.mjs";
 import { doorText } from "../lib/along.mjs";
-import { parseHash, signHash } from "../lib/links.mjs";
+import { parseHash, signHash, spotUrl } from "../lib/links.mjs";
 import { signView, paradeView, pageTitle } from "../lib/views.mjs";
 
 const EM = String.fromCharCode(0x2014);
@@ -69,6 +69,8 @@ test("signView: date with label and source, the door, no guessed time, a code on
   assert.ok(!before.includes(EM));
   const after = signView({ row, config: { name: "Parade Day", origin: "https://example.org" }, spot, door });
   assert.match(after, /<div class="sign-code"><svg/);
+  assert.match(after, /<p>example\.org\/p\/jcca<\/p>/);
+  assert.equal(after.includes(qrSvg(spotUrl({ origin: "https://example.org" }, row.id, spot.lat, spot.lon), { size: 180, label: "Code that opens Parade Day at this spot" })), true, "the code encodes the spot address");
   assert.match(after, /aria-label="Code that opens Parade Day at this spot"/);
   assert.equal(pageTitle({ view: "sign" }, row, { name: "Parade Day" }), "Window sign: JCCA parade | Parade Day");
 });

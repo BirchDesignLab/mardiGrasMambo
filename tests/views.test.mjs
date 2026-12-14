@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { screenFor } from "../lib/regions.mjs";
 import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
   esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, previewNote, previewNoteSafe, readyStripView, savedView, regionsView,
@@ -926,4 +927,23 @@ test("watch line: a row with two notes shows the one that mentions a cancellatio
   assert.ok(!l.includes("changed on Jan 27"));
   const h = textOf(paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null }));
   assert.ok(h.includes(CANCEL) && h.includes("Its source page changed on Jan 27. Check it before you go."));
+});
+
+test("pageTitle: the list, About and the region picker each have their own title", () => {
+  const region = { title: "Every parade on the Coast" };
+  assert.equal(pageTitle({ view: "list" }, null, config, region), "Every parade on the Coast | Mardi Gras Mambo");
+  assert.equal(pageTitle({ view: "list" }, null, config), "Mardi Gras Mambo");
+  assert.equal(pageTitle({ view: "about" }, null, config), "About | Mardi Gras Mambo");
+  assert.equal(pageTitle({ view: "regions" }, null, config), "Pick a place | Mardi Gras Mambo");
+});
+
+test("the region picker branch titles the tab 'Pick a place' whatever route led to it", () => {
+  for (const view of ["list", "about", "parade", "regions"]) {
+    assert.equal(pageTitle(screenFor(view, null), null, config), "Pick a place | Mardi Gras Mambo");
+  }
+  assert.deepEqual(screenFor("list", "r"), { view: "list", region: "r" });
+  for (const view of ["bingo", "parked", "saved"]) {
+    assert.deepEqual(screenFor(view, null), { view, region: null });
+    assert.deepEqual(screenFor(view, "r"), { view, region: null });
+  }
 });
