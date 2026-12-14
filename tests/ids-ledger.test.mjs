@@ -14,7 +14,7 @@ const appeared = "2026-11-23";
 const old = { kind: "series", id: "old", appeared };
 const problem = "series old (in the ledger since 2026-11-23) was removed or rewritten";
 
-test("every ledger series needs a page, including former and retired ids", () => {
+test("without visibility information every ledger series needs a page", () => {
   const files = new Map([["index.html", ""], ["p/p1/index.html", ""]]);
   const ids = model().ids.concat({ ...old, resolves: "p1" }, { ...old, id: "retired" });
   const check = () => checkDist({ files, config: edition(), ids }).map((p) => p.problem);
@@ -23,6 +23,31 @@ test("every ledger series needs a page, including former and retired ids", () =>
   files.set("p/retired/index.html", "");
   assert.deepEqual(check(), []);
 });
+
+for (const enabled of [false, true]) {
+  test(`ledger pages follow the built events flag (${enabled}) for current, former and retired series`, () => {
+    const m = model({
+      edition: edition({ kinds: ["parade", "talk"] }),
+      events: [
+        series({ was: ["old"] }),
+        series({ id: "retired", retired: { since: "2028", note: "Ended.", sources: ["org"], checked: appeared } }),
+        series({ id: "talk", kind: "talk", was: ["earlier"] }),
+        series({ id: "civil", calendar: "civil" }),
+      ],
+    });
+    addId(m, old);
+    addId(m, { ...old, id: "first", resolves: "p1" });
+    addId(m, { ...old, id: "earlier" });
+    addId(m, { ...old, id: "older", resolves: "talk" });
+    const files = new Map([["index.html", ""], ["build.json", JSON.stringify({ flags: { events: enabled } })]]);
+    const check = () => checkDist({ files, config: m.edition, ids: m.ids, events: flat(m).events }).map((p) => p.problem);
+    const required = ["first", "old", "p1", "retired"];
+    if (enabled) required.push("civil", "earlier", "older", "talk");
+    assert.deepEqual(check(), required.sort().map((id) => `series ${id} has no page at /p/${id}/`));
+    for (const id of required) files.set(`p/${id}/index.html`, "");
+    assert.deepEqual(check(), []);
+  });
+}
 
 function build() {
   const m = model({ events: [series({ was: ["old"] }), series({ id: "hidden", calendar: "civil", was: ["earlier"] })] });
