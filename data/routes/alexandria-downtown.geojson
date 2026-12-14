@@ -1,0 +1,102 @@
+{
+  "type": "Feature",
+  "properties": {
+    "group": "alexandria-downtown",
+    "town": "Alexandria",
+    "year": 2027,
+    "review": "unreviewed",
+    "directionKnown": true,
+    "lengthMiles": 0.5,
+    "legs": [
+      {
+        "along": "5th Street",
+        "to": "Jackson Street",
+        "lengthMiles": 0.1
+      },
+      {
+        "along": "Jackson Street",
+        "to": "3rd Street",
+        "lengthMiles": 0.1
+      },
+      {
+        "along": "3rd Street",
+        "to": "Saint James Street",
+        "lengthMiles": 0.3
+      }
+    ],
+    "defHash": "3d021ca1cdc93ddc",
+    "attribution": "© OpenStreetMap contributors",
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Alexander Fulton Park",
+          "at": [
+            -92.44414,
+            31.31155
+          ],
+          "metres": 5,
+          "leg": 2
+        }
+      ]
+    }
+  },
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        -92.4459037,
+        31.3103194
+      ],
+      [
+        -92.4465124,
+        31.3108316
+      ],
+      [
+        -92.4467208,
+        31.3110069
+      ],
+      [
+        -92.4469092,
+        31.3111654
+      ],
+      [
+        -92.4471255,
+        31.3113474
+      ],
+      [
+        -92.4465636,
+        31.3118541
+      ],
+      [
+        -92.4459917,
+        31.3123812
+      ],
+      [
+        -92.4453615,
+        31.3118619
+      ],
+      [
+        -92.4447465,
+        31.3113552
+      ],
+      [
+        -92.444141,
+        31.3108562
+      ],
+      [
+        -92.4435259,
+        31.3103493
+      ],
+      [
+        -92.4429157,
+        31.3098465
+      ],
+      [
+        -92.4423194,
+        31.3093552
+      ]
+    ]
+  }
+}
