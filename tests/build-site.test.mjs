@@ -78,7 +78,7 @@ test("build.json lists every cached file in exactly one pack, with its hash and 
   for (const path of files.keys()) assert.equal(listed.has(path), packOf(path) !== UNCACHED, path);
   assert.ok(!listed.has("build.json") && !listed.has("sw.js") && !listed.has("card/p1.svg"));
   assert.equal(listed.get("data/regions.json"), "core");
-  assert.equal(listed.get("one/index.html"), "core");
+  assert.ok(!listed.has("one/index.html"));
   assert.equal(listed.get("data/r/r1/events.json"), "region:r1");
 });
 
@@ -257,6 +257,23 @@ test("MAMBO_FLAGS is the default when --flags is absent", () => {
   assert.match(r.stderr, /nope/);
 });
 
+test("the root base precedes every resource and the head slot is filled", () => {
+  const i = input();
+  i.siteFiles["index.html"] = read("site/index.html");
+  assert.match(i.siteFiles["index.html"], /<\/title>\s*{{head}}/);
+  const html = planBuild(i).files.get("index.html");
+  assert.match(html, /<head>\s*<meta charset="utf-8">\s*<base href="\/">/);
+  assert.equal(html.search(/\b(?:src|href)=/), html.indexOf('href="/"'));
+  assert.ok(!html.includes("{{"));
+});
+
+test("no public writer may replace an app file", () => {
+  const bad = { "app.mjs": "replacement" };
+  for (const options of [{ pageFiles: () => bad }, { feedFiles: () => bad }, { previewFiles: bad }, { previewFiles: { "og/../app.mjs": "" } }]) {
+    assert.throws(() => planBuild(input(options)), /app\.mjs/);
+  }
+});
+
 test("placeholders filled and escaped", () => {
   const cfg = { name: 'A <b> "q"', tagline: "T & U", origin: null, corrections: null, storagePrefix: "mambo-", timeZone: "America/Chicago" };
   const html = planBuild(input({ edition: cfg })).files.get("index.html");
@@ -397,7 +414,7 @@ test("a build from the real repo files succeeds", () => {
   assert.match(html, /data-action="theme" aria-pressed="false"/);
   assert.match(html, /href="#\/today" class="tab-today"/);
   for (const [path, text] of files) assert.ok(!text.includes(EM), `em dash in ${path}`);
-  for (const r of [...html.matchAll(/\b(?:href|src)="([^"]*)"/g)].map((m) => m[1])
+  for (const r of [...html.replace('<base href="/">', "").matchAll(/\b(?:href|src)="([^"]*)"/g)].map((m) => m[1])
     .filter((r) => !r.startsWith("#") && !/^[a-z]+:/.test(r))) assert.ok(files.has(r), r);
 });
 
@@ -405,12 +422,12 @@ test("no output text holds an em dash", () => {
   for (const [path, text] of planBuild(input()).files) assert.ok(!text.includes(EM), path);
 });
 
-test("the core pack holds every file but the worker, the build record, the route cards and a region's own", () => {
+test("the core pack leaves out the worker, build record, route cards and region files", () => {
   const { files } = planBuild(input());
   const core = packsOfBuild(files).core.files.map((f) => f[0]);
   assert.ok(!core.includes("sw.js") && !core.includes("build.json"));
   assert.ok(core.includes("index.html"));
-  for (const p of files.keys()) if (p !== "sw.js" && p !== "build.json" && !p.startsWith("card/") && !p.startsWith("data/r/")) assert.ok(core.includes(p), p);
+  for (const p of files.keys()) if (!["sw.js", "build.json", "one/index.html"].includes(p) && !p.startsWith("card/") && !p.startsWith("data/r/")) assert.ok(core.includes(p), p);
 });
 
 test("version changes when sw.js, the manifest or the icon changes", () => {

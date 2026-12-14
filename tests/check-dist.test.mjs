@@ -206,3 +206,32 @@ test("the units check reads a large text file in linear time and still reports t
   assert.equal(r[0].where, "big.html:42000");
   assert.ok(Date.now() - started < 3000, "no quadratic scan");
 });
+
+test("feed geometry, sitemap and redirects are checked as text", () => {
+  for (const path of ["feed/v1/r/routes.geojson", "sitemap.xml", "_redirects"]) assert.ok(isTextFile(path), path);
+});
+
+test("the distribution check includes feed problems from the built files", () => {
+  const issue = { where: "feed/v1/regions.json", problem: "missing region" };
+  const files = new Map([["index.html", goodIndex], [issue.where, "[]"]]);
+  assert.deepEqual(checkDist({ files, config: goodConfig, checkFeed: (built) => {
+    assert.equal(built, files);
+    return [issue];
+  } }), [issue]);
+});
+
+test("only a required preview check reports missing og:image files on any page", () => {
+  const pages = {
+    "index.html": '<meta property="og:image" content="https://example.test/og/site.png">',
+    "p/x/index.html": "<meta content='/og/p/x.png?v=1' property='og:image'>",
+  };
+  assert.deepEqual(mk(pages), []);
+  const required = { requirePreviews: true };
+  const found = mk(pages, required);
+  assert.equal(found.length, 2);
+  assert.match(found[0].where, /^index\.html/);
+  assert.match(found[0].problem, /og\/site\.png/);
+  assert.match(found[1].where, /^p\/x\/index\.html/);
+  assert.match(found[1].problem, /og\/p\/x\.png/);
+  assert.deepEqual(mk({ ...pages, "og/site.png": Buffer.from([1]), "og/p/x.png": Buffer.from([2]) }, required), []);
+});

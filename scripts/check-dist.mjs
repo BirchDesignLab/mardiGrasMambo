@@ -3,7 +3,8 @@
 // an index.html. The word list is one regular expression per line (lines starting
 // with # are skipped) and lives outside this repo; pass its path.
 //
-// Usage: node scripts/check-dist.mjs <word list file> [--allow-unset-origin]
+// Usage: node scripts/check-dist.mjs <word list file> [--allow-unset-origin] [--previews]
+// --previews: require every og:image file named by a built page.
 // --allow-unset-origin: do not fail on an unset origin, so this can run before the address is chosen.
 // Exits 1 when anything is found.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -13,10 +14,11 @@ import { execFileSync } from "node:child_process";
 import { checkDist, docsProblems, isTextFile } from "../lib/check-dist.mjs";
 
 const args = process.argv.slice(2);
+const requirePreviews = args.includes("--previews");
 const allowUnsetOrigin = args.includes("--allow-unset-origin");
 const [listFile] = args.filter((a) => !a.startsWith("--"));
 if (!listFile) {
-  console.error("usage: node scripts/check-dist.mjs <word list file> [--allow-unset-origin]");
+  console.error("usage: node scripts/check-dist.mjs <word list file> [--allow-unset-origin] [--previews]");
   process.exit(1);
 }
 
@@ -34,8 +36,10 @@ const patterns = readFileSync(listFile, "utf8")
 const files = new Map();
 for (const f of readdirSync(dist, { recursive: true })) {
   const rel = String(f).replaceAll("\\", "/");
-  if (!isTextFile(rel) || !statSync(join(dist, rel)).isFile()) continue;
-  files.set(rel, readFileSync(join(dist, rel), "utf8"));
+  const text = isTextFile(rel);
+  if ((!text && !requirePreviews) || !statSync(join(dist, rel)).isFile()) continue;
+  // A preview check needs binary paths only, even for large map packs.
+  files.set(rel, text ? readFileSync(join(dist, rel), "utf8") : null);
 }
 
 const editionPath = join(dist, "data", "edition.json");
@@ -45,7 +49,7 @@ if (!existsSync(editionPath)) {
 }
 const config = JSON.parse(readFileSync(editionPath, "utf8"));
 
-const problems = checkDist({ files, patterns, config, allowUnsetOrigin });
+const problems = checkDist({ files, patterns, config, allowUnsetOrigin, requirePreviews });
 // The hand-written docs (tracked .md files) get the spelling rule too.
 const docs = execFileSync("git", ["ls-files", "*.md"], { encoding: "utf8", cwd: join(dist, "..") }).split("\n").filter(Boolean);
 for (const rel of docs) problems.push(...docsProblems(rel, readFileSync(join(dist, "..", rel), "utf8").replaceAll("\r\n", "\n")));

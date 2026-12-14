@@ -473,7 +473,7 @@ test("sw 12: fetch answers from this version's cache, checks network bytes, cach
   assert.equal(JSON.parse(await sw.get("build.json", { cache: "no-store" })).version, a.version);
   assert.equal(await sw.get("some/page", { mode: "navigate" }), bodyOf(a, "index.html"));
   assert.equal(await sw.get("", { mode: "navigate" }), bodyOf(a, "index.html"));
-  assert.equal(await sw.get("one/", { mode: "navigate" }), bodyOf(a, "one/index.html"));
+  assert.equal(await sw.get("one/", { mode: "navigate" }), bodyOf(a, "index.html"));
   assert.equal(await sw.get(g2), null);
 });
 
