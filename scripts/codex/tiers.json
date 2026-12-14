@@ -1,9 +1,9 @@
 {
-  "note": "One place to change Codex models. gpt-6.3-astra works on a ChatGPT account (CLI 0.177.4); 6.3 sol, luna and terra did not as of 12-14-26.",
+  "note": "One place to change Codex models. gpt-6.3-astra works on a ChatGPT account (CLI 0.177.4) and has raised limits the week of 12-14-26, so it is used everywhere but lookup; 6.3 sol, luna and terra were rejected.",
   "default": "build",
   "tiers": {
     "lookup": { "model": "gpt-6-luna",    "effort": "low",    "sandbox": "read-only",       "use": "reading, extraction, file search, short summaries" },
-    "build":  { "model": "gpt-6.2-sol",   "effort": "medium", "sandbox": "workspace-write", "use": "lane implementation, scripts, docs, minors" },
+    "build":  { "model": "gpt-6.3-astra", "effort": "medium", "sandbox": "workspace-write", "use": "lane implementation, scripts, docs, minors" },
     "review": { "model": "gpt-6.3-astra", "effort": "high",   "sandbox": "read-only",       "use": "branch review, second opinion" },
     "deep":   { "model": "gpt-6.3-astra", "effort": "xhigh",  "sandbox": "workspace-write", "use": "hard design or debugging; use sparingly" }
   }
