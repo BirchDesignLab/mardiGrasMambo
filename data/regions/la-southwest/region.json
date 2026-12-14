@@ -1,0 +1,21 @@
+{
+  "id": "la-southwest",
+  "slug": "southwest",
+  "name": "Southwest Louisiana",
+  "shortName": "Southwest Louisiana",
+  "title": "Every parade in Southwest Louisiana",
+  "counties": ["Allen", "Beauregard", "Calcasieu", "Jefferson Davis"],
+  "bbox": [29.7, -93.95, 31, -92.6],
+  "osm": "louisiana-latest.osm.pbf",
+  "places": [
+    "DeRidder",
+    "Elton",
+    "Iowa",
+    "Jennings",
+    "Lake Arthur",
+    "Lake Charles",
+    "Oberlin",
+    "Welsh"
+  ],
+  "steward": null
+}

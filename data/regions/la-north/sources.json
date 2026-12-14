@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "sources": {
+    "visit-sb-2027": {
+      "name": "Visit Shreveport-Bossier, Mardi Gras (2027)",
+      "kind": "tourism",
+      "url": "https://www.visitshreveportbossier.org/mardigras",
+      "publisher": "visit-shreveport-bossier"
+    },
+    "keel-contract-2024": {
+      "name": "710 KEEL, Shreveport Mardi Gras contract (2025 to 2027)",
+      "kind": "news",
+      "url": "https://710keel.com/shreveport-mardi-gras-contract/",
+      "publisher": "710-keel"
+    },
+    "alexandria-mardi-gras-2027": {
+      "name": "Alexandria Mardi Gras Association, parades (2027)",
+      "kind": "organiser",
+      "url": "https://alexmardigras.net/",
+      "publisher": "alexandria-mardi-gras-association"
+    },
+    "minden-main-street-2027": {
+      "name": "Minden Main Street, Mardi Gras Fasching parade (2027)",
+      "kind": "organiser",
+      "url": "https://mainstreetminden.com/mardi-gras-fasching-parade",
+      "publisher": "minden-main-street"
+    },
+    "monroe-west-monroe-2027": {
+      "name": "Monroe-West Monroe Convention and Visitors Bureau, Krewe of Janus (2027)",
+      "kind": "tourism",
+      "url": "https://www.monroe-westmonroe.org/events/krewe-of-janus-mardi-gras-parade-hosted-by-scott-powerline-and-utility-equipment/",
+      "publisher": "monroe-west-monroe-cvb"
+    },
+    "monroe-mardi-gras-2026": {
+      "name": "Monroe-West Monroe Convention and Visitors Bureau, Mardi Gras in MWM (2026)",
+      "kind": "tourism",
+      "url": "https://www.monroe-westmonroe.org/mardigrasinmwm",
+      "publisher": "monroe-west-monroe-cvb"
+    },
+    "kedm-2026": {
+      "name": "KEDM, Mardi Gras festivities (2026)",
+      "kind": "news",
+      "url": "https://www.kedm.org/kedm-news/2026-02-05/mardi-gras-festivities",
+      "publisher": "kedm"
+    },
+    "rapides-journal-pineville-2026": {
+      "name": "Rapides Parish Journal, Pineville Mardi Gras queen (2026)",
+      "kind": "news",
+      "url": "https://rapidesparishjournal.com/2026/01/16/city-of-pineville-announces-rose-waguespack-hayes-as-2026-mardi-gras-queen/",
+      "publisher": "rapides-parish-journal"
+    },
+    "natchitoches-journal-dionysos-2026": {
+      "name": "Natchitoches Parish Journal, Krewe of Dionysos (2026)",
+      "kind": "news",
+      "url": "https://natchitochesparishjournal.com/2026/01/12/krewe-of-dionysos-announces-2026-mardi-gras-parade-date-route-change/",
+      "publisher": "natchitoches-parish-journal"
+    },
+    "natchitoches-journal-waguns-2026": {
+      "name": "Natchitoches Parish Journal, Krewe of Wag-uns (2026)",
+      "kind": "news",
+      "url": "https://natchitochesparishjournal.com/2026/01/19/krewe-of-waguns-children-and-pet-parade-set-for-february-14-in-downtown-natchitoches/",
+      "publisher": "natchitoches-parish-journal"
+    },
+    "avoyelles-today-2026": {
+      "name": "Avoyelles Today, Mardi Gras parades (2026)",
+      "kind": "news",
+      "url": "https://www.avoyellestoday.com/avoyelles-upcoming-events-january-april",
+      "publisher": "avoyelles-today"
+    },
+    "sobek-2027": {
+      "name": "Krewe of Sobek, parade page (2027)",
+      "kind": "organiser",
+      "url": "https://www.kreweofsobek.org/parade",
+      "publisher": "krewe-of-sobek"
+    },
+    "centaur-2027": {
+      "name": "Krewe of Centaur, parade info (2027)",
+      "kind": "organiser",
+      "url": "https://www.kreweofcentaur.org/parade-info",
+      "publisher": "krewe-of-centaur"
+    },
+    "gemini-2027": {
+      "name": "Krewe of Gemini, Gemini XXXVIII parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.kreweofgemini.com/event-details/gemini-xxxviii-parade",
+      "publisher": "krewe-of-gemini"
+    },
+    "highland-2027": {
+      "name": "Krewe of Highland, parade (2027)",
+      "kind": "organiser",
+      "url": "https://kreweofhighland.org/parade/",
+      "publisher": "krewe-of-highland"
+    },
+    "janus-2027": {
+      "name": "Krewe of Janus, home page (2027)",
+      "kind": "organiser",
+      "url": "https://www.kreweofjanus.com",
+      "publisher": "krewe-of-janus"
+    }
+  }
+}

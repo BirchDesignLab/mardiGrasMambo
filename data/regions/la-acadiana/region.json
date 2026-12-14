@@ -1,0 +1,40 @@
+{
+  "id": "la-acadiana",
+  "slug": "acadiana",
+  "name": "Acadiana",
+  "shortName": "Acadiana",
+  "title": "Every parade in Acadiana",
+  "counties": [
+    "Acadia",
+    "Evangeline",
+    "Iberia",
+    "Lafayette",
+    "St. Landry",
+    "St. Martin",
+    "St. Mary",
+    "Vermilion"
+  ],
+  "bbox": [29.5, -92.6, 30.95, -91.1],
+  "osm": "louisiana-latest.osm.pbf",
+  "places": [
+    "Baldwin",
+    "Berwick",
+    "Cankton",
+    "Carencro",
+    "Church Point",
+    "Crowley",
+    "Eunice",
+    "Franklin",
+    "Iota",
+    "Jeanerette",
+    "Krotz Springs",
+    "Lafayette",
+    "Lebeau",
+    "Morgan City",
+    "Opelousas",
+    "Patterson",
+    "Rayne",
+    "Siracusaville"
+  ],
+  "steward": null
+}

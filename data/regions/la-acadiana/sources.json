@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "sources": {
+    "carencro-2027": {
+      "name": "Carencro Mardi Gras Parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.carencroparade.com/",
+      "publisher": "carencro-mardi-gras-association"
+    },
+    "gsw-2027": {
+      "name": "Greater Southwest Louisiana Mardi Gras Association, parades (2027)",
+      "kind": "organiser",
+      "url": "https://www.gomardigras.com/festivities/parades/",
+      "publisher": "greater-southwest-louisiana-mardi-gras-association"
+    },
+    "acadia-tourism-2027": {
+      "name": "Acadia Parish Tourist Commission, Mardi Gras (2027)",
+      "kind": "tourism",
+      "url": "https://acadiaparishtourism.com/mardi-gras/",
+      "publisher": "acadia-parish-tourism"
+    },
+    "st-landry-2027": {
+      "name": "St. Landry Parish Tourist Commission, Mardi Gras events (2027)",
+      "kind": "tourism",
+      "url": "https://cajuntravel.com/mardis-gras-events",
+      "publisher": "st-landry-tourism"
+    },
+    "iberia-tourism-2027": {
+      "name": "Iberia Parish Convention and Visitors Bureau, Grand Marais parade (2027)",
+      "kind": "tourism",
+      "url": "https://iberiatravel.com/events/grand-marais-mardi-gras-parade/",
+      "publisher": "iberia-tourism"
+    },
+    "lafayette-2026": {
+      "name": "City of Lafayette, 2026 Mardi Gras information",
+      "kind": "city",
+      "url": "https://www.lafayettela.gov/news/posts/2026-mardi-gras-information/",
+      "publisher": "city-of-lafayette"
+    },
+    "cajun-coast-2026": {
+      "name": "Cajun Coast, 2026 Mardi Gras parade schedule (PDF)",
+      "kind": "tourism",
+      "url": "https://cajuncoast.com/wp-content/uploads/2025/12/2026-Mardi-Gras-parade-schedule.pdf",
+      "publisher": "cajun-coast"
+    },
+    "cajun-coast-2027": {
+      "name": "Cajun Coast, Mardi Gras on the Cajun Coast (2027)",
+      "kind": "tourism",
+      "url": "https://cajuncoast.com/event/mardi-gras-2027/",
+      "publisher": "cajun-coast"
+    }
+  }
+}

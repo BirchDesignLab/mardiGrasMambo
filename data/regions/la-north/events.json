@@ -1,0 +1,613 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "krewe-of-sobek",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Sobek parade",
+      "region": "la-north",
+      "place": "Shreveport",
+      "counties": ["Caddo"],
+      "organiser": "krewe-of-sobek",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["sobek-2027", "visit-sb-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-harambee",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Harambee parade",
+      "region": "la-north",
+      "place": "Shreveport",
+      "counties": ["Caddo"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -22
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In 2026 it began at Milam and Common Streets, went east, north on Edwards Street, west on Texas Street and ended at Douglas Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-18",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["visit-sb-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-centaur",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Centaur parade",
+      "region": "la-north",
+      "place": "Shreveport",
+      "counties": ["Caddo"],
+      "organiser": "krewe-of-centaur",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Per a city and krewe agreement for 2025 to 2027, starts at Lake Street on Clyde Fant Parkway and ends on East Kings Highway by the Duck Pond."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "15:00",
+              "evidence": "confirmed",
+              "sources": ["centaur-2027", "visit-sb-2027", "keel-contract-2024"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-barkus-and-meouxrewe",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Barkus and Meouxrewe pet parade",
+      "region": "la-north",
+      "place": "Bossier City",
+      "counties": ["Bossier"],
+      "organiser": null,
+      "tags": ["day", "pets"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["visit-sb-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-gemini-shreveport",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Gemini parade (Shreveport)",
+      "region": "la-north",
+      "place": "Shreveport",
+      "counties": ["Caddo"],
+      "organiser": "krewe-of-gemini",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Per a city and krewe agreement for 2025 to 2027, starts at Lake Street on Clyde Fant Parkway and ends on East Kings Highway by the Duck Pond."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "15:00",
+              "evidence": "confirmed",
+              "sources": ["gemini-2027", "visit-sb-2027", "keel-contract-2024"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-highland",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Highland parade",
+      "region": "la-north",
+      "place": "Shreveport",
+      "counties": ["Caddo"],
+      "organiser": "krewe-of-highland",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In the Highland Historic District. The route is closed from 11 am on parade day (organizer's page). No route in words yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["highland-2027", "visit-sb-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "classic-cars-and-college-cheerleaders",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Classic Cars and College Cheerleaders parade",
+      "region": "la-north",
+      "place": "Alexandria",
+      "counties": ["Rapides"],
+      "organiser": "alexandria-mardi-gras-association",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "17:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Downtown Alexandria, along Murray, Fifth Street, Jackson and Third Street to St. James Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "17:00",
+              "evidence": "confirmed",
+              "sources": ["alexandria-mardi-gras-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alexandria-childrens",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Alexandria Children's parade",
+      "region": "la-north",
+      "place": "Alexandria",
+      "counties": ["Rapides"],
+      "organiser": "alexandria-mardi-gras-association",
+      "tags": ["day", "kids"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Downtown Alexandria, along Murray, Fifth Street, Jackson and Third Street to St. James Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "10:00",
+              "evidence": "confirmed",
+              "sources": ["alexandria-mardi-gras-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alexandria-krewes",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Alexandria Krewes parade",
+      "region": "la-north",
+      "place": "Alexandria",
+      "counties": ["Rapides"],
+      "organiser": "alexandria-mardi-gras-association",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Texas Avenue, Masonic, Memorial, North Boulevard, to Sam's Club."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["alexandria-mardi-gras-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "minden-fasching",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Minden Mardi Gras Fasching parade",
+      "region": "la-north",
+      "place": "Minden",
+      "counties": ["Webster"],
+      "organiser": "minden-main-street",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["minden-main-street-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-janus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Janus parade",
+      "region": "la-north",
+      "place": "West Monroe",
+      "counties": ["Ouachita"],
+      "organiser": "krewe-of-janus",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "The 2027 route is a picture only. In 2026 it began on Natchitoches Street in West Monroe and ended at Oliver Road in Monroe."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["janus-2027", "monroe-west-monroe-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-paws",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of PAWS pet parade",
+      "region": "la-north",
+      "place": "West Monroe",
+      "counties": ["Ouachita"],
+      "organiser": null,
+      "tags": ["day", "pets"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Begins at Commerce and Wood Streets, then turns onto Trenton Street (2026)."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["kedm-2026", "monroe-mardi-gras-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pineville-night-of-lights",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Pineville Night of Lights parade",
+      "region": "la-north",
+      "place": "Pineville",
+      "counties": ["Rapides"],
+      "organiser": "city-of-pineville",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Main Street to the split at Donahue Ferry Road and Military Highway (2026)."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-06",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["rapides-journal-pineville-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-dionysos",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Dionysos parade",
+      "region": "la-north",
+      "place": "Natchitoches",
+      "counties": ["Natchitoches"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "From the River South Commons lot, South Drive, Keyser Avenue, over the Keyser Bridge, Jefferson Street, Front Street, Texas Street and Second Street to Church Street (2026)."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["natchitoches-journal-dionysos-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-waguns",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Wag-uns children and pet parade",
+      "region": "la-north",
+      "place": "Natchitoches",
+      "counties": ["Natchitoches"],
+      "organiser": null,
+      "tags": ["day", "kids", "pets"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at the Bank of Montgomery on Washington Street, south on Front Street to Touline Street (2026)."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "15:00",
+              "evidence": "reported",
+              "sources": ["natchitoches-journal-waguns-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "marksville-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Marksville Mardi Gras parade",
+      "region": "la-north",
+      "place": "Marksville",
+      "counties": ["Avoyelles"],
+      "organiser": "rotary-club-of-avoyelles",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts near the Avoyelles Community Health Center, goes along Moreau Street, Acton Road, Tunica Drive, Main Street and East Ogden Street (2026)."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["avoyelles-today-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

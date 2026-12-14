@@ -3407,6 +3407,158 @@
           ]
         }
       }
+    },
+    {
+      "id": "krewe-of-driftwood",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Driftwood parade",
+      "region": "la-nola",
+      "place": "Kenner",
+      "counties": ["Jefferson"],
+      "organiser": "krewe-of-driftwood",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at Gelpi and Madrid Avenue in the Driftwood neighborhood. No end given (2026)."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-24",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["kenner-carnival-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-kuties",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Kuties parade",
+      "region": "la-nola",
+      "place": "Gretna",
+      "counties": ["Jefferson"],
+      "organiser": "krewe-of-kuties",
+      "tags": ["day", "kids", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Huey P. Long Avenue from 3rd to 8th Street, then back to 3rd (2026)."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-24",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["gretna-mardi-gras-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mystic-krewe-of-covington",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mystic Krewe of Covington parade",
+      "region": "la-nola",
+      "place": "Covington",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In 2025 it used the same Mardi Gras Day route as the Covington Lions Club parade."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["northshore-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-de-paws-olde-towne",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe de Paws of Olde Towne parade",
+      "region": "la-nola",
+      "place": "Slidell",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day", "pets"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["wafb-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
     }
   ]
 }

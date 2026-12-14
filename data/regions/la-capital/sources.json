@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "sources": {
+    "orion-2027": {
+      "name": "Krewe of Orion, parade page (2027)",
+      "kind": "organiser",
+      "url": "https://www.kreweoforion.com/parade",
+      "publisher": "krewe-of-orion"
+    },
+    "spanish-town-2027": {
+      "name": "Krewe of Spanish Town, parade page (2027)",
+      "kind": "organiser",
+      "url": "https://mardigrasspanishtown.com/",
+      "publisher": "spanish-town-mardi-gras"
+    },
+    "comogo-2027": {
+      "name": "Krewe of Comogo, our parade (2027)",
+      "kind": "organiser",
+      "url": "https://sites.google.com/kreweofcomogo.org/koc/our-parade",
+      "publisher": "krewe-of-comogo"
+    },
+    "zachary-2027": {
+      "name": "Zachary Mardi Gras Parade (2027)",
+      "kind": "organiser",
+      "url": "https://zmardigras.com/",
+      "publisher": "zachary-mardi-gras"
+    },
+    "vbr-mardi-gras-2027": {
+      "name": "Visit Baton Rouge, Mardi Gras events (2027)",
+      "kind": "tourism",
+      "url": "https://www.visitbatonrouge.com/events/mardi-gras/",
+      "publisher": "visit-baton-rouge"
+    },
+    "downtown-br-2027": {
+      "name": "Downtown Baton Rouge, Mardi Gras (2027)",
+      "kind": "tourism",
+      "url": "https://downtownbatonrouge.org/discover-downtown/annual-festivals/mardi-gras",
+      "publisher": "downtown-baton-rouge"
+    },
+    "vbr-guide-2026": {
+      "name": "Visit Baton Rouge, guide to Mardi Gras (2026)",
+      "kind": "tourism",
+      "url": "https://www.visitbatonrouge.com/blog/guide-to-mardi-gras-in-baton-rouge/",
+      "publisher": "visit-baton-rouge"
+    },
+    "225-2026": {
+      "name": "225 Baton Rouge, Mardi Gras parades (2026)",
+      "kind": "news",
+      "url": "https://www.225batonrouge.com/?p=227711",
+      "publisher": "225-baton-rouge"
+    },
+    "wafb-capital-2026": {
+      "name": "WAFB, 2026 parade schedule, routes, times",
+      "kind": "news",
+      "url": "https://www.wafb.com/2026/01/06/2026-mardi-gras-parade-schedule-routes-times/",
+      "publisher": "wafb"
+    },
+    "wbrz-new-roads-2026": {
+      "name": "WBRZ, New Roads Mardi Gras (2026)",
+      "kind": "news",
+      "url": "https://www.wbrz.com/news/new-roads-mardi-gras-kicking-off-at-10-a-m-everything-you-need-to-know-before-you-hit-the-route",
+      "publisher": "wbrz"
+    },
+    "wbrz-mambo-2026": {
+      "name": "WBRZ, Krewe of Ascension Mambo (2026)",
+      "kind": "news",
+      "url": "https://www.wbrz.com/news/krewe-of-ascension-mambo-rolling-through-gonzales-this-weekend",
+      "publisher": "wbrz"
+    },
+    "wbr-parades-2026": {
+      "name": "West Baton Rouge Tourism, Mardi Gras parades (2026)",
+      "kind": "tourism",
+      "url": "https://www.westbatonrouge.net/mardi-gras-parades/",
+      "publisher": "west-baton-rouge-tourism"
+    },
+    "southdowns-2027": {
+      "name": "Krewe of Southdowns, home page (2027)",
+      "kind": "organiser",
+      "url": "https://www.southdowns.org/",
+      "publisher": "krewe-of-southdowns"
+    },
+    "southdowns-events-2027": {
+      "name": "Krewe of Southdowns, events page (2027)",
+      "kind": "organiser",
+      "url": "https://www.southdowns.org/events",
+      "publisher": "krewe-of-southdowns"
+    },
+    "mutts-2027": {
+      "name": "CAAWS, Mystic Krewe of Mutts (2027)",
+      "kind": "organiser",
+      "url": "https://www.caaws.org/special_events/krewe-of-mutts/",
+      "publisher": "caaws"
+    }
+  }
+}
