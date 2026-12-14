@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cacheKey, previewMode, checkBudget, BUDGET, drawPreviews } from "../scripts/draw-previews.mjs";
@@ -278,5 +278,25 @@ test("readiness is asked of this job's own page, so the last page staying up can
     assert.match(asked[0], /job-0\.html/);
     assert.match(asked[1], /job-1\.html/);
     assert.match(asked[0], /readyState === 'complete'/);
+  });
+});
+
+test("a changed font file, with the same stylesheet text, draws again", async () => {
+  const { FONT_FILES } = await import("../lib/build-site.mjs");
+  await withCss(async ({ dir, css }) => {
+    const fontDir = join(dir, "fonts-in");
+    mkdirSync(fontDir);
+    const setFonts = (text) => { for (const p of FONT_FILES) writeFileSync(join(fontDir, p.slice("fonts/".length)), text); };
+    const drawn = [];
+    const run = (extra = {}) => drawPreviews([{ path: "og/a.png", html: L + "a" }], { mode: "required", cssFile: css, fontDir, cacheDir: join(dir, "c"), chrome: fakeChrome(drawn), ...quiet, ...extra });
+    setFonts("one");
+    await run();
+    await run();
+    assert.equal(drawn.length, 1, "the same fonts are a cache hit");
+    setFonts("two");
+    await run();
+    assert.equal(drawn.length, 2, "new font bytes draw again");
+    await run({ fontDir: undefined });
+    assert.equal(drawn.length, 3, "no fonts at all is another picture");
   });
 });

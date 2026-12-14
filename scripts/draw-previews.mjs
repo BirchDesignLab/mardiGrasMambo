@@ -22,7 +22,8 @@ export const previewMode = (value) => {
   return mode;
 };
 
-// The same picture needs the same html and the same stylesheet bytes, and nothing else.
+// The same picture needs the same html and the same bytes of everything it is drawn with (the stylesheet,
+// the fonts, the frame size, the format), and nothing else.
 export const cacheKey = (html, cssBytes) =>
   createHash("sha256").update(String(html.length)).update(":").update(html).update(cssBytes).digest("hex");
 
@@ -66,9 +67,14 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
     const fontFile = (p) => join(fontDir ?? "", p.slice("fonts/".length));
     const hasFonts = Boolean(fontDir) && FONT_FILES.every((p) => existsSync(fontFile(p)));
     let css = readFileSync(cssFile);
+    // What a picture depends on besides its html: the stylesheet, the font files, the frame size and the format.
+    const keyed = [Buffer.from(JSON.stringify([SIZE, EXT, hasFonts]))];
     if (hasFonts) {
       mkdirSync(join(work, "fonts"));
-      for (const p of FONT_FILES) copyFileSync(fontFile(p), join(work, p));
+      for (const p of FONT_FILES) {
+        copyFileSync(fontFile(p), join(work, p));
+        keyed.push(readFileSync(fontFile(p)));
+      }
       css = Buffer.from(css.toString().replace(/\n*$/, "\n") + FONT_CSS);
     }
     writeFileSync(join(work, "app.css"), css);
@@ -103,7 +109,7 @@ export async function drawPreviews(jobs, { mode, cssFile, fontDir, cacheDir = de
           failed.push(`${job.path}: ${error.message}`);
           continue;
         }
-        const cached = join(cacheDir, `${cacheKey(html, css)}.${EXT}`);
+        const cached = join(cacheDir, `${cacheKey(html, Buffer.concat([css, ...keyed]))}.${EXT}`);
         if (existsSync(cached)) {
           out[job.path] = readFileSync(cached);
           job.cached = true;
