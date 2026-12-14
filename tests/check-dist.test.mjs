@@ -35,6 +35,15 @@ test("rule 2: word list match reports where, never the matched text", () => {
   assert.deepEqual(mk({ "app.mjs": "fine" }, { patterns: [/zorbleflux/] }), []);
 });
 
+test("rule 2: a missing og:image file never echoes a word-list match", () => {
+  const page = '<head>\n<meta property="og:image" content="/og/zorbleflux.png">';
+  const found = mk({ "index.html": page }, { requirePreviews: true, patterns: [/zorbleflux/i] });
+  assert.ok(!JSON.stringify(found).includes("zorbleflux"));
+  assert.deepEqual(found.find((p) => p.problem.includes("og:image")), {
+    where: "index.html:2", problem: "missing og:image file",
+  });
+});
+
 test("rule 2 and 3 and 4 skip vendor/ by default, and the prefix is an option", () => {
   const email = ["someone", "example.test"].join("@");
   const files = { "vendor/LICENSE.txt": `${email} zorbleflux ${"C:" + "\\Users\\x"}` };
@@ -234,4 +243,27 @@ test("only a required preview check reports missing og:image files on any page",
   assert.match(found[1].where, /^p\/x\/index\.html/);
   assert.match(found[1].problem, /og\/p\/x\.png/);
   assert.deepEqual(mk({ ...pages, "og/site.png": Buffer.from([1]), "og/p/x.png": Buffer.from([2]) }, required), []);
+});
+
+test("a required og:image must use the configured origin even when the file exists", () => {
+  const pages = {
+    "index.html": '<head>\n<meta property="og:image" content="https://wrong.invalid/og/site.png">',
+    "og/site.png": null,
+  };
+  const found = mk(pages, { requirePreviews: true });
+  assert.equal(found.length, 1);
+  assert.equal(found[0].where, "index.html:2");
+  assert.match(found[0].problem, /og:image.*origin/);
+  assert.deepEqual(mk(pages, { requirePreviews: true, allowUnsetOrigin: true, config: { ...goodConfig, origin: null } }), []);
+  const invalid = mk(pages, { requirePreviews: true, config: { ...goodConfig, origin: "https://example.test/app" } });
+  assert.deepEqual(invalid.map((p) => p.where), ["data/edition.json"]);
+});
+
+test("relative and same-origin og:image addresses accept a trailing slash on the origin", () => {
+  const pages = {
+    "index.html": '<meta property="og:image" content="og/site.png">',
+    "p/x/index.html": '<meta property="og:image" content="https://example.test/og/site.png">',
+    "og/site.png": null,
+  };
+  assert.deepEqual(mk(pages, { requirePreviews: true, config: { ...goodConfig, origin: "https://example.test/" } }), []);
 });
