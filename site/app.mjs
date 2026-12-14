@@ -1,6 +1,6 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
-import { parseHash, dayHash, paradeHash, spotHash, signHash, regionHash } from "./lib/links.mjs";
+import { parseHash, dayHash, paradeHash, spotHash, signHash, regionHash, takeover } from "./lib/links.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { regionChoice, regionById, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
@@ -1013,6 +1013,13 @@ document.addEventListener("visibilitychange", armStatus);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && (parked.problem === "denied" || parked.problem === "slow")) retryParked(); });
 
 window.addEventListener("hashchange", () => { say(""); if (state.config) render(); });
+
+// Opened at a page address (/p/<id>/, /coast/) or with a query string: show the hash form from here on,
+// so every #/ link behaves the same. A visit saves nothing; the region is read from the route.
+{
+  const { replaceWith } = takeover(location.pathname, location.hash, location.search);
+  if (replaceWith !== null) history.replaceState(null, "", replaceWith);
+}
 
 save("mambo-night", null); // night mode was removed; forget a setting saved before
 showTheme();

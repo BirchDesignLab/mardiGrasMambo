@@ -30,7 +30,7 @@ import { reportName } from "./report-name.mjs";
 import { seasonRows } from "../../lib/season.mjs";
 import { currentSeason } from "../../lib/occurrences.mjs";
 import { flat, readModel } from "../../lib/data-files.mjs";
-import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
+import { dayHash, paradeHash, regionHash, spotHash } from "../../lib/links.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const PORT = 4199;
@@ -54,6 +54,11 @@ const holdsCar = ([w, s, e, n]) => TOUR_CAR.longitude >= w && TOUR_CAR.longitude
 const carGroup = (e) => (build.needs?.[e.id] ?? []).map((id) => id.replace(/^map:/, "")).find((g, i) => (build.needs[e.id][i].startsWith("map:")) && build.mapBounds?.[g] && holdsCar(build.mapBounds[g]));
 const carParade = parades.find((e) => carGroup(e));
 const busiestDay = Object.keys(perDay).sort((a, b) => perDay[b].length - perDay[a].length || (a < b ? -1 : 1))[0];
+
+// A Coast parade with a drawn route, and a point on that route: what a shared spot link carries.
+const coastRoutes = JSON.parse(readFileSync(`${root}dist/data/r/${coastId}/routes.json`, "utf8"));
+const routed = parades.find((e) => e.route?.group && coastRoutes[e.route.group]?.geometry?.coordinates?.length);
+const routePoint = routed ? coastRoutes[routed.route.group].geometry.coordinates.flat(Infinity).slice(0, 2) : null; // [lon, lat]
 
 const DEVICES = [
   { name: "phone", label: "Phone", w: 390, h: 844, dpr: 3, touch: true },
@@ -277,6 +282,42 @@ try {
     await tab.close();
   }
 
+  // 2c. A page address: the app takes over at /p/<id>/#at=..., then the address shows the hash form.
+  // And a query string at the root: tapping a region then keeps the page (no reload) and saves it as home.
+  {
+    // Another origin (127.0.0.1), so nothing it saves reaches the phone the no-signal walk uses.
+    const OTHER = `http://127.0.0.1:${PORT}/`;
+    const tab = await chrome.newTab();
+    await emulate(tab, DEVICES[0]);
+    const problems = [];
+    if (!routed) problems.push("no Coast parade with a route to open by its page address");
+    else {
+      const [lon, lat] = routePoint;
+      await tab.send("Page.navigate", { url: `${OTHER}p/${routed.id}/#at=${lat},${lon}` });
+      const shown = await tab.waitFor(`/Someone shared a spot with you/.test(document.querySelector('article.parade .spot')?.textContent ?? '')`, 15000);
+      const want = spotHash(routed.id, lat, lon);
+      const at = await tab.eval(`location.pathname + location.hash`);
+      if (!shown) problems.push("a page address with #at= did not show the shared spot");
+      if (at !== `/${want}`) problems.push(`the address became ${at}, expected /${want}`);
+    }
+    await tab.send("Page.navigate", { url: `${OTHER}?utm_source=x` });
+    const card = `a.region-pick[href="${regionHash("coast")}"]`;
+    if (!(await tab.waitFor(`!!document.querySelector(${JSON.stringify(card)})`, 15000))) problems.push("a query string at the root did not show the picker");
+    else {
+      await tab.eval(`window.__noReload = true`);
+      await tap(tab, card, true);
+      const listed = await tab.waitFor(LIST_READY, 15000);
+      const stayed = await tab.eval(`window.__noReload === true`);
+      const home = await tab.eval(`localStorage.getItem('mambo-region')`);
+      if (!listed) problems.push("tapping a region after a query string did not show its list");
+      if (!stayed) problems.push("tapping a region after a query string reloaded the page");
+      if (!String(home).includes(coastId)) problems.push(`the region tapped after a query string was not saved as home (${home})`);
+    }
+    problems.push(...tab.errors.map((e) => `console: ${e}`));
+    results.tools.problems.push(...problems.map((p) => `page address: ${p}`));
+    await tab.close();
+  }
+
   // 3. No signal. Wait until the phone has saved the site, then pull the plug on the server.
   {
     const tab = keep;
@@ -436,6 +477,9 @@ try {
     }
     await step("Region picker, what is saved", () => tab.eval(`location.hash = '#/regions'`), `/All saved on this phone/.test(document.querySelector('.region-list')?.textContent ?? '')`, "offline-regions");
     await step("Header names the region", () => tab.eval(`location.hash = '#/'`), `document.querySelector('[data-region-bar]')?.hidden === false && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, null);
+    // A page address and a short region address, answered from the saved copy: the app reads the path.
+    if (routed) await step("A page address, no signal", () => tab.send("Page.navigate", { url: `${BASE}p/${routed.id}/` }), `document.querySelector('article.parade h1')?.textContent === ${JSON.stringify(routed.name)} && location.hash === ${JSON.stringify(paradeHash(routed.id))}`, null);
+    await step("A short region address, no signal", () => tab.send("Page.navigate", { url: `${BASE}coast/` }), `document.querySelector('[data-region-bar]')?.hidden === false && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent) && location.pathname === '/' && location.hash === ${JSON.stringify(regionHash("coast"))} && !!document.querySelector('ol.parades li a')`, null);
     await step("A day page", () => tab.eval(`location.hash = ${JSON.stringify(dayHash(busiestDay))}`), `document.querySelector('section.day h1')`, "offline-day");
     await step("Throw bingo", () => tab.eval(`location.hash = '#/bingo'`), `document.querySelector('.bingo-card')`, null);
     await step("First-timer card", () => tab.eval(`location.hash = '#/first-time'`), `document.querySelector('section.first-timer h1')`, "offline-first-time");
@@ -484,6 +528,7 @@ const md = [
   `| Light and dark switch | tapped it on the list: ${t.theme ? "dark, kept after a reload, then light again" : "did not switch"} | ${verdict(t.problems.filter((p) => /switch|dark/.test(p)))} |`,
   `| Throw bingo | tapped the top row: ${t.bingo || "no bingo"}; still ticked after a reload | ${verdict(t.problems.filter((p) => /bingo/.test(p)))} |`,
   `| Where I parked | saved the spot, then a faked walk about 1,800 feet south: ${t.back || "no direction"} | ${verdict(t.problems.filter((p) => /spot|walking|location|Try again|position/.test(p)))} |`,
+  `| Page addresses | opened a page address with a shared spot, and the root with a query string, then tapped a region | ${verdict(t.problems.filter((p) => p.startsWith("page address")))} |`,
   ...(t.problems.some((p) => p.startsWith("console")) ? ["", `Console errors: ${t.problems.filter((p) => p.startsWith("console")).join("; ")}`] : []),
   "",
   "### No signal",
