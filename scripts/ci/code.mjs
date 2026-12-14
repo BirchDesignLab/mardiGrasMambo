@@ -40,6 +40,7 @@ const STEPS = [
   { name: "Build", cmd: ["scripts/build-site.mjs"] },
   { name: "Public copy, every tracked file", cmd: ["scripts/check-public-copy.mjs", words, EMPTY_TREE] },
   { name: "Built site, go-live check", cmd: ["scripts/check-dist.mjs", words] },
+  { name: "Public numbers", cmd: ["scripts/facts.mjs", "--check", "--tap", tap] },
 ];
 
 const rows = [];

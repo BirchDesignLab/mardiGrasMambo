@@ -74,13 +74,13 @@ The build copies only the modules the browser needs, and refuses to build if one
 
 The first visit installs a service worker. What a phone saves is split into packs, each listed in `build.json` with every file's SHA-256 hash and size:
 
-1. **The core**: the page, the styles, the browser modules and the fonts. Small, with a 200 KB gzipped budget that CI enforces. The build drops comment-only lines from the browser code; the files in the repo keep them. Always saved, so the page opens with no signal. The install icons are in no pack (they would not fit the budget): they come from the network when a phone is adding the page to its Home Screen.
+1. **The core**: the page, the styles, the browser modules and the fonts. Small, with a <!-- facts:budget -->200 KB<!-- /facts --> gzipped budget that CI enforces. The build drops comment-only lines from the browser code; the files in the repo keep them. Always saved, so the page opens with no signal. The install icons are in no pack (they would not fit the budget): they come from the network when a phone is adding the page to its Home Screen.
 2. **A region's data**: its parades, routes, drive times and notices. Saved when a visitor picks the region.
 3. **One route group's map**: a small file of vector tiles cut from the region's map source by the build, fenced to that group's route box. Saved when a parade that needs it is opened, or with Save my day. Several parades on one route share one map.
 4. **The map drawing code**: saved with the first map and removed with the last.
 5. **Admin**: saved only on a maintainer's device.
 
-TODO: the 200 KB core budget is temporary (it was 150 KB). Revisit and optimise the core before going public, then bring the budget back down.
+TODO: the <!-- facts:budget -->200 KB<!-- /facts --> core budget is temporary. Revisit and optimise the core before going public, then bring the budget back down.
 
 The page caches nothing on its own. It asks the worker to save a pack, and the worker saves it, checks each file against its hash, and records it in the saved set. An update installs only when every file of the core and of every saved pack has arrived and passed its hash check; otherwise the old version keeps running and the update is tried again later. A phone keeps what it saved, and only that.
 

@@ -1,6 +1,6 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
-import { parseHash, dayHash, paradeHash, pageUrl, spotUrl, signHash, regionHash, takeover } from "./lib/links.mjs";
+import { webcalUrl, parseHash, dayHash, paradeHash, pageUrl, spotUrl, signHash, regionHash, takeover } from "./lib/links.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { regionChoice, regionById, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
@@ -66,7 +66,7 @@ const getJson = async (p) => {
 // What every region shares: the list of regions, the edition, the build.
 async function load() {
   let list;
-  [list, state.config, state.build] = await Promise.all(["data/regions.json", "data/edition.json", "build.json"].map(getJson));
+  [list, state.config, state.build, state.facts] = await Promise.all(["data/regions.json", "data/edition.json", "build.json", "facts.json"].map(getJson));
   // Flags: the build's, plus any this device turned on for itself. Page code asks state.on("<name>").
   let storage = null;
   try { storage = localStorage; } catch { /* storage blocked: the build's flags only */ }
@@ -365,7 +365,12 @@ function render() {
   readyScope = null;
   if (route.view === "about") {
     const counts = aboutCounts(state.rows);
-    html = aboutView({ config: state.config, build: state.build, counts, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions), offlineUi: state.on("offline-ui"), privacy: privacyLine({ botCheck: Boolean(state.config.turnstileSiteKey) }) });
+    // The counts for every region, from the build's facts; this region's own rows when there are none.
+    const byRegion = state.facts?.byRegion ?? null;
+    const sum = (k) => byRegion.reduce((n, r) => n + r[k], 0);
+    const all = byRegion ? { total: sum("total"), confirmed: sum("confirmed"), expected: sum("expected") } : counts;
+    const subscribe = state.on("subscribe") && state.region ? webcalUrl(state.config, state.region) : null;
+    html = aboutView({ config: state.config, build: state.build, counts: all, about: state.config.about ?? null, regionCounts: byRegion, subscribe, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions), offlineUi: state.on("offline-ui"), privacy: privacyLine({ botCheck: Boolean(state.config.turnstileSiteKey) }) });
   } else if (route.view === "saved") {
     html = savedHtml();
   } else if (route.view === "first-time") {

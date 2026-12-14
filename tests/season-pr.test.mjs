@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { keepSeasonsFrom, dataChanges, checkedOnly, confirmedCount, newParadeCandidates, prBody, stateWords, shouldOpen, MARKER } from "../lib/season-pr.mjs";
+import { refreshFacts, keepSeasonsFrom, dataChanges, checkedOnly, confirmedCount, newParadeCandidates, prBody, stateWords, shouldOpen, MARKER } from "../lib/season-pr.mjs";
 import { agree } from "../lib/agree.mjs";
 import { flat } from "../lib/data-files.mjs";
 import { slotDate, withRuns, writtenRuns } from "../lib/occurrences.mjs";
@@ -338,4 +338,19 @@ test("prBody lists each new page found with how to use it; nothing when there ar
   assert.ok(body.indexOf("## Source health") < body.indexOf("## New pages found"));
   assert.ok(body.indexOf("## New pages found") < body.indexOf("## Changes"));
   for (const p of [undefined, []]) assert.ok(!prBody({ read: "2026-12-10", year: "2027", changes: NO_CHANGES, confirmed, proposals: p }).includes("New page"));
+});
+
+test("refreshFacts: with a data change it builds, then rewrites the README's spans; with none it runs nothing", () => {
+  const calls = [];
+  const run = (...cmd) => { calls.push(cmd); return 0; };
+  refreshFacts({ changed: false, run });
+  assert.deepEqual(calls, []);
+  refreshFacts({ changed: true, run });
+  assert.deepEqual(calls, [["scripts/build-site.mjs"], ["scripts/facts.mjs", "--write"]]);
+});
+
+test("refreshFacts: a failed build stops before the spans are written", () => {
+  const calls = [];
+  assert.throws(() => refreshFacts({ changed: true, run: (...cmd) => { calls.push(cmd); return 1; } }), /scripts\/build-site\.mjs/);
+  assert.equal(calls.length, 1);
 });

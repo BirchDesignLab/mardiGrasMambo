@@ -49,7 +49,7 @@ const PREFIX = /*PREFIX*/;
 test("output paths", () => {
   const { files, version } = planBuild(input());
   const want = ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg", ...BROWSER_LIBS.map((n) => `lib/${n}`),
-    "data/regions.json", "data/r/r1/events.json", "data/r/r1/routes.json", "data/r/r1/watch.json", "one/index.html", "p/p1/index.html", "card/p1.svg", "data/edition.json", "build.json", "robots.txt"].sort();
+    "data/regions.json", "data/r/r1/events.json", "data/r/r1/routes.json", "data/r/r1/watch.json", "one/index.html", "p/p1/index.html", "card/p1.svg", "data/edition.json", "facts.json", "build.json", "robots.txt"].sort();
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
@@ -57,6 +57,14 @@ test("output paths", () => {
   assert.deepEqual({ ...b, packs: null }, { version, built: "2026-11-23T12:00:00.000Z", commit: null, dirty: null, flags: {}, flagWords: {}, packs: null, needs: { p1: ["region:r1"] } });
   assert.ok(!("map" in b) && !("maps" in b));
   assert.deepEqual(Object.keys(b.packs), ["core", "region:r1"]);
+});
+
+test("facts.json is in the core, from the data, and does not move with the build clock", () => {
+  const { files } = planBuild(input());
+  const f = JSON.parse(files.get("facts.json"));
+  assert.deepEqual([f.series, f.regions.count, f.season, f.confirmed, f.coreKB, f.builtDate], [1, 1, "2027", 1, null, null]);
+  assert.equal(JSON.parse(files.get("build.json")).packs.core.files.some(([path]) => path === "facts.json"), true);
+  assert.equal(planBuild(input({ builtIso: "2027-03-01T00:00:00.000Z" })).files.get("facts.json"), files.get("facts.json"));
 });
 
 const packsOfBuild = (files) => JSON.parse(files.get("build.json")).packs;

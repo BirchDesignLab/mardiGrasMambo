@@ -10,5 +10,17 @@
   "storagePrefix": "mambo-",
   "calendars": ["carnival", "civil"],
   "kinds": ["parade"],
-  "regions": ["ms-coast", "la-nola", "al-mobile"]
+  "regions": ["ms-coast", "la-nola", "al-mobile"],
+  "about": {
+    "maker": {
+      "text": "Made by Birch Design Lab",
+      "url": "https://birchdesignlab.com/"
+    },
+    "source": {
+      "text": "The code and the data are open",
+      "url": "https://github.com/BirchDesignLab/mardiGrasMambo"
+    },
+    "promise": "Free, no ads, no accounts.",
+    "tip": null
+  }
 }

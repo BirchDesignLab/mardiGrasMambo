@@ -4,9 +4,11 @@
 
 Parades get moved and rained out, so every parade links its own source: check it on the day.
 
+<!-- facts:promise -->Free, no ads, no accounts.<!-- /facts -->
+
 [![CI](https://github.com/BirchDesignLab/mardiGrasMambo/actions/workflows/ci.yml/badge.svg)](https://github.com/BirchDesignLab/mardiGrasMambo/actions/workflows/ci.yml)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-2ea44f)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-2ea44f)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 <p align="center">
   <img src=".github/readme/list.png" width="24%" alt="The top of the list: the days to the next parade, then that parade with its date, usual time, town and Expected label">
@@ -65,6 +67,8 @@ Each date also shows its source and the day it was checked. A date worked out fr
 
 **Planning the day.** The season's list, filtered by town, day or night, kids, pets, walking, golf carts and jeeps, with the season as a calendar on top. A time published for the season is set in large type; a time that is not published yet is set plain, with the words that say what it is ("usual time", or "Time not published" and when it rolled before). A page for each busy day with every roll time on one scale. Today: the day's parades, the ones still to roll first. A two-parade check: both roll times, the gap, and an estimated drive between the towns (no traffic). Add to calendar. Share a parade.
 
+**Pages, previews and the feed.** Every parade, every town and every day has its own address, so a search finds it and a link opens that page. A shared link unfurls with a picture. Programs and other sites can read the same facts as plain files under `/feed/v1/`; [docs/feed.md](docs/feed.md) lists them.
+
 **Getting there.** Published street closures, bus changes and tow rules, each with its season and source. Restrooms, medical help and lost-child help only where a city posts them. Nothing guessed.
 
 **On the route.** Share your spot, so the people meeting you open the page at that point on the route. Throw bingo for the kids.
@@ -91,7 +95,7 @@ A first-timer card covers what to bring and what the words mean (labeled as comm
 ## What it will not do
 
 - Claim to be official.
-- Show a parade's position unless a real position is on the screen, with its age. There is none today.
+- Show a parade's position unless a real position is on the screen, with its age.
 - Show an estimate without the word "estimate" beside it.
 - Put a first aid or lost-child station on the map that no official source posted.
 - Ask for an account, show ads, or track you. There is no analytics code in it.
@@ -100,7 +104,7 @@ A first-timer card covers what to bring and what the words mean (labeled as comm
 
 A wrong date, a moved route, a missing closure: [open an issue](https://github.com/BirchDesignLab/mardiGrasMambo/issues/new/choose) and link the page where you read the right answer. A link to the organizer's, city's or transit authority's own page is what turns Expected into Confirmed.
 
-No GitHub account? Once the page and its report service are live, every parade page has a "Something wrong?" form that needs no account and asks for no name. Until then, an issue here is the only way in.
+No GitHub account? Every parade page has a "Something wrong?" form that needs no account and asks for no name.
 
 Want to fix it yourself? [CONTRIBUTING.md](CONTRIBUTING.md) walks through changing a date, start to finish.
 
@@ -109,11 +113,11 @@ Want to fix it yourself? [CONTRIBUTING.md](CONTRIBUTING.md) walks through changi
 | | |
 |---|---|
 | **Nothing to install** | Plain HTML, CSS and JavaScript modules. No framework, no bundler, and `package.json` lists no dependencies. Node's standard library does the rest, down to the OpenStreetMap file reader and the QR code encoder. |
-| **Small** | What a phone must save to work offline is about 149 KB gzipped today, against a 200 KB budget that CI fails a change for breaking (raised from 150 KB for now; it comes back down before the site goes public). The build sends the browser code without its comment lines and the route lines thinned to within about three feet; the repo keeps both in full. Each parade's map is a small file of its own, saved only when a visitor opens that parade or saves the day, so a weak signal cannot stop the core from installing. |
+| **Small** | What a phone must save to work offline is <!-- facts:core -->about 160 KB<!-- /facts --> gzipped today, against a <!-- facts:budget -->200 KB<!-- /facts --> budget that CI fails a change for breaking (the budget is temporary and comes back down). The build sends the browser code without its comment lines and the route lines thinned to within about three feet; the repo keeps both in full. Each route group's map is a small file of its own (parades on the same route share one), saved only when a visitor opens a parade that needs it or saves the day, so a weak signal cannot stop the core from installing. |
 | **Never changes under your thumb** | A new version waits until you tap Reload. |
 | **Plain data files** | Every parade, run, source and notice is a JSON file under `data/regions/`, one folder per region. [docs/data-format.md](docs/data-format.md) describes every field. |
-| **Tested where it runs** | More than 400 unit tests. Then CI loads the built page in headless Chrome on throttled 4G, at phone and desktop sizes, switches the web server off, and walks the page again from what the phone saved. |
-| **Free to run** | Static files, plus one optional small worker for the report form, on a free tier. |
+| **Tested where it runs** | Unit tests (<!-- facts:tests -->more than 2000<!-- /facts -->). Then CI loads the built page in headless Chrome on throttled 4G, at phone and desktop sizes, switches the web server off, and walks the page again from what the phone saved. |
+| **Free to run** | Static files, plus one small worker for the report form, sightings and parking reports, on a free tier. |
 
 The parts and how they fit: [docs/how-it-works.md](docs/how-it-works.md).
 
@@ -129,7 +133,7 @@ npm run build     # write dist/
 npm run serve     # serve dist/ at http://localhost:4174/
 ```
 
-The map needs files that are not in this repo, for licence reasons. Without them the build still works and each parade shows its route in words. [site/map/README.md](site/map/README.md) says how to fetch them.
+The map needs files that are not in this repo, for license reasons. Without them the build still works and each parade shows its route in words. [site/map/README.md](site/map/README.md) says how to fetch them.
 
 To try the "Something wrong?" form on your machine with nothing sent anywhere: `node scripts/serve-fake-backend.mjs`.
 
@@ -154,19 +158,19 @@ The page code names no place. Regions, counties, towns and the tagline live in t
 
 ## Where it stands
 
-Everything above is built and tested. The page is live at mardigrasmambo.app. It was deployed by hand before the deploy pipeline existed; from now on a merge to `main` is the only way a change reaches it, once deploys are turned on. They stay off until a scripted rehearsal on scratch names has passed and the map files are published. [docs/deploy.md](docs/deploy.md) says how it works.
+Everything above is built and tested. The page is live at [mardigrasmambo.app](https://mardigrasmambo.app/) (since Thu, Dec 10, 2026). [docs/deploy.md](docs/deploy.md) says how a change reaches it and whether deploys are on. How many dates are Confirmed and how many are Expected changes every week: see About on the page, or run `npm run season`.
 
-- **Places.** Three regions, picked on the first screen: the Mississippi Gulf Coast, the New Orleans area, and Mobile and Baldwin County. Each region's parades and map download only when it is picked.
-- **Dates.** Most 2027 dates on the Coast are still Expected, because most organizers have not published yet. `npm run season` shows the count today. They get rechecked as the season's pages go up. Mobile's are Confirmed from the City of Mobile's schedule; New Orleans dates are as reported by the tourism lists until the City Council's motion in January.
-- **New Orleans and Mobile.** Their parades come from the published schedules by script (`scripts/agree-sources.mjs --seed`), with no hand typing: 76 in the New Orleans area and 45 in Mobile. Nine New Orleans routes (Uptown A to G, Mid-City, Central City, 32 parades) are written from the City Council's street-by-street text and checked by script against it (`scripts/routes-from-blocks.mjs`). Mobile's nine routes (A to I, 45 parades) are read by script off the City of Mobile's 2027 route maps, placed on the street data by the maps' own street labels, and checked against each map's route line (`scripts/routes-from-maps.mjs`). 21 more parades in Baldwin County and Mobile County's other towns (Dauphin Island, Saraland, Prichard) carry 2026's dates from Mobile County's and the City of Gulf Shores' pages and a news list, so their 2027 dates show as Expected until the towns publish; their routes are in words where a source gives one. St. Tammany's 24 parades and Chalmette's Nemesis carry 2026's dates the same way, from the parish tourism board's schedule and the St. Bernard Sheriff's Office. Jefferson Parish's Metairie and Kenner routes are traced from the parish's 2025 route maps; its Marrero route and New Orleans' Algiers route are in words. Nine town routes (14 parades) are traced from the route as written: Slidell's three, Covington's two (checked against the Covington Police's 2025 route maps), Abita Springs, Chalmette, Daphne and Gulf Shores. Towns whose route text names no end, or whose streets the open data leaves unnamed, stay in words. Mobile's and New Orleans' posted parking, towing, transit and conduct rules, and New Orleans' first aid stations, are on each parade's page, read from the cities' and transit authorities' own pages.
-- **Routes.** Every Coast parade but one has a traced route. A traced line is marked unreviewed until someone who knows the route has checked it, and until then the page says so.
+- **Places.** Regions are picked on the first screen: the Mississippi Gulf Coast, the New Orleans area, and Mobile and Baldwin County. Each region's parades and map download only when it is picked.
+- **Dates.** Dates are rechecked as each season's pages go up. Many stay Expected until the organizer or city publishes. New Orleans dates are as reported by the tourism lists until the City Council's motion in January.
+- **New Orleans and Mobile.** Their parades come from the published schedules by script (`scripts/agree-sources.mjs --seed`), with no hand typing. New Orleans routes are written from the City Council's street-by-street text and checked by script against it (`scripts/routes-from-blocks.mjs`). Mobile's routes are read by script off the City of Mobile's route maps, placed on the street data by the maps' own street labels, and checked against each map's route line (`scripts/routes-from-maps.mjs`). Parades in the other towns carry the last published dates until their towns publish, so those dates show as Expected. Their routes are traced from the route as written, or from a published route map, where a source gives one, and stay in words otherwise. Mobile's and New Orleans' posted parking, towing, transit and conduct rules, and New Orleans' first aid stations, are on each parade's page, read from the cities' and transit authorities' own pages.
+- **Routes.** A traced line is marked unreviewed until someone who knows the route has checked it, and until then the page says so. A route that cannot be traced stays in words.
 - **Report form.** It sends to the backend's database, read on the admin screen. It shows whenever the backend is set.
-- **Sightings and parking reports.** The backend for both is built and deployed at api.mardigrasmambo.app. On a parade's day the page shows what people saw of the front and the end of the parade, and parking reports from the last 30 minutes, each with its age, when the backend answers. With no answer it says so. Nothing there is a live position or an arrival time. No flag is needed for them.
+- **Sightings and parking reports.** The backend for both is built and deployed at api.mardigrasmambo.app. On a parade's day the page shows what people saw of the front and the end of the parade, and parking reports from the last 30 minutes, each with its age, when the backend answers. With no answer it says so. One report shows as one report ("1 report, not confirmed"), never as a clock time. Nothing there is a live position or an arrival time. No flag is needed for them.
 - **Not built yet.** Estimated times shown as a window.
 
 Open work is in the [issues](https://github.com/BirchDesignLab/mardiGrasMambo/issues).
 
-## Licence
+## License
 
 The code is under the [MIT License](LICENSE). The traced routes, boxed-in streets and places to sit in `data/routes/`, and the drive times, are worked out from OpenStreetMap data and carry its Open Database License. Parade dates and notices are facts read from the pages each entry links; check them there before relying on them.
 
