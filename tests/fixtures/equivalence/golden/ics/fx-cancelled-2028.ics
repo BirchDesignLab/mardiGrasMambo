@@ -24,9 +24,10 @@ UID:fx-cancelled-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280229T110000
 SUMMARY:Expected: Krewe of Cancelled
+URL:https://example.test/p/fx-cancelled/
 DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
   yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/#/p/fx-cancelled
+  day.\nPage: https://example.test/p/fx-cancelled/
 LOCATION:Biloxi
 END:VEVENT
 END:VCALENDAR

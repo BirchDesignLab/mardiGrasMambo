@@ -7,10 +7,11 @@ UID:fx-date-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;VALUE=DATE:20270109
 SUMMARY:Krewe of Date
+URL:https://example.test/p/fx-date/
 DESCRIPTION:Gulfport\nConfirmed: Read on the organizer's or the city's page
  .\nParades get moved and rained out: check the source on the day.\nOrg: ht
  tps://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://example.tes
- t/#/p/fx-date
+ t/p/fx-date/
 LOCATION:Gulfport
 END:VEVENT
 END:VCALENDAR

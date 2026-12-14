@@ -24,9 +24,10 @@ UID:fx-nth-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280115T130000
 SUMMARY:Expected: Krewe of Nth
+URL:https://example.test/p/fx-nth/
 DESCRIPTION:Ocean Springs\nExpected: Worked out from this parade's usual sl
  ot. Not yet published.\nParades get moved and rained out: check the source
-  on the day.\nPage: https://example.test/#/p/fx-nth
+  on the day.\nPage: https://example.test/p/fx-nth/
 LOCATION:Ocean Springs
 END:VEVENT
 END:VCALENDAR

@@ -138,10 +138,11 @@ test("every feed document starts with its version, build time, credit, license a
     licence: { name: "Open Database License (ODbL) 1.0", url: "https://opendatacommons.org/licenses/odbl/1-0/" },
     source: repo, docs: repo + "/blob/main/docs/feed.md",
   };
-  for (const text of Object.values(files)) {
+  for (const [path, text] of Object.entries(files)) {
+    if (path.endsWith(".ics")) continue;
     assert.deepEqual(Object.entries(JSON.parse(text)).slice(0, 6), Object.entries(header));
   }
-  assert.equal(Object.keys(files).length, 5);
+  assert.equal(Object.keys(files).length, 6);
 });
 
 test("a line from a news notice is reported and carries its own source", () => {
@@ -158,6 +159,7 @@ test("the published schema validates every feed file and requires credit, licens
   const schema = read(files, "schema.json");
   assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");
   for (const [path, text] of Object.entries(files)) {
+    if (path.endsWith(".ics")) continue;
     const file = JSON.parse(text);
     assert.deepEqual(validate(schema, file), [], path);
     for (const key of ["licence", "attribution", "generated"]) {
@@ -222,7 +224,7 @@ test("the distribution check validates by file and requires every region and eve
     assert.ok(checkFeed(files).some(({ problem }) => problem.includes(page)), page);
   }
   for (const [path, text] of site()) {
-    if (!path.startsWith(root)) continue;
+    if (!path.startsWith(root) || path.endsWith(".ics")) continue;
     const files = site();
     const file = JSON.parse(text);
     delete file.licence;
@@ -400,4 +402,17 @@ test("the compatibility check rejects lost fields, changed requirements and narr
   next.$defs.event.properties.extra = { type: "string" };
   next.$defs.occurrence.properties.state.enum.push("extra");
   assertAdditive(feedSchema, next);
+});
+
+test("each region has a subscribable season calendar for the current and next season", () => {
+  const files = fixture([series({ route })]);
+  const text = files[root + "r/season.ics"].replace(/\r\n /g, "");
+  const lines = text.split("\r\n");
+  assert.ok(lines.includes("X-WR-CALNAME:" + (edition().shortName ?? edition().name) + ": Region"));
+  assert.ok(lines.includes("REFRESH-INTERVAL;VALUE=DURATION:PT12H"));
+  assert.ok(lines.some((l) => l.startsWith("X-WR-CALDESC:") && l.includes("Open Database License")));
+  assert.ok(lines.includes("DTSTAMP:20261201T000000Z"));
+  assert.deepEqual(lines.filter((l) => l.startsWith("UID:")), ["UID:p1-2027@mambo", "UID:p1-2028@mambo"]);
+  assert.ok(lines.includes("URL:" + origin + "/p/p1/"));
+  assert.deepEqual(fixture(undefined, { config: { origin: null } }), {});
 });

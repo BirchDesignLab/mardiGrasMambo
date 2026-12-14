@@ -2,6 +2,9 @@ BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//mambo//EN
 CALSCALE:GREGORIAN
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+X-WR-TIMEZONE:America/Chicago
 BEGIN:VTIMEZONE
 TZID:America/Chicago
 BEGIN:STANDARD
@@ -24,9 +27,10 @@ UID:fx-december-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20271205T170000
 SUMMARY:Expected: Krewe of December
+URL:https://example.test/p/fx-december/
 DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
  ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-december
+ he day.\nPage: https://example.test/p/fx-december/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -34,9 +38,10 @@ UID:fx-date-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;VALUE=DATE:20280109
 SUMMARY:Expected: Krewe of Date
+URL:https://example.test/p/fx-date/
 DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
  ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-date
+ he day.\nPage: https://example.test/p/fx-date/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -44,9 +49,10 @@ UID:fx-nth-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280115T130000
 SUMMARY:Expected: Krewe of Nth
+URL:https://example.test/p/fx-nth/
 DESCRIPTION:Ocean Springs\nExpected: Worked out from this parade's usual sl
  ot. Not yet published.\nParades get moved and rained out: check the source
-  on the day.\nPage: https://example.test/#/p/fx-nth
+  on the day.\nPage: https://example.test/p/fx-nth/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -54,9 +60,10 @@ UID:fx-after-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280122T130000
 SUMMARY:Expected: Krewe of After
+URL:https://example.test/p/fx-after/
 DESCRIPTION:Ocean Springs\nExpected: Worked out from this parade's usual sl
  ot. Not yet published.\nParades get moved and rained out: check the source
-  on the day.\nPage: https://example.test/#/p/fx-after
+  on the day.\nPage: https://example.test/p/fx-after/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -64,9 +71,10 @@ UID:fx-nearest-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;VALUE=DATE:20280130
 SUMMARY:Expected: Krewe of Nearest
+URL:https://example.test/p/fx-nearest/
 DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
  ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-nearest
+ he day.\nPage: https://example.test/p/fx-nearest/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -74,9 +82,10 @@ UID:fx-postponed-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280225T100000
 SUMMARY:Expected: Krewe of Postponed
+URL:https://example.test/p/fx-postponed/
 DESCRIPTION:Ocean Springs\nExpected: Worked out from this parade's usual sl
  ot. Not yet published.\nParades get moved and rained out: check the source
-  on the day.\nPage: https://example.test/#/p/fx-postponed
+  on the day.\nPage: https://example.test/p/fx-postponed/
 LOCATION:Ocean Springs
 END:VEVENT
 BEGIN:VEVENT
@@ -84,9 +93,10 @@ UID:fx-moved-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280225T130000
 SUMMARY:Expected: Krewe of Moved
+URL:https://example.test/p/fx-moved/
 DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
  ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-moved
+ he day.\nPage: https://example.test/p/fx-moved/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -94,9 +104,10 @@ UID:fx-offset-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280226T120000
 SUMMARY:Expected: Krewe of Offset
+URL:https://example.test/p/fx-offset/
 DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
   yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/#/p/fx-offset
+  day.\nPage: https://example.test/p/fx-offset/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -104,9 +115,10 @@ UID:fx-follows-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280226T143000
 SUMMARY:Expected: Krewe of Followers
+URL:https://example.test/p/fx-follows/
 DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
   yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/#/p/fx-follows
+  day.\nPage: https://example.test/p/fx-follows/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -114,9 +126,10 @@ UID:fx-two-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280226T180000
 SUMMARY:Expected: Krewe of Two Runs
+URL:https://example.test/p/fx-two/
 DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
   yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/#/p/fx-two
+  day.\nPage: https://example.test/p/fx-two/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT
@@ -124,9 +137,10 @@ UID:fx-not-held-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280227T150000
 SUMMARY:Expected: Krewe of Not Held
+URL:https://example.test/p/fx-not-held/
 DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
  ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-not-held
+ he day.\nPage: https://example.test/p/fx-not-held/
 LOCATION:Gulfport
 END:VEVENT
 BEGIN:VEVENT
@@ -134,9 +148,10 @@ UID:fx-cancelled-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280229T110000
 SUMMARY:Expected: Krewe of Cancelled
+URL:https://example.test/p/fx-cancelled/
 DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
   yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/#/p/fx-cancelled
+  day.\nPage: https://example.test/p/fx-cancelled/
 LOCATION:Biloxi
 END:VEVENT
 END:VCALENDAR

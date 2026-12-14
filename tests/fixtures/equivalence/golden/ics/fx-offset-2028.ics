@@ -24,9 +24,10 @@ UID:fx-offset-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280226T120000
 SUMMARY:Expected: Krewe of Offset
+URL:https://example.test/p/fx-offset/
 DESCRIPTION:Biloxi\nExpected: Worked out from this parade's usual slot. Not
   yet published.\nParades get moved and rained out: check the source on the
-  day.\nPage: https://example.test/#/p/fx-offset
+  day.\nPage: https://example.test/p/fx-offset/
 LOCATION:Biloxi
 END:VEVENT
 END:VCALENDAR

@@ -24,9 +24,10 @@ UID:fx-not-held-2028@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20280227T150000
 SUMMARY:Expected: Krewe of Not Held
+URL:https://example.test/p/fx-not-held/
 DESCRIPTION:Gulfport\nExpected: Worked out from this parade's usual slot. N
  ot yet published.\nParades get moved and rained out: check the source on t
- he day.\nPage: https://example.test/#/p/fx-not-held
+ he day.\nPage: https://example.test/p/fx-not-held/
 LOCATION:Gulfport
 END:VEVENT
 END:VCALENDAR
