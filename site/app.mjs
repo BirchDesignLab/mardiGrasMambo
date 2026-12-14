@@ -74,6 +74,7 @@ async function load() {
   state.on = makeOn(state.flags);
   state.regions = list.regions;
   state.index = list.index;
+  state.former = list.former ?? {};
   state.today = todayIn(state.config.timeZone);
 }
 
@@ -305,8 +306,13 @@ function dayPairBlock(day, ids) {
 }
 
 function render() {
-  // The saved screen is behind the flag: without it the address shows the list, as before.
   const parsed = parseHash(location.hash);
+  if (parsed.id && Object.hasOwn(state.former, parsed.id)) {
+    const old = paradeHash(parsed.id);
+    parsed.id = state.former[parsed.id];
+    history.replaceState(null, "", paradeHash(parsed.id) + location.hash.slice(old.length));
+  }
+  // The saved screen is behind the flag: without it the address shows the list, as before.
   const route = parsed.view === "saved" && !state.on("offline-ui") ? { view: "list" } : parsed;
   // Another screen starts with the detail closed and no invite line (the detail keeps the invite).
   const screen = `${route.view}/${route.id ?? route.date ?? ""}`;

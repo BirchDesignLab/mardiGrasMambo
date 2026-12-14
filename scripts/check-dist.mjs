@@ -49,7 +49,8 @@ if (!existsSync(editionPath)) {
 }
 const config = JSON.parse(readFileSync(editionPath, "utf8"));
 
-const problems = checkDist({ files, patterns, config, allowUnsetOrigin, requirePreviews });
+const { ids } = JSON.parse(readFileSync(new URL("../data/ids.json", import.meta.url), "utf8"));
+const problems = checkDist({ files, patterns, config, ids, allowUnsetOrigin, requirePreviews });
 // The hand-written docs (tracked .md files) get the spelling rule too.
 const docs = execFileSync("git", ["ls-files", "*.md"], { encoding: "utf8", cwd: join(dist, "..") }).split("\n").filter(Boolean);
 for (const rel of docs) problems.push(...docsProblems(rel, readFileSync(join(dist, "..", rel), "utf8").replaceAll("\r\n", "\n")));

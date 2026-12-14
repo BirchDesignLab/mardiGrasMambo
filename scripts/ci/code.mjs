@@ -22,6 +22,9 @@ const tap = join(outDir, "tests.tap");
 const testFiles = () => readdirSync(root, { recursive: true })
   .filter((f) => /\.test\.mjs$/.test(f) && !/(^|[\\/])(node_modules|\.cache|dist|\.git)[\\/]/.test(f)).length;
 
+const hasParent = (ref) => spawnSync("git", ["rev-parse", "--verify", ref], { cwd: root, stdio: "ignore" }).status === 0;
+const ledgerArgs = hasParent("HEAD^1") && hasParent("HEAD^2") ? ["--base", "HEAD^1"] : [];
+
 const STEPS = [
   { name: "Unit tests", cmd: ["--test", "--test-reporter=spec", "--test-reporter-destination=stdout", "--test-reporter=tap", `--test-reporter-destination=${tap}`],
     result: () => {
@@ -31,6 +34,7 @@ const STEPS = [
     } },
   { name: "Tests survive a weekly data change", cmd: ["scripts/ci/data-change-check.mjs"] },
   { name: "Parade data", cmd: ["scripts/check-data.mjs"] },
+  { name: "Append-only ids ledger", cmd: ["scripts/check-ids.mjs", ...ledgerArgs] },
   { name: "Model rules", cmd: ["scripts/ci/model-rules.mjs"] },
   { name: "Equivalence on fixtures", cmd: ["scripts/ci/equivalence.mjs", "check-fixtures"] },
   { name: "Build", cmd: ["scripts/build-site.mjs"] },
