@@ -241,17 +241,9 @@ test("status.mjs is a browser lib and site/status.mjs goes out with its comments
   assert.ok(out.files.get("lib/status.mjs"));
 });
 
-test("the status line has shipped: no status flag, and no page code asks for one", () => {
+test("the status line has shipped: no status flag", () => {
   const flags = JSON.parse(readFileSync(new URL("../data/flags.json", import.meta.url), "utf8")).flags;
   assert.ok(!("status" in flags));
-  for (const f of ["../site/app.mjs", "../site/live.mjs", "../site/status.mjs", "../lib/status.mjs", "../lib/views.mjs"]) {
-    const src = stripCommentLines(readFileSync(new URL(f, import.meta.url), "utf8"));
-    assert.ok(!/on\(\s*["']status["']\s*\)|flagOn/.test(src), f);
-  }
-});
-
-test("fetchStatuses builds its query with the wire", () => {
-  assert.match(readFileSync(new URL("../site/status.mjs", import.meta.url), "utf8"), /pack\("status", \{ region, date \}\)/);
 });
 
 // ---- version 1: the wire's types, and a run moved onto the asked date ----

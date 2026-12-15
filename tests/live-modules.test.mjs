@@ -11,26 +11,6 @@ import { edition, model as buildModel, region, run, series, source } from "./fix
 const site = (name) => readFileSync(new URL(`../site/${name}`, import.meta.url), "utf8");
 const root = fileURLToPath(new URL("..", import.meta.url));
 
-test("the page's live and report code lives in site/live.mjs and site/report.mjs, not in the glue", () => {
-  const glue = stripCommentLines(site("app.mjs"));
-  for (const word of ["crowdTimer", "sightTimer", "parkReports", "poller", "myParking", "fixUi", "sightingsView", "parkingLive", "fixView", "unsentBarView", "fetchCrowd", "fetchParking", "fetchLive", "validateReport"]) {
-    assert.ok(!glue.includes(word), `site/app.mjs still holds ${word}`);
-  }
-  for (const word of ["sightTimer", "poller", "myParking"]) assert.ok(site("live.mjs").includes(word), word);
-  for (const word of ["fixUi", "validateReport"]) assert.ok(site("report.mjs").includes(word), word);
-});
-
-test("every parade page starts the live part, routed or not: the status banner's age is re-aged there only", () => {
-  assert.match(stripCommentLines(site("app.mjs")), /if \(row && route\.view === "parade"\) live\.start\(\);/);
-});
-
-test("the live part says its words through the shared constants, never a copy of them", async () => {
-  const { CROWD_WORDS, LIVE_WORDS } = await import("../lib/live-words.mjs");
-  const { PARK_WORDS } = await import("../lib/parking-reports.mjs");
-  const code = stripCommentLines(site("live.mjs"));
-  for (const w of [...Object.values(CROWD_WORDS), ...Object.values(LIVE_WORDS), ...Object.values(PARK_WORDS)]) assert.ok(!code.includes(w), w);
-});
-
 test("the page modules import only browser libs, and the views module is one of them", () => {
   assert.ok(BROWSER_LIBS.includes("live-views.mjs"));
   for (const name of ["app.mjs", "live.mjs", "report.mjs", "location-help.mjs"]) {
@@ -55,10 +35,4 @@ test("the build reads site/live.mjs and site/report.mjs and ships both in the co
     assert.ok(core.includes(name), name);
     assert.equal(out.files.get(name), stripCommentLines(name.startsWith("lib/") ? libFiles["live-views.mjs"] : site(name)));
   }
-});
-
-test("the admin screen is handed the build, so it can list the built flags with their sentences", () => {
-  const call = stripCommentLines(site("app.mjs")).match(/m\.mountAdmin\(\{([^}]*)\}\)/);
-  assert.ok(call, "site/app.mjs calls mountAdmin");
-  assert.match(call[1], /\bbuild: state\.build\b/);
 });

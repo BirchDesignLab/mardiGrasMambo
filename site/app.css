@@ -7,9 +7,9 @@
 :root {
   color-scheme: light;
   font-size: 100%;
-  --paper: #faf7ec; --paper-2: #f0e8ce; --paper-3: #e1d7ba; --rule-soft: #d1cab5;
+  --paper: #faf7ec; --paper-2: #f0e8ce; --rule-soft: #d1cab5;
   --ink: #170e27; --ink-2: #463c59;
-  --field: #4d157d; --on-field: #faf7ec; --on-field-2: #dcd1f4;
+  --field: #4d157d; --on-field: #faf7ec;
   --gold: #facb39; --on-gold: #170e27;
   --ok: #005e31; --on-ok: #faf7ec;
   --line: #511384; --shadow-c: #170e27; --focus: #c50710; --cal-lo: #eadeb9;
@@ -19,12 +19,12 @@
   --slab: "Hepta Slab", Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", Georgia, serif;
   --cond: "Archivo Mambo Condensed", "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", system-ui, sans-serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --fs-1: .875rem; --fs-2: 1rem; --fs-3: 1.125rem; --fs-4: 1.375rem; --fs-5: 2rem;
+  --fs-1: .875rem; --fs-2: 1rem; --fs-3: 1.125rem; --fs-5: 2rem;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
   --bar: 2px; --r: 3px; --hard: 4px 4px 0 var(--shadow-c);
   --tab-h: 64px;
   --col: 38rem;
-  /* icons: 24 grid, 2 px stroke, drawn as masks so they take the text colour */
+  /* icons: 24 grid, 2 px stroke, drawn as masks so they take the text color */
   --i-chev: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M9 6l6 6-6 6'/></svg>");
   --i-back: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M15 6l-6 6 6 6'/></svg>");
   --i-check: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>");
@@ -62,9 +62,9 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) {
     color-scheme: dark;
-    --paper: #110d19; --paper-2: #1f1a29; --paper-3: #2b2538; --rule-soft: #3a3545;
+    --paper: #110d19; --paper-2: #1f1a29; --rule-soft: #3a3545;
     --ink: #f4eee0; --ink-2: #c5bda8;
-    --field: #3c1362; --on-field: #f4eee0; --on-field-2: #d2c7ea;
+    --field: #3c1362; --on-field: #f4eee0;
     --gold: #facb39; --on-gold: #110d19;
     --ok: #63d18f; --on-ok: #110d19;
     --line: #ccacf8; --shadow-c: #010104; --focus: #ffa44e; --cal-lo: #423658;
@@ -74,9 +74,9 @@
 }
 :root[data-theme=dark] {
   color-scheme: dark;
-  --paper: #110d19; --paper-2: #1f1a29; --paper-3: #2b2538; --rule-soft: #3a3545;
+  --paper: #110d19; --paper-2: #1f1a29; --rule-soft: #3a3545;
   --ink: #f4eee0; --ink-2: #c5bda8;
-  --field: #3c1362; --on-field: #f4eee0; --on-field-2: #d2c7ea;
+  --field: #3c1362; --on-field: #f4eee0;
   --gold: #facb39; --on-gold: #110d19;
   --ok: #63d18f; --on-ok: #110d19;
   --line: #ccacf8; --shadow-c: #010104; --focus: #ffa44e; --cal-lo: #423658;
@@ -85,12 +85,24 @@
 }
 
 * { box-sizing: border-box; }
+/* Kept as it was: at normal text size a screen that is a little wide stays as wide as the phone. The reflow
+   check (scripts/ci/reflow.mjs) measures every element, so nothing at 150 or 200 percent hides behind it. */
 html, body { overflow-x: clip; }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--fs-2)/1.5 var(--sans); padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom)); }
 a { color: inherit; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: .18em; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-main:focus, h1:focus, h2:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--paper); }
+/* The ring has two tones, both from the palette: the focus color, and a line of the paper color
+   between it and the control, so it shows on purple and gold fields as well as on paper. A control
+   with its own hard shadow keeps it. */
+#app button:not([class*=maplibregl]):focus-visible, #notices button:focus-visible, .region-pick:focus-visible { box-shadow: 0 0 0 2px var(--paper), var(--hard); }
+.band .next:focus-visible { box-shadow: 0 0 0 2px var(--paper), var(--hard); }
+/* Buttons that are flat, or lighter, at rest keep that when focused: only the paper line is added. */
+#app .jump button:focus-visible, #app .rows button:focus-visible { box-shadow: 0 0 0 2px var(--paper); }
+#app .map-frame [data-action=map-pin]:focus-visible, #app .map-frame [data-action=locate]:focus-visible { box-shadow: 0 0 0 2px var(--paper), 3px 3px 0 var(--shadow-c); }
+#app .map-frame .maplibregl-ctrl-group button:focus-visible { outline: 3px solid var(--focus); outline-offset: -5px; box-shadow: inset 0 0 0 2px var(--paper); }
+.cal-grid .fat:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+main:focus, h1:focus, h2:focus { outline: none; box-shadow: none; }
 ::selection { background: var(--gold); color: var(--on-gold); }
 h1, h2, h3 { text-wrap: balance; line-height: 1.1; }
 p, li, dd { text-wrap: pretty; }
@@ -102,7 +114,7 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 .note, .lead, .credit, .map-legend, .map-note, .check-note, .fix-sent, .route-lines { color: var(--ink-2); font-size: var(--fs-1); }
 .lead { font-size: var(--fs-2); margin-top: 0; }
 
-/* Every icon is a mask over the text colour. */
+/* Every icon is a mask over the text color. */
 [data-action=calendar]::before, [data-action=share]::before, [data-action=share-spot]::before, [data-action=make-sign]::before,
 [data-action=locate]::before, [data-action=how-far]::before, [data-action=jump]::before, [data-action=print]::before,
 [data-action=copy-card]::before, [data-action=park-here]::before, [data-action=compass]::before, [data-action=bingo-reset]::before,
@@ -147,7 +159,7 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 
 /* ---------- Bands: each screen's heading ---------- */
 .band { padding: var(--s3) max(var(--s4), calc((100% - var(--col)) / 2)) var(--s4); }
-.band h1 { margin: var(--s2) 0 0; font: 900 2.25rem/1 var(--slab); letter-spacing: -.015em; }
+.band h1 { margin: var(--s2) 0 0; font: 900 2.25rem/1 var(--slab); letter-spacing: -.015em; overflow-wrap: anywhere; }
 .band .sub, .band .organiser { margin: var(--s3) 0 0; color: var(--ink-2); font-size: var(--fs-3); }
 .back { margin: 0; }
 .back a { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -6px; font-weight: 700; text-decoration: none; --ic: var(--i-back); }
@@ -160,7 +172,7 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 .noscript { padding: var(--s4); }
 
 /* ---------- The list: the countdown, the next parade, the season, then the days ---------- */
-.band.hero { background: var(--field); color: var(--on-field); padding-bottom: var(--s6); }
+.band.hero { container-type: inline-size; background: var(--field); color: var(--on-field); padding-bottom: var(--s6); }
 .hero h1 { font-size: 1.375rem; line-height: 1.1; }
 .hero .sub { color: var(--on-field); font-size: var(--fs-3); }
 .count { display: flex; align-items: flex-end; gap: var(--s4); margin: var(--s4) 0 0; }
@@ -172,6 +184,7 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 .next-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s4) 10px; background: var(--gold); color: var(--on-gold); border-bottom: var(--bar) solid var(--ink); }
 .next-top b { font: 900 1.875rem/1 var(--slab); }
 .next-top .ft-tag { background: var(--paper); color: var(--ink); }
+.next { container-type: inline-size; }
 .next-row { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); gap: var(--s3); align-items: start; padding: var(--s3) var(--s4); }
 .next .name { display: block; font: 800 1.375rem/1.1 var(--cond); font-stretch: 75%; }
 .next .city { display: block; margin-top: 3px; }
@@ -202,13 +215,13 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 
 /* The season: a calendar of numerals. */
 .season-cal h2 { margin-bottom: var(--s3); }
-.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: var(--bar) solid var(--ink); border-left: var(--bar) solid var(--ink); }
+.cal-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: var(--bar) solid var(--ink); border-left: var(--bar) solid var(--ink); }
 .cal-grid > * { border-right: var(--bar) solid var(--ink); border-bottom: var(--bar) solid var(--ink); }
-.cal-grid .dow { padding: 6px 2px; background: var(--ink); color: var(--paper); text-align: center; font-size: .8125rem; font-weight: 700; line-height: 1; border-color: var(--ink); }
-.cal-grid .d { display: flex; flex-direction: column; justify-content: space-between; min-height: 3rem; aspect-ratio: 1 / .84; padding: 3px 5px; color: var(--ink-2); text-decoration: none; }
-.cal-grid .d small { font-size: .75rem; font-weight: 700; line-height: 1; }
-.cal-grid .d b { align-self: flex-end; font: 900 1.375rem/1 var(--slab); color: var(--ink); }
-.cal-grid span.d b { font-size: 1.0625rem; font-weight: 700; color: var(--ink-2); }
+.cal-grid .dow { padding: 6px 2px; background: var(--ink); color: var(--paper); text-align: center; font-size: min(.8125rem, 4.6cqw); font-weight: 700; line-height: 1; border-color: var(--ink); }
+.cal-grid .d { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; min-height: 3rem; aspect-ratio: 1 / .84; padding: 3px 5px; color: var(--ink-2); text-decoration: none; }
+.cal-grid .d small { font-size: min(.75rem, 4.6cqw); font-weight: 700; line-height: 1; }
+.cal-grid .d b { align-self: flex-end; font: 900 min(1.375rem, 8.5cqw)/1 var(--slab); color: var(--ink); }
+.cal-grid span.d b { font-size: min(1.0625rem, 6.8cqw); font-weight: 700; color: var(--ink-2); }
 .cal-grid .d.out b, .cal-grid .d.out small { color: var(--rule-soft); }
 .cal-grid .lo { background: var(--cal-lo); }
 .cal-grid .mid, .cal-grid .fat { background: var(--gold); color: var(--on-gold); }
@@ -238,6 +251,7 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 .ft-tag { display: inline-block; padding: 1px 8px; border-radius: 2px 6px 3px 7px / 7px 3px 6px 2px; background: var(--gold); color: var(--on-gold); font-size: var(--fs-1); font-weight: 800; white-space: nowrap; }
 .see-day { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; font-weight: 800; font-size: var(--fs-1); }
 .parades, .day-untimed { list-style: none; margin: 0; padding: 0; }
+.parades, section.day, section.list, .ticket { container-type: inline-size; }
 .parades li, .day-untimed li { border-bottom: var(--bar) solid var(--ink); }
 .parades a { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr) auto; gap: var(--s3); align-items: start; min-height: 72px; padding: 13px 0; color: var(--ink); text-decoration: none; }
 .parades a:active, .rows a:active, .rows button:active { background: var(--paper-2); }
@@ -265,8 +279,8 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 .region-keep { margin: var(--s2) 0 0; }
 .region-list .actions { margin-top: var(--s2); }
 .region-list { list-style: none; margin: var(--s5) 0; padding: 0; display: grid; gap: var(--s4); }
-.region-pick { display: grid; gap: var(--s1); min-height: 44px; padding: var(--s3) var(--s4); background: var(--paper); color: var(--ink); border: var(--bar) solid var(--ink); border-radius: var(--r); box-shadow: var(--hard); text-decoration: none; }
-.region-pick strong { font: 900 1.5rem/1.05 var(--slab); }
+.region-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); min-height: 44px; padding: var(--s3) var(--s4); background: var(--paper); color: var(--ink); border: var(--bar) solid var(--ink); border-radius: var(--r); box-shadow: var(--hard); text-decoration: none; }
+.region-pick strong { font: 900 1.5rem/1.05 var(--slab); overflow-wrap: anywhere; }
 .region-pick .sub { color: var(--ink-2); }
 .region-pick[aria-current] { background: var(--gold); color: var(--on-gold); }
 .region-pick[aria-current] .sub { color: var(--on-gold); }
@@ -345,7 +359,7 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 .map-block { margin-top: var(--s4); }
 .map-frame { position: relative; border: var(--bar) solid var(--ink); border-radius: var(--r); overflow: hidden; background: var(--paper-2); }
 .map { height: min(60vh, 22rem); }
-/* The map library's own controls take the page's colours (its stylesheet loads later, hence #app). */
+/* The map library's own controls take the page's colors (its stylesheet loads later, hence #app). */
 #app .map-frame .maplibregl-ctrl-group { background: var(--paper); border: var(--bar) solid var(--ink); border-radius: var(--r); box-shadow: none; }
 #app .map-frame .maplibregl-ctrl-group button + button { border-top-color: var(--rule-soft); }
 #app .map-frame .maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--paper) 88%, transparent); color: var(--ink-2); }
@@ -568,3 +582,36 @@ details.more.wait { --ic: var(--i-wait); }
 .admin .adm-notes p { margin: 0 0 var(--s1); }
 .admin .adm-photo { display: block; max-width: 100%; margin-top: var(--s2); border-radius: var(--r); }
 .admin code { word-break: break-all; }
+
+/* Large text on a narrow screen: the time sits above the name instead of beside it. The boxes are
+   measured in rem, so they follow the text size; a phone at 100 percent never reaches these. */
+@container (max-width: 12rem) {
+  .parades a { grid-template-columns: minmax(0, 1fr) auto; }
+  .parades a > .when { grid-column: 1 / -1; }
+  .next-row { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 16rem) {
+  .count { flex-wrap: wrap; }
+  .count span { flex: 1 1 8rem; }
+}
+@container (max-width: 15rem) {
+  .day-strip li, .day-untimed li { grid-template-columns: minmax(0, 1fr); }
+  .day-strip::before { left: 8px; }
+  .day-strip li { padding-left: var(--s6); }
+  .day-strip li::after { left: 2px; }
+}
+/* The calendar's days are as wide as the column, not as wide as their height asks. At normal text a
+   narrow screen keeps its look; the cells only squeeze when large text leaves under 16rem. */
+@container (max-width: 16rem) {
+  .cal-grid .d { justify-self: stretch; }
+}
+/* The list's two tools stack, and the parade ticket's rows put the label above the value, when large text
+   leaves a column under 16rem. */
+@container (max-width: 16rem) {
+  .list-tools { grid-template-columns: minmax(0, 1fr); }
+  .time-key p { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+  .fact-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .big-date .dow, .big-date .md { overflow-wrap: anywhere; }
+  .big-date .md { font-size: 3rem; }
+  .ticket .status { white-space: normal; }
+}

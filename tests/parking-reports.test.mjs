@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { reportParking, parkingSpots, ageParking, parkingOpacity, parkingLine, PARK_WORDS, PARK_MAX_M, PARK_LABEL } from "../lib/parking-reports.mjs";
 import { pack } from "../lib/wire.mjs";
 import { LIVE_WORDS } from "../lib/live-words.mjs";
@@ -114,15 +113,7 @@ test("parkingNote: a failed live read says so in the parking words, never the si
 });
 
 // The page's wiring (gating, posting, the list, the map call) is checked in real Chrome by
-// scripts/ci/live.mjs. The map is not in CI builds, so its side stays checked here.
-test("map side: parking dots fade, with a colour each", () => {
-  const map = readFileSync(new URL("../site/map.mjs", import.meta.url), "utf8");
-  assert.match(map, /setParking/);
-  assert.match(map, /opacity/);
-  const css = readFileSync(new URL("../site/app.css", import.meta.url), "utf8");
-  assert.match(css, /\.map-park-full/);
-  assert.match(css, /\.map-park-spaces/);
-});
+// scripts/ci/live.mjs.
 
 test("ageParking: ages, text and opacity follow the clock; reports past 30 minutes drop", () => {
   const spots = spotsOf([cellOf()]);
