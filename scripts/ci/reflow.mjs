@@ -11,33 +11,52 @@ import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
 export const SIZES = [150, 200];
 export const WIDTHS = [320, 390];
 
-// What runs off the right edge. `documentElement.scrollWidth` reads 0 under `overflow-x: clip`,
-// so the body and every element are measured. An element inside a box that scrolls on purpose
-// (overflow-x auto or scroll) is not at fault, and nor is one clipped inside a box that fits.
-export const OVERFLOW = `(() => {
-  const limit = innerWidth + 1;
+// What runs off the right edge. The body and every element are measured, fixed ones too (the tab bar
+// and the status line are where large text overflows first). Only an element inside a box that scrolls
+// on purpose (overflow-x auto or scroll) is excused: content cut off by a hidden or clipped box is lost
+// to the reader (WCAG 1.4.10), so it counts.
+// `width` is the screen's width as asked for, not innerWidth: a phone-sized window widens itself to fit what
+// overflows, so innerWidth would move out of the way of the thing it is meant to catch.
+export const overflowScript = (width) => `(() => {
+  const limit = ${width} + 1;
   const out = [];
   const body = document.body.scrollWidth;
-  if (body > limit) out.push('body is ' + body + 'px wide on a ' + innerWidth + 'px screen');
+  if (body > limit) out.push('body is ' + body + 'px wide on a ${width}px screen');
   const short = (el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/)[0] : '');
   for (const el of document.body.querySelectorAll('*')) {
     if (!el.checkVisibility?.({ visibilityProperty: true })) continue;
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height || r.right <= limit) continue;
-    if (getComputedStyle(el).position === 'fixed') continue;
     let excused = false;
     for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
       const s = getComputedStyle(a);
       if (s.overflowX === 'auto' || s.overflowX === 'scroll') { excused = true; break; }
-      if ((s.overflowX === 'hidden' || s.overflowX === 'clip') && a.getBoundingClientRect().right <= limit) { excused = true; break; }
     }
     if (!excused) out.push(short(el) + ' ends at ' + Math.round(r.right) + 'px: ' + (el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 30));
+  }
+  // The page is wider than the screen but no element's box says so (text or a decoration spilling out):
+  // name the elements that, hidden, bring it back.
+  if (body > limit && out.length === 1) {
+    const widens = [];
+    for (const el of document.body.querySelectorAll('*')) {
+      const shown = el.style.display;
+      el.style.display = 'none';
+      if (document.body.scrollWidth <= limit) widens.push(el);
+      el.style.display = shown;
+    }
+    // The innermost ones: a box that holds one of these is not itself the cause.
+    for (const el of widens.filter((e) => !widens.some((o) => o !== e && e.contains(o))).slice(0, 3)) {
+      out.push(short(el) + ' makes the page wider: ' + (el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 30));
+    }
   }
   return out;
 })()`;
 
-// The focus ring of the element that has focus: an outline of 2 px or more, or a shadow, and its
-// colour against what is under it (ancestor backgrounds blended down to the first solid one).
+// The focus ring of the element that has focus. Only what focus adds counts: the control is blurred,
+// its outline and shadows are read at rest, and it is focused again. A ring is an outline of 2 px or
+// more that rest does not have, or a shadow that rest does not have; a hard shadow every control
+// wears at rest is not a ring. Its color is measured against what is under it (ancestor backgrounds
+// blended down to the first solid one).
 export const RING = `(() => {
   const rgba = (c) => { const m = c.match(/[0-9.]+/g); if (!m || m.length < 3) return null; const k = c.startsWith('color(') ? 255 : 1; return [m[0] * k, m[1] * k, m[2] * k, m[3] === undefined ? 1 : +m[3]]; };
   const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
@@ -49,29 +68,35 @@ export const RING = `(() => {
     return layers.reverse().reduce((base, l) => mix(l, base), [255, 255, 255]);
   };
   const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+  const split = (v) => { const out = []; let depth = 0, from = 0; for (let i = 0; i < v.length; i++) { if (v[i] === '(') depth++; else if (v[i] === ')') depth--; else if (v[i] === ',' && !depth) { out.push(v.slice(from, i).trim()); from = i + 1; } } out.push(v.slice(from).trim()); return out; };
+  const look = (cs) => ({ ow: parseFloat(cs.outlineWidth), os: cs.outlineStyle, oc: cs.outlineColor, shadows: cs.boxShadow === 'none' ? [] : split(cs.boxShadow) });
   const el = document.activeElement;
   if (!el || el === document.body) return null;
   // An input made see-through over its label (a chip, a bingo cell) shows its ring on the label.
   const host = el.matches('input') ? (el.closest('label') ?? el) : el;
-  const hs = getComputedStyle(host);
   const name = el.tagName.toLowerCase() + (el.dataset.action ? '[' + el.dataset.action + ']' : '') + ' "' + (el.textContent || el.value || el.getAttribute('aria-label') || '').trim().replace(/\\s+/g, ' ').slice(0, 24) + '"';
-  const width = parseFloat(hs.outlineWidth);
-  const outlined = hs.outlineStyle !== 'none' && width >= 2;
-  const shadowed = hs.boxShadow !== 'none';
-  if (!outlined && !shadowed) return { name, none: true };
+  const focused = look(getComputedStyle(host));
+  el.blur();
+  const rest = look(getComputedStyle(host));
+  el.focus({ preventScroll: true, focusVisible: true });
+  const outlined = focused.os !== 'none' && focused.ow >= 2 && (rest.os === 'none' || rest.ow !== focused.ow || rest.oc !== focused.oc);
+  const added = focused.shadows.filter((s) => !rest.shadows.includes(s));
+  if (!outlined && !added.length) return { name, none: true };
   // The ring sits outside the control, on the surface behind it. A ring of two tones passes when one
   // of them reaches 3:1 on that surface.
   const behind = surface(host.parentElement ?? host);
   const tones = [];
-  if (outlined) tones.push(mix(rgba(hs.outlineColor), behind));
-  for (const c of hs.boxShadow.match(/rgba?\\([^)]*\\)|color\\([^)]*\\)/g) ?? []) tones.push(mix(rgba(c), behind));
+  if (outlined) tones.push(mix(rgba(focused.oc), behind));
+  for (const sh of added) { const c = sh.match(/rgba?\\([^)]*\\)|color\\([^)]*\\)/); if (c) tones.push(mix(rgba(c[0]), behind)); }
   const best = Math.max(0, ...tones.map((c) => ratio(c, behind)));
-  return { name, outline: outlined, shadow: shadowed, ratio: Math.round(best * 100) / 100 };
+  return { name, outline: outlined, shadow: added.length > 0, ratio: Math.round(best * 100) / 100 };
 })()`;
 
 // Press Tab through the page, from the top, until focus has left the page or comes back round.
-export async function tabThrough(tab, limit = 80) {
+// `seen.truncated` is true when the press limit ended the walk, so a long page cannot go unchecked in silence.
+export async function tabThrough(tab, limit = 150) {
   const seen = [];
+  seen.truncated = false;
   await tab.eval(`document.activeElement?.blur?.(); window.scrollTo(0, 0)`);
   for (let i = 0; i < limit; i++) {
     for (const type of ["rawKeyDown", "keyUp"]) {
@@ -83,6 +108,7 @@ export async function tabThrough(tab, limit = 80) {
     const id = await tab.eval(`(() => { const e = document.activeElement; if (!e) return ''; e.__tabbed = (e.__tabbed ?? 0) + 1; return e.__tabbed; })()`);
     if (id > 1) break;
     seen.push({ ...ring, i });
+    if (i === limit - 1) seen.truncated = true;
   }
   return seen;
 }
@@ -105,12 +131,15 @@ export async function runReflow(ctx) {
   ].filter(Boolean);
 
   const open = async (hash, size, width) => {
-    await emulate(tab, { w: width, h: 844, dpr: 1, touch: true });
+    // Not a mobile emulation: that widens the window to fit overflow and would hide it.
+    await emulate(tab, { w: width, h: 844, dpr: 1, touch: false });
     await tab.eval(`(document.querySelector('main h1') ?? {}).__old = true; document.documentElement.style.fontSize = ${JSON.stringify(size + "%")}`);
     await tab.send("Page.navigate", { url: origin + hash });
     const shown = await tab.waitFor(`(() => { const h = document.querySelector('main h1'); return !!h && !h.__old; })()`, 15000);
     await tab.eval(`document.documentElement.style.fontSize = ${JSON.stringify(size + "%")}`);
-    await sleep(500);
+    await tab.send("Page.bringToFront"); // a tab behind another draws no frames
+    // Settled: fonts loaded, and two frames drawn, so a font swap cannot move widths after the measure.
+    await tab.eval(`document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))`);
     return shown;
   };
 
@@ -120,7 +149,7 @@ export async function runReflow(ctx) {
         const out = [];
         for (const [label, hash] of pages) {
           if (!(await open(hash, size, width))) { out.push(`${label} did not show`); continue; }
-          const bad = await tab.eval(OVERFLOW);
+          const bad = await tab.eval(overflowScript(width));
           if (bad.length) out.push(`${label}: ${bad.slice(0, 3).join("; ")}${bad.length > 3 ? `; and ${bad.length - 3} more` : ""}`);
         }
         return out;
@@ -138,6 +167,7 @@ export async function runReflow(ctx) {
         await tab.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }, { name: "prefers-reduced-motion", value: "reduce" }] });
         const seen = await tabThrough(tab);
         if (seen.length < 3) out.push(`${label}: Tab reached only ${seen.length} controls`);
+        if (seen.truncated) out.push(`${label}: Tab was still moving after ${seen.length} presses, so later controls were not checked`);
         const none = seen.filter((s) => s.none);
         const low = seen.filter((s) => !s.none && s.ratio < 3);
         if (none.length) out.push(`${label}: no focus ring on ${none.length} (${none.slice(0, 3).map((s) => s.name).join(", ")})`);
