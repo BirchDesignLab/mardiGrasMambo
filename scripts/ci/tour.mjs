@@ -199,7 +199,11 @@ export async function runTour(ctx) {
         if (await tab.eval(`!!document.querySelector(${JSON.stringify(LINE)})`)) out.push("the page's own save showed the invite line");
         if ((await shown()) !== 0) out.push("a visit counted as a first save");
         const button = `[data-ready] [data-action="save-packs"]`;
-        if (!(await tab.eval(`!!document.querySelector(${JSON.stringify(button)})`))) return [...out, "the strip has no Save button to press"];
+        // The strip may still be saving or reading back what it saved (a slow runner, a big map): it offers Save
+        // once it has settled, so wait for the button and say what state the strip was in if it never comes.
+        if (!(await tab.waitFor(`!!document.querySelector(${JSON.stringify(button)})`, 30000))) {
+          return [...out, `the strip has no Save button to press (strip state: ${await tab.eval(`document.querySelector('[data-ready]')?.dataset.state ?? "none"`)})`];
+        }
         await tap(tab, button, true);
         if (!(await tab.waitFor(`document.querySelector(${JSON.stringify(LINE)})`, 25000))) out.push("the strip's Save did not show the invite line");
         if ((await shown()) !== 1) out.push(`the strip's Save counted ${await shown()} showings, not 1`);
