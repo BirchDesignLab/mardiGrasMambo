@@ -8,6 +8,11 @@
     },
     {
       "kind": "group",
+      "id": "alexandria-downtown",
+      "appeared": "2026-12-14"
+    },
+    {
+      "kind": "group",
       "id": "biloxi-childrens",
       "appeared": "2026-11-23"
     },
@@ -80,6 +85,21 @@
       "kind": "group",
       "id": "krewe-of-kids",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "lake-charles-krewes",
+      "appeared": "2026-12-14"
+    },
+    {
+      "kind": "group",
+      "id": "lake-charles-ryan",
+      "appeared": "2026-12-14"
+    },
+    {
+      "kind": "group",
+      "id": "lake-charles-second-line",
+      "appeared": "2026-12-14"
     },
     {
       "kind": "group",
@@ -999,6 +1019,11 @@
     {
       "kind": "publisher",
       "id": "cajun-coast",
+      "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "calcasieu-info",
       "appeared": "2026-12-14"
     },
     {
@@ -2950,6 +2975,11 @@
       "kind": "source",
       "id": "calb-parade",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "calcasieu-info-traffic-2026",
+      "appeared": "2026-12-14"
     },
     {
       "kind": "source",

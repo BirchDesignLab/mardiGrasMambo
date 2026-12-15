@@ -19,9 +19,9 @@
       },
       "usualTime": "15:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Event Center, then West Pine Street and Ryan Street, ending at Sale Road."
+        "status": "text",
+        "group": "lake-charles-krewes",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -57,9 +57,9 @@
       },
       "usualTime": "13:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Along Ryan Street."
+        "status": "text",
+        "group": "lake-charles-ryan",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -95,9 +95,9 @@
       },
       "usualTime": "12:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Along Ryan Street."
+        "status": "text",
+        "group": "lake-charles-ryan",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -133,9 +133,9 @@
       },
       "usualTime": "11:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From Mill and Ryan Streets down Ryan Street to 7th Street."
+        "status": "text",
+        "group": "lake-charles-second-line",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -171,9 +171,9 @@
       },
       "usualTime": "19:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Event Center, then West Pine Street and Ryan Street, ending at Sale Road."
+        "status": "text",
+        "group": "lake-charles-krewes",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -367,9 +367,9 @@
       },
       "usualTime": "15:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Ryan Street to Sale Road."
+        "status": "text",
+        "group": "lake-charles-krewes",
+        "note": ""
       },
       "follows": null,
       "retired": null,

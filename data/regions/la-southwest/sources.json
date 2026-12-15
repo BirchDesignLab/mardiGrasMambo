@@ -30,6 +30,12 @@
       "kind": "tourism",
       "url": "https://www.visitlakecharles.org/swlamardigras/events/",
       "publisher": "visit-lake-charles"
+    },
+    "calcasieu-info-traffic-2026": {
+      "name": "Calcasieu.info, Lake Charles 2026 Mardi Gras traffic plan",
+      "kind": "news",
+      "url": "https://calcasieu.info/lake-charles-outlines-2026-mardi-gras-traffic-plan-ryan-street-closures-and-parade-schedule/",
+      "publisher": "calcasieu-info"
     }
   }
 }

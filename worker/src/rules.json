@@ -2,8 +2,8 @@
   "timeZone": "America/Chicago",
   "box": {
     "south": 29.817,
-    "west": -90.369,
-    "north": 30.801,
+    "west": -93.319,
+    "north": 31.412,
     "east": -87.588
   },
   "groups": {
@@ -14,6 +14,15 @@
         "west": -90.053,
         "north": 30.493,
         "east": -90.015
+      }
+    },
+    "alexandria-downtown": {
+      "lengthMiles": 0.5,
+      "box": {
+        "south": 31.295,
+        "west": -92.463,
+        "north": 31.326,
+        "east": -92.426
       }
     },
     "biloxi-childrens": {
@@ -149,6 +158,33 @@
         "west": -89.355,
         "north": 30.346,
         "east": -89.318
+      }
+    },
+    "lake-charles-krewes": {
+      "lengthMiles": 3.68,
+      "box": {
+        "south": 30.169,
+        "west": -93.235,
+        "north": 30.247,
+        "east": -93.201
+      }
+    },
+    "lake-charles-ryan": {
+      "lengthMiles": 3.44,
+      "box": {
+        "south": 30.169,
+        "west": -93.235,
+        "north": 30.247,
+        "east": -93.201
+      }
+    },
+    "lake-charles-second-line": {
+      "lengthMiles": 0.88,
+      "box": {
+        "south": 30.205,
+        "west": -93.235,
+        "north": 30.246,
+        "east": -93.201
       }
     },
     "little-rascals": {
@@ -7582,7 +7618,7 @@
         "days": 0
       },
       "route": {
-        "group": null
+        "group": "lake-charles-krewes"
       },
       "retired": null,
       "seasons": {
@@ -7607,7 +7643,7 @@
         "days": 0
       },
       "route": {
-        "group": null
+        "group": "lake-charles-ryan"
       },
       "retired": null,
       "seasons": {
@@ -7632,7 +7668,7 @@
         "days": 0
       },
       "route": {
-        "group": null
+        "group": "lake-charles-ryan"
       },
       "retired": null,
       "seasons": {
@@ -7657,7 +7693,7 @@
         "days": 0
       },
       "route": {
-        "group": null
+        "group": "lake-charles-second-line"
       },
       "retired": null,
       "seasons": {
@@ -7682,7 +7718,7 @@
         "days": -4
       },
       "route": {
-        "group": null
+        "group": "lake-charles-krewes"
       },
       "retired": null,
       "seasons": {
@@ -7814,7 +7850,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "lake-charles-krewes"
       },
       "retired": null,
       "seasons": {
@@ -8288,7 +8324,7 @@
         "days": -4
       },
       "route": {
-        "group": null
+        "group": "alexandria-downtown"
       },
       "retired": null,
       "seasons": {
@@ -8313,7 +8349,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "alexandria-downtown"
       },
       "retired": null,
       "seasons": {
