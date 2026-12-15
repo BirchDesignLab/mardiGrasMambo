@@ -25,6 +25,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { launch, sleep, tap } from "./chrome.mjs";
 import { runTour, COVERED_ELSEWHERE } from "./tour.mjs";
+import { runReflow } from "./reflow.mjs";
 import { askScript } from "./drill-lib.mjs";
 import { CONTRAST } from "./contrast.mjs";
 import { outDir, publish, kb } from "./publish.mjs";
@@ -336,6 +337,8 @@ try {
 
   // 2d. The tour: flows no other browser job drives, on the phone, at the second address.
   results.tour = await runTour({ chrome, emulate, device: DEVICES[0], origin: `http://127.0.0.1:${PORT}/`, data, coastId, routed, routePoint, build });
+  // 2e. Reflow at 150 and 200 percent text, and keyboard focus (reflow.mjs).
+  results.tour.push(...(await runReflow({ chrome, emulate, origin: `http://127.0.0.1:${PORT}/`, data, coastId, routed, busiestDay })));
 
   // 3. No signal. Wait until the phone has saved the site, then pull the plug on the server.
   {
