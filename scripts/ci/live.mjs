@@ -310,15 +310,17 @@ try {
     await tab.eval(`(() => { const real = globalThis.setTimeout; globalThis.setTimeout = (fn, ms, ...a) => real(fn, ms >= 5000 ? 300 : ms, ...a); })()`);
     await later(12);
     await resume();
-    await sleep(2500);
+    // Wait for the third read to be asked, not for a fixed time.
+    for (const until = Date.now() + 10000; Date.now() < until && sent("/v1/live?", from).length < 3; await sleep(100));
     const seen = sent("/v1/live?", from).length;
     check(A, "visible, with timers shortened: it keeps reading", seen >= 3, `${seen} read(s)`);
     await tab.eval(`Object.defineProperty(document, "visibilityState", { get: () => "hidden", configurable: true })`);
     await resume();
-    await sleep(1000); // a read already in flight may land
+    // A read already in flight may land: wait until every read asked has been answered.
+    for (const until = Date.now() + 5000; Date.now() < until && sent("/v1/live?", from).some((c) => c.status === null); await sleep(100));
     const atHide = sent("/v1/live?", from).length;
     await later(12);
-    await sleep(3000);
+    await sleep(3000); // an absence has no event to wait for: 3 s is ten of the shortened 300 ms timers
     const after = sent("/v1/live?", from).length;
     check(A, "hidden: no further read reaches the backend", after === atHide, `${after - atHide} new read(s)`);
     await tab.eval(`delete document.visibilityState`);

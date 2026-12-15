@@ -336,7 +336,7 @@ try {
   }
 
   // 2d. The tour: flows no other browser job drives, on the phone, at the second address.
-  results.tour = await runTour({ chrome, emulate, device: DEVICES[0], origin: `http://127.0.0.1:${PORT}/`, data, coastId, routed, routePoint, build });
+  results.tour = await runTour({ chrome, emulate, device: DEVICES[0], origin: `http://127.0.0.1:${PORT}/`, data, coastId, routed, routePoint, busiestDay, build });
   // 2e. Reflow at 150 and 200 percent text, and keyboard focus (reflow.mjs).
   results.tour.push(...(await runReflow({ chrome, emulate, origin: `http://127.0.0.1:${PORT}/`, data, coastId, routed, busiestDay })));
 

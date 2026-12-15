@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sleep, tap } from "./chrome.mjs";
-import { regionHash } from "../../lib/links.mjs";
+import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
 
 export const COVERED_ELSEWHERE = [
   ["Theme switch: tap, data-theme flips, a reload keeps it", "phone.mjs, tools: the light and dark switch"],
@@ -17,12 +17,14 @@ export const COVERED_ELSEWHERE = [
 ];
 
 const text = (selector) => `document.querySelector(${JSON.stringify(selector)})?.textContent?.trim() ?? ''`;
+// Fonts loaded and two frames drawn: what is on the page now is what it will be.
+const SETTLED = `document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))))`;
 const LIST_ROWS = `document.querySelectorAll('ol.parades li').length`;
 const FIRST_ROW = `(document.querySelector('ol.parades li')?.textContent ?? '').replace(/\\s+/g, ' ').trim()`;
 
-// `ctx`: { chrome, emulate, device, origin (with a trailing slash), data, coastId, routed, routePoint, build }
+// `ctx`: { chrome, emulate, device, origin (with a trailing slash), data, coastId, routed, routePoint, busiestDay, build }
 export async function runTour(ctx) {
-  const { chrome, emulate, device, origin, data, coastId, routed, routePoint } = ctx;
+  const { chrome, emulate, device, origin, data, coastId, routed, routePoint, busiestDay } = ctx;
   const steps = [];
   const tab = await chrome.newTab();
   await emulate(tab, device);
@@ -43,7 +45,7 @@ export async function runTour(ctx) {
   const home = () => tab.eval(`localStorage.getItem('mambo-region')`);
   const other = Object.values(data.regions).find((r) => r.slug !== "coast" && data.events.some((e) => e.region === r.id));
 
-  await step("Region switch: picker, Coast, New Orleans; the heading and first row change; home moves only on a pick", async () => {
+  await step("Region switch: picker, Coast, a second region; the heading and first row change; home moves only on a pick", async () => {
     const out = [];
     if (!other) return ["no second region with parades to switch to"];
     const card = (slug) => `a.region-pick[href="${regionHash(slug)}"]`;
@@ -114,13 +116,18 @@ export async function runTour(ctx) {
       await tab.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: dir, eventsEnabled: false });
       if (!(await go(`#/p/${routed.id}`, `document.querySelector('[data-action="calendar"]')`))) return ["the parade page has no Add to calendar button"];
       await tap(tab, `[data-action="calendar"]`, true);
-      let file = null;
-      for (const until = Date.now() + 8000; !file && Date.now() < until; await sleep(250)) file = readdirSync(dir).find((f) => f.endsWith(".ics")) ?? null;
-      if (!file) return ["tapping Add to calendar saved no .ics file"];
-      await sleep(300);
-      const body = readFileSync(join(dir, file), "utf8").replace(/\r?\n[ \t]/g, "");
+      // The file is read once it ends: a download still being written has no END:VCALENDAR yet.
+      let raw = null;
+      for (const until = Date.now() + 8000; raw === null && Date.now() < until; await sleep(250)) {
+        const file = readdirSync(dir).find((f) => f.endsWith(".ics"));
+        const text = file ? readFileSync(join(dir, file), "utf8") : "";
+        if (/END:VCALENDAR/.test(text)) raw = text;
+      }
+      if (raw === null) return ["tapping Add to calendar saved no finished .ics file"];
+      const body = raw.replace(/\r?\n[ \t]/g, "");
       return [!body.startsWith("BEGIN:VCALENDAR") && "the file does not start with BEGIN:VCALENDAR", !body.includes(routed.name) && `the file does not name ${routed.name}`];
     } finally {
+      await tab.send("Browser.setDownloadBehavior", { behavior: "default" }).catch(() => {});
       rmSync(dir, { recursive: true, force: true });
     }
   });
@@ -162,7 +169,7 @@ export async function runTour(ctx) {
     steps.push({ label: "Install invite and first save (skipped: this build has offline-ui off)", problems: [] });
   } else {
     const ua = await tab.eval(`navigator.userAgent`);
-    await tab.send("Emulation.setUserAgentOverride", { userAgent: ua.replace(/\([^)]*\)/, "(Linux; Android 14; Pixel 8)").replace(/ Mobile Safari/, " Mobile Safari"), platform: "Android" });
+    await tab.send("Emulation.setUserAgentOverride", { userAgent: ua.replace(/\([^)]*\)/, "(Linux; Android 14; Pixel 8)"), platform: "Android" });
     try {
       await step("Invite: a pick is the person's first save and shows the invite once", async () => {
         await freshPhone();
@@ -179,8 +186,9 @@ export async function runTour(ctx) {
         await go(regionHash("coast"), LIST_ROWS);
         if (!String(await tab.eval(`localStorage.getItem('mambo-region')`)).includes(coastId)) return [`could not make the Coast home (${home})`];
         await go("#/admin", `document.getElementById("admin-root")`);
-        await sleep(2500);
-        const out = [];
+        // The page saves the admin code on its own: wait until it has, then it must not have counted.
+        const adminKept = await tab.waitFor(`${savedSet}.then((s) => s.includes("admin"))`, 20000);
+        const out = [!adminKept && "opening admin did not save the admin code"];
         if ((await shown()) !== 0) out.push("saving the admin code counted as a first save");
         await go(`#/p/${mapped.id}`, `document.querySelector('[data-ready]')`);
         if (withMap) {
@@ -225,7 +233,9 @@ export async function runTour(ctx) {
         const out = [];
         await tab.eval(`globalThis.__admin = 0; globalThis.__verify = 0; const post = ServiceWorker.prototype.postMessage; ServiceWorker.prototype.postMessage = function (m, ...r) { if (m?.type === "save-pack" && m.packs?.includes("admin")) globalThis.__admin++; if (m?.type === "verify" && m.packs?.some((p) => p.startsWith("region:"))) globalThis.__verify++; return post.call(this, m, ...r); }`);
         await tab.eval(`location.hash = "#/admin"; for (let i = 0; i < 3; i++) window.dispatchEvent(new HashChangeEvent("hashchange"))`);
-        await sleep(2500);
+        // Wait for the first ask to be posted, then for the save to land; a second ask would have come by then.
+        if (!(await tab.waitFor(`globalThis.__admin >= 1`, 15000))) out.push("opening admin never asked the worker to save the admin code");
+        await tab.waitFor(`${savedSet}.then((s) => s.includes("admin"))`, 20000);
         const asked = await tab.eval(`globalThis.__admin`);
         if (asked !== 1) out.push(`the admin code was asked for ${asked} times in one visit, not once`);
         if ((await shown()) !== before) out.push("saving the admin code counted as a first save");
@@ -242,6 +252,77 @@ export async function runTour(ctx) {
     } finally {
       await tab.send("Emulation.setUserAgentOverride", { userAgent: ua });
     }
+  }
+
+  // The live page is built with offline-ui off, so what the flag gates must be absent there, and the
+  // first-paint hint for an iPhone must still show, once. (With the flag on, the invite steps above run.)
+  if (ctx.build?.flags?.["offline-ui"] !== true && mapped) {
+    const ua = await tab.eval(`navigator.userAgent`);
+    const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
+    const HINT = `[...document.querySelectorAll('#notices .notice')].some((n) => /add this page to your Home Screen/.test(n.textContent))`;
+    await step("Flag off (the live page): no ready strip or invite on a parade or day page, #/saved shows the list, an iPhone gets the first-paint hint once", async () => {
+      const out = [];
+      await go("", `${LIST_ROWS} || document.querySelector('a.region-pick')`);
+      await tab.eval(`localStorage.clear(); localStorage.setItem('mambo-region', ${JSON.stringify(JSON.stringify(coastId))})`);
+      const bare = `!!document.querySelector('[data-ready], [data-invite]')`;
+      if (!(await go(paradeHash(mapped.id), `document.querySelector('main h1')?.textContent?.trim() === ${JSON.stringify(mapped.name)}`))) out.push("the parade page did not show");
+      await tab.eval(SETTLED);
+      if (await tab.eval(bare)) out.push("a parade page drew the ready strip or the invite with offline-ui off");
+      if (busiestDay) {
+        if (!(await go(dayHash(busiestDay), `document.querySelector('section.day h1')`))) out.push("the day page did not show");
+        await tab.eval(SETTLED);
+        if (await tab.eval(bare)) out.push("a day page drew the ready strip or the invite with offline-ui off");
+      }
+      if (!(await go("#/saved", LIST_ROWS))) out.push("#/saved did not show the list");
+      else if (await tab.eval(`!!document.querySelector('section.saved')`)) out.push("#/saved drew the saved screen with offline-ui off");
+      try {
+        await tab.send("Emulation.setUserAgentOverride", { userAgent: IPHONE, platform: "iPhone" });
+        await tab.eval(`localStorage.clear()`);
+        await go("", LIST_ROWS);
+        if (!(await tab.waitFor(HINT, 8000))) out.push("an iPhone was not shown the Home Screen hint on first paint");
+        await go("", LIST_ROWS);
+        await tab.eval(SETTLED);
+        if (await tab.eval(HINT)) out.push("the Home Screen hint showed again on a second visit");
+      } finally {
+        await tab.send("Emulation.setUserAgentOverride", { userAgent: ua });
+      }
+      return out;
+    });
+  }
+
+  // The map is not loaded beside another version of the page: when build.json answers a different
+  // version, a parade page shows the words and asks for no map code. Needs a build with a map pack.
+  if (withMap) {
+    await step("Map version guard: a map loads on this version, and not when build.json names another", async () => {
+      const out = [];
+      let watching = true;
+      const asked = [];
+      tab.on("Network.requestWillBeSent", (p) => { if (watching && /\/map\.mjs(\?|$)/.test(p.request.url)) asked.push(p.request.url); });
+      const CANVAS = `!!document.querySelector('[data-map] canvas')`;
+      const FAILED = `/could not be loaded/.test(document.querySelector('[data-map-block]')?.textContent ?? '')`;
+      let hook = null;
+      try {
+        if (!(await go(`#/p/${withMap.id}`, `${CANVAS} || ${FAILED}`, 30000))) return ["the parade page showed neither a map nor the map's own words"];
+        if (!(await tab.eval(CANVAS)) || asked.length === 0) return [`on the version being served the map did not load (canvas: ${await tab.eval(CANVAS)}, map.mjs asked for: ${asked.length})`];
+        asked.length = 0;
+        ({ identifier: hook } = await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: `
+          // The page's own first read of build.json is the version it runs; a later one, the guard's, is another.
+          const get = window.fetch;
+          let reads = 0;
+          window.fetch = (url, ...args) => String(url) === "build.json" && args.length === 0 && ++reads > 1
+            ? get(url).then((r) => r.json()).then((j) => new Response(JSON.stringify({ ...j, version: "another-" + j.version })))
+            : get(url, ...args);
+        ` }));
+        await tab.send("Page.navigate", { url: "about:blank" }); // a new document, so the script above runs
+        if (!(await go(`#/p/${withMap.id}`, FAILED, 30000))) out.push("when build.json named another version the parade page did not say the map could not load");
+        if (await tab.eval(CANVAS)) out.push("a map was drawn though build.json named another version");
+        if (asked.length) out.push("map.mjs was asked for though build.json named another version");
+      } finally {
+        watching = false;
+        if (hook) await tab.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: hook }).catch(() => {});
+      }
+      return out;
+    });
   }
 
   await step("A list that cannot load says so, with no blank page", async () => {
