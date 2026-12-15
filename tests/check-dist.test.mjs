@@ -275,6 +275,6 @@ test("the words 'Not official' fail in any HTML, JS, JSON or calendar file, in a
     assert.equal(found[0].where, `${path}:1`);
     assert.match(found[0].problem, /not official/i);
   }
-  assert.deepEqual(mk({ "a.html": "<p>Officially open, not an official feed of anyone.</p>" }), []);
+  assert.deepEqual(mk({ "a.html": "<p>Officially open, not an official feed of anyone, not officially announced.</p>" }), []);
   assert.deepEqual(mk({ "vendor/x.js": "not official" }), []);
 });
