@@ -313,6 +313,10 @@
     "krewe-of-janus": {
       "name": "Krewe of Janus",
       "url": "https://www.kreweofjanus.com"
+    },
+    "calcasieu-info": {
+      "name": "Calcasieu.info",
+      "url": "https://calcasieu.info"
     }
   }
 }

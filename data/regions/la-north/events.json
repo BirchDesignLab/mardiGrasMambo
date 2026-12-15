@@ -247,9 +247,9 @@
       },
       "usualTime": "17:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Downtown Alexandria, along Murray, Fifth Street, Jackson and Third Street to St. James Street."
+        "status": "text",
+        "group": "alexandria-downtown",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -285,9 +285,9 @@
       },
       "usualTime": "10:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Downtown Alexandria, along Murray, Fifth Street, Jackson and Third Street to St. James Street."
+        "status": "text",
+        "group": "alexandria-downtown",
+        "note": ""
       },
       "follows": null,
       "retired": null,
