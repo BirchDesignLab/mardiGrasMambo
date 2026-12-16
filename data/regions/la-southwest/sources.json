@@ -36,6 +36,24 @@
       "kind": "news",
       "url": "https://calcasieu.info/lake-charles-outlines-2026-mardi-gras-traffic-plan-ryan-street-closures-and-parade-schedule/",
       "publisher": "calcasieu-info"
+    },
+    "mgswla-krewe-of-krewes-2027": {
+      "name": "Mardi Gras of Southwest Louisiana, Krewe of Krewes parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.mgswla.com/krewe-of-krewes-parade",
+      "publisher": "mardi-gras-southwest-louisiana"
+    },
+    "mgswla-merchants-2027": {
+      "name": "Mardi Gras of Southwest Louisiana, Merchants parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.mgswla.com/merchant-s-parade",
+      "publisher": "mardi-gras-southwest-louisiana"
+    },
+    "mgswla-lighted-boat-2027": {
+      "name": "Mardi Gras of Southwest Louisiana, Lighted Boat parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.mgswla.com/lighted-boat-parade",
+      "publisher": "mardi-gras-southwest-louisiana"
     }
   }
 }

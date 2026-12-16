@@ -340,6 +340,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["canailles-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -376,6 +387,17 @@
               "evidence": "confirmed",
               "sources": ["lafayette-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["rio-lafayette-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }

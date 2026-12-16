@@ -317,6 +317,38 @@
     "calcasieu-info": {
       "name": "Calcasieu.info",
       "url": "https://calcasieu.info"
+    },
+    "krewe-des-canailles": {
+      "name": "Krewe des Canailles",
+      "url": "https://krewedecanailles.com"
+    },
+    "krewe-of-rio-lafayette": {
+      "name": "Krewe of Rio, Lafayette",
+      "url": "https://riolafayette.com"
+    },
+    "krewe-of-chemin-neuf": {
+      "name": "Krewe of Chemin Neuf",
+      "url": "https://www.kreweofcheminneuf.com"
+    },
+    "krewe-of-dionysos": {
+      "name": "Krewe of Dionysos",
+      "url": "https://kreweofdionysos.com"
+    },
+    "krewe-of-artemis": {
+      "name": "Krewe of Artemis",
+      "url": "https://kreweofartemis.net"
+    },
+    "krewe-of-shenandoah": {
+      "name": "Krewe of Shenandoah",
+      "url": "https://www.kreweofshenandoah.com"
+    },
+    "mardi-gras-southwest-louisiana": {
+      "name": "Mardi Gras of Southwest Louisiana",
+      "url": "https://www.mgswla.com"
+    },
+    "lafourche-gazette": {
+      "name": "Lafourche Gazette",
+      "url": "https://www.lafourchegazette.com"
     }
   }
 }
