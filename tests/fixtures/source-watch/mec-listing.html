@@ -1,0 +1,14 @@
+<div class="mec-skin-list-container" id="mec_skin_mec2">
+  <article>Cankton Courir de Mardi Gras <span>06 Feb</span></article>
+  <div class="mec-load-more-wrap"><div class="mec-load-more-button">Load More</div></div>
+</div>
+<script>
+jQuery("#mec_skin_mec2").mecListView({
+  id: "mec2", start_date: "2026-12-16", end_date: "2027-02-08",
+  offset: "2", limit: "12", pagination: "loadmore",
+  current_month_divider: "202702", toggle_month_divider: "0", style: "standard",
+  atts: "atts%5Bcategory%5D=478&atts%5Bid%5D=204234&atts%5Binstance_id%5D=mec2",
+  ajax_url: "https://events.example.test/wp-admin/admin-ajax.php",
+  sed_method: "0", image_popup: "0", sf: { container: "#mec_search_form_mec2", reset: 1, refine: 0 }
+});
+</script>

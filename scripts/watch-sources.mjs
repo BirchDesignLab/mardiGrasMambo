@@ -33,6 +33,7 @@ import { flat, readModel } from "../lib/data-files.mjs";
 import { formatJson } from "../lib/format-data.mjs";
 import { upcomingSeason } from "../lib/occurrences.mjs";
 import { inSeason } from "../lib/stale.mjs";
+import { readMecListing } from "../lib/mec-listing.mjs";
 import { buildRun, reportMarkdown, changeComment, readSnapshot, normaliseText, hashText, watchNotes, watchBody, baseNotes, watchAction, watchMode, writeReading, readReading } from "../lib/source-watch.mjs";
 
 const args = process.argv.slice(2);
@@ -79,7 +80,9 @@ async function readPage(url) {
     if (bytes.length > MAX_BYTES) return { ok: false, error: "too large" };
     const isText = /text\/html|text\/plain|xhtml|xml/.test(type) || (!type && !/\.pdf$/i.test(url));
     if (!isText) return { ok: true, kind: "binary", hash: hashText(bytes), contentType: type };
-    return { ok: true, kind: "text", text: normaliseText(bytes.toString("utf8")) };
+    const html = bytes.toString("utf8");
+    const complete = await readMecListing(html, { fetchPage: fetch, pageUrl: url });
+    return { ok: true, kind: "text", text: normaliseText(complete) };
   } catch (e) {
     const c = e?.cause?.code;
     const why = e?.name === "TimeoutError" ? "timed out" : c === "ENOTFOUND" || c === "EAI_AGAIN" ? "address not found (DNS)" : c ? `network error (${c})` : `could not read (${e?.name ?? "error"})`;

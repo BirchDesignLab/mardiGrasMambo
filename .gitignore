@@ -3,6 +3,7 @@
 
 # Private working material: the original brief, raw fetched reviews, notes.
 private/
+.codex-input/
 *.local.md
 CLAUDE.local.md
 
