@@ -7,6 +7,7 @@
     const page = /^\/p\/([a-z0-9-]+)\/?$/.exec(pathname);
     const region = /^\/([a-z][a-z0-9-]*)\/?$/.exec(pathname);
     target = region ? "#/r/" + region[1] : "#/";
+    if (region?.[1] === "near") target = "#/near/" + hash.slice(1);
     if (page) {
       target = "#/p/" + page[1];
       const spot = /^#at=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(hash);

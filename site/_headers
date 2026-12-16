@@ -25,6 +25,14 @@
   Cache-Control: no-cache
 /app.mjs
   Cache-Control: no-cache
+/block.mjs
+  Cache-Control: no-cache
+/near.mjs
+  Cache-Control: no-cache
+/display.mjs
+  Cache-Control: no-cache
+/weather.mjs
+  Cache-Control: no-cache
 /map.mjs
   Cache-Control: no-cache
 /offline.mjs

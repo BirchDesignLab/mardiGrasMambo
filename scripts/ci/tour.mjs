@@ -3,9 +3,10 @@
 // the no-signal walk uses. Each step returns what went wrong, as words; none means it passed.
 //
 // Steps already driven elsewhere are not repeated; the list of who covers what is COVERED_ELSEWHERE:
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { featureTours } from "./tours.mjs";
 import { sleep, tap } from "./chrome.mjs";
 import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
 
@@ -109,7 +110,7 @@ export async function runTour(ctx) {
 
   await step("Calendar file: Add to calendar downloads a file that starts BEGIN:VCALENDAR and names the parade", async () => {
     if (!routed) return ["no Coast parade to add"];
-    const dir = join(tmpdir(), "mambo-dl-sw-a");
+    const dir = join(tmpdir(), `mambo-tour-${process.pid}`);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
     try {
@@ -340,6 +341,7 @@ export async function runTour(ctx) {
 
   problemsFrom(tab, steps);
   await tab.close();
+  await featureTours(ctx.build);
   return steps;
 }
 

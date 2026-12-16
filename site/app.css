@@ -560,7 +560,14 @@ details.more.wait { --ic: var(--i-wait); }
 .tabs [aria-current=page] { background: var(--field); color: var(--gold); }
 @media (max-width: 26rem) { .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tabs a:first-child { border-left: 0; } .tabs a:last-child { border-right: 0; } }
 
+html.display-mode { font-size: clamp(16px, 1.6vw, 40px); }
+html.display-mode .site-header, html.display-mode .tabs, [data-weather][hidden] { display: none; }
+@media screen {
+  .sheet { width: min(100% - 2rem, var(--col)); margin-inline: auto; }
+}
 @media print {
+  .sheet { break-before: page; background: var(--print-paper); color: var(--print-ink); }
+  html:has(.sheet:target) .sheet:not(:target) { display: none; }
   .site-header, .tabs, #status, #notices, .no-print, .beads { display: none !important; }
   body { padding: 0; background: #fff; color: #000; }
   .sign { font-size: 1.3em; }
