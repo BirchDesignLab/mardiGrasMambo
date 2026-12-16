@@ -2734,6 +2734,144 @@
         }
       ],
       "note": "The list gives it from Whispering Pines Road to College Avenue; the line runs that way."
+    },
+    "lake-charles-krewes": {
+      "town": "Lake Charles",
+      "bbox": [
+        30.17,
+        -93.24,
+        30.25,
+        -93.19
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "calcasieu-info-traffic-2026",
+        "visit-lake-charles-2027"
+      ],
+      "start": {
+        "street": "Bord du Lac Drive",
+        "cross": "Lakeshore Drive"
+      },
+      "legs": [
+        {
+          "along": "Lakeshore Drive",
+          "to": "Pine Street"
+        },
+        {
+          "along": "Pine Street",
+          "to": "Ryan Street"
+        },
+        {
+          "along": "Ryan Street",
+          "to": "Sale Road"
+        }
+      ],
+      "note": "From the City's 2026 traffic plan: depart Bord du Lac Drive, north on Lakeshore Drive, east on Pine Street, south on Ryan Street to Sale Road. The 2027 page gives the same streets from the Event Center. In the open data Bord du Lac Drive ends about 130 m from Lakeshore Drive (a parking area), so the corner is joined across that gap. West Pine Street is the open data's name for the west end of Pine Street, and Lakeshore Drive ends about 140 m short of it, so that corner is joined too.",
+      "aliases": {
+        "Sale Road": [
+          "West Sale Road",
+          "East Sale Road"
+        ],
+        "Pine Street": [
+          "West Pine Street"
+        ]
+      },
+      "joinCornersMetres": 200
+    },
+    "lake-charles-ryan": {
+      "town": "Lake Charles",
+      "bbox": [
+        30.17,
+        -93.24,
+        30.25,
+        -93.19
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "calcasieu-info-traffic-2026",
+        "visit-lake-charles-2027"
+      ],
+      "start": {
+        "street": "Pine Street",
+        "cross": "Ryan Street"
+      },
+      "legs": [
+        {
+          "along": "Ryan Street",
+          "to": "Sale Road"
+        }
+      ],
+      "note": "Begins at Pine and Ryan Streets, south on Ryan Street, ends at Sale Road (2026 traffic plan). The 2027 page says Ryan Street.",
+      "aliases": {
+        "Sale Road": [
+          "West Sale Road",
+          "East Sale Road"
+        ]
+      }
+    },
+    "lake-charles-second-line": {
+      "town": "Lake Charles",
+      "bbox": [
+        30.17,
+        -93.24,
+        30.25,
+        -93.19
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "visit-lake-charles-2027"
+      ],
+      "start": {
+        "street": "Mill Street",
+        "cross": "Ryan Street"
+      },
+      "legs": [
+        {
+          "along": "Ryan Street",
+          "to": "7th Street"
+        }
+      ],
+      "note": "Starts at the corner of Mill and Ryan Streets and goes down Ryan Street to 7th Street (2027 page). The 2026 traffic plan ended it at Dr. Michael DeBakey Drive."
+    },
+    "alexandria-downtown": {
+      "town": "Alexandria",
+      "bbox": [
+        31.295,
+        -92.46,
+        31.325,
+        -92.42
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "read from": [
+        "alexandria-mardi-gras-2027"
+      ],
+      "start": {
+        "street": "5th Street",
+        "cross": "Murray Street"
+      },
+      "legs": [
+        {
+          "along": "5th Street",
+          "to": "Jackson Street"
+        },
+        {
+          "along": "Jackson Street",
+          "to": "3rd Street"
+        },
+        {
+          "along": "3rd Street",
+          "to": "Saint James Street"
+        }
+      ],
+      "note": "The source reads Downtown Alexandria, Murray, Fifth Street, Jackson, Third Street to St. James Street. It names no start corner, so the line starts where Fifth Street meets Murray Street and leaves out any stretch of Murray Street before it."
     }
   },
   "pending": {}
