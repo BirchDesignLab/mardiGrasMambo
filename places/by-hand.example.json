@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "about": "An example. Copy this file to places/by-hand.json (which is gitignored: it holds business names) and replace the entries. Each needs a real address or a pin (lat and lon); an entry with neither is listed and left out, never placed by guess. kinds is one or more of the kinds in lib/nearby-places.mjs (for example bar, poker, stripclub, liquor, smoke, dispensary).",
+  "places": [
+    {
+      "name": "Example Tavern",
+      "kinds": [
+        "bar",
+        "poker"
+      ],
+      "where": "Example Parish",
+      "address": "100 Main Street, Example Town, Louisiana",
+      "note": "Added by hand from local knowledge: a bar with video poker. Say where the address came from and what to confirm.",
+      "added": "2026-01-01"
+    },
+    {
+      "name": "Example Pin Place",
+      "kinds": [
+        "liquor"
+      ],
+      "where": "Example Parish",
+      "lat": 30.45,
+      "lon": -91.15,
+      "note": "Added by hand from a pin (right-click in a map, then What's here).",
+      "added": "2026-01-01"
+    }
+  ]
+}

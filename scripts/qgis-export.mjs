@@ -1,4 +1,4 @@
-// Writes the data as GeoJSON layers for QGIS under qgis/layers/ (not committed): regions, routes, parades.
+// Writes the data as GeoJSON layers for QGIS under qgis/layers/ (not committed): regions, routes, parades, parade_routes.
 // Authoring time only. Needs nothing but Node; the layers are rebuilt from data/ every time.
 // Run: node scripts/qgis-export.mjs [season]      (default: the newest season in the data)
 // Then open them: node scripts/qgis.mjs project   (see docs/qgis.md)
@@ -6,8 +6,9 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { newestSeason } from "../lib/occurrences.mjs";
-import { paradeLayer, regionLayer, routeLayer, routeProblems } from "../lib/qgis-layers.mjs";
+import { paradeLayer, paradeRouteLayer, regionLayer, routeLayer, routeProblems, routeStartsOf } from "../lib/qgis-layers.mjs";
 import { regionOfLine } from "../lib/region-files.mjs";
+import { KINDS } from "../lib/nearby-places.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const data = flat(readModel(root));
@@ -25,8 +26,12 @@ const regionOf = (coords) => regionOfLine(coords, data.regions);
 write("regions", regionLayer(data.regions));
 const routes = routeLayer(routeFiles, data.events, regionOf, season);
 write("routes", routes);
-const parades = paradeLayer(data.events, towns, season);
+const parades = paradeLayer(data.events, towns, season, routeStartsOf(routeFiles));
 write("parades", parades);
+const paradeRoutes = paradeRouteLayer(data.events, routeFiles, season);
+write("parade_routes", paradeRoutes);
+// The kinds of place (label, color, group) in one file the QGIS scripts read, so every tool shows the same ones.
+writeFileSync(`${out}kinds.json`, JSON.stringify(Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, { label: v.label, color: v.color, group: v.group }]))));
 
 console.log(`season ${season}: ${Object.keys(data.regions).length} regions, ${routes.features.length} routes, ${parades.features.length} parades (${data.events.length - parades.features.length} have no town on the map)`);
 let problems = 0;

@@ -85,13 +85,43 @@ parades.setRenderer(categories("evidence", {
     "expected": ("#868e96", "Expected from the usual slot"),
 }, lambda: QgsMarkerSymbol.createSimple({"size": "2.6", "outline_color": "white"})))
 
+# Optional: places near the routes, from node scripts/nearby-places.mjs. Services, drinks and fuel are on; food and nightlife,
+# smoke shops and dispensaries are in the legend but switched off: tick them in the Layers panel to show them.
+layers = [parades, routes, regions]
+KINDS_PATH = os.path.join(LAYERS, "kinds.json")
+if os.path.exists(os.path.join(LAYERS, "nearby.geojson")) and os.path.exists(KINDS_PATH):
+    import json
+    kinds = json.load(open(KINDS_PATH, encoding="utf8"))
+    nearby = load("nearby", "Near the routes (OpenStreetMap, volunteer-edited)")
+    nearby.setRenderer(categories("kind", {k: (v["color"], v["label"]) for k, v in kinds.items()},
+                                  lambda: QgsMarkerSymbol.createSimple({"size": "3.2", "outline_color": "white"})))
+    for i, cat in enumerate(nearby.renderer().categories()):
+        if kinds[cat.value()]["group"] in ("Nightlife and food", "Smoke and cannabis"):
+            nearby.renderer().updateCategoryRenderState(i, False)
+    label(nearby, "name", 7)
+    layers.insert(0, nearby)
+
+# Optional: places across the whole state (node scripts/statewide-places.mjs), not tied to a route. In the layer list, unticked.
+if os.path.exists(os.path.join(LAYERS, "statewide.geojson")) and os.path.exists(KINDS_PATH):
+    statewide = load("statewide", "Statewide places (OpenStreetMap, volunteer-edited): tick to show")
+    statewide.setRenderer(categories("kind", {k: (v["color"], v["label"]) for k, v in kinds.items() if k in ("stripclub", "poker", "jazz", "comedy", "bar", "liquor", "smoke", "dispensary")},
+                                     lambda: QgsMarkerSymbol.createSimple({"size": "2.4", "outline_color": "white"})))
+    statewide.setScaleBasedVisibility(True)
+    statewide.setMinimumScale(1500000)
+    layers.insert(0, statewide)
+    statewide_layer = statewide
+else:
+    statewide_layer = None
+
 root = project.layerTreeRoot()
-for layer in (parades, routes, regions):
+for layer in layers:
     node = root.findLayer(layer.id())
     clone = node.clone()
     root.insertChildNode(0, clone)
     root.removeChildNode(node)
 
+if statewide_layer is not None:
+    root.findLayer(statewide_layer.id()).setItemVisibilityChecked(False)
 project.write(OUT)
 print("wrote", OUT)
 app.exitQgis()

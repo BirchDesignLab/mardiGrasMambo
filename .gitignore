@@ -67,3 +67,8 @@ qgis/layers/
 qgis/*.qgz
 qgis/*.qgs
 qgis/mobile/
+qgis/qfield/
+__pycache__/
+*.pyc
+# The places added by hand hold business names and a person's local knowledge: they stay on the machine and in the private notes (places/by-hand.example.json shows the format).
+places/by-hand.json

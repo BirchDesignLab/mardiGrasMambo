@@ -1,0 +1,11 @@
+[general]
+name=Mardi Gras Tools
+qgisMinimumVersion=3.34
+description=Processing tools for checking parade routes: places near a route, and a GPS track compared with a traced route.
+version=0.1.0
+author=wbp318
+tracker=https://github.com/wbp318/mardiGrasMambo/issues
+repository=https://github.com/wbp318/mardiGrasMambo
+tags=processing, routes, openstreetmap, gps, parade
+about=Two Processing algorithms for checking a route drawn as a line. "Nearby places along a route" asks OpenStreetMap for bars, liquor stores, gas stations, restrooms, parking, pharmacies, medical places and transit stops within a distance of the route, in feet. "Compare a GPS track with a route" says how closely a recorded track follows a traced route and where it drifts. Map data (c) OpenStreetMap contributors, Open Database License. Places are volunteer-edited leads, not facts.
+experimental=True
