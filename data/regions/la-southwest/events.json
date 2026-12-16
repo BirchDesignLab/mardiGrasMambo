@@ -1,0 +1,843 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "krewe-of-krewes",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Krewes parade",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Event Center, then West Pine Street and Ryan Street, ending at Sale Road."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "15:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-2027", "talk-radio-960-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "motor-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Motor Gras parade",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Ryan Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-2027", "talk-radio-960-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "jeeps-on-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Jeeps on Parade",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day", "jeeps"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Ryan Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-2027", "talk-radio-960-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "second-line-stroll",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Second Line Stroll",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "From Mill and Ryan Streets down Ryan Street to 7th Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-2027", "talk-radio-960-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lake-charles-merchants",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lake Charles Merchants' parade",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Event Center, then West Pine Street and Ryan Street, ending at Sale Road."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lake-charles-lighted-boat",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lake Charles Lighted Boat parade",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A boat parade on the lakefront. The 2027 page gives 7 pm."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lake-charles-krewe-of-barkus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lake Charles Krewe of Barkus parade",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day", "pets", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Ryan Street and Broad Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-omega-lake-charles",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Omega parade",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Event Center, then Broad Street, Enterprise Boulevard and Mill Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lake-charles-childrens-day",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lake Charles Children's Day parade",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day", "kids"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "15:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Ryan Street to Sale Road."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "15:30",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "15:30",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lake-charles-childrens-stroll",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lake Charles Children's Mardi Gras stroll",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day", "kids", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "09:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "From Millennium Park on the lakefront."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "09:00",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "09:30",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "oak-park-elementary",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Oak Park Elementary Mardi Gras parade",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day", "kids"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "12:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13",
+              "time": "12:30",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lake-charles-zydeco",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lake Charles Mardi Gras parade and zydeco dance",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Event Center, then Broad Street, Enterprise Boulevard and Mill Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-events-2027", "visit-lake-charles-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "iowa-chicken-run",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Iowa Chicken Run parade",
+      "region": "la-southwest",
+      "place": "Iowa",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at the Knights of Columbus hall on Highway 90, west on Highway 90, stops at businesses and goes through neighborhoods."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026", "visit-jeff-davis-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "welsh-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Welsh run, parade and street dance",
+      "region": "la-southwest",
+      "place": "Welsh",
+      "counties": ["Jefferson Davis"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-31",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026", "visit-jeff-davis-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lake-arthur-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lake Arthur Mardi Gras run and parade",
+      "region": "la-southwest",
+      "place": "Lake Arthur",
+      "counties": ["Jefferson Davis"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "08:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "08:00",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026", "visit-jeff-davis-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "jennings-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Jennings Mardi Gras parade",
+      "region": "la-southwest",
+      "place": "Jennings",
+      "counties": ["Jefferson Davis"],
+      "organiser": "city-of-jennings",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["visit-jeff-davis-2026", "nws-lake-charles-2026"],
+              "checked": "2026-12-14",
+              "note": "One list says 8 am for the run and another gave an afternoon start in earlier years."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "elton-courir",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Elton Courir de Mardi Gras",
+      "region": "la-southwest",
+      "place": "Elton",
+      "counties": ["Allen"],
+      "organiser": "town-of-elton",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "08:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A country run, no fixed street route."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "08:00",
+              "evidence": "reported",
+              "sources": ["visit-jeff-davis-2026", "nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "deridder-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "DeRidder Mardi Gras parade",
+      "region": "la-southwest",
+      "place": "DeRidder",
+      "counties": ["Beauregard"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "16:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "16:00",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-de-pardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe de Pardi Gras parade",
+      "region": "la-southwest",
+      "place": "Oberlin",
+      "counties": ["Allen"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-31",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "metro-soileau",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Metro Soileau Mardi Gras chicken run",
+      "region": "la-southwest",
+      "place": "Oberlin",
+      "counties": ["Allen"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A country run, no fixed street route."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["nws-lake-charles-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

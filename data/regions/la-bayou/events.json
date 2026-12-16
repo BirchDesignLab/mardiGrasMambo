@@ -1,0 +1,1145 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "krewe-of-hercules",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Hercules parade",
+      "region": "la-bayou",
+      "place": "Houma",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-tee-caillou",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Tee Caillou parade",
+      "region": "la-bayou",
+      "place": "Chauvin",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-aquarius",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Aquarius parade",
+      "region": "la-bayou",
+      "place": "Houma",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "18:30",
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-hyacinthians",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Hyacinthians parade",
+      "region": "la-bayou",
+      "place": "Houma",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "12:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "12:30",
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-titans-houma",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Titans parade (Houma)",
+      "region": "la-bayou",
+      "place": "Houma",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": "krewe-of-hyacinthians",
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-aphrodite",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Aphrodite parade",
+      "region": "la-bayou",
+      "place": "Houma",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-mardi-gras-houma",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Mardi Gras parade (Houma)",
+      "region": "la-bayou",
+      "place": "Houma",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "18:30",
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-terreanians",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Terreanians parade",
+      "region": "la-bayou",
+      "place": "Houma",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "12:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "12:30",
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-montegut",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Montegut parade",
+      "region": "la-bayou",
+      "place": "Montegut",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-cleopatra-houma",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Cleopatra parade (Houma)",
+      "region": "la-bayou",
+      "place": "Houma",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-houmas",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Houmas parade",
+      "region": "la-bayou",
+      "place": "Houma",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-kajuns",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Kajuns parade",
+      "region": "la-bayou",
+      "place": "Houma",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": "krewe-of-houmas",
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-de-bonne-terre",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe de Bonne Terre parade",
+      "region": "la-bayou",
+      "place": "Montegut",
+      "counties": ["Terrebonne"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "16:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route in words. The source page shows a picture only."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "16:30",
+              "evidence": "reported",
+              "sources": ["explore-houma-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-versailles",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Versailles parade",
+      "region": "la-bayou",
+      "place": "Larose",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-shaka",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Shaka parade",
+      "region": "la-bayou",
+      "place": "Thibodaux",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "12:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08",
+              "time": "12:30",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-des-couyons",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe Des Couyons parade",
+      "region": "la-bayou",
+      "place": "Golden Meadow",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-08",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-athena-golden-meadow",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Athena parade (Golden Meadow)",
+      "region": "la-bayou",
+      "place": "Golden Meadow",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-apollo",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Apollo parade",
+      "region": "la-bayou",
+      "place": "Lockport",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-du-bon-temps",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Le Krewe du Bon Temps parade",
+      "region": "la-bayou",
+      "place": "Larose",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "18:30",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-cleophas",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Cleophas parade",
+      "region": "la-bayou",
+      "place": "Thibodaux",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "12:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "12:30",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-chronos",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Chronos parade",
+      "region": "la-bayou",
+      "place": "Thibodaux",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-nereids",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Nereids parade",
+      "region": "la-bayou",
+      "place": "Golden Meadow",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-neptune",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Neptune parade",
+      "region": "la-bayou",
+      "place": "Golden Meadow",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-ghana",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Ghana parade",
+      "region": "la-bayou",
+      "place": "Thibodaux",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-choupic",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Choupic parade",
+      "region": "la-bayou",
+      "place": "Chackbay",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "grand-isle-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Grand Isle Mardi Gras parade",
+      "region": "la-bayou",
+      "place": "Grand Isle",
+      "counties": ["Lafourche"],
+      "organiser": "town-of-grand-isle",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at the corner of Blackberry and Highway 1 and ends at the end of Oak Lane (2026)."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["grand-isle-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-lul",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Lul parade",
+      "region": "la-bayou",
+      "place": "Luling",
+      "counties": ["St. Charles"],
+      "organiser": "krewe-of-lul",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at Winnwood Shopping Center on Paul Maillard Road, rolls to Hwy. 52, Hwy. 18 (Sugarhouse Road) and Angus Drive, then back to Hwy. 52 (2026)."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["herald-guide-lul-2026", "225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-des-allemands",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Des Allemands parade",
+      "region": "la-bayou",
+      "place": "Des Allemands",
+      "counties": ["St. Charles"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-tohwahpahsah",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Tohwahpahsah parade",
+      "region": "la-bayou",
+      "place": "Reserve",
+      "counties": ["St. John the Baptist"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-du-monde",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Du Monde parade",
+      "region": "la-bayou",
+      "place": "LaPlace",
+      "counties": ["St. John the Baptist"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["225-bayou-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

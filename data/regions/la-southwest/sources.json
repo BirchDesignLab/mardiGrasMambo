@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "sources": {
+    "visit-lake-charles-2027": {
+      "name": "Visit Lake Charles, Mardi Gras parades and strolls (2027)",
+      "kind": "tourism",
+      "url": "https://www.visitlakecharles.org/blog/post/mardi-gras-parades-strolls-in-lake-charles-southwest-louisiana/",
+      "publisher": "visit-lake-charles"
+    },
+    "talk-radio-960-2027": {
+      "name": "Talk Radio 960, Lake Charles Mardi Gras 2027 change",
+      "kind": "news",
+      "url": "https://talkradio960.com/ixp/149/p/lake-charles-mardi-gras-2027-change/",
+      "publisher": "talk-radio-960"
+    },
+    "nws-lake-charles-2026": {
+      "name": "National Weather Service Lake Charles, Mardi Gras events (2026)",
+      "kind": "news",
+      "url": "https://www.weather.gov/lch/MardiGrasForecast",
+      "publisher": "nws-lake-charles"
+    },
+    "visit-jeff-davis-2026": {
+      "name": "Visit Jeff Davis, plan your Mardi Gras (2026)",
+      "kind": "tourism",
+      "url": "https://jeffdavis.org/plan-your-mardigras/",
+      "publisher": "visit-jeff-davis"
+    },
+    "visit-lake-charles-events-2027": {
+      "name": "Visit Lake Charles, Southwest Louisiana Mardi Gras events calendar (2027)",
+      "kind": "tourism",
+      "url": "https://www.visitlakecharles.org/swlamardigras/events/",
+      "publisher": "visit-lake-charles"
+    }
+  }
+}

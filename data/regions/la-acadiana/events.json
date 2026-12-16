@@ -1,0 +1,1418 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "carencro-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Carencro Mardi Gras parade",
+      "region": "la-acadiana",
+      "place": "Carencro",
+      "counties": ["Lafayette"],
+      "organiser": "carencro-mardi-gras-association",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at Carencro High School and ends at the Carencro Community Center."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "11:00",
+              "evidence": "confirmed",
+              "sources": ["carencro-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lafayette-kick-off",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lafayette Kick-Off parade (Krewe Allons)",
+      "region": "la-acadiana",
+      "place": "Lafayette",
+      "counties": ["Lafayette"],
+      "organiser": "greater-southwest-louisiana-mardi-gras-association",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No 2027 route in readable text. In 2026 most parades started at Pontiac Point (Jefferson Street at Surrey Street) and ended at Cajun Field."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["gsw-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lafayette-childrens",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lafayette Children's parade",
+      "region": "la-acadiana",
+      "place": "Lafayette",
+      "counties": ["Lafayette"],
+      "organiser": "greater-southwest-louisiana-mardi-gras-association",
+      "tags": ["day", "kids"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No 2027 route in readable text. In 2026 most parades started at Pontiac Point (Jefferson Street at Surrey Street) and ended at Cajun Field."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:30",
+              "evidence": "confirmed",
+              "sources": ["gsw-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-bonaparte",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Bonaparte parade",
+      "region": "la-acadiana",
+      "place": "Lafayette",
+      "counties": ["Lafayette"],
+      "organiser": "greater-southwest-louisiana-mardi-gras-association",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No 2027 route in readable text. In 2026 most parades started at Pontiac Point (Jefferson Street at Surrey Street) and ended at Cajun Field."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["gsw-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lafayette-monday-night",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lafayette Monday Night parade",
+      "region": "la-acadiana",
+      "place": "Lafayette",
+      "counties": ["Lafayette"],
+      "organiser": "greater-southwest-louisiana-mardi-gras-association",
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No 2027 route in readable text. In 2026 most parades started at Pontiac Point (Jefferson Street at Surrey Street) and ended at Cajun Field."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["gsw-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "king-gabriels",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "King Gabriel's parade",
+      "region": "la-acadiana",
+      "place": "Lafayette",
+      "counties": ["Lafayette"],
+      "organiser": "greater-southwest-louisiana-mardi-gras-association",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No 2027 route in readable text. In 2026 most parades started at Pontiac Point (Jefferson Street at Surrey Street) and ended at Cajun Field."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "10:00",
+              "evidence": "confirmed",
+              "sources": ["gsw-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lafayette-mardi-gras-festival",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lafayette Mardi Gras Festival parade",
+      "region": "la-acadiana",
+      "place": "Lafayette",
+      "counties": ["Lafayette"],
+      "organiser": "greater-southwest-louisiana-mardi-gras-association",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No 2027 route in readable text. In 2026 most parades started at Pontiac Point (Jefferson Street at Surrey Street) and ended at Cajun Field."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["gsw-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lafayette-independent",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lafayette Independent parade",
+      "region": "la-acadiana",
+      "place": "Lafayette",
+      "counties": ["Lafayette"],
+      "organiser": "greater-southwest-louisiana-mardi-gras-association",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "14:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No 2027 route in readable text. In 2026 most parades started at Pontiac Point (Jefferson Street at Surrey Street) and ended at Cajun Field."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "14:30",
+              "evidence": "confirmed",
+              "sources": ["gsw-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-des-canailles",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe des Canailles parade",
+      "region": "la-acadiana",
+      "place": "Lafayette",
+      "counties": ["Lafayette"],
+      "organiser": null,
+      "tags": ["night", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-06",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["lafayette-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-rio",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Rio parade",
+      "region": "la-acadiana",
+      "place": "Lafayette",
+      "counties": ["Lafayette"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["lafayette-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "carnival-dacadie",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Carnival d'Acadie parade",
+      "region": "la-acadiana",
+      "place": "Crowley",
+      "counties": ["Acadia"],
+      "organiser": "city-of-crowley",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Along Historic Main Street, Crowley."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["acadia-tourism-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rayne-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Rayne Mardi Gras parade and cookoff",
+      "region": "la-acadiana",
+      "place": "Rayne",
+      "counties": ["Acadia"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["acadia-tourism-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "church-point-courir",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Church Point Courir de Mardi Gras",
+      "region": "la-acadiana",
+      "place": "Church Point",
+      "counties": ["Acadia"],
+      "organiser": "church-point-saddle-tramp-riders-club",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "08:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A country run, no fixed street route. Leaves the clubhouse on East Ebey Street, rides the countryside and ends with a parade on Main Street at 1 pm."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "08:00",
+              "evidence": "reported",
+              "sources": ["acadia-tourism-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "church-point-childrens-courir",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Church Point Children's Courir de Mardi Gras",
+      "region": "la-acadiana",
+      "place": "Church Point",
+      "counties": ["Acadia"],
+      "organiser": "church-point-saddle-tramp-riders-club",
+      "tags": ["day", "kids"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A children's run, no fixed street route. Ends with a parade on Main Street at 1 pm."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["acadia-tourism-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tee-mamou-iota",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Tee-Mamou Iota Mardi Gras festival",
+      "region": "la-acadiana",
+      "place": "Iota",
+      "counties": ["Acadia"],
+      "organiser": "tee-mamou-iota-mardi-gras-folklife-festival-association",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "14:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A festival where the country run arrives, about 2:30 pm. No street route."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "14:30",
+              "evidence": "reported",
+              "sources": ["acadia-tourism-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "opelousas-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Opelousas Mardi Gras parade",
+      "region": "la-acadiana",
+      "place": "Opelousas",
+      "counties": ["St. Landry"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts near Le Vieux Village Heritage Park, goes down East Landry Street and ends at the Yambilee Building."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["st-landry-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "eunice-courir",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Eunice Courir de Mardi Gras and chicken run",
+      "region": "la-acadiana",
+      "place": "Eunice",
+      "counties": ["St. Landry"],
+      "organiser": "le-vieux-mardi-gras-de-cajuns",
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A country run, no fixed street route. Starts at the Northwest Community Center Pavilion."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["st-landry-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "eunice-lil-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Eunice Lil' Mardi Gras",
+      "region": "la-acadiana",
+      "place": "Eunice",
+      "counties": ["St. Landry"],
+      "organiser": "eunice-mardi-gras-association",
+      "tags": ["day", "kids"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "09:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A children's run at 9 am and a parade downtown at 3 pm."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "09:00",
+              "evidence": "reported",
+              "sources": ["st-landry-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cankton-courir",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Cankton Courir de Mardi Gras",
+      "region": "la-acadiana",
+      "place": "Cankton",
+      "counties": ["St. Landry"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "07:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A country run, no fixed street route. Starts at Landon Pitre Memorial Park."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "07:00",
+              "evidence": "reported",
+              "sources": ["st-landry-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "la-riviere-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "La Riviere Mardi Gras chicken run and parade",
+      "region": "la-acadiana",
+      "place": "Krotz Springs",
+      "counties": ["St. Landry"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "09:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "At the Riverview RV Resort."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "09:00",
+              "evidence": "reported",
+              "sources": ["st-landry-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lil-la-riviere",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lil La Riviere children's parade",
+      "region": "la-acadiana",
+      "place": "Krotz Springs",
+      "counties": ["St. Landry"],
+      "organiser": null,
+      "tags": ["night", "kids"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "At the Riverview RV Resort."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["st-landry-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lebeau-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Lebeau Mardi Gras festival parade",
+      "region": "la-acadiana",
+      "place": "Lebeau",
+      "counties": ["St. Landry"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "A parade with horses and decorated vehicles near Immaculate Conception Church."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["st-landry-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "grand-marais-mardi-gras-iberia",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Grand Marais Mardi Gras parade (Iberia)",
+      "region": "la-acadiana",
+      "place": "Jeanerette",
+      "counties": ["Iberia"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["iberia-tourism-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-adonis",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Adonis parade",
+      "region": "la-acadiana",
+      "place": "Morgan City",
+      "counties": ["St. Mary"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -4
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Begins on 2nd Street under the La. 182 bridge, continues down Sixth Street and ends at the Morgan City Auditorium on Myrtle Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-13",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "baldwin-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Baldwin Mardi Gras parade",
+      "region": "la-acadiana",
+      "place": "Baldwin",
+      "counties": ["St. Mary"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Begins on Hwy. 182 (Main Street) at the Sager-Brown facility and ends at Baldwin Community Center on Bollard Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-dionysius",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Dionysius parade",
+      "region": "la-acadiana",
+      "place": "Berwick",
+      "counties": ["St. Mary"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Lines up on Gilmore Drive and disbands at Berwick Junior High School."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-galatea",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Galatea parade",
+      "region": "la-acadiana",
+      "place": "Morgan City",
+      "counties": ["St. Mary"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-nike",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Nike parade",
+      "region": "la-acadiana",
+      "place": "Morgan City",
+      "counties": ["St. Mary"],
+      "organiser": null,
+      "tags": ["day", "kids"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "14:30",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:30",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-hannibal",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Hannibal parade",
+      "region": "la-acadiana",
+      "place": "Morgan City",
+      "counties": ["St. Mary"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:45",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": "14:45",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:45",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-amani",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Amani parade",
+      "region": "la-acadiana",
+      "place": "Patterson",
+      "counties": ["St. Mary"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Begins at Patterson High School on Hwy. 182 (Main Street) and continues to Place Norman Shopping Center."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-hera",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Hera parade",
+      "region": "la-acadiana",
+      "place": "Morgan City",
+      "counties": ["St. Mary"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "19:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "siracusaville",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Siracusaville parade",
+      "region": "la-acadiana",
+      "place": "Siracusaville",
+      "counties": ["St. Mary"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Lines up on Siracusa Road and ends at the Siracusaville Recreation Center."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "franklin-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Franklin Mardi Gras parade",
+      "region": "la-acadiana",
+      "place": "Franklin",
+      "counties": ["St. Mary"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Begins at Franklin Senior High School on Main Street, turns right on Third Street and disbands at its end."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-hephaestus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Hephaestus parade",
+      "region": "la-acadiana",
+      "place": "Morgan City",
+      "counties": ["St. Mary"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "From Sixth and Sycamore Streets to the Morgan City Auditorium."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2026"],
+              "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["cajun-coast-2027"],
+              "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

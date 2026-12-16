@@ -1,0 +1,37 @@
+{
+  "id": "la-capital",
+  "slug": "capital",
+  "name": "Baton Rouge and the Florida Parishes",
+  "shortName": "Baton Rouge",
+  "title": "Every parade around Baton Rouge",
+  "counties": [
+    "Ascension",
+    "East Baton Rouge",
+    "East Feliciana",
+    "Iberville",
+    "Livingston",
+    "Pointe Coupee",
+    "St. Helena",
+    "Tangipahoa",
+    "Washington",
+    "West Baton Rouge",
+    "West Feliciana"
+  ],
+  "bbox": [30, -91.6, 31, -89.8],
+  "osm": "louisiana-latest.osm.pbf",
+  "places": [
+    "Addis",
+    "Baton Rouge",
+    "Bogalusa",
+    "Denham Springs",
+    "Franklinton",
+    "Gonzales",
+    "Livonia",
+    "New Roads",
+    "Plaquemine",
+    "Port Allen",
+    "St. Francisville",
+    "Zachary"
+  ],
+  "steward": null
+}

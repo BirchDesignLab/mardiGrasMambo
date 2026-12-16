@@ -108,6 +108,18 @@
       "kind": "city",
       "url": "https://www.covla.com/news-from-cpd/carnival-in-covington-mardi-gras-parade-route-and-safety-information/",
       "publisher": "city-of-covington"
+    },
+    "kenner-carnival-2026": {
+      "name": "City of Kenner, Carnival in Kenner (2026)",
+      "kind": "city",
+      "url": "https://www.kenner.la.us/440/Carnival-In-Kenner",
+      "publisher": "city-of-kenner"
+    },
+    "gretna-mardi-gras-2026": {
+      "name": "City of Gretna, Mardi Gras in Gretna (2026)",
+      "kind": "city",
+      "url": "https://www.gretnala.com/departments/tourism/mardi-gras-in-gretna/",
+      "publisher": "city-of-gretna"
     }
   }
 }

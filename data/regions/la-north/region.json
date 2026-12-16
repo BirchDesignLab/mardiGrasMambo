@@ -1,0 +1,21 @@
+{
+  "id": "la-north",
+  "slug": "north",
+  "name": "North and Central Louisiana",
+  "shortName": "North Louisiana",
+  "title": "Every parade in North and Central Louisiana",
+  "counties": ["Avoyelles", "Bossier", "Caddo", "Natchitoches", "Ouachita", "Rapides", "Webster"],
+  "bbox": [31, -94.05, 33.05, -91.4],
+  "osm": "louisiana-latest.osm.pbf",
+  "places": [
+    "Alexandria",
+    "Bossier City",
+    "Marksville",
+    "Minden",
+    "Natchitoches",
+    "Pineville",
+    "Shreveport",
+    "West Monroe"
+  ],
+  "steward": null
+}
