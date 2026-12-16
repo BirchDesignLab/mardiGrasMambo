@@ -259,10 +259,10 @@
           "runs": [
             {
               "date": "2027-02-05",
-              "time": "19:00",
+              "time": null,
               "evidence": "confirmed",
               "sources": ["southdowns-2027", "southdowns-events-2027", "vbr-mardi-gras-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
