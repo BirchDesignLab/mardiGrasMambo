@@ -68,6 +68,7 @@ for (const name of FILES) {
 }
 if (mode === "check" && stale > 0) {
   console.log("Run `node scripts/facts.mjs --write` (after npm run build) and commit the result.");
+  console.log("On a pull request CI checks the merge with main: if this passes on the branch, merge main in, rebuild, then --write.");
   process.exit(1);
 }
 if (mode === "check") console.log("Public numbers are current.");

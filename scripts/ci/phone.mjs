@@ -38,7 +38,7 @@ import { dayHash, paradeHash, regionHash, spotHash } from "../../lib/links.mjs";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const PORT = Number(process.env.PHONE_PORT ?? 4199);
 const BASE = `http://localhost:${PORT}/`;
-// The Coast by its address: with three regions listed, the bare address shows the picker first.
+// The Coast by its address: with more than one region listed, the bare address shows the picker first.
 const COAST = `${BASE}#/r/coast`;
 const SLOW_BUDGET_MS = 6000; // list on screen, slow 4G, 4x slower CPU
 const data = flat(readModel(root));

@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { runWrangler } from "./wrangler.mjs";
 import { expectedSchema, migrationNames } from "./schema-diff.mjs";
+import { publish } from "../ci/publish.mjs";
 
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const HAND_SCHEMA = "0001_init.sql";
@@ -107,11 +108,30 @@ export function runCheck({ persistTo, root = REPO_ROOT, migrationsDir = join(roo
   }
 }
 
+// The CI report: one headline, then each check as runCheck logged it.
+export function migrationsReport(code, lines) {
+  const checks = lines.filter((l) => /^(ok|FAIL) /.test(l));
+  return [
+    "## Database migrations",
+    "",
+    code === 0
+      ? `Every migration applied in order, over the hand-made schema and on an empty database: ${checks.length} checks passed.`
+      : `**A migration check failed**: ${checks.find((l) => l.startsWith("FAIL")) ?? "see the log"}`,
+    "",
+    "```",
+    ...lines,
+    "```",
+  ].join("\n");
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const { values } = parseArgs({ options: { "persist-to": { type: "string", default: ".wrangler/migrations-check" } } });
     process.env.WRANGLER_HIDE_BANNER ??= "true";
-    process.exit(runCheck({ persistTo: values["persist-to"] }));
+    const lines = [];
+    const code = runCheck({ persistTo: values["persist-to"], log: (line) => { console.log(line); lines.push(line); } });
+    publish("migrations", migrationsReport(code, lines));
+    process.exit(code);
   } catch (e) {
     console.error(e.message);
     process.exit(1);

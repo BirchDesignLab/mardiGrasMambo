@@ -341,7 +341,7 @@ export async function runTour(ctx) {
 
   problemsFrom(tab, steps);
   await tab.close();
-  await featureTours(ctx.build);
+  steps.push(...(await featureTours(ctx.build)));
   return steps;
 }
 

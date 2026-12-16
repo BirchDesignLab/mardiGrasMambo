@@ -1,6 +1,7 @@
 // CI: the workflow guard. Every tracked workflow must pin each action to a full commit SHA, set
 // top-level permissions, never use pull_request_target, and never hand a Cloudflare secret to a
-// fork's pull request. No file may hold a bare 32-hex string (the shape of an account id).
+// fork's pull request. A workflow_run workflow not held to pushes on this repository never checks
+// out the run's head and holds no Cloudflare secret. No file may hold a bare 32-hex string (the shape of an account id).
 // Also checks .github/dependabot.yml.
 //   node scripts/ci/workflows.mjs     (exit 1 on any problem)
 import { execFileSync } from "node:child_process";
@@ -10,6 +11,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const SAME_REPO = "github.event.pull_request.head.repo.full_name == github.repository";
+// A workflow_run workflow that names both is held to pushes on this repository (the deploy).
+const PUSH_ONLY = ["github.event.workflow_run.event == 'push'", "github.event.workflow_run.head_repository.full_name == github.repository"];
 
 // What `on:` says, joined: the rest of the `on:` line and the indented lines under it.
 function triggers(lines) {
@@ -41,6 +44,10 @@ export function workflowProblems(name, text) {
     }
   });
   if (/pull_request_target/.test(text)) problems.push(`${name}: pull_request_target is never allowed`);
+  if (/\bworkflow_run\b/.test(triggers(lines)) && !PUSH_ONLY.every((s) => text.includes(s))) {
+    if (/^\s*ref:.*workflow_run\.head/m.test(text)) problems.push(`${name}: a workflow_run workflow must never check out the run's head (it may be a fork's code)`);
+    if (/secrets\.CLOUDFLARE/.test(text)) problems.push(`${name}: a workflow_run workflow must not use a CLOUDFLARE secret`);
+  }
   if (!/^permissions:\s*\{\s*\}\s*$/m.test(text)) problems.push(`${name}: top-level permissions must be permissions: {} (each job lists its own)`);
   if (/\bpull_request\b/.test(triggers(lines)) && /secrets\.CLOUDFLARE/.test(text) && !text.includes(SAME_REPO)) {
     problems.push(`${name}: runs on pull_request and uses a CLOUDFLARE secret without excluding forks (${SAME_REPO})`);
