@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { readBuildInputs } from "../lib/build-inputs.mjs";
 import { planBuild } from "../lib/build-site.mjs";
 import { readFlagList, resolveFlags } from "../lib/flags.mjs";
+import { dayInfo, paradeRows, routeInfo } from "../lib/view-model.mjs";
+import { listView, todayView, paradeView, signView, aboutView } from "../lib/views.mjs";
 import { packOf, UNCACHED } from "../lib/packs.mjs";
 
 const flags = JSON.parse(readFileSync("data/flags.json", "utf8"));
@@ -20,7 +22,7 @@ test("seven new flags have descriptions and default off", () => {
   assert.ok(!names.includes("push"));
 });
 
-test("feature pages and modules are gated and outside the core", () => {
+test("build flags gate pages while client modules always ship in core", () => {
   const none = build("none");
   const all = build("all");
   assert.ok(![...none.keys()].some((p) => /^(print|changes|embed|near)\//.test(p)));
@@ -30,25 +32,28 @@ test("feature pages and modules are gated and outside the core", () => {
   assert.match(all.get("near/index.html"), /name="robots" content="noindex"/);
   assert.ok(all.has("embed/weekend.mjs"));
   assert.ok(![...all.keys()].some((p) => /^(print|changes|embed)\/.*\.html$/.test(p)));
-  const { packs } = JSON.parse(all.get("build.json"));
-  for (const [file, flag] of Object.entries({ block: "my-block", near: "near-here", display: "display", weather: "weather" })) {
-    for (const prefix of ["", "lib/"]) {
-      const path = prefix + file + ".mjs";
-      assert.ok(!none.has(path));
-      assert.ok(packs["feature:" + flag].files.some(([p]) => p === path));
+  assert.ok(all.get("near/index.html").includes('<script src="address.js"></script>'));
+  for (const files of [none, all]) {
+    const { packs } = JSON.parse(files.get("build.json"));
+    for (const file of ["block.mjs", "near.mjs", "display.mjs", "weather.mjs"]) {
+      assert.ok(files.get("_headers").includes("/" + file + "\n  Cache-Control: no-cache"));
+      for (const path of [file, "lib/" + file]) {
+        assert.ok(files.has(path), path);
+        assert.ok(packs.core.files.some(([p]) => p === path), path);
+      }
     }
   }
   for (const dir of ["print", "changes", "embed"]) assert.equal(packOf(dir + "/town/index.html"), UNCACHED);
 });
 
-test("a single flag copies its own code and rejects unavailable imports", () => {
+test("a single flag writes its page and rejects unavailable imports", () => {
   const files = build("near-here");
   assert.ok(files.has("near/index.html") && files.has("near.mjs") && files.has("lib/near.mjs"));
-  for (const path of ["weather.mjs", "block.mjs", "display.mjs", "embed/weekend.mjs"]) assert.ok(!files.has(path));
+  assert.ok(!files.has("embed/weekend.mjs"));
   assert.ok(!files.get("_headers").includes("/embed/*"));
   assert.throws(() => planBuild({
     ...inputs, builtIso: "2026-12-01T00:00:00Z", flags: resolveFlags(names, "near-here"),
-    siteFiles: { ...inputs.siteFiles, "near.mjs": 'import "./weather.mjs";' },
+    siteFiles: { ...inputs.siteFiles, "near.mjs": 'import "./absent.mjs";' },
   }), /browser does not get/);
 });
 
@@ -66,4 +71,38 @@ test("the embed detaches the earlier policy before setting exactly one replaceme
   assert.match(policies[0], /frame-ancestors https:/);
   assert.doesNotMatch(policies[0], /worker-src|manifest-src/);
   assert.equal(policies[0].match(/connect-src[^;]*/)[0], policy(all).match(/connect-src[^;]*/)[0]);
+});
+
+test("each view renders its feature slot", () => {
+  const config = inputs.edition;
+  const rows = paradeRows(inputs.model, "2027", "2027-01-01");
+  const row = rows.find((r) => r.date);
+  const links = { block: "#/block", print: "/print/town/", display: "#/display/town", changes: "/changes/town/" };
+  const filters = { city: null, tags: [], showPast: false };
+  const list = listView({ rows: [row], cities: [], tags: [], filters, year: 2027, config, links });
+  for (const href of Object.values(links)) assert.ok(list.includes('href="' + href + '"'), href);
+  assert.ok(todayView({ day: dayInfo([row], row.date), nowMinutes: 0, block: links.block }).includes('href="#/block"'));
+  assert.match(paradeView({ row, config, routeInfo: routeInfo(row, null, 2027), weather: true }), /data-weather hidden/);
+  const sign = signView({ row, config, spot: { lat: 30, lon: -90 }, display: links.display });
+  assert.ok(sign.includes('href="#/display/town"'));
+  const news = { changes: links.changes, embed: "/embed/town/weekend/", near: "#/near" };
+  const about = aboutView({ config, build: { built: "2026-12-01" }, counts: { total: 1, confirmed: 1, expected: 0 }, links: news });
+  assert.ok(about.includes("<h2>For news sites</h2>"));
+  for (const href of Object.values(news)) assert.ok(about.includes('href="' + href + '"'), href);
+});
+
+// Main's pack assignments grouped by path so new events and regions need no fixture edits.
+test("every flags-off path keeps its original pack", () => {
+  const uncached = ["build.json", "sw.js", "_headers", "_redirects", "sitemap.xml", "robots.txt"];
+  for (const path of build("none").keys()) {
+    const [dir, sub, id] = path.split("/");
+    let expected = "core";
+    if (uncached.includes(path) || ["card", "p", "og", "feed", "icons"].includes(dir)
+        || sub === "index.html" || path.startsWith("fonts/OFL-")) expected = "uncached";
+    else if (dir === "admin") expected = "admin";
+    else if (dir === "data" && sub === "r") expected = "region:" + id;
+    else if (dir === "map" && sub === "g") expected = "map:" + id.split(".")[0];
+    else if (["vendor", "map", "map.mjs"].includes(dir)) expected = "mapcode";
+    assert.equal(packOf(path), expected, path);
+  }
 });

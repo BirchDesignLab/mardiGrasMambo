@@ -1,9 +1,9 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
 import * as occurrences from "./lib/occurrences.mjs";
-import { blockHash, changesAddress, displayHash, printAddress, webcalUrl, parseHash, dayHash, resolveHash, pageUrl, spotUrl, signHash, regionHash, takeover } from "./lib/links.mjs";
+import { blockHash, changesAddress, displayHash, embedAddress, routeDecision, printAddress, webcalUrl, parseHash, dayHash, resolveHash, pageUrl, spotUrl, signHash, regionHash, takeover } from "./lib/links.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
-import { regionChoice, regionById, pickable, guessRegion, suggestion, screenFor, REGION_KEY } from "./lib/regions.mjs";
+import { regionById, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
 import { installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, savedList, saveFailLine } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
@@ -315,18 +315,18 @@ function dayPairBlock(day, ids) {
   return pairBlock({ day, pair: chosen.map((r) => r.id), result: doubleHeader(chosen[0], chosen[1], state.drive) });
 }
 
-// Device flags cannot supply files that are absent from this build.
-const available = (name) => state.on(name) && state.build.flags[name];
+// A device flag alone cannot create a page on the server.
+const builtPage = (name) => state.on(name) && state.build.flags[name];
 
 function featureLinks() {
   const slug = regionById(state.regions, state.region)?.slug;
   return {
-    block: available("my-block") && blockHash(),
-    display: slug && available("display") && displayHash(slug),
-    print: slug && available("broadside") && printAddress(state.config, slug),
-    changes: slug && available("changes") && changesAddress(state.config, slug),
-    embed: available("embed") && "/embed/",
-    near: available("near-here") && "#/near",
+    block: state.on("my-block") && blockHash(),
+    display: slug && state.on("display") && displayHash(slug),
+    print: slug && builtPage("broadside") && printAddress(state.config, slug),
+    changes: slug && builtPage("changes") && changesAddress(state.config, slug),
+    embed: slug && builtPage("embed") && embedAddress(state.config, slug),
+    near: state.on("near-here") && "#/near",
   };
 }
 
@@ -341,15 +341,13 @@ function featureContext(route) {
 }
 
 const screens = {
-  block: ["my-block", () => import("./block.mjs")],
-  "near-make": ["near-here", () => import("./near.mjs")],
-  near: ["near-here", () => import("./near.mjs")],
-  display: ["display", () => import("./display.mjs")],
+  block: () => import("./block.mjs"),
+  "near-make": () => import("./near.mjs"),
+  near: () => import("./near.mjs"),
+  display: () => import("./display.mjs"),
 };
 
 async function openFeature(flag, loadModule, route, turn, rows) {
-  const pack = "feature:" + flag;
-  if (!offline.saved.includes(pack) && !offline.saving?.includes(pack)) savePacks([pack], { explicit: false });
   try {
     const module = await loadModule();
     if (turn !== renderCount) return;
@@ -362,25 +360,18 @@ async function openFeature(flag, loadModule, route, turn, rows) {
 }
 
 function render() {
-  const turn = ++renderCount;
   document.documentElement.classList.remove("display-mode");
   const { route: parsed, replaceWith } = resolveHash(location.hash, state.former);
   if (replaceWith) history.replaceState(null, "", replaceWith);
-  const screenModule = screens[parsed.view];
-  const disabled = screenModule && !available(screenModule[0]);
-  const invalid = (parsed.view === "near" && (disabled || !parsed.spot))
-    || (parsed.view === "display" && !disabled && !pickable(state.regions).some((r) => r.slug === parsed.region));
-  const route = invalid ? { view: parsed.view === "near" ? "missing" : "list" }
-    : disabled || (parsed.view === "saved" && !state.on("offline-ui")) ? { view: "list" } : parsed;
+  const { route, choice, displayed } = routeDecision(parsed, state.on, {
+    index: state.index, regions: state.regions, home: readSaved(REGION_KEY), visiting: state.visiting, picked: pickedSlug,
+  });
   // Another screen starts with the detail closed and no invite line (the detail keeps the invite).
   const screen = `${route.view}/${route.id ?? route.date ?? ""}`;
   if (screen !== readyKey) { readyKey = screen; readyOpen = false; quietInvite(); }
   // The region first: from the address, a parade's id, a place linked to this visit, home, or the
   // only one there is. Without one, the picker. A different region's data is loaded, then this runs again.
-  const picked = pickedSlug;
   pickedSlug = null;
-  const independent = route.view === "near" || route.view === "missing";
-  const choice = independent || route.view === "regions" ? null : regionChoice({ route, index: state.index, regions: state.regions, home: readSaved(REGION_KEY), visiting: state.visiting, picked });
   if (choice) noteChoice(choice);
   const wanted = choice?.id ?? null;
   if (wanted && wanted !== state.region) {
@@ -390,8 +381,8 @@ function render() {
     });
     return;
   }
-  const displayed = independent ? { view: route.view, region: null } : screenFor(route.view, wanted);
   if (displayed.view === "regions") {
+    renderCount++;
     mapHandle?.destroy();
     mapHandle = null;
     live.unmount();
@@ -407,6 +398,7 @@ function render() {
     return;
   }
   suggest = null;
+  const turn = ++renderCount;
   showRegionBar(displayed.region);
   mapHandle?.destroy();
   mapHandle = null;
@@ -464,7 +456,7 @@ function render() {
       readyScope = { kind: "parade", row };
       const liveBlocks = live.mount({ row, feature, seen: route.seen, app, state, say, getMap: () => mapHandle, store: { read: readSaved, write: save }, parkedSpot: () => readSpot(readSaved(PARKED_KEY)) });
       weatherRows = row;
-      html = paradeView({ weather: available("weather"),
+      html = paradeView({ weather: state.on("weather"),
         row, routeInfo: routeInfo(row, feature, state.season, { hasMap: withMap, parking }), config: state.config, spot: route.spot,
         mapLegend: withMap ? mapLegend(feature, { closures: parking.closures != null }) : null,
         parking, rules: rulesInfo(state.data, row, state.season), hasRings: withMap,
@@ -508,8 +500,8 @@ function render() {
   // already being saved is not asked for again when the screen is redrawn. It is the page's own
   // save, not the person's first one (no storage ask, no invite showing).
   if (row && route.view === "parade") savePacks(packsToSave({ via: state.via, region: state.region, row, needs: state.build.needs, saved: [...offline.saved, ...(offline.saving ?? [])] }), { explicit: false });
-  if (page) openFeature(...page, route, turn);
-  if (weatherRows && available("weather")) openFeature("weather", () => import("./weather.mjs"), route, turn, weatherRows);
+  if (page) openFeature(route.view, page, route, turn);
+  if (weatherRows && state.on("weather")) openFeature("weather", () => import("./weather.mjs"), route, turn, weatherRows);
   if (pack) startMap(pack, feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, live.mapSightings(row, feature), live.mapParking(row), readSpot(readSaved(PARKED_KEY)));
   if (row && route.view === "parade") live.start();
   if (row && route.view === "fix") report.mountCheck();

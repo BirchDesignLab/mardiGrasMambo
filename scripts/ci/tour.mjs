@@ -6,11 +6,8 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { spawn } from "node:child_process";
-import { once } from "node:events";
-import { pathToFileURL } from "node:url";
 import { featureTours } from "./tours.mjs";
-import { launch, sleep, tap } from "./chrome.mjs";
+import { sleep, tap } from "./chrome.mjs";
 import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
 
 export const COVERED_ELSEWHERE = [
@@ -29,7 +26,6 @@ const FIRST_ROW = `(document.querySelector('ol.parades li')?.textContent ?? '').
 // `ctx`: { chrome, emulate, device, origin (with a trailing slash), data, coastId, routed, routePoint, busiestDay, build }
 export async function runTour(ctx) {
   const { chrome, emulate, device, origin, data, coastId, routed, routePoint, busiestDay } = ctx;
-  const slug = data.regions[coastId].slug;
   const steps = [];
   const tab = await chrome.newTab();
   await emulate(tab, device);
@@ -48,16 +44,16 @@ export async function runTour(ctx) {
   await tab.eval(`localStorage.clear()`);
 
   const home = () => tab.eval(`localStorage.getItem('mambo-region')`);
-  const other = Object.values(data.regions).find((r) => r.slug !== slug && data.events.some((e) => e.region === r.id));
+  const other = Object.values(data.regions).find((r) => r.slug !== "coast" && data.events.some((e) => e.region === r.id));
 
   await step("Region switch: picker, Coast, a second region; the heading and first row change; home moves only on a pick", async () => {
     const out = [];
     if (!other) return ["no second region with parades to switch to"];
     const card = (slug) => `a.region-pick[href="${regionHash(slug)}"]`;
     const heading = () => tab.eval(text("main h1"));
-    if (!(await go("#/regions", `!!document.querySelector(${JSON.stringify(card(slug))})`))) return ["the picker did not show"];
+    if (!(await go("#/regions", `!!document.querySelector(${JSON.stringify(card("coast"))})`))) return ["the picker did not show"];
     if (await home()) out.push("a home region was saved before any pick");
-    await tap(tab, card(slug), true);
+    await tap(tab, card("coast"), true);
     if (!(await tab.waitFor(LIST_ROWS, 15000))) return ["picking the Coast did not show its list"];
     const coast = { h1: await heading(), row: await tab.eval(FIRST_ROW) };
     if (!String(await home()).includes(coastId)) out.push("picking the Coast did not save it as home");
@@ -70,14 +66,14 @@ export async function runTour(ctx) {
     if (nola.h1 === coast.h1) out.push(`the list heading did not change (${nola.h1})`);
     if (!String(await home()).includes(other.id)) out.push(`picking ${other.name} did not save it as home`);
     // A region reached by a link changes nothing that is saved (contracts, section 7).
-    await go(regionHash(slug), `${LIST_ROWS} && ${FIRST_ROW} === ${JSON.stringify(coast.row)}`);
+    await go(regionHash("coast"), `${LIST_ROWS} && ${FIRST_ROW} === ${JSON.stringify(coast.row)}`);
     if (!String(await home()).includes(other.id)) out.push("a region reached by a link changed the saved home");
     if (!(await tab.eval(`!!document.querySelector('[data-action="keep-region"]')`))) out.push("a region reached by a link did not offer to keep it");
     return out;
   });
 
   await step("Filter toggle: open the control, pick a tag, the row count drops, clear it, the count returns", async () => {
-    if (!(await go(regionHash(slug), LIST_ROWS))) return ["the Coast list did not show"];
+    if (!(await go(regionHash("coast"), LIST_ROWS))) return ["the Coast list did not show"];
     const before = await tab.eval(LIST_ROWS);
     await tap(tab, "details.filter-box summary", true);
     if (!(await tab.waitFor(`document.querySelector('details.filter-box')?.open`, 4000))) return ["the filter control did not open"];
@@ -114,8 +110,9 @@ export async function runTour(ctx) {
 
   await step("Calendar file: Add to calendar downloads a file that starts BEGIN:VCALENDAR and names the parade", async () => {
     if (!routed) return ["no Coast parade to add"];
-    const dir = join(tmpdir(), `mambo-gn-s-${process.pid}`);
-    mkdirSync(dir);
+    const dir = join(tmpdir(), `mambo-tour-${process.pid}`);
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
     try {
       await tab.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: dir, eventsEnabled: false });
       if (!(await go(`#/p/${routed.id}`, `document.querySelector('[data-action="calendar"]')`))) return ["the parade page has no Add to calendar button"];
@@ -177,8 +174,8 @@ export async function runTour(ctx) {
     try {
       await step("Invite: a pick is the person's first save and shows the invite once", async () => {
         await freshPhone();
-        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash(slug)}"]')`);
-        await tap(tab, `a.region-pick[href="${regionHash(slug)}"]`, true);
+        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`);
+        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
         const saved = await tab.waitFor(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`, 20000);
         return [!saved && "a region pick did not count as a first save (no invite was shown)", saved && (await shown()) !== 1 && `the invite was counted ${await shown()} times`];
       });
@@ -187,7 +184,7 @@ export async function runTour(ctx) {
         await freshPhone();
         await tab.eval(`localStorage.setItem('mambo-region', ${JSON.stringify(JSON.stringify(coastId))})`);
         const home = await tab.eval(`localStorage.getItem('mambo-region')`);
-        await go(regionHash(slug), LIST_ROWS);
+        await go(regionHash("coast"), LIST_ROWS);
         if (!String(await tab.eval(`localStorage.getItem('mambo-region')`)).includes(coastId)) return [`could not make the Coast home (${home})`];
         await go("#/admin", `document.getElementById("admin-root")`);
         // The page saves the admin code on its own: wait until it has, then it must not have counted.
@@ -220,8 +217,8 @@ export async function runTour(ctx) {
 
       await step("Invite: Install uses the browser's prompt once and the invite is done for good", async () => {
         await freshPhone();
-        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash(slug)}"]')`);
-        await tap(tab, `a.region-pick[href="${regionHash(slug)}"]`, true);
+        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`);
+        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
         await tab.waitFor(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`, 20000);
         await go(`#/p/${mapped.id}`, `document.querySelector('[data-ready]')`);
         await tap(tab, "[data-action='toggle-ready']", true);
@@ -234,8 +231,8 @@ export async function runTour(ctx) {
 
       await step("Saved screen and admin: the saved list matches what is saved; admin is saved once and is not a first save", async () => {
         await freshPhone();
-        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash(slug)}"]')`);
-        await tap(tab, `a.region-pick[href="${regionHash(slug)}"]`, true);
+        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`);
+        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
         await tab.waitFor(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`, 20000);
         const before = await shown();
         const out = [];
@@ -347,38 +344,6 @@ export async function runTour(ctx) {
   await featureTours(ctx.build);
   return steps;
 }
-
-// Run the same browser steps without the phone job's throttling and offline drills.
-async function standalone() {
-  const read = (path) => JSON.parse(readFileSync(join("dist", path), "utf8"));
-  const build = read("build.json");
-  const { regions } = read("data/regions.json");
-  const data = { regions: Object.fromEntries(regions.map((r) => [r.id, r])) };
-  const events = data.events = regions.filter((r) => r.count).flatMap((r) => read(`data/r/${r.id}/events.json`).events);
-  const coastId = regions.find((r) => r.count && events.some((e) => e.region === r.id && e.route?.group)).id;
-  const routes = read(`data/r/${coastId}/routes.json`);
-  const routed = events.find((e) => e.region === coastId && routes[e.route?.group]);
-  const routePoint = routed && routes[routed.route.group].geometry.coordinates.flat(Infinity).slice(0, 2);
-  const emulate = async (tab) => {
-    await tab.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
-    await tab.send("Emulation.setTouchEmulationEnabled", { enabled: true });
-  };
-  const chrome = await launch();
-  const server = spawn(process.execPath, ["scripts/serve-site.mjs", "4210"], { stdio: ["ignore", "pipe", "inherit"] });
-  try {
-    await Promise.race([once(server.stdout, "data"), once(server, "exit").then(() => { throw new Error("Server failed to start"); })]);
-    const steps = await runTour({ chrome, emulate, origin: "http://127.0.0.1:4210/", data, coastId, routed, routePoint, build });
-    for (const { label, problems } of steps) {
-      console.log(label, problems.join(", ") || "OK");
-      if (problems.length) process.exitCode = 1;
-    }
-  } finally {
-    server.kill();
-    await chrome.close();
-  }
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await standalone();
 
 function problemsFrom(tab, steps) {
   const errors = tab.errors.filter((e) => !/Failed to load resource/.test(e));

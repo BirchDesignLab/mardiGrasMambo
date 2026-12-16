@@ -1,6 +1,6 @@
 # Read by Cloudflare Workers static assets (the build copies this file into dist/ and fills in the
 # policy line from data/edition.json). Not part of the page: the phone never saves it.
-# Matching rules join values. A narrower rule must detach a header before replacing it.
+# A header named under two matching rules is joined, so each header is set under one rule only.
 
 /*
   Content-Security-Policy: {{csp}}
@@ -24,6 +24,14 @@
 /app.css
   Cache-Control: no-cache
 /app.mjs
+  Cache-Control: no-cache
+/block.mjs
+  Cache-Control: no-cache
+/near.mjs
+  Cache-Control: no-cache
+/display.mjs
+  Cache-Control: no-cache
+/weather.mjs
   Cache-Control: no-cache
 /map.mjs
   Cache-Control: no-cache
