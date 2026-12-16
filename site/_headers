@@ -1,6 +1,6 @@
 # Read by Cloudflare Workers static assets (the build copies this file into dist/ and fills in the
 # policy line from data/edition.json). Not part of the page: the phone never saves it.
-# A header named under two matching rules is joined, so each header is set under one rule only.
+# Matching rules join values. A narrower rule must detach a header before replacing it.
 
 /*
   Content-Security-Policy: {{csp}}
