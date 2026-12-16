@@ -1,10 +1,17 @@
 {
-  "note": "One place to change Codex models. gpt-6.3-astra works on a ChatGPT account (CLI 0.177.4) and has raised limits the week of 12-14-26, so it is used everywhere but lookup; 6.3 sol, luna and terra were rejected.",
+  "note": "One place to change Codex models. gpt-6-luna stands in for Sonnet and gpt-6.3-astra for Opus, at the effort the Claude tier would get (developer, 12-16-26). The named tiers mirror the Claude ones; build, review, deep and lookup stay as short names for run-lane.",
   "default": "build",
   "tiers": {
-    "lookup": { "model": "gpt-6-luna",    "effort": "low",    "sandbox": "read-only",       "use": "reading, extraction, file search, short summaries" },
-    "build":  { "model": "gpt-6.3-astra", "effort": "medium", "sandbox": "workspace-write", "use": "lane implementation, scripts, docs, minors" },
-    "review": { "model": "gpt-6.3-astra", "effort": "high",   "sandbox": "read-only",       "use": "branch review, second opinion" },
-    "deep":   { "model": "gpt-6.3-astra", "effort": "xhigh",  "sandbox": "workspace-write", "use": "hard design or debugging; use sparingly" }
+    "luna-low":     { "model": "gpt-6-luna",    "effort": "low",    "sandbox": "read-only",       "use": "like sonnet-low: extraction, file search, short summaries" },
+    "luna-medium":  { "model": "gpt-6-luna",    "effort": "medium", "sandbox": "read-only",       "use": "like sonnet-medium: web research that judges sources, fact checks" },
+    "luna-high":    { "model": "gpt-6-luna",    "effort": "high",   "sandbox": "workspace-write", "use": "like sonnet-high: contained builds and fixes" },
+    "astra-low":    { "model": "gpt-6.3-astra", "effort": "low",    "sandbox": "workspace-write", "use": "like opus-low" },
+    "astra-medium": { "model": "gpt-6.3-astra", "effort": "medium", "sandbox": "workspace-write", "use": "like opus-medium: lane implementation, scripts, docs, minors" },
+    "astra-high":   { "model": "gpt-6.3-astra", "effort": "high",   "sandbox": "workspace-write", "use": "like opus-high: structural lanes" },
+    "astra-xhigh":  { "model": "gpt-6.3-astra", "effort": "xhigh",  "sandbox": "workspace-write", "use": "like opus-xhigh: hard design or debugging; sparingly" },
+    "lookup":       { "model": "gpt-6-luna",    "effort": "low",    "sandbox": "read-only",       "use": "same as luna-low" },
+    "build":        { "model": "gpt-6.3-astra", "effort": "medium", "sandbox": "workspace-write", "use": "same as astra-medium" },
+    "review":       { "model": "gpt-6.3-astra", "effort": "high",   "sandbox": "read-only",       "use": "like opus-high, read-only: branch review, second opinion" },
+    "deep":         { "model": "gpt-6.3-astra", "effort": "xhigh",  "sandbox": "workspace-write", "use": "same as astra-xhigh" }
   }
 }

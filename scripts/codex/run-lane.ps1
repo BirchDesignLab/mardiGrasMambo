@@ -1,6 +1,6 @@
 <#
 Run one lane on Codex, non-interactive, in its own git worktree.
-Usage: pwsh scripts/codex/run-lane.ps1 -Name wave5-x -Brief path\to\brief.md [-Tier build|deep|lookup|review]
+Usage: pwsh scripts/codex/run-lane.ps1 -Name wave5-x -Brief path\to\brief.md [-Tier <name in tiers.json, e.g. astra-high or luna-medium>]
 Tiers (model, effort, sandbox) live in tiers.json. Nothing is pushed or merged.
 #>
 param(
