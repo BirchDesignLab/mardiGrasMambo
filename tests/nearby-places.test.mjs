@@ -89,7 +89,7 @@ test("the new kinds: smoke shops, dispensaries, gentlemen's clubs, jazz, comedy 
   assert.equal(k({ amenity: "bar" }), "bar");
   assert.equal(k({ amenity: "bar", music_genre: "jazz;blues" }), "jazz", "a bar tagged jazz is a jazz club, not a plain bar");
   assert.equal(k({ amenity: "bar", name: "Jazz Corner" }), "jazz");
-  assert.equal(new Set(Object.values(K).map((v) => v.group)).size, 4);
+  assert.equal(new Set(Object.values(K).map((v) => v.group)).size, 5);
 });
 
 test("a place carries its hours, address, cuisine and a Google Maps link, and an unnamed one has no link", async () => {
@@ -125,3 +125,22 @@ test("a club tagged as a bar is found by its name, and the rare kinds reach fart
   assert.deepEqual(kinds, ["stripclub"], "about 550 feet away: the club is kept, the restaurant is not");
   assert.ok(K.stripclub.feet >= 1500 && K.restaurant.feet === undefined);
 });
+
+test("parking carries what the map says about it, and silence stays null, never free or public", async () => {
+  const { nearbyLayer: nl, parkingFacts } = await import("../lib/nearby-places.mjs");
+  assert.deepEqual(parkingFacts({ parking: "multi-storey", fee: "yes", access: "customers", capacity: "250", maxstay: "3 hours" }), { parkingType: "Garage", fee: "Fee", access: "customers", capacity: 250, maxstay: "3 hours" });
+  assert.deepEqual(parkingFacts({}), { parkingType: null, fee: null, access: null, capacity: null, maxstay: null });
+  assert.equal(parkingFacts({ capacity: "many" }).capacity, null);
+  const line = [[-90.1, 29.9], [-90.09, 29.91]];
+  const els = [
+    { type: "way", id: 7, center: { lat: 29.905, lon: -90.0951 }, tags: { amenity: "parking", fee: "no" } },
+    { type: "node", id: 8, lat: 29.905, lon: -90.0949, tags: { amenity: "toilets" } },
+  ];
+  const f = nl(els, line, 500, "a").features;
+  const park = f.find((x) => x.properties.kind === "parking").properties;
+  assert.equal(park.group, "Parking");
+  assert.equal(park.fee, "No fee");
+  assert.equal(park.access, null);
+  assert.equal(f.find((x) => x.properties.kind === "toilets").properties.fee, undefined);
+});
+

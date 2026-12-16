@@ -16,7 +16,7 @@ import sys
 import zipfile
 
 from qgis.core import (
-    QgsApplication, QgsBookmark, QgsCategorizedSymbolRenderer, QgsCoordinateReferenceSystem, QgsCoordinateTransform,
+    QgsApplication, QgsBookmark, QgsDefaultValue, QgsVectorFileWriter, QgsCategorizedSymbolRenderer, QgsCoordinateReferenceSystem, QgsCoordinateTransform,
     QgsEditorWidgetSetup, QgsField, QgsRasterLayer, QgsFillSymbol, QgsLineSymbol, QgsMapLayer, QgsMapThemeCollection, QgsMarkerSymbol,
     QgsPalLayerSettings, QgsPointClusterRenderer, QgsProject, QgsReferencedRectangle, QgsRectangle,
     QgsRendererCategory, QgsSingleSymbolRenderer, QgsTextBufferSettings, QgsTextFormat, QgsVectorLayer,
@@ -132,6 +132,14 @@ def card(layer, title_expr, aliases, hidden, virtual=()):
 
 order = []  # bottom to top
 
+
+def _spot_options():
+    o = QgsVectorFileWriter.SaveVectorOptions()
+    o.driverName = "GPKG"
+    o.layerName = "where_i_parked"
+    o.actionOnExistingFile = QgsVectorFileWriter.CreateOrOverwriteLayer
+    return o
+
 # An online street map underneath, drawn tile by tile only while there is signal and only for the view on screen
 # (normal use of OpenStreetMap's tile servers; nothing is pre-fetched). With no signal it is blank and the
 # offline streets below take over once zoomed in.
@@ -202,13 +210,27 @@ def kinds_in(*groups, size=1.5):
 SERVICES = kinds_in("Services")
 DRINKS = kinds_in("Drinks")
 PLACE_ALIASES = {"kindLabel": "Kind", "routes": "Near route", "feetFromRoute": "Feet from the route", "cuisine": "Cuisine"}
-PLACE_HIDDEN = ["kind", "group", "osm", "name", "hours", "address", "lookup", "cuisine"]
+PLACE_HIDDEN = ["kind", "group", "osm", "name", "hours", "address", "lookup", "cuisine", "parkingType", "fee", "access", "capacity", "maxstay"]
 PLACE_LINES = [
     ("Called", "coalesce(\"name\", 'No name on the map')"),
     ("Hours", "CASE WHEN \"hours\" IS NULL THEN 'Not listed on the map. Use the Google link for live hours.' ELSE \"hours\" || ' (from the map, may be out of date)' END"),
     ("Address", "coalesce(\"address\", 'Not listed on the map')"),
     ("Google Maps", "coalesce(\"lookup\", 'No name to look up')"),
     ("Note", "'OpenStreetMap, volunteer-edited: a place may have closed. Open or closed now is not known here.'"),
+]
+
+
+# Parking says only what the map says. "Not listed" is never "free" or "public": a lot tagged private or customers
+# only is shown as that, because parking there can get a car towed.
+PARKING_LINES = [
+    ("Called", "coalesce(\"name\", 'No name on the map')"),
+    ("Kind", "coalesce(\"parkingType\", 'Not listed on the map')"),
+    ("Who may park", "CASE WHEN \"access\" IN ('private', 'customers', 'no', 'permit', 'delivery') THEN 'Not open to everyone: ' || \"access\" WHEN \"access\" IN ('yes', 'public') THEN 'Public, from the map' WHEN \"access\" = 'permissive' THEN 'Open for now, at the owner''s permission' ELSE 'Not listed on the map. Check the signs.' END"),
+    ("Fee", "coalesce(\"fee\", 'Not listed on the map. Check the signs.')"),
+    ("Spaces", "coalesce(to_string(\"capacity\"), 'Not listed on the map')"),
+    ("Time limit", "coalesce(\"maxstay\", 'Not listed on the map')"),
+    ("Google Maps", "coalesce(\"lookup\", 'No name to look up')"),
+    ("Note", "'OpenStreetMap, volunteer-edited. Event days can close lots and streets. Closing times and prices are not known here.'"),
 ]
 
 
@@ -248,6 +270,7 @@ if nearby:
     visible_between(nearby, 40000)
     card(nearby, 'coalesce("name", "kindLabel")', PLACE_ALIASES, PLACE_HIDDEN, PLACE_LINES)
     order.append(nearby)
+parking = place_layer("near_parking", "Parking near the routes (OpenStreetMap, volunteer-edited: check the signs)", kinds_in("Parking"), lines=PARKING_LINES)
 nightlife = place_layer("near_nightlife", "Food and nightlife: restaurants, jazz, comedy, gentlemen's clubs (off until you tick it)", kinds_in("Nightlife and food"), off=True)
 smoke = place_layer("near_smoke", "Smoke shops and dispensaries (off until you tick it)", kinds_in("Smoke and cannabis"), off=True)
 
@@ -324,6 +347,29 @@ if parades:
                    "WHEN \"evidence\" = 'reported' THEN 'Reported by tourism or news, not yet by the organizer' ELSE 'Expected: no date posted yet, so this is the usual slot' END")])
     order.append(parades)
 
+# Where I parked: an empty point table a person fills on the phone. It is the only layer a person can edit. A tap
+# on the map adds a pin with the time already filled in and a space for a note ("level 3, by the stairs"). The pins
+# live in the project's own file on the phone and go nowhere: nothing is sent, and no account is involved.
+SPOT = "where_i_parked"
+mem = QgsVectorLayer("Point?crs=EPSG:4326&field=parked_at:datetime&field=note:string(200)", SPOT, "memory")
+saved = QgsVectorFileWriter.writeAsVectorFormatV3(mem, gpkg, project.transformContext(), _spot_options())
+if saved[0] != QgsVectorFileWriter.NoError:
+    sys.exit("could not add the parking spot table: %s" % (saved[1],))
+spot = QgsVectorLayer("%s|layername=%s" % (gpkg, SPOT), "Where I parked (tap + to add a pin; stays on this phone)", "ogr")
+if not spot.isValid():
+    sys.exit("the parking spot table did not open")
+project.addMapLayer(spot)
+spot.setDisplayExpression("'Parked ' || coalesce(format_date(\"parked_at\", 'ddd HH:mm'), '')")
+spot.setRenderer(QgsSingleSymbolRenderer(QgsMarkerSymbol.createSimple({"name": "diamond", "color": "#1c7ed6", "size": "6", "outline_color": "white", "outline_width": "0.8"})))
+label(spot, "'P  ' || coalesce(\"note\", '')", 5.5, expression=True)
+spot.setDefaultValueDefinition(spot.fields().indexFromName("parked_at"), QgsDefaultValue("now()", True))
+spot.setFieldAlias(spot.fields().indexFromName("parked_at"), "Parked at")
+spot.setFieldAlias(spot.fields().indexFromName("note"), "Note (level, landmark)")
+i = spot.fields().indexFromName("fid")
+if i >= 0:
+    spot.setEditorWidgetSetup(i, QgsEditorWidgetSetup("Hidden", {}))
+order.append(spot)  # last, so it draws on top of everything
+
 root = project.layerTreeRoot()
 for layer in order:  # `order` runs bottom to top; each one inserted at 0 goes above the last
     node = root.findLayer(layer.id())
@@ -359,7 +405,7 @@ if regions:
 def theme(name, layers_and_styles):
     rec = QgsMapThemeCollection.MapThemeRecord()
     recs = []
-    for layer, style in layers_and_styles:
+    for layer, style in list(layers_and_styles) + ([] if any(l is spot for l, _ in layers_and_styles) else [(spot, None)]):
         r = QgsMapThemeCollection.MapThemeLayerRecord(layer)
         if style:
             r.currentStyle = style
@@ -373,7 +419,7 @@ if routes and parades:
     theme("Routes only", [(l, None) for l in base + [x for x in (regions, parade_routes) if x]])
     theme("Parades only", [(l, None) for l in base + [x for x in (regions, parades) if x]])
     if nearby:
-        theme("Walking plan", [(l, "services" if l is nearby else None) for l in base + [parade_routes, nearby]])
+        theme("Walking plan", [(l, "services" if l is nearby else None) for l in base + [x for x in (parade_routes, nearby, parking) if x]])
         theme("Drinks and fuel", [(l, "drinks" if l is nearby else None) for l in base + [parade_routes, nearby]])
         if nightlife:
             theme("Food and nightlife", [(l, "services" if l is nearby else None) for l in base + [x for x in (parade_routes, nightlife) if x]])
@@ -384,7 +430,7 @@ if routes and parades:
         if smoke:
             theme("Smoke and cannabis", [(l, None) for l in base + [x for x in (parade_routes, smoke) if x]])
         if walking:
-            theme("Getting there", [(l, "services" if l is nearby else None) for l in base + [x for x in (parade_routes, walking, nearby, parades) if x]])
+            theme("Getting there", [(l, "services" if l is nearby else None) for l in base + [x for x in (parade_routes, walking, nearby, parking, parades) if x]])
 
 # QGIS fills the project's author with the saver's full name; leave it empty.
 meta = project.metadata()

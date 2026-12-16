@@ -105,3 +105,11 @@ To test on an iPhone: get the zip onto the phone (AirDrop from a Mac, iCloud Dri
 - **Bookmarks** for the start and every region (QField draws each bookmark as a pin, so routes are found with the search button instead).
 - **Map themes**, one tap each: Everything, Routes only, Parades only, Walking plan (restrooms, parking, pharmacies, medical, streetcar and bus stops), Drinks and fuel, Food and nightlife, Smoke and cannabis, Getting there, Statewide bars and liquor, and Statewide clubs, smoke shops, dispensaries.
 
+
+### Parking
+
+Parking has its own layer, "Parking near the routes", switched on, within 1,000 feet of a traced route. A tap shows what the map says: the kind (lot, garage, street side), whether there is a fee, who may park, how many spaces and any time limit. A lot the map marks private or customers only is labeled that way, because parking there can get a car towed. When the map is silent the card says "Not listed on the map. Check the signs." and never "free" or "public". Event days close lots and streets, and the map does not know that. The Walking plan and Getting there themes include it. The walking paths still start from the nearest parking.
+
+### Where I parked
+
+The phone project has one layer a person can edit: "Where I parked". In QField, open the layer's menu or tap the add button, tap the map, and save. The pin fills in the time itself, and the note field takes a line such as "level 3, by the stairs". It is on in every map theme and draws on top of everything. The pins live in the project's own file on the phone. Nothing is sent anywhere, and there is no account. A newer package starts with no pins, so note a spot before opening a new version. `qfield-check` counts the layer as offline because it reads from the package's own file.

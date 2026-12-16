@@ -40,7 +40,7 @@ KINDS = {
     "smoke": ("Smoke shop", "Smoke and cannabis", lambda t: t.get("shop") in ("tobacco", "e-cigarette"), ['["shop"~"^(tobacco|e-cigarette)$"]']),
     "dispensary": ("Dispensary", "Smoke and cannabis", lambda t: t.get("shop") == "cannabis", ['["shop"="cannabis"]']),
     "toilets": ("Restroom", "Services", lambda t: t.get("amenity") == "toilets", ['["amenity"="toilets"]']),
-    "parking": ("Parking", "Services", lambda t: t.get("amenity") == "parking", ['["amenity"="parking"]']),
+    "parking": ("Parking", "Parking", lambda t: t.get("amenity") == "parking", ['["amenity"="parking"]']),
     "pharmacy": ("Pharmacy", "Services", lambda t: t.get("amenity") == "pharmacy", ['["amenity"="pharmacy"]']),
     "medical": ("Hospital, clinic or first aid", "Services",
                 lambda t: t.get("amenity") in ("hospital", "clinic") or t.get("emergency") == "first_aid",

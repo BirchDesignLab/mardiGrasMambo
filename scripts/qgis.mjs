@@ -62,12 +62,12 @@ async function packageMobile(prefix, win) {
   const gdal = (...args) => { const r = run(bin, args, env); if (r.status) code = r.status; };
   for (const f of ["mardi-gras.gpkg", "routes.gpx", "routes.kml"]) rmSync(`${out}${f}`, { force: true });
   const layers = [["regions", "regions"], ["routes", "routes"], ["parade_routes", "parade_routes"], ["parades", "parades"]];
-  // Places near the routes go in three layers so a phone can switch groups on and off: services, drinks and fuel (on),
-  // and food and nightlife, and smoke shops and dispensaries (in the project but switched off).
+  // Places near the routes go in four layers so a phone can switch groups on and off: services, drinks and fuel (on),
+  // parking (on), and food and nightlife, and smoke shops and dispensaries (in the project but switched off).
   const { KINDS } = await import("../lib/nearby-places.mjs");
   const inGroup = (...groups) => `kind IN (${Object.keys(KINDS).filter((k) => groups.includes(KINDS[k].group)).map((k) => `'${k}'`).join(", ")})`;
   if (existsSync(`${root}qgis/layers/nearby.geojson`)) {
-    layers.push(["nearby", "near_routes", inGroup("Services", "Drinks")], ["nearby", "near_nightlife", inGroup("Nightlife and food")], ["nearby", "near_smoke", inGroup("Smoke and cannabis")]);
+    layers.push(["nearby", "near_routes", inGroup("Services", "Drinks")], ["nearby", "near_nightlife", inGroup("Nightlife and food")], ["nearby", "near_smoke", inGroup("Smoke and cannabis")], ["nearby", "near_parking", inGroup("Parking")]);
   }
   // Places across the whole state (node scripts/statewide-places.mjs), not tied to a route: two layers, both switched off.
   const kindsIn = (...names) => `kind IN (${names.map((k) => `'${k}'`).join(", ")})`;
