@@ -225,7 +225,7 @@ PLACE_LINES = [
 PARKING_LINES = [
     ("Called", "coalesce(\"name\", 'No name on the map')"),
     ("Kind", "coalesce(\"parkingType\", 'Not listed on the map')"),
-    ("Who may park", "CASE WHEN \"access\" IN ('private', 'customers', 'no', 'permit', 'delivery') THEN 'Not open to everyone: ' || \"access\" WHEN \"access\" IN ('yes', 'public') THEN 'Public, from the map' WHEN \"access\" = 'permissive' THEN 'Open for now, at the owner''s permission' ELSE 'Not listed on the map. Check the signs.' END"),
+    ("Who may park", "CASE WHEN \"access\" IN ('private', 'customers', 'no', 'permit', 'delivery', 'destination') THEN 'Not open to everyone: ' || \"access\" WHEN \"access\" IN ('yes', 'public') THEN 'Public, from the map' WHEN \"access\" = 'permissive' THEN 'Open for now, at the owner''s permission' ELSE 'Not listed on the map. Check the signs.' END"),
     ("Fee", "coalesce(\"fee\", 'Not listed on the map. Check the signs.')"),
     ("Spaces", "coalesce(to_string(\"capacity\"), 'Not listed on the map')"),
     ("Time limit", "coalesce(\"maxstay\", 'Not listed on the map')"),
