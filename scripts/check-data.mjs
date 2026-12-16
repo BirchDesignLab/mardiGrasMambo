@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkData } from "../lib/check-data.mjs";
+import { today } from "../lib/occurrences.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { buildWorkerRules, workerRulesProblems } from "../lib/worker-data.mjs";
 
@@ -40,7 +41,12 @@ try {
   stop("file", e);
 }
 
-const extra = { seasonLedgers: {} };
+const extra = { seasonLedgers: {}, warn: (message) => console.warn(`Warning: ${message}`) };
+try {
+  extra.today = today(model.edition?.timeZone);
+} catch (e) {
+  stop("edition.timeZone", e);
+}
 // Route definitions, traced files and route history are checked once the definitions file exists.
 if (existsSync(at("route-defs.json"))) {
   try {

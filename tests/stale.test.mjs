@@ -56,15 +56,16 @@ test("staleLine: plain words, no dash and no clock time", () => {
   assert.doesNotMatch(line, /\u2014|\u2013|\d:\d\d|\bcancel/i);
 });
 
-test("oldestFirst: each series past the limit, oldest first, ties by id", () => {
+test("oldestFirst: each run past the limit, oldest first, ties by id", () => {
   const events = [
     at("c", "2026-11-23"), at("a", "2026-11-23"), at("old", "2026-11-01", "2026-11-10"), at("fresh", "2026-12-10"),
     at("edge", "2026-11-28"), series({ id: "none", seasons: {} }),
   ];
   assert.deepEqual(oldestFirst(events, "2027", "2026-12-12"), [
-    { id: "old", checked: "2026-11-10", days: 32 },
-    { id: "a", checked: "2026-11-23", days: 19 },
-    { id: "c", checked: "2026-11-23", days: 19 },
+    { id: "old", date: "2027-02-01", checked: "2026-11-01", days: 41 },
+    { id: "old", date: "2027-02-02", checked: "2026-11-10", days: 32 },
+    { id: "a", date: "2027-02-01", checked: "2026-11-23", days: 19 },
+    { id: "c", date: "2027-02-01", checked: "2026-11-23", days: 19 },
   ]);
 });
 

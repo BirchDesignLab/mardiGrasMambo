@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { fatTuesday } from "../../lib/calendars/carnival.mjs";
 import { flat } from "../../lib/data-files.mjs";
 import { readModelAtAnyRef } from "../migrations/2026-12-events-with-runs.ref.mjs";
-import { allWrittenRuns, currentSeason } from "../../lib/occurrences.mjs";
+import { allWrittenRuns, currentSeason, today } from "../../lib/occurrences.mjs";
 import { eventsWithoutNotice } from "../../lib/notices.mjs";
 import { seasonRows } from "../../lib/season.mjs";
 import { formatDate } from "../../lib/view-model.mjs";
@@ -138,5 +138,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       base = { ref, error: err.message.split("\n")[0] };
     }
   }
-  publish("season", seasonMarkdown(data, routes, new Date().toISOString().slice(0, 10), base));
+  publish("season", seasonMarkdown(data, routes, today(data.edition.timeZone), base));
 }

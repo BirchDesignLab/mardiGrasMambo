@@ -42,6 +42,25 @@ function assertProblem(mutate, where, expected, opts) {
 
 const assertClean = (mutate, opts) => assert.deepEqual(problems(mutate, opts), []);
 
+test("stale parade checks fail in season through parade day, including day 21 but not age 14", () => {
+  const check = (today, checked = "2027-01-01") => problems((m) => { runOf(m).checked = checked; }, { today });
+  assert.deepEqual(check("2027-01-15"), []);
+  assert.deepEqual(check("2027-01-16", "2027-01-02"), []);
+  const [failure] = check("2027-01-16");
+  assert.match(failure.problem, /Parade one.*2027-02-06.*2027-01-01.*org.*https:\/\/example.org/);
+  assert.equal(check("2027-02-06").length, 1);
+  assert.deepEqual(check("2027-02-07"), []);
+  assertClean((m) => { ev(m).seasons[2027].runs = [run({ state: "cancelled" })]; }, { today: "2027-02-06" });
+});
+
+test("outside the season a nearby stale parade only warns", () => {
+  const warnings = [];
+  assertClean((m) => {
+    Object.assign(runOf(m), { date: "2026-12-10", checked: "2026-11-01", slotException: "Early parade" });
+  }, { today: "2026-11-30", warn: (message) => warnings.push(message) });
+  assert.match(warnings.join(" "), /Parade one.*2026-12-10.*2026-11-01/);
+});
+
 test("the built model is clean", () => {
   assertClean();
 });
