@@ -199,3 +199,11 @@ Boxed-in streets and places to sit need no change: they read the area around the
 | `worker/` | The report service, its own small project. |
 | `scripts/` | Build, check, trace and serve tools, plus dated one-off scripts kept as a record. See [scripts/README.md](../scripts/README.md). |
 | `tests/` | Tests for all of the above, run with `npm test`. |
+
+## Tools that live outside this repository
+
+These are kept elsewhere because they need software the build and CI do not run. Nothing here depends on them, and CI does not check them.
+
+- **QGIS tools** in a fork: a QGIS project of the regions, traced routes and parades for checking routes by eye, a plugin that compares a GPS track with a route, and an offline QField project for a phone. Start at [docs/qgis.md](https://github.com/wbp318/mardiGrasMambo/blob/main/docs/qgis.md) in that fork.
+
+They read the same files under `data/` as the rest of the project. A route is still a sentence in `data/route-defs.json`; a line drawn in QGIS or on a phone is a note for a person to read against the sources, not a change to the data. The map places in that fork come from OpenStreetMap and are leads, not cited sources, so they are not used by this page.
