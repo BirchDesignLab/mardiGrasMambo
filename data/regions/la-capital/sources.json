@@ -90,6 +90,24 @@
       "kind": "organiser",
       "url": "https://www.caaws.org/special_events/krewe-of-mutts/",
       "publisher": "caaws"
+    },
+    "chemin-neuf-2027": {
+      "name": "Krewe of Chemin Neuf (2027 parade)",
+      "kind": "organiser",
+      "url": "https://www.kreweofcheminneuf.com/",
+      "publisher": "krewe-of-chemin-neuf"
+    },
+    "artemis-2027": {
+      "name": "Krewe of Artemis, parade day (2027)",
+      "kind": "organiser",
+      "url": "https://kreweofartemis.net/event/parade-day/",
+      "publisher": "krewe-of-artemis"
+    },
+    "shenandoah-2027": {
+      "name": "Krewe of Shenandoah (2027 parade)",
+      "kind": "organiser",
+      "url": "https://www.kreweofshenandoah.com/",
+      "publisher": "krewe-of-shenandoah"
     }
   }
 }

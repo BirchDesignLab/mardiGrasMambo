@@ -96,6 +96,12 @@
       "kind": "organiser",
       "url": "https://www.kreweofjanus.com",
       "publisher": "krewe-of-janus"
+    },
+    "dionysos-2027": {
+      "name": "Krewe of Dionysos (2027 parade)",
+      "kind": "organiser",
+      "url": "https://kreweofdionysos.com/",
+      "publisher": "krewe-of-dionysos"
     }
   }
 }

@@ -1153,13 +1153,33 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-des-canailles",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-artemis",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-centaur",
       "appeared": "2026-12-14"
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-chemin-neuf",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-comogo",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-dionysos",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "publisher",
@@ -1193,6 +1213,16 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-rio-lafayette",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-shenandoah",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-shoe-be-boozie",
       "appeared": "2026-12-09"
     },
@@ -1205,6 +1235,16 @@
       "kind": "publisher",
       "id": "krewe-of-southdowns",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "lafourche-gazette",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "mardi-gras-southwest-louisiana",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "publisher",
@@ -2943,6 +2983,11 @@
     },
     {
       "kind": "source",
+      "id": "artemis-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "avoyelles-today-2026",
       "appeared": "2026-12-14"
     },
@@ -2983,6 +3028,11 @@
     },
     {
       "kind": "source",
+      "id": "canailles-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "carencro-2027",
       "appeared": "2026-12-14"
     },
@@ -2995,6 +3045,11 @@
       "kind": "source",
       "id": "chandygras",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "chemin-neuf-2027",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "source",
@@ -3055,6 +3110,11 @@
       "kind": "source",
       "id": "diamondhead-route-map",
       "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "dionysos-2027",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "source",
@@ -3168,6 +3228,11 @@
     },
     {
       "kind": "source",
+      "id": "lafourche-gazette-apollo-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "mgno-poseidon-route-2026",
       "appeared": "2026-12-10"
     },
@@ -3185,6 +3250,21 @@
       "kind": "source",
       "id": "mgno-slidell-route-2026",
       "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "mgswla-krewe-of-krewes-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "mgswla-lighted-boat-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "mgswla-merchants-2027",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "source",
@@ -3358,6 +3438,11 @@
     },
     {
       "kind": "source",
+      "id": "rio-lafayette-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "rta-2026",
       "appeared": "2026-12-10"
     },
@@ -3370,6 +3455,11 @@
       "kind": "source",
       "id": "second-liners-site",
       "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "shenandoah-2027",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "source",

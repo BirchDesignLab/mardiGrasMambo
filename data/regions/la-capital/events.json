@@ -68,10 +68,10 @@
           "runs": [
             {
               "date": "2027-01-29",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["vbr-mardi-gras-2027", "downtown-br-2027"],
-              "checked": "2026-12-14",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["vbr-mardi-gras-2027", "downtown-br-2027", "artemis-2027"],
+              "checked": "2026-12-16",
               "note": "The two sources give different start times, 7:00 pm and 7:30 pm."
             }
           ]
@@ -412,9 +412,9 @@
             {
               "date": "2027-02-08",
               "time": "18:30",
-              "evidence": "reported",
-              "sources": ["vbr-mardi-gras-2027"],
-              "checked": "2026-12-14"
+              "evidence": "confirmed",
+              "sources": ["vbr-mardi-gras-2027", "shenandoah-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -720,6 +720,18 @@
               "sources": ["225-2026"],
               "checked": "2026-12-14",
               "note": "Sources gave 5 pm and 6 pm."
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["chemin-neuf-2027"],
+              "checked": "2026-12-16",
+              "slotException": "The krewe's own page gives Fri Feb 5, 2027, two weeks after its usual slot."
             }
           ]
         }

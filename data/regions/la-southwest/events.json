@@ -31,9 +31,13 @@
             {
               "date": "2027-02-09",
               "time": "15:00",
-              "evidence": "reported",
-              "sources": ["visit-lake-charles-2027", "talk-radio-960-2027"],
-              "checked": "2026-12-14"
+              "evidence": "confirmed",
+              "sources": [
+                "visit-lake-charles-2027",
+                "talk-radio-960-2027",
+                "mgswla-krewe-of-krewes-2027"
+              ],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -194,9 +198,9 @@
             {
               "date": "2027-02-05",
               "time": "19:00",
-              "evidence": "reported",
-              "sources": ["visit-lake-charles-events-2027"],
-              "checked": "2026-12-14"
+              "evidence": "confirmed",
+              "sources": ["visit-lake-charles-events-2027", "mgswla-merchants-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -243,9 +247,9 @@
             {
               "date": "2027-02-06",
               "time": "19:00",
-              "evidence": "reported",
-              "sources": ["visit-lake-charles-events-2027"],
-              "checked": "2026-12-14"
+              "evidence": "confirmed",
+              "sources": ["visit-lake-charles-events-2027", "mgswla-lighted-boat-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }

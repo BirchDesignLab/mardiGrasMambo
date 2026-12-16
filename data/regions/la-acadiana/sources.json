@@ -48,6 +48,18 @@
       "kind": "tourism",
       "url": "https://cajuncoast.com/event/mardi-gras-2027/",
       "publisher": "cajun-coast"
+    },
+    "canailles-2027": {
+      "name": "Krewe des Canailles, membership (2027 parade)",
+      "kind": "organiser",
+      "url": "https://krewedecanailles.com/membership/",
+      "publisher": "krewe-des-canailles"
+    },
+    "rio-lafayette-2027": {
+      "name": "Krewe of Rio, Parada (2027)",
+      "kind": "organiser",
+      "url": "https://riolafayette.com/parada/",
+      "publisher": "krewe-of-rio-lafayette"
     }
   }
 }
