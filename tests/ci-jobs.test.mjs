@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 import { reportName } from "../scripts/ci/report-name.mjs";
+import { JOBS, LIMIT, commentBody, findPr, foldLong, resultsFromJobs } from "../scripts/ci/pr-comment.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
@@ -22,6 +24,49 @@ test("the pull request comment lists the flags and migrations checks", () => {
   assert.match(out, /\| 🟢 pass \| Every flag on \|/);
   assert.match(out, /\| 🔴 \*\*fail\*\* \| Database migrations \|/);
   assert.match(out, /1 of 10 checks failing/);
+});
+
+test("the comment takes job results from the API by each job's name in ci.yml", () => {
+  const results = resultsFromJobs([
+    { name: "Code and data", conclusion: "success" },
+    { name: "Every flag on", conclusion: "timed_out" },
+    { name: "Public record", conclusion: "cancelled" },
+  ]);
+  assert.equal(results.CODE, "success");
+  assert.equal(results.FLAGS, "failure");
+  assert.equal(results.RECORD, "cancelled");
+  assert.equal(results.SEASON, "skipped");
+  const ciYml = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+  for (const j of JOBS) assert.match(ciYml, new RegExp(`^    name: ${j.job}$`, "m"), j.job);
+});
+
+test("the comment finds the open pull request by head commit and the repository it came from", () => {
+  const pulls = [
+    { number: 7, head: { sha: "a1", repo: { full_name: "someone/fork" } } },
+    { number: 8, head: { sha: "a1", repo: { full_name: "owner/repo" } } },
+  ];
+  assert.equal(findPr(pulls, "a1", "someone/fork"), 7);
+  assert.equal(findPr(pulls, "a1", "owner/repo"), 8);
+  assert.equal(findPr(pulls, "b2", "owner/repo"), null);
+});
+
+test("a long folded block points at the run's summary page; a short one stays", () => {
+  const long = `<details><summary>Every parade on a timeline</summary>\n\n${"| row |\n".repeat(400)}</details>`;
+  const short = "<details><summary>How the dates are labelled</summary>\n\nshort\n</details>";
+  const out = foldLong(`intro\n\n${long}\n\n${short}\n`, "https://example.test/run");
+  assert.match(out, /\*Every parade on a timeline: on \[the run's summary page\]\(https:\/\/example\.test\/run\)\.\*/);
+  assert.ok(!out.includes("| row |"));
+  assert.ok(out.includes(short));
+});
+
+test("the comment stays under GitHub's limit, dropping passing sections before failing ones", () => {
+  const big = (n) => Array.from({ length: n }, (_, i) => `line ${i} ${"x".repeat(60)}`).join("\n");
+  const results = JOBS.map((j, i) => ({ ...j, result: i === 0 ? "failure" : "success", md: `## ${j.job}\n\nHeadline for ${j.job}.\n\n${big(150)}\n` }));
+  const body = commentBody({ results, sha: "abcdef0", runUrl: "https://example.test/run" });
+  assert.ok(body.length <= LIMIT, `${body.length}`);
+  assert.match(body, /<summary><b>Code and data<\/b><\/summary>/);
+  assert.match(body, /Some sections left out for length/);
+  assert.match(body, /\| 🟢 pass \| Public record \| Headline for Public record\. \|/);
 });
 
 test("the pull request comment gives each offline drill build its own result", () => {

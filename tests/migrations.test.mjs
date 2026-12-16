@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { runCheck, checkConfig, migrationNames } from "../scripts/deploy/migrations-check.mjs";
+import { runCheck, checkConfig, migrationNames, migrationsReport } from "../scripts/deploy/migrations-check.mjs";
 import { expectedSchema } from "../scripts/deploy/schema-diff.mjs";
 
 const migrationsDir = fileURLToPath(new URL("../worker/migrations/", import.meta.url));
@@ -302,4 +302,11 @@ test("applying 0002 twice changes nothing", { skip: noSqlite }, () => {
 
 test("0002 has no BEGIN or COMMIT: D1 runs a file as one unit", () => {
   assert.doesNotMatch(sql("0002_live_v1.sql"), /\b(BEGIN|COMMIT)\b/i);
+});
+
+test("the migrations report leads with a headline the pull request comment can show", () => {
+  const pass = migrationsReport(0, ["ok   adopt: one", "ok   fresh: two"]);
+  assert.match(pass.split("\n")[2], /^Every migration applied in order.*2 checks passed\.$/);
+  const fail = migrationsReport(1, ["ok   adopt: one", "FAIL fresh: two: missing table x"]);
+  assert.match(fail.split("\n")[2], /A migration check failed.*FAIL fresh: two/);
 });

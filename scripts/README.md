@@ -81,7 +81,7 @@ Each runs locally too. The root `README.md` says what each check covers.
 | `ci/phone.mjs` | The built site in headless Chrome: slow 4G, four devices, then the server switched off. Build first. Screenshots in `ci-out/`. |
 | `ci/live.mjs` | Sightings and parking on a parade page in headless Chrome, on a faked parade day against the fake backend: backend down, no signal, fading, and the map when the build has it. Build first. |
 | `ci/record.mjs` | The public record: the address on each commit, and what issues and comments hold. |
-| `ci/pr-comment.mjs` | Gathers every report into one pull request comment, edited in place. |
+| `ci/pr-comment.mjs` | Gathers every report into one pull request comment, edited in place; run by `ci-comment.yml` after CI, so forks get it too. Long tables stay on the run's summary page. |
 | `ci/workflows.mjs` | The workflow guard: every action pinned to a commit, permissions set, no secret for a fork's pull request, no bare account-id-shaped string; also checks `.github/dependabot.yml`. |
 | `ci/offline-drill.mjs` | The offline drill over the built site: save, update, offline, restart, reopen, and a failed install. Also run in CI on every change. See `docs/offline-drill.md` for the drill by hand on an iPhone. |
 | `ci/preview-comment.mjs` | Puts the pull request's preview address in one comment, edited on each push. |
