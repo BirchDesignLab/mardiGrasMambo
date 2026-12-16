@@ -14,6 +14,7 @@
 //    open a parade that has a map, and wait until the worker's pack-status lists the region.
 //    Region switching: the bar under the header names the region and opens the picker; pick New Orleans
 //    from it, see the list change, switch back, and save the Coast from the picker (its maps too).
+//    (The tour in tour.mjs follows the page-address step: region switch and home, filter, how far along, calendar file, window sign.)
 //    The parked page then shows the car and the person on the saved map, a tap moves the car pin
 //    (and "Put the pin back" undoes it), and the parade's own map draws the car.
 //
@@ -23,6 +24,8 @@ import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { launch, sleep, tap } from "./chrome.mjs";
+import { runTour, COVERED_ELSEWHERE } from "./tour.mjs";
+import { runReflow } from "./reflow.mjs";
 import { askScript } from "./drill-lib.mjs";
 import { CONTRAST } from "./contrast.mjs";
 import { outDir, publish, kb } from "./publish.mjs";
@@ -33,7 +36,7 @@ import { flat, readModel } from "../../lib/data-files.mjs";
 import { dayHash, paradeHash, regionHash, spotHash } from "../../lib/links.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const PORT = Number(process.env.MAMBO_PHONE_PORT ?? 4199);
+const PORT = Number(process.env.PHONE_PORT ?? 4199);
 const BASE = `http://localhost:${PORT}/`;
 // The Coast by its address: with three regions listed, the bare address shows the picker first.
 const COAST = `${BASE}#/r/coast`;
@@ -134,7 +137,7 @@ function screenProblems(f) {
 // carrying its req id, or null after `ms`.
 const ask = (tab, msg, types, ms) => tab.eval(askScript(msg, types, ms, "phone"));
 
-const results = { slow: null, devices: [], tools: null, offline: null };
+const results = { slow: null, devices: [], tools: null, tour: [], offline: null };
 let server = await startServer();
 const chrome = await launch();
 try {
@@ -332,6 +335,11 @@ try {
     await tab.close();
   }
 
+  // 2d. The tour: flows no other browser job drives, on the phone, at the second address.
+  results.tour = await runTour({ chrome, emulate, device: DEVICES[0], origin: `http://127.0.0.1:${PORT}/`, data, coastId, routed, routePoint, busiestDay, build });
+  // 2e. Reflow at 150 and 200 percent text, and keyboard focus (reflow.mjs).
+  results.tour.push(...(await runReflow({ chrome, emulate, origin: `http://127.0.0.1:${PORT}/`, data, coastId, routed, busiestDay })));
+
   // 3. No signal. Wait until the phone has saved the site, then pull the plug on the server.
   {
     const tab = keep;
@@ -514,7 +522,7 @@ try {
 // ---- report ----
 const s = results.slow, o = results.offline;
 const t = results.tools;
-const failed = [s.problems, ...results.devices.map((d) => d.problems), t.problems, o.problems].filter((p) => p.length).length;
+const failed = [s.problems, ...results.devices.map((d) => d.problems), t.problems, ...results.tour.map((st) => st.problems), o.problems].filter((p) => p.length).length;
 const verdict = (p) => (p.length ? `FAIL: ${p.join("; ")}` : "pass");
 const md = [
   "## Real phone, real Chrome",
@@ -548,6 +556,14 @@ const md = [
   `| Where I parked | saved the spot, then a faked walk about 1,800 feet south: ${t.back || "no direction"} | ${verdict(t.problems.filter((p) => /spot|walking|location|Try again|position/.test(p)))} |`,
   `| Page addresses | opened a region with a hash-only app, a shared spot without facts, and the root with a query string, then tapped a region | ${verdict(t.problems.filter((p) => p.startsWith("page address")))} |`,
   ...(t.problems.some((p) => p.startsWith("console")) ? ["", `Console errors: ${t.problems.filter((p) => p.startsWith("console")).join("; ")}`] : []),
+  "",
+  "### The tour",
+  "",
+  "| Step | Result |",
+  "|---|---|",
+  ...results.tour.map((st) => `| ${st.label} | ${verdict(st.problems)} |`),
+  "",
+  `Driven by their own checks, so not repeated here: ${COVERED_ELSEWHERE.map(([what, who]) => `${what} (${who})`).join("; ")}.`,
   "",
   "### No signal",
   "",

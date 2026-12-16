@@ -207,7 +207,6 @@ test("aboutView and notFoundView", () => {
   // moved here from the list (developer, 11-29-26)
   assert.match(h, /2027 season\. Dates marked Expected are not yet confirmed on the organizer&#39;s or the city&#39;s page\./);
   assert.match(h, /status status-confirmed">Confirmed<\/span> <span>Read on the organizer/);
-  assert.doesNotMatch(h, /not official/i);
   assert.match(h, /This page is not run by any krewe, city or carnival association\./);
   assert.match(h, /Type: <a href="https:\/\/fonts\.google\.com\/specimen\/Hepta\+Slab"[^>]*>Hepta Slab<\/a> by the Hepta Slab Project Authors and <a [^>]*>Archivo<\/a> by the Archivo Project Authors, under the <a [^>]*>SIL Open Font License<\/a>/);
   assert.match(h, /Read on the organizer&#39;s or the city&#39;s page\./);

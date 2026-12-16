@@ -298,6 +298,34 @@ try {
     check(A, "after that, polling has stopped: no read 12 minutes on", reads(from) === 4, `${reads(from)} read(s)`);
   }
 
+  // A hidden page does not ask the backend. Timers are shortened so a page that kept polling would show it.
+  {
+    const A = "Hidden page";
+    await setClock(`${DATE}T13:45`);
+    await back(`/day/${DATE}T13:45`);
+    const from = captured.length;
+    await open();
+    const until = Date.now() + 5000;
+    while (Date.now() < until && !sent("/v1/live?", from).some((c) => c.status !== null)) await sleep(100);
+    await tab.eval(`(() => { const real = globalThis.setTimeout; globalThis.setTimeout = (fn, ms, ...a) => real(fn, ms >= 5000 ? 300 : ms, ...a); })()`);
+    await later(12);
+    await resume();
+    // Wait for the third read to be asked, not for a fixed time.
+    for (const until = Date.now() + 10000; Date.now() < until && sent("/v1/live?", from).length < 3; await sleep(100));
+    const seen = sent("/v1/live?", from).length;
+    check(A, "visible, with timers shortened: it keeps reading", seen >= 3, `${seen} read(s)`);
+    await tab.eval(`Object.defineProperty(document, "visibilityState", { get: () => "hidden", configurable: true })`);
+    await resume();
+    // A read already in flight may land: wait until every read asked has been answered.
+    for (const until = Date.now() + 5000; Date.now() < until && sent("/v1/live?", from).some((c) => c.status === null); await sleep(100));
+    const atHide = sent("/v1/live?", from).length;
+    await later(12);
+    await sleep(3000); // an absence has no event to wait for: 3 s is ten of the shortened 300 ms timers
+    const after = sent("/v1/live?", from).length;
+    check(A, "hidden: no further read reaches the backend", after === atHide, `${after - atHide} new read(s)`);
+    await tab.eval(`delete document.visibilityState`);
+  }
+
   // 3 to 5. The parade's date in the window: other people's reports, then your own.
   await both(`${DATE}T13:30`);
   {

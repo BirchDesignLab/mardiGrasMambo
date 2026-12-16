@@ -98,6 +98,9 @@ test("sw 1: first install saves the core only, every file hash-checked; a wrong 
   for (const [path, hash] of filesOf(a, ["core"])) assert.equal(sha(store.get(path).body), hash, path);
   assert.deepEqual(savedSet(world), { packs: [], savedAt: {} });
   assert.equal(world.registration.waiting, sw);
+  // Every saved file, and build.json, is asked for fresh from the network, never from the browser's own copy.
+  assert.deepEqual([...world.modes].filter(([, mode]) => mode !== "reload"), []);
+  assert.ok(world.modes.has("build.json") && world.modes.size > 1);
 
   const bad = makeWorld();
   bad.deploy(a);
