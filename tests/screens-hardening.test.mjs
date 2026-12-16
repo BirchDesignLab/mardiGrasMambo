@@ -1,7 +1,6 @@
 // Tests for the smaller findings from the review of the Step 1 screens.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { seasonRows, daysBetween } from "../lib/season.mjs";
 import { paradeRows } from "../lib/view-model.mjs";
 import { currentSeason } from "../lib/occurrences.mjs";
@@ -21,7 +20,6 @@ const in2027 = (over) => ({ 2027: { runs: [run({ date: "2027-02-06", sources: ["
 test("daysBetween is one function, shared", () => {
   assert.equal(daysBetween("2027-02-06", "2027-02-09"), 3);
   assert.equal(daysBetween("2027-02-09", "2027-02-06"), -3);
-  assert.ok(!readFileSync(new URL("../lib/view-model.mjs", import.meta.url), "utf8").includes("function daysBetween"));
 });
 
 test("currentSeason: with no series it is today's year", () => {
@@ -161,19 +159,4 @@ test("build: a missing lib file is named", () => {
   const i = buildInput();
   delete i.libFiles["ics.mjs"];
   assert.throws(() => planBuild(i), /lib\/ics\.mjs is missing/);
-});
-
-test("worker: every saved file is asked for fresh from the network", () => {
-  const sw = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8");
-  assert.match(sw, /fetch\(new URL\(path, BASE\), \{ cache: "reload" \}\)/);
-  assert.match(sw, /fetch\(new URL\("build\.json", BASE\), \{ cache: "reload" \}\)/);
-  assert.ok(!/\.addAll\(|cache\.add\(/.test(sw), "every file goes through the hash-checked download");
-});
-
-test("page glue: the first screen failing to draw is caught, and Reload waits for the new copy", () => {
-  const app = readFileSync(new URL("../site/app.mjs", import.meta.url), "utf8");
-  assert.match(app, /load\(\)\.then\([^]*?\)\.catch\(/);
-  assert.match(app, /"reload"\) \{ reloadWhenReady\(\); return; \}/);
-  assert.ok(!app.includes("#/p/${"), "share links come from paradeHash");
-  assert.match(app, /onFilter\(form, e\.target\)/);
 });

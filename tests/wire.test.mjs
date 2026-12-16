@@ -275,13 +275,13 @@ test("privacyLine: the token and the bot check's host only with a bot check", ()
   }
 });
 
-test("privacyLine: the fixed parts, no em dash and no Not official", () => {
+test("privacyLine: the fixed parts and no em dash", () => {
   for (const botCheck of [false, true]) {
     const line = privacyLine({ botCheck });
     assert.ok(line.startsWith("Your position never leaves your phone unless you tap"), line);
     assert.ok(line.includes("None of these carries your name."), line);
     assert.ok(line.includes("the backend notes the error without your address or anything you sent"), line);
-    assert.ok(!line.includes(String.fromCharCode(0x2014)) && !/not official/i.test(line), line);
+    assert.ok(!line.includes(String.fromCharCode(0x2014)), line);
     assert.ok(!line.includes("  ") && !/\s[.,;]/.test(line), line);
   }
   assert.equal(RETAIN_WORDS.readings, "within about a day");

@@ -108,39 +108,8 @@ test("mapPackOf: a series' map is the pack of its route group, when its needs li
   assert.equal(mapPackOf({ ...build, packs: {} }, kings), null);
 });
 
-// The worker side is tested in tests/sw.test.mjs. The page side reads as below.
+// The worker side is tested in tests/sw.test.mjs; the page side is driven in a real browser (scripts/ci/offline-drill.mjs, phone.mjs).
 const page = (name) => readFileSync(new URL(`../site/${name}`, import.meta.url), "utf8");
-
-test("page glue: only site/offline.mjs talks to the worker and Cache Storage", () => {
-  for (const name of ["app.mjs", "map.mjs", "live.mjs", "report.mjs", "status.mjs"]) {
-    assert.ok(!/navigator\.serviceWorker|\bcaches\./.test(page(name)), name);
-  }
-  const off = page("offline.mjs");
-  for (const re of [/navigator\.serviceWorker/, /postMessage\("skip-waiting"\)/, /controllerchange/, /cache: "no-store"/]) assert.ok(re.test(off), String(re));
-});
-
-test("page glue: no page code reads the old region map, the old picked list or the old region message", () => {
-  for (const name of ["app.mjs", "map.mjs", "offline.mjs", "live.mjs", "report.mjs", "status.mjs"]) {
-    const text = page(name);
-    assert.ok(!text.includes("map/region-"), name);
-    assert.ok(!text.includes("__picked-regions"), name);
-    assert.ok(!/type: "region"/.test(text), name);
-  }
-});
-
-test("page glue: storage is asked to persist only from site/offline.mjs, at the moment persistMoment names", () => {
-  for (const name of ["app.mjs", "map.mjs", "live.mjs", "report.mjs", "status.mjs"]) assert.ok(!/\.persist\(/.test(page(name)), name);
-  const off = page("offline.mjs");
-  assert.match(off, /\.persist\?\.\(\)/);
-  assert.match(off, /persistMoment\(/);
-});
-
-test("page glue: the map is not loaded from a newer version", () => {
-  const app = page("app.mjs");
-  const startMap = app.slice(app.indexOf("function startMap"), app.indexOf("function render("));
-  const guard = startMap.indexOf("sameVersionServed");
-  assert.ok(guard >= 0 && guard < startMap.indexOf('import("./map.mjs")'));
-});
 
 // Loads site/offline.mjs as the built page has it, with its lib import pointed at lib/offline.mjs.
 async function loadPageOffline() {

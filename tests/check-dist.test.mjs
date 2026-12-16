@@ -267,3 +267,14 @@ test("relative and same-origin og:image addresses accept a trailing slash on the
   };
   assert.deepEqual(mk(pages, { requirePreviews: true, config: { ...goodConfig, origin: "https://example.test/" } }), []);
 });
+
+test("the words 'Not official' fail in any HTML, JS, JSON or calendar file, in any letter case", () => {
+  for (const [path, text] of [["about/index.html", "<p>Not official.</p>"], ["app.mjs", 'const s = "not official";'], ["data.json", '{"t":"NOT OFFICIAL"}'], ["cal/x.ics", "SUMMARY:Not  official"]]) {
+    const found = mk({ [path]: text });
+    assert.equal(found.length, 1, path);
+    assert.equal(found[0].where, `${path}:1`);
+    assert.match(found[0].problem, /not official/i);
+  }
+  assert.deepEqual(mk({ "a.html": "<p>Officially open, not an official feed of anyone, not officially announced.</p>" }), []);
+  assert.deepEqual(mk({ "vendor/x.js": "not official" }), []);
+});
