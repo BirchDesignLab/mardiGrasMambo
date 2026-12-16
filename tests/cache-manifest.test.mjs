@@ -111,7 +111,7 @@ test("manifest hashes a file larger than one read whole, and walks a linked fold
     assert.equal(rows[1].bytes, big.length);
     assert.equal(rows[1].sha256, createHash("sha256").update(big).digest("hex"));
   } finally {
-    rmSync(join(dir, "linked"));
+    rmSync(join(dir, "linked"), { recursive: true });
     rmSync(dir, { recursive: true, force: true });
     rmSync(outside, { recursive: true, force: true });
   }
