@@ -134,7 +134,7 @@ export function dataDiff(before, after, beforeRoutes = [], afterRoutes = []) {
 
 export function staleWarning(list, names, limit = 40) {
   if (!list.length) return [];
-  const line = (s) => `> - **${names.get(s.id) ?? s.id}**: checked ${s.checked}, ${s.days} days ago`;
+  const line = (s) => `> - **${names.get(s.id) ?? s.id}**${s.date ? " on " + s.date : ""}: checked ${s.checked}, ${s.days} days ago`;
   return [`### Checked more than ${STALE_DAYS} days ago`, "", "> [!WARNING]", `> ${list.length} ${list.length === 1 ? "parade was" : "parades were"} last checked more than ${STALE_DAYS} days ago, oldest first.`, ">",
     ...list.slice(0, limit).map(line), ...(list.length > limit ? [`> - and ${list.length - limit} more`] : []), ""];
 }

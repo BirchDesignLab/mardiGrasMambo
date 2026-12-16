@@ -85,10 +85,21 @@ function copyModel() {
   return dir;
 }
 
+function checkAt(day, ...args) {
+  const clock = `data:text/javascript,Date.now=()=>${Date.parse(day)}`;
+  return spawnSync(process.execPath, ["--import", clock, script("check-data.mjs"), ...args], { encoding: "utf8" });
+}
+
 test("check-data script: clean data exits 0 with the summary line", () => {
-  const r = run("check-data.mjs");
+  const r = checkAt("2026-06-01T12:00Z");
   assert.equal(r.status, 0, r.stdout);
   assert.match(r.stdout, /^\d+ series, 0 problems\s*$/);
+});
+
+test("check-data script: stale checks block shipping in season", () => {
+  const r = checkAt("2027-01-29T12:00Z", "--root", MODEL_ROOT);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /was last checked .*Recheck .*https:/);
 });
 
 test("check-data script: bad data exits 1, lists problems, then the summary", () => {

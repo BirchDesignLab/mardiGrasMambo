@@ -175,7 +175,8 @@ test("parade page: the Status row with sources and checked date under it", () =>
     assert.equal(statusRow(h), text, r.id);
     const after = h.slice(h.indexOf('<p class="fact-name">Status'));
     assert.match(after, /<div class="sources">\n<p>Sources: <a href="https:\/\/example\.(org|com)\/"/, r.id);
-    assert.match(after, /<p>Checked (Mon, Nov 23|Fri, Nov 20), 2026\.<\/p>/, r.id);
+    if (r.date) assert.ok(after.includes("<p>Checked 40 days ago (Mon, Nov 23, 2026).</p>"), r.id);
+    else assert.match(after, /<p>Checked (Mon, Nov 23|Fri, Nov 20), 2026\.<\/p>/, r.id);
   }
   assert.ok(page(offRow("ret")).includes("The krewe stopped parading."));
 });

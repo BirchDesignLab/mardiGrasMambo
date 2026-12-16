@@ -12,6 +12,17 @@ import { makeOn, readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { run, series } from "./fixtures/build.mjs";
 
 const EM = String.fromCharCode(0x2014);
+
+test("the source keeps its checked date and adds the age only after a week on the live page", () => {
+  function page(today, plain = false) {
+    const [row] = paradeRows(data, 2027, today).filter((r) => r.id === "a");
+    if (plain) row.whenText = "";
+    return paradeView({ row, routeInfo: routeInfo(row, null, 2027), config });
+  }
+  assert.doesNotMatch(page("2026-11-09"), /Checked 7 days ago/);
+  assert.match(page("2026-11-10"), /example.org\/1[^]*Checked 8 days ago \(Mon, Nov 2, 2026\)/);
+  assert.doesNotMatch(page("2026-11-10", true), /Checked 8 days ago/);
+});
 const config = JSON.parse(readFileSync(new URL("../data/edition.json", import.meta.url), "utf8"));
 const flagNames = readFlagList(JSON.parse(readFileSync(new URL("../data/flags.json", import.meta.url), "utf8")));
 
@@ -133,7 +144,7 @@ test("paradeView: confirmed row", () => {
   assert.match(h, /Rain date applies\./);
   assert.match(h, /Sources:/);
   assert.match(h, /<a href="https:\/\/example\.org\/1" rel="noopener">/);
-  assert.match(h, /Checked Mon, Nov 2, 2026\./);
+  assert.match(h, /Checked 21 days ago \(Mon, Nov 2, 2026\)\./);
   assert.match(h, /Parades get moved and rained out\. Check the source on the day\./);
   assert.match(h, /Followed by <a href="#\/p\/b">/);
   assert.match(h, /<h2>Route<\/h2>/);
