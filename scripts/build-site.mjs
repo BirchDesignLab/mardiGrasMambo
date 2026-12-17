@@ -144,7 +144,7 @@ const previewFiles = await drawPreviews(jobs, {
 let minifyJs = null;
 try {
   const esbuild = createRequire(join(root, "tools", "minify", "package.json"))("esbuild");
-  minifyJs = (text, path) => esbuild.transformSync(text, { loader: "js", format: path.endsWith(".mjs") ? "esm" : undefined, minify: true, charset: "utf8", legalComments: "none" }).code;
+  minifyJs = (text, path) => esbuild.transformSync(text, { loader: "js", format: path.endsWith(".mjs") ? "esm" : undefined, minify: true, treeShaking: path.endsWith(".mjs"), charset: "utf8", legalComments: "none" }).code;
 } catch {
   if (process.env.CI) {
     console.error("esbuild is not installed: run npm ci --prefix tools/minify --ignore-scripts before the build");

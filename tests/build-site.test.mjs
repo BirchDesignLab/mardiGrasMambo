@@ -640,3 +640,13 @@ test("watch.json: each region gets only its own notes, and an empty list is writ
   assert.equal(empty.get("data/r/r1/watch.json"), "[]");
   assert.equal(planBuild(i).files.get("data/r/r2/watch.json"), "[]");
 });
+
+test("with a minifier, an export no phone file imports loses export before minifying; without one nothing changes", () => {
+  const seen = new Map();
+  const i = input({ minifyJs: (text, path) => { seen.set(path, text); return text; } });
+  i.siteFiles["app.mjs"] = `import { x } from "./lib/links.mjs";\nexport {};`;
+  planBuild(i);
+  assert.match(seen.get("lib/links.mjs"), /^export const x/);
+  assert.match(seen.get("lib/regions.mjs"), /^const x/);
+  assert.match(planBuild(input()).files.get("lib/regions.mjs"), /^export const x/);
+});

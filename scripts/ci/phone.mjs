@@ -500,7 +500,7 @@ try {
       await tab.send("Emulation.setGeolocationOverride", TOUR_CAR);
       await step("Suggest my place, no signal", async () => { await tab.eval(`location.hash = '#/regions'`); await tab.waitFor(`!!document.querySelector('[data-action="suggest-region"]')`, 8000); await tap(tab, '[data-action="suggest-region"]', true); }, `/You look to be in Mississippi/.test(document.querySelector('[data-suggest-text]')?.textContent ?? '')`, "offline-suggest");
     }
-    await step("Region picker, what is saved", () => tab.eval(`location.hash = '#/regions'`), `/All saved on this phone/.test(document.querySelector('.region-list')?.textContent ?? '')`, "offline-regions");
+    await step("Region picker, what is saved", () => tab.eval(`location.hash = '#/regions'`), `/All saved on this phone/.test([...document.querySelectorAll('.region-list')].map((l) => l.textContent).join(' '))`, "offline-regions");
     await step("Header names the region", () => tab.eval(`location.hash = '#/'`), `document.querySelector('[data-region-bar]')?.hidden === false && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, null);
     // A page address and a short region address, answered from the saved copy: the app reads the path.
     for (const suffix of ["/", ""]) {

@@ -280,6 +280,7 @@ h3 { font-size: var(--fs-3); font-weight: 800; margin: var(--s5) 0 var(--s2); }
 .region-bar .change { margin-left: auto; font-weight: 800; text-decoration: underline; text-decoration-color: var(--line); }
 .region-keep { margin: var(--s2) 0 0; }
 .region-list .actions { margin-top: var(--s2); }
+.region-state { margin: var(--s6) 0 0; font-size: 1.625rem; overflow-wrap: anywhere; }
 .region-list { list-style: none; margin: var(--s5) 0; padding: 0; display: grid; gap: var(--s4); }
 .region-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); min-height: 44px; padding: var(--s3) var(--s4); background: var(--paper); color: var(--ink); border: var(--bar) solid var(--ink); border-radius: var(--r); box-shadow: var(--hard); text-decoration: none; }
 .region-pick strong { font: 900 1.5rem/1.05 var(--slab); overflow-wrap: anywhere; }
