@@ -1726,6 +1726,32 @@
         }
       }
     },
+    "krewe-of-pearl": {
+      "id": "krewe-of-pearl",
+      "region": "ms-coast",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
     "societe-des-champs-elysee": {
       "id": "societe-des-champs-elysee",
       "region": "la-nola",
@@ -10177,6 +10203,406 @@
               "date": "2025-02-22",
               "time": null,
               "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
+    "huntsville-mardi-gras-grand-parade": {
+      "id": "huntsville-mardi-gras-grand-parade",
+      "region": "al-north",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null
+            }
+          ]
+        }
+      }
+    },
+    "carnegie-carnival-parade": {
+      "id": "carnegie-carnival-parade",
+      "region": "al-north",
+      "organiser": null,
+      "usualTime": "18:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "18:00"
+            }
+          ]
+        }
+      }
+    },
+    "cullman-mardi-gras-parade": {
+      "id": "cullman-mardi-gras-parade",
+      "region": "al-north",
+      "organiser": null,
+      "usualTime": "13:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00"
+            }
+          ]
+        }
+      }
+    },
+    "gadsden-mardi-gras-parade": {
+      "id": "gadsden-mardi-gras-parade",
+      "region": "al-north",
+      "organiser": null,
+      "usualTime": "16:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "16:00"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-de-bluff-lamour-rouler": {
+      "id": "krewe-de-bluff-lamour-rouler",
+      "region": "al-central",
+      "organiser": null,
+      "usualTime": "11:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "11:00"
+            }
+          ]
+        }
+      }
+    },
+    "prattville-mardi-gras-parade": {
+      "id": "prattville-mardi-gras-parade",
+      "region": "al-central",
+      "organiser": null,
+      "usualTime": "12:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "12:00"
+            }
+          ]
+        }
+      }
+    },
+    "millbrook-revelers-mardi-gras-parade": {
+      "id": "millbrook-revelers-mardi-gras-parade",
+      "region": "al-central",
+      "organiser": null,
+      "usualTime": "12:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "12:00"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-cimarron-mardi-gras-parade": {
+      "id": "order-of-cimarron-mardi-gras-parade",
+      "region": "al-central",
+      "organiser": null,
+      "usualTime": "13:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-de-tigris-mardi-gras-parade": {
+      "id": "krewe-de-tigris-mardi-gras-parade",
+      "region": "al-central",
+      "organiser": null,
+      "usualTime": "12:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00"
+            }
+          ]
+        }
+      }
+    },
+    "la-petite-parade-headland": {
+      "id": "la-petite-parade-headland",
+      "region": "al-wiregrass",
+      "organiser": null,
+      "usualTime": "10:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "10:00"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-st-catherine": {
+      "id": "krewe-of-st-catherine",
+      "region": "ms-pines",
+      "organiser": null,
+      "usualTime": "18:30",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:30"
+            }
+          ]
+        }
+      }
+    },
+    "hattiesburg-caerus-mardi-gras-parade": {
+      "id": "hattiesburg-caerus-mardi-gras-parade",
+      "region": "ms-pines",
+      "organiser": null,
+      "usualTime": "14:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "14:00"
+            }
+          ]
+        }
+      }
+    },
+    "laurel-fop-mardi-gras-parade": {
+      "id": "laurel-fop-mardi-gras-parade",
+      "region": "ms-pines",
+      "organiser": null,
+      "usualTime": "18:30",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "18:30"
+            }
+          ]
+        }
+      }
+    },
+    "meridian-dog-parade": {
+      "id": "meridian-dog-parade",
+      "region": "ms-pines",
+      "organiser": null,
+      "usualTime": "13:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "13:00"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-midas": {
+      "id": "krewe-of-midas",
+      "region": "ms-pines",
+      "organiser": null,
+      "usualTime": "12:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "12:00"
+            }
+          ]
+        }
+      }
+    },
+    "olive-branch-mardi-gras-parade": {
+      "id": "olive-branch-mardi-gras-parade",
+      "region": "ms-north",
+      "organiser": null,
+      "usualTime": "13:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00"
             }
           ]
         }

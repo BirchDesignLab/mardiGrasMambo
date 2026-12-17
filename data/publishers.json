@@ -681,6 +681,70 @@
     "town-of-addis": {
       "name": "Town of Addis",
       "url": "https://www.addisla.org"
+    },
+    "city-of-huntsville": {
+      "name": "City of Huntsville",
+      "url": "https://www.huntsvilleal.gov"
+    },
+    "carnegie-carnival": {
+      "name": "Carnegie Carnival",
+      "url": "https://carnegiecarnival.org"
+    },
+    "cullman-chamber": {
+      "name": "Cullman Area Chamber of Commerce",
+      "url": "https://business.cullmanchamber.org"
+    },
+    "greater-gadsden": {
+      "name": "Greater Gadsden",
+      "url": "https://greatergadsden.com"
+    },
+    "krewe-de-bluff": {
+      "name": "Krewe de Bluff",
+      "url": "https://www.krewedebluff.com"
+    },
+    "city-of-prattville": {
+      "name": "City of Prattville",
+      "url": "https://prattvilleal.gov"
+    },
+    "millbrook-revelers": {
+      "name": "Millbrook Revelers",
+      "url": "https://www.millbrookrevelers.org"
+    },
+    "order-of-cimarron": {
+      "name": "Order of Cimarrón",
+      "url": "https://wetumpkamardigras.com"
+    },
+    "krewe-de-tigris": {
+      "name": "Krewe de Tigris",
+      "url": "https://www.krewedetigris.com"
+    },
+    "wtvy": {
+      "name": "WTVY",
+      "url": "https://www.wtvy.com"
+    },
+    "mytown-boring-parts": {
+      "name": "MyTown (The Boring Parts)",
+      "url": "https://mytown.theboringparts.com"
+    },
+    "krewe-of-st-catherine": {
+      "name": "Krewe of St. Catherine",
+      "url": "https://kreweofstcatherine.com"
+    },
+    "jones-county-sheriff": {
+      "name": "Jones County Sheriff’s Office",
+      "url": "https://www.jonesso.com"
+    },
+    "visit-meridian": {
+      "name": "Visit Meridian",
+      "url": "https://visitmeridian.com"
+    },
+    "mississippi-main-street": {
+      "name": "Mississippi Main Street Association",
+      "url": "https://www.msmainstreet.com"
+    },
+    "desoto-county-news": {
+      "name": "DeSoto County News",
+      "url": "https://desotocountynews.com"
     }
   }
 }
