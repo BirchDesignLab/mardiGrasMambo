@@ -168,6 +168,18 @@
       "kind": "news",
       "url": "https://redriverparishjournal.com/2026/02/13/throw-me-something-mister-local-parade-dates-2-2-2-2/",
       "publisher": "red-river-parish-journal"
+    },
+    "janus-parade-2027": {
+      "name": "Krewe of Janus, parade page (2027)",
+      "kind": "organiser",
+      "url": "https://www.kreweofjanus.com/parade",
+      "publisher": "krewe-of-janus"
+    },
+    "krewe-de-riviere-site-2027": {
+      "name": "Krewe de Rivière, home page (2027)",
+      "kind": "organiser",
+      "url": "https://www.krewederiviere.com",
+      "publisher": "krewe-de-riviere"
     }
   }
 }

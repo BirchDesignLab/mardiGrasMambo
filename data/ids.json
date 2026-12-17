@@ -1373,6 +1373,11 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-de-riviere",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-des-canailles",
       "appeared": "2026-12-16"
     },
@@ -3878,6 +3883,11 @@
     },
     {
       "kind": "source",
+      "id": "janus-parade-2027",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
       "id": "jeanerette-mardi-gras-2027",
       "appeared": "2026-12-16"
     },
@@ -3920,6 +3930,11 @@
       "kind": "source",
       "id": "krewe-de-riviere-2027",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-de-riviere-site-2027",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",
