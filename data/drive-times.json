@@ -458,6 +458,10 @@
     "West Monroe": [
       -92.14764,
       32.51848
+    ],
+    "Monroe": [
+      -92.11622,
+      32.50255
     ]
   },
   "pairs": {
@@ -3796,6 +3800,42 @@
     "Springhill|West Monroe": {
       "miles": 95.4,
       "minutes": 105
+    },
+    "Alexandria|Monroe": {
+      "miles": 93.9,
+      "minutes": 110
+    },
+    "Bossier City|Monroe": {
+      "miles": 97.6,
+      "minutes": 90
+    },
+    "Marksville|Monroe": {
+      "miles": 127.3,
+      "minutes": 145
+    },
+    "Minden|Monroe": {
+      "miles": 72.5,
+      "minutes": 65
+    },
+    "Monroe|Natchitoches": {
+      "miles": 102,
+      "minutes": 115
+    },
+    "Monroe|Pineville": {
+      "miles": 92.9,
+      "minutes": 105
+    },
+    "Monroe|Shreveport": {
+      "miles": 98.4,
+      "minutes": 90
+    },
+    "Monroe|Springhill": {
+      "miles": 97.5,
+      "minutes": 105
+    },
+    "Monroe|West Monroe": {
+      "miles": 3,
+      "minutes": 5
     }
   }
 }

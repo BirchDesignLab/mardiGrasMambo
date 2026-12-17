@@ -745,6 +745,44 @@
           ]
         }
       }
+    },
+    {
+      "id": "krewe-of-janus-childrens",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Janus Children's parade",
+      "region": "la-north",
+      "place": "Monroe",
+      "counties": ["Ouachita"],
+      "organiser": "krewe-of-janus",
+      "tags": ["day", "kids"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Held in the center court of Pecanland Mall, with lineup at 9:00 AM."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "10:00",
+              "evidence": "confirmed",
+              "sources": ["janus-childrens-2027"],
+              "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
     }
   ]
 }

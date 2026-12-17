@@ -9772,6 +9772,31 @@
           ]
         }
       }
+    },
+    "krewe-of-janus-childrens": {
+      "id": "krewe-of-janus-childrens",
+      "region": "la-north",
+      "organiser": "krewe-of-janus",
+      "usualTime": "10:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "10:00"
+            }
+          ]
+        }
+      }
     }
   }
 }
