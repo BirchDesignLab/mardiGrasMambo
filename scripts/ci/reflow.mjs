@@ -69,7 +69,7 @@ export const RING = `(() => {
   };
   const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
   const split = (v) => { const out = []; let depth = 0, from = 0; for (let i = 0; i < v.length; i++) { if (v[i] === '(') depth++; else if (v[i] === ')') depth--; else if (v[i] === ',' && !depth) { out.push(v.slice(from, i).trim()); from = i + 1; } } out.push(v.slice(from).trim()); return out; };
-  const look = (cs) => ({ ow: parseFloat(cs.outlineWidth), os: cs.outlineStyle, oc: cs.outlineColor, shadows: cs.boxShadow === 'none' ? [] : split(cs.boxShadow) });
+  const look = (cs) => ({ off: parseFloat(cs.outlineOffset), ow: parseFloat(cs.outlineWidth), os: cs.outlineStyle, oc: cs.outlineColor, shadows: cs.boxShadow === 'none' ? [] : split(cs.boxShadow) });
   const el = document.activeElement;
   if (!el || el === document.body) return null;
   // An input made see-through over its label (a chip, a bingo cell) shows its ring on the label.
@@ -85,10 +85,29 @@ export const RING = `(() => {
   // The ring sits outside the control, on the surface behind it. A ring of two tones passes when one
   // of them reaches 3:1 on that surface.
   const behind = surface(host.parentElement ?? host);
-  const tones = [];
-  if (outlined) tones.push(mix(rgba(focused.oc), behind));
-  for (const sh of added) { const c = sh.match(/rgba?\\([^)]*\\)|color\\([^)]*\\)/); if (c) tones.push(mix(rgba(c[0]), behind)); }
-  const best = Math.max(0, ...tones.map((c) => ratio(c, behind)));
+  // The calendar's cells touch, so an outline drawn outside one lies over its neighbors, not over the parent: the surface under
+  // it is read on each side, at the near edge, middle and far edge of the ring, and the worst counts.
+  // A shadow of the control that spreads that far (the paper line) is the surface there instead.
+  const spreads = added.map((sh) => { const c = sh.match(/rgba?\([^)]*\)|color\([^)]*\)/); const n = sh.replace(c ? c[0] : '', '').match(/-?[0-9.]+px/g) ?? []; return c && n.length >= 4 && parseFloat(n[0]) === 0 && parseFloat(n[1]) === 0 && parseFloat(n[2]) === 0 ? { c: rgba(c[0]), spread: parseFloat(n[3]) } : null; }).filter(Boolean);
+  const unders = [behind];
+  if (outlined && focused.off >= 0 && host.closest('.cal-grid')) {
+    const r = host.getBoundingClientRect(), cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+    for (const d of [focused.off + 0.5, focused.off + focused.ow / 2, focused.off + focused.ow - 0.5]) {
+      for (const [x, y] of [[r.left - d, cy], [r.right + d, cy], [cx, r.top - d], [cx, r.bottom + d]]) {
+        const u = document.elementFromPoint(x, y);
+        if (!u || u === host || host.contains(u)) continue;
+        const cover = spreads.find((s) => s.spread >= d);
+        unders.push(cover ? mix(cover.c, surface(u)) : surface(u));
+      }
+    }
+  }
+  // Where the surface is read on each side, the outline alone is the ring; elsewhere a shadow tone may pass it.
+  const best = Math.min(...unders.map((under) => {
+    const tones = [];
+    if (outlined) tones.push(mix(rgba(focused.oc), under));
+    if (!outlined || unders.length === 1) for (const sh of added) { const c = sh.match(/rgba?\([^)]*\)|color\([^)]*\)/); if (c) tones.push(mix(rgba(c[0]), under)); }
+    return Math.max(0, ...tones.map((c) => ratio(c, under)));
+  }));
   return { name, outline: outlined, shadow: added.length > 0, ratio: Math.round(best * 100) / 100 };
 })()`;
 
