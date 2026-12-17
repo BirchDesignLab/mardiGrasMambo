@@ -102,6 +102,12 @@
       "kind": "organiser",
       "url": "https://kreweofdionysos.com/",
       "publisher": "krewe-of-dionysos"
+    },
+    "travel-avoyelles-2027": {
+      "name": "Travel Avoyelles, events calendar (2027)",
+      "kind": "tourism",
+      "url": "https://travelavoyelles.com/events2/",
+      "publisher": "travel-avoyelles"
     }
   }
 }

@@ -486,6 +486,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "12:30",
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-family-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },

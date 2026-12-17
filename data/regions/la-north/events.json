@@ -33,7 +33,7 @@
               "time": "13:00",
               "evidence": "confirmed",
               "sources": ["sobek-2027", "visit-sb-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -71,7 +71,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["visit-sb-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -375,7 +375,7 @@
               "time": "14:00",
               "evidence": "confirmed",
               "sources": ["minden-main-street-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -615,6 +615,17 @@
               "evidence": "reported",
               "sources": ["avoyelles-today-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["travel-avoyelles-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }

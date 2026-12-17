@@ -1113,6 +1113,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["sjb-council-minutes-2026-11-10"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },

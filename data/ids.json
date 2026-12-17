@@ -1108,6 +1108,11 @@
     },
     {
       "kind": "publisher",
+      "id": "funky-uptown-krewe",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "gazebo-gazette",
       "appeared": "2026-11-23"
     },
@@ -1153,7 +1158,22 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-boheme",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-des-canailles",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-du-vieux",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-mosaique",
       "appeared": "2026-12-16"
     },
     {
@@ -1173,8 +1193,18 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-chewbacchus",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-comogo",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-denham-springs",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "publisher",
@@ -1195,6 +1225,11 @@
       "kind": "publisher",
       "id": "krewe-of-janus",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-joan-of-arc",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "publisher",
@@ -1318,6 +1353,11 @@
     },
     {
       "kind": "publisher",
+      "id": "st-john-the-baptist-parish",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "st-landry-tourism",
       "appeared": "2026-12-14"
     },
@@ -1338,8 +1378,18 @@
     },
     {
       "kind": "publisher",
+      "id": "the-louisiana-record",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "town-of-grand-isle",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "travel-avoyelles",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "publisher",
@@ -3008,6 +3058,11 @@
     },
     {
       "kind": "source",
+      "id": "boheme-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "cajun-coast-2026",
       "appeared": "2026-12-14"
     },
@@ -3049,6 +3104,11 @@
     {
       "kind": "source",
       "id": "chemin-neuf-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "chewbacchus-2027",
       "appeared": "2026-12-16"
     },
     {
@@ -3103,6 +3163,11 @@
     },
     {
       "kind": "source",
+      "id": "denham-springs-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "diamondhead-city",
       "appeared": "2026-11-23"
     },
@@ -3123,8 +3188,18 @@
     },
     {
       "kind": "source",
+      "id": "du-vieux-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "explore-houma-2027",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
+      "id": "funky-uptown-2027",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "source",
@@ -3203,6 +3278,11 @@
     },
     {
       "kind": "source",
+      "id": "joan-of-arc-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "jp-transit-2026",
       "appeared": "2026-12-10"
     },
@@ -3229,6 +3309,11 @@
     {
       "kind": "source",
       "id": "lafourche-gazette-apollo-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "louisiana-record-mambo-2027",
       "appeared": "2026-12-16"
     },
     {
@@ -3345,6 +3430,11 @@
       "kind": "source",
       "id": "monroe-west-monroe-2027",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
+      "id": "mosaique-2027",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "source",
@@ -3468,6 +3558,11 @@
     },
     {
       "kind": "source",
+      "id": "sjb-council-minutes-2026-11-10",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "sobek-2027",
       "appeared": "2026-12-14"
     },
@@ -3508,6 +3603,11 @@
     },
     {
       "kind": "source",
+      "id": "travel-avoyelles-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "vbr-guide-2026",
       "appeared": "2026-12-14"
     },
@@ -3535,6 +3635,11 @@
       "kind": "source",
       "id": "visit-lake-charles-events-2027",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
+      "id": "visit-lake-charles-family-2027",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "source",
