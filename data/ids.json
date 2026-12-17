@@ -13,6 +13,11 @@
     },
     {
       "kind": "group",
+      "id": "alexandria-krewes",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
       "id": "baton-rouge-mid-city",
       "appeared": "2026-12-16"
     },
@@ -73,6 +78,11 @@
     },
     {
       "kind": "group",
+      "id": "foley-downtown",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
       "id": "fort-morgan-road",
       "appeared": "2026-12-16"
     },
@@ -105,6 +115,16 @@
       "kind": "group",
       "id": "gulf-shores",
       "appeared": "2026-12-10"
+    },
+    {
+      "kind": "group",
+      "id": "houma-bayou-gardens",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
+      "id": "houma-southland",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "group",
@@ -168,6 +188,11 @@
     },
     {
       "kind": "group",
+      "id": "livonia-cooley",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
       "id": "lizana",
       "appeared": "2026-11-24"
     },
@@ -178,8 +203,18 @@
     },
     {
       "kind": "group",
+      "id": "luling-sugarhouse",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
       "id": "mandeville-kings-day",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
+      "id": "marksville-moreau",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "group",
@@ -235,6 +270,11 @@
       "kind": "group",
       "id": "moss-point-main",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "natchitoches-waguns",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "group",
@@ -360,6 +400,11 @@
       "kind": "group",
       "id": "shreveport-harambee",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
+      "id": "shreveport-sobek",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "group",

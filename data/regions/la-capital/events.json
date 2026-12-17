@@ -795,9 +795,9 @@
       },
       "usualTime": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "livonia-cooley",
+        "note": ""
       },
       "follows": null,
       "retired": null,

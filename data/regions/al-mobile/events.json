@@ -2642,9 +2642,9 @@
       },
       "usualTime": "11:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Starts at Alston Street and W. Roosevelt Avenue, per Bham Now's 2026 list."
+        "status": "text",
+        "group": "foley-downtown",
+        "note": ""
       },
       "follows": null,
       "retired": null,

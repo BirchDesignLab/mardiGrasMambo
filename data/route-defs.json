@@ -3710,6 +3710,335 @@
         "grand-isle-2026"
       ],
       "note": ""
+    },
+    "foley-downtown": {
+      "town": "Foley",
+      "bbox": [
+        30.399,
+        -87.692,
+        30.409,
+        -87.682
+      ],
+      "year": 2020,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Roosevelt Avenue": [
+          "West Roosevelt Avenue"
+        ],
+        "Alston Street": [
+          "North Alston Street"
+        ],
+        "Oak Street": [
+          "South Oak Street"
+        ]
+      },
+      "start": {
+        "street": "Alston Street",
+        "cross": "Roosevelt Avenue"
+      },
+      "legs": [
+        {
+          "along": "Alston Street",
+          "to": "US 98"
+        },
+        {
+          "along": "US 98",
+          "to": "Oak Street"
+        }
+      ],
+      "read from": [
+        "foley-mardi-gras-route-2020"
+      ],
+      "note": ""
+    },
+    "houma-bayou-gardens": {
+      "town": "Houma",
+      "bbox": [
+        29.594,
+        -90.764,
+        29.639,
+        -90.715
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Park Avenue": [
+          "West Park Avenue"
+        ],
+        "Hollywood Road": [
+          "South Hollywood Road"
+        ]
+      },
+      "start": {
+        "street": "Park Avenue",
+        "cross": "Bayou Gardens Boulevard"
+      },
+      "legs": [
+        {
+          "along": "Park Avenue",
+          "to": "Hollywood Road"
+        },
+        {
+          "along": "Hollywood Road",
+          "to": "Main Street"
+        },
+        {
+          "along": "Main Street",
+          "to": "Barrow Street"
+        }
+      ],
+      "read from": [
+        "krewe-of-hyacinthians-route-2027"
+      ],
+      "note": ""
+    },
+    "houma-southland": {
+      "town": "Houma",
+      "bbox": [
+        29.594,
+        -90.748,
+        29.611,
+        -90.715
+      ],
+      "year": 2025,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "West Park Avenue": [
+          "Park Avenue"
+        ],
+        "Hollywood Road": [
+          "South Hollywood Road"
+        ],
+        "West Main Avenue": [
+          "Main Street"
+        ]
+      },
+      "start": {
+        "street": "Hollywood Road",
+        "cross": "West Park Avenue"
+      },
+      "legs": [
+        {
+          "along": "Hollywood Road",
+          "to": "West Main Avenue"
+        },
+        {
+          "along": "West Main Avenue",
+          "to": "Barrow Street"
+        }
+      ],
+      "read from": [
+        "krewe-of-terreanians-route-2025"
+      ],
+      "note": ""
+    },
+    "luling-sugarhouse": {
+      "town": "Luling",
+      "bbox": [
+        29.918,
+        -90.376,
+        29.938,
+        -90.356
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "LA 18",
+        "cross": "LA 52"
+      },
+      "legs": [
+        {
+          "along": "LA 18",
+          "to": "Sugarhouse Road"
+        },
+        {
+          "along": "Sugarhouse Road",
+          "to": "Angus Drive"
+        },
+        {
+          "along": "Angus Drive",
+          "to": "LA 52"
+        }
+      ],
+      "read from": [
+        "herald-guide-lul-2026"
+      ],
+      "note": ""
+    },
+    "livonia-cooley": {
+      "town": "Livonia",
+      "bbox": [
+        30.551,
+        -91.561,
+        30.572,
+        -91.544
+      ],
+      "year": 2023,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "LA 78",
+        "cross": "US 190"
+      },
+      "legs": [
+        {
+          "along": "LA 78",
+          "to": "Cooley Street"
+        },
+        {
+          "along": "Cooley Street",
+          "to": "Glaser Street"
+        }
+      ],
+      "read from": [
+        "livonia-carnival-association-route-2023"
+      ],
+      "note": ""
+    },
+    "shreveport-sobek": {
+      "town": "Shreveport",
+      "bbox": [
+        32.475,
+        -93.796,
+        32.496,
+        -93.779
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Mertis Street": [
+          "Mertis Avenue"
+        ]
+      },
+      "start": {
+        "street": "Mertis Street",
+        "cross": "Greenwood Road"
+      },
+      "legs": [
+        {
+          "along": "Mertis Street",
+          "to": "Lakeshore Drive"
+        },
+        {
+          "along": "Lakeshore Drive",
+          "to": "Missouri Avenue"
+        }
+      ],
+      "read from": [
+        "sobek-2027"
+      ],
+      "note": ""
+    },
+    "alexandria-krewes": {
+      "town": "Alexandria",
+      "bbox": [
+        31.276,
+        -92.466,
+        31.287,
+        -92.454
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Masonic Drive",
+        "cross": "Texas Avenue"
+      },
+      "legs": [
+        {
+          "along": "Masonic Drive",
+          "to": "Memorial Drive"
+        },
+        {
+          "along": "Memorial Drive",
+          "to": "North Boulevard"
+        }
+      ],
+      "read from": [
+        "alexandria-krewes-route-2027"
+      ],
+      "note": ""
+    },
+    "natchitoches-waguns": {
+      "town": "Natchitoches",
+      "bbox": [
+        31.757,
+        -93.089,
+        31.766,
+        -93.083
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Front Street",
+        "cross": "Washington Street"
+      },
+      "legs": [
+        {
+          "along": "Front Street",
+          "to": "Touline Street"
+        }
+      ],
+      "read from": [
+        "natchitoches-journal-waguns-2026"
+      ],
+      "note": ""
+    },
+    "marksville-moreau": {
+      "town": "Marksville",
+      "bbox": [
+        31.114,
+        -92.074,
+        31.131,
+        -92.059
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Tunica Drive": [
+          "Tunica Drive East"
+        ],
+        "Main Street": [
+          "South Main Street",
+          "North Main Street"
+        ],
+        "Preston Street": [
+          "North Preston Street"
+        ]
+      },
+      "start": {
+        "street": "Acton Road",
+        "cross": "Moreau Street"
+      },
+      "legs": [
+        {
+          "along": "Acton Road",
+          "to": "Tunica Drive"
+        },
+        {
+          "along": "Tunica Drive",
+          "to": "Main Street"
+        },
+        {
+          "along": "Main Street",
+          "to": "East Ogden Street"
+        },
+        {
+          "along": "East Ogden Street",
+          "to": "Preston Street"
+        }
+      ],
+      "read from": [
+        "marksville-mardi-gras-route-2026"
+      ],
+      "note": ""
     }
   },
   "pending": {}

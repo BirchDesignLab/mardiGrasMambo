@@ -19,9 +19,9 @@
       },
       "usualTime": "13:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "shreveport-sobek",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -323,9 +323,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Texas Avenue, Masonic, Memorial, North Boulevard, to Sam's Club."
+        "status": "text",
+        "group": "alexandria-krewes",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -562,9 +562,9 @@
       },
       "usualTime": "15:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Starts at the Bank of Montgomery on Washington Street, south on Front Street to Touline Street (2026)."
+        "status": "text",
+        "group": "natchitoches-waguns",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -600,9 +600,9 @@
       },
       "usualTime": "13:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Starts near the Avoyelles Community Health Center, goes along Moreau Street, Acton Road, Tunica Drive, Main Street and East Ogden Street (2026)."
+        "status": "text",
+        "group": "marksville-moreau",
+        "note": ""
       },
       "follows": null,
       "retired": null,

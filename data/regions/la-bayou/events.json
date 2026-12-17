@@ -133,9 +133,9 @@
       },
       "usualTime": "12:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route in words. The source page shows a picture only."
+        "status": "text",
+        "group": "houma-bayou-gardens",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -285,9 +285,9 @@
       },
       "usualTime": "12:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route in words. The source page shows a picture only."
+        "status": "text",
+        "group": "houma-southland",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -1053,9 +1053,9 @@
       },
       "usualTime": "12:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Starts at Winnwood Shopping Center on Paul Maillard Road, rolls to Hwy. 52, Hwy. 18 (Sugarhouse Road) and Angus Drive, then back to Hwy. 52 (2026)."
+        "status": "text",
+        "group": "luling-sugarhouse",
+        "note": ""
       },
       "follows": null,
       "retired": null,
