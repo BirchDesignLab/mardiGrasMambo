@@ -531,6 +531,18 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["louisiana-record-mambo-2027"],
+              "checked": "2026-12-16",
+              "note": "The Gonzales council meeting record gives the permit request as 2 pm to 6 pm; the applicants asked there to start at 3 pm. No start time is written."
+            }
+          ]
         }
       }
     },
@@ -567,6 +579,17 @@
               "evidence": "reported",
               "sources": ["225-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["denham-springs-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }

@@ -108,6 +108,18 @@
       "kind": "organiser",
       "url": "https://www.kreweofshenandoah.com/",
       "publisher": "krewe-of-shenandoah"
+    },
+    "denham-springs-2027": {
+      "name": "Krewe of Denham Springs, parade page (2027)",
+      "kind": "organiser",
+      "url": "https://kreweofdenhamsprings.com/parade",
+      "publisher": "krewe-of-denham-springs"
+    },
+    "louisiana-record-mambo-2027": {
+      "name": "The Louisiana Record, Gonzales council meeting of Oct 12, 2026 (Mambo parade permit)",
+      "kind": "news",
+      "url": "https://thelouisianarecord.org/gonzales/meetings/2026-10-12-council-shoots-down-veterans-boulevard-development-district-3-1-but-lift-station-46d36e3e-c32b-4446-a101-d1e8872b173c",
+      "publisher": "the-louisiana-record"
     }
   }
 }
