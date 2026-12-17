@@ -1217,6 +1217,45 @@
           ]
         }
       }
+    },
+    {
+      "id": "krewe-of-pearl",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Pearl Mardi Gras Parade",
+      "region": "ms-coast",
+      "place": "Picayune",
+      "counties": ["Pearl River"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["krewe-of-pearl-2027"],
+              "checked": "2026-12-17",
+              "note": "Date from a summary of the city council agenda, not from the krewe or the city. Check before going."
+            }
+          ]
+        }
+      }
     }
   ]
 }

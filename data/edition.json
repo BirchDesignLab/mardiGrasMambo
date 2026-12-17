@@ -18,7 +18,12 @@
     "la-capital",
     "la-acadiana",
     "la-southwest",
-    "la-north"
+    "la-north",
+    "al-north",
+    "al-central",
+    "al-wiregrass",
+    "ms-pines",
+    "ms-north"
   ],
   "about": {
     "maker": {

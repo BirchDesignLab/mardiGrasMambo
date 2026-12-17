@@ -45,7 +45,8 @@ test("a name is only matched inside its own region, and a town's name alone matc
   assert.deepEqual(matchName("Krewe of Neptune", "la-nola", index), { id: null });
   assert.deepEqual(matchName("Krewe of Gemini", "la-nola", index), { id: null });
   assert.deepEqual(matchName("Biloxi Lighted Boat Parade", "ms-coast", index), { id: null });
-  assert.deepEqual(matchName("Krewe of the Pearl parade", "ms-coast", index), { id: null });
+  assert.deepEqual(matchName("Gulfport", "ms-coast", index), { id: null });
+  assert.deepEqual(matchName("Krewe of Pearl", "ms-coast", index), { id: "krewe-of-pearl", how: "name" });
 });
 
 test("two parades that fit equally well are reported, not picked", () => {

@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "huntsville-mardi-gras-grand-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mardi Gras Huntsville Grand Parade",
+      "region": "al-north",
+      "place": "Huntsville",
+      "counties": ["Madison"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "14:30",
+              "evidence": "confirmed",
+              "sources": ["huntsville-mardi-gras-grand-parade-2026"],
+              "checked": "2026-12-17",
+              "note": "No 2027 date found yet."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "carnegie-carnival-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Carnegie Carnival Parade",
+      "region": "al-north",
+      "place": "Decatur",
+      "counties": ["Morgan"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["carnegie-carnival-parade-2027"],
+              "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cullman-mardi-gras-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mardi Gras Parade & Gumbo Cook-Off",
+      "region": "al-north",
+      "place": "Cullman",
+      "counties": ["Cullman"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["cullman-mardi-gras-parade-2027"],
+              "checked": "2026-12-17",
+              "note": "The chamber's embedded rules still show the 2026 date."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gadsden-mardi-gras-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Gadsden's Mardi Gras Parade",
+      "region": "al-north",
+      "place": "Gadsden",
+      "counties": ["Etowah"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "16:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "16:00",
+              "evidence": "reported",
+              "sources": ["gadsden-mardi-gras-parade-2027"],
+              "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

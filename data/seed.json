@@ -32,6 +32,33 @@
       "Bush": { "city": "Bush", "county": "St. Tammany" },
       "Folsom": { "city": "Folsom", "county": "St. Tammany" },
       "Lacombe": { "city": "Lacombe", "county": "St. Tammany" }
+    },
+    "al-north": {
+      "Huntsville": { "city": "Huntsville", "county": "Madison" },
+      "Decatur": { "city": "Decatur", "county": "Morgan" },
+      "Cullman": { "city": "Cullman", "county": "Cullman" },
+      "Gadsden": { "city": "Gadsden", "county": "Etowah" }
+    },
+    "al-central": {
+      "Hoover": { "city": "Hoover", "county": "Jefferson" },
+      "Prattville": { "city": "Prattville", "county": "Autauga" },
+      "Millbrook": { "city": "Millbrook", "county": "Elmore" },
+      "Wetumpka": { "city": "Wetumpka", "county": "Elmore" },
+      "Auburn": { "city": "Auburn", "county": "Lee" }
+    },
+    "al-wiregrass": {
+      "Headland": { "city": "Headland", "county": "Henry" }
+    },
+    "ms-coast": {
+      "Picayune": { "city": "Picayune", "county": "Pearl River" }
+    },
+    "ms-pines": {
+      "Hattiesburg": { "city": "Hattiesburg", "county": "Forrest" },
+      "Laurel": { "city": "Laurel", "county": "Jones" },
+      "Meridian": { "city": "Meridian", "county": "Lauderdale" }
+    },
+    "ms-north": {
+      "Olive Branch": { "city": "Olive Branch", "county": "DeSoto" }
     }
   },
   "skip": ["Mardi Gras Indians", "Krewe of the Pearl"],
