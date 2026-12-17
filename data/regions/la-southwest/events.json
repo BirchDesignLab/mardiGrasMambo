@@ -75,7 +75,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["visit-lake-charles-2027", "talk-radio-960-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -113,7 +113,7 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["visit-lake-charles-2027", "talk-radio-960-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -151,7 +151,7 @@
               "time": "11:00",
               "evidence": "reported",
               "sources": ["visit-lake-charles-2027", "talk-radio-960-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -346,8 +346,8 @@
               "date": "2027-02-06",
               "time": "14:00",
               "evidence": "reported",
-              "sources": ["visit-lake-charles-events-2027"],
-              "checked": "2026-12-14"
+              "sources": ["visit-lake-charles-events-2027", "visit-lake-charles-46273-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -395,8 +395,8 @@
               "date": "2027-02-07",
               "time": "15:30",
               "evidence": "reported",
-              "sources": ["visit-lake-charles-events-2027"],
-              "checked": "2026-12-14"
+              "sources": ["visit-lake-charles-events-2027", "visit-lake-charles-46277-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -444,8 +444,8 @@
               "date": "2027-02-06",
               "time": "09:30",
               "evidence": "reported",
-              "sources": ["visit-lake-charles-events-2027"],
-              "checked": "2026-12-14"
+              "sources": ["visit-lake-charles-events-2027", "visit-lake-charles-46276-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -542,8 +542,12 @@
               "date": "2027-01-31",
               "time": "12:00",
               "evidence": "reported",
-              "sources": ["visit-lake-charles-events-2027", "visit-lake-charles-2027"],
-              "checked": "2026-12-14"
+              "sources": [
+                "visit-lake-charles-events-2027",
+                "visit-lake-charles-2027",
+                "visit-lake-charles-49073-2027"
+              ],
+              "checked": "2026-12-16"
             }
           ]
         }

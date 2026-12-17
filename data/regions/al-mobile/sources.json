@@ -108,6 +108,12 @@
       "kind": "city",
       "url": "https://orangebeachal.gov/427/Mardi-Gras",
       "publisher": "city-of-orange-beach"
+    },
+    "mobile-mask-parade-schedule-routes-2027": {
+      "name": "Mobile Mask, 2027 schedule",
+      "kind": "news",
+      "url": "https://mobilemask.com/mobile-mardi-gras/parade-schedule-routes/",
+      "publisher": "mobile-mask"
     }
   }
 }

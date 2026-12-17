@@ -751,7 +751,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neptune-site", "cmt-2027-season"],
-              "checked": "2026-12-09",
+              "checked": "2026-12-16",
               "note": "The krewe's site marks this date and the tourism list calls it a night parade. No time is stated."
             }
           ]
@@ -800,8 +800,8 @@
               "date": "2027-02-06",
               "time": "14:00",
               "evidence": "reported",
-              "sources": ["chandygras"],
-              "checked": "2026-12-09",
+              "sources": ["chandygras", "cmt-2027-season"],
+              "checked": "2026-12-16",
               "note": "An event page says the parade rolls at 2 pm that day."
             }
           ]
@@ -976,7 +976,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["cmt-2027-season"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1063,7 +1063,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["cmt-2027-season"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1162,7 +1162,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["cmt-2027-season"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1211,7 +1211,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["gcw-pawseidon-2026", "cmt-2027-season"],
-              "checked": "2026-12-09",
+              "checked": "2026-12-16",
               "note": "A news recap and the tourism list give this date."
             }
           ]

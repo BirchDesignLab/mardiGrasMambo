@@ -386,6 +386,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-22",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-titans-site-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -500,6 +511,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-poseidon-site-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -564,6 +586,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["krewe-of-antheia-site-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -599,7 +632,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -672,10 +705,10 @@
           "runs": [
             {
               "date": "2027-01-24",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "krewe-of-nefertiti-site-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -710,10 +743,10 @@
           "runs": [
             {
               "date": "2027-01-29",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "time": "15:00",
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "krewe-of-cork-site-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -743,7 +776,19 @@
       },
       "follows": null,
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-excalibur-site-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "krewe-of-oshun",
@@ -834,10 +879,10 @@
           "runs": [
             {
               "date": "2027-01-29",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "krewe-of-cleopatra-site-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -876,6 +921,17 @@
               "evidence": "reported",
               "sources": ["northshore-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-eve-site-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -947,10 +1003,10 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "time": "11:30",
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "krewe-of-pontchartrain-site-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -997,9 +1053,9 @@
             {
               "date": "2027-01-30",
               "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "legion-of-mars-site-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1095,9 +1151,9 @@
             {
               "date": "2027-01-30",
               "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "krewe-of-freret-site-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1236,6 +1292,18 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-bilge-site-2027"],
+              "checked": "2026-12-16",
+              "slotException": "The krewe's own page gives January 30, 2027 at noon, a week after the usual slot"
+            }
+          ]
         }
       }
     },
@@ -1350,6 +1418,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-olympia-site-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -1420,10 +1499,10 @@
           "runs": [
             {
               "date": "2027-01-31",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "krewe-of-barkus-site-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1519,9 +1598,9 @@
             {
               "date": "2027-01-31",
               "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "krewe-of-carrollton-site-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1917,7 +1996,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1955,7 +2034,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2004,7 +2083,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2053,7 +2132,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2102,7 +2181,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2189,7 +2268,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2238,7 +2317,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2287,7 +2366,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2366,6 +2445,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-isis-site-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -2393,7 +2483,19 @@
       },
       "follows": null,
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-athena-site-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "krewe-of-okeanos",
@@ -2438,7 +2540,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2487,7 +2589,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2536,7 +2638,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2585,7 +2687,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2686,7 +2788,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2735,7 +2837,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -3063,6 +3165,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["krewe-of-bogue-fayala-site-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -3137,6 +3250,17 @@
               "evidence": "confirmed",
               "sources": ["nola-council-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["nomtoc-site-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -3365,6 +3489,17 @@
               "evidence": "confirmed",
               "sources": ["jp-transit-2026", "wafb-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-03",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-nandi-site-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }

@@ -126,6 +126,24 @@
       "kind": "news",
       "url": "https://bogalusadailynews.com/2026/12/09/let-the-good-times-roll-krewe-of-mcca-unveils-royalty-for-47th-carnival-season/",
       "publisher": "bogalusa-daily-news"
+    },
+    "mid-city-gras-site-2027": {
+      "name": "Mid City Gras, Mid City Gras (2027)",
+      "kind": "organiser",
+      "url": "https://www.midcitygras.org/event-calendar",
+      "publisher": "mid-city-gras"
+    },
+    "visit-baton-rouge-krewe-of-oshun-parade-and-fe-2027": {
+      "name": "Visit Baton Rouge, Krewe of Oshun Baton Rouge (2027)",
+      "kind": "tourism",
+      "url": "https://www.visitbatonrouge.com/events/krewe-of-oshun-parade-and-festival/",
+      "publisher": "visit-baton-rouge"
+    },
+    "ascension-parish-tourism-krewe-of-ascension-mambo-mar-2027": {
+      "name": "Ascension Parish Tourism, Krewe of Ascension Mambo (2027)",
+      "kind": "tourism",
+      "url": "https://visitlasweetspot.com/acf-event/krewe-of-ascension-mambo-mardi-gras-parade/",
+      "publisher": "ascension-parish-tourism"
     }
   }
 }
