@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -74,12 +75,24 @@ test("every browser module keeps its templates and strings when stripped", () =>
   }
 });
 
-test("stripped modules load and render the same pages", async () => {
+// esbuild from tools/minify, as the build uses it; CI installs it, a desk may not have it.
+let esbuild = null;
+try { esbuild = createRequire(new URL("../tools/minify/package.json", import.meta.url))("esbuild"); } catch { /* not installed */ }
+const minified = (text) => esbuild.transformSync(text, { loader: "js", format: "esm", minify: true, charset: "utf8", legalComments: "none" }).code;
+
+test("stripped modules load and render the same pages", () => sameRender(stripCommentLines));
+
+test("stripped and minified modules load and render the same pages", { skip: !esbuild && !process.env.CI && "esbuild is not installed in tools/minify" }, () => {
+  assert.ok(esbuild, "CI installs esbuild in tools/minify");
+  return sameRender((text) => minified(stripCommentLines(text)));
+});
+
+async function sameRender(transform) {
   const dir = mkdtempSync(join(tmpdir(), "strip-"));
   try {
     for (const n of BROWSER_LIBS) {
       mkdirSync(dirname(join(dir, n)), { recursive: true });
-      writeFileSync(join(dir, n), stripCommentLines(lib(n)));
+      writeFileSync(join(dir, n), transform(lib(n)));
     }
     const vmA = await import("../lib/view-model.mjs");
     const vA = await import("../lib/views.mjs");
@@ -109,7 +122,7 @@ test("stripped modules load and render the same pages", async () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
+}
 
 test("indents and blank lines go outside templates; a template keeps its own", () => {
   const src = "function f() {\n\n  if (x) {\n    return `a\n    b`;\n  }\n}\n";

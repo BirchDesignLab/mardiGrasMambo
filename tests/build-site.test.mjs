@@ -53,8 +53,8 @@ test("output paths", () => {
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
-  assert.deepEqual(Object.keys(b), ["version", "built", "commit", "dirty", "flags", "flagWords", "packs", "needs"]);
-  assert.deepEqual({ ...b, packs: null }, { version, built: "2026-11-23T12:00:00.000Z", commit: null, dirty: null, flags: {}, flagWords: {}, packs: null, needs: { p1: ["region:r1"] } });
+  assert.deepEqual(Object.keys(b), ["version", "built", "commit", "dirty", "flags", "flagWords", "minified", "packs", "needs"]);
+  assert.deepEqual({ ...b, packs: null }, { version, built: "2026-11-23T12:00:00.000Z", commit: null, dirty: null, flags: {}, flagWords: {}, minified: false, packs: null, needs: { p1: ["region:r1"] } });
   assert.ok(!("map" in b) && !("maps" in b));
   assert.deepEqual(Object.keys(b.packs), ["core", "feature:display", "feature:my-block", "feature:near-here", "feature:weather", "region:r1"]);
 });
@@ -220,7 +220,7 @@ test("the build records its commit, and the version does not move with it", () =
   const a = planBuild(input({ commit: { sha, dirty: false } }));
   const b = planBuild(input({ commit: { sha: "b".repeat(40), dirty: true } }));
   const none = planBuild(input());
-  assert.deepEqual(JSON.parse(a.files.get("build.json")), { version: a.version, built: "2026-11-23T12:00:00.000Z", commit: sha, dirty: false, flags: {}, flagWords: {}, packs: JSON.parse(a.files.get("build.json")).packs, needs: { p1: ["region:r1"] } });
+  assert.deepEqual(JSON.parse(a.files.get("build.json")), { version: a.version, built: "2026-11-23T12:00:00.000Z", commit: sha, dirty: false, flags: {}, flagWords: {}, minified: false, packs: JSON.parse(a.files.get("build.json")).packs, needs: { p1: ["region:r1"] } });
   assert.equal(JSON.parse(b.files.get("build.json")).dirty, true);
   assert.equal(a.version, b.version);
   assert.equal(a.version, none.version);
@@ -236,7 +236,7 @@ test("flags: none gives every flag false, all every flag true, and the version d
   assert.deepEqual(JSON.parse(on.files.get("build.json")).flags, { "preview-note": true, "b-two": true });
   assert.notEqual(off.version, on.version);
   assert.notEqual(off.files.get("sw.js"), on.files.get("sw.js"));
-  assert.deepEqual(Object.keys(JSON.parse(on.files.get("build.json"))), ["version", "built", "commit", "dirty", "flags", "flagWords", "packs", "needs"]);
+  assert.deepEqual(Object.keys(JSON.parse(on.files.get("build.json"))), ["version", "built", "commit", "dirty", "flags", "flagWords", "minified", "packs", "needs"]);
 });
 
 test("build.json carries each built flag's sentence, and only flags the build knows", () => {

@@ -29,10 +29,13 @@ function measureDir(dir) {
 }
 
 const now = measureDir(dist);
+// In CI every build is minified (tools/minify); a build.json saying otherwise fails the check.
+const builtJson = existsSync(join(dist, "build.json")) ? JSON.parse(readFileSync(join(dist, "build.json"), "utf8")) : {};
+const unminified = Boolean(process.env.CI) && builtJson.minified !== true;
 const baseDir = process.env.BASE_DIST;
 const base = baseDir && (existsSync(join(baseDir, "build.json")) || existsSync(join(baseDir, "sw.js"))) ? measureDir(baseDir) : null;
 const vs = compareBuilds(now, base);
-const ok = now.ok && now.parade.ok;
+const ok = now.ok && now.parade.ok && !unminified;
 const signed = (n) => (n === 0 ? "no change" : Math.abs(n) < 100 ? `${n > 0 ? "+" : ""}${n} bytes` : `${n > 0 ? "+" : ""}${kb(n)} KB`);
 const pct = (n, of) => `${Math.round((n / of) * 100)}% used`;
 const baseOf = (path) => base?.core.find((f) => f.path === path);
@@ -46,6 +49,7 @@ const md = [
   "",
   `### Offline core: ${now.ok ? "within budget" : "**over budget**"}`,
   "",
+  unminified ? "**This build is not minified** (build.json `minified` is not true): install esbuild with `npm ci --prefix tools/minify --ignore-scripts` before the build.\n" : "",
   `To work with no signal a phone saves **${kb(now.gz)} KB** gzipped (${kb(now.raw)} KB raw, ${now.core.length} files) of a **${CORE_BUDGET_KB} KB** budget${now.region ? `: the core and the largest region, \`${now.region}\`` : ""}.`,
   "",
   `\`${bar(now.gz / 1024 / CORE_BUDGET_KB, 30)}\` ${pct(now.gz / 1024, CORE_BUDGET_KB)}`,

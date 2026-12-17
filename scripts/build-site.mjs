@@ -9,6 +9,7 @@
 // The two web fonts are committed under site/fonts/ (scripts/fetch-fonts.mjs refreshes them); without
 // them the page uses system fonts.
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -137,7 +138,21 @@ const previewFiles = await drawPreviews(jobs, {
   cssFile: join(root, "site", "app.css"),
   fontDir: join(root, "site", "fonts"),
 });
-const plan = planBuild({ ...inputs, previewFiles, mapPacks, builtIso: new Date().toISOString(), commit });
+// The phone's JavaScript is minified with esbuild, pinned in tools/minify (npm ci --prefix tools/minify
+// --ignore-scripts). Without it the build still works, unminified, except in CI (GitHub sets CI): every
+// build there, the deployed one included, must be minified.
+let minifyJs = null;
+try {
+  const esbuild = createRequire(join(root, "tools", "minify", "package.json"))("esbuild");
+  minifyJs = (text, path) => esbuild.transformSync(text, { loader: "js", format: path.endsWith(".mjs") ? "esm" : undefined, minify: true, charset: "utf8", legalComments: "none" }).code;
+} catch {
+  if (process.env.CI) {
+    console.error("esbuild is not installed: run npm ci --prefix tools/minify --ignore-scripts before the build");
+    process.exit(1);
+  }
+  console.warn("esbuild is not installed (npm ci --prefix tools/minify --ignore-scripts): the JavaScript goes out unminified");
+}
+const plan = planBuild({ ...inputs, previewFiles, mapPacks, builtIso: new Date().toISOString(), commit, minifyJs });
 writeBuild(plan, join(root, "dist"));
 const bytes = [...plan.files.values()].reduce((n, t) => n + Buffer.byteLength(t), 0);
 console.log(`dist/: ${plan.files.size} files, ${(bytes / 1048576).toFixed(1)} MB, version ${plan.version}`);

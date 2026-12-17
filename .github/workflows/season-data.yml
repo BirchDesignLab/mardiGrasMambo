@@ -40,6 +40,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Install the minifier (esbuild, pinned in tools/minify)
+        run: npm ci --prefix tools/minify --ignore-scripts
       - name: Read, agree, write and check
         id: run
         env:
