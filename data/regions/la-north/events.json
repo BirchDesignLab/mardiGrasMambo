@@ -745,6 +745,234 @@
           ]
         }
       }
+    },
+    {
+      "id": "leesville-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Leesville Mardi Gras Parade",
+      "region": "la-north",
+      "place": "Leesville",
+      "counties": ["Vernon"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["leesville-mardi-gras-2026"],
+              "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-darbonne",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of D’Arbonne parade",
+      "region": "la-north",
+      "place": "Farmerville",
+      "counties": ["Union"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["krewe-of-darbonne-2026"],
+              "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "many-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Many Mardi Gras Parade",
+      "region": "la-north",
+      "place": "Many",
+      "counties": ["Sabine"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["many-mardi-gras-2027"],
+              "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-aquarius-logansport",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Aquarius parade",
+      "region": "la-north",
+      "place": "Logansport",
+      "counties": ["DeSoto"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": 4
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-21",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["krewe-of-the-9-2026"],
+              "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "coushatta-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Town of Coushatta Mardi Gras Parade",
+      "region": "la-north",
+      "place": "Coushatta",
+      "counties": ["Red River"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["krewe-of-the-9-2026"],
+              "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-kingfish",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Kingfish Mardi Gras Parade",
+      "region": "la-north",
+      "place": "Winnfield",
+      "counties": ["Winn"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2025": {
+          "runs": [
+            {
+              "date": "2025-02-22",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["krewe-of-kingfish-2025"],
+              "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
     }
   ]
 }

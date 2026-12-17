@@ -187,6 +187,10 @@
       -90.26008,
       29.37911
     ],
+    "Gramercy": [
+      -90.68981,
+      30.04742
+    ],
     "Grand Isle": [
       -89.98729,
       29.23662
@@ -214,6 +218,10 @@
     "Montegut": [
       -90.55703,
       29.47439
+    ],
+    "Napoleonville": [
+      -91.02482,
+      29.94048
     ],
     "Reserve": [
       -90.55175,
@@ -431,6 +439,26 @@
       -93.73365,
       32.51589
     ],
+    "Coushatta": [
+      -93.34212,
+      32.01488
+    ],
+    "Farmerville": [
+      -92.40467,
+      32.77473
+    ],
+    "Leesville": [
+      -93.26511,
+      31.14313
+    ],
+    "Logansport": [
+      -93.99797,
+      31.97545
+    ],
+    "Many": [
+      -93.48406,
+      31.56838
+    ],
     "Marksville": [
       -92.06624,
       31.12797
@@ -458,6 +486,10 @@
     "West Monroe": [
       -92.14764,
       32.51848
+    ],
+    "Winnfield": [
+      -92.63994,
+      31.92523
     ]
   },
   "pairs": {
@@ -1541,6 +1573,10 @@
       "miles": 56.2,
       "minutes": 65
     },
+    "Chackbay|Gramercy": {
+      "miles": 21.5,
+      "minutes": 25
+    },
     "Chackbay|Grand Isle": {
       "miles": 86.6,
       "minutes": 100
@@ -1569,6 +1605,10 @@
       "miles": 38.2,
       "minutes": 50
     },
+    "Chackbay|Napoleonville": {
+      "miles": 24.1,
+      "minutes": 30
+    },
     "Chackbay|Reserve": {
       "miles": 29.2,
       "minutes": 35
@@ -1588,6 +1628,10 @@
     "Chauvin|Golden Meadow": {
       "miles": 38.3,
       "minutes": 50
+    },
+    "Chauvin|Gramercy": {
+      "miles": 61.2,
+      "minutes": 75
     },
     "Chauvin|Grand Isle": {
       "miles": 68.7,
@@ -1617,6 +1661,10 @@
       "miles": 5.5,
       "minutes": 10
     },
+    "Chauvin|Napoleonville": {
+      "miles": 51,
+      "minutes": 65
+    },
     "Chauvin|Reserve": {
       "miles": 70.1,
       "minutes": 80
@@ -1632,6 +1680,10 @@
     "Des Allemands|Golden Meadow": {
       "miles": 43.2,
       "minutes": 50
+    },
+    "Des Allemands|Gramercy": {
+      "miles": 37.8,
+      "minutes": 45
     },
     "Des Allemands|Grand Isle": {
       "miles": 73.6,
@@ -1661,6 +1713,10 @@
       "miles": 35.3,
       "minutes": 40
     },
+    "Des Allemands|Napoleonville": {
+      "miles": 43.9,
+      "minutes": 55
+    },
     "Des Allemands|Reserve": {
       "miles": 32.9,
       "minutes": 40
@@ -1672,6 +1728,10 @@
     "Gheens|Golden Meadow": {
       "miles": 36.3,
       "minutes": 40
+    },
+    "Gheens|Gramercy": {
+      "miles": 49.9,
+      "minutes": 60
     },
     "Gheens|Grand Isle": {
       "miles": 66.7,
@@ -1701,6 +1761,10 @@
       "miles": 34.5,
       "minutes": 40
     },
+    "Gheens|Napoleonville": {
+      "miles": 44.5,
+      "minutes": 55
+    },
     "Gheens|Reserve": {
       "miles": 52.4,
       "minutes": 60
@@ -1708,6 +1772,10 @@
     "Gheens|Thibodaux": {
       "miles": 27,
       "minutes": 35
+    },
+    "Golden Meadow|Gramercy": {
+      "miles": 73.3,
+      "minutes": 85
     },
     "Golden Meadow|Grand Isle": {
       "miles": 30.5,
@@ -1737,6 +1805,10 @@
       "miles": 35.3,
       "minutes": 45
     },
+    "Golden Meadow|Napoleonville": {
+      "miles": 67.9,
+      "minutes": 80
+    },
     "Golden Meadow|Reserve": {
       "miles": 75.8,
       "minutes": 85
@@ -1744,6 +1816,46 @@
     "Golden Meadow|Thibodaux": {
       "miles": 50.4,
       "minutes": 60
+    },
+    "Gramercy|Grand Isle": {
+      "miles": 103.7,
+      "minutes": 120
+    },
+    "Gramercy|Houma": {
+      "miles": 44.1,
+      "minutes": 55
+    },
+    "Gramercy|LaPlace": {
+      "miles": 14.4,
+      "minutes": 20
+    },
+    "Gramercy|Larose": {
+      "miles": 58.4,
+      "minutes": 70
+    },
+    "Gramercy|Lockport": {
+      "miles": 46.1,
+      "minutes": 55
+    },
+    "Gramercy|Luling": {
+      "miles": 31.9,
+      "minutes": 35
+    },
+    "Gramercy|Montegut": {
+      "miles": 59.7,
+      "minutes": 75
+    },
+    "Gramercy|Napoleonville": {
+      "miles": 31.4,
+      "minutes": 40
+    },
+    "Gramercy|Reserve": {
+      "miles": 11.6,
+      "minutes": 15
+    },
+    "Gramercy|Thibodaux": {
+      "miles": 28.1,
+      "minutes": 35
     },
     "Grand Isle|Houma": {
       "miles": 69.3,
@@ -1768,6 +1880,10 @@
     "Grand Isle|Montegut": {
       "miles": 65.7,
       "minutes": 80
+    },
+    "Grand Isle|Napoleonville": {
+      "miles": 98.3,
+      "minutes": 115
     },
     "Grand Isle|Reserve": {
       "miles": 106.2,
@@ -1797,6 +1913,10 @@
       "miles": 15.3,
       "minutes": 25
     },
+    "Houma|Napoleonville": {
+      "miles": 33.9,
+      "minutes": 45
+    },
     "Houma|Reserve": {
       "miles": 56.1,
       "minutes": 60
@@ -1821,6 +1941,10 @@
       "miles": 64.8,
       "minutes": 75
     },
+    "LaPlace|Napoleonville": {
+      "miles": 43.9,
+      "minutes": 55
+    },
     "LaPlace|Reserve": {
       "miles": 5.4,
       "minutes": 10
@@ -1841,6 +1965,10 @@
       "miles": 21.5,
       "minutes": 30
     },
+    "Larose|Napoleonville": {
+      "miles": 53,
+      "minutes": 65
+    },
     "Larose|Reserve": {
       "miles": 60.9,
       "minutes": 70
@@ -1857,6 +1985,10 @@
       "miles": 30.7,
       "minutes": 40
     },
+    "Lockport|Napoleonville": {
+      "miles": 40.7,
+      "minutes": 50
+    },
     "Lockport|Reserve": {
       "miles": 48.7,
       "minutes": 55
@@ -1869,6 +2001,10 @@
       "miles": 46,
       "minutes": 55
     },
+    "Luling|Napoleonville": {
+      "miles": 55,
+      "minutes": 65
+    },
     "Luling|Reserve": {
       "miles": 22.6,
       "minutes": 30
@@ -1877,6 +2013,10 @@
       "miles": 37.1,
       "minutes": 45
     },
+    "Montegut|Napoleonville": {
+      "miles": 49.5,
+      "minutes": 65
+    },
     "Montegut|Reserve": {
       "miles": 68.1,
       "minutes": 75
@@ -1884,6 +2024,14 @@
     "Montegut|Thibodaux": {
       "miles": 31.6,
       "minutes": 40
+    },
+    "Napoleonville|Reserve": {
+      "miles": 41,
+      "minutes": 50
+    },
+    "Napoleonville|Thibodaux": {
+      "miles": 17.9,
+      "minutes": 25
     },
     "Reserve|Thibodaux": {
       "miles": 35.8,
@@ -3657,6 +3805,26 @@
       "miles": 124.1,
       "minutes": 105
     },
+    "Alexandria|Coushatta": {
+      "miles": 86.9,
+      "minutes": 80
+    },
+    "Alexandria|Farmerville": {
+      "miles": 117.8,
+      "minutes": 125
+    },
+    "Alexandria|Leesville": {
+      "miles": 51.8,
+      "minutes": 60
+    },
+    "Alexandria|Logansport": {
+      "miles": 117.1,
+      "minutes": 105
+    },
+    "Alexandria|Many": {
+      "miles": 77,
+      "minutes": 70
+    },
     "Alexandria|Marksville": {
       "miles": 34.1,
       "minutes": 40
@@ -3684,6 +3852,30 @@
     "Alexandria|West Monroe": {
       "miles": 97.2,
       "minutes": 110
+    },
+    "Alexandria|Winnfield": {
+      "miles": 48.6,
+      "minutes": 50
+    },
+    "Bossier City|Coushatta": {
+      "miles": 52.3,
+      "minutes": 55
+    },
+    "Bossier City|Farmerville": {
+      "miles": 88.9,
+      "minutes": 85
+    },
+    "Bossier City|Leesville": {
+      "miles": 120,
+      "minutes": 115
+    },
+    "Bossier City|Logansport": {
+      "miles": 45,
+      "minutes": 55
+    },
+    "Bossier City|Many": {
+      "miles": 86.2,
+      "minutes": 80
     },
     "Bossier City|Marksville": {
       "miles": 157.6,
@@ -3713,6 +3905,210 @@
       "miles": 95.6,
       "minutes": 85
     },
+    "Bossier City|Winnfield": {
+      "miles": 111.4,
+      "minutes": 110
+    },
+    "Coushatta|Farmerville": {
+      "miles": 92.8,
+      "minutes": 110
+    },
+    "Coushatta|Leesville": {
+      "miles": 82.4,
+      "minutes": 90
+    },
+    "Coushatta|Logansport": {
+      "miles": 45.3,
+      "minutes": 55
+    },
+    "Coushatta|Many": {
+      "miles": 48.5,
+      "minutes": 55
+    },
+    "Coushatta|Marksville": {
+      "miles": 120.2,
+      "minutes": 115
+    },
+    "Coushatta|Minden": {
+      "miles": 43.4,
+      "minutes": 55
+    },
+    "Coushatta|Natchitoches": {
+      "miles": 29.4,
+      "minutes": 35
+    },
+    "Coushatta|Pineville": {
+      "miles": 87.7,
+      "minutes": 80
+    },
+    "Coushatta|Shreveport": {
+      "miles": 51.9,
+      "minutes": 55
+    },
+    "Coushatta|Springhill": {
+      "miles": 74.3,
+      "minutes": 95
+    },
+    "Coushatta|West Monroe": {
+      "miles": 99.5,
+      "minutes": 110
+    },
+    "Coushatta|Winnfield": {
+      "miles": 49.6,
+      "minutes": 70
+    },
+    "Farmerville|Leesville": {
+      "miles": 145.8,
+      "minutes": 180
+    },
+    "Farmerville|Logansport": {
+      "miles": 133.2,
+      "minutes": 140
+    },
+    "Farmerville|Many": {
+      "miles": 122.6,
+      "minutes": 145
+    },
+    "Farmerville|Marksville": {
+      "miles": 151.2,
+      "minutes": 160
+    },
+    "Farmerville|Minden": {
+      "miles": 63.8,
+      "minutes": 65
+    },
+    "Farmerville|Natchitoches": {
+      "miles": 93.8,
+      "minutes": 115
+    },
+    "Farmerville|Pineville": {
+      "miles": 116.7,
+      "minutes": 125
+    },
+    "Farmerville|Shreveport": {
+      "miles": 89.7,
+      "minutes": 85
+    },
+    "Farmerville|Springhill": {
+      "miles": 71.5,
+      "minutes": 100
+    },
+    "Farmerville|West Monroe": {
+      "miles": 27.7,
+      "minutes": 40
+    },
+    "Farmerville|Winnfield": {
+      "miles": 69.7,
+      "minutes": 80
+    },
+    "Leesville|Logansport": {
+      "miles": 84.8,
+      "minutes": 100
+    },
+    "Leesville|Many": {
+      "miles": 34.5,
+      "minutes": 40
+    },
+    "Leesville|Marksville": {
+      "miles": 83.3,
+      "minutes": 95
+    },
+    "Leesville|Minden": {
+      "miles": 125.5,
+      "minutes": 140
+    },
+    "Leesville|Natchitoches": {
+      "miles": 52.5,
+      "minutes": 70
+    },
+    "Leesville|Pineville": {
+      "miles": 53.7,
+      "minutes": 60
+    },
+    "Leesville|Shreveport": {
+      "miles": 119.4,
+      "minutes": 115
+    },
+    "Leesville|Springhill": {
+      "miles": 166.1,
+      "minutes": 170
+    },
+    "Leesville|West Monroe": {
+      "miles": 147.5,
+      "minutes": 165
+    },
+    "Leesville|Winnfield": {
+      "miles": 98.9,
+      "minutes": 105
+    },
+    "Logansport|Many": {
+      "miles": 50.6,
+      "minutes": 65
+    },
+    "Logansport|Marksville": {
+      "miles": 150.3,
+      "minutes": 140
+    },
+    "Logansport|Minden": {
+      "miles": 74,
+      "minutes": 85
+    },
+    "Logansport|Natchitoches": {
+      "miles": 69.3,
+      "minutes": 70
+    },
+    "Logansport|Pineville": {
+      "miles": 117.8,
+      "minutes": 105
+    },
+    "Logansport|Shreveport": {
+      "miles": 44.4,
+      "minutes": 55
+    },
+    "Logansport|Springhill": {
+      "miles": 92.5,
+      "minutes": 110
+    },
+    "Logansport|West Monroe": {
+      "miles": 139.8,
+      "minutes": 140
+    },
+    "Logansport|Winnfield": {
+      "miles": 97.8,
+      "minutes": 110
+    },
+    "Many|Marksville": {
+      "miles": 110.3,
+      "minutes": 110
+    },
+    "Many|Minden": {
+      "miles": 91.7,
+      "minutes": 105
+    },
+    "Many|Natchitoches": {
+      "miles": 29.2,
+      "minutes": 35
+    },
+    "Many|Pineville": {
+      "miles": 77.7,
+      "minutes": 75
+    },
+    "Many|Shreveport": {
+      "miles": 85.6,
+      "minutes": 80
+    },
+    "Many|Springhill": {
+      "miles": 132.3,
+      "minutes": 135
+    },
+    "Many|West Monroe": {
+      "miles": 129.2,
+      "minutes": 150
+    },
+    "Many|Winnfield": {
+      "miles": 61.6,
+      "minutes": 80
+    },
     "Marksville|Minden": {
       "miles": 163.2,
       "minutes": 165
@@ -3737,6 +4133,10 @@
       "miles": 130.1,
       "minutes": 145
     },
+    "Marksville|Winnfield": {
+      "miles": 81.5,
+      "minutes": 85
+    },
     "Minden|Natchitoches": {
       "miles": 72.5,
       "minutes": 90
@@ -3757,6 +4157,10 @@
       "miles": 70.4,
       "minutes": 65
     },
+    "Minden|Winnfield": {
+      "miles": 86.2,
+      "minutes": 85
+    },
     "Natchitoches|Pineville": {
       "miles": 59.6,
       "minutes": 55
@@ -3773,6 +4177,10 @@
       "miles": 100.3,
       "minutes": 115
     },
+    "Natchitoches|Winnfield": {
+      "miles": 32.8,
+      "minutes": 45
+    },
     "Pineville|Shreveport": {
       "miles": 124.4,
       "minutes": 105
@@ -3785,6 +4193,10 @@
       "miles": 95.8,
       "minutes": 110
     },
+    "Pineville|Winnfield": {
+      "miles": 47.3,
+      "minutes": 50
+    },
     "Shreveport|Springhill": {
       "miles": 47.1,
       "minutes": 60
@@ -3793,9 +4205,21 @@
       "miles": 96.3,
       "minutes": 90
     },
+    "Shreveport|Winnfield": {
+      "miles": 112.3,
+      "minutes": 110
+    },
     "Springhill|West Monroe": {
       "miles": 95.4,
       "minutes": 105
+    },
+    "Springhill|Winnfield": {
+      "miles": 111.2,
+      "minutes": 125
+    },
+    "West Monroe|Winnfield": {
+      "miles": 76.2,
+      "minutes": 80
     }
   }
 }

@@ -1153,6 +1153,11 @@
     },
     {
       "kind": "publisher",
+      "id": "assumption-sheriff",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "publisher",
       "id": "avoyelles-online-news",
       "appeared": "2026-12-16"
     },
@@ -1405,6 +1410,11 @@
       "kind": "publisher",
       "id": "kedm",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "knoe",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "publisher",
@@ -1853,6 +1863,11 @@
     },
     {
       "kind": "publisher",
+      "id": "town-of-gramercy",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "publisher",
       "id": "town-of-grand-isle",
       "appeared": "2026-12-14"
     },
@@ -1865,6 +1880,11 @@
       "kind": "publisher",
       "id": "vermilion-tourism",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "vernon-tourism",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "publisher",
@@ -1925,6 +1945,11 @@
       "kind": "publisher",
       "id": "where-yat",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "winn-parish-journal",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "publisher",
@@ -2080,6 +2105,11 @@
       "kind": "series",
       "id": "conde-explorers",
       "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "coushatta-mardi-gras",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "series",
@@ -2408,6 +2438,11 @@
     },
     {
       "kind": "series",
+      "id": "krewe-of-aquarius-logansport",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "series",
       "id": "krewe-of-argus",
       "appeared": "2026-12-09"
     },
@@ -2550,6 +2585,11 @@
       "kind": "series",
       "id": "krewe-of-crescent-city",
       "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-darbonne",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "series",
@@ -2738,6 +2778,11 @@
     },
     {
       "kind": "series",
+      "id": "krewe-of-kingfish",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "series",
       "id": "krewe-of-kings",
       "appeared": "2026-12-16"
     },
@@ -2760,6 +2805,11 @@
       "kind": "series",
       "id": "krewe-of-lul",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-mac",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "series",
@@ -3018,6 +3068,11 @@
     },
     {
       "kind": "series",
+      "id": "krewe-of-vuu-duu",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "series",
       "id": "krewe-of-waguns",
       "appeared": "2026-12-14"
     },
@@ -3113,6 +3168,11 @@
     },
     {
       "kind": "series",
+      "id": "leesville-mardi-gras",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "series",
       "id": "legion-of-mars",
       "appeared": "2026-12-09"
     },
@@ -3175,6 +3235,11 @@
       "kind": "series",
       "id": "mande-kings-day",
       "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "many-mardi-gras",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "series",
@@ -4068,6 +4133,11 @@
     },
     {
       "kind": "source",
+      "id": "krewe-of-darbonne-2026",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
       "id": "krewe-of-denham-springs-route-2026",
       "appeared": "2026-12-16"
     },
@@ -4133,6 +4203,11 @@
     },
     {
       "kind": "source",
+      "id": "krewe-of-kingfish-2025",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
       "id": "krewe-of-kings-2026",
       "appeared": "2026-12-16"
     },
@@ -4140,6 +4215,11 @@
       "kind": "source",
       "id": "krewe-of-kuties-route-2024",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-mac-2026",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",
@@ -4213,6 +4293,11 @@
     },
     {
       "kind": "source",
+      "id": "krewe-of-vuu-duu-2026",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
       "id": "lafayette-2026",
       "appeared": "2026-12-14"
     },
@@ -4243,6 +4328,11 @@
     },
     {
       "kind": "source",
+      "id": "leesville-mardi-gras-2026",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
       "id": "legion-of-mars-site-2027",
       "appeared": "2026-12-16"
     },
@@ -4260,6 +4350,11 @@
       "kind": "source",
       "id": "mande-kings-day-route-2023",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "many-mardi-gras-2027",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",
