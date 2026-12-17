@@ -322,9 +322,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Event Center, then Broad Street, Enterprise Boulevard and Mill Street."
+        "status": "text",
+        "group": "lake-charles-event-center",
+        "note": "The published route starts and ends at the Lake Charles Event Center. The line uses the nearest cross streets, starting at Broad Street and Lakeshore Drive and ending at Mill Street and Veterans Memorial Boulevard."
       },
       "follows": null,
       "retired": null,
@@ -469,9 +469,9 @@
       },
       "usualTime": "12:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "lake-charles-oak-park",
+        "note": "The published route starts and ends at Oak Park Elementary School. The line starts and ends at the nearest cross street, 18th Street at 4th Avenue."
       },
       "follows": null,
       "retired": null,
@@ -518,9 +518,9 @@
       },
       "usualTime": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Event Center, then Broad Street, Enterprise Boulevard and Mill Street."
+        "status": "text",
+        "group": "lake-charles-event-center",
+        "note": "The 2026 route started and ended at the Lake Charles Event Center. The shared line uses the nearest cross streets, starting at Broad Street and Lakeshore Drive and ending at Mill Street and Veterans Memorial Boulevard."
       },
       "follows": null,
       "retired": null,

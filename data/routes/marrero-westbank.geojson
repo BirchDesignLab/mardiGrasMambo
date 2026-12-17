@@ -3,7 +3,7 @@
   "properties": {
     "group": "marrero-westbank",
     "town": "Marrero",
-    "year": 2026,
+    "year": 2027,
     "review": "unreviewed",
     "directionKnown": true,
     "lengthMiles": 3.99,
@@ -29,7 +29,7 @@
         "lengthMiles": 0.9
       }
     ],
-    "defHash": "d6ae76620f55f5d4",
+    "defHash": "981a7b53f16bf6a3",
     "attribution": "© OpenStreetMap contributors"
   },
   "geometry": {

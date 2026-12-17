@@ -1,0 +1,100 @@
+{
+  "type": "Feature",
+  "properties": {
+    "group": "lake-charles-oak-park",
+    "town": "Lake Charles",
+    "year": 2027,
+    "review": "unreviewed",
+    "directionKnown": true,
+    "lengthMiles": 1.1,
+    "legs": [
+      {
+        "along": "4th Avenue",
+        "to": "13th Street",
+        "lengthMiles": 0.32
+      },
+      {
+        "along": "13th Street",
+        "to": "5th Avenue",
+        "lengthMiles": 0.25
+      },
+      {
+        "along": "5th Avenue",
+        "to": "18th Street",
+        "lengthMiles": 0.27
+      },
+      {
+        "along": "18th Street",
+        "to": "4th Avenue",
+        "lengthMiles": 0.25
+      }
+    ],
+    "defHash": "7add0db8d0e62f0f",
+    "attribution": "© OpenStreetMap contributors"
+  },
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        -93.1935423,
+        30.205707
+      ],
+      [
+        -93.193533,
+        30.206614
+      ],
+      [
+        -93.1935498,
+        30.2075172
+      ],
+      [
+        -93.1935541,
+        30.2084189
+      ],
+      [
+        -93.19353,
+        30.209535
+      ],
+      [
+        -93.193531,
+        30.210408
+      ],
+      [
+        -93.1893571,
+        30.2096797
+      ],
+      [
+        -93.1893588,
+        30.2089299
+      ],
+      [
+        -93.1893591,
+        30.2088116
+      ],
+      [
+        -93.1893484,
+        30.2075258
+      ],
+      [
+        -93.189349,
+        30.2066223
+      ],
+      [
+        -93.1893417,
+        30.2057177
+      ],
+      [
+        -93.1929142,
+        30.2057076
+      ],
+      [
+        -93.1932467,
+        30.2057077
+      ],
+      [
+        -93.1935423,
+        30.205707
+      ]
+    ]
+  }
+}

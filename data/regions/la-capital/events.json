@@ -213,9 +213,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Starts at North Boulevard and 19th Street and ends at Baton Rouge Community College (as the listing words it)."
+        "status": "text",
+        "group": "baton-rouge-mid-city",
+        "note": "The published route ends at Baton Rouge Community College. The line ends at the nearest cross street, North Boulevard at North Foster Drive."
       },
       "follows": null,
       "retired": null,
@@ -528,9 +528,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "In 2026 it began at Irma Boulevard and East Cornerview and ended at Highway 30."
+        "status": "text",
+        "group": "gonzales-ascension-mambo",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -581,9 +581,9 @@
       },
       "usualTime": "15:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "In 2026 it rolled from Denham Springs High School along Range Avenue to Veterans Boulevard."
+        "status": "text",
+        "group": "denham-springs-range",
+        "note": "The published route starts at Denham Springs High School. The line starts at the nearest cross street, Range Avenue at Carrol Street."
       },
       "follows": null,
       "retired": null,

@@ -475,9 +475,9 @@
       },
       "usualTime": "19:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Along Main Street to the split at Donahue Ferry Road and Military Highway (2026)."
+        "status": "text",
+        "group": "pineville-main",
+        "note": "The published route ends at the entrance to Louisiana Christian University. The line ends at the nearest cross street, Main Street at College Boulevard."
       },
       "follows": null,
       "retired": null,
