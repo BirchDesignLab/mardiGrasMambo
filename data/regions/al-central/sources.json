@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "sources": {
+    "krewe-de-bluff-lamour-rouler-2026": {
+      "name": "Krewe de Bluff, L’amour Rouler Mardi Gras Parade (Krewe de Bluff) (2026)",
+      "kind": "organiser",
+      "url": "https://www.krewedebluff.com/events",
+      "publisher": "krewe-de-bluff"
+    },
+    "prattville-mardi-gras-parade-2027": {
+      "name": "City of Prattville, Prattville Mardi Gras Parade (2027)",
+      "kind": "city",
+      "url": "https://prattvilleal.gov/departments/special-events/mardi-gras-celebration/",
+      "publisher": "city-of-prattville"
+    },
+    "millbrook-revelers-mardi-gras-parade-2027": {
+      "name": "Millbrook Revelers, Millbrook Revelers Mardi Gras Parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.millbrookrevelers.org/mardi-gras-festival-parade/",
+      "publisher": "millbrook-revelers"
+    },
+    "order-of-cimarron-mardi-gras-parade-2027": {
+      "name": "Order of Cimarrón, Order of Cimarrón Annual Mardi Gras Parade (2027)",
+      "kind": "organiser",
+      "url": "https://wetumpkamardigras.com/",
+      "publisher": "order-of-cimarron"
+    },
+    "krewe-de-tigris-mardi-gras-parade-2027": {
+      "name": "Krewe de Tigris, Krewe de Tigris Mardi Gras Parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.krewedetigris.com/parade",
+      "publisher": "krewe-de-tigris"
+    }
+  }
+}

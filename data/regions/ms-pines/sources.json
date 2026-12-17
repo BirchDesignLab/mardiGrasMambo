@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "sources": {
+    "krewe-of-st-catherine-2027": {
+      "name": "Krewe of St. Catherine, Krewe of St. Catherine Roll and Stroll Parade (2027)",
+      "kind": "organiser",
+      "url": "https://kreweofstcatherine.com/",
+      "publisher": "krewe-of-st-catherine"
+    },
+    "hattiesburg-caerus-mardi-gras-parade-2027": {
+      "name": "StayHappening, Hattiesburg Caerus Mardi Gras Parade (2027)",
+      "kind": "news",
+      "url": "https://stayhappening.com/e/15th-annual-hattiesburg-caerus-mardi-gras-parade-entry-E2IT01VJD13",
+      "publisher": "stayhappening"
+    },
+    "laurel-fop-mardi-gras-parade-2026": {
+      "name": "Jones County Sheriff’s Office, Laurel FOP Mardi Gras Parade (2026)",
+      "kind": "city",
+      "url": "https://www.jonesso.com/press-releases/fraternal-order-of-police-mardi-gras-parade",
+      "publisher": "jones-county-sheriff"
+    },
+    "meridian-dog-parade-2027": {
+      "name": "Visit Meridian, Meridian Dog Parade (2027)",
+      "kind": "tourism",
+      "url": "https://visitmeridian.com/event/meridian-mardi-gras-3/",
+      "publisher": "visit-meridian"
+    },
+    "krewe-of-midas-2026": {
+      "name": "Mississippi Main Street Association, Krewe of Midas Parade (2026)",
+      "kind": "tourism",
+      "url": "https://www.msmainstreet.com/calendar/details/feb_7_meridian_mardi_gras",
+      "publisher": "mississippi-main-street"
+    }
+  }
+}

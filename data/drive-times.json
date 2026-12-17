@@ -51,6 +51,10 @@
       -89.24754,
       30.31575
     ],
+    "Picayune": [
+      -89.67951,
+      30.52547
+    ],
     "Vancleave": [
       -88.68752,
       30.54047
@@ -490,6 +494,62 @@
     "Winnfield": [
       -92.63994,
       31.92523
+    ],
+    "Cullman": [
+      -86.84358,
+      34.17484
+    ],
+    "Decatur": [
+      -86.98382,
+      34.60602
+    ],
+    "Gadsden": [
+      -86.00303,
+      34.01283
+    ],
+    "Huntsville": [
+      -86.5859,
+      34.72985
+    ],
+    "Auburn": [
+      -85.48078,
+      32.60986
+    ],
+    "Hoover": [
+      -86.80705,
+      33.38489
+    ],
+    "Millbrook": [
+      -86.36192,
+      32.47986
+    ],
+    "Prattville": [
+      -86.47532,
+      32.46001
+    ],
+    "Wetumpka": [
+      -86.20454,
+      32.53787
+    ],
+    "Headland": [
+      -85.34216,
+      31.35128
+    ],
+    "Hattiesburg": [
+      -89.29034,
+      31.32712
+    ],
+    "Laurel": [
+      -89.13112,
+      31.69252
+    ],
+    "Meridian": [
+      -88.70366,
+      32.36431
+    ],
+    "Olive Branch": [
+      -89.82953,
+      34.96176
     ]
   },
   "pairs": {
@@ -536,6 +596,10 @@
     "Bay St. Louis|Pass Christian": {
       "miles": 6.2,
       "minutes": 10
+    },
+    "Bay St. Louis|Picayune": {
+      "miles": 36.3,
+      "minutes": 45
     },
     "Bay St. Louis|Vancleave": {
       "miles": 51.7,
@@ -585,6 +649,10 @@
       "miles": 22.9,
       "minutes": 35
     },
+    "Biloxi|Picayune": {
+      "miles": 65,
+      "minutes": 65
+    },
     "Biloxi|Vancleave": {
       "miles": 23,
       "minutes": 30
@@ -629,6 +697,10 @@
       "miles": 29.8,
       "minutes": 35
     },
+    "D'Iberville|Picayune": {
+      "miles": 62.9,
+      "minutes": 65
+    },
     "D'Iberville|Vancleave": {
       "miles": 20.9,
       "minutes": 25
@@ -669,6 +741,10 @@
       "miles": 13.3,
       "minutes": 25
     },
+    "Diamondhead|Picayune": {
+      "miles": 33.2,
+      "minutes": 40
+    },
     "Diamondhead|Vancleave": {
       "miles": 49.1,
       "minutes": 55
@@ -705,6 +781,10 @@
       "miles": 47.9,
       "minutes": 55
     },
+    "Gautier|Picayune": {
+      "miles": 81.1,
+      "minutes": 80
+    },
     "Gautier|Vancleave": {
       "miles": 14.7,
       "minutes": 20
@@ -737,6 +817,10 @@
       "miles": 10.3,
       "minutes": 15
     },
+    "Gulfport|Picayune": {
+      "miles": 53,
+      "minutes": 55
+    },
     "Gulfport|Vancleave": {
       "miles": 35.7,
       "minutes": 40
@@ -765,6 +849,10 @@
       "miles": 18.5,
       "minutes": 35
     },
+    "Lizana|Picayune": {
+      "miles": 33.1,
+      "minutes": 50
+    },
     "Lizana|Vancleave": {
       "miles": 45.3,
       "minutes": 50
@@ -789,6 +877,10 @@
       "miles": 6.6,
       "minutes": 10
     },
+    "Long Beach|Picayune": {
+      "miles": 48.6,
+      "minutes": 55
+    },
     "Long Beach|Vancleave": {
       "miles": 39.7,
       "minutes": 45
@@ -809,6 +901,10 @@
       "miles": 51,
       "minutes": 55
     },
+    "Moss Point|Picayune": {
+      "miles": 84.2,
+      "minutes": 80
+    },
     "Moss Point|Vancleave": {
       "miles": 17.8,
       "minutes": 25
@@ -825,6 +921,10 @@
       "miles": 27.2,
       "minutes": 40
     },
+    "Ocean Springs|Picayune": {
+      "miles": 67,
+      "minutes": 70
+    },
     "Ocean Springs|Vancleave": {
       "miles": 15.5,
       "minutes": 25
@@ -837,6 +937,10 @@
       "miles": 51.9,
       "minutes": 60
     },
+    "Pascagoula|Picayune": {
+      "miles": 85,
+      "minutes": 85
+    },
     "Pascagoula|Vancleave": {
       "miles": 18.7,
       "minutes": 25
@@ -845,6 +949,10 @@
       "miles": 64.7,
       "minutes": 65
     },
+    "Pass Christian|Picayune": {
+      "miles": 41.9,
+      "minutes": 50
+    },
     "Pass Christian|Vancleave": {
       "miles": 45.8,
       "minutes": 55
@@ -852,6 +960,14 @@
     "Pass Christian|Waveland": {
       "miles": 9.7,
       "minutes": 15
+    },
+    "Picayune|Vancleave": {
+      "miles": 79.2,
+      "minutes": 80
+    },
+    "Picayune|Waveland": {
+      "miles": 34.8,
+      "minutes": 40
     },
     "Vancleave|Waveland": {
       "miles": 58.6,
@@ -4220,6 +4336,82 @@
     "West Monroe|Winnfield": {
       "miles": 76.2,
       "minutes": 80
+    },
+    "Cullman|Decatur": {
+      "miles": 35.7,
+      "minutes": 40
+    },
+    "Cullman|Gadsden": {
+      "miles": 53.3,
+      "minutes": 65
+    },
+    "Cullman|Huntsville": {
+      "miles": 55.1,
+      "minutes": 50
+    },
+    "Decatur|Gadsden": {
+      "miles": 77.4,
+      "minutes": 90
+    },
+    "Decatur|Huntsville": {
+      "miles": 25.8,
+      "minutes": 25
+    },
+    "Gadsden|Huntsville": {
+      "miles": 73.2,
+      "minutes": 85
+    },
+    "Auburn|Hoover": {
+      "miles": 107.8,
+      "minutes": 110
+    },
+    "Auburn|Millbrook": {
+      "miles": 64.4,
+      "minutes": 65
+    },
+    "Auburn|Prattville": {
+      "miles": 68.4,
+      "minutes": 70
+    },
+    "Auburn|Wetumpka": {
+      "miles": 48.2,
+      "minutes": 65
+    },
+    "Hoover|Millbrook": {
+      "miles": 74,
+      "minutes": 70
+    },
+    "Hoover|Prattville": {
+      "miles": 72.8,
+      "minutes": 70
+    },
+    "Hoover|Wetumpka": {
+      "miles": 78.1,
+      "minutes": 80
+    },
+    "Millbrook|Prattville": {
+      "miles": 8.6,
+      "minutes": 15
+    },
+    "Millbrook|Wetumpka": {
+      "miles": 12.7,
+      "minutes": 20
+    },
+    "Prattville|Wetumpka": {
+      "miles": 19,
+      "minutes": 30
+    },
+    "Hattiesburg|Laurel": {
+      "miles": 30.2,
+      "minutes": 35
+    },
+    "Hattiesburg|Meridian": {
+      "miles": 87.1,
+      "minutes": 85
+    },
+    "Laurel|Meridian": {
+      "miles": 57.3,
+      "minutes": 55
     }
   }
 }

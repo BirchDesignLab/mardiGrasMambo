@@ -1,0 +1,13 @@
+{
+  "id": "al-wiregrass",
+  "slug": "wiregrass",
+  "state": "AL",
+  "name": "The Wiregrass",
+  "shortName": "the Wiregrass",
+  "title": "Every parade in the Wiregrass",
+  "counties": ["Henry"],
+  "bbox": [31, -85.8, 31.7, -85],
+  "osm": "alabama-latest.osm.pbf",
+  "places": ["Headland"],
+  "steward": null
+}

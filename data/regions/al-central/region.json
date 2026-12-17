@@ -1,0 +1,13 @@
+{
+  "id": "al-central",
+  "slug": "central",
+  "state": "AL",
+  "name": "Central Alabama",
+  "shortName": "Central Alabama",
+  "title": "Every parade in Central Alabama",
+  "counties": ["Autauga", "Elmore", "Jefferson", "Lee"],
+  "bbox": [32.3, -87, 33.6, -85.3],
+  "osm": "alabama-latest.osm.pbf",
+  "places": ["Auburn", "Hoover", "Millbrook", "Prattville", "Wetumpka"],
+  "steward": null
+}

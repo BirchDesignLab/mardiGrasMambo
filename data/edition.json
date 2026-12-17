@@ -21,13 +21,13 @@
       "id": "ms",
       "slug": "mississippi",
       "name": "Mississippi",
-      "regions": ["ms-coast"]
+      "regions": ["ms-coast", "ms-pines", "ms-north"]
     },
     {
       "id": "al",
       "slug": "alabama",
       "name": "Alabama",
-      "regions": ["al-mobile"]
+      "regions": ["al-mobile", "al-north", "al-central", "al-wiregrass"]
     }
   ],
   "oldPaths": {

@@ -1,0 +1,13 @@
+{
+  "id": "ms-pines",
+  "slug": "pine-belt",
+  "state": "MS",
+  "name": "Pine Belt and Meridian",
+  "shortName": "the Pine Belt",
+  "title": "Every parade in the Pine Belt and Meridian",
+  "counties": ["Forrest", "Jones", "Lauderdale"],
+  "bbox": [31.2, -89.6, 32.65, -88.4],
+  "osm": "mississippi-latest.osm.pbf",
+  "places": ["Hattiesburg", "Laurel", "Meridian"],
+  "steward": null
+}

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "la-petite-parade-headland",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "La Petite Parade",
+      "region": "al-wiregrass",
+      "place": "Headland",
+      "counties": ["Henry"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["la-petite-parade-headland-2027"],
+              "checked": "2026-12-17",
+              "note": "New in 2027. Lines up and ends at Douglas Park; runs 10 a.m. to noon."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

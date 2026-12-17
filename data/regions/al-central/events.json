@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "krewe-de-bluff-lamour-rouler",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "L’amour Rouler Mardi Gras Parade (Krewe de Bluff)",
+      "region": "al-central",
+      "place": "Hoover",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": "11:00",
+              "evidence": "confirmed",
+              "sources": ["krewe-de-bluff-lamour-rouler-2026"],
+              "checked": "2026-12-17",
+              "note": "Bluff Park neighborhood parade in Hoover. No 2027 date yet."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "prattville-mardi-gras-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Prattville Mardi Gras Parade",
+      "region": "al-central",
+      "place": "Prattville",
+      "counties": ["Autauga"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["prattville-mardi-gras-parade-2027"],
+              "checked": "2026-12-17",
+              "note": "Route not yet posted."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "millbrook-revelers-mardi-gras-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Millbrook Revelers Mardi Gras Parade",
+      "region": "al-central",
+      "place": "Millbrook",
+      "counties": ["Elmore"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["millbrook-revelers-mardi-gras-parade-2027"],
+              "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-cimarron-mardi-gras-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Cimarrón Annual Mardi Gras Parade",
+      "region": "al-central",
+      "place": "Wetumpka",
+      "counties": ["Elmore"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["order-of-cimarron-mardi-gras-parade-2027"],
+              "checked": "2026-12-17",
+              "note": "Time from the organizer's parade instructions page (1 p.m. sharp)."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-de-tigris-mardi-gras-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe de Tigris Mardi Gras Parade",
+      "region": "al-central",
+      "place": "Auburn",
+      "counties": ["Lee"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["krewe-de-tigris-mardi-gras-parade-2027"],
+              "checked": "2026-12-17",
+              "note": "Also listed as Mardi Gras Parade & Krewe Krawl. A tourism listing says the start time is still to come."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

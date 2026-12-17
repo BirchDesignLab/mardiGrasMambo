@@ -11,8 +11,8 @@ const build = (mode) => planBuild({ ...inputs, flags: resolveFlags(names, mode),
 const slugs = [...new Set(inputs.model.events.map((e) => e.region))]
   .map((id) => inputs.model.regions[id].path);
 
-test("the eight regions with runs this season each get a print page when broadside is on", () => {
-  assert.equal(slugs.length, 8);
+test("every region with runs this season gets a print page when broadside is on", () => {
+  assert.equal(slugs.length, 13);
   const files = build("all");
   for (const slug of slugs) {
     const page = files.get(`print/${slug}/index.html`);

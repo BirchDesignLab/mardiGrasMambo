@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sources": {
+    "huntsville-mardi-gras-grand-parade-2026": {
+      "name": "City of Huntsville, Mardi Gras Huntsville Grand Parade (2026)",
+      "kind": "city",
+      "url": "https://www.huntsvilleal.gov/hpd-announces-downtown-traffic-adjustments-for-mardi-gras-parade/",
+      "publisher": "city-of-huntsville"
+    },
+    "carnegie-carnival-parade-2027": {
+      "name": "Carnegie Carnival, Carnegie Carnival Parade (2027)",
+      "kind": "organiser",
+      "url": "https://carnegiecarnival.org/event/carnegie-carnival-parade-2027/",
+      "publisher": "carnegie-carnival"
+    },
+    "cullman-mardi-gras-parade-2027": {
+      "name": "Cullman Area Chamber of Commerce, Mardi Gras Parade & Gumbo Cook-Off (2027)",
+      "kind": "tourism",
+      "url": "https://business.cullmanchamber.org/events/details/2027-mardi-gras-parade-gumbo-cook-off-24082",
+      "publisher": "cullman-chamber"
+    },
+    "gadsden-mardi-gras-parade-2027": {
+      "name": "Greater Gadsden, Gadsden's Mardi Gras Parade (2027)",
+      "kind": "tourism",
+      "url": "https://greatergadsden.com/events/mardi-gras-parade-in-downtown-gadsden/",
+      "publisher": "greater-gadsden"
+    }
+  }
+}

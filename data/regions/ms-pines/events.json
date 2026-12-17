@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "krewe-of-st-catherine",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of St. Catherine Roll and Stroll Parade",
+      "region": "ms-pines",
+      "place": "Hattiesburg",
+      "counties": ["Forrest"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-st-catherine-2027"],
+              "checked": "2026-12-17",
+              "note": "Walking parade; block party at The Commons afterward."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hattiesburg-caerus-mardi-gras-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Hattiesburg Caerus Mardi Gras Parade",
+      "region": "ms-pines",
+      "place": "Hattiesburg",
+      "counties": ["Forrest"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["hattiesburg-caerus-mardi-gras-parade-2027"],
+              "checked": "2026-12-17",
+              "note": "Date from an event listing that repeats the 2026 edition number. Check with the organizer."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "laurel-fop-mardi-gras-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Laurel FOP Mardi Gras Parade",
+      "region": "ms-pines",
+      "place": "Laurel",
+      "counties": ["Jones"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["laurel-fop-mardi-gras-parade-2026"],
+              "checked": "2026-12-17",
+              "note": "Downtown Laurel. No 2027 date yet."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "meridian-dog-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Meridian Dog Parade",
+      "region": "ms-pines",
+      "place": "Meridian",
+      "counties": ["Lauderdale"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["meridian-dog-parade-2027"],
+              "checked": "2026-12-17",
+              "note": "Pet parade, followed by the main parade."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-midas",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Midas Parade",
+      "region": "ms-pines",
+      "place": "Meridian",
+      "counties": ["Lauderdale"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-07",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["krewe-of-midas-2026"],
+              "checked": "2026-12-17",
+              "note": "Downtown Meridian, at City Hall. The January 30, 2027 listing does not name Midas."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

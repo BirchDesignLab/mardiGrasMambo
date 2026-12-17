@@ -1,0 +1,13 @@
+{
+  "id": "al-north",
+  "slug": "north",
+  "state": "AL",
+  "name": "North Alabama",
+  "shortName": "North Alabama",
+  "title": "Every parade in North Alabama",
+  "counties": ["Cullman", "Etowah", "Madison", "Morgan"],
+  "bbox": [33.9, -87.2, 34.95, -85.8],
+  "osm": "alabama-latest.osm.pbf",
+  "places": ["Cullman", "Decatur", "Gadsden", "Huntsville"],
+  "steward": null
+}

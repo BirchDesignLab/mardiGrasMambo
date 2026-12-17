@@ -1,0 +1,13 @@
+{
+  "id": "ms-north",
+  "slug": "north",
+  "state": "MS",
+  "name": "North Mississippi",
+  "shortName": "North Mississippi",
+  "title": "Every parade in North Mississippi",
+  "counties": ["DeSoto"],
+  "bbox": [34.7, -90.2, 35.05, -89.4],
+  "osm": "mississippi-latest.osm.pbf",
+  "places": ["Olive Branch"],
+  "steward": null
+}
