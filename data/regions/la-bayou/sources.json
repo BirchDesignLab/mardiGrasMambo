@@ -36,6 +36,24 @@
       "kind": "city",
       "url": "https://www.sjbparish.gov/files/content/public/v/143/government/st-john-parish-council/council-meeting-minutes/11-10-2026.pdf",
       "publisher": "st-john-the-baptist-parish"
+    },
+    "lafourche-tourism-krewe-of-versailles-2027": {
+      "name": "Lafourche Parish Tourism, Krewe of Versailles (2027)",
+      "kind": "tourism",
+      "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-versailles",
+      "publisher": "lafourche-tourism"
+    },
+    "lafourche-tourism-krewe-of-shaka-2027": {
+      "name": "Lafourche Parish Tourism, Krewe of Shaka (2027)",
+      "kind": "tourism",
+      "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-shaka",
+      "publisher": "lafourche-tourism"
+    },
+    "lafourche-tourism-krewe-of-chronos-2027": {
+      "name": "Lafourche Parish Tourism, Krewe of Chronos (2027)",
+      "kind": "tourism",
+      "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-chronos",
+      "publisher": "lafourche-tourism"
     }
   }
 }

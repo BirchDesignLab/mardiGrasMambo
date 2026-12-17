@@ -33,7 +33,7 @@
               "time": "18:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -71,7 +71,7 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -109,7 +109,7 @@
               "time": "18:30",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -147,7 +147,7 @@
               "time": "12:30",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -185,7 +185,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -223,7 +223,7 @@
               "time": "18:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -261,7 +261,7 @@
               "time": "18:30",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -299,7 +299,7 @@
               "time": "12:30",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -337,7 +337,7 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -375,7 +375,7 @@
               "time": "18:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -413,7 +413,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -451,7 +451,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -489,7 +489,7 @@
               "time": "16:30",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -530,6 +530,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["lafourche-tourism-krewe-of-versailles-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -566,6 +577,17 @@
               "evidence": "reported",
               "sources": ["225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "12:30",
+              "evidence": "reported",
+              "sources": ["lafourche-tourism-krewe-of-shaka-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -807,6 +829,17 @@
               "evidence": "reported",
               "sources": ["225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["lafourche-tourism-krewe-of-chronos-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }

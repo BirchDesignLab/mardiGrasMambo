@@ -993,6 +993,11 @@
     },
     {
       "kind": "publisher",
+      "id": "ascension-parish-tourism",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "avoyelles-today",
       "appeared": "2026-12-14"
     },
@@ -1043,6 +1048,11 @@
     },
     {
       "kind": "publisher",
+      "id": "carnival-in-covington",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "city-of-biloxi",
       "appeared": "2026-11-23"
     },
@@ -1055,6 +1065,11 @@
       "kind": "publisher",
       "id": "city-of-diamondhead",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "publisher",
+      "id": "city-of-fairhope",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "publisher",
@@ -1183,7 +1198,32 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-antheia",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-artemis",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-athena",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-barkus",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-bilge",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-carrollton",
       "appeared": "2026-12-16"
     },
     {
@@ -1203,8 +1243,18 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-cleopatra",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-comogo",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-cork",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "publisher",
@@ -1214,6 +1264,21 @@
     {
       "kind": "publisher",
       "id": "krewe-of-dionysos",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-eve",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-excalibur",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-freret",
       "appeared": "2026-12-16"
     },
     {
@@ -1228,12 +1293,27 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-isis",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-janus",
       "appeared": "2026-12-14"
     },
     {
       "kind": "publisher",
       "id": "krewe-of-joan-of-arc",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-nandi",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-nefertiti",
       "appeared": "2026-12-16"
     },
     {
@@ -1248,8 +1328,28 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-nomtoc",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-olympia",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-orion",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-pontchartrain",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-poseidon",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "publisher",
@@ -1278,7 +1378,22 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-titans",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "lafourche-gazette",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "lafourche-tourism",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "legion-of-mars",
       "appeared": "2026-12-16"
     },
     {
@@ -1293,6 +1408,11 @@
     },
     {
       "kind": "publisher",
+      "id": "mid-city-gras",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "minden-main-street",
       "appeared": "2026-12-14"
     },
@@ -1300,6 +1420,11 @@
       "kind": "publisher",
       "id": "mobile-county",
       "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "mobile-mask",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "publisher",
@@ -3048,6 +3173,11 @@
     },
     {
       "kind": "source",
+      "id": "ascension-parish-tourism-krewe-of-ascension-mambo-mar-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "avoyelles-today-2026",
       "appeared": "2026-12-14"
     },
@@ -3069,6 +3199,11 @@
     {
       "kind": "source",
       "id": "bogalusa-daily-news-mcca-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "bogue-falaya-second-line-site-2027",
       "appeared": "2026-12-16"
     },
     {
@@ -3124,6 +3259,11 @@
     {
       "kind": "source",
       "id": "chewbacchus-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "city-of-fairhope-bid-27-004-row-utilities-tre-2027",
       "appeared": "2026-12-16"
     },
     {
@@ -3318,12 +3458,122 @@
     },
     {
       "kind": "source",
+      "id": "krewe-of-antheia-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-athena-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-barkus-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-bilge-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-bogue-fayala-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-carrollton-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-cleopatra-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-cork-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-eve-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-excalibur-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-freret-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-isis-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-nandi-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-nefertiti-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-olympia-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-pontchartrain-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-poseidon-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-titans-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "lafayette-2026",
       "appeared": "2026-12-14"
     },
     {
       "kind": "source",
       "id": "lafourche-gazette-apollo-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "lafourche-tourism-krewe-of-chronos-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "lafourche-tourism-krewe-of-shaka-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "lafourche-tourism-krewe-of-versailles-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "legion-of-mars-site-2027",
       "appeared": "2026-12-16"
     },
     {
@@ -3368,6 +3618,11 @@
     },
     {
       "kind": "source",
+      "id": "mid-city-gras-site-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "minden-main-street-2027",
       "appeared": "2026-12-14"
     },
@@ -3385,6 +3640,11 @@
       "kind": "source",
       "id": "mobile-info-2026",
       "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-mask-parade-schedule-routes-2027",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "source",
@@ -3505,6 +3765,11 @@
       "kind": "source",
       "id": "nola-safety-2026",
       "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "nomtoc-site-2027",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "source",
@@ -3633,6 +3898,11 @@
     },
     {
       "kind": "source",
+      "id": "visit-baton-rouge-krewe-of-oshun-parade-and-fe-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
       "id": "visit-jeff-davis-2026",
       "appeared": "2026-12-14"
     },
@@ -3645,6 +3915,26 @@
       "kind": "source",
       "id": "visit-lake-charles-2027",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
+      "id": "visit-lake-charles-46273-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "visit-lake-charles-46276-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "visit-lake-charles-46277-2027",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "visit-lake-charles-49073-2027",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "source",
