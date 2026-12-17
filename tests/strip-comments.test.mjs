@@ -56,8 +56,8 @@ test("an unbalanced file is refused rather than stripped wrong", () => {
 });
 
 test("every browser module keeps its templates and strings when stripped", () => {
-  // Every line the strip removes must start with // or belong to a /* */ comment: a template or
-  // string line would show up here as something else.
+  // Every line the strip removes must start with // or belong to a /* */ comment, or be blank; a kept
+  // line may lose its indent. A template or string line would show up here as something else.
   for (const name of [...BROWSER_LIBS.map((n) => `lib/${n}`), "site/app.mjs", "site/live.mjs", "site/report.mjs", "site/map.mjs"]) {
     const src = readFileSync(new URL(`../${name}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
     const out = stripCommentLines(src).split("\n");
@@ -65,8 +65,8 @@ test("every browser module keeps its templates and strings when stripped", () =>
     let inBlock = false;
     for (const line of src.split("\n")) {
       const t = line.trim();
-      if (kept.has(line)) continue;
-      const ok = inBlock || t.startsWith("//") || t.startsWith("/*");
+      if (kept.has(line) || kept.has(line.trimStart())) continue;
+      const ok = inBlock || t === "" || t.startsWith("//") || t.startsWith("/*");
       assert.ok(ok, `${name}: removed a line that is not a comment: ${line}`);
       if (t.startsWith("/*") && !t.includes("*/")) inBlock = true;
       if (inBlock && t.includes("*/")) inBlock = false;
@@ -109,4 +109,9 @@ test("stripped modules load and render the same pages", async () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("indents and blank lines go outside templates; a template keeps its own", () => {
+  const src = "function f() {\n\n  if (x) {\n    return `a\n    b`;\n  }\n}\n";
+  assert.equal(stripCommentLines(src), "function f() {\nif (x) {\nreturn `a\n    b`;\n}\n}\n");
 });
