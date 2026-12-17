@@ -33,7 +33,7 @@ const run = (args) => {
 
 // D.A.G.E.: date and lineup place only; the minutes state no start time.
 run(["--series", "dage", "--date", "2027-02-07", "--source", "sjb-council-minutes-2026-11-10",
-  "--note", "The parish permit gives the date and says the parade route begins lineup at the St. John Community Center and ends at Fairway Drive and Belle Terre Blvd. No start time is written."]);
+  "--note", "The parish permit gives the date and says the parade route begins lineup at the St. John Community Center and ends at Fairway Drive and Belle Terre Blvd. No start time is written. The minutes name no town; the Community Center is in LaPlace per a WBRZ report of Jul 31, 2020 (https://www.wbrz.com/news/covid-19-testing-available-at-st-john-parish-community-center). The parish site refused automated reads."]);
 
 // MCCA: Bogalusa Daily News, Dec 9, 2026 story on the royalty announcement.
 run(["--series", "krewe-of-mcca", "--date", "2027-02-06", "--time", "13:00", "--source", "bogalusa-daily-news-mcca-2027",
