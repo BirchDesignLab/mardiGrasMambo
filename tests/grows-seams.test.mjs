@@ -31,7 +31,7 @@ test("build flags gate pages; a feature's modules are core with its flag on, its
   assert.match(all.get("near/index.html"), /<title>Parades near this spot<\/title>/);
   assert.match(all.get("near/index.html"), /name="robots" content="noindex"/);
   assert.ok(all.has("embed/weekend.mjs"));
-  assert.ok(all.has("changes/coast/index.html") && all.has("embed/coast/weekend/index.html") && all.has("embed/index.html"));
+  assert.ok(all.has("changes/mississippi/coast/index.html") && all.has("embed/mississippi/coast/weekend/index.html") && all.has("embed/index.html"));
   assert.ok(all.get("near/index.html").includes('<script src="address.js"></script>'));
   const flagOf = { "block.mjs": "my-block", "near.mjs": "near-here", "display.mjs": "display", "weather.mjs": "weather" };
   for (const [files, on] of [[none, false], [all, true]]) {
@@ -104,7 +104,7 @@ test("every flags-off path keeps its original pack", () => {
     let expected = "core";
     if (featureOf.has(path)) expected = "feature:" + featureOf.get(path);
     if (uncached.includes(path) || ["card", "p", "og", "feed", "icons"].includes(dir)
-        || sub === "index.html" || path.startsWith("fonts/OFL-")) expected = "uncached";
+        || sub === "index.html" || (dir !== "admin" && id === "index.html") || path.startsWith("fonts/OFL-")) expected = "uncached";
     else if (dir === "admin") expected = "admin";
     else if (dir === "data" && sub === "r") expected = "region:" + id;
     else if (dir === "map" && sub === "g") expected = "map:" + id.split(".")[0];

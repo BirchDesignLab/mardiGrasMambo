@@ -9,7 +9,7 @@ const names = readFlagList(JSON.parse(readFileSync("data/flags.json", "utf8")));
 const inputs = readBuildInputs(".");
 const build = (mode) => planBuild({ ...inputs, flags: resolveFlags(names, mode), builtIso: "2026-12-16T12:00:00Z" }).files;
 const slugs = [...new Set(inputs.model.events.map((e) => e.region))]
-  .map((id) => inputs.model.regions[id].slug);
+  .map((id) => inputs.model.regions[id].path);
 
 test("the eight regions with runs this season each get a print page when broadside is on", () => {
   assert.equal(slugs.length, 8);
@@ -19,13 +19,13 @@ test("the eight regions with runs this season each get a print page when broadsi
     assert.ok(page, slug);
     assert.match(page, /Print with your browser/);
   }
-  assert.ok(files.get("print/coast/index.html").includes('id="biloxi"'));
+  assert.ok(files.get("print/mississippi/coast/index.html").includes('id="biloxi"'));
 });
 
 test("with broadside off, no print page is written", () => {
   assert.ok(![...build("none").keys()].some((p) => p.startsWith("print/")));
   const only = planBuild({ ...inputs, flags: { ...resolveFlags(names, "none"), broadside: true }, builtIso: "2026-12-16T12:00:00Z" }).files;
-  assert.ok([...only.keys()].some((p) => p === "print/coast/index.html"));
+  assert.ok([...only.keys()].some((p) => p === "print/mississippi/coast/index.html"));
 });
 
 test("print pages are not saved on the phone", () => {

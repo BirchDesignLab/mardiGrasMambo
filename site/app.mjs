@@ -3,7 +3,7 @@ import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRow
 import * as occurrences from "./lib/occurrences.mjs";
 import { blockHash, changesAddress, displayHash, embedAddress, routeDecision, printAddress, webcalUrl, parseHash, dayHash, resolveHash, pageUrl, spotUrl, signHash, regionHash, takeover } from "./lib/links.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
-import { regionById, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
+import { regionById, regionPath, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
 import { featurePacks, installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, savedList, saveFailLine } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
@@ -75,6 +75,7 @@ async function load() {
   state.flags = effectiveFlags(state.build.flags ?? {}, readDeviceFlags(storage, state.config.storagePrefix));
   state.on = makeOn(state.flags);
   state.regions = list.regions;
+  state.states = list.states ?? [];
   state.index = list.index;
   state.former = list.former ?? {};
   state.today = todayIn(state.config.timeZone);
@@ -125,7 +126,7 @@ function suggestPlace() {
 
 // The picker: every place, what this phone holds for it, and one tap to save it for no signal.
 function regionsHtml() {
-  return regionsView({ regions: pickable(state.regions), current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], progress: offline.progress ?? null, suggest, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, index: state.index, built: state.build.built, timeZone: state.config.timeZone });
+  return regionsView({ regions: pickable(state.regions), states: state.states, state: parseHash(location.hash).state ?? null, current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], progress: offline.progress ?? null, suggest, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, index: state.index, built: state.build.built, timeZone: state.config.timeZone });
 }
 
 // The picker follows what is saved, but never under a finger: a redraw between a press and its release
@@ -320,13 +321,14 @@ function dayPairBlock(day, ids) {
 const builtPage = (name) => state.on(name) && state.build.flags[name];
 
 function featureLinks() {
-  const slug = regionById(state.regions, state.region)?.slug;
+  const here = regionById(state.regions, state.region);
+  const path = here && regionPath(here);
   return {
     block: state.on("my-block") && blockHash(),
-    display: slug && state.on("display") && displayHash(slug),
-    print: slug && builtPage("broadside") && printAddress(state.config, slug),
-    changes: slug && builtPage("changes") && changesAddress(state.config, slug),
-    embed: slug && builtPage("embed") && embedAddress(state.config, slug),
+    display: path && state.on("display") && displayHash(path),
+    print: path && builtPage("broadside") && printAddress(state.config, path),
+    changes: path && builtPage("changes") && changesAddress(state.config, path),
+    embed: path && builtPage("embed") && embedAddress(state.config, path),
     near: state.on("near-here") && "#/near",
   };
 }
@@ -425,7 +427,7 @@ function render() {
     const sum = (k) => byRegion.reduce((n, r) => n + r[k], 0);
     const all = byRegion ? { total: sum("total"), confirmed: sum("confirmed"), expected: sum("expected") } : counts;
     const subscribe = state.on("subscribe") && state.region ? webcalUrl(state.config, state.region) : null;
-    html = aboutView({ links: featureLinks(), config: state.config, build: state.build, counts: all, about: state.config.about ?? null, regionCounts: byRegion, subscribe, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions), offlineUi: state.on("offline-ui"), privacy: privacyLine({ botCheck: Boolean(state.config.turnstileSiteKey) }) });
+    html = aboutView({ links: featureLinks(), config: state.config, build: state.build, counts: all, about: state.config.about ?? null, regionCounts: byRegion, subscribe, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions), states: state.states, offlineUi: state.on("offline-ui"), privacy: privacyLine({ botCheck: Boolean(state.config.turnstileSiteKey) }) });
   } else if (route.view === "saved") {
     html = savedHtml();
   } else if (route.view === "first-time") {
@@ -1013,7 +1015,7 @@ document.addEventListener("click", (e) => {
   }
   if (el && el.dataset.action === "suggest-region") { suggestPlace(); return; }
   if (el && el.dataset.action === "suggest-no") { suggest = null; redrawRegions(); return; }
-  if (el && el.dataset.action === "suggest-yes") { pickedSlug = el.dataset.slug; suggest = null; location.hash = regionHash(el.dataset.slug); return; }
+  if (el && el.dataset.action === "suggest-yes") { pickedSlug = el.dataset.path; suggest = null; location.hash = regionHash(el.dataset.path); return; }
   if (el && el.dataset.action === "map-me") { if (!parked.handle?.centerMe()) say("Your position is not known yet."); return; }
   if (el && el.dataset.action === "map-car") { if (!parked.handle?.centerCar()) say("No car is saved yet."); return; }
   if (el && el.dataset.action === "park-undo") { save(PARKED_KEY, parked.undo?.prev ?? null); parked.undo = null; say("Car pin put back."); redrawParked(); return; }

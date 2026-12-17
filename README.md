@@ -15,9 +15,9 @@ Live at **[mardigrasmambo.app](https://mardigrasmambo.app/)**. <!-- facts:promis
   <img src=".github/readme/parade-dark.png" width="24%" alt="A parade page in dark mode, showing the date, the published time and its Confirmed label">
 </p>
 
-| <!-- facts:parades -->more than 330<!-- /facts --> | <!-- facts:places -->more than 120<!-- /facts --> | 8 regions | <!-- facts:routes -->more than 80<!-- /facts --> | <!-- facts:core -->about 145 KB<!-- /facts --> | 0 |
+| <!-- facts:parades -->more than 330<!-- /facts --> | <!-- facts:places -->more than 120<!-- /facts --> | <!-- facts:regions -->8 regions<!-- /facts --> | <!-- facts:routes -->more than 80<!-- /facts --> | <!-- facts:core -->about 145 KB<!-- /facts --> | 0 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| parades | towns | in 3 states | routes drawn from words | to work with no signal | runtime dependencies |
+| parades | towns | <!-- facts:states -->in 3 states<!-- /facts --> | routes drawn from words | to work with no signal | runtime dependencies |
 
 **Try it in a minute.** Open the page, pick a region, open a parade. Now turn on Airplane Mode and close the browser. Open it again: the list, the parade, its day and its map are all still there.
 
@@ -177,7 +177,7 @@ Want to fix it yourself? [CONTRIBUTING.md](CONTRIBUTING.md) walks through changi
 
 Live since Thu, Dec 10, 2026, ahead of the first parade of the 2027 season (expected Sat, Jan 2, 2027). How many dates are Confirmed changes every week: see About on the page, or run `npm run season`.
 
-- **Places.** Eight regions, picked on the first screen: the Mississippi Gulf Coast; Mobile and Baldwin County; and in Louisiana, the New Orleans area, the Bayou and River Parishes, Baton Rouge and the Florida Parishes, Acadiana, Southwest Louisiana, and North and Central Louisiana. Each region downloads only when it is picked.
+- **Places.** Regions grouped by state on the first screen, each with its own address (`/mississippi/coast/`) and each state with a page of its own (`/louisiana/`). Louisiana: the New Orleans area, the Bayou and River Parishes, Baton Rouge and the Florida Parishes, Acadiana, Southwest Louisiana, and North and Central Louisiana. Mississippi: the Gulf Coast. Alabama: Mobile and Baldwin County. Each region downloads only when it is picked.
 - **Dates.** Rechecked as each season's pages go up. Many stay Expected until the organizer or city publishes. New Orleans dates are as reported by the tourism lists until the City Council's motion in January.
 - **Routes.** <!-- facts:routes -->more than 80<!-- /facts --> are drawn; the rest show their route in words where a source gives one. A drawn route stays marked unreviewed until someone who knows it has checked it.
 - **Live reports.** Sightings and parking reports run at api.mardigrasmambo.app. With no answer the page says so; one report shows as one report, never as a clock time.

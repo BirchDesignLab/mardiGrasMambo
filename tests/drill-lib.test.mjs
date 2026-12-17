@@ -93,13 +93,13 @@ test("drillPick: the first region with a series that needs a map, and that serie
     "coast-bil": ["region:ms-coast", "map:bil-main", "mapcode"], "coast-gp": ["region:ms-coast", "map:gp-main", "mapcode"],
     "mob-one": ["region:al-mobile", "map:mob-main", "mapcode"],
   } };
-  assert.deepEqual(drillPick(build, regions), { region: "ms-coast", slug: "coast", series: "coast-bil", packs: ["region:ms-coast", "map:bil-main", "mapcode"], map: "map:bil-main" });
+  assert.deepEqual(drillPick(build, regions), { region: "ms-coast", slug: "coast", path: "coast", series: "coast-bil", packs: ["region:ms-coast", "map:bil-main", "mapcode"], map: "map:bil-main" });
 });
 
 test("drillPick with no map anywhere takes the first series, and with no needs says so", () => {
   const build = { needs: { "nola-words": ["region:la-nola"], "coast-plain": ["region:ms-coast"] } };
-  assert.deepEqual(drillPick(build, regions), { region: "la-nola", slug: "nola", series: "nola-words", packs: ["region:la-nola"], map: null });
-  assert.deepEqual(drillPick({}, regions), { region: "la-nola", slug: "nola", series: "nola-words", packs: null, map: null });
+  assert.deepEqual(drillPick(build, regions), { region: "la-nola", slug: "nola", path: "nola", series: "nola-words", packs: ["region:la-nola"], map: null });
+  assert.deepEqual(drillPick({}, regions), { region: "la-nola", slug: "nola", path: "nola", series: "nola-words", packs: null, map: null });
 });
 
 test("readyLine: the ready strip's words, with the list's day where the parades are", () => {

@@ -72,12 +72,6 @@
 
 /p/*
   Cache-Control: public, max-age=300
-/coast/*
-  Cache-Control: public, max-age=300
-/nola/*
-  Cache-Control: public, max-age=300
-/mobile/*
-  Cache-Control: public, max-age=300
 /og/*
   Cache-Control: public, max-age=3600
 /feed/*

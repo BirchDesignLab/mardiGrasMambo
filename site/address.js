@@ -5,9 +5,11 @@
   let target = hash;
   if (pathname !== "/" && !hash.startsWith("#/")) {
     const page = /^\/p\/([a-z0-9-]+)\/?$/.exec(pathname);
-    const region = /^\/([a-z][a-z0-9-]*)\/?$/.exec(pathname);
-    target = region ? "#/r/" + region[1] : "#/";
-    if (region?.[1] === "near") target = "#/near/" + hash.slice(1);
+    // One segment is a state (/mississippi/), two a region (/mississippi/coast/).
+    const state = /^\/([a-z][a-z0-9-]*)\/?$/.exec(pathname);
+    const region = /^\/([a-z][a-z0-9-]*\/[a-z][a-z0-9-]*)\/?$/.exec(pathname);
+    target = region && !page ? "#/r/" + region[1] : state ? "#/s/" + state[1] : "#/";
+    if (state?.[1] === "near") target = "#/near/" + hash.slice(1);
     if (page) {
       target = "#/p/" + page[1];
       const spot = /^#at=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(hash);

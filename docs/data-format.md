@@ -4,7 +4,7 @@ Every fact the page shows lives in JSON files in `data/`. People edit most of th
 
 | File | Edited by | Holds |
 |---|---|---|
-| `data/edition.json` | Hand | The page's name, tagline, time zone, service addresses, the calendars and kinds it knows, and the order of its regions. |
+| `data/edition.json` | Hand | The page's name, tagline, time zone, service addresses, the calendars and kinds it knows, and its states with the order of the regions in each. |
 | `data/regions/<region>/region.json` | Hand | One region: its name, address, counties, map box and towns. |
 | `data/regions/<region>/events.json` | Hand, or the schedule scripts | The region's parades (series), each with its usual slot and, per season, its runs. |
 | `data/regions/<region>/notices.json` | Hand | Published closures, bus changes, tow rules, posted rules and help points. |
@@ -104,7 +104,7 @@ Every file the table marks as hand-edited or script-written, from `data/edition.
 {
   "name": "Mardi Gras Mambo",
   "shortName": "Mambo",
-  "tagline": "Mardi Gras parades across Louisiana, on the Mississippi Gulf Coast and in Mobile, on one phone page. Works with no signal.",
+  "tagline": "Mardi Gras parades in Louisiana, Mississippi and Alabama, on one phone page. Works with no signal.",
   "origin": "https://mardigrasmambo.app",
   "live": "https://api.mardigrasmambo.app",
   "corrections": null,
@@ -113,7 +113,12 @@ Every file the table marks as hand-edited or script-written, from `data/edition.
   "storagePrefix": "mambo-",
   "calendars": ["carnival", "civil"],
   "kinds": ["parade"],
-  "regions": ["ms-coast", "la-nola", "al-mobile", "la-bayou", "la-capital", "la-acadiana", "la-southwest", "la-north"]
+  "states": [
+    { "id": "la", "slug": "louisiana", "name": "Louisiana", "regions": ["la-nola", "la-bayou", "la-capital", "la-acadiana", "la-southwest", "la-north"] },
+    { "id": "ms", "slug": "mississippi", "name": "Mississippi", "regions": ["ms-coast"] },
+    { "id": "al", "slug": "alabama", "name": "Alabama", "regions": ["al-mobile"] }
+  ],
+  "oldPaths": { "coast": "ms-coast", "nola": "la-nola", "mobile": "al-mobile" }
 }
 ```
 
@@ -129,7 +134,8 @@ Every file the table marks as hand-edited or script-written, from `data/edition.
 | `timeZone` | An IANA zone name. Calendar files need its rules in `lib/ics.mjs`; the sun side assumes US Central time (see [how-it-works.md](how-it-works.md#use-it-for-another-region)). |
 | `storagePrefix` | What the page's saved settings are named after: lowercase letters, digits and dashes, ending in a dash. |
 | `calendars`, `kinds` | The calendars (`carnival`, `civil`) and the kinds of event this edition knows. A series whose `calendar` or `kind` is not listed is refused. Only `parade` is built so far. |
-| `regions` | The region folders under `data/regions/`, each once, in the order the page lists them. |
+| `states` | The states, in the order the page lists them. Each is `{ id, slug, name, regions }`: `id` two lowercase letters (`ms`), `slug` its address (`/mississippi/`, `#/s/mississippi`), `regions` its region folders in page order. Every region folder is in exactly one state. Slugs are unique, never a path the site uses for itself (`p`, `near`, `print`, `changes`, `embed`, `card`, `feed`, `map`, `data`, `admin`, `og`, `lib`, `vendor`, `fonts`, `icons`) and never also a region slug. A new state is a new entry here plus its folders; no code changes. |
+| `oldPaths` | Optional. A region's old one-segment address (`coast`) and the region it now points to. The build writes one redirect each (`/coast/` to `/mississippi/coast/`). |
 
 Flags are not here: `data/flags.json` holds each switch with one sentence on what it does. A flag is off on the live page and on in previews; a feature ships by deleting its flag.
 
@@ -141,6 +147,7 @@ Flags are not here: `data/flags.json` holds each switch with one sentence on wha
 {
   "id": "ms-coast",
   "slug": "coast",
+  "state": "MS",
   "name": "Mississippi Gulf Coast",
   "shortName": "the Coast",
   "title": "Every parade on the Coast",
@@ -157,7 +164,8 @@ Flags are not here: `data/flags.json` holds each switch with one sentence on wha
 | `id` | Required. Equals the folder name. Parades and notices point to it through the folder they sit in. |
 | `name` | Required. Shown in the region picker. |
 | `counties` | A non-empty list of names (parishes in Louisiana). A parade's counties must all be in its region's list. |
-| `slug` | Optional. The region's short address: `/<slug>` and `#/r/<slug>`. Lowercase letters, digits and dashes; unique. |
+| `slug` | Optional. The region's part of its address, under its state's slug: `/mississippi/coast/` and `#/r/mississippi/coast`. Lowercase letters, digits and dashes; unique within its state; never a path the site uses for itself. |
+| `state` | The postal code of the state that lists the region in `data/edition.json` (`MS`). An id with a state prefix (`ms-`) must match it. Event data on parade pages names it as the address region. |
 | `shortName`, `title` | Optional. The name in sentences, and the heading of the region's list. |
 | `bbox` | Optional. `[south, west, north, east]`: the box street data is cut from, and how scripts tell which region a route is in. |
 | `osm` | Optional. The Geofabrik state file that holds the region, saved under `.cache/osm/` (see `scripts/build-street-extract.mjs`). |

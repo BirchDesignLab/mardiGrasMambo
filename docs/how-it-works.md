@@ -66,7 +66,7 @@ flowchart LR
 
 ## The page
 
-There is no framework. `site/index.html` is a shell. `site/app.mjs` reads the address after `#` (`#/p/<parade id>`, `#/day/<date>`, `#/about` and a few more), asks the view model for what the screen shows, and puts the HTML in place.
+There is no framework. `site/index.html` is a shell. `site/app.mjs` reads the address after `#` (`#/p/<parade id>`, `#/day/<date>`, `#/r/<state>/<region>`, `#/s/<state>`, `#/about` and a few more), asks the view model for what the screen shows, and puts the HTML in place.
 
 The logic lives in `lib/`, split so it can be tested without a browser:
 
@@ -184,12 +184,12 @@ The page code names no place. To run it for another carnival region:
 
 | Change | Where |
 |---|---|
-| The region, its counties, towns, address (`slug`), box and state file | `data/regions/<region>/region.json`, and the region's id in `regions` in `data/edition.json` (see [data-format.md](data-format.md)) |
+| The region, its state, counties, towns, address (`slug`), box and state file | `data/regions/<region>/region.json`, and the region's id under its state in `states` in `data/edition.json`; a new state is a new entry there (see [data-format.md](data-format.md)) |
 | Its parades, notices and sources | `events.json`, `notices.json` and `sources.json` in the same folder |
 | The routes in words | `data/route-defs.json` |
 | The name, short name, tagline and time zone | `data/edition.json` |
 | The state street file's download address | The top of `scripts/build-street-extract.mjs`; the file name is the region's `osm` |
-| The area to cut streets from, as `[south, west, north, east]` | The region's `bbox`. Scripts tell a route's region by which box holds it (`lib/region-files.mjs`) |
+| The area to cut streets from, as `[south, west, north, east]` | The region's `bbox`. Scripts give a route the region of the parade that uses it, and fall back to the box that holds it only for a route no parade uses (`lib/region-files.mjs`). The picker's Suggest my place uses the box until the region has a drawn route |
 | The street extract, one per region (`.cache/osm/streets-<region>.json`) | `scripts/build-street-extract.mjs` writes it; tracing and `find-streets --region` read it |
 | Calendar time zone rules, if not US Central | `ZONES` in `lib/ics.mjs` (the build fails with a clear message if the zone is missing) |
 | Sun position time zone, if not US Central | `centralMoment` in `lib/sun.mjs`, which assumes US Central time today |
@@ -202,7 +202,7 @@ Boxed-in streets and places to sit need no change: they read the area around the
 | Path | What |
 |---|---|
 | `data/regions/<region>/` | One folder per region: the region, its parades with their runs, its notices and its sources. |
-| `data/edition.json` | Name, short name, tagline, time zone, the page's address, the report form's settings, the calendars and kinds it knows, and the order of its regions. |
+| `data/edition.json` | Name, short name, tagline, time zone, the page's address, the report form's settings, the calendars and kinds it knows, and its states with the order of the regions in each. |
 | `data/publishers.json`, `data/organisers.json`, `data/ids.json` | Who publishes the sources, who runs the parades, and the ledger of ids that never change. |
 | `data/route-defs.json` | Each route written as a start corner and "along this street to that one". |
 | `data/routes/` | The traced lines, with boxed-in streets and places to sit. Generated; do not edit by hand. |

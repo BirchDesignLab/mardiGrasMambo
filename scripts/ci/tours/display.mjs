@@ -1,6 +1,6 @@
 // Feature tour: display mode (flag "display"), on a faked parade day with the real backend code
 // (scripts/serve-fake-backend.mjs) standing in for the live service. Page on 4216, backend on 8816.
-// A TV-sized window opens #/display/coast: the ticket, a crowd reading with its count and age, then
+// A TV-sized window opens #/display/mississippi/coast: the ticket, a crowd reading with its count and age, then
 // the backend stops and the screen says "No signal since". Also checked: nothing saved (home
 // unchanged), only the page's own host and the backend are asked, one live read away from roll time.
 import { spawn } from "node:child_process";
@@ -17,7 +17,7 @@ const dist = resolve(root, "dist");
 const PAGE_PORT = 4216;
 const BACK_PORT = 8816;
 const PARADE = "gcca";
-const SLUG = "coast";
+const SLUG = "mississippi/coast";
 const SEASON = "2027";
 const MIN = 60000;
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json; charset=utf-8", ".svg": "image/svg+xml" };

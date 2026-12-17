@@ -1,4 +1,4 @@
-// Broadside tour: the printed season sheets at /print/<slug>/ under print media. Port 4212.
+// Broadside tour: the printed season sheets at /print/<state>/<region>/ under print media. Port 4212.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { launch } from "../chrome.mjs";
@@ -33,7 +33,7 @@ export async function run(build) {
     await tab.send("Emulation.setEmulatedMedia", { media: "print" });
     await tab.send("Emulation.setDeviceMetricsOverride", { width: 816, height: 1056, deviceScaleFactor: 1, mobile: false });
     const open = async (hash) => {
-      await tab.send("Page.navigate", { url: `http://localhost:${PORT}/print/coast/${hash}` });
+      await tab.send("Page.navigate", { url: `http://localhost:${PORT}/print/mississippi/coast/${hash}` });
       if (!await tab.waitFor(`document.readyState === 'complete' && document.querySelectorAll('.sign-sheet').length > 0`)) throw new Error(`print page did not load at ${hash}`);
     };
     await open("");
@@ -41,7 +41,7 @@ export async function run(build) {
     if (keys.length < 2) throw new Error(`expected several Coast towns, found ${keys.length}`);
     // No script runs on the page, so a markup-only check of the QR: the same drawing the build makes for the region address.
     const html = await tab.eval(`document.documentElement.outerHTML`);
-    const code = qrSvg(regionUrl(edition, "coast"), { size: 150, label: `Code that opens ${edition.name}` });
+    const code = qrSvg(regionUrl(edition, "mississippi/coast"), { size: 150, label: `Code that opens ${edition.name}` });
     const path = code.match(/<path[^>]*d="([^"]{60})/)?.[1];
     if (!path || !html.includes(path)) throw new Error("the sheet's QR is not the one for the region's address");
     for (const key of keys) {

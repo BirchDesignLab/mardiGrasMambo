@@ -5,7 +5,7 @@ import { BROWSER_LIBS, contentSecurityPolicy, planBuild } from "../lib/build-sit
 import { flat } from "../lib/data-files.mjs";
 import { seasonRows } from "../lib/season.mjs";
 import { isRolling } from "../lib/occurrences.mjs";
-import { isPageShell, staticLinks, zoneOffset } from "../lib/pages.mjs";
+import { isPageShell, pageFiles, staticLinks, zoneOffset } from "../lib/pages.mjs";
 import { pageTitle } from "../lib/views.mjs";
 import { edition, model, region, run, series } from "./fixtures/build.mjs";
 
@@ -39,9 +39,9 @@ function build({ flags = { events: false }, previewFiles = { "og/site.png": new 
       "index.html": read("site/index.html"), "app.css": "body{}", "app.mjs": "export {};", "theme.js": "", "icon.svg": "<svg/>",
       "sw.js": "const V = /*VERSION*/; const P = /*PREFIX*/;", "manifest.webmanifest": "{}",
     },
-    libFiles, model: flat(m), routeFeatures: {}, edition: ed, builtIso: "2026-12-14T12:00:00.000Z", flags, previewFiles,
+    libFiles, model: flat(m), routeFeatures: {}, edition: m.edition, builtIso: "2026-12-14T12:00:00.000Z", flags, previewFiles,
   };
-  return { ...planBuild(inputs), edition: ed };
+  return { ...planBuild(inputs), edition: m.edition };
 }
 
 const meta = (html, key) => new RegExp(`<meta (?:name|property)="${key}" content="([^"]*)">`).exec(html)?.[1];
@@ -52,7 +52,9 @@ test("one page per series and per region; a flagged kind only with its flag on",
   const off = build().files;
   for (const id of ["conf", "confnotime", "rep", "exp", "canc", "moved", "post", "nh", "ret", "two"]) assert.ok(off.has(`p/${id}/index.html`), id);
   assert.ok(!off.has("p/talk/index.html"));
-  assert.ok(off.has("coast/index.html"));
+  assert.ok(off.has("mississippi/coast/index.html"));
+  assert.ok(off.has("mississippi/index.html"), "the state's page");
+  assert.match(off.get("mississippi/index.html"), /<a class="region-pick" href="\/mississippi\/coast\/"><strong>Gulf Coast<\/strong> <span class="sub">\d+ parades<\/span><\/a>/);
   assert.ok(build({ flags: { events: true } }).files.has("p/talk/index.html"));
 });
 
@@ -81,13 +83,13 @@ test("the picture is the parade's, else the region's, else the site's", () => {
   const files = build({ previewFiles: { "og/p/conf.png": png, "og/r/ms-coast.png": png, "og/site.png": png } }).files;
   assert.equal(meta(files.get("p/conf/index.html"), "og:image"), `${ORIGIN}/og/p/conf.png`);
   assert.equal(meta(files.get("p/rep/index.html"), "og:image"), `${ORIGIN}/og/r/ms-coast.png`);
-  assert.equal(meta(files.get("coast/index.html"), "og:image"), `${ORIGIN}/og/r/ms-coast.png`);
+  assert.equal(meta(files.get("mississippi/coast/index.html"), "og:image"), `${ORIGIN}/og/r/ms-coast.png`);
   assert.equal(meta(build().files.get("p/rep/index.html"), "og:image"), `${ORIGIN}/og/site.png`);
 });
 
 test("a missing preview leaves out the image tags and event image, even on a partial build", () => {
   const files = build({ previewFiles: { "og/p/rep.png": new Uint8Array([1]) } }).files;
-  for (const path of ["index.html", "coast/index.html", "p/conf/index.html"]) {
+  for (const path of ["index.html", "mississippi/coast/index.html", "p/conf/index.html"]) {
     assert.doesNotMatch(files.get(path), /og:image|summary_large_image/, path);
     assert.ok(meta(files.get(path), "og:url"));
   }
@@ -179,13 +181,13 @@ test("only parade and region pages have static addresses, app actions keep their
     const link = `<a href="#/p/a-1/${action}">open</a>`;
     assert.equal(staticLinks(link), link);
   }
-  assert.equal(staticLinks('<a href="#/p/a-1">x</a><a href="#/r/coast">y</a><a href="#/p/a-1/card">c</a><a href="#/about">z</a>'),
-    '<a href="/p/a-1/">x</a><a href="/coast/">y</a><a href="#/p/a-1/card">c</a><a href="#/about">z</a>');
+  assert.equal(staticLinks('<a href="#/p/a-1">x</a><a href="#/r/mississippi/coast">y</a><a href="#/s/mississippi">s</a><a href="#/p/a-1/card">c</a><a href="#/about">z</a>'),
+    '<a href="/p/a-1/">x</a><a href="/mississippi/coast/">y</a><a href="/mississippi/">s</a><a href="#/p/a-1/card">c</a><a href="#/about">z</a>');
 });
 
 test("a region page: title, description from the season's rolling parades, canonical, and the date groups", () => {
   const { files, edition: config } = build();
-  const html = files.get("coast/index.html");
+  const html = files.get("mississippi/coast/index.html");
   const [region] = JSON.parse(files.get("data/regions.json")).regions;
   assert.equal(/<title>([^<]+)<\/title>/.exec(html)[1], pageTitle({ view: "list" }, null, config, region));
   const rows = seasonRows({ events: events().filter((e) => e.kind === "parade") }, "2027").filter(isRolling);
@@ -193,8 +195,8 @@ test("a region page: title, description from the season's rolling parades, canon
   const text = meta(html, "description");
   assert.match(text, new RegExp(`^${rows.length} parades, \\w{3}, \\w{3} \\d+ to \\w{3}, \\w{3} \\d+\\. Every date says Confirmed or Expected, with its source\\.$`));
   assert.ok(rows.length > 1 && dates[0] === "2027-01-23");
-  assert.match(html, /<link rel="canonical" href="https:\/\/example\.test\/coast\/">/);
-  assert.equal(meta(html, "og:url"), `${ORIGIN}/coast/`);
+  assert.match(html, /<link rel="canonical" href="https:\/\/example\.test\/mississippi\/coast\/">/);
+  assert.equal(meta(html, "og:url"), `${ORIGIN}/mississippi/coast/`);
   assert.equal(meta(html, "og:title"), "Every parade on the Coast, 2027");
   assert.equal(meta(html, "og:image"), `${ORIGIN}/og/site.png`);
   assert.ok(!html.includes("http-equiv"));
@@ -209,7 +211,7 @@ test("the shell is the root page's: the import map and its one CSP hash are unch
   const { files, edition: ed } = build();
   const root = files.get("index.html");
   const importMap = /<script type="importmap">[\s\S]*?<\/script>/.exec(root)[0];
-  for (const path of ["p/conf/index.html", "p/ret/index.html", "coast/index.html"]) {
+  for (const path of ["p/conf/index.html", "p/ret/index.html", "mississippi/coast/index.html"]) {
     assert.ok(files.get(path).includes(importMap), path);
   }
   const csp = contentSecurityPolicy({ html: root, config: ed });
@@ -217,7 +219,7 @@ test("the shell is the root page's: the import map and its one CSP hash are unch
   const strip = (h) => h.replace(/<title>[^<]*<\/title>\n?/, "").replace(/<meta name="description"[^>]*>\n?/, "")
     .replace(/<link rel="canonical"[^>]*>\n?|<meta (?:property|name)="(?:og|twitter):[^>]*>\n?|<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/g, "")
     .replace(/(<main id="app"[^>]*>)[\s\S]*?(<\/main>)/, "$1$2");
-  for (const path of ["p/conf/index.html", "p/ret/index.html", "coast/index.html"]) assert.equal(strip(files.get(path)), strip(root), path);
+  for (const path of ["p/conf/index.html", "p/ret/index.html", "mississippi/coast/index.html"]) assert.equal(strip(files.get(path)), strip(root), path);
 });
 
 test("the root page head holds the canonical address and the site's picture", () => {
@@ -244,10 +246,10 @@ test("sitemap: well-formed, one absolute https address per page, nothing else", 
   assert.match(xml, /<\/urlset>\n$/);
   const found = locs(xml);
   assert.deepEqual([...found].sort(), [
-    `${ORIGIN}/`, `${ORIGIN}/coast/`,
+    `${ORIGIN}/`, `${ORIGIN}/mississippi/`, `${ORIGIN}/mississippi/coast/`,
     ...["conf", "confnotime", "rep", "exp", "canc", "moved", "post", "nh", "ret", "two"].map((id) => `${ORIGIN}/p/${id}/`),
   ].sort());
-  assert.equal((xml.match(/<url>/g) ?? []).length, 12);
+  assert.equal((xml.match(/<url>/g) ?? []).length, 13);
   assert.ok(found.every((u) => u.startsWith("https://")));
   assert.ok(!/changefreq|priority/.test(xml));
 });
@@ -274,4 +276,9 @@ test("robots: the text is exact, and with no origin there is no sitemap line and
   const none = build({ origin: null }).files;
   assert.equal(none.get("robots.txt"), "User-agent: *\nAllow: /\n");
   assert.ok(!none.has("sitemap.xml"));
+});
+
+test("old one-segment region addresses redirect to the nested ones; nothing else is kept", () => {
+  const files = pageFiles({ data: { ...flat(model({ regions: [region({ id: "ms-coast", slug: "coast" })], events: [series({ region: "ms-coast" })], edition: edition({ oldPaths: { coast: "ms-coast", gone: "nowhere" } }) })) }, config: { origin: ORIGIN }, built: "2026-12-14T12:00:00.000Z" });
+  assert.equal(files._redirects, "/coast/ /mississippi/coast/ 301\n/coast /mississippi/coast/ 301\n");
 });

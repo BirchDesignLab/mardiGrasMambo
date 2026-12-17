@@ -1,9 +1,24 @@
 {
   "season": "2027",
+  "states": [
+    {
+      "id": "ms",
+      "slug": "mississippi",
+      "name": "Mississippi",
+      "regions": [
+        "fx"
+      ],
+      "count": 10,
+      "first": "2026-12-05",
+      "last": "2027-02-13"
+    }
+  ],
   "regions": [
     {
       "id": "fx",
       "slug": "fx",
+      "state": "MS",
+      "path": "mississippi/fx",
       "name": "Fixture Coast",
       "shortName": "the Fixture Coast",
       "title": "Every parade on the Fixture Coast",

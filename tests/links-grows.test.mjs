@@ -12,7 +12,8 @@ test("feature routes and malformed display slugs", () => {
   assert.deepEqual(links.parseHash("#/block"), { view: "block" });
   assert.deepEqual(links.parseHash("#/near"), { view: "near-make" });
   assert.deepEqual(links.parseHash("#/display/test-place"), { view: "display", region: "test-place" });
-  for (const slug of ["", "../", "Bad", "a/b"]) assert.deepEqual(links.parseHash("#/display/" + slug), { view: "list" });
+  assert.deepEqual(links.parseHash("#/display/state/place"), { view: "display", region: "state/place" });
+  for (const slug of ["", "../", "Bad", "a/b/c", "a/"]) assert.deepEqual(links.parseHash("#/display/" + slug), { view: "list" });
   assert.equal(links.blockHash(), "#/block");
   assert.equal(links.displayHash("town"), "#/display/town");
 });

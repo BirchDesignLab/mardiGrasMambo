@@ -4,7 +4,7 @@ const SERIES_KEYS = ["id", "was", "kind", "shape", "calendar", "name", "region",
 const RUN_KEYS = ["date", "time", "evidence", "state", "movedFrom", "sources", "checked", "note", "slotException"];
 const NOTICE_KEYS = ["id", "kind", "region", "season", "events", "places", "time", "draw", "text", "sources", "checked"];
 const SOURCE_KEYS = ["name", "kind", "url", "publisher"];
-const REGION_KEYS = ["id", "slug", "name", "shortName", "title", "counties", "bbox", "osm", "places", "steward"];
+const REGION_KEYS = ["id", "slug", "state", "name", "shortName", "title", "counties", "bbox", "osm", "places", "steward"];
 
 function ordered(keys, value) {
   const out = {};
@@ -38,6 +38,8 @@ export const region = (over = {}) => ordered(REGION_KEYS, {
   id: "r", slug: "r", name: "Region", shortName: "the Region", title: "Every parade in Region", counties: ["A", "B"],
   bbox: [30.1, -89.75, 30.75, -88.35], osm: "mississippi-latest.osm.pbf", places: undefined, steward: null, ...over,
 });
+
+const STATE_NAMES = { la: ["louisiana", "Louisiana"], ms: ["mississippi", "Mississippi"], al: ["alabama", "Alabama"] };
 
 export const edition = (over = {}) => ({
   name: "Mardi Gras Mambo", shortName: "Mambo", tagline: "Every parade on one page.", origin: "https://example.test",
@@ -86,9 +88,24 @@ export function model({
   organisers = { "krewe-one": { name: "Krewe One" } }, regions = [region()], edition: ed = edition(), ids, submitted = null,
 } = {}) {
   const out = { edition: structuredClone(ed), regions: {}, publishers: structuredClone(publishers), organisers: structuredClone(organisers), ids: null, texts: {} };
-  if (!Object.hasOwn(out.edition, "regions")) out.edition.regions = regions.map((r) => r.id);
+  // States, unless the edition gives them: each region in the state its id starts with (la-, ms-, al-), else
+  // Mississippi, in the edition's `regions` order when it gives one (that key is then dropped), else as given.
+  const codeOf = (r) => r.state ?? (/^([a-z]{2})-/.exec(r.id)?.[1] ?? "ms").toUpperCase();
+  if (!Object.hasOwn(out.edition, "states")) {
+    const order = out.edition.regions ?? regions.map((r) => r.id);
+    delete out.edition.regions;
+    const states = [];
+    for (const id of order) {
+      const r = regions.find((x) => x.id === id);
+      const code = (r ? codeOf(r) : "MS").toLowerCase();
+      let s = states.find((x) => x.id === code);
+      if (!s) states.push((s = { id: code, slug: STATE_NAMES[code]?.[0] ?? code, name: STATE_NAMES[code]?.[1] ?? code, regions: [] }));
+      s.regions.push(id);
+    }
+    out.edition.states = states;
+  }
   const list = [...regions].sort((a, b) => (a.id < b.id ? -1 : 1));
-  for (const r of list) out.regions[r.id] = { region: structuredClone(r), events: [], notices: [], sources: {}, submitted: null };
+  for (const r of list) out.regions[r.id] = { region: ordered(REGION_KEYS, { ...structuredClone(r), state: codeOf(r) }), events: [], notices: [], sources: {}, submitted: null };
   const home = (id) => {
     if (!out.regions[id]) throw new Error(`the builder has no region ${id}`);
     return out.regions[id];

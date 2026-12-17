@@ -163,7 +163,7 @@ test("the page: paper-proof wording on every sheet", () => {
 
 test("the page links the shared stylesheet, has no script and no new markup beyond the page's own parts", () => {
   const html = page();
-  assert.match(html, /<link rel="stylesheet" href="\.\.\/\.\.\/app\.css">/);
+  assert.match(html, /<link rel="stylesheet" href="\.\.\/\.\.\/\.\.\/app\.css">/);
   assert.doesNotMatch(html, /<script|\son[a-z]+=/i);
   assert.doesNotMatch(html, new RegExp(String.fromCharCode(0x2014)));
 });
@@ -171,9 +171,9 @@ test("the page links the shared stylesheet, has no script and no new markup beyo
 test("the page's QR carries the region's short address", async () => {
   const { qrSvg } = await import("../lib/qr.mjs");
   const html = page();
-  const svg = qrSvg("https://mardigrasmambo.app/coast/", { size: 180, label: "x" });
+  const svg = qrSvg("https://mardigrasmambo.app/mississippi/coast/", { size: 180, label: "x" });
   assert.ok(html.includes(svg.slice(0, 200)) || html.includes(svg.match(/<path[^>]*d="([^"]{40})/)?.[1] ?? "never"));
-  assert.ok(text(html).includes("mardigrasmambo.app/coast/"));
+  assert.ok(text(html).includes("mardigrasmambo.app/mississippi/coast/"));
 });
 
 test("a name with markup characters prints escaped", () => {

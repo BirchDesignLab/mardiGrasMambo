@@ -45,7 +45,7 @@ test("region pages use slugs and the four absolute feed addresses use permanent 
   const files = fixture();
   const url = origin + "/feed/v1/r/";
   assert.deepEqual(read(files, "regions.json").regions, [{
-    id: "r", slug: "coast", name: "Region", timeZone: "America/Chicago", page: origin + "/coast/",
+    id: "r", slug: "coast", state: "MS", name: "Region", timeZone: "America/Chicago", page: origin + "/mississippi/coast/",
     events: url + "events.json", routes: url + "routes.geojson", closures: url + "closures.geojson", calendar: url + "season.ics",
   }]);
   assert.deepEqual(fixture(undefined, { config: { origin: null } }), {});
@@ -271,7 +271,7 @@ test("all GeoJSON geometry types validate, with coordinate nesting and geometry 
 
 function site(files = fixture()) {
   return new Map([...Object.entries(files), ["data/edition.json", JSON.stringify(edition())],
-    ["coast/index.html", "region"], ["p/p1/index.html", "event"]]);
+    ["mississippi/coast/index.html", "region"], ["p/p1/index.html", "event"]]);
 }
 
 function problemsAfter(path, change, files = site()) {
@@ -284,7 +284,7 @@ function problemsAfter(path, change, files = site()) {
 
 test("the distribution check validates by file and requires every region and event page", () => {
   assert.deepEqual(checkFeed(site()), []);
-  for (const page of ["coast/index.html", "p/p1/index.html"]) {
+  for (const page of ["mississippi/coast/index.html", "p/p1/index.html"]) {
     const files = site();
     files.delete(page);
     assert.ok(checkFeed(files).some(({ problem }) => problem.includes(page)), page);
@@ -356,7 +356,7 @@ test("the distribution check reports unreadable, misplaced and mislinked data", 
   const events = root + "r/events.json";
   for (const [path, body] of [
     [routes, "{"], [routes, site().get(root + "r/closures.geojson")], [events, site().get(root + "regions.json")],
-    [events, site().get(events).replace("/p/p1/", "/coast/")],
+    [events, site().get(events).replace("/p/p1/", "/mississippi/coast/")],
   ]) {
     const files = site().set(path, body);
     assert.ok(checkFeed(files).some(({ where }) => where === path), path);
@@ -517,7 +517,7 @@ test("each region has a subscribable season calendar for the current and next se
   assert.ok(lines.some((l) => l.startsWith("X-WR-CALDESC:") && l.includes("Open Database License")));
   assert.ok(lines.includes("DTSTAMP:20261201T060000Z"));
   const header = lines.slice(0, lines.indexOf("BEGIN:VEVENT"));
-  assert.ok(header.includes("URL:" + origin + "/coast/"));
+  assert.ok(header.includes("URL:" + origin + "/mississippi/coast/"));
   assert.ok(header.includes("SOURCE;VALUE=URI:" + origin + "/feed/v1/r/season.ics"));
   assert.deepEqual(lines.filter((l) => l.startsWith("UID:")), ["UID:p1-2027@mambo", "UID:p1-2028@mambo"]);
   assert.ok(lines.includes("URL:" + origin + "/p/p1/"));

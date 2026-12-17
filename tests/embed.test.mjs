@@ -67,7 +67,7 @@ test("embed flag alone writes a frame per region with the feed credit and no pho
   assert.match(root, /frame-ancestors 'none'/);
   assert.match(frame, /! Content-Security-Policy\s+Content-Security-Policy: .*frame-ancestors https:/);
   assert.equal(frame.match(/frame-ancestors/g).length, 1);
-  for (const { slug, id } of Object.values(inputs.model.regions)) {
+  for (const { path: slug, id } of Object.values(inputs.model.regions)) {
     const html = files.get(`embed/${slug}/weekend/index.html`);
     assert.ok(html.includes(JSON.parse(files.get(`feed/v1/${id}/events.json`)).attribution));
     assert.match(html, /target="_blank" rel="noopener"/);

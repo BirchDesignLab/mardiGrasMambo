@@ -157,7 +157,7 @@ test("the policy permits the root base on the page's own origin only", () => {
 
 test("public pages and feeds have one cache rule each and only previews carry noindex", () => {
   const paths = {
-    "/p/x/": 300, "/coast/": 300, "/nola/": 300, "/mobile/": 300,
+    "/p/x/": 300, "/mississippi/coast/": 300, "/louisiana/nola/": 300, "/alabama/mobile/": 300, "/alabama/": 300,
     "/og/p/x.png": 3600, "/feed/v1/regions.json": 900, "/sitemap.xml": 3600, "/robots.txt": 3600,
   };
   for (const preview of [undefined, { pr: 1 }]) {

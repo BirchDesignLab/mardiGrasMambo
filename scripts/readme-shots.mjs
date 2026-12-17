@@ -50,7 +50,7 @@ try {
   await size(false);
   await tab.send("Page.navigate", { url: BASE });
   // the Coast's list; a phone with no region picked yet would show the region picker
-  await go("#/r/coast", `document.querySelector('main a[href^="#/p/"]')`);
+  await go("#/r/mississippi/coast", `document.querySelector('main a[href^="#/p/"]')`);
   await sleep(300);
   await save("list");
 

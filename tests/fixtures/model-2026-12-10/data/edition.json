@@ -10,5 +10,24 @@
   "storagePrefix": "mambo-",
   "calendars": ["carnival", "civil"],
   "kinds": ["parade"],
-  "regions": ["ms-coast", "la-nola", "al-mobile"]
+  "states": [
+    {
+      "id": "ms",
+      "slug": "mississippi",
+      "name": "Mississippi",
+      "regions": ["ms-coast"]
+    },
+    {
+      "id": "la",
+      "slug": "louisiana",
+      "name": "Louisiana",
+      "regions": ["la-nola"]
+    },
+    {
+      "id": "al",
+      "slug": "alabama",
+      "name": "Alabama",
+      "regions": ["al-mobile"]
+    }
+  ]
 }

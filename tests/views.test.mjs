@@ -101,7 +101,7 @@ test("listView: filter form, rows, statuses", () => {
 
 test("listView: the next parade, counted down beside its date and label, and the season at a glance", () => {
   const h = list();
-  assert.match(h, /<h1>Every parade on the Coast, 2027<\/h1>/);
+  assert.match(h, /<h1>Every parade, 2027<\/h1>/);
   assert.match(h, /3 parades in 3 towns, Sat, Jan 30 to Sun, Jan 31\./);
   const next = h.match(/<a class="next"[\s\S]*?<\/a>/)[0];
   assert.match(next, /href="#\/p\/a"/);

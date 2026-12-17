@@ -41,7 +41,8 @@ test("takeover: a shared spot and a sighting keep their detail", () => {
 });
 
 test("takeover: a short region address selects the region", () => {
-  assert.deepEqual(takeover("/coast/", ""), { route: { view: "list", region: "coast" }, replaceWith: "/#/r/coast" });
+  assert.deepEqual(takeover("/mississippi/coast/", ""), { route: { view: "list", region: "mississippi/coast" }, replaceWith: "/#/r/mississippi/coast" });
+  assert.deepEqual(takeover("/mississippi/", ""), { route: { view: "regions", state: "mississippi" }, replaceWith: "/#/s/mississippi" });
 });
 
 test("takeover: a hash route in the address wins", () => {
@@ -67,5 +68,5 @@ test("takeover: a query string on a page address is dropped too", () => {
 });
 
 test("takeover: an unknown path gives the list at the root", () => {
-  assert.deepEqual(takeover("/nope/deep/", ""), { route: { view: "list" }, replaceWith: "/#/" });
+  assert.deepEqual(takeover("/nope/deep/deeper/", ""), { route: { view: "list" }, replaceWith: "/#/" });
 });

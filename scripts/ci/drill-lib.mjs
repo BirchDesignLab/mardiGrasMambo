@@ -84,7 +84,7 @@ export function drillPick(build, regionsIndex) {
   const mapOf = (id) => needs?.[id]?.find((p) => p.startsWith("map:")) ?? null;
   const pick = (series) => {
     const r = regionsIndex.regions.find((x) => x.id === regionsIndex.index[series]);
-    return { region: r.id, slug: r.slug, series, packs: needs?.[series] ?? null, map: mapOf(series) };
+    return { region: r.id, slug: r.slug, path: r.path ?? r.slug, series, packs: needs?.[series] ?? null, map: mapOf(series) };
   };
   for (const r of regionsIndex.regions) {
     const series = ids.find((id) => regionsIndex.index[id] === r.id && mapOf(id));
