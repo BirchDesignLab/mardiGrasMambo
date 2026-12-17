@@ -443,6 +443,11 @@
     },
     {
       "kind": "group",
+      "id": "shreveport-centaur-gemini",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
       "id": "shreveport-harambee",
       "appeared": "2026-12-16"
     },
@@ -5085,6 +5090,11 @@
       "kind": "source",
       "id": "shoebeboozie",
       "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "shreveport-centaur-gemini-psa-2024",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",

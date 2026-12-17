@@ -95,9 +95,9 @@
       },
       "usualTime": "15:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Per a city and krewe agreement for 2025 to 2027, starts at Lake Street on Clyde Fant Parkway and ends on East Kings Highway by the Duck Pond."
+        "status": "text",
+        "group": "shreveport-centaur-gemini",
+        "note": "The krewe's parade day page (shown for 2027). The end is placed at East Preston Avenue, the nearest cross street to \"just before Preston St.\""
       },
       "follows": null,
       "retired": null,
@@ -171,9 +171,9 @@
       },
       "usualTime": "15:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Per a city and krewe agreement for 2025 to 2027, starts at Lake Street on Clyde Fant Parkway and ends on East Kings Highway by the Duck Pond."
+        "status": "text",
+        "group": "shreveport-centaur-gemini",
+        "note": "The city's 2024 notice gives Gemini these streets. No 2025 to 2027 notice for Gemini has been read, so check the krewe's page for 2027."
       },
       "follows": null,
       "retired": null,

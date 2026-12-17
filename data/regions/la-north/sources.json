@@ -204,6 +204,12 @@
       "kind": "news",
       "url": "https://winnparishjournal.com/mardi-gras-parade-festival-comes-to-main-street-february-22/",
       "publisher": "winn-parish-journal"
+    },
+    "shreveport-centaur-gemini-psa-2024": {
+      "name": "City of Shreveport, Centaur and Gemini parade notice (2024)",
+      "kind": "city",
+      "url": "https://www.shreveportla.gov/DocumentCenter/View/23772/02012024ParadeInfoTheKreweCentaurGeminiPSA",
+      "publisher": "city-of-shreveport"
     }
   }
 }

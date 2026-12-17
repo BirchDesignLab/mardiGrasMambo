@@ -3,10 +3,9 @@
 // Tracing is separate (node scripts/trace-routes.mjs shreveport-centaur-gemini). A parade is linked to its group
 // only once the group has a traced line in data/routes/, so run this again after tracing.
 //
-// NOT RUN YET: npm run build refuses the traced line ("shreveport-centaur-gemini (la-north): 43 of 81 points off the
-// map; cut la-north again"). The route's map box leaves the la-north map band, so this waits for the developer's yes to
-// a la-north map recut. After the recut: run this script, node scripts/trace-routes.mjs shreveport-centaur-gemini,
-// run this script again (it links the two parades), then node scripts/build-worker-data.mjs and the checks.
+// Run 12-17-26 after the la-north map recut (release maps-2026-12-17-7): the first build refused the traced line
+// (43 of 81 points off the old la-north band). Order: this script, node scripts/trace-routes.mjs
+// shreveport-centaur-gemini, this script again (it links the two parades), node scripts/build-worker-data.mjs.
 // The street legs resolve in the street data (5.12 miles); the one join is the interchange noted in the route's note.
 //
 // Left out, and why (none of these has a start or end the street data can place):
