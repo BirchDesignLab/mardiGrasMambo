@@ -75,3 +75,17 @@ test("the pull request comment gives each offline drill build its own result", (
   assert.match(out, /\| 🟢 pass \| Offline drill \|/);
   assert.match(out, /\| 🔴 \*\*fail\*\* \| Offline drill, every flag on \|/);
 });
+
+test("the budget job builds every flag first, keeps that dist aside, and passes it as FLAGS_DIST", () => {
+  const ciYml = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+  const start = ciYml.indexOf("\n  budget:\n");
+  const job = ciYml.slice(start, ciYml.indexOf("\n  phone:\n", start));
+  const all = job.indexOf("node scripts/build-site.mjs --flags=all");
+  const move = job.indexOf('mv dist "$RUNNER_TEMP/all"');
+  const none = job.indexOf("npm run build");
+  assert.ok(all > 0, "the budget job builds --flags=all");
+  assert.ok(move > all, "the every-flag dist moves aside after that build");
+  assert.ok(none > move, "the flags-off build comes after the every-flag dist is kept");
+  assert.match(job, /FLAGS_DIST: \$\{\{ runner\.temp \}\}\/all\s*$/m);
+  assert.ok(job.indexOf("FLAGS_DIST") > none, "FLAGS_DIST is set on the budget step, after the builds");
+});

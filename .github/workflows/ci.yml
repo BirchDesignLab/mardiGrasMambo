@@ -134,14 +134,17 @@ jobs:
         with:
           path: .cache/map
           key: map-${{ hashFiles('data/map-files.json') }}
-      - name: Build this change and main
+      - name: Build every flag on, keep it aside, then this change and main
         run: |
+          node scripts/build-site.mjs --flags=all
+          mv dist "$RUNNER_TEMP/all"
           npm run build
           git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
           (cd "$RUNNER_TEMP/base" && { [ ! -f tools/minify/package.json ] || npm ci --prefix tools/minify --ignore-scripts; } && node scripts/build-site.mjs) || echo "::notice::main did not build; no comparison."
       - name: What a phone saves to work offline, gzipped
         env:
           BASE_DIST: ${{ runner.temp }}/base/dist
+          FLAGS_DIST: ${{ runner.temp }}/all
         run: node scripts/ci/budget.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
