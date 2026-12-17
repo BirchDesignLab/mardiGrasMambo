@@ -645,6 +645,10 @@
     "foley-news": {
       "name": "Foley News",
       "url": "https://foleynews.com"
+    },
+    "krewe-de-riviere": {
+      "name": "Krewe de Rivière",
+      "url": "https://www.krewederiviere.com"
     }
   }
 }

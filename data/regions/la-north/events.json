@@ -412,8 +412,8 @@
               "date": "2027-01-30",
               "time": "18:00",
               "evidence": "confirmed",
-              "sources": ["janus-2027", "monroe-west-monroe-2027"],
-              "checked": "2026-12-14"
+              "sources": ["janus-2027", "monroe-west-monroe-2027", "janus-parade-2027"],
+              "checked": "2026-12-17"
             }
           ]
         }
@@ -699,9 +699,9 @@
             {
               "date": "2027-01-30",
               "time": "15:00",
-              "evidence": "reported",
-              "sources": ["krewe-de-riviere-2027"],
-              "checked": "2026-12-16"
+              "evidence": "confirmed",
+              "sources": ["krewe-de-riviere-2027", "krewe-de-riviere-site-2027"],
+              "checked": "2026-12-17"
             }
           ]
         }
