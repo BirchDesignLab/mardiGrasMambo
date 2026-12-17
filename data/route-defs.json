@@ -2965,7 +2965,7 @@
         29.903,
         -90.098
       ],
-      "year": 2026,
+      "year": 2027,
       "review": "unreviewed",
       "directionKnown": true,
       "start": {
@@ -2991,7 +2991,8 @@
         }
       ],
       "read from": [
-        "mystic-krewe-of-music-route-2026"
+        "mystic-krewe-of-music-route-2026",
+        "krewe-of-nandi-site-2027"
       ],
       "note": ""
     },
@@ -3173,6 +3174,540 @@
       ],
       "read from": [
         "krewe-of-harambee-route-2026"
+      ],
+      "note": ""
+    },
+    "mandeville-kings-day": {
+      "town": "Mandeville",
+      "bbox": [
+        30.34,
+        -90.08,
+        30.37,
+        -90.05
+      ],
+      "year": 2023,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Lakeshore Drive",
+        "cross": "Jackson Avenue"
+      },
+      "legs": [
+        {
+          "along": "Lakeshore Drive",
+          "to": "Girod Street"
+        },
+        {
+          "along": "Girod Street",
+          "to": "Woodrow Street"
+        }
+      ],
+      "read from": [
+        "mande-kings-day-route-2023"
+      ],
+      "note": ""
+    },
+    "new-orleans-mosaique": {
+      "town": "New Orleans",
+      "bbox": [
+        29.95,
+        -90.075,
+        29.97,
+        -90.05
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Saint Ann Street",
+        "cross": "North Rampart Street"
+      },
+      "legs": [
+        {
+          "along": "Saint Ann Street",
+          "to": "Bourbon Street"
+        },
+        {
+          "along": "Bourbon Street",
+          "to": "Governor Nicholls Street"
+        },
+        {
+          "along": "Governor Nicholls Street",
+          "to": "Royal Street"
+        },
+        {
+          "along": "Royal Street",
+          "to": "Saint Ann Street"
+        },
+        {
+          "along": "Saint Ann Street",
+          "to": "Chartres Street"
+        },
+        {
+          "along": "Chartres Street",
+          "to": "Saint Philip Street"
+        }
+      ],
+      "read from": [
+        "krewe-mosaique-route-2027"
+      ],
+      "note": ""
+    },
+    "kenner-driftwood": {
+      "town": "Kenner",
+      "bbox": [
+        30.015,
+        -90.25,
+        30.035,
+        -90.22
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Madrid Avenue",
+        "cross": "Gelpi Avenue"
+      },
+      "legs": [
+        {
+          "along": "Madrid Avenue",
+          "to": "Martinique Avenue"
+        },
+        {
+          "along": "Martinique Avenue",
+          "to": "Nassau Avenue"
+        },
+        {
+          "along": "Nassau Avenue",
+          "to": "Gelpi Avenue"
+        },
+        {
+          "along": "Gelpi Avenue",
+          "to": "Androus Avenue"
+        },
+        {
+          "along": "Androus Avenue",
+          "to": "Lucaya Drive"
+        },
+        {
+          "along": "Lucaya Drive",
+          "to": "Driftwood Boulevard"
+        },
+        {
+          "along": "Driftwood Boulevard",
+          "to": "Antigua Drive"
+        },
+        {
+          "along": "Antigua Drive",
+          "to": "Emile Drive"
+        },
+        {
+          "along": "Emile Drive",
+          "to": "Driftwood Boulevard"
+        },
+        {
+          "along": "Driftwood Boulevard",
+          "to": "Gelpi Avenue"
+        }
+      ],
+      "read from": [
+        "krewe-of-driftwood-route-2026"
+      ],
+      "note": ""
+    },
+    "dauphin-island-sea-lab": {
+      "town": "Dauphin Island",
+      "bbox": [
+        30.24,
+        -88.14,
+        30.26,
+        -88.07
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Bienville Boulevard",
+        "cross": "Agassiz Street"
+      },
+      "legs": [
+        {
+          "along": "Bienville Boulevard",
+          "to": "Pelican Street"
+        }
+      ],
+      "read from": [
+        "dauphin-island-parades-route-2026"
+      ],
+      "note": ""
+    },
+    "dauphin-island-campground": {
+      "town": "Dauphin Island",
+      "bbox": [
+        30.24,
+        -88.14,
+        30.26,
+        -88.07
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Bienville Boulevard",
+        "cross": "Aquarium Drive"
+      },
+      "legs": [
+        {
+          "along": "Bienville Boulevard",
+          "to": "Penalver Street"
+        }
+      ],
+      "read from": [
+        "dauphin-island-parades-route-2026"
+      ],
+      "note": ""
+    },
+    "orange-beach-perdido": {
+      "town": "Orange Beach",
+      "bbox": [
+        30.25,
+        -87.63,
+        30.28,
+        -87.58
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Perdido Beach Boulevard",
+        "cross": "Slipper Boulevard"
+      },
+      "legs": [
+        {
+          "along": "Perdido Beach Boulevard",
+          "to": "Orange Beach Boulevard"
+        }
+      ],
+      "read from": [
+        "orange-beach-city-2027",
+        "orange-beach-mardi-gras-route-2027"
+      ],
+      "note": ""
+    },
+    "thibodaux-stadium": {
+      "town": "Thibodaux",
+      "bbox": [
+        29.78,
+        -90.83,
+        29.805,
+        -90.8
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Afton Drive": [
+          "Nsu- Afton Drive"
+        ],
+        "LA 20 roundabout": [
+          "LA 20"
+        ]
+      },
+      "start": {
+        "street": "Audubon Avenue",
+        "cross": "Afton Drive"
+      },
+      "legs": [
+        {
+          "along": "Audubon Avenue",
+          "to": "Menard Street"
+        },
+        {
+          "along": "Menard Street",
+          "to": "East 5th Street"
+        },
+        {
+          "along": "East 5th Street",
+          "to": "Canal Boulevard",
+          "point": [
+            -90.8188997,
+            29.7964797
+          ]
+        },
+        {
+          "along": "Canal Boulevard",
+          "to": "West 1st Street"
+        },
+        {
+          "along": "West 1st Street",
+          "to": "Jackson Street"
+        },
+        {
+          "along": "Jackson Street",
+          "to": "LA 20 roundabout",
+          "point": [
+            -90.8229952,
+            29.7876984
+          ]
+        },
+        {
+          "along": "LA 20 roundabout",
+          "to": "Gerald T. Peltier Drive",
+          "point": [
+            -90.8227686,
+            29.7875234
+          ]
+        },
+        {
+          "along": "Gerald T. Peltier Drive",
+          "to": "South Acadia Road"
+        },
+        {
+          "along": "South Acadia Road",
+          "to": "Bayou Lane"
+        },
+        {
+          "along": "Bayou Lane",
+          "to": "Menard Street"
+        },
+        {
+          "along": "Menard Street",
+          "to": "Audubon Avenue"
+        },
+        {
+          "along": "Audubon Avenue",
+          "to": "Madewood Drive"
+        }
+      ],
+      "read from": [
+        "thibodaux-police-route-2026"
+      ],
+      "note": "",
+      "bridgeGapsMetres": 17
+    },
+    "baton-rouge-mid-city": {
+      "town": "Baton Rouge",
+      "bbox": [
+        30.44,
+        -91.18,
+        30.46,
+        -91.13
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "North Boulevard",
+        "cross": "North 19th Street"
+      },
+      "legs": [
+        {
+          "along": "North Boulevard",
+          "to": "North Foster Drive"
+        }
+      ],
+      "read from": [
+        "mid-city-gras-route-2027"
+      ],
+      "note": ""
+    },
+    "gonzales-ascension-mambo": {
+      "town": "Gonzales",
+      "bbox": [
+        30.2,
+        -90.93,
+        30.24,
+        -90.9
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "East Cornerview Street",
+        "cross": "South Irma Avenue"
+      },
+      "legs": [
+        {
+          "along": "East Cornerview Street",
+          "to": "South Burnside Avenue"
+        },
+        {
+          "along": "South Burnside Avenue",
+          "to": "State Route 30"
+        }
+      ],
+      "read from": [
+        "ascension-parish-tourism-krewe-of-ascension-mambo-mar-2027"
+      ],
+      "note": ""
+    },
+    "denham-springs-range": {
+      "town": "Denham Springs",
+      "bbox": [
+        30.46,
+        -90.97,
+        30.51,
+        -90.94
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Range Avenue": [
+          "North Range Avenue",
+          "LA 3002"
+        ]
+      },
+      "start": {
+        "street": "Range Avenue",
+        "cross": "Carrol Street"
+      },
+      "legs": [
+        {
+          "along": "Range Avenue",
+          "to": "Veterans Boulevard"
+        }
+      ],
+      "read from": [
+        "krewe-of-denham-springs-route-2026"
+      ],
+      "note": ""
+    },
+    "lake-charles-event-center": {
+      "town": "Lake Charles",
+      "bbox": [
+        30.22,
+        -93.23,
+        30.24,
+        -93.2
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Mill Street": [
+          "West Mill Street"
+        ]
+      },
+      "start": {
+        "street": "Broad Street",
+        "cross": "Lakeshore Drive"
+      },
+      "legs": [
+        {
+          "along": "Broad Street",
+          "to": "Enterprise Boulevard"
+        },
+        {
+          "along": "Enterprise Boulevard",
+          "to": "Mill Street"
+        },
+        {
+          "along": "Mill Street",
+          "to": "Veterans Memorial Boulevard"
+        }
+      ],
+      "read from": [
+        "visit-lake-charles-46273-2027",
+        "visit-lake-charles-49073-2027"
+      ],
+      "note": ""
+    },
+    "lake-charles-oak-park": {
+      "town": "Lake Charles",
+      "bbox": [
+        30.2,
+        -93.2,
+        30.22,
+        -93.18
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "4th Avenue",
+        "cross": "18th Street"
+      },
+      "legs": [
+        {
+          "along": "4th Avenue",
+          "to": "13th Street"
+        },
+        {
+          "along": "13th Street",
+          "to": "5th Avenue"
+        },
+        {
+          "along": "5th Avenue",
+          "to": "18th Street"
+        },
+        {
+          "along": "18th Street",
+          "to": "4th Avenue"
+        }
+      ],
+      "read from": [
+        "oak-park-elementary-route-2027"
+      ],
+      "note": ""
+    },
+    "pineville-main": {
+      "town": "Pineville",
+      "bbox": [
+        31.31,
+        -92.45,
+        31.34,
+        -92.42
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Main Street",
+        "cross": "Hardtner Street"
+      },
+      "legs": [
+        {
+          "along": "Main Street",
+          "to": "College Boulevard"
+        }
+      ],
+      "read from": [
+        "pineville-night-of-lights-route-2026"
+      ],
+      "note": ""
+    },
+    "grand-isle-oak": {
+      "town": "Grand Isle",
+      "bbox": [
+        29.21,
+        -90.03,
+        29.25,
+        -89.98
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "LA 1",
+        "cross": "Blackberry Lane"
+      },
+      "legs": [
+        {
+          "along": "LA 1",
+          "to": "Oak Lane"
+        },
+        {
+          "along": "Oak Lane",
+          "to": "the end of Oak Lane",
+          "point": [
+            -89.9901263,
+            29.2420563
+          ]
+        }
+      ],
+      "read from": [
+        "grand-isle-2026"
       ],
       "note": ""
     }

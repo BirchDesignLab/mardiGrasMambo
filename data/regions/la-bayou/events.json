@@ -562,9 +562,9 @@
       },
       "usualTime": "12:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "thibodaux-stadium",
+        "note": "The line follows East 5th Street between Menard Street and Canal Boulevard. It ends at Audubon Avenue and Madewood Drive, the nearest cross street to the stadium."
       },
       "follows": null,
       "retired": null,
@@ -776,9 +776,9 @@
       },
       "usualTime": "12:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "thibodaux-stadium",
+        "note": "The line follows East 5th Street between Menard Street and Canal Boulevard. It ends at Audubon Avenue and Madewood Drive, the nearest cross street to the stadium."
       },
       "follows": null,
       "retired": null,
@@ -814,9 +814,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "thibodaux-stadium",
+        "note": "The line follows East 5th Street between Menard Street and Canal Boulevard. It ends at Audubon Avenue and Madewood Drive, the nearest cross street to the stadium."
       },
       "follows": null,
       "retired": null,
@@ -1015,9 +1015,9 @@
       },
       "usualTime": "13:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Starts at the corner of Blackberry and Highway 1 and ends at the end of Oak Lane (2026)."
+        "status": "text",
+        "group": "grand-isle-oak",
+        "note": ""
       },
       "follows": null,
       "retired": null,

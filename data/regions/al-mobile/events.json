@@ -1772,9 +1772,9 @@
       },
       "usualTime": "13:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Along Bienville Boulevard, per Bham Now's 2026 list."
+        "status": "text",
+        "group": "dauphin-island-sea-lab",
+        "note": "The published route runs from the Sea Lab to Dauphin Island Elementary School. The line uses the nearest cross streets on Bienville Boulevard, starting at Agassiz Street and ending at Pelican Street."
       },
       "follows": null,
       "retired": null,
@@ -1821,9 +1821,9 @@
       },
       "usualTime": "13:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Along Bienville Boulevard, per Bham Now's 2026 list."
+        "status": "text",
+        "group": "dauphin-island-campground",
+        "note": "The published route runs from the campground to Holiday Isle. The line uses the nearest cross streets on Bienville Boulevard, starting at Aquarium Drive and ending at Penalver Street."
       },
       "follows": null,
       "retired": null,
@@ -2405,9 +2405,9 @@
       },
       "usualTime": "18:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "In 2027 west to east on Perdido Beach Boulevard, from near Phoenix West to Hwy 161 in front of Publix, per the City of Orange Beach. (In 2026 it ran east to west.)"
+        "status": "text",
+        "group": "orange-beach-perdido",
+        "note": "The published route starts near Phoenix West. The line starts at the nearest cross street, Perdido Beach Boulevard at Slipper Boulevard."
       },
       "follows": null,
       "retired": null,
@@ -2506,9 +2506,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "East on Perdido Beach Boulevard from the traffic signal at Wolf Bay Lodge, east of Phoenix West, to Hwy 161 just past Publix, per the City of Orange Beach. From the Romar Beach Access median it uses the eastbound lanes."
+        "status": "text",
+        "group": "orange-beach-perdido",
+        "note": "The published route starts east of Phoenix West. The line starts at the nearest cross street, Perdido Beach Boulevard at Slipper Boulevard."
       },
       "follows": null,
       "retired": null,

@@ -13,6 +13,11 @@
     },
     {
       "kind": "group",
+      "id": "baton-rouge-mid-city",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
       "id": "biloxi-childrens",
       "appeared": "2026-11-23"
     },
@@ -43,6 +48,21 @@
     },
     {
       "kind": "group",
+      "id": "dauphin-island-campground",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
+      "id": "dauphin-island-sea-lab",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
+      "id": "denham-springs-range",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
       "id": "diamondhead",
       "appeared": "2026-11-23"
     },
@@ -65,6 +85,16 @@
       "kind": "group",
       "id": "gemini",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "gonzales-ascension-mambo",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
+      "id": "grand-isle-oak",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "group",
@@ -98,13 +128,28 @@
     },
     {
       "kind": "group",
+      "id": "kenner-driftwood",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
       "id": "krewe-of-kids",
       "appeared": "2026-11-23"
     },
     {
       "kind": "group",
+      "id": "lake-charles-event-center",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
       "id": "lake-charles-krewes",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "group",
+      "id": "lake-charles-oak-park",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "group",
@@ -130,6 +175,11 @@
       "kind": "group",
       "id": "long-beach",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "mandeville-kings-day",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "group",
@@ -203,6 +253,11 @@
     },
     {
       "kind": "group",
+      "id": "new-orleans-mosaique",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
       "id": "nola-central-city",
       "appeared": "2026-12-09"
     },
@@ -253,6 +308,11 @@
     },
     {
       "kind": "group",
+      "id": "orange-beach-perdido",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
       "id": "os-downtown",
       "appeared": "2026-11-23"
     },
@@ -265,6 +325,11 @@
       "kind": "group",
       "id": "pine-island",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "pineville-main",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "group",
@@ -315,6 +380,11 @@
       "kind": "group",
       "id": "st-pauls",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "thibodaux-stadium",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "notice",

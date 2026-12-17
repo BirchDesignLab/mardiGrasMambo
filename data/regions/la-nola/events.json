@@ -217,9 +217,9 @@
       },
       "usualTime": "15:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "mandeville-kings-day",
+        "note": "The line starts on the lakefront at Lakeshore Drive and Jackson Avenue. It ends at Girod Street and Woodrow Street, the nearest cross street to the Mandeville Trailhead."
       },
       "follows": null,
       "retired": null,
@@ -255,9 +255,9 @@
       },
       "usualTime": "18:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "new-orleans-mosaique",
+        "note": "The published route starts at Armstrong Park. The line starts at the nearest cross street, Saint Ann Street at North Rampart Street."
       },
       "follows": null,
       "retired": null,
@@ -3474,9 +3474,9 @@
       },
       "usualTime": "18:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Through Marrero: Lapalco Boulevard east from Berger Road, north on a street the parish's 2025 map leaves unnamed, then east on the Westbank Expressway to its end past Walkertown Way. Not drawn here, since the map does not name that street."
+        "status": "text",
+        "group": "marrero-westbank",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -3561,9 +3561,9 @@
       },
       "usualTime": "13:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Starts at Gelpi and Madrid Avenue in the Driftwood neighborhood. No end given (2026)."
+        "status": "text",
+        "group": "kenner-driftwood",
+        "note": "The line follows Madrid Avenue to Martinique Avenue and uses Driftwood Boulevard between Lucaya Drive and Antigua Drive."
       },
       "follows": null,
       "retired": null,

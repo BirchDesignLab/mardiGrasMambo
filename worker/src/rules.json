@@ -1,10 +1,10 @@
 {
   "timeZone": "America/Chicago",
   "box": {
-    "south": 29.775,
+    "south": 29.119,
     "west": -93.854,
     "north": 32.614,
-    "east": -87.588
+    "east": -87.486
   },
   "groups": {
     "abita-push-mow": {
@@ -26,6 +26,16 @@
         "east": -92.426
       },
       "start": "31.310,-92.446"
+    },
+    "baton-rouge-mid-city": {
+      "lengthMiles": 1.81,
+      "box": {
+        "south": 30.434,
+        "west": -91.185,
+        "north": 30.463,
+        "east": -91.123
+      },
+      "start": "30.448,-91.169"
     },
     "biloxi-childrens": {
       "lengthMiles": 0.46,
@@ -87,6 +97,36 @@
       },
       "start": "30.618,-87.909"
     },
+    "dauphin-island-campground": {
+      "lengthMiles": 3.1,
+      "box": {
+        "south": 30.236,
+        "west": -88.145,
+        "north": 30.268,
+        "east": -88.063
+      },
+      "start": "30.250,-88.079"
+    },
+    "dauphin-island-sea-lab": {
+      "lengthMiles": 3,
+      "box": {
+        "south": 30.236,
+        "west": -88.142,
+        "north": 30.268,
+        "east": -88.062
+      },
+      "start": "30.250,-88.078"
+    },
+    "denham-springs-range": {
+      "lengthMiles": 2.04,
+      "box": {
+        "south": 30.453,
+        "west": -90.973,
+        "north": 30.51,
+        "east": -90.94
+      },
+      "start": "30.496,-90.956"
+    },
     "diamondhead": {
       "lengthMiles": 1.88,
       "box": {
@@ -136,6 +176,26 @@
         "east": -89.073
       },
       "start": "30.373,-89.093"
+    },
+    "gonzales-ascension-mambo": {
+      "lengthMiles": 1.92,
+      "box": {
+        "south": 30.197,
+        "west": -90.937,
+        "north": 30.247,
+        "east": -90.898
+      },
+      "start": "30.233,-90.914"
+    },
+    "grand-isle-oak": {
+      "lengthMiles": 2.66,
+      "box": {
+        "south": 29.205,
+        "west": -90.034,
+        "north": 29.256,
+        "east": -89.971
+      },
+      "start": "29.219,-90.018"
     },
     "gretna-kuties": {
       "lengthMiles": 0.71,
@@ -197,6 +257,16 @@
       },
       "start": "30.005,-90.185"
     },
+    "kenner-driftwood": {
+      "lengthMiles": 1.92,
+      "box": {
+        "south": 30.006,
+        "west": -90.252,
+        "north": 30.042,
+        "east": -90.213
+      },
+      "start": "30.028,-90.233"
+    },
     "krewe-of-kids": {
       "lengthMiles": 0.69,
       "box": {
@@ -207,6 +277,16 @@
       },
       "start": "30.332,-89.339"
     },
+    "lake-charles-event-center": {
+      "lengthMiles": 2.15,
+      "box": {
+        "south": 30.214,
+        "west": -93.237,
+        "north": 30.246,
+        "east": -93.188
+      },
+      "start": "30.230,-93.219"
+    },
     "lake-charles-krewes": {
       "lengthMiles": 3.68,
       "box": {
@@ -216,6 +296,16 @@
         "east": -93.201
       },
       "start": "30.231,-93.219"
+    },
+    "lake-charles-oak-park": {
+      "lengthMiles": 1.1,
+      "box": {
+        "south": 30.192,
+        "west": -93.21,
+        "north": 30.224,
+        "east": -93.173
+      },
+      "start": "30.206,-93.194"
     },
     "lake-charles-ryan": {
       "lengthMiles": 3.44,
@@ -266,6 +356,16 @@
         "east": -89.127
       },
       "start": "30.352,-89.147"
+    },
+    "mandeville-kings-day": {
+      "lengthMiles": 1.18,
+      "box": {
+        "south": 30.335,
+        "west": -90.085,
+        "north": 30.374,
+        "east": -90.044
+      },
+      "start": "30.349,-90.060"
     },
     "marrero-westbank": {
       "lengthMiles": 3.99,
@@ -407,6 +507,16 @@
       },
       "start": "29.969,-90.050"
     },
+    "new-orleans-mosaique": {
+      "lengthMiles": 1.03,
+      "box": {
+        "south": 29.944,
+        "west": -90.084,
+        "north": 29.977,
+        "east": -90.045
+      },
+      "start": "29.961,-90.068"
+    },
     "nola-central-city": {
       "lengthMiles": 4.24,
       "box": {
@@ -507,6 +617,16 @@
       },
       "start": "30.443,-88.861"
     },
+    "orange-beach-perdido": {
+      "lengthMiles": 1.6,
+      "box": {
+        "south": 30.249,
+        "west": -87.628,
+        "north": 30.284,
+        "east": -87.57
+      },
+      "start": "30.263,-87.612"
+    },
     "os-downtown": {
       "lengthMiles": 2.07,
       "box": {
@@ -536,6 +656,16 @@
         "east": -88.622
       },
       "start": "30.489,-88.638"
+    },
+    "pineville-main": {
+      "lengthMiles": 1.04,
+      "box": {
+        "south": 31.302,
+        "west": -92.456,
+        "north": 31.342,
+        "east": -92.413
+      },
+      "start": "31.316,-92.440"
     },
     "real-people": {
       "lengthMiles": 2.77,
@@ -636,6 +766,16 @@
         "east": -89.226
       },
       "start": "30.318,-89.243"
+    },
+    "thibodaux-stadium": {
+      "lengthMiles": 4.39,
+      "box": {
+        "south": 29.771,
+        "west": -90.839,
+        "north": 29.813,
+        "east": -90.788
+      },
+      "start": "29.791,-90.805"
     }
   },
   "was": {},
@@ -1602,7 +1742,7 @@
         "weekday": "sat"
       },
       "route": {
-        "group": null
+        "group": "mandeville-kings-day"
       },
       "retired": null,
       "seasons": {
@@ -1627,7 +1767,7 @@
         "days": -31
       },
       "route": {
-        "group": null
+        "group": "new-orleans-mosaique"
       },
       "retired": null,
       "seasons": {
@@ -3797,7 +3937,7 @@
         "days": -6
       },
       "route": {
-        "group": null
+        "group": "marrero-westbank"
       },
       "retired": null,
       "seasons": {
@@ -3855,7 +3995,7 @@
         "days": -24
       },
       "route": {
-        "group": null
+        "group": "kenner-driftwood"
       },
       "retired": null,
       "seasons": {
@@ -5105,7 +5245,7 @@
         "days": -31
       },
       "route": {
-        "group": null
+        "group": "dauphin-island-sea-lab"
       },
       "retired": null,
       "seasons": {
@@ -5138,7 +5278,7 @@
         "days": -24
       },
       "route": {
-        "group": null
+        "group": "dauphin-island-campground"
       },
       "retired": null,
       "seasons": {
@@ -5527,7 +5667,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "orange-beach-perdido"
       },
       "retired": null,
       "seasons": {
@@ -5593,7 +5733,7 @@
         "days": 0
       },
       "route": {
-        "group": null
+        "group": "orange-beach-perdido"
       },
       "retired": null,
       "seasons": {
@@ -6102,7 +6242,7 @@
         "days": -9
       },
       "route": {
-        "group": null
+        "group": "thibodaux-stadium"
       },
       "retired": null,
       "seasons": {
@@ -6245,7 +6385,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "thibodaux-stadium"
       },
       "retired": null,
       "seasons": {
@@ -6270,7 +6410,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "thibodaux-stadium"
       },
       "retired": null,
       "seasons": {
@@ -6403,7 +6543,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "grand-isle-oak"
       },
       "retired": null,
       "seasons": {
@@ -6687,7 +6827,7 @@
         "days": -9
       },
       "route": {
-        "group": null
+        "group": "baton-rouge-mid-city"
       },
       "retired": null,
       "seasons": {
@@ -6895,7 +7035,7 @@
         "days": -10
       },
       "route": {
-        "group": null
+        "group": "gonzales-ascension-mambo"
       },
       "retired": null,
       "seasons": {
@@ -6928,7 +7068,7 @@
         "days": -17
       },
       "route": {
-        "group": null
+        "group": "denham-springs-range"
       },
       "retired": null,
       "seasons": {
@@ -8303,7 +8443,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "lake-charles-event-center"
       },
       "retired": null,
       "seasons": {
@@ -8402,7 +8542,7 @@
         "days": -4
       },
       "route": {
-        "group": null
+        "group": "lake-charles-oak-park"
       },
       "retired": null,
       "seasons": {
@@ -8435,7 +8575,7 @@
         "days": -9
       },
       "route": {
-        "group": null
+        "group": "lake-charles-event-center"
       },
       "retired": null,
       "seasons": {
@@ -8971,7 +9111,7 @@
         "days": -11
       },
       "route": {
-        "group": null
+        "group": "pineville-main"
       },
       "retired": null,
       "seasons": {

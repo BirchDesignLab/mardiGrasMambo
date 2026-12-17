@@ -217,6 +217,12 @@ test("routeInfo: older year, unreviewed, unknown direction", () => {
   ]);
 });
 
+test("routeInfo: a drawn line shows its placement note after the review warning", () => {
+  const routeNote = "The line ends at the nearest cross street.";
+  const info = routeInfo({ routeStatus: "text", routeNote }, feature({ year: 2027, review: "unreviewed" }), 2027);
+  assert.deepEqual(info.lines.slice(1), ["Not yet checked by someone who knows the route.", routeNote]);
+});
+
 test("routeInfo: a route written in words says so, never a published map", () => {
   const info = routeInfo({ routeStatus: "text" }, feature({ directionKnown: false }), 2027);
   assert.equal(info.lines[0], "Traced from the route as written in 2026, not from a published map.");
