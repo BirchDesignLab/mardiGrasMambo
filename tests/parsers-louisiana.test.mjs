@@ -1,9 +1,10 @@
-// The Visit Baton Rouge and Cajun Coast parsers, each on a few lines written here to mimic the page's layout.
+// Louisiana tourism parsers, each on a few lines written here to mimic the page's layout.
 // Names are made up; no copy of a source's page is kept in the repo.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseVisitBatonRouge } from "../lib/parsers/visit-baton-rouge.mjs";
 import { parseCajunCoast } from "../lib/parsers/cajun-coast.mjs";
+import { parseMonroeCvb } from "../lib/parsers/monroe-cvb.mjs";
 import { SOURCES, runParser } from "../lib/parsers/index.mjs";
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
@@ -64,13 +65,35 @@ test("cajun coast: a paragraph with no bold date, or an impossible one, is not a
   assert.match(got[0].note, /not a real day/);
 });
 
-test("the two sources are listed with publishers the data knows, and run through runParser", () => {
+test("monroe cvb: only dated carnival parades, once per name and date", () => {
+  const date = `<div class="card__date"><div class="cal-date">
+    <span class="cal-date__month" aria-hidden="true">Feb</span><span class="cal-date__day">6</span>
+    <span class="cal-date__year">2027</span></div></div>`;
+  const card = (name, when = date, details = "") => `<article id="sample" class="card card--listing card--info">
+    ${when}<h1 class="card__heading"><a data-dms-partner-name="${name}">${name}</a></h1>
+    ${details}<span class="card__address">Parade Grounds<br>Testburg, LA</span></article>`;
+  const parade = card("Krewe of Stars &amp; Stripes Parade", date, '<span class="card__region">Sampletown</span>');
+  const html = parade + card("Krewe of Stars Ball") + card("Spring Parade") + card("Mardi Gras Run")
+    + card("Carnival Parade", "") + card("Mardi Gras Parade", date.replace(">6<", ">30<"))
+    + card("Example Carnival Parade", date, '<span class="card__time">3 pm</span>') + parade;
+  const got = parseMonroeCvb(html, { read: "2026-12-17" });
+  assert.deepEqual(pick(got, ["name", "date", "time", "place", "asWritten"]), [
+    ["Krewe of Stars & Stripes Parade", "2027-02-06", null, "Sampletown", "Feb 6 2027"],
+    ["Example Carnival Parade", "2027-02-06", "15:00", "Testburg", "Feb 6 2027"],
+  ]);
+  assert.equal(got[0].source, "monroe-cvb");
+  assert.equal(got[0].region, "la-north");
+  assert.equal(got[0].read, "2026-12-17");
+});
+
+test("the sources are listed with publishers the data knows, and run through runParser", () => {
   const model = JSON.parse(readFileSync(fileURLToPath(new URL("../data/publishers.json", import.meta.url)), "utf8"));
   const publishers = model.publishers ?? model;
-  for (const id of ["visit-baton-rouge", "cajun-coast"]) {
+  for (const id of ["visit-baton-rouge", "cajun-coast", "monroe-cvb"]) {
     const s = SOURCES.find((x) => x.id === id);
     assert.ok(s, id);
-    assert.ok(publishers[id], `publisher ${id}`);
+    assert.equal(s.publisher, id === "monroe-cvb" ? "monroe-west-monroe-cvb" : id);
+    assert.ok(publishers[s.publisher], `publisher ${s.publisher}`);
     assert.equal(s.kind, "tourism");
     assert.equal(runParser(s, "<p>nothing</p>").candidates.length, 0);
   }
