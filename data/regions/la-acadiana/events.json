@@ -33,7 +33,7 @@
               "time": "11:00",
               "evidence": "confirmed",
               "sources": ["carencro-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -853,7 +853,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["st-landry-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }

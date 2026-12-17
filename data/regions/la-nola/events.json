@@ -34,7 +34,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -70,10 +70,10 @@
           "runs": [
             {
               "date": "2027-01-06",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "time": "19:30",
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "joan-of-arc-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -112,7 +112,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -148,10 +148,10 @@
           "runs": [
             {
               "date": "2027-01-06",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "funky-uptown-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -266,10 +266,10 @@
           "runs": [
             {
               "date": "2027-01-09",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "mosaique-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -304,10 +304,10 @@
           "runs": [
             {
               "date": "2027-01-16",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "chewbacchus-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -343,9 +343,9 @@
             {
               "date": "2027-01-22",
               "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "boheme-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -418,10 +418,10 @@
           "runs": [
             {
               "date": "2027-01-23",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "du-vieux-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -459,7 +459,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-16"
             }
           ]
         }

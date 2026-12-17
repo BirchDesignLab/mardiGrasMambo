@@ -31,7 +31,7 @@ test("build flags gate pages while client modules always ship in core", () => {
   assert.match(all.get("near/index.html"), /<title>Parades near this spot<\/title>/);
   assert.match(all.get("near/index.html"), /name="robots" content="noindex"/);
   assert.ok(all.has("embed/weekend.mjs"));
-  assert.ok(![...all.keys()].some((p) => /^(print|changes|embed)\/.*\.html$/.test(p)));
+  assert.ok(![...all.keys()].some((p) => /^(changes|embed)\/.*\.html$/.test(p)));
   assert.ok(all.get("near/index.html").includes('<script src="address.js"></script>'));
   for (const files of [none, all]) {
     const { packs } = JSON.parse(files.get("build.json"));

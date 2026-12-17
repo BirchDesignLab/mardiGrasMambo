@@ -349,6 +349,46 @@
     "lafourche-gazette": {
       "name": "Lafourche Gazette",
       "url": "https://www.lafourchegazette.com"
+    },
+    "krewe-of-denham-springs": {
+      "name": "Krewe of Denham Springs",
+      "url": "https://kreweofdenhamsprings.com"
+    },
+    "travel-avoyelles": {
+      "name": "Travel Avoyelles",
+      "url": "https://travelavoyelles.com"
+    },
+    "the-louisiana-record": {
+      "name": "The Louisiana Record",
+      "url": "https://thelouisianarecord.org"
+    },
+    "st-john-the-baptist-parish": {
+      "name": "St. John the Baptist Parish",
+      "url": "https://www.sjbparish.gov"
+    },
+    "krewe-of-joan-of-arc": {
+      "name": "Krewe of Joan of Arc",
+      "url": "https://joanofarcparade.org"
+    },
+    "funky-uptown-krewe": {
+      "name": "Funky Uptown Krewe",
+      "url": "https://www.funkyuptownkrewe.com"
+    },
+    "krewe-mosaique": {
+      "name": "Krewe Mosaique",
+      "url": "https://krewemosaique.com"
+    },
+    "krewe-of-chewbacchus": {
+      "name": "Intergalactic Krewe of Chewbacchus",
+      "url": "https://chewbacchus.org"
+    },
+    "krewe-boheme": {
+      "name": "Krewe Boheme",
+      "url": "https://www.kreweboheme.com"
+    },
+    "krewe-du-vieux": {
+      "name": "Krewe du Vieux",
+      "url": "https://www.kreweduvieux.org"
     }
   }
 }
