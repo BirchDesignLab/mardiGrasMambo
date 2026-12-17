@@ -209,9 +209,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "In the Highland Historic District. The route is closed from 11 am on parade day (organizer's page). No route in words yet."
+        "status": "text",
+        "group": "shreveport-highland",
+        "note": "The krewe's route graphic is from the 2020 season; the 2027 page agrees on the start and the end."
       },
       "follows": null,
       "retired": null,

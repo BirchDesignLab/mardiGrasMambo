@@ -120,12 +120,6 @@
       "kind": "city",
       "url": "https://www.lafayettela.gov/media/m1xpsq0p/mardi-gras-map-2026.png",
       "publisher": "city-of-lafayette"
-    },
-    "youngsville-route-map-2026": {
-      "name": "City of Youngsville, 2026 Mardi Gras parade route map",
-      "kind": "city",
-      "url": "https://www.youngsville.us/wp-content/uploads/2026/02/Parade-Route-Map-20261.pdf",
-      "publisher": "city-of-youngsville"
     }
   }
 }

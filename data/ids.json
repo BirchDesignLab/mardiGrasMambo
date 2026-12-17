@@ -143,11 +143,6 @@
     },
     {
       "kind": "group",
-      "id": "huntsville-downtown",
-      "appeared": "2026-12-17"
-    },
-    {
-      "kind": "group",
       "id": "jcca",
       "appeared": "2026-11-23"
     },
@@ -179,11 +174,6 @@
     {
       "kind": "group",
       "id": "lafayette-childrens",
-      "appeared": "2026-12-17"
-    },
-    {
-      "kind": "group",
-      "id": "lafayette-downtown",
       "appeared": "2026-12-17"
     },
     {
@@ -310,11 +300,6 @@
       "kind": "group",
       "id": "moss-point-main",
       "appeared": "2026-11-23"
-    },
-    {
-      "kind": "group",
-      "id": "natchitoches-dionysos",
-      "appeared": "2026-12-17"
     },
     {
       "kind": "group",
@@ -495,11 +480,6 @@
       "kind": "group",
       "id": "thibodaux-stadium",
       "appeared": "2026-12-16"
-    },
-    {
-      "kind": "group",
-      "id": "youngsville-main",
-      "appeared": "2026-12-17"
     },
     {
       "kind": "notice",
@@ -4183,11 +4163,6 @@
     },
     {
       "kind": "source",
-      "id": "dionysos-route-map-2026",
-      "appeared": "2026-12-17"
-    },
-    {
-      "kind": "source",
       "id": "downtown-br-2027",
       "appeared": "2026-12-14"
     },
@@ -5370,11 +5345,6 @@
       "kind": "source",
       "id": "youngsville-mardi-gras-2027",
       "appeared": "2026-12-16"
-    },
-    {
-      "kind": "source",
-      "id": "youngsville-route-map-2026",
-      "appeared": "2026-12-17"
     },
     {
       "kind": "source",

@@ -95,9 +95,9 @@
       },
       "usualTime": "12:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No 2027 route in readable text. In 2026 most parades started at Pontiac Point (Jefferson Street at Surrey Street) and ended at Cajun Field."
+        "status": "map-seen",
+        "group": "lafayette-childrens",
+        "note": "The city's 2026 route; the 2027 route is not out yet."
       },
       "follows": null,
       "retired": null,

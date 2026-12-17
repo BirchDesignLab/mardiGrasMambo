@@ -513,9 +513,9 @@
       },
       "usualTime": "12:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "larose-versailles",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -760,9 +760,9 @@
       },
       "usualTime": "18:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "larose-bon-temps",
+        "note": ""
       },
       "follows": null,
       "retired": null,

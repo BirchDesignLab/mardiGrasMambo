@@ -4246,75 +4246,11 @@
       ],
       "note": ""
     },
-    "lafayette-downtown": {
-      "town": "Lafayette",
-      "bbox": [
-        30.195,
-        -92.04,
-        30.24,
-        -91.99
-      ],
-      "year": 2026,
-      "review": "unreviewed",
-      "directionKnown": true,
-      "aliases": {
-        "West Vermilion Street": [
-          "East Vermilion Street"
-        ]
-      },
-      "start": {
-        "street": "Jefferson Street",
-        "cross": "Surrey Street"
-      },
-      "legs": [
-        {
-          "along": "Jefferson Street",
-          "to": "Chestnut Street"
-        },
-        {
-          "along": "Chestnut Street",
-          "to": "North Grant Street"
-        },
-        {
-          "along": "North Grant Street",
-          "to": "West Congress Street"
-        },
-        {
-          "along": "West Congress Street",
-          "to": "Lafayette Street"
-        },
-        {
-          "along": "Lafayette Street",
-          "to": "West Vermilion Street"
-        },
-        {
-          "along": "West Vermilion Street",
-          "to": "Johnston Street"
-        },
-        {
-          "along": "Johnston Street",
-          "to": "North College Drive"
-        },
-        {
-          "along": "North College Drive",
-          "to": "Reinhardt Drive"
-        },
-        {
-          "along": "Reinhardt Drive",
-          "to": "Cajundome Boulevard"
-        }
-      ],
-      "read from": [
-        "lafayette-2026",
-        "lafayette-route-map-2026"
-      ],
-      "note": "Read from the City of Lafayette's 2026 map. The map ends the line at Cajun Field inside the stadium lots; the end is placed at the nearest cross street on Reinhardt Drive. The map labels the diagonal between Chestnut Street and West Congress Street North Grant Street, then Buchanan Street."
-    },
     "lafayette-childrens": {
       "town": "Lafayette",
       "bbox": [
         30.195,
-        -92.04,
+        -92.06,
         30.24,
         -91.99
       ],
@@ -4322,10 +4258,23 @@
       "review": "unreviewed",
       "directionKnown": true,
       "aliases": {
+        "Jefferson Street": [
+          "Rue Jefferson",
+          "Jefferson Boulevard"
+        ],
+        "Chestnut Street": [
+          "North Chestnut Street"
+        ],
         "West Vermilion Street": [
-          "East Vermilion Street"
+          "Rue Vermilion Ouest",
+          "East Vermilion Street",
+          "Rue Vermilion Est"
+        ],
+        "North College Drive": [
+          "North College Road"
         ]
       },
+      "joinCornersMetres": 30,
       "start": {
         "street": "Lafayette Street",
         "cross": "West Vermilion Street"
@@ -4342,102 +4291,13 @@
         {
           "along": "North College Drive",
           "to": "Reinhardt Drive"
-        },
-        {
-          "along": "Reinhardt Drive",
-          "to": "Cajundome Boulevard"
         }
       ],
       "read from": [
         "lafayette-2026",
         "lafayette-route-map-2026"
       ],
-      "note": "Read from the City of Lafayette's 2026 map. The map ends the line at Cajun Field inside the stadium lots; the end is placed at the nearest cross street on Reinhardt Drive. The Children's Parade starts at Lafayette Street and West Vermilion Street, per the city."
-    },
-    "youngsville-main": {
-      "town": "Youngsville",
-      "bbox": [
-        30.07,
-        -92.01,
-        30.12,
-        -91.96
-      ],
-      "year": 2026,
-      "review": "unreviewed",
-      "directionKnown": true,
-      "start": {
-        "street": "Chemin Metairie Road",
-        "cross": "Finnegan Way"
-      },
-      "legs": [
-        {
-          "along": "Chemin Metairie Road",
-          "to": "East Milton Avenue"
-        },
-        {
-          "along": "East Milton Avenue",
-          "to": "Bonin Road"
-        },
-        {
-          "along": "Bonin Road",
-          "to": "Iberia Street"
-        },
-        {
-          "along": "Iberia Street",
-          "to": "Youngsville Highway"
-        }
-      ],
-      "read from": [
-        "youngsville-route-map-2026"
-      ],
-      "note": "Read from the City of Youngsville's 2026 map. The road running north from the curve at the sports complex is read as Chemin Metairie Road continuing. The end is the Clock roundabout, placed at Iberia Street and Youngsville Highway."
-    },
-    "natchitoches-dionysos": {
-      "town": "Natchitoches",
-      "bbox": [
-        31.74,
-        -93.115,
-        31.775,
-        -93.07
-      ],
-      "year": 2026,
-      "review": "unreviewed",
-      "directionKnown": true,
-      "start": {
-        "street": "South Drive",
-        "cross": "Keyser Avenue"
-      },
-      "legs": [
-        {
-          "along": "South Drive",
-          "to": "Keyser Avenue"
-        },
-        {
-          "along": "Keyser Avenue",
-          "to": "Jefferson Street"
-        },
-        {
-          "along": "Jefferson Street",
-          "to": "Front Street"
-        },
-        {
-          "along": "Front Street",
-          "to": "Texas Street"
-        },
-        {
-          "along": "Texas Street",
-          "to": "Second Street"
-        },
-        {
-          "along": "Second Street",
-          "to": "Church Street"
-        }
-      ],
-      "read from": [
-        "dionysos-route-map-2026",
-        "krewe-of-dionysos-route"
-      ],
-      "note": "Read from the krewe's revised 2026 route map; the tourism page lists the same streets. Keyser Avenue crosses the Cane River on the Keyser Bridge."
+      "note": "Read from the City of Lafayette's 2026 map. The map turns north on Reinhardt Drive and ends inside the Cajun Field lots; the end is placed at the corner of North College Road and Reinhardt Drive, the nearest cross street. The Children's Parade starts at Lafayette Street and West Vermilion Street, per the city."
     },
     "baton-rouge-mutts": {
       "town": "Baton Rouge",
@@ -4450,6 +4310,17 @@
       "year": 2027,
       "review": "unreviewed",
       "directionKnown": true,
+      "aliases": {
+        "St. Ferdinand Street": [
+          "Saint Ferdinand Street"
+        ],
+        "8th Street": [
+          "North 8th Street"
+        ],
+        "4th Street": [
+          "North 4th Street"
+        ]
+      },
       "start": {
         "street": "North Boulevard",
         "cross": "St. Ferdinand Street"
@@ -4485,6 +4356,14 @@
       "year": 2026,
       "review": "unreviewed",
       "directionKnown": true,
+      "aliases": {
+        "St. Ann Street": [
+          "Saint Ann Street"
+        ],
+        "Orleans Avenue": [
+          "Orleans Street"
+        ]
+      },
       "start": {
         "street": "St. Ann Street",
         "cross": "North Rampart Street"
@@ -4532,14 +4411,19 @@
     "shreveport-highland": {
       "town": "Shreveport",
       "bbox": [
-        32.484,
+        32.465,
         -93.756,
-        32.512,
-        -93.728
+        32.508,
+        -93.725
       ],
       "year": 2027,
       "review": "unreviewed",
       "directionKnown": true,
+      "aliases": {
+        "Gladstone Street": [
+          "Gladstone Boulevard"
+        ]
+      },
       "start": {
         "street": "Gilbert Drive",
         "cross": "Gregg Avenue"
@@ -4551,10 +4435,10 @@
         },
         {
           "along": "Gladstone Street",
-          "to": "Cornwall Avenue"
+          "to": "Creswell Avenue"
         },
         {
-          "along": "Cornwall Avenue",
+          "along": "Creswell Avenue",
           "to": "Herndon Street"
         },
         {
@@ -4573,7 +4457,7 @@
       "read from": [
         "highland-2027"
       ],
-      "note": "Read from the route graphic on the krewe's page, made for the 2020 season. The 2027 page text agrees: the parade starts at Gilbert and Ockley (Gregg Avenue) and ends when the float turns south from Centenary Boulevard and Gladstone Street onto Gilbert Drive. The map's west street reads as Cornwall Avenue."
+      "note": "Read from the route graphic on the krewe's page, made for the 2020 season. The 2027 page text agrees: the parade starts at Gilbert and Ockley (Gregg Avenue) and ends when the float turns south from Centenary Boulevard and Gladstone Street onto Gilbert Drive. The map's west street is Creswell Avenue."
     },
     "larose-versailles": {
       "town": "Larose",
@@ -4593,7 +4477,7 @@
       "legs": [
         {
           "along": "East Main Street",
-          "to": "West 5th Street"
+          "to": "ABC Lane"
         }
       ],
       "read from": [
@@ -4604,7 +4488,7 @@
     "larose-bon-temps": {
       "town": "Larose",
       "bbox": [
-        29.53,
+        29.5,
         -90.39,
         29.59,
         -90.33
@@ -4613,69 +4497,22 @@
       "review": "unreviewed",
       "directionKnown": true,
       "start": {
-        "street": "East Main Street",
-        "cross": "West 15th Street"
+        "street": "West Main Street",
+        "point": [
+          -90.3743,
+          29.5678
+        ]
       },
       "legs": [
         {
-          "along": "East Main Street",
+          "along": "West Main Street",
           "to": "West 79th Street"
         }
       ],
       "read from": [
         "krewe-du-bon-temps-2027"
       ],
-      "note": "Read from the route image on the tourism page (undated): from West 15th Street in Larose along East Main Street to the Cut Off Youth Center at West 79th Street."
-    },
-    "huntsville-downtown": {
-      "town": "Huntsville",
-      "bbox": [
-        34.715,
-        -86.6,
-        34.75,
-        -86.57
-      ],
-      "year": 2026,
-      "review": "unreviewed",
-      "directionKnown": true,
-      "start": {
-        "street": "Meridian Street",
-        "cross": "Cleveland Avenue"
-      },
-      "legs": [
-        {
-          "along": "Meridian Street",
-          "to": "Monroe Street"
-        },
-        {
-          "along": "Monroe Street",
-          "to": "Spragins Street"
-        },
-        {
-          "along": "Spragins Street",
-          "to": "Holmes Avenue"
-        },
-        {
-          "along": "Holmes Avenue",
-          "to": "Washington Street"
-        },
-        {
-          "along": "Washington Street",
-          "to": "Eustis Avenue"
-        },
-        {
-          "along": "Eustis Avenue",
-          "to": "Greene Street"
-        },
-        {
-          "along": "Greene Street",
-          "to": "Cleveland Avenue"
-        }
-      ],
-      "read from": [
-        "huntsville-mardi-gras-grand-parade-2026"
-      ],
-      "note": "City of Huntsville police notice for the 2026 parade. It ends near Greene Street and Eustis Avenue, then heads north on Greene Street and finishes near Meridian Street and Cleveland Avenue; the last block along Cleveland Avenue is not drawn."
+      "note": "Read from the route image on the tourism page (undated): from West 15th Street in Larose (the start is the point on West Main Street nearest the end of West 15th Street, which does not touch it in the street data) along West Main Street (LA 1, the west bank of the bayou) to the Cut Off Youth Center at West 79th Street."
     }
   },
   "pending": {}
