@@ -120,6 +120,42 @@
       "kind": "city",
       "url": "https://www.gretnala.com/departments/tourism/mardi-gras-in-gretna/",
       "publisher": "city-of-gretna"
+    },
+    "joan-of-arc-2027": {
+      "name": "Krewe of Joan of Arc, parade route (2027)",
+      "kind": "organiser",
+      "url": "https://joanofarcparade.org/who-we-are/parade-route/",
+      "publisher": "krewe-of-joan-of-arc"
+    },
+    "funky-uptown-2027": {
+      "name": "Funky Uptown Krewe (2027)",
+      "kind": "organiser",
+      "url": "https://www.funkyuptownkrewe.com/",
+      "publisher": "funky-uptown-krewe"
+    },
+    "mosaique-2027": {
+      "name": "Krewe Mosaique (2027)",
+      "kind": "organiser",
+      "url": "https://krewemosaique.com/",
+      "publisher": "krewe-mosaique"
+    },
+    "chewbacchus-2027": {
+      "name": "Krewe of Chewbacchus, 2027 parade",
+      "kind": "organiser",
+      "url": "https://chewbacchus.org/parades/2027",
+      "publisher": "krewe-of-chewbacchus"
+    },
+    "boheme-2027": {
+      "name": "Krewe Boheme (2027)",
+      "kind": "organiser",
+      "url": "https://www.kreweboheme.com/",
+      "publisher": "krewe-boheme"
+    },
+    "du-vieux-2027": {
+      "name": "Krewe du Vieux, parade page (2027)",
+      "kind": "organiser",
+      "url": "https://www.kreweduvieux.org/parade.html",
+      "publisher": "krewe-du-vieux"
     }
   }
 }

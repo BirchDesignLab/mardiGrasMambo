@@ -54,6 +54,12 @@
       "kind": "organiser",
       "url": "https://www.mgswla.com/lighted-boat-parade",
       "publisher": "mardi-gras-southwest-louisiana"
+    },
+    "visit-lake-charles-family-2027": {
+      "name": "Visit Lake Charles, family guide to Mardi Gras (2027)",
+      "kind": "tourism",
+      "url": "https://www.visitlakecharles.org/blog/post/family-friendly-guide-to-mardi-gras-in-lake-charles-louisiana/",
+      "publisher": "visit-lake-charles"
     }
   }
 }
