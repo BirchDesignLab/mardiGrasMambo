@@ -457,7 +457,7 @@ function render() {
       readyScope = { kind: "parade", row };
       const liveBlocks = live.mount({ row, feature, seen: route.seen, app, state, say, getMap: () => mapHandle, store: { read: readSaved, write: save }, parkedSpot: () => readSpot(readSaved(PARKED_KEY)) });
       weatherRows = row;
-      html = paradeView({ weather: state.on("weather"),
+      html = paradeView({ weather: state.on("weather"), reports: state.on("reports"),
         row, routeInfo: routeInfo(row, feature, state.season, { hasMap: withMap, parking }), config: state.config, spot: route.spot,
         mapLegend: withMap ? mapLegend(feature, { closures: parking.closures != null }) : null,
         parking, rules: rulesInfo(state.data, row, state.season), hasRings: withMap,
@@ -483,7 +483,7 @@ function render() {
     html = row && state.routes[row.routeGroup] ? cardView({ row, config: state.config }) : notFoundView();
   } else if (route.view === "admin") {
     html = '<div id="admin-root"><h1>Admin</h1><p>Opening the admin screen...</p></div>';
-  } else if (route.view === "fix") {
+  } else if (route.view === "fix" && state.on("reports")) {
     const opened = report.open(route);
     row = opened?.row ?? null;
     html = opened ? opened.html : notFoundView();
@@ -505,7 +505,7 @@ function render() {
   if (weatherRows && state.on("weather")) openFeature("weather", () => import("./weather.mjs"), route, turn, weatherRows);
   if (pack) startMap(pack, feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, live.mapSightings(row, feature), live.mapParking(row), readSpot(readSaved(PARKED_KEY)));
   if (row && route.view === "parade") live.start();
-  if (row && route.view === "fix") report.mountCheck();
+  if (row && route.view === "fix" && state.on("reports")) report.mountCheck();
   if (route.view === "saved") { refreshEstimate(); checkSaved(); }
   if (route.view === "parked") syncParkedMap();
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) beginParked();

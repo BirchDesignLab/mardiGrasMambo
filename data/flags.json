@@ -10,6 +10,7 @@
     "preview-note": "Shows a line on every screen saying this is a preview of a proposed change, not the live page.",
     "events": "Shows kinds other than parades and the civil calendar.",
     "offline-ui": "Ready check, Save my day, Saved on this phone and the install invite.",
-    "subscribe": "The season calendar link on About."
+    "subscribe": "The season calendar link on About.",
+    "reports": "Shows the visitor report form: something wrong, a krewe's card, and add your business."
   }
 }

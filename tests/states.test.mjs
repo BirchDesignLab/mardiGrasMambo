@@ -245,7 +245,7 @@ test("no S12 text holds an em dash, a clock time or the word estimate", () => {
 
 test("not-rolling parade page: no window sign or route card (their screens list rolling rows); the fix links stay", () => {
   const line = { kind: "line", heading: "Route", lines: [], legs: [], lengthText: null, boxedIn: null };
-  const tools = (r) => paradeView({ row: r, routeInfo: line, config, parking: null, rules: null });
+  const tools = (r) => paradeView({ row: r, routeInfo: line, config, parking: null, rules: null, reports: true });
   assert.ok(tools(row("sched")).includes('data-action="make-sign"'));
   for (const r of [offRow("nh"), offRow("ret")]) {
     const h = tools(r);
