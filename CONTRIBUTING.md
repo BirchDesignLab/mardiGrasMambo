@@ -8,7 +8,7 @@ Most useful contributions here are not code. They are a link to the page where a
 
 Please put no names, phone numbers or email addresses in an issue. This repository names krewes, cities and stations, never people.
 
-Once the page and its report service are live, every parade page will have a "Something wrong?" form that needs no GitHub account.
+Every parade page also has a "Something wrong?" form that needs no GitHub account.
 
 ## Fix a date yourself, in the browser
 
@@ -22,7 +22,7 @@ You do not need to install anything.
 
 ## Work on the code
 
-You need Node 22 or later and nothing else. There are no packages to install.
+You need Node 22 or later. The page installs nothing. CI builds with a pinned minifier (`npm ci --prefix tools/minify --ignore-scripts`); without it a local build works, unminified.
 
 ```sh
 npm test          # every test
@@ -66,14 +66,14 @@ These conflict with what the project is, so they are closed even when the code i
 
 - **Plain JavaScript modules.** Logic goes in `lib/` as pure functions with tests in `tests/`. The page shell in `site/` stays thin.
 - **Tests for logic.** Add a test that fails without your change. Use `node:test`, like the tests beside it.
-- **No em dashes** in any file, comment or commit message. CI refuses them in tracked files. Use a comma, colon, full stop or parentheses.
+- **No em dashes** in any file, comment or commit message. CI refuses them in tracked files. Use a comma, colon, period or parentheses.
 - **Short, plain sentences** in anything a visitor reads, and in docs. Say what it does, not how good it is.
 - **Honest labels.** Every date shows its source and the day it was checked. Every estimate says it is one, every time it appears. If your change shows something new, say where it comes from on the screen.
 - **Say the upkeep.** The pull request template asks what yearly hand work your change adds. "None" is a fine answer when true.
 
 ### Checks
 
-CI runs eight checks on every pull request: code and data, a season dashboard, the phone budget, a real-phone run with the server switched off, the same with every flag on, the live features on a faked parade day, the database migrations, and the public record. Pull requests from a branch of this repository also get a page preview, with its address in a comment. For branches in this repository, one comment on the pull request gathers them. The [README](README.md#checks) says what each does and how to run it locally.
+CI runs ten checks on every pull request: code and data, a season dashboard, the phone budget, a real-phone run with the server switched off, the same with every flag on, the offline drill with flags off and on, the live features on a faked parade day, the database migrations, and the public record. Pull requests from a branch of this repository also get a page preview, with its address in a comment. For branches in this repository, one comment on the pull request gathers them. The [README](README.md#checks) says what each does and how to run it locally.
 
 The maintainers also run a copy check against a private list of words that must not appear in public. You do not need it; CI still catches em dashes, broken characters, email addresses, phone numbers and local paths without it.
 

@@ -1,6 +1,6 @@
 # Mardi Gras Mambo
 
-**Mardi Gras parades in New Orleans, on the Mississippi Gulf Coast and in Mobile, on one phone page that keeps working when the signal dies.**
+**Mardi Gras parades across Louisiana, on the Mississippi Gulf Coast and in Mobile, on one phone page that keeps working when the signal dies.**
 
 Parades get moved and rained out, so every parade links its own source: check it on the day.
 
@@ -113,17 +113,17 @@ Want to fix it yourself? [CONTRIBUTING.md](CONTRIBUTING.md) walks through changi
 | | |
 |---|---|
 | **Nothing to install** | Plain HTML, CSS and JavaScript modules. No framework, no bundler, and `package.json` lists no dependencies. Node's standard library does the rest, down to the OpenStreetMap file reader and the QR code encoder. |
-| **Small** | What a phone must save to work offline is <!-- facts:core -->about 145 KB<!-- /facts --> gzipped today, against a <!-- facts:budget -->160 KB<!-- /facts --> budget that CI fails a change for breaking. The build sends the browser code without its comment lines or indents, the stylesheet minified, and the route lines thinned to within about three feet and written as encoded polylines; the repo keeps all of it readable. A feature still behind a flag is not in the core. Each route group's map is a small file of its own (parades on the same route share one), saved only when a visitor opens a parade that needs it or saves the day, so a weak signal cannot stop the core from installing. |
+| **Small** | What a phone must save to work offline is <!-- facts:core -->about 145 KB<!-- /facts --> gzipped today, against a <!-- facts:budget -->160 KB<!-- /facts --> budget that CI fails a change for breaking. The build minifies the browser code with esbuild (pinned in `tools/minify/`) and the stylesheet, and the route lines thinned to within about three feet and written as encoded polylines; the repo keeps all of it readable. A feature still behind a flag is a pack of its own, not in the core. Each route group's map is a small file of its own (parades on the same route share one), saved only when a visitor opens a parade that needs it or saves the day, so a weak signal cannot stop the core from installing. |
 | **Never changes under your thumb** | A new version waits until you tap Reload. |
 | **Plain data files** | Every parade, run, source and notice is a JSON file under `data/regions/`, one folder per region. [docs/data-format.md](docs/data-format.md) describes every field. |
 | **Tested where it runs** | Unit tests (<!-- facts:tests -->more than 2200<!-- /facts -->). Then CI loads the built page in headless Chrome on throttled 4G, at phone and desktop sizes, switches the web server off, and walks the page again from what the phone saved. |
-| **Free to run** | Static files, plus one small worker for the report form, sightings and parking reports, on a free tier. |
+| **Free to run** | Static files, plus one small worker for the report form, sightings, parking reports and an hourly forecast pull from the National Weather Service, on a free tier. |
 
 The parts and how they fit: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Run it
 
-Needs Node 22 or later. There is nothing to install.
+Needs Node 22 or later. The page installs nothing. For the minified build CI makes, run `npm ci --prefix tools/minify --ignore-scripts` once; without it the build still works, unminified.
 
 ```sh
 npm test          # every test
@@ -139,18 +139,19 @@ To try the "Something wrong?" form on your machine with nothing sent anywhere: `
 
 ## Checks
 
-CI runs eight checks side by side on every pull request and every push to `main`. On a pull request from a branch in this repository, one comment gathers them all and is edited in place on each push. Node and Chrome come with the runner; the only install is the pinned deploy tool, for the migrations check. A pull request from a branch in this repository also gets a page preview ([docs/deploy.md](docs/deploy.md#previews)).
+CI runs ten checks side by side on every pull request and every push to `main`. On a pull request from a branch in this repository, one comment gathers them all and is edited in place on each push. Node and Chrome come with the runner; the only installs are the pinned minifier, for the builds, and the pinned deploy tool, for the migrations check. A pull request from a branch in this repository also gets a page preview ([docs/deploy.md](docs/deploy.md#previews)).
 
 - **Code and data**: the tests, the data check, the build, a copy check over every tracked file (no em dashes or broken characters), and a check of the built site (no email addresses, phone numbers or local paths).
 - **Season dashboard**: a calendar of every parade, a timeline by county, how many dates are confirmed or expected, how much of the yearly hand work is done, how fresh the sources are, and what the change does to the data.
 - **Phone budget**: what a phone saves on its first visit, gzipped, against the budget, and what the change adds or saves.
 - **Real phone, then no signal**: headless Chrome loads the built site on throttled 4G with a slower CPU and times the list. On two phone sizes, dark mode and a desktop it checks that the page fits, passes basic accessibility checks (text contrast among them) and opens a parade on a tap. It taps the light and dark switch and checks the dark page, ticks a bingo line, saves a parked spot, fakes a walk away and checks the page points back. Then it switches the web server off and walks the list, a parade, a day and the About page from what the phone saved.
+- **Offline drill, and the same with every flag on**: saves a parade, updates, goes offline, restarts the browser and reopens, and checks that a failed install leaves the saved copy untouched. [docs/offline-drill.md](docs/offline-drill.md) is the drill by hand on an iPhone.
 - **Live features on a faked parade day**: headless Chrome opens a parade page on that parade's date, with the phone placed on its route, next to the real backend code with storage in memory. It checks the sighting and parking buttons show only on the day, that your own sighting is taken out of the crowd's count, what the page says is sent, that a parking report shows and then fades after 30 minutes, and what the page says with the backend down and with no signal. With the map in the build, it also checks the marks reach the map.
 - **Every flag on**: the site built with every flag in `data/flags.json` on, through the same phone run, so unfinished work behind a flag is tested too.
 - **Database migrations**: every numbered migration in `worker/migrations/`, in order, on a local database, once over tables made by hand and once on an empty one.
 - **Public record**: what a public repo shows besides its files. Every commit the change adds must carry a no-reply address and no email address or local path; the whole history and every issue, pull request and comment are read the same way and reported.
 
-Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-report.mjs`, `node scripts/ci/budget.mjs`, `node scripts/ci/phone.mjs`, `node scripts/ci/live.mjs` (those three after `npm run build`; after `node scripts/build-site.mjs --flags=all`, the phone run is the flags check), `node scripts/deploy/migrations-check.mjs` (after `npm ci --prefix tools/deploy`, the one install, used only for deploys) and `node scripts/ci/record.mjs`.
+Each runs on its own too: `node scripts/ci/code.mjs`, `node scripts/ci/season-report.mjs`, `node scripts/ci/budget.mjs`, `node scripts/ci/phone.mjs`, `node scripts/ci/offline-drill.mjs`, `node scripts/ci/live.mjs` (those four after `npm run build`; after `node scripts/build-site.mjs --flags=all`, the phone run is the flags check), `node scripts/deploy/migrations-check.mjs` (after `npm ci --prefix tools/deploy`, the one install, used only for deploys) and `node scripts/ci/record.mjs`.
 
 ## Use it for another region
 
@@ -160,12 +161,13 @@ The page code names no place. Regions, counties, towns and the tagline live in t
 
 Everything above is built and tested. The page is live at [mardigrasmambo.app](https://mardigrasmambo.app/) (since Thu, Dec 10, 2026). [docs/deploy.md](docs/deploy.md) says how a change reaches it and whether deploys are on. How many dates are Confirmed and how many are Expected changes every week: see About on the page, or run `npm run season`.
 
-- **Places.** Regions are picked on the first screen: the Mississippi Gulf Coast, the New Orleans area, and Mobile and Baldwin County. Each region's parades and map download only when it is picked.
+- **Places.** <!-- facts:parades -->more than 320<!-- /facts --> parades in eight regions across three states, picked on the first screen: the Mississippi Gulf Coast; Mobile and Baldwin County; and in Louisiana, the New Orleans area, the Bayou and River Parishes, Baton Rouge and the Florida Parishes, Acadiana, Southwest Louisiana, and North and Central Louisiana. Each region's parades and map download only when it is picked.
 - **Dates.** Dates are rechecked as each season's pages go up. Many stay Expected until the organizer or city publishes. New Orleans dates are as reported by the tourism lists until the City Council's motion in January.
 - **New Orleans and Mobile.** Their parades come from the published schedules by script (`scripts/agree-sources.mjs --seed`), with no hand typing. New Orleans routes are written from the City Council's street-by-street text and checked by script against it (`scripts/routes-from-blocks.mjs`). Mobile's routes are read by script off the City of Mobile's route maps, placed on the street data by the maps' own street labels, and checked against each map's route line (`scripts/routes-from-maps.mjs`). Parades in the other towns carry the last published dates until their towns publish, so those dates show as Expected. Their routes are traced from the route as written, or from a published route map, where a source gives one, and stay in words otherwise. Mobile's and New Orleans' posted parking, towing, transit and conduct rules, and New Orleans' first aid stations, are on each parade's page, read from the cities' and transit authorities' own pages.
-- **Routes.** A traced line is marked unreviewed until someone who knows the route has checked it, and until then the page says so. A route that cannot be traced stays in words.
+- **Routes.** <!-- facts:routes -->more than 70<!-- /facts --> route lines are drawn; the other parades show their route in words. A traced line is marked unreviewed until someone who knows the route has checked it, and until then the page says so. A route that cannot be traced stays in words.
 - **Report form.** It sends to the backend's database, read on the admin screen. It shows whenever the backend is set.
 - **Sightings and parking reports.** The backend for both is built and deployed at api.mardigrasmambo.app. On a parade's day the page shows what people saw of the front and the end of the parade, and parking reports from the last 30 minutes, each with its age, when the backend answers. With no answer it says so. One report shows as one report ("1 report, not confirmed"), never as a clock time. Nothing there is a live position or an arrival time. No flag is needed for them.
+- **Behind flags, off on the live page.** My block, printable season sheets, the parade-time forecast, near here, what changed, the embed for other sites, and the TV display. Each is listed in `data/flags.json` and tested with every flag on.
 - **Not built yet.** Estimated times shown as a window.
 
 Open work is in the [issues](https://github.com/BirchDesignLab/mardiGrasMambo/issues).

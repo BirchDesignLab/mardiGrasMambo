@@ -3,9 +3,10 @@
 One small Cloudflare Worker does the page's live jobs, all under `/v1`. The unversioned paths of the first backend are gone.
 
 1. **Live reading.** `POST /v1/sighting` takes "the front of this parade is here" or "the end is here" as miles along the route. `POST /v1/parking` takes "this spot is full" or "this spot has spaces". `GET /v1/live?o=<occurrence>` gives back one cached answer for a parade on a date: the pooled front and end with their ages, parking spots two reports agree on, the day's status, and how long the page should wait before asking again (`poll`). A reading is a reading with its age, never an arrival time.
-2. **Status.** `GET /v1/status?region=&date=` gives the day's statuses for a region (a cancel, a delay, a move), each as the named source's words. Same-day only; the dated record changes through the data.
-3. **Corrections.** `POST /v1/report` takes a correction or a suggestion and stores it in the database, to be read on the admin screen. It is off in the page until a key exists to read it.
-4. **Admin.** The routes under `/v1/admin` serve the admin screen (`#/admin` on the page): scoped keys that expire, notes from the ground with an optional photo, same-day status, pauses, and corrections to read. Every request needs a key in an `Authorization: Bearer` header. See "Admin" below.
+2. **Status.** `GET /v1/status?region=&date=` gives the day's statuses for a region (a cancel, a delay, a move), each as the named source's words, and the forecast at each parade's start when one has been read. Same-day only; the dated record changes through the data.
+3. **Corrections.** `POST /v1/report` takes a correction or a suggestion and stores it in the database, to be read on the admin screen. The page shows the form whenever the backend is set.
+4. **Forecasts.** Every hour the scheduled run reads the National Weather Service forecast for each parade rolling in the next seven days, at its route's start corner, and keeps one line per parade. At most three forecast areas a run, so a busy week fills in over a few hours. The page shows it only with the `weather` flag on.
+5. **Admin.** The routes under `/v1/admin` serve the admin screen (`#/admin` on the page): scoped keys that expire, notes from the ground with an optional photo, same-day status, pauses, and corrections to read. Every request needs a key in an `Authorization: Bearer` header. See "Admin" below.
 
 `GET /v1/health` is for the deploy's smoke test and the scheduled checks, not the page. It needs no `Origin`, asks the database for one row, and answers `{ ok, commit, db }` with `Cache-Control: no-store`: `commit` is the commit deployed (`unknown` when none is set), `db` is true when the database answered. When it did not, the status is 503 and `db` is false.
 
@@ -24,7 +25,7 @@ Every call, field and error is declared once in [`lib/wire.mjs`](../lib/wire.mjs
 | `GET /v1/health` | nothing | `{ ok, commit, db }`. |
 | `POST /v1/sighting` | page origin | `{ o, what, miles, seenAgo? }`. |
 | `POST /v1/parking` | page origin | `{ o, cell, state }`. |
-| `POST /v1/report` | page origin | `{ event, kind, text, source?, trap?, token? }`. Behind the `reports` flag in the page. |
+| `POST /v1/report` | page origin | `{ event, kind, text, source?, trap?, token? }`. |
 | `GET /v1/admin/me` | any key | The key's name, label, capabilities, scope and expiry. |
 | `POST /v1/admin/notes` | `notes:write` | `{ notes: [...] }`, 1 to 20. A note's id is made on the phone, so a note sent twice is stored once. |
 | `GET /v1/admin/notes?since=&status=&limit=` | `notes:read`, or `notes:write` for the key's own | Notes received since a time, oldest first. |
@@ -65,6 +66,7 @@ None of these carries a name, and nothing records who sent a reading.
 - Statuses are deleted after 7 days. Counts (one row per day and occurrence, no sender) after 2 days.
 - Corrections are deleted when they are read (closed on the admin screen), or after 90 days unread.
 - When something fails, one line is logged: the route, a short code, the error's name and the first 160 characters of its message, with anything shaped like an address replaced. The log never holds the request, its headers, its body, its query, a key or an address. The host keeps these lines 7 days. The host's own per-request invocation log would record the request, so `wrangler.jsonc` turns it off (`observability.logs.invocation_logs`, from the Workers Logs page of the provider's documentation). The maintainer confirms once in the dashboard that invocation logs show as off for this Worker.
+- Forecasts hold no visitor data: the request to the weather service names only a parade's start corner. They are deleted two days after the parade.
 - Admin notes come only from the admin screen, made by someone holding a key. A note holds what was typed, the spot and time it was saved, and the name of the key that sent it. A photo is redrawn on the phone first, so it carries no location or camera data, and is deleted from the database after each pull. Notes are kept until deleted by hand. A key is stored only as its SHA-256.
 
 ## Try it without deploying
@@ -93,7 +95,7 @@ The second command runs the worker code on memory that is gone when it stops, pr
 | `PARKING_LIMIT` | rate limit binding | Parking: 10 per 60 seconds per sender. |
 | `ADMIN_LIMIT` | rate limit binding | Admin routes: 120 requests per 60 seconds per sender. |
 | `DB` | D1 database | Every table, made by the numbered files in [`migrations/`](migrations/). |
-| cron trigger | `triggers.crons` | Hourly; the purge described under "Privacy". |
+| cron trigger | `triggers.crons` | Hourly: the purge described under "Privacy", then the forecast pull. |
 | `observability` | settings | Logs on, sampling 1, the per-request invocation log off. |
 
 There is no key-value store any more and no token for an outside repository: corrections go to the database.
@@ -128,6 +130,7 @@ Schema changes are numbered files in [`migrations/`](migrations/), applied by th
 
 - A file never holds `BEGIN` or `COMMIT`: the database runs each file as one unit.
 - Migrations only add: new tables and indexes beside the old ones, every `CREATE` with `IF NOT EXISTS`, no `DROP`. The backend before a change therefore still runs on the same database after a rollback.
+- `0003_weather.sql` added the forecast tables.
 - `0002_live_v1.sql` added the version 1 tables. The first backend's `sightings`, `parking` and `admin_keys` stay, and the purge still clears their old rows; they are dropped in one clean-up migration after the season.
 
 ## Admin

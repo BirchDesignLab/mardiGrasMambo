@@ -2,7 +2,7 @@
 
 The yearly pass over the data, in the order it is done. About 20 hours a season by hand; the bot does the rest. Add a step here whenever a feature adds a yearly check.
 
-Region ids used below: `ms-coast`, `la-nola`, `al-mobile` (the folders under `data/regions/`).
+Region ids used below: `ms-coast`, `al-mobile`, `la-nola`, `la-bayou`, `la-capital`, `la-acadiana`, `la-southwest`, `la-north` (the folders under `data/regions/`).
 
 ## Each year, by month
 
@@ -37,6 +37,7 @@ Per region, read the official pages and enter what they post. At most three shor
   - Mississippi coast: Biloxi traffic and parade page (https://biloxi.ms.us/mardi-gras-safety-traffic-what-you-need-to-know/); Ocean Springs news page (https://oceansprings-ms.gov); Pascagoula, Gautier, Pass Christian and Long Beach city pages; Diamondhead (https://diamondhead.ms.gov); Coast Transit Authority detour maps (https://coasttransit.com).
   - New Orleans area: NOLA Ready Mardi Gras pages, covering what to bring, safety and first aid, and transportation (https://ready.nola.gov/mardi-gras/); New Orleans City Council parade order (https://council.nola.gov); RTA Mardi Gras guide (https://www.norta.com); Jefferson Parish and its towns, with JP Transit's Mardi Gras post (https://jptransit.org); Covington Police Department's parade route and safety page (https://www.covla.com); St. Bernard Parish Sheriff's Office parade deputies post (https://sbso.org); the Northshore towns' own pages.
   - Mobile and Baldwin County: City of Mobile safety tips and general information (https://www.cityofmobile.gov/mardi-gras-safety-tips/); Mobile County Mardi Gras page (https://www.mobilecountyal.gov/mardi-gras/); Gulf Shores (https://gulfshoresal.gov/1427/Mardi-Gras-Parade); Orange Beach (https://orangebeachal.gov/427/Mardi-Gras); Fairhope (https://fairhopemardigras.com); Daphne, Foley and Elberta city pages; Wave Transit.
+  - The other five Louisiana regions: no pages listed yet. Add each city's page here as it is found.
   - Any church or private lot's parking page.
 - Enter each with `node scripts/add-notice.mjs --region <id> --kind <kind> --text "..." --season <yyyy> --source <id>` (text at most 240 characters; `--places` for whole towns, `--events` for named parades).
 - A page with no date carries the season its dates fit, so it shows as last season's until a new one is posted. Add a new source and notice for each new season rather than editing the old.

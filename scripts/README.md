@@ -1,12 +1,15 @@
 # Scripts
 
-Each script says at the top what it is for and how to run it. They need only Node 22, except where the top says otherwise: the map cutter needs the go-pmtiles tool, the browser checks use the Chrome already on the machine, and the scripts in `deploy/` that call Wrangler need it installed once with `npm ci --prefix tools/deploy`.
+Each script says at the top what it is for and how to run it. They need only Node 22, except where the top says otherwise: the build minifies with the esbuild pinned in `tools/minify/` (`npm ci --prefix tools/minify --ignore-scripts`; without it the build is unminified), the map cutter needs the go-pmtiles tool, the browser checks use the Chrome already on the machine, and the scripts in `deploy/` that call Wrangler need it installed once with `npm ci --prefix tools/deploy`.
 
 ## Every change
 
 | Script | What |
 |---|---|
-| `build-site.mjs` | `npm run build`: writes `dist/`. Cuts each route group's map from the local map sources, and copies the fonts, when present. |
+| `build-site.mjs` | `npm run build`: writes `dist/`, minified. Cuts each route group's map from the local map sources, and copies the fonts, when present. Draws the preview pictures with `draw-previews.mjs`. |
+| `facts.mjs` | After a build, `--write` rewrites the numbers in the README and `docs/how-it-works.md` (core size, budget, tests, parades, route lines); `--check` is the CI check. |
+| `build-worker-data.mjs` | Rewrites `worker/src/rules.json`, the backend's slice of the data. Run after the events or routes change; `npm run check` reports it stale. |
+| `check-ids.mjs` | The ids ledger (`data/ids.json`) only grows. |
 | `serve-site.mjs` | `npm run serve`: serves `dist/` on this machine only. |
 | `check-data.mjs` | `npm run check`: validates the edition, every region's files, the ids and season ledgers, the layout of each data file, the route definitions, traced lines, drive times and the backend's slim rules. See `docs/data-format.md`. |
 | `format-data.mjs` | Rewrites the data files in their one layout (`lib/format-data.mjs`); `--check` only lists the files that are off. Scripts that write data use the same formatter. |
@@ -22,10 +25,12 @@ Run in this order after downloading the state street file (the top of `build-str
 
 | Script | What |
 |---|---|
-| `build-street-extract.mjs` | Cuts the coast's named streets out of the state OpenStreetMap file. |
+| `build-street-extract.mjs` | Cuts a region's named streets out of its state OpenStreetMap file. |
 | `trace-routes.mjs` | Traces every route in `data/route-defs.json` into `data/routes/`. `--online` asks the public street-data service instead of the local extract. |
 | `build-boxed-in.mjs` | The streets each route cuts off, written into the route files. Rerun after tracing. |
 | `build-sit-down.mjs` | Named parks, squares, plazas and benches beside each route, from the state file. `--word-list <file>` leaves out a place whose name the copy check would refuse. |
+| `build-lots.mjs` | Parking lots near each route, from open map data, written into the route files as unreviewed. |
+| `trace-closures.mjs` | Traces the closures a region's `notices.json` draws in words. Rerun after a new street extract. |
 | `build-drive-times.mjs` | Road distance and drive time between parade towns, from the state file. Rerun when a parade moves to a new town. |
 | `routes-from-maps.mjs` | Writes route definitions from a city's published route maps (vector PDFs; the City of Mobile's routes A to I): places each map on the street data by its own street labels, reads the streets its route line runs along, puts the start and finish at the corners nearest its START and FINISH marks, traces and checks the line against the map's, and with `--write` keeps those that pass and points the parades each map lists at them. `--cached` reuses the copies saved in `.cache/maps/`. |
 | `research/2026-12-10-mobile-routes-vs-museum.mjs` | Compares the Mobile routes read from the City's maps with the routes as the Mobile Carnival Museum writes them (A to F, no year). Prints where they differ. |
@@ -40,6 +45,7 @@ Run in this order after downloading the state street file (the top of `build-str
 | Script | What |
 |---|---|
 | `watch-sources.mjs` | Reads every source page in the regions' `sources.json` files, one at a time, and reports which changed since the last run, which dates and times near a parade's name differ from the data for the coming season, and which could not be read (some city sites refuse scripts; those stay manual). Facts only: it never copies a page's text. Locally it prints Markdown and keeps its last reading in `.cache/source-watch/` (`--no-save` to leave it, `--year` for another season). The Source watch workflow runs it weekly with `--github`, which keeps one issue (label `source-watch`) up to date, with the last reading in a hidden comment in its body. It changes no data. |
+| `find-pages.mjs` | Finds each season's new page for the sources whose address changes every season. Proposes only. |
 | `parse-sources.mjs` | Reads the published schedules (`lib/parsers/`), turns each into candidate entries and matches them to parades. Report only; `--json` saves the reading. |
 | `agree-sources.mjs` | The agreement rules (`lib/agree.mjs`) over the same reading: prints which dates would be added, confirmed or moved, which times and notes change, and what is held for a person. `--write` makes the changes after the data checker passes on the result. `--seed` first adds the parades a schedule lists that the data lacks (`data/seed.json` maps places to towns). Never removes anything. |
 | `season-data-pr.mjs` | What the Season data workflow runs on its schedule (`.github/workflows/season-data.yml`: Mondays and Thursdays in season, Thursdays after Fat Tuesday): reads the schedules, applies the agreement rules to the season under way and later ones, writes the region files, rebuilds `worker/src/rules.json`, runs the data checker, and writes a pull request body listing every change with its source, what is held for a person, and possible new parades for a yes or no (never added). The workflow pushes only the branch `bot/season-data` and opens or updates one pull request. `--dry-run` prints the body and leaves every file as it was. |
@@ -63,7 +69,7 @@ The December date pass and the January notices. `docs/season-checklist.md` gives
 | `build-map-extract.mjs` | Cuts a region's map source: a band around every route. The build cuts each route group's small map from it. Uses the network. |
 | `build-icons.mjs` | Renders `site/icon.svg` into the PNG icons in `site/icons/` (Android install, iPhone Home Screen). Rerun when the icon art changes. |
 | `cache-manifest.mjs` | Lists `.cache/` (path, bytes, SHA-256, where each file came from) as JSON; `--out <file>` writes it, `--dir` names another cache. Keep it with the backup of the files only this machine holds. |
-| `fetch-fonts.mjs` | Refreshes the two web fonts and their licence texts in `site/fonts/` (committed). Uses the network. See `site/fonts/README.md`. |
+| `fetch-fonts.mjs` | Refreshes the two web fonts and their license texts in `site/fonts/` (committed). Uses the network. See `site/fonts/README.md`. |
 | `readme-shots.mjs` | Retakes the pictures in the root README from the built site, in headless Chrome, into `.github/readme/`. |
 | `build-social-preview.mjs` | Draws the repository's social preview into `.github/readme/social-preview.png`. Upload the PNG by hand: Settings, General, Social preview. |
 
@@ -90,6 +96,15 @@ Each runs locally too. The root `README.md` says what each check covers.
 | `ci/chrome.mjs`, `ci/publish.mjs`, `ci/season-lib.mjs` | Helpers the checks share. |
 | `check-dist.mjs` | The go-live check over `dist/`. |
 | `check-history.mjs`, `github/check-public-threads.mjs` | Every commit on every branch, and every issue, pull request and comment, read for addresses, local paths and the word list. |
+
+## Codex lanes
+
+PowerShell, for the maintainers' Codex plan. Tiers (model, effort, sandbox) are in `codex/tiers.json`.
+
+| Script | What |
+|---|---|
+| `codex/run-lane.ps1` | Runs one lane brief on Codex in its own worktree and branch, through the lane engine's `brief` command (`-Engine`, or the `LANE_ENGINE` variable). The engine checks the usage window and commits the lane's work; nothing is pushed. |
+| `codex/review.ps1` | A Codex review of a branch against `main`. Reports only. |
 
 ## Deploy
 

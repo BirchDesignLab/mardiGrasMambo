@@ -55,12 +55,12 @@ Previews use their own Worker so their versions never crowd the live page's vers
 
 ## Flags
 
-Unfinished work merges behind a flag. The list is `data/flags.json`, each flag with one sentence saying what it does; today it holds one, `preview-note`.
+Unfinished work merges behind a flag. The list is `data/flags.json`, each flag with one sentence saying what it does. Today it holds eleven: the seven finished features waiting to ship (`my-block`, `broadside`, `weather`, `near-here`, `changes`, `embed`, `display`), `events`, `offline-ui`, `subscribe`, and `preview-note` for previews. A feature with its own screen (my block, near here, weather, the TV display) is a pack of its own, outside the core budget, until its flag goes.
 
 - The live page has every flag off: the production build uses `--flags=none` (the default) and the preflight refuses a build with any flag on.
 - Previews have every flag on.
 - `node scripts/build-site.mjs --flags=all`, `--flags=none` or `--flags=<name>,<name>` builds any mix locally (`MAMBO_FLAGS` sets the default). CI's "Every flag on" check builds with every flag on and runs the phone check on it.
-- A device can turn a flag on for itself: the browser storage key `mambo-flags` holds `{ "<name>": true }`. A switch for it on the admin screen comes with the live protocol work.
+- A device can turn a flag on for itself: the browser storage key `mambo-flags` holds `{ "<name>": true }`. The admin screen's This device section sets it for a key that holds `flags:device`.
 - The flag set is part of the build's version, so turning a flag on later reaches phones as an update.
 
 A flag hides unfinished work. It never protects anything: whatever needs protecting is checked by the backend with a key.
@@ -71,9 +71,9 @@ A flag hides unfinished work. It never protects anything: whatever needs protect
 
 ## The map sources
 
-The map sources are not in the repository. `data/map-files.json` names a GitHub release on this repository (today `maps-2026-12-10`) holding each region's map source and the map glyphs, each with its size and SHA-256, plus the map library versions from npm with their integrity hashes. `node scripts/fetch-map.mjs` fetches them all and checks every hash; the build cuts a route group's map only from a source whose hash matches.
+The map sources are not in the repository. `data/map-files.json` names a GitHub release on this repository (today `maps-2026-12-17-2`) holding each region's map source and the map glyphs, each with its size and SHA-256, plus the map library versions from npm with their integrity hashes. `node scripts/fetch-map.mjs` fetches them all and checks every hash; the build cuts a route group's map only from a source whose hash matches.
 
-**The release named there is not published yet.** Until it is, `fetch-map.mjs` cannot fetch the map sources, builds go without maps (each route shows in words), and deploys stay off.
+A build without the map sources still works and shows each route in words; with deploys on, the preflight refuses a build with a map pack missing.
 
 Cutting a new map (only when a traced route changes): [site/map/README.md](../site/map/README.md) has the steps, ending with `scripts/maps/release-maps.mjs`, the release, and a pull request with the new `data/map-files.json`.
 

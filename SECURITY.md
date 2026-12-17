@@ -8,7 +8,7 @@ Please do not put security details in a public issue or pull request. The reposi
 
 ## What is in scope
 
-- **The report worker** (`worker/`). It takes text from anyone on the internet and files it as an issue. Anything that gets past its origin check, size limit, rate limit or daily cap, that lets a report mention someone or disguise a link, or that makes it log or store something about a sender, is in scope.
+- **The backend worker** (`worker/`). It takes reports, sightings and parking reports from anyone on the internet, and serves the admin screen to device keys. Anything that gets past its origin check, size limits, rate limits, daily caps or key checks, or that makes it log or store something about a sender, is in scope.
 - **The page** (`site/`, `lib/`). Anything that lets data or a link run script on the page, read what the phone has saved, or send a visitor's position anywhere.
 - **The service worker** (`site/sw.js`). Anything that serves one version's files to another, or keeps a stale or tampered file.
 - **The build and CI scripts**, where they handle outside input.
