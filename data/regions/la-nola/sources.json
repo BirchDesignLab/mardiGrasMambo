@@ -342,6 +342,18 @@
       "kind": "city",
       "url": "https://www.gretnala.com/wp-content/uploads/2024/01/Mardi-Gras-2024-events-week-of-1-22-REVISED.pdf",
       "publisher": "city-of-gretna"
+    },
+    "krewe-of-rosethorne-2027": {
+      "name": "HappeningNext, Krewe of Rosethorne parade (2027)",
+      "kind": "news",
+      "url": "https://happeningnext.com/event/krewe-of-rosethorne-parade-eid3a0ed7um3x",
+      "publisher": "happeningnext"
+    },
+    "krewe-of-kings-2026": {
+      "name": "Where Y'at New Orleans, Krewe of Kings parade (2026)",
+      "kind": "news",
+      "url": "https://www.whereyat.com/mardi-gras-2026",
+      "publisher": "where-yat"
     }
   }
 }

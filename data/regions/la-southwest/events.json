@@ -857,6 +857,83 @@
           ]
         }
       }
+    },
+    {
+      "id": "vinton-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Vinton Mardi Gras Festival & Chicken Run Parade",
+      "region": "la-southwest",
+      "place": "Vinton",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "stonebridge-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Stonebridge community Mardi Gras Parade",
+      "region": "la-southwest",
+      "place": "Sulphur",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-12",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["stonebridge-mardi-gras-2026"],
+              "checked": "2026-12-16",
+              "note": "The release header says 2025, but the street restriction is for 2026."
+            }
+          ]
+        }
+      }
     }
   ]
 }

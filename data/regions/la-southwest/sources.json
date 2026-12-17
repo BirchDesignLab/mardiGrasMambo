@@ -102,6 +102,12 @@
       "kind": "tourism",
       "url": "https://www.visitlakecharles.org/event/iowa-chicken-run/46286/",
       "publisher": "visit-lake-charles"
+    },
+    "stonebridge-mardi-gras-2026": {
+      "name": "City of Sulphur, Stonebridge community Mardi Gras Parade (2026)",
+      "kind": "city",
+      "url": "https://www.sulphur.org/eGov/apps/document/center.egov?id=3680&view=item#page=1",
+      "publisher": "city-of-sulphur"
     }
   }
 }

@@ -890,6 +890,196 @@
           ]
         }
       }
+    },
+    {
+      "id": "krewe-of-omega-hammond",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Omega parade",
+      "region": "la-capital",
+      "place": "Hammond",
+      "counties": ["Tangipahoa"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-omega-hammond-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-dville",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of D’Ville Mardi Gras Parade",
+      "region": "la-capital",
+      "place": "Donaldsonville",
+      "counties": ["Ascension"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -23
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-17",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-dville-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "royal-krewe-of-royalty",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Royal Krewe of Royalty Parade",
+      "region": "la-capital",
+      "place": "Plaquemine",
+      "counties": ["Iberville"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "13:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["royal-krewe-of-royalty-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "maringouin-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Maringouin Mardi Gras Parade",
+      "region": "la-capital",
+      "place": "Maringouin",
+      "counties": ["Iberville"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["maringouin-mardi-gras-2026"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "white-castle-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Town of White Castle Mardi Gras Parade",
+      "region": "la-capital",
+      "place": "White Castle",
+      "counties": ["Iberville"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["white-castle-mardi-gras-2026"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
     }
   ]
 }

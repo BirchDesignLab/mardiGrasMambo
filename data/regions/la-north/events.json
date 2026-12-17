@@ -630,6 +630,121 @@
           ]
         }
       }
+    },
+    {
+      "id": "springhill-main-street",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Springhill Main Street Mardi Gras Parade",
+      "region": "la-north",
+      "place": "Springhill",
+      "counties": ["Webster"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -18
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-30",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["springhill-main-street-2026"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-de-riviere",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe de Rivière parade",
+      "region": "la-north",
+      "place": "West Monroe and Monroe",
+      "counties": ["Ouachita"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "15:00",
+              "evidence": "reported",
+              "sources": ["krewe-de-riviere-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-the-9",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of the 9 parade",
+      "region": "la-north",
+      "place": "Natchitoches",
+      "counties": ["Natchitoches"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 4
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-21",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["krewe-of-the-9-2026"],
+              "checked": "2026-12-16",
+              "note": "The parade was postponed to February 21."
+            }
+          ]
+        }
+      }
     }
   ]
 }

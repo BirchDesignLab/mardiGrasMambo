@@ -1236,6 +1236,44 @@
           ]
         }
       }
+    },
+    {
+      "id": "krewe-of-gheens",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Gheens parade",
+      "region": "la-bayou",
+      "place": "Gheens",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "11:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["krewe-of-gheens-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
     }
   ]
 }

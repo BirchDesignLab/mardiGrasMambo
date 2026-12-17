@@ -108,6 +108,12 @@
       "kind": "tourism",
       "url": "https://lariverparishes.com/event/krewe-du-monde-krewe-of-dage-parades/",
       "publisher": "louisiana-river-parishes"
+    },
+    "krewe-of-gheens-2027": {
+      "name": "Louisiana’s Cajun Bayou Tourism, Krewe of Gheens parade (2027)",
+      "kind": "tourism",
+      "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-gheens",
+      "publisher": "lafourche-tourism"
     }
   }
 }
