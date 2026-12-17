@@ -55,8 +55,10 @@ export async function run(build) {
     if (!(await tab.waitFor(`document.querySelectorAll('ol.parades li').length > 0`, 15000))) throw new Error("the Coast list did not appear");
     await tab.send("Page.navigate", { url: `${origin}#/block` });
     if (!(await tab.waitFor(`document.querySelector('main h1')?.textContent === "Your block's season"`, 12000))) throw new Error(`the block screen did not open; the page said: ${String(await tab.eval(`document.body.innerText.replace(/\\s+/g, " ")`)).slice(0, 300)}`);
-    await tab.eval(`window.prompt = () => "Tour home"`);
     await tap(tab, "[data-save-position]", true);
+    if (!(await tab.waitFor(`document.querySelector('[data-form="spot-name"] input[name="spotName"]')`, 10000))) throw new Error("the spot name form did not appear");
+    await tab.eval(`document.querySelector('[data-form="spot-name"] input[name="spotName"]').value = "Tour home"`);
+    await tap(tab, '[data-form="spot-name"] button[type="submit"]', true);
     if (!(await tab.waitFor(`JSON.parse(localStorage.getItem(${JSON.stringify(`${data.edition.storagePrefix}spots`)}))?.length === 1`, 10000))) throw new Error("the faked position was not saved");
     const before = await tab.eval(`({ rows: document.querySelectorAll('.block-row').length, sources: document.querySelectorAll('.block-row a[href^="http"]').length })`);
     if (before.rows < 1 || before.sources < 1) throw new Error("the saved spot shows no dated row with a source");

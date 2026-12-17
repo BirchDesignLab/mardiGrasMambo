@@ -61,7 +61,7 @@ test("walking wording marks estimates and straight-line distance", () => {
 
 test("nearCardModel carries the date range, QR address, and source-day reminder", () => {
   const card = nearCardModel({ ...input, address: "https://mardigrasmambo.app/near/#at=30.0000,-90.0000&from=2027-02-05&to=2027-02-07&walk=5", asOf: "2026-12-16" });
-  assert.equal(card.title, "Parades near here, 2027-02-05 to 2027-02-07");
+  assert.equal(card.title, "Parades near here, Fri, Feb 5, 2027 to Sun, Feb 7, 2027");
   assert.equal(card.address, "https://mardigrasmambo.app/near/#at=30.0000,-90.0000&from=2027-02-05&to=2027-02-07&walk=5");
   assert.equal(card.reminder, "Check the source on the day.");
   assert.equal(card.asOf, "List as of Wed, Dec 16, 2026");
