@@ -4513,6 +4513,50 @@
         "krewe-du-bon-temps-2027"
       ],
       "note": "Read from the route image on the tourism page (undated): from West 15th Street in Larose (the start is the point on West Main Street nearest the end of West 15th Street, which does not touch it in the street data) along West Main Street (LA 1, the west bank of the bayou) to the Cut Off Youth Center at West 79th Street."
+    },
+    "shreveport-centaur-gemini": {
+      "town": "Shreveport",
+      "bbox": [
+        32.455,
+        -93.76,
+        32.515,
+        -93.69
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Clyde Fant Parkway": [
+          "Clyde Fant Memorial Parkway"
+        ],
+        "Shreveport-Barksdale Highway": [
+          "Shreveport Barksdale Highway"
+        ]
+      },
+      "joinCornersMetres": 120,
+      "start": {
+        "street": "Clyde Fant Parkway",
+        "cross": "Lake Street"
+      },
+      "legs": [
+        {
+          "along": "Clyde Fant Parkway",
+          "to": "Shreveport-Barksdale Highway"
+        },
+        {
+          "along": "Shreveport-Barksdale Highway",
+          "to": "East Kings Highway"
+        },
+        {
+          "along": "East Kings Highway",
+          "to": "East Preston Avenue"
+        }
+      ],
+      "read from": [
+        "krewe-of-centaur-route",
+        "shreveport-centaur-gemini-psa-2024"
+      ],
+      "note": "Read from the Krewe of Centaur's parade day page (shown for 2027): south on Clyde Fant Parkway from Lake Street to Shreveport-Barksdale Highway, west to East Kings Highway, south on East Kings Highway, and \"The parade ENDS just before Preston St.\" The end is placed at the corner of East Preston Avenue, the nearest cross street, so the line may run a little past the true end. The city's 2024 notice gives the Krewe of Gemini the same streets and ends \"on East Preston Avenue\". The open data spells the parkway \"Clyde Fant Memorial Parkway\". The parkway and the highway meet at an interchange whose ramps the open data does not name, so the trace joins them with one straight piece of about 340 feet. That is longer than any other join in this file; check it against the map."
     }
   },
   "pending": {}

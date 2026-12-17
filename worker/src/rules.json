@@ -887,6 +887,16 @@
       },
       "start": "30.369,-89.089"
     },
+    "shreveport-centaur-gemini": {
+      "lengthMiles": 5.12,
+      "box": {
+        "south": 32.455,
+        "west": -93.758,
+        "north": 32.527,
+        "east": -93.685
+      },
+      "start": "32.513,-93.741"
+    },
     "shreveport-harambee": {
       "lengthMiles": 0.75,
       "box": {
@@ -7001,7 +7011,7 @@
         "days": -10
       },
       "route": {
-        "group": null
+        "group": "shreveport-centaur-gemini"
       },
       "retired": null,
       "seasons": {
@@ -7052,7 +7062,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "shreveport-centaur-gemini"
       },
       "retired": null,
       "seasons": {
