@@ -22,6 +22,20 @@ const row = (o, state, extra = {}) => ({
 });
 const ask = (region = "ms-coast", date = "2027-02-06") => `/v1/status?region=${region}&date=${date}`;
 
+test("optional forecast changes no bytes on an empty day", async () => {
+  const handler = makeHandler({ storeFor: memoryStore, cache: null, rules: {}, now: () => NOW, log: assert.fail });
+  const request = new Request(HOST + ask());
+  const rows = [];
+  const DB = { prepare: () => ({ bind: () => ({ all: () => ({ results: rows }) }) }) };
+  assert.equal(await (await handler(request, { DB }, {})).text(), JSON.stringify({
+    ok: true, v: 1, region: "ms-coast", date: "2027-02-06", statuses: {}, at: NOW,
+  }));
+  rows.push({ o: "a@2027-02-06", fetched_at: NOW, period: JSON.stringify({ startTime: new Date(NOW).toISOString(), rainChance: 40 }), time_word: "the usual time" });
+  const res = await handler(request, { DB }, {});
+  assert.equal(res.headers.get("cache-control"), "public, max-age=60");
+  assert.equal((await res.json()).weather.at[rows[0].o].rainChance, 40);
+});
+
 test("the status read: its shape, each status in Events' shape keyed by occurrence, cached for 60 seconds", async () => {
   const r = rig();
   await r.store.setStatus(row("a@2027-02-06", "delayed", { note: "Running late.", source: { name: "The krewe", url: "https://krewe.example.test/news" } }));
