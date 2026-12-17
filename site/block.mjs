@@ -18,6 +18,8 @@ export async function show(ctx) {
   let radius = radiusValue(ctx.load(RADIUS));
   let showPast = ctx.load(PAST) === true;
   let active = spots[0]?.name ?? "";
+  let editor = null;
+  let pendingPosition = null;
   const render = () => {
     const results = spots.map((spot) => blockSeason({
       spot, events: ctx.data.events, routes: ctx.routes, regions: ctx.regions,
@@ -25,7 +27,7 @@ export async function show(ctx) {
     }));
     const index = Math.max(0, spots.findIndex((spot) => spot.name === active));
     const result = results[index] ?? { rows: [], noLine: [], outside: null };
-    ctx.app.innerHTML = blockView({ spots, spot: spots[index] ?? null, result, results, radius, showPast, season: ctx.season, config: ctx.config, regions: ctx.regions, sources: ctx.data.sources });
+    ctx.app.innerHTML = blockView({ spots, spot: spots[index] ?? null, result, results, radius, showPast, season: ctx.season, config: ctx.config, regions: ctx.regions, sources: ctx.data.sources, editor });
     const chooser = ctx.app.querySelector("[data-active-spot]");
     if (chooser) chooser.value = active;
   };
@@ -52,8 +54,8 @@ export async function show(ctx) {
     if (remove) { spots = removeSpot(spots, remove.dataset.remove); ctx.save(SPOTS, spots); active = spots[0]?.name ?? ""; render(); return; }
     const rename = event.target.closest("[data-rename]");
     if (rename) {
-      const value = globalThis.prompt?.("Name this spot", rename.dataset.rename);
-      if (value) { spots = renameSpot(spots, rename.dataset.rename, value); ctx.save(SPOTS, spots); active = value.trim().slice(0, 24); render(); }
+      editor = { mode: "rename", oldName: rename.dataset.rename, name: rename.dataset.rename };
+      render();
       return;
     }
     const calendar = event.target.closest("[data-calendar]");
@@ -62,16 +64,39 @@ export async function show(ctx) {
       if (!navigator.geolocation) { announce("Your browser cannot share a position. You can still use the parade list."); return; }
       if (spots.length >= 3) { announce("Remove a saved spot before adding another."); return; }
       navigator.geolocation.getCurrentPosition((position) => {
-        const entered = globalThis.prompt?.("Name this spot", "Home");
-        if (entered === null) return;
-        const name = entered ?? "Home";
-        if (!name.trim()) return;
-        spots = addSpot(spots, { name, lat: position.coords.latitude, lon: position.coords.longitude });
-        active = spots.at(-1)?.name ?? active;
-        ctx.save(SPOTS, spots);
+        pendingPosition = { lat: position.coords.latitude, lon: position.coords.longitude };
+        editor = { mode: "add", name: "Home" };
         render();
-        announce("Spot saved on this phone.");
       }, () => announce("Your position was not available. You can still choose a region and check its parades."), { maximumAge: 0, timeout: 15000, enableHighAccuracy: false });
     }
+  }, { signal });
+  ctx.app.addEventListener("submit", (event) => {
+    const form = event.target.closest('[data-form="spot-name"]');
+    if (!form || !editor) return;
+    event.preventDefault();
+    const name = String(new FormData(form).get("spotName") ?? "").trim().slice(0, 24).trim();
+    const oldName = editor.oldName;
+    const duplicate = spots.some((spot) => spot.name !== oldName && spot.name.trim().toLowerCase() === name.toLowerCase());
+    if (duplicate) { announce("You already have a spot with that name."); return; }
+    if (editor.mode === "rename") {
+      const updated = renameSpot(spots, oldName, name);
+      if (updated.length !== spots.length || updated.some((spot, index) => spot.name !== spots[index].name || spot.lat !== spots[index].lat || spot.lon !== spots[index].lon)) {
+        spots = updated;
+        active = spots.find((spot) => spot.name === oldName)?.name ?? name;
+        ctx.save(SPOTS, spots);
+      }
+    } else if (pendingPosition) {
+      // addSpot rounds the position and may refuse the spot: it was saved if the list grew.
+      const before = spots.length;
+      spots = addSpot(spots, { name, ...pendingPosition });
+      if (spots.length > before) {
+        active = spots.at(-1)?.name ?? active;
+        ctx.save(SPOTS, spots);
+        announce("Spot saved on this phone.");
+      }
+      pendingPosition = null;
+    }
+    editor = null;
+    render();
   }, { signal });
 }

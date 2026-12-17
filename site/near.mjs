@@ -5,6 +5,7 @@ import { qrSvg } from "./lib/qr.mjs";
 import { esc } from "./lib/views.mjs";
 
 let maker = null;
+let makerController = null;
 
 function cardHtml(ctx, spot, from, to, walk) {
   const address = nearAddress(ctx.config, { ...spot, from, to, walk });
@@ -62,10 +63,14 @@ async function showList(ctx) {
 }
 
 export function show(ctx) {
+  makerController?.abort();
+  makerController = null;
   if (ctx.route.view === "near-make") {
     maker = { ctx, spot: null };
     ctx.app.innerHTML = nearMakeView(ctx);
-    ctx.app.onclick = (event) => {
+    makerController = new AbortController();
+    const { signal } = makerController;
+    ctx.app.addEventListener("click", (event) => {
       const action = event.target.closest?.("[data-action]")?.dataset.action;
       if (action === "near-location") positionForMaker(ctx);
       if (action === "near-print") window.print();
@@ -73,9 +78,9 @@ export function show(ctx) {
         const link = ctx.app.querySelector("[data-near-address]")?.href;
         if (link) navigator.clipboard?.writeText(link).then(() => ctx.say("Copied."), () => ctx.say("Copy did not work."));
       }
-    };
-    ctx.app.oninput = updateMaker;
-    ctx.app.onchange = updateMaker;
+    }, { signal });
+    ctx.app.addEventListener("input", updateMaker, { signal });
+    ctx.app.addEventListener("change", updateMaker, { signal });
     return;
   }
   if (!ctx.route.spot) {

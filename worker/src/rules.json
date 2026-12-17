@@ -6136,6 +6136,31 @@
         }
       }
     },
+    "dage": {
+      "id": "dage",
+      "region": "la-bayou",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null
+            }
+          ]
+        }
+      }
+    },
     "mystic-krewe-of-mutts": {
       "id": "mystic-krewe-of-mutts",
       "region": "la-capital",
@@ -6458,6 +6483,14 @@
               "time": "13:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00"
+            }
+          ]
         }
       }
     },
@@ -6488,7 +6521,7 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null
+              "time": "15:00"
             }
           ]
         }
