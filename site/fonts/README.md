@@ -19,4 +19,4 @@ The build copies the files and both licence texts into `dist/fonts/`, so the pub
 
 ## Size
 
-They count in the 200 KB offline core (`scripts/ci/budget.mjs`), about 18 KB together.
+They count in the offline core and its budget (`scripts/ci/budget.mjs`), about 18 KB together.

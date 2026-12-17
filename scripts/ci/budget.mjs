@@ -1,5 +1,5 @@
 // CI: what a phone downloads, against two budgets, read from the build's own manifest.
-//   1. Offline core: the shared core plus the largest region's data, gzipped, against 200 KB (raised from 150 KB for now).
+//   1. Offline core: the shared core plus the largest region's data, gzipped, against CORE_BUDGET_KB (budget-lib.mjs).
 //   2. One parade ready with its map: that, plus the map code and the largest map pack, as
 //      transfer bytes (the map is already compressed), against 5 MB. A build with no map packs
 //      has no such line (the map files are not in the repo, so CI may build without them).

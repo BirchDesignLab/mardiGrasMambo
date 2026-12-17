@@ -50,17 +50,14 @@ test("line 1 is core plus the largest region pack, gzipped", () => {
   assert.equal(m.raw, 30 * KB + 100 * KB + 20 * KB + 200 * KB + 100 * KB);
   assert.equal(m.region, "region:big");
   assert.equal(m.ok, true);
-  assert.equal(CORE_BUDGET_KB, 200);
+  assert.ok(CORE_BUDGET_KB < 200, "the temporary 200 KB budget is gone");
 });
 
-test("line 1 fails over 200 KB gzipped, and passes a core that only the old 150 KB budget refused", () => {
-  const fat = { ...SIZES, "app.mjs": { raw: 900 * KB, gz: 200 * KB } };
-  const m = measureBuild({ build, sizeOf: (p) => fat[p] ?? null });
-  assert.equal(m.ok, false);
-  const between = { ...SIZES, "app.mjs": { raw: 900 * KB, gz: 130 * KB } };
-  const near = measureBuild({ build, sizeOf: (p) => between[p] ?? null });
-  assert.ok(near.gz > 150 * KB && near.gz < 200 * KB, String(near.gz));
-  assert.equal(near.ok, true);
+test("line 1 fails a byte over the budget and passes at it", () => {
+  const rest = 10 * KB + 20 * KB + 100 + 20 * KB + 10 * KB; // every line-1 file but app.mjs
+  const at = (gz) => measureBuild({ build, sizeOf: (p) => ({ ...SIZES, "app.mjs": { raw: 900 * KB, gz } })[p] ?? null });
+  assert.equal(at(CORE_BUDGET_KB * KB - rest).ok, true);
+  assert.equal(at(CORE_BUDGET_KB * KB - rest + 1).ok, false);
 });
 
 test("line 2 adds mapcode and the largest map pack, as transfer bytes", () => {
