@@ -1,0 +1,77 @@
+{
+  "type": "Feature",
+  "properties": {
+    "group": "natchitoches-waguns",
+    "town": "Natchitoches",
+    "year": 2026,
+    "review": "unreviewed",
+    "directionKnown": true,
+    "lengthMiles": 0.26,
+    "legs": [
+      {
+        "along": "Front Street",
+        "to": "Touline Street",
+        "lengthMiles": 0.26
+      }
+    ],
+    "defHash": "fa5a51be25c43cd1",
+    "attribution": "© OpenStreetMap contributors"
+  },
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        -93.085858,
+        31.763012
+      ],
+      [
+        -93.0857992,
+        31.7629756
+      ],
+      [
+        -93.0857482,
+        31.7629005
+      ],
+      [
+        -93.0857062,
+        31.7627734
+      ],
+      [
+        -93.0856532,
+        31.7625338
+      ],
+      [
+        -93.085659,
+        31.762279
+      ],
+      [
+        -93.0857484,
+        31.7611212
+      ],
+      [
+        -93.0859305,
+        31.7597669
+      ],
+      [
+        -93.0859885,
+        31.7596026
+      ],
+      [
+        -93.086099,
+        31.759478
+      ],
+      [
+        -93.086151,
+        31.759421
+      ],
+      [
+        -93.0861883,
+        31.7594027
+      ],
+      [
+        -93.086273,
+        31.759361
+      ]
+    ]
+  }
+}

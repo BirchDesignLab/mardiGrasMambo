@@ -1,0 +1,82 @@
+{
+  "type": "Feature",
+  "properties": {
+    "group": "foley-downtown",
+    "town": "Foley",
+    "year": 2020,
+    "review": "unreviewed",
+    "directionKnown": true,
+    "lengthMiles": 0.58,
+    "legs": [
+      {
+        "along": "Alston Street",
+        "to": "US 98",
+        "lengthMiles": 0.31
+      },
+      {
+        "along": "US 98",
+        "to": "Oak Street",
+        "lengthMiles": 0.26
+      }
+    ],
+    "defHash": "3145e799ea5b0451",
+    "attribution": "© OpenStreetMap contributors"
+  },
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        -87.685038,
+        30.40192
+      ],
+      [
+        -87.6850186,
+        30.403115
+      ],
+      [
+        -87.685023,
+        30.403669
+      ],
+      [
+        -87.685024,
+        30.404226
+      ],
+      [
+        -87.685026,
+        30.404775
+      ],
+      [
+        -87.6850175,
+        30.4053288
+      ],
+      [
+        -87.6850068,
+        30.4058344
+      ],
+      [
+        -87.6850031,
+        30.4064235
+      ],
+      [
+        -87.6856754,
+        30.4064297
+      ],
+      [
+        -87.6872224,
+        30.406444
+      ],
+      [
+        -87.6882123,
+        30.4064493
+      ],
+      [
+        -87.6884549,
+        30.4064507
+      ],
+      [
+        -87.689444,
+        30.406456
+      ]
+    ]
+  }
+}

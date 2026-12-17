@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bandBoxes, regionOfGroups, routesOffMap } from "../lib/map-coverage.mjs";
+import { bandBoxes, regionOfGroups, routesForRegion, routesOffMap } from "../lib/map-coverage.mjs";
 import { routeBox, MAP_PAD_KM } from "../lib/map-data.mjs";
 
 const line = [[-88.6, 30.4], [-88.5, 30.41]];
@@ -65,4 +65,28 @@ test("regionOfGroups maps each route group to its region; a group repeated in on
 test("regionOfGroups throws naming the group and both regions when a group spans regions", () => {
   const parades = [{ region: "a", route: { group: "g1" } }, { region: "b", route: { group: "g1" } }];
   assert.throws(() => regionOfGroups(parades), (e) => /g1/.test(e.message) && /\ba\b/.test(e.message) && /\bb\b/.test(e.message));
+});
+
+test("routesForRegion uses the parade region when region boxes overlap, with a line fallback for orphans", () => {
+  const overlapping = {
+    lineRegion: { bbox: [0, 0, 2, 2] },
+    paradeRegion: { bbox: [0, 1.15, 2, 3] },
+  };
+  const routeFeatures = {
+    used: feature([[1, 1], [1.1, 1.1], [1.2, 1.2]]),
+    orphan: feature([[1, 1], [1.1, 1.1], [1.2, 1.2]]),
+  };
+  const selected = routesForRegion({
+    routeFeatures,
+    regions: overlapping,
+    regionOfGroup: regionOfGroups([{ region: "paradeRegion", route: { group: "used" } }]),
+    region: "paradeRegion",
+  });
+  assert.deepEqual(Object.keys(selected), ["used"]);
+  assert.deepEqual(Object.keys(routesForRegion({
+    routeFeatures,
+    regions: overlapping,
+    regionOfGroup: {},
+    region: "lineRegion",
+  })), ["used", "orphan"]);
 });
