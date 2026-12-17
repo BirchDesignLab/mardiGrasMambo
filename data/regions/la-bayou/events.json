@@ -628,6 +628,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["krewe-des-couyons-2027"],
+              "checked": "2026-12-17"
+            }
+          ]
         }
       }
     },
@@ -664,6 +675,17 @@
               "evidence": "reported",
               "sources": ["225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["krewe-of-athena-golden-meadow-2027"],
+              "checked": "2026-12-17"
             }
           ]
         }
@@ -753,6 +775,17 @@
               "evidence": "reported",
               "sources": ["225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "18:30",
+              "evidence": "reported",
+              "sources": ["krewe-du-bon-temps-2027"],
+              "checked": "2026-12-17"
             }
           ]
         }
@@ -880,6 +913,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["krewe-of-nereids-2027"],
+              "checked": "2026-12-17"
+            }
+          ]
         }
       }
     },
@@ -992,6 +1036,18 @@
               "evidence": "reported",
               "sources": ["225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["krewe-of-choupic-2027"],
+              "checked": "2026-12-17",
+              "note": "The page lists it under Feb 9, 2027; its text still says Mardi Gras Day 2026."
             }
           ]
         }

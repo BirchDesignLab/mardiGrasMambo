@@ -132,6 +132,18 @@
       "kind": "organiser",
       "url": "https://www.mgswla.com/second-line-stroll",
       "publisher": "mardi-gras-southwest-louisiana"
+    },
+    "welsh-mardi-gras-2027": {
+      "name": "Visit Jeff Davis, events calendar (2027)",
+      "kind": "tourism",
+      "url": "https://jeffdavis.org/events/",
+      "publisher": "visit-jeff-davis"
+    },
+    "lake-arthur-mardi-gras-2027": {
+      "name": "Visit Jeff Davis, Lake Arthur Mardi Gras run and parade (2027)",
+      "kind": "tourism",
+      "url": "https://jeffdavis.org/events/lake-arthur-mardi-gras-2/",
+      "publisher": "visit-jeff-davis"
     }
   }
 }

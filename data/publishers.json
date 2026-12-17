@@ -677,6 +677,10 @@
     "city-of-baton-rouge": {
       "name": "City of Baton Rouge",
       "url": "https://city.brla.gov"
+    },
+    "town-of-addis": {
+      "name": "Town of Addis",
+      "url": "https://www.addisla.org"
     }
   }
 }
