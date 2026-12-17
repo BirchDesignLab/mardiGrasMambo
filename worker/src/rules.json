@@ -2,7 +2,7 @@
   "timeZone": "America/Chicago",
   "box": {
     "south": 29.119,
-    "west": -93.854,
+    "west": -93.892,
     "north": 32.614,
     "east": -87.486
   },
@@ -26,6 +26,16 @@
         "east": -92.426
       },
       "start": "31.310,-92.446"
+    },
+    "alexandria-krewes": {
+      "lengthMiles": 0.54,
+      "box": {
+        "south": 31.265,
+        "west": -92.478,
+        "north": 31.298,
+        "east": -92.441
+      },
+      "start": "31.284,-92.460"
     },
     "baton-rouge-mid-city": {
       "lengthMiles": 1.81,
@@ -147,6 +157,16 @@
       },
       "start": "30.520,-87.905"
     },
+    "foley-downtown": {
+      "lengthMiles": 0.58,
+      "box": {
+        "south": 30.388,
+        "west": -87.706,
+        "north": 30.42,
+        "east": -87.669
+      },
+      "start": "30.402,-87.685"
+    },
     "fort-morgan-road": {
       "lengthMiles": 1.79,
       "box": {
@@ -216,6 +236,26 @@
         "east": -87.672
       },
       "start": "30.271,-87.688"
+    },
+    "houma-bayou-gardens": {
+      "lengthMiles": 4.03,
+      "box": {
+        "south": 29.583,
+        "west": -90.775,
+        "north": 29.65,
+        "east": -90.703
+      },
+      "start": "29.636,-90.759"
+    },
+    "houma-southland": {
+      "lengthMiles": 1.78,
+      "box": {
+        "south": 29.583,
+        "west": -90.76,
+        "north": 29.621,
+        "east": -90.703
+      },
+      "start": "29.607,-90.743"
     },
     "jcca": {
       "lengthMiles": 2.32,
@@ -337,6 +377,16 @@
       },
       "start": "30.367,-88.559"
     },
+    "livonia-cooley": {
+      "lengthMiles": 1.14,
+      "box": {
+        "south": 30.541,
+        "west": -91.573,
+        "north": 30.582,
+        "east": -91.532
+      },
+      "start": "30.555,-91.557"
+    },
     "lizana": {
       "lengthMiles": 9.32,
       "box": {
@@ -357,6 +407,16 @@
       },
       "start": "30.352,-89.147"
     },
+    "luling-sugarhouse": {
+      "lengthMiles": 1.64,
+      "box": {
+        "south": 29.907,
+        "west": -90.388,
+        "north": 29.948,
+        "east": -90.344
+      },
+      "start": "29.934,-90.364"
+    },
     "mandeville-kings-day": {
       "lengthMiles": 1.18,
       "box": {
@@ -366,6 +426,16 @@
         "east": -90.044
       },
       "start": "30.349,-90.060"
+    },
+    "marksville-moreau": {
+      "lengthMiles": 1.39,
+      "box": {
+        "south": 31.103,
+        "west": -92.086,
+        "north": 31.142,
+        "east": -92.046
+      },
+      "start": "31.119,-92.069"
     },
     "marrero-westbank": {
       "lengthMiles": 3.99,
@@ -476,6 +546,16 @@
         "east": -88.519
       },
       "start": "30.390,-88.535"
+    },
+    "natchitoches-waguns": {
+      "lengthMiles": 0.26,
+      "box": {
+        "south": 31.745,
+        "west": -93.103,
+        "north": 31.777,
+        "east": -93.069
+      },
+      "start": "31.763,-93.086"
     },
     "nereids": {
       "lengthMiles": 2.45,
@@ -726,6 +806,16 @@
         "east": -93.731
       },
       "start": "32.510,-93.752"
+    },
+    "shreveport-sobek": {
+      "lengthMiles": 1.53,
+      "box": {
+        "south": 32.465,
+        "west": -93.808,
+        "north": 32.507,
+        "east": -93.766
+      },
+      "start": "32.479,-93.790"
     },
     "slidell-gause": {
       "lengthMiles": 4.48,
@@ -5876,7 +5966,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "foley-downtown"
       },
       "retired": null,
       "seasons": {
@@ -6059,7 +6149,7 @@
         "days": -9
       },
       "route": {
-        "group": null
+        "group": "houma-bayou-gardens"
       },
       "retired": null,
       "seasons": {
@@ -6160,7 +6250,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "houma-southland"
       },
       "retired": null,
       "seasons": {
@@ -6670,7 +6760,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "luling-sugarhouse"
       },
       "retired": null,
       "seasons": {
@@ -7338,7 +7428,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "livonia-cooley"
       },
       "retired": null,
       "seasons": {
@@ -9289,7 +9379,7 @@
         "days": -24
       },
       "route": {
-        "group": null
+        "group": "shreveport-sobek"
       },
       "retired": null,
       "seasons": {
@@ -9491,7 +9581,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "alexandria-krewes"
       },
       "retired": null,
       "seasons": {
@@ -9649,7 +9739,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "natchitoches-waguns"
       },
       "retired": null,
       "seasons": {
@@ -9674,7 +9764,7 @@
         "days": -9
       },
       "route": {
-        "group": null
+        "group": "marksville-moreau"
       },
       "retired": null,
       "seasons": {
