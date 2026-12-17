@@ -28,6 +28,11 @@
     },
     {
       "kind": "group",
+      "id": "baton-rouge-mutts",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
       "id": "baton-rouge-southdowns",
       "appeared": "2026-12-17"
     },
@@ -138,6 +143,11 @@
     },
     {
       "kind": "group",
+      "id": "huntsville-downtown",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
       "id": "jcca",
       "appeared": "2026-11-23"
     },
@@ -168,6 +178,16 @@
     },
     {
       "kind": "group",
+      "id": "lafayette-childrens",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
+      "id": "lafayette-downtown",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
       "id": "lake-charles-event-center",
       "appeared": "2026-12-16"
     },
@@ -190,6 +210,16 @@
       "kind": "group",
       "id": "lake-charles-second-line",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "group",
+      "id": "larose-bon-temps",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
+      "id": "larose-versailles",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "group",
@@ -283,6 +313,11 @@
     },
     {
       "kind": "group",
+      "id": "natchitoches-dionysos",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
       "id": "natchitoches-waguns",
       "appeared": "2026-12-17"
     },
@@ -290,6 +325,11 @@
       "kind": "group",
       "id": "nereids",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "new-orleans-barkus",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "group",
@@ -423,6 +463,11 @@
     },
     {
       "kind": "group",
+      "id": "shreveport-highland",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
       "id": "shreveport-sobek",
       "appeared": "2026-12-17"
     },
@@ -450,6 +495,11 @@
       "kind": "group",
       "id": "thibodaux-stadium",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
+      "id": "youngsville-main",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "notice",
@@ -3948,6 +3998,11 @@
     },
     {
       "kind": "source",
+      "id": "barkus-route-map-2026",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
       "id": "bayou-mardi-gras-association-2027",
       "appeared": "2026-12-16"
     },
@@ -4125,6 +4180,11 @@
       "kind": "source",
       "id": "dionysos-2027",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "dionysos-route-map-2026",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",
@@ -4608,6 +4668,11 @@
     },
     {
       "kind": "source",
+      "id": "lafayette-route-map-2026",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
       "id": "lafourche-gazette-apollo-2027",
       "appeared": "2026-12-16"
     },
@@ -4860,6 +4925,11 @@
       "kind": "source",
       "id": "mutts-2027",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
+      "id": "mutts-parade-map",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",
@@ -5300,6 +5370,11 @@
       "kind": "source",
       "id": "youngsville-mardi-gras-2027",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "youngsville-route-map-2026",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",
