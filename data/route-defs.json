@@ -4039,6 +4039,212 @@
         "marksville-mardi-gras-route-2026"
       ],
       "note": ""
+    },
+    "baton-rouge-southdowns": {
+      "town": "Baton Rouge",
+      "bbox": [
+        30.402,
+        -91.162,
+        30.421,
+        -91.14
+      ],
+      "year": 2024,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Edinburg Avenue": [
+          "Edinburgh Avenue"
+        ]
+      },
+      "start": {
+        "street": "Whitehaven Street",
+        "cross": "Glasgow Avenue"
+      },
+      "legs": [
+        {
+          "along": "Whitehaven Street",
+          "to": "Lee Drive"
+        },
+        {
+          "along": "Lee Drive",
+          "to": "Hyacinth Avenue"
+        },
+        {
+          "along": "Hyacinth Avenue",
+          "to": "Edinburg Avenue"
+        },
+        {
+          "along": "Edinburg Avenue",
+          "to": "Arrowhead Street"
+        },
+        {
+          "along": "Arrowhead Street",
+          "to": "Stuart Avenue"
+        },
+        {
+          "along": "Stuart Avenue",
+          "to": "Whitehaven Street"
+        },
+        {
+          "along": "Whitehaven Street",
+          "to": "Stephens Avenue"
+        },
+        {
+          "along": "Stephens Avenue",
+          "to": "Hyacinth Avenue"
+        },
+        {
+          "along": "Hyacinth Avenue",
+          "to": "Cherrydale Avenue"
+        },
+        {
+          "along": "Cherrydale Avenue",
+          "to": "Morning Glory Avenue"
+        },
+        {
+          "along": "Morning Glory Avenue",
+          "to": "Cloverdale Avenue"
+        }
+      ],
+      "read from": [
+        "southdowns-route-2024"
+      ],
+      "note": ""
+    },
+    "new-orleans-joan-of-arc": {
+      "town": "New Orleans",
+      "bbox": [
+        29.951,
+        -90.071,
+        29.965,
+        -90.054
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Front Street": [
+          "North Front Boulevard"
+        ],
+        "Ursuline": [
+          "Ursulines Avenue"
+        ]
+      },
+      "start": {
+        "street": "Bienville Street",
+        "cross": "Front Street"
+      },
+      "legs": [
+        {
+          "along": "Bienville Street",
+          "to": "Chartres Street"
+        },
+        {
+          "along": "Chartres Street",
+          "to": "Toulouse Street"
+        },
+        {
+          "along": "Toulouse Street",
+          "to": "Decatur Street"
+        },
+        {
+          "along": "Decatur Street",
+          "to": "North Peters Street",
+          "point": [
+            -90.0611053,
+            29.9586099
+          ]
+        },
+        {
+          "along": "North Peters Street",
+          "to": "Ursuline"
+        },
+        {
+          "along": "Ursuline",
+          "to": "Chartres Street"
+        },
+        {
+          "along": "Chartres Street",
+          "to": "Barracks Street"
+        },
+        {
+          "along": "Barracks Street",
+          "to": "French Market Place"
+        }
+      ],
+      "read from": [
+        "joan-of-arc-2027"
+      ],
+      "note": ""
+    },
+    "plaquemine-belleview": {
+      "town": "Plaquemine",
+      "bbox": [
+        30.26,
+        -91.254,
+        30.286,
+        -91.223
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Belleview Road": [
+          "Belleview Drive"
+        ]
+      },
+      "start": {
+        "street": "Belleview Road",
+        "cross": "LA 1"
+      },
+      "legs": [
+        {
+          "along": "Belleview Road",
+          "to": "Enterprise Boulevard"
+        }
+      ],
+      "read from": [
+        "krewe-of-comogo-route-2027"
+      ],
+      "note": ""
+    },
+    "baton-rouge-downtown": {
+      "town": "Baton Rouge",
+      "bbox": [
+        30.444,
+        -91.193,
+        30.456,
+        -91.178
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": false,
+      "start": {
+        "street": "Main Street",
+        "cross": "North 4th Street"
+      },
+      "legs": [
+        {
+          "along": "Main Street",
+          "to": "North 9th Street"
+        },
+        {
+          "along": "North 9th Street",
+          "to": "Laurel Street"
+        },
+        {
+          "along": "Laurel Street",
+          "to": "North 6th Street"
+        },
+        {
+          "along": "North 6th Street",
+          "to": "Convention Street"
+        }
+      ],
+      "read from": [
+        "wafb-downtown-route-2026"
+      ],
+      "note": ""
     }
   },
   "pending": {}

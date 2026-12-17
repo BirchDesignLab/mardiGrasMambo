@@ -653,6 +653,10 @@
     "krewe-of-oshun": {
       "name": "Krewe of Oshun",
       "url": "https://kreweofoshun.com"
+    },
+    "city-of-baton-rouge": {
+      "name": "City of Baton Rouge",
+      "url": "https://city.brla.gov"
     }
   }
 }

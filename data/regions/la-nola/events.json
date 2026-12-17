@@ -59,9 +59,9 @@
       },
       "usualTime": "19:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "new-orleans-joan-of-arc",
+        "note": ""
       },
       "follows": null,
       "retired": null,
