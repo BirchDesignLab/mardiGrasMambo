@@ -116,7 +116,7 @@ test("no parade today: the next one, counted in days", () => {
   const m = displayModel(input({ data: d, today: "2027-02-04" }));
   assert.deepEqual(m.runs, []);
   assert.equal(m.empty, "No parades today. Next: Sat Feb 27, The King's Parade, in 23 days.");
-  d.events[0].seasons[2027].runs[0].date = "2027-02-05";
+  d.events = [parade("kings", "The King's Parade", "Biloxi", [run({ date: "2027-02-05", time: "14:00", sources: ["org"] })])];
   assert.equal(displayModel(input({ data: d, today: "2027-02-04" })).empty, "No parades today. Next: Fri Feb 5, The King's Parade, tomorrow.");
   assert.equal(displayModel(input({ data: d, today: "2027-03-01" })).empty, "No parades today. No more parades this season.");
   assert.equal(nextLine(null), "No more parades this season.");
