@@ -22,7 +22,8 @@ import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "n
 import { fileURLToPath } from "node:url";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { routeBox, MAP_PAD_KM } from "../lib/map-data.mjs";
-import { regionOfLine } from "../lib/region-files.mjs";
+import { regionOfGroups, routesForRegion } from "../lib/map-coverage.mjs";
+import { groupsOf } from "../lib/region-split.mjs";
 
 const root = new URL("../", import.meta.url);
 const argv = process.argv.slice(2);
@@ -44,13 +45,19 @@ function bandFor(features, pad) {
   return { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: boxes } };
 }
 
-const { regions } = flat(readModel(fileURLToPath(root)));
+const model = flat(readModel(fileURLToPath(root)));
+const { regions } = model;
 if (!regions[region]) { console.error(`no region ${region} in data/regions/`); process.exit(1); }
 const routesDir = new URL("data/routes/", root);
-const features = readdirSync(routesDir)
+const routeFeatures = Object.fromEntries(readdirSync(routesDir)
   .filter((f) => f.endsWith(".geojson"))
-  .map((f) => JSON.parse(readFileSync(new URL(f, routesDir), "utf8")))
-  .filter((f) => regionOfLine(f.geometry.coordinates, regions) === region);
+  .map((f) => {
+    const feature = JSON.parse(readFileSync(new URL(f, routesDir), "utf8"));
+    return [feature.properties.group, feature];
+  }));
+const regionOfGroup = regionOfGroups(model.events.flatMap((event) =>
+  groupsOf(event).map((group) => ({ region: event.region, route: { group } }))));
+const features = Object.values(routesForRegion({ routeFeatures, regions, regionOfGroup, region }));
 if (features.length === 0 && !box) {
   console.error(`no traced routes in ${region}; give --box s,w,n,e to cut an area anyway`);
   process.exit(1);
