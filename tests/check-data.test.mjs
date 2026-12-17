@@ -42,15 +42,28 @@ function assertProblem(mutate, where, expected, opts) {
 
 const assertClean = (mutate, opts) => assert.deepEqual(problems(mutate, opts), []);
 
-test("stale parade checks fail in season through parade day, including day 21 but not age 14", () => {
+test("stale parade checks fail in season past 7 days, through parade day and including day 21", () => {
   const check = (today, checked = "2027-01-01") => problems((m) => { runOf(m).checked = checked; }, { today });
-  assert.deepEqual(check("2027-01-15"), []);
-  assert.deepEqual(check("2027-01-16", "2027-01-02"), []);
+  assert.deepEqual(check("2027-01-08"), []);
+  assert.deepEqual(check("2027-01-16", "2027-01-09"), []);
   const [failure] = check("2027-01-16");
   assert.match(failure.problem, /Parade one.*2027-02-06.*2027-01-01.*org.*https:\/\/example.org/);
   assert.equal(check("2027-02-06").length, 1);
   assert.deepEqual(check("2027-02-07"), []);
   assertClean((m) => { ev(m).seasons[2027].runs = [run({ state: "cancelled" })]; }, { today: "2027-02-06" });
+});
+
+test("in season, 4 to 7 days old warns and 8 days old fails: warn 3, fail 7", () => {
+  const warnings = [];
+  const check = (checked) => problems((m) => { runOf(m).checked = checked; }, { today: "2027-01-16", warn: (message) => warnings.push(message) });
+  assert.deepEqual(check("2027-01-13"), []);
+  assert.deepEqual(warnings, []);
+  assert.deepEqual(check("2027-01-12"), []);
+  assert.equal(warnings.length, 1);
+  assert.deepEqual(check("2027-01-09"), []);
+  assert.equal(warnings.length, 2);
+  assert.equal(check("2027-01-08").length, 1);
+  assert.equal(warnings.length, 2);
 });
 
 test("outside the season a nearby stale parade only warns", () => {

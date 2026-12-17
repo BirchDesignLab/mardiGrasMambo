@@ -33,8 +33,8 @@ import { flat, readModel } from "../lib/data-files.mjs";
 import { formatJson } from "../lib/format-data.mjs";
 import { upcomingSeason } from "../lib/occurrences.mjs";
 import { inSeason } from "../lib/stale.mjs";
-import { readMecListing } from "../lib/mec-listing.mjs";
-import { buildRun, reportMarkdown, changeComment, readSnapshot, normaliseText, hashText, watchNotes, watchBody, baseNotes, watchAction, watchMode, writeReading, readReading } from "../lib/source-watch.mjs";
+import { readPage as readWatchPage } from "../lib/read-watch-page.mjs";
+import { buildRun, reportMarkdown, changeComment, readSnapshot, watchNotes, watchBody, baseNotes, watchAction, watchMode, writeReading, readReading } from "../lib/source-watch.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -64,31 +64,7 @@ const github = flag("--github");
 const dryRun = flag("--dry-run");
 
 const USER_AGENT = "MardiGrasMambo-source-watch/1 (+https://github.com/BirchDesignLab/mardiGrasMambo)";
-const TIMEOUT_MS = 25000;
-const MAX_BYTES = 15 * 1024 * 1024;
-
-async function readPage(url) {
-  try {
-    const res = await fetch(url, {
-      redirect: "follow",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { "user-agent": USER_AGENT, accept: "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8" },
-    });
-    if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
-    const type = (res.headers.get("content-type") ?? "").toLowerCase();
-    const bytes = Buffer.from(await res.arrayBuffer());
-    if (bytes.length > MAX_BYTES) return { ok: false, error: "too large" };
-    const isText = /text\/html|text\/plain|xhtml|xml/.test(type) || (!type && !/\.pdf$/i.test(url));
-    if (!isText) return { ok: true, kind: "binary", hash: hashText(bytes), contentType: type };
-    const html = bytes.toString("utf8");
-    const complete = await readMecListing(html, { fetchPage: fetch, pageUrl: url });
-    return { ok: true, kind: "text", text: normaliseText(complete) };
-  } catch (e) {
-    const c = e?.cause?.code;
-    const why = e?.name === "TimeoutError" ? "timed out" : c === "ENOTFOUND" || c === "EAI_AGAIN" ? "address not found (DNS)" : c ? `network error (${c})` : `could not read (${e?.name ?? "error"})`;
-    return { ok: false, error: why };
-  }
-}
+const readPage = (url) => readWatchPage(url, USER_AGENT);
 
 async function readAll() {
   const pages = {};

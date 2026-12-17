@@ -3,13 +3,15 @@
 // (lib/data-files.mjs), rebuilds worker/src/rules.json, appends the season ledger lines
 // lib/runs-edit.mjs gives, runs the data checker, and writes the body of the pull request that
 // carries the changes (lib/season-pr.mjs). Writes and opens nothing when only `checked` moved
-// (apart from the monthly refresh); a moved `checked` leaves no ledger line. Never adds a series:
+// (apart from the refresh: every scheduled run in season, the first of the month out of it); a moved `checked` leaves no ledger line. Never adds a series:
 // names that match none are listed in the body for a person to say yes or no. The Season data
-// workflow runs it on Mondays and Thursdays. Every run also states each source's health
+// workflow runs it on Mondays, Wednesdays and Fridays. Every run also states each source's health
 // (lib/source-health.mjs), measured on the readings before older seasons are dropped. A tourism
 // list that only repeats the computed dates (lib/echo.mjs) is treated like a projected list: its
 // dates are not written and do not move `checked`, its names still match and seed, and its times
-// are listed in the body. A source whose address changes every season has a finder
+// are listed in the body. A run no parser covered is rechecked when a page it cites still names its
+// date for this season (lib/season-recheck.mjs, the source watcher's matcher); the body lists the runs
+// not rechecked (page refused, no date found) with their days since check. A source whose address changes every season has a finder
 // (lib/find-pages.mjs): its index page is read each run and the links that look like the new
 // season's page are proposed in the body and the health issue, for a person to set by hand; a
 // finder that cannot read its index is a `finder-failed` flag, never a failed run.
@@ -21,6 +23,7 @@
 //   node scripts/season-data-pr.mjs --from parsed.json  use a saved `parse-sources.mjs --json`
 //   node scripts/season-data-pr.mjs --today 2027-03-01  pretend it is another day (picks the season)
 //   node scripts/season-data-pr.mjs --no-finders        do not read the finders' index pages (offline runs)
+//   node scripts/season-data-pr.mjs --no-pages          do not read the pages no parser covers (offline runs)
 //   node scripts/season-data-pr.mjs --github            also keep the health issue (label season-data) up to
 //                                                       date, the last run's health in a hidden comment in its
 //                                                       body; needs GITHUB_TOKEN and GITHUB_REPOSITORY
@@ -51,7 +54,9 @@ import { flat, readModel, writeModel } from "../lib/data-files.mjs";
 import { currentSeason } from "../lib/occurrences.mjs";
 import { appendLedger, ledgerText } from "../lib/runs-edit.mjs";
 import { RULES_FILE, rulesStale, rulesText as rulesFor, writeRules } from "../lib/rules-file.mjs";
-import { refreshFacts, keepSeasonsFrom, dataChanges, confirmedCount, newParadeCandidates, prBody, shouldOpen, MONTHLY_REFRESH } from "../lib/season-pr.mjs";
+import { refreshFacts, keepSeasonsFrom, dataChanges, confirmedCount, newParadeCandidates, prBody, shouldOpen, SEASON_REFRESH } from "../lib/season-pr.mjs";
+import { pagesToRead, recheckByPages, recheckTargets } from "../lib/season-recheck.mjs";
+import { readPage } from "../lib/read-watch-page.mjs";
 import { echoEnded, echoSources, echoTimes, markEchoes } from "../lib/echo.mjs";
 import { findHealthIssue, healthOf, healthMarkdown, healthSnapshot, isHealthSnapshot, keepHealthIssue, loud, writeHealthSnapshot } from "../lib/source-health.mjs";
 
@@ -75,6 +80,7 @@ const github = flag("--github");
 const bodyFile = value("--body");
 const from = value("--from");
 const finders = !flag("--no-finders");
+const pageMatch = !flag("--no-pages");
 const today = value("--today") ?? new Date().toISOString().slice(0, 10);
 if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) fail(`bad day: ${JSON.stringify(today)} (use YYYY-MM-DD)`);
 
@@ -184,7 +190,26 @@ const candidates = newParadeCandidates({
   distinct: table.distinct,
 });
 
-const after = outcome.changes.length ? outcome.model : before;
+// The second robot reading: a run no parser moved is rechecked when a page it cites still names its
+// date for this season (the source watcher's matcher). A run the agreement rules changed or held is
+// left to them. Only `checked` moves; the pages read are never copied.
+const WATCH_AGENT = "MardiGrasMambo-season-data/1 (+https://github.com/BirchDesignLab/mardiGrasMambo)";
+const base = outcome.changes.length ? outcome.model : before;
+const touched = new Set([...outcome.changes, ...outcome.held].map((c) => `${c.id}|${c.season}`));
+let rechecked = { model: base, moved: [], notRechecked: null };
+if (pageMatch) {
+  const targets = recheckTargets(base, year, { read: today, skip: touched, projected: results.filter((r) => r.projected).flatMap((r) => [r.url, ...(r.candidates ?? []).map((c) => c.pageUrl)].filter(Boolean)) });
+  const baseSources = flat(base).sources;
+  const pages = {};
+  const ids = pagesToRead(targets);
+  // A few pages at a time, each with its own timeout; one that fails is a line in the body, never a failed run.
+  for (let i = 0; i < ids.length; i += 4) {
+    await Promise.all(ids.slice(i, i + 4).map(async (id) => (pages[id] = await readPage(baseSources[id].url, WATCH_AGENT))));
+    console.error(`pages ${Math.min(i + 4, ids.length)}/${ids.length}`);
+  }
+  rechecked = recheckByPages({ model: base, season: year, read: today, pages, targets, at: new Date().toISOString(), by: BY });
+}
+const after = rechecked.model;
 const rulesText = rulesFor(root, flat(after));
 const rulesChanged = rulesStale(root, rulesText);
 
@@ -215,7 +240,7 @@ async function keepHealth() {
 }
 
 const changes = dataChanges(before, after);
-const { open, why } = shouldOpen({ changes, today, refresh: MONTHLY_REFRESH });
+const { open, why } = shouldOpen({ changes, today, refresh: SEASON_REFRESH });
 const scratch = join(tmpdir(), `mambo-data-change-${process.pid}`);
 let changed = [];
 let refused = null;
@@ -272,6 +297,8 @@ const body = prBody({
   echoEnded: ended,
   echoTimes: echoTimes(results, data.events),
   proposals,
+  viaPage: rechecked.moved,
+  notRechecked: rechecked.notRechecked,
 });
 if (bodyFile) writeFileSync(bodyFile, body);
 if (!open) console.log(changes.entries.length ? "Nothing to propose: only checked dates moved.\n" : "Nothing to propose: nothing changed.\n");
