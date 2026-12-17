@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { paradeIcs, seasonIcs, icsFileName } from "../lib/ics.mjs";
+import { paradeIcs, seasonIcs, icsFileName, eventsIcs } from "../lib/ics.mjs";
 
 const config = { origin: "https://example.test", timeZone: "America/Chicago" };
 const stamp = "2027-01-05T12:30:45Z";
@@ -99,6 +99,20 @@ test("file name and UID come from the row's season; a second and third run by da
 test("no em dash in output", () => {
   const t = seasonIcs([base], config, { stamp });
   assert.ok(!t.includes(String.fromCharCode(0x2014)));
+});
+
+test("eventsIcs writes generic all-day and timed feature events without changing parade files", () => {
+  const t = eventsIcs([
+    { uid: "run.one@mambo", date: "2027-02-06", time: null, summary: "Near the route", description: ["Straight line", "Check the source on the day."], location: "Ocean Springs", status: null, url: "https://example.test/p/os-night/" },
+    { uid: "run.two@mambo", date: "2027-02-13", time: "18:30", summary: "Cancelled: Near the route", description: ["Moved"], location: "Ocean Springs", status: "CANCELLED" },
+  ], config, { stamp });
+  assert.equal(t.match(/BEGIN:VEVENT/g).length, 2);
+  assert.ok(t.includes("DTSTART;VALUE=DATE:20270206"));
+  assert.ok(t.includes("DTSTART;TZID=America/Chicago:20270213T183000"));
+  assert.ok(t.includes("UID:run.one@mambo"));
+  assert.ok(t.includes("STATUS:CANCELLED"));
+  assert.ok(t.includes("URL:https://example.test/p/os-night/"));
+  assert.ok(!t.includes("DTEND"));
 });
 
 test("time zone block: once for timed events, none for all-day only", () => {
