@@ -19,9 +19,9 @@
       },
       "usualTime": "18:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route in words. The source page shows a picture only."
+        "status": "text",
+        "group": "houma-bayou-gardens",
+        "note": "West Houma route. Explore Houma's 2024 route map shows the same streets."
       },
       "follows": null,
       "retired": null,
@@ -95,9 +95,9 @@
       },
       "usualTime": "18:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route in words. The source page shows a picture only."
+        "status": "text",
+        "group": "houma-bayou-gardens",
+        "note": "West Houma route. Explore Houma's 2024 route map shows the same streets."
       },
       "follows": null,
       "retired": null,
@@ -171,9 +171,9 @@
       },
       "usualTime": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route in words. The source page shows a picture only."
+        "status": "text",
+        "group": "houma-bayou-gardens",
+        "note": "West Houma route. Explore Houma's 2024 route map shows the same streets."
       },
       "follows": "krewe-of-hyacinthians",
       "retired": null,
@@ -209,9 +209,9 @@
       },
       "usualTime": "18:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route in words. The source page shows a picture only."
+        "status": "text",
+        "group": "houma-bayou-gardens",
+        "note": "West Houma route. Explore Houma's 2024 route map shows the same streets."
       },
       "follows": null,
       "retired": null,
@@ -361,9 +361,9 @@
       },
       "usualTime": "18:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route in words. The source page shows a picture only."
+        "status": "text",
+        "group": "houma-bayou-gardens",
+        "note": "West Houma route. Explore Houma's 2024 route map shows the same streets."
       },
       "follows": null,
       "retired": null,
@@ -399,9 +399,9 @@
       },
       "usualTime": "13:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route in words. The source page shows a picture only."
+        "status": "text",
+        "group": "houma-bayou-gardens",
+        "note": "West Houma route. Explore Houma's 2024 route map shows the same streets."
       },
       "follows": null,
       "retired": null,
@@ -437,9 +437,9 @@
       },
       "usualTime": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route in words. The source page shows a picture only."
+        "status": "text",
+        "group": "houma-bayou-gardens",
+        "note": "West Houma route. Explore Houma's 2024 route map shows the same streets."
       },
       "follows": "krewe-of-houmas",
       "retired": null,
