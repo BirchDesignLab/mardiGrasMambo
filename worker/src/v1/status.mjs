@@ -1,4 +1,5 @@
 // GET /v1/status: the day's statuses for one region, the same answer for everyone and cached 60 seconds.
+import { weatherFor } from "./weather.mjs";
 import { validate } from "../../../lib/wire.mjs";
 import { statusCacheKey, viaCache } from "./cache.mjs";
 import { cachedReply, failReply } from "./http.mjs";
@@ -28,7 +29,13 @@ export async function handleStatus(request, env, deps) {
     deps.log({ route: "/v1/status", code: "resting", error });
     return failReply(env, "resting");
   }
-  const text = JSON.stringify({ ok: true, v: 1, region, date, statuses: Object.fromEntries(rows.map((s) => [s.o, statusOut(s)])), at: deps.now() });
+  let weather;
+  try {
+    weather = await weatherFor(env, region, date);
+  } catch {
+    deps.log({ route: "/v1/status", code: "weather", error: "Forecast unavailable" });
+  }
+  const text = JSON.stringify({ ok: true, v: 1, region, date, statuses: Object.fromEntries(rows.map((s) => [s.o, statusOut(s)])), at: deps.now(), weather });
   // A failed match is not retried as a put: a cache that is down stays down for this request.
   if (hit.ok) {
     await viaCache(deps, "/v1/status", (cache) => cache.put(key, new Response(text, { headers: { "content-type": "application/json", "cache-control": STATUS_CACHE_CONTROL } })));

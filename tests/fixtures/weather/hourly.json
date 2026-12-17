@@ -1,0 +1,159 @@
+{
+ "type": "Feature",
+ "properties": {
+  "updateTime": "2026-12-16T20:01:59+00:00",
+  "generatedAt": "2026-12-17T01:59:52+00:00",
+  "periods": [
+   {
+    "number": 1,
+    "name": "",
+    "startTime": "2026-12-16T19:00:00-06:00",
+    "endTime": "2026-12-16T20:00:00-06:00",
+    "isDaytime": false,
+    "temperature": 51,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 0
+    },
+    "dewpoint": {
+     "unitCode": "wmoUnit:degC",
+     "value": 6.666666666666667
+    },
+    "relativeHumidity": {
+     "unitCode": "wmoUnit:percent",
+     "value": 77
+    },
+    "windSpeed": "5 mph",
+    "windDirection": "S",
+    "shortForecast": "Mostly Clear"
+   },
+   {
+    "number": 2,
+    "name": "",
+    "startTime": "2026-12-16T20:00:00-06:00",
+    "endTime": "2026-12-16T21:00:00-06:00",
+    "isDaytime": false,
+    "temperature": 50,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 0
+    },
+    "dewpoint": {
+     "unitCode": "wmoUnit:degC",
+     "value": 7.222222222222222
+    },
+    "relativeHumidity": {
+     "unitCode": "wmoUnit:percent",
+     "value": 83
+    },
+    "windSpeed": "5 mph",
+    "windDirection": "S",
+    "shortForecast": "Mostly Clear"
+   },
+   {
+    "number": 3,
+    "name": "",
+    "startTime": "2026-12-16T21:00:00-06:00",
+    "endTime": "2026-12-16T22:00:00-06:00",
+    "isDaytime": false,
+    "temperature": 49,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 0
+    },
+    "dewpoint": {
+     "unitCode": "wmoUnit:degC",
+     "value": 7.777777777777778
+    },
+    "relativeHumidity": {
+     "unitCode": "wmoUnit:percent",
+     "value": 89
+    },
+    "windSpeed": "5 mph",
+    "windDirection": "S",
+    "shortForecast": "Mostly Clear"
+   },
+   {
+    "number": 4,
+    "name": "",
+    "startTime": "2026-12-16T22:00:00-06:00",
+    "endTime": "2026-12-16T23:00:00-06:00",
+    "isDaytime": false,
+    "temperature": 48,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 0
+    },
+    "dewpoint": {
+     "unitCode": "wmoUnit:degC",
+     "value": 7.777777777777778
+    },
+    "relativeHumidity": {
+     "unitCode": "wmoUnit:percent",
+     "value": 93
+    },
+    "windSpeed": "5 mph",
+    "windDirection": "W",
+    "shortForecast": "Mostly Clear"
+   },
+   {
+    "number": 5,
+    "name": "",
+    "startTime": "2026-12-16T23:00:00-06:00",
+    "endTime": "2026-12-17T00:00:00-06:00",
+    "isDaytime": false,
+    "temperature": 48,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 0
+    },
+    "dewpoint": {
+     "unitCode": "wmoUnit:degC",
+     "value": 7.222222222222222
+    },
+    "relativeHumidity": {
+     "unitCode": "wmoUnit:percent",
+     "value": 89
+    },
+    "windSpeed": "5 mph",
+    "windDirection": "NW",
+    "shortForecast": "Mostly Cloudy"
+   },
+   {
+    "number": 6,
+    "name": "",
+    "startTime": "2026-12-17T00:00:00-06:00",
+    "endTime": "2026-12-17T01:00:00-06:00",
+    "isDaytime": false,
+    "temperature": 47,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 0
+    },
+    "dewpoint": {
+     "unitCode": "wmoUnit:degC",
+     "value": 7.777777777777778
+    },
+    "relativeHumidity": {
+     "unitCode": "wmoUnit:percent",
+     "value": 96
+    },
+    "windSpeed": "5 mph",
+    "windDirection": "NW",
+    "shortForecast": "Mostly Cloudy"
+   }
+  ]
+ }
+}
