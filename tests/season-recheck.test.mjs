@@ -66,6 +66,17 @@ test("no move: a page that could not be read, a file, or a page with no date", (
   assert.match(recheckWith(m, { org: text("Welcome to the Neptune page.") }).notRechecked[0].why, /no date found/);
 });
 
+test("no move: a page that names our date beside another one near the parade goes to the list", () => {
+  const m = build([withRun()]);
+  for (const page of ["Neptune is postponed from Saturday, February 6, 2027 to Saturday, February 13, 2027", "Neptune rolls Feb. 6 (last year Feb. 7 2026 was cold) and Sat Feb 13"]) {
+    const out = recheckWith(m, { org: text(page) });
+    assert.equal(out.moved.length, 0, page);
+    assert.equal(only(out.model).checked, "2026-12-10", page);
+    assert.match(out.notRechecked[0].why, /^org: names 2027-02-06 and also .*Feb 13/, page);
+  }
+  assert.equal(recheckWith(m, { org: text("Neptune, Saturday, February 6, 2027, rain or shine; Mardi Gras Day is Feb 9 in 2026") }).moved.length, 0);
+});
+
 test("a page many parades cite counts only near this parade's name", () => {
   const other = series({ id: "titans", name: "Krewe of Titans parade", region: "r", seasons: { 2027: { runs: [run({ checked: "2026-12-10", sources: ["org"] })] } } });
   const m = build([withRun(), other]);
