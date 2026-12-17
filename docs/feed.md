@@ -2,6 +2,14 @@
 
 The site publishes parade data as plain files anyone can read without a key or an account. Each deployment rebuilds the files. The `generated` field gives the build time.
 
+## Try it
+
+```sh
+curl https://mardigrasmambo.app/feed/v1/regions.json
+```
+
+No key, no account. Every file says when it was built, what license it carries and how to credit it.
+
 ## Addresses
 
 Start with `regions.json` on the site's own domain. Use a region's permanent `id` for `<region>` in the paths below. A region can change its page address and keep the same feed addresses.

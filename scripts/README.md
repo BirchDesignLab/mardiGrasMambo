@@ -1,6 +1,6 @@
 # Scripts
 
-Each script says at the top what it is for and how to run it. They need only Node 22, except where the top says otherwise: the build minifies with the esbuild pinned in `tools/minify/` (`npm ci --prefix tools/minify --ignore-scripts`; without it the build is unminified), the map cutter needs the go-pmtiles tool, the browser checks use the Chrome already on the machine, and the scripts in `deploy/` that call Wrangler need it installed once with `npm ci --prefix tools/deploy`.
+Most days need four: `npm test`, `npm run check`, `npm run build`, `npm run serve`. Everything else is below, by when it runs. Each script says at the top what it is for and how to run it. They need only Node 22, except where the top says otherwise: the build minifies with the esbuild pinned in `tools/minify/` (`npm ci --prefix tools/minify --ignore-scripts`; without it the build is unminified), the map cutter needs the go-pmtiles tool, the browser checks use the Chrome already on the machine, and the scripts in `deploy/` that call Wrangler need it installed once with `npm ci --prefix tools/deploy`.
 
 ## Every change
 

@@ -1,6 +1,6 @@
 # Backend worker
 
-One small Cloudflare Worker does the page's live jobs, all under `/v1`. The unversioned paths of the first backend are gone.
+One small Cloudflare Worker on the free tier does the page's live jobs, all under `/v1`. It never records who sent a reading, and the page keeps working when it is down.
 
 1. **Live reading.** `POST /v1/sighting` takes "the front of this parade is here" or "the end is here" as miles along the route. `POST /v1/parking` takes "this spot is full" or "this spot has spaces". `GET /v1/live?o=<occurrence>` gives back one cached answer for a parade on a date: the pooled front and end with their ages, parking spots two reports agree on, the day's status, and how long the page should wait before asking again (`poll`). A reading is a reading with its age, never an arrival time.
 2. **Status.** `GET /v1/status?region=&date=` gives the day's statuses for a region (a cancel, a delay, a move), each as the named source's words, and the forecast at each parade's start when one has been read. Same-day only; the dated record changes through the data.

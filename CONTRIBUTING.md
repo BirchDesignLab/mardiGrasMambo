@@ -2,6 +2,12 @@
 
 Most useful contributions here are not code. They are a link to the page where a krewe or a city posted this year's date, route or closures. One good link turns an Expected date into a Confirmed one for everyone who opens the page.
 
+| You have | Do this | Takes |
+|---|---|---|
+| A link to the right date, route or closure | [Report it](#report-a-wrong-fact) | a minute |
+| A GitHub account and ten minutes | [Fix the date yourself, in the browser](#fix-a-date-yourself-in-the-browser) | nothing to install |
+| Node 22 and an idea | [Work on the code](#work-on-the-code) | read the house rules first |
+
 ## Report a wrong fact
 
 [Open an issue](https://github.com/BirchDesignLab/mardiGrasMambo/issues/new/choose) with the "Something wrong with a parade" form. Name the parade, say what is wrong, and link the page that shows the right answer. The organizer's, city's or transit authority's own page is best; a news story is good; "my cousin is in the krewe" is not something we can show anyone.

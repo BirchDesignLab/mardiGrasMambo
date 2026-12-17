@@ -22,6 +22,22 @@ Every fact the page shows lives in JSON files in `data/`. People edit most of th
 | `data/flags.json` | Hand | The switches a feature hides behind until it ships. |
 | `data/aliases.json`, `data/seed.json` | Hand | What the schedule scripts need to match names and place new parades. |
 
+How the files point at each other:
+
+```mermaid
+flowchart LR
+  edition["edition.json<br/>region order"] --> region["region.json"]
+  region --> events["events.json<br/>series"]
+  events --> runs["seasons and runs"]
+  runs --> sources["sources.json"]
+  sources --> publishers["publishers.json"]
+  events --> organisers["organisers.json"]
+  events --> defs["route-defs.json<br/>route group"]
+  defs --> lines["routes/*.geojson"]
+  region --> notices["notices.json"]
+  notices --> sources
+```
+
 Dates are ISO (`2027-02-09`). Times are 24-hour local time (`13:00`), or `null` when not known. Coordinates are `[longitude, latitude]`, except a `bbox`, which is `[south, west, north, east]`.
 
 In the edition, region, event, notice, source and publisher files, the checker refuses an em dash, an `@` sign and a run of ten or more digits. That keeps email addresses and phone numbers out by accident.
