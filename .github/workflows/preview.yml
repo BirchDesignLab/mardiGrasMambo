@@ -57,6 +57,9 @@ jobs:
       - name: Install the deploy tool
         if: steps.secrets.outputs.ok == 'true'
         run: npm ci --prefix tools/deploy --ignore-scripts
+      - name: Install the minifier (esbuild, pinned in tools/minify)
+        if: steps.secrets.outputs.ok == 'true'
+        run: npm ci --prefix tools/minify --ignore-scripts
       - name: Map files, from the cache when the list has not changed
         id: map-cache
         if: steps.secrets.outputs.ok == 'true'

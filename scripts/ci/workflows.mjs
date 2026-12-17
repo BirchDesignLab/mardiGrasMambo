@@ -62,7 +62,7 @@ export function dependabotProblems(text) {
     const get = (key) => new RegExp(`${key}:\\s*["']?([^\\s"',}]+)`).exec(block)?.[1];
     return { ecosystem: get("package-ecosystem"), directory: get("directory"), interval: get("interval") };
   });
-  for (const [ecosystem, directory] of [["github-actions", "/"], ["npm", "/tools/deploy"]]) {
+  for (const [ecosystem, directory] of [["github-actions", "/"], ["npm", "/tools/deploy"], ["npm", "/tools/minify"]]) {
     const found = entries.find((e) => e.ecosystem === ecosystem && e.directory === directory);
     if (!found) problems.push(`needs an updates entry for ${ecosystem} at ${directory}`);
     else if (found.interval !== "monthly") problems.push(`${ecosystem} at ${directory} needs schedule.interval: monthly`);

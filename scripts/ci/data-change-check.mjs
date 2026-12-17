@@ -5,7 +5,7 @@
 // test suite on the copy.
 //   node scripts/ci/data-change-check.mjs
 import { spawnSync, execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -73,6 +73,9 @@ function run() {
     mkdirSync(dirname(join(copy, f)), { recursive: true });
     copyFileSync(join(root, f), join(copy, f));
   }
+  // The minifier's install is ignored by git, so it is linked in: the tests that minify run on the copy too.
+  const minify = join(root, "tools", "minify", "node_modules");
+  if (existsSync(minify)) symlinkSync(minify, join(copy, "tools", "minify", "node_modules"), "junction");
   const { model, lines } = mutateLikeTheBot(readModel(copy), new Date().toISOString());
   if (!model.regions[COAST].sources["ci-fixture-city"]) console.warn("warning: no reported Coast run to confirm; that change was not tested");
   if (!model.regions[COAST].sources["ci-fixture-news"]) console.warn("warning: no Coast series without a 2027 run; the added run was not tested");

@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { minifyCss } from "../lib/minify-css.mjs";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { BROWSER_LIBS, FONT_CSS, FONT_FILES, FONT_LICENCES, planBuild } from "../lib/build-site.mjs";
@@ -83,7 +84,7 @@ test("without fonts: no @font-face added, no fonts folder, none in the offline l
 
 test("with only one of the two woff2 files, the build behaves as without fonts", () => {
   const { files } = build({ [FONT_FILES[0]]: Buffer.from("x"), [FONT_LICENCES[0]]: "licence" });
-  assert.ok(!files.get("app.css").includes("@font-face { font-family: \"Hepta Slab\""));
+  assert.ok(!files.get("app.css").includes("@font-face"));
   assert.ok(![...files.keys()].some((p) => p.startsWith("fonts/")));
 });
 
@@ -93,8 +94,8 @@ test("with both fonts: copied with the licences, listed for offline, rules appen
   const { files, version } = build(given);
   for (const p of [...FONT_FILES, ...FONT_LICENCES]) assert.ok(files.has(p), p);
   const css = files.get("app.css");
-  assert.ok(css.endsWith(FONT_CSS));
-  assert.ok(css.startsWith(read("site/app.css").replace(/\n*$/, "\n")));
+  assert.ok(css.endsWith(minifyCss(FONT_CSS)));
+  assert.equal(css, minifyCss(read("site/app.css").replace(/\n*$/, "\n") + FONT_CSS));
   assert.equal(FONT_CSS.split("\n").filter(Boolean).length, 2);
   assert.ok(!read("site/app.css").includes("hepta-slab-900.woff2"), "site/app.css must not carry the rules");
   const list = precacheOf(files);
