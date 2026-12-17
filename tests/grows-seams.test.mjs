@@ -31,7 +31,7 @@ test("build flags gate pages; a feature's modules are core with its flag on, its
   assert.match(all.get("near/index.html"), /<title>Parades near this spot<\/title>/);
   assert.match(all.get("near/index.html"), /name="robots" content="noindex"/);
   assert.ok(all.has("embed/weekend.mjs"));
-  assert.ok(![...all.keys()].some((p) => /^(changes|embed)\/.*\.html$/.test(p)));
+  assert.ok(all.has("changes/coast/index.html") && all.has("embed/coast/weekend/index.html") && all.has("embed/index.html"));
   assert.ok(all.get("near/index.html").includes('<script src="address.js"></script>'));
   const flagOf = { "block.mjs": "my-block", "near.mjs": "near-here", "display.mjs": "display", "weather.mjs": "weather" };
   for (const [files, on] of [[none, false], [all, true]]) {
