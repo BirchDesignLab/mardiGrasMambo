@@ -2872,6 +2872,309 @@
         }
       ],
       "note": "The source reads Downtown Alexandria, Murray, Fifth Street, Jackson, Third Street to St. James Street. It names no start corner, so the line starts where Fifth Street meets Murray Street and leaves out any stretch of Murray Street before it."
+    },
+    "new-orleans-chewbacchus": {
+      "town": "New Orleans",
+      "bbox": [
+        29.95,
+        -90.07,
+        29.976,
+        -90.044
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Saint Claude Avenue",
+        "cross": "Franklin Avenue"
+      },
+      "legs": [
+        {
+          "along": "Saint Claude Avenue",
+          "to": "Elysian Fields Avenue"
+        },
+        {
+          "along": "Elysian Fields Avenue",
+          "to": "North Peters Street"
+        },
+        {
+          "along": "North Peters Street",
+          "to": "Decatur Street"
+        },
+        {
+          "along": "Decatur Street",
+          "to": "North Peters Street"
+        },
+        {
+          "along": "North Peters Street",
+          "to": "Conti Street"
+        }
+      ],
+      "read from": [
+        "krewe-of-chewbacchus-route-2026"
+      ],
+      "note": ""
+    },
+    "new-orleans-bosom-buddies": {
+      "town": "New Orleans",
+      "bbox": [
+        29.952,
+        -90.073,
+        29.963,
+        -90.06
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Bourbon Street",
+        "cross": "Saint Louis Street"
+      },
+      "legs": [
+        {
+          "along": "Bourbon Street",
+          "to": "Saint Ann Street"
+        },
+        {
+          "along": "Saint Ann Street",
+          "to": "Royal Street"
+        },
+        {
+          "along": "Royal Street",
+          "to": "Bienville Street"
+        },
+        {
+          "along": "Bienville Street",
+          "to": "Bourbon Street"
+        },
+        {
+          "along": "Bourbon Street",
+          "to": "Conti Street"
+        }
+      ],
+      "read from": [
+        "krewe-of-bosom-buddies-route-2026"
+      ],
+      "note": ""
+    },
+    "marrero-westbank": {
+      "town": "Marrero",
+      "bbox": [
+        29.86,
+        -90.14,
+        29.903,
+        -90.098
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Lapalco Boulevard",
+        "cross": "Berger Road"
+      },
+      "legs": [
+        {
+          "along": "Lapalco Boulevard",
+          "to": "Ames Boulevard"
+        },
+        {
+          "along": "Ames Boulevard",
+          "to": "Westbank Expressway"
+        },
+        {
+          "along": "Westbank Expressway",
+          "to": "Avenue K"
+        },
+        {
+          "along": "Westbank Expressway",
+          "to": "Garden Road"
+        }
+      ],
+      "read from": [
+        "mystic-krewe-of-music-route-2026"
+      ],
+      "note": ""
+    },
+    "gretna-kuties": {
+      "town": "Gretna",
+      "bbox": [
+        29.905,
+        -90.074,
+        29.921,
+        -90.055
+      ],
+      "year": 2024,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Huey P. Long Avenue",
+        "cross": "2nd Street"
+      },
+      "legs": [
+        {
+          "along": "Huey P. Long Avenue",
+          "to": "8th Street"
+        },
+        {
+          "along": "Huey P. Long Avenue",
+          "to": "3rd Street"
+        }
+      ],
+      "read from": [
+        "krewe-of-kuties-route-2024"
+      ],
+      "note": ""
+    },
+    "saraland-us-43": {
+      "town": "Saraland",
+      "bbox": [
+        30.798,
+        -88.085,
+        30.86,
+        -88.05
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Jacintoport Avenue": [
+          "Jacintoport Boulevard"
+        ],
+        "Bayou Avenue": [
+          "East Bayou Avenue",
+          "West Bayou Avenue"
+        ]
+      },
+      "start": {
+        "street": "US 43",
+        "cross": "Bayou Avenue"
+      },
+      "legs": [
+        {
+          "along": "US 43",
+          "to": "Jacintoport Avenue"
+        }
+      ],
+      "read from": [
+        "mobile-county-2026"
+      ],
+      "note": ""
+    },
+    "fairhope-mystic-mutts": {
+      "town": "Fairhope",
+      "bbox": [
+        30.516,
+        -87.91,
+        30.527,
+        -87.899
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "Morphy Avenue",
+        "cross": "South Church Street"
+      },
+      "legs": [
+        {
+          "along": "Morphy Avenue",
+          "to": "South Section Street"
+        },
+        {
+          "along": "South Section Street",
+          "to": "Fairhope Avenue"
+        },
+        {
+          "along": "Fairhope Avenue",
+          "to": "South Church Street"
+        },
+        {
+          "along": "South Church Street",
+          "to": "Morphy Avenue"
+        }
+      ],
+      "read from": [
+        "mystic-mutts-of-revelry-route-2027"
+      ],
+      "note": ""
+    },
+    "fort-morgan-road": {
+      "town": "Fort Morgan",
+      "bbox": [
+        30.225,
+        -87.992,
+        30.24,
+        -87.95
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Fort Morgan Road": [
+          "State Highway 180"
+        ]
+      },
+      "start": {
+        "street": "Fort Morgan Road",
+        "cross": "Triple Tail Lane"
+      },
+      "legs": [
+        {
+          "along": "Fort Morgan Road",
+          "to": "Bernard Court East"
+        }
+      ],
+      "read from": [
+        "bhamnow-2026"
+      ],
+      "note": ""
+    },
+    "shreveport-harambee": {
+      "town": "Shreveport",
+      "bbox": [
+        32.503,
+        -93.762,
+        32.522,
+        -93.737
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Common Street": [
+          "North Common Street"
+        ]
+      },
+      "start": {
+        "street": "Milam Street",
+        "cross": "Common Street"
+      },
+      "legs": [
+        {
+          "along": "Milam Street",
+          "to": "Edwards Street"
+        },
+        {
+          "along": "Edwards Street",
+          "to": "Texas Street"
+        },
+        {
+          "along": "Texas Street",
+          "to": "Common Street"
+        },
+        {
+          "along": "Common Street",
+          "to": "Sprague Street"
+        },
+        {
+          "along": "Sprague Street",
+          "to": "Douglas Street"
+        }
+      ],
+      "read from": [
+        "krewe-of-harambee-route-2026"
+      ],
+      "note": ""
     }
   },
   "pending": {}

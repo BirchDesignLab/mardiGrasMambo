@@ -144,6 +144,42 @@
       "kind": "tourism",
       "url": "https://visitlasweetspot.com/acf-event/krewe-of-ascension-mambo-mardi-gras-parade/",
       "publisher": "ascension-parish-tourism"
+    },
+    "mid-city-gras-route-2027": {
+      "name": "Visit Baton Rouge, Mid City Gras parade (2027)",
+      "kind": "tourism",
+      "url": "https://www.visitbatonrouge.com/events/mid-city-gras-parade/",
+      "publisher": "visit-baton-rouge"
+    },
+    "zachary-mardi-gras-route-2026": {
+      "name": "WAFB, Zachary Mardi Gras parade (2026)",
+      "kind": "news",
+      "url": "https://www.wafb.com/2026/01/18/inaugural-zachary-mardi-gras-parade-roll-through-streets-2026/?outputType=amp",
+      "publisher": "wafb"
+    },
+    "krewe-of-comogo-route-2027": {
+      "name": "Louisiana Deals, Krewe of Comogo parade (2027)",
+      "kind": "business",
+      "url": "https://events.louisiana.deals/e/189509/krewe-of-comogo-parade/",
+      "publisher": "louisiana-deals"
+    },
+    "krewe-of-denham-springs-route-2026": {
+      "name": "Livingston Parish Chamber, Krewe of Denham Springs parade (2026)",
+      "kind": "business",
+      "url": "https://business.livingstonparishchamber.org/list/member/krewe-of-denham-springs-mardi-gras-parade-2712",
+      "publisher": "livingston-parish-chamber"
+    },
+    "new-roads-parades-route-2026": {
+      "name": "Pointe Coupee newspaper, New Roads parade routes (2026)",
+      "kind": "news",
+      "url": "https://alpha.creativecirclecdn.com/pointecoupee/files/20260211-202943-3b6-20260212.pdf#page=1",
+      "publisher": "pointe-coupee-news"
+    },
+    "livonia-carnival-association-route-2023": {
+      "name": "Pointe Coupee newspaper, Livonia Carnival Association parade (2023)",
+      "kind": "news",
+      "url": "https://alpha.creativecirclecdn.com/pointecoupee/files/20251125-082844-082-coupee_326373_20230223.pdf#page=12",
+      "publisher": "pointe-coupee-news"
     }
   }
 }
