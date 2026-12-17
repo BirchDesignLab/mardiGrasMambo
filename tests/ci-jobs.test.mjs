@@ -89,3 +89,23 @@ test("the budget job builds every flag first, keeps that dist aside, and passes 
   assert.match(job, /FLAGS_DIST: \$\{\{ runner\.temp \}\}\/all\s*$/m);
   assert.ok(job.indexOf("FLAGS_DIST") > none, "FLAGS_DIST is set on the budget step, after the builds");
 });
+
+for (const [job, next, flagsOn] of [["offline-drill", "offline-drill-flags", false], ["offline-drill-flags", "live", true]]) {
+  test(`the ${job} job drills the update from main's build to this one`, () => {
+    const ciYml = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+    const start = ciYml.indexOf(`\n  ${job}:\n`);
+    const text = ciYml.slice(start, ciYml.indexOf(`\n  ${next}:\n`, start));
+    assert.ok(start > 0, `${job} is in ci.yml`);
+    assert.match(text, /fetch-depth: 2\b/);
+    const own = text.indexOf("node scripts/ci/offline-drill.mjs\n");
+    const base = text.indexOf('git worktree add --detach "$RUNNER_TEMP/base" HEAD^1');
+    const before = text.indexOf('node scripts/ci/offline-drill.mjs --before "$RUNNER_TEMP/base/dist"');
+    assert.ok(own > 0, "the existing drill run stays");
+    assert.ok(base > own, "main is built after the existing run");
+    assert.ok(before > base, "the --before run comes after main's build");
+    const baseBuild = text.slice(base, before);
+    assert.equal(/--flags=all/.test(baseBuild), flagsOn, "main is built with the same flags as this change");
+    assert.match(baseBuild, /::notice::main did not build/);
+    assert.match(text.slice(before - 120, before), /if: steps\.base\.outputs\.built == 'true'/);
+  });
+}

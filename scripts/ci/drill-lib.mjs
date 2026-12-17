@@ -161,13 +161,13 @@ export async function installCheck(send) {
 // `results`: { maps: "real" | "stand-in" | "none", steps: [{ scenario, label, ok, detail }],
 // install: [installability error ids] or null when not reached or not run, installError: why the
 // install check could not run, or null, notes: [lines] }.
-export function drillReport({ maps, steps, install = null, installError = null, notes = [] }) {
+export function drillReport({ title = "Offline drill", maps, steps, install = null, installError = null, notes = [] }) {
   const failed = steps.filter((s) => !s.ok);
   const headline = failed.length
     ? `**${failed.length} of ${steps.length} steps failed.**`
     : "Every step passed: a parade saved, a data change installed whole, the signal lost, the browser killed and reopened, and everything saved was there and current; a failed install left the old copy working.";
   return [
-    "## Offline drill",
+    `## ${title}`,
     "",
     headline,
     ...(failed.length ? ["", ...failed.map((s) => `- ${s.scenario}: ${s.label}: ${s.detail}`)] : []),

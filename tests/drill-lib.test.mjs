@@ -212,3 +212,29 @@ test("askScript: one handshake for both drivers, tagged and bounded", () => {
   assert.match(js, /"type":"pack-status"/);
   assert.match(askScript({ type: "x" }, ["y"], 1, "drill"), /'drill-'/);
 });
+
+test("drillReport: a title of its own heads the section", () => {
+  const md = drillReport({ title: "Offline drill, from main's version to this one", maps: "real", steps: [step("The update", "Saved on A", true)], install: [], notes: [] });
+  assert.match(md, /^## Offline drill, from main's version to this one\n/);
+});
+
+test("publish: append adds a section to the report file, and the default overwrites it", async () => {
+  const { mkdtempSync, readFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { publish } = await import("../scripts/ci/publish.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "publish-test-"));
+  const log = console.log;
+  console.log = () => {};
+  try {
+    publish("x", "## One", { dir });
+    publish("x", "## Two", { dir, append: true });
+    assert.equal(readFileSync(join(dir, "report-x.md"), "utf8"), "## One\n\n## Two\n");
+    publish("x", "## Three", { dir });
+    assert.equal(readFileSync(join(dir, "report-x.md"), "utf8"), "## Three\n");
+    publish("y", "## First", { dir, append: true });
+    assert.equal(readFileSync(join(dir, "report-y.md"), "utf8"), "## First\n");
+  } finally {
+    console.log = log;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

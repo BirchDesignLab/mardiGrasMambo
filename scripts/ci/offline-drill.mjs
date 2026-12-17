@@ -10,7 +10,8 @@
 //
 // A is --dist; B is built here from this tree with A's flags and A's map packs. A build with no
 // map packs is rebuilt here, A and B both, with a stand-in pack per drawn route group. With
-// --before <dir>, scenario 1 runs from that older build to --dist as built, with no data change.
+// --before <dir>, only scenario 1 runs, from that older build to --dist as built, with no data change,
+// and its section is added to the report the plain run wrote.
 //   node scripts/ci/offline-drill.mjs [--dist dist] [--before <dir>]
 import { createServer } from "node:http";
 import { existsSync, readFileSync, rmSync } from "node:fs";
@@ -267,6 +268,10 @@ await scenario("The update", async (say, state) => {
   } catch (err) {
     return say("Build B", false, `build B: ${err.message}`);
   }
+  if (args.before && b.build.version === a.build.version) {
+    results.notes.push(`The update: skipped, main's build and this one have the same version (${a.build.version}), so a phone has nothing to update.`);
+    return;
+  }
   const what = b.tweak ? `${b.tweak.series} renamed "${b.tweak.name}"` : "--dist";
   say("Build B", b.build.version !== a.build.version, `${what}, version ${b.build.version}${b.build.version === a.build.version ? ", the same as A" : ""}`);
   if (args.before) results.notes.push(`The update ran from the --before build (version ${a.build.version}) to --dist (version ${b.build.version}), with no data change.`);
@@ -312,7 +317,8 @@ await scenario("The update", async (say, state) => {
   }
 });
 
-await scenario("A failed install", async (say, state) => {
+// With --before only the update is drilled: the failed install and the packs are about this build alone and ran in the plain run.
+if (!args.before) await scenario("A failed install", async (say, state) => {
   let a;
   try {
     a = await buildA();
@@ -364,7 +370,7 @@ await scenario("A failed install", async (say, state) => {
   await onlyCaches(tab, pick.prefix, a.build.version, say);
 });
 
-await scenario("Repeatable packs", async (say) => {
+if (!args.before) await scenario("Repeatable packs", async (say) => {
   if (results.maps !== "real") {
     results.notes.push("Repeatable packs: skipped, the build has no real map packs.");
     return;
@@ -387,5 +393,6 @@ try {
   rmSync(scratch, { recursive: true, force: true });
 } catch { /* Windows can hold a profile a moment; it is in the temp folder */ }
 
-publish(reportNameFor(distBuild.flags), drillReport(results));
+// A --before run adds its section to the report the plain run wrote.
+publish(reportNameFor(distBuild.flags), drillReport(args.before ? { ...results, title: "Offline drill, from main's version to this one" } : results), { append: Boolean(args.before) });
 process.exitCode = results.steps.some((s) => !s.ok) ? 1 : 0;
