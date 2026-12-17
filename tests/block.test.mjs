@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { withRuns, writtenRuns } from "../lib/occurrences.mjs";
 import { addSpot, blockSeason, readSpots, removeSpot, renameSpot } from "../lib/block.mjs";
 import { events, noticesFor, regions, routes } from "./fixtures/block/model.mjs";
 
@@ -54,7 +55,8 @@ test("distance boundary, two route lines, past rows, and outside regions are han
 });
 
 test("a usual start time stays labeled as usual when the season date has no time", () => {
-  const series = { ...events[0], seasons: { "2027": { ...events[0].seasons["2027"], runs: [{ ...events[0].seasons["2027"].runs[0], time: null }] } } };
+  const [first] = writtenRuns(events[0], "2027");
+  const series = withRuns(events[0], "2027", [{ ...first, time: null }]);
   const result = blockSeason({ spot: { name: "Home", lat: 30, lon: -89.995 }, events: [series], routes, regions, noticesFor: () => ({ groups: [] }), season: "2027", radius: 200, today: "2027-02-01" });
   assert.equal(result.rows[0].time, "16:30");
   assert.equal(result.rows[0].timeLabel, "4:30 pm (usual time)");

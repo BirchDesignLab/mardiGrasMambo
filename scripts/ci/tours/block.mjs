@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { flat, readModel } from "../../../lib/data-files.mjs";
 import { currentSeason, runs, routeFor } from "../../../lib/occurrences.mjs";
 import { launch, sleep, tap } from "../chrome.mjs";
+import { regionHash } from "../../../lib/links.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const PORT = 4211;
@@ -47,8 +48,13 @@ export async function run(build) {
     const tab = await chrome.newTab();
     await tab.send("Browser.grantPermissions", { permissions: ["geolocation"], origin: origin.slice(0, -1) });
     await tab.send("Emulation.setGeolocationOverride", { latitude: chosen.line[0][1], longitude: chosen.line[0][0], accuracy: 8 });
+    // A first visit shows the region picker everywhere; pick the Coast, then open the block screen.
+    await tab.send("Page.navigate", { url: `${origin}#/regions` });
+    if (!(await tab.waitFor(`!!document.querySelector('a.region-pick[href=${JSON.stringify(regionHash("coast"))}]')`, 15000))) throw new Error("the Coast picker option did not appear");
+    await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
+    if (!(await tab.waitFor(`document.querySelectorAll('ol.parades li').length > 0`, 15000))) throw new Error("the Coast list did not appear");
     await tab.send("Page.navigate", { url: `${origin}#/block` });
-    if (!(await tab.waitFor(`document.querySelector('main h1')?.textContent === "Your block's season"`, 12000))) throw new Error("the block screen did not open");
+    if (!(await tab.waitFor(`document.querySelector('main h1')?.textContent === "Your block's season"`, 12000))) throw new Error(`the block screen did not open; the page said: ${String(await tab.eval(`document.body.innerText.replace(/\\s+/g, " ")`)).slice(0, 300)}`);
     await tab.eval(`window.prompt = () => "Tour home"`);
     await tap(tab, "[data-save-position]", true);
     if (!(await tab.waitFor(`JSON.parse(localStorage.getItem(${JSON.stringify(`${data.edition.storagePrefix}spots`)}))?.length === 1`, 10000))) throw new Error("the faked position was not saved");
