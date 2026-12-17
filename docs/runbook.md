@@ -2,12 +2,22 @@
 
 What to do when something on the live site needs a hand. [deploy.md](deploy.md) explains the pipeline; this page is the steps. Nothing here holds an account id, token or resource id: those live in the repository's `production` environment and on the maintainer's machine.
 
-Every step that goes through Actions needs deploys turned on (the repository variable `DEPLOY_ENABLED` set to `true`, see [deploy.md](deploy.md#turning-deploys-on)). Until then the Deploy workflow builds and checks each merge and changes nothing on the account, and the live page and backend stay the versions deployed by hand before the pipeline.
+## At a glance
+
+| Something is wrong | Do this | Needs | Phones see it |
+|---|---|---|---|
+| Bad live reports on one parade | [Pause live intake](#pause-live-intake), on the admin screen | a key with `live:hide` | on their next live read |
+| A flood of reports, or a cost scare | `LIVE_PAUSED` to `true`, then run Deploy | the repository's settings | when the backend step finishes |
+| The last deploy broke the site | [Roll back](#roll-back): Actions, Deploy, action `rollback` | Actions | backend at once, page on next open with a signal |
+| A parade is delayed, moved or canceled today | [Post a status](#post-a-status), on the admin screen | a key with `live:status` | within about a minute |
+| A device key is lost | [Revoke a key](#revoke-a-key) | a key with `keys:manage` | on the key's next request |
+| Data in the database was damaged | [Restore the database](#restore-the-database) | the maintainer's machine | at once |
+| A check opened an issue | [When a check opens an issue](#when-a-check-opens-an-issue) | | |
 
 How fast a change reaches phones, for every section below:
 
 - **The backend** answers with the new version as soon as its deploy step finishes. Phones meet it on their next request.
-- **The page** reaches a phone the next time it opens with a signal: the phone saves the new version beside the old one and shows a Reload bar; the new version runs once the visitor taps Reload, or after every tab of the old version has closed. A phone with no signal keeps the version it saved.
+- **The page** reaches a phone the next time it opens with a signal: the phone saves the new version beside the old one and says "A newer parade list is ready." The new version runs when the visitor taps Switch now, or at the next cold start of the page. A phone with no signal keeps the version it saved.
 - **A Deploy run** builds, tests and runs the offline drill before it deploys anything. Its jobs have time limits of 15 minutes (build), 10 (drill) and 20 (deploy).
 
 ## Where things run
@@ -66,7 +76,7 @@ Reaches phones: the backend at once; the page as at the top of this page. A phon
 
 ## Post a status
 
-On the admin screen (`#/admin`), Live section: pick the parade, choose what happened (rolled, delayed, cancelled, moved, postponed, ended), add the source's own words for a delay and the source's name and link, and post it (`POST /v1/admin/status`, a key with `live:status`). The parade page shows it as a banner under the date with its source and age; the list and Today show it as a chip on the row. Clear it in the same section (`DELETE /v1/admin/status/<occurrence>`). A status is for that day only.
+On the admin screen (`#/admin`), Live section: pick the parade, choose what happened (rolled, delayed, canceled, moved, postponed, ended), add the source's own words for a delay and the source's name and link, and post it (`POST /v1/admin/status`, a key with `live:status`). The parade page shows it as a banner under the date with its source and age; the list and Today show it as a chip on the row. Clear it in the same section (`DELETE /v1/admin/status/<occurrence>`). A status is for that day only.
 
 A cancellation, a move or a postponement also belongs in the dated record: `MAMBO_ADMIN_KEY=<key> node scripts/admin/pull-status.mjs`, then again with `--apply`, then `npm run check` and a pull request. The merge deploys it.
 
@@ -79,7 +89,7 @@ On the admin screen (`#/admin`), Device keys, Revoke next to the key (`POST /v1/
 If the only owner key is lost:
 
 1. On the maintainer's machine, make a new one: `node scripts/admin/new-key.mjs --name "<device name>" --preset owner --expires <YYYY-MM-DD> --out <a folder outside the repository>`. It writes the key, its QR code and the workflow's inputs to that folder and prints the inputs. The name shows in the public run log: a device's name, never a person's.
-2. Add it with the "Add admin key" workflow: Actions, Add admin key, Run workflow, paste the seven inputs. Start it only when no Deploy run is running or waiting: the two share one queue, and a run waiting behind it can be dropped. When it has finished, check that the latest Deploy run on `main` ran; if it was cancelled, run Deploy with action `deploy`. The first time the workflow is used, read its database step's log (the `d1 execute`) and check that it added one row.
+2. Add it with the "Add admin key" workflow: Actions, Add admin key, Run workflow, paste the seven inputs. Start it only when no Deploy run is running or waiting: the two share one queue, and a run waiting behind it can be dropped. When it has finished, check that the latest Deploy run on `main` ran; if it was canceled, run Deploy with action `deploy`. The first time the workflow is used, read its database step's log (the `d1 execute`) and check that it added one row.
 3. Show `key-qr.svg` on the machine's screen and scan it with the phone. `#/admin` says "Signed in on this device as <name>". Delete the folder.
 4. On that phone's admin screen, Device keys: revoke the lost key.
 
@@ -87,7 +97,7 @@ Reaches phones: a revoked key is refused on its next request to the backend.
 
 ## Restore the database
 
-**Not yet rehearsed.** Only the restore command (step 2 below) is the one the rehearsal's restore drill runs (`scripts/deploy/rehearse.mjs`, step 8) on a scratch database, written here for the production one. Until the rehearsal has passed once, treat it as untested. The export (step 1) and the health check (step 3) are not part of the rehearsal at all; each carries its own note, which stays when the rehearsal passes.
+**Not yet proven.** The restore command (step 2 below) is the one the rehearsal's restore drill runs (`scripts/deploy/rehearse.mjs`, step 8) on a scratch database, written here for the production one. On Dec 11, 2026 that step failed ([deploy.md](deploy.md#the-rehearsal)). Until it passes, treat a restore as untested. The export (step 1) and the health check (step 3) are not part of the rehearsal at all; each carries its own note, which stays when the rehearsal passes.
 
 Time Travel keeps 7 days of the database on the free plan. Never restore or export during a parade: an export blocks the database's requests while it runs.
 

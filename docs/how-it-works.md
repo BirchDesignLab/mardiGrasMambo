@@ -2,6 +2,14 @@
 
 The whole project in one page: what runs where, how a route goes from a sentence to a line, how the page survives with no signal, and what to change to use it somewhere else.
 
+Five ideas carry it:
+
+- **Work once, not on the phone.** Streets, routes, boxed-in streets and drive times are worked out on a computer and committed. The phone only reads files.
+- **Packs with hashes.** What a phone keeps is split into packs, every file hash-checked, and an update lands whole or not at all ([Working with no signal](#working-with-no-signal)).
+- **A route is a sentence.** "Along this street to that one", traced on open street data, never drawn by hand ([How a route gets traced](#how-a-route-gets-traced)).
+- **Every fact carries its source.** One module answers "when does this parade roll", and the checker refuses a date without a source and a checked day ([The page](#the-page)).
+- **Scripts do the yearly work.** Bots read the schedules and open pull requests; a person reviews ([Yearly upkeep](#yearly-upkeep)).
+
 ## Three places, three times
 
 Some work happens once a year on a computer. Some happens at every build. Some happens on the phone. Nothing on the phone reaches out to a street database, a routing service or a model.
@@ -51,7 +59,7 @@ flowchart LR
 
 | When | What | Where |
 |---|---|---|
-| Once a year | Cut the coast's streets out of the state file, trace every route, work out boxed-in streets, places to sit and drive times. Commit the results. | `scripts/`, writing into `data/` |
+| Once a year | Cut each region's streets out of its state file, trace every route, work out boxed-in streets, places to sit and drive times. Commit the results. | `scripts/`, writing into `data/` |
 | Every build | Copy the page and the browser modules, write the data as JSON, stamp a version, fill the service worker's file lists. | `npm run build`, into `dist/` |
 | On the phone | Read the saved data and draw the screens. Location, compass, parked spot, bingo card and a light or dark choice stay on the phone. | `site/`, `lib/` |
 | When a report is sent | Check it, rate-limit it, store it in the backend's database for a person to read on the admin screen. | `worker/` |
@@ -74,7 +82,7 @@ The build copies only the modules the browser needs, and refuses to build if one
 
 The first visit installs a service worker. What a phone saves is split into packs, each listed in `build.json` with every file's SHA-256 hash and size:
 
-1. **The core**: the page, the styles, the browser modules and the fonts. Small, with a <!-- facts:budget -->160 KB<!-- /facts --> gzipped budget that CI enforces. The build sends the browser code without comment lines, blank lines or indents, the stylesheet minified, and the route lines as encoded polylines; the files in the repo stay readable. Always saved, so the page opens with no signal. The install icons are in no pack (they would not fit the budget): they come from the network when a phone is adding the page to its Home Screen.
+1. **The core**: the page, the styles, the browser modules and the fonts. Small, with a <!-- facts:budget -->160 KB<!-- /facts --> gzipped budget that CI enforces. The build minifies the browser code with esbuild (pinned in `tools/minify/`; without it a local build is unminified, and CI refuses that) and the stylesheet, and sends the route lines as encoded polylines; the files in the repo stay readable. Always saved, so the page opens with no signal. The install icons are in no pack (they would not fit the budget): they come from the network when a phone is adding the page to its Home Screen.
 2. **A region's data**: its parades, routes, drive times and notices. Saved when a visitor picks the region.
 3. **One route group's map**: a small file of vector tiles cut from the region's map source by the build, fenced to that group's route box. Saved when a parade that needs it is opened, or with Save my day. Several parades on one route share one map.
 4. **The map drawing code**: saved with the first map and removed with the last.
@@ -143,6 +151,10 @@ The "Something wrong?" form and the backend both read the `report` call in `lib/
 
 The backend (`POST /v1/report`) refuses other origins and oversized bodies, drops reports that filled a hidden trap field, limits each sender to 3 reports a minute, caps the day's total at 50, and stores each report in its database. A person reads them on the admin screen's Reports section, newest first, and presses Done once a report is handled, which deletes it; one never read is deleted after 90 days. Real reports go into the data by pull request. Details: [worker/README.md](../worker/README.md).
 
+## The forecast
+
+Behind the `weather` flag. Every hour the backend reads the National Weather Service forecast at the start corner of each parade rolling in the next seven days (at most three forecast areas a run), keeps one line per parade in its database, and hands it out with the day's statuses (`GET /v1/status`). The page shows it with its source, the time it was read and its age once older than three hours. A forecast that names a storm, watch, warning or advisory loses its words and keeps only the numbers. Nothing about a visitor goes to the weather service.
+
 ## The admin screen
 
 `#/admin` is for the maintainers: never linked from the page, its code public, opened only by a device key. Each device has its own key; the worker keeps only the key's hash, a device name, a label, its capabilities (`lib/admin.mjs`), an optional scope and an expiry date, so a later admin job is a new capability and a new section, not a new sign-in. Its first job is QA on the ground: notes of what is really there (route right or wrong here, closures, signs, lots, boxed-in streets, timing, restrooms and first aid, anything else), each kind defined once in `lib/admin-notes.mjs` and checked by both the screen and the worker. A note carries the spot and time only when saved, may carry a photo redrawn on the phone so the file holds no location or camera data, and waits on the phone until there is signal. Notes stay in the worker's database as inputs; `scripts/admin/pull-notes.mjs` turns them into a report and the edits it can make, and the data in git stays the source of truth. Nothing about the public is collected.
@@ -151,13 +163,13 @@ The backend (`POST /v1/report`) refuses other origins and oversized bodies, drop
 
 `npm run check` validates the edition, every region's files, the ledgers and the layout of each data file against the route definitions, the traced files and the drive times. [data-format.md](data-format.md) lists what it refuses.
 
-CI runs six checks side by side on every pull request: code and data, the season dashboard, the phone budget, a real-phone run with the server switched off, the live features on a faked parade day, and the public record. The root [README](../README.md#checks) says what each does and how to run it locally.
+CI runs ten checks side by side on every pull request: code and data, the season dashboard, the phone budget, a real-phone run with the server switched off and the same with every flag on, the offline drill with flags off and on, the live features on a faked parade day, the database migrations, and the public record. The root [README](../README.md#checks) says what each does and how to run it locally.
 
 ## Yearly upkeep
 
 Routes barely change, so they are stored once with their year and carried forward. Each season needs:
 
-1. **Dates.** Reread each organizer's or city's page. Add the season's run, mark its evidence `confirmed` when it was read there, and record the day it was checked. A parade that moved, was postponed or was cancelled gets a `state` on its run (see [data-format.md](data-format.md#runs)). The weekly source watcher (`scripts/watch-sources.mjs`, run by the Source watch workflow) keeps one issue saying which source pages changed, which dates and times on them differ from the data, and which pages it could not read; start from that issue, and open by hand only the pages it flags or could not read.
+1. **Dates.** Reread each organizer's or city's page. Add the season's run, mark its evidence `confirmed` when it was read there, and record the day it was checked. A parade that moved, was postponed or was canceled gets a `state` on its run (see [data-format.md](data-format.md#runs)). The weekly source watcher (`scripts/watch-sources.mjs`, run by the Source watch workflow) keeps one issue saying which source pages changed, which dates and times on them differ from the data, and which pages it could not read; start from that issue, and open by hand only the pages it flags or could not read.
 
    The Season data workflow (`scripts/season-data-pr.mjs`, every Thursday) goes one step further: it reads the published schedules, applies the agreement rules (`lib/agree.mjs`) to the season under way, and when the data would change, opens one pull request from the branch `bot/season-data` (or updates the one already open) with the edits. Each change names its source, the body says how many of the season's parades are still not confirmed, and possible new parades are listed for a yes or no, never added. A maintainer reviews and merges; nobody types dates. Future seasons stay Expected, worked out from each parade's usual slot, until a source publishes them. Two notes: a pull request opened with the workflow's built-in token does not start CI, so close and reopen it to run the checks; and the repository setting "Allow GitHub Actions to create and approve pull requests" must be on.
 2. **Notices.** Reread the closure, bus and tow pages. `npm run season` lists the parades with no closure, bus or tow notice for the season.

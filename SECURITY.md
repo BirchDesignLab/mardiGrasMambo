@@ -6,9 +6,18 @@ Report it privately: [open a private security report](https://github.com/BirchDe
 
 Please do not put security details in a public issue or pull request. The repository publishes no email address.
 
+## How it is built to limit harm
+
+- **Nothing to steal from a visitor.** No accounts, no analytics, no ads. A visitor's position, parked spot and saved settings stay on the phone.
+- **A sender is not recorded.** The backend uses a network address only as the key for a 60 second rate limit, and never writes it anywhere. Readings are deleted within about a day.
+- **Keys, not passwords.** The admin screen opens only with a device key; the backend stores each key as its SHA-256, with its capabilities, scope and expiry. A flag never protects anything.
+- **A tight page policy.** The Content-Security-Policy allows only what the page uses: its own files, its backend, and the bot check's host only when one is set. No referrer, no content sniffing.
+- **Checked files on the phone.** Every saved file is checked against its SHA-256 before it counts as saved, and an update installs only when every file passes.
+- **No secrets in the repository.** Account ids and tokens live in GitHub environments; a pull request from a fork never sees one, and every workflow action is pinned to a commit.
+
 ## What is in scope
 
-- **The report worker** (`worker/`). It takes text from anyone on the internet and files it as an issue. Anything that gets past its origin check, size limit, rate limit or daily cap, that lets a report mention someone or disguise a link, or that makes it log or store something about a sender, is in scope.
+- **The backend worker** (`worker/`). It takes reports, sightings and parking reports from anyone on the internet, and serves the admin screen to device keys. Anything that gets past its origin check, size limits, rate limits, daily caps or key checks, or that makes it log or store something about a sender, is in scope.
 - **The page** (`site/`, `lib/`). Anything that lets data or a link run script on the page, read what the phone has saved, or send a visitor's position anywhere.
 - **The service worker** (`site/sw.js`). Anything that serves one version's files to another, or keeps a stale or tampered file.
 - **The build and CI scripts**, where they handle outside input.
