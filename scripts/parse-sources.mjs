@@ -53,7 +53,9 @@ if (!sources.length) {
   process.exit(1);
 }
 if (flag("--list")) {
-  for (const s of sources) console.log(`${s.id.padEnd(17)} ${s.kind.padEnd(8)} ${s.region.padEnd(10)} ${s.parse ? "" : "(not read) "}${s.url}`);
+  for (const s of sources) {
+    for (const page of s.pages?.(data) ?? [s.url]) console.log(`${s.id.padEnd(17)} ${s.kind.padEnd(8)} ${s.region.padEnd(10)} ${s.parse ? "" : "(not read) "}${page}`);
+  }
   process.exit(0);
 }
 
@@ -71,6 +73,7 @@ if (flag("--json")) {
       out.push(`  ${r.state}: ${r.why}`, "");
       continue;
     }
+    if (r.why) out.push(`  failed: ${r.why}`);
     const dated = r.candidates.filter((c) => c.date).length;
     const timed = r.candidates.filter((c) => c.time).length;
     out.push(`  ${r.candidates.length} candidates (${dated} with a date, ${timed} with a time), ${r.matched} matched a parade`);
