@@ -53,6 +53,7 @@ export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
     closures: dataHas("data", "closures.json") ? JSON.parse(dataRead("data", "closures.json")) : undefined,
   });
   const fetched = (path) => (plan.files.has(path) ? JSON.parse(plan.files.get(path)) : null);
+  const routeCode = has("lib", "route-code.mjs") ? await mod("route-code.mjs") : null;
   const config = fetched("data/edition.json");
   const facts = fetched("facts.json");
   const buildInfo = fetched("build.json");
@@ -75,7 +76,8 @@ export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
   for (const region of pickable) {
     const dir = `data/r/${region.id}/`;
     const data = fetched(`${dir}events.json`);
-    const routes = fetched(`${dir}routes.json`);
+    // A tree that writes its lines as strings (lib/route-code.mjs) has the page decode them on load.
+    const routes = routeCode ? routeCode.decodeRoutes(fetched(`${dir}routes.json`)) : fetched(`${dir}routes.json`);
     const drive = fetched(`${dir}drive-times.json`);
     const closures = fetched(`${dir}closures.json`);
     const rowsOf = (season, today) => vm.paradeRows(data, season, today);

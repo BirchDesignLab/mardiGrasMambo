@@ -7,6 +7,7 @@ import { flat, readModel } from "../../../lib/data-files.mjs";
 import { currentSeason, runs, routeFor } from "../../../lib/occurrences.mjs";
 import { launch, sleep, tap } from "../chrome.mjs";
 import { regionHash } from "../../../lib/links.mjs";
+import { decodeRoutes } from "../../../lib/route-code.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const PORT = 4211;
@@ -27,7 +28,7 @@ export async function run(build) {
   if (!coast) throw new Error("the Coast region is missing");
   const day = new Date().toISOString().slice(0, 10);
   const season = currentSeason(data.events.filter((event) => event.region === coast.id), day);
-  const routes = JSON.parse(readFileSync(join(root, "dist", "data", "r", coast.id, "routes.json"), "utf8"));
+  const routes = decodeRoutes(JSON.parse(readFileSync(join(root, "dist", "data", "r", coast.id, "routes.json"), "utf8")));
   const candidates = data.events.filter((event) => event.region === coast.id).flatMap((event) => {
     const group = routeFor(event, season)?.group;
     const feature = routes[group];

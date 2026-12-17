@@ -28,6 +28,7 @@ import { runTour, COVERED_ELSEWHERE } from "./tour.mjs";
 import { runReflow } from "./reflow.mjs";
 import { askScript } from "./drill-lib.mjs";
 import { CONTRAST } from "./contrast.mjs";
+import { decodeRoutes } from "../../lib/route-code.mjs";
 import { outDir, publish, kb } from "./publish.mjs";
 import { reportName } from "./report-name.mjs";
 import { seasonRows } from "../../lib/season.mjs";
@@ -59,7 +60,7 @@ const carParade = parades.find((e) => carGroup(e));
 const busiestDay = Object.keys(perDay).sort((a, b) => perDay[b].length - perDay[a].length || (a < b ? -1 : 1))[0];
 
 // A Coast parade with a drawn route, and a point on that route: what a shared spot link carries.
-const coastRoutes = JSON.parse(readFileSync(`${root}dist/data/r/${coastId}/routes.json`, "utf8"));
+const coastRoutes = decodeRoutes(JSON.parse(readFileSync(`${root}dist/data/r/${coastId}/routes.json`, "utf8")));
 const routed = parades.find((e) => e.route?.group && coastRoutes[e.route.group]?.geometry?.coordinates?.length);
 const routePoint = routed ? coastRoutes[routed.route.group].geometry.coordinates.flat(Infinity).slice(0, 2) : null; // [lon, lat]
 
