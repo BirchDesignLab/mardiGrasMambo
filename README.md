@@ -15,7 +15,7 @@ Live at **[mardigrasmambo.app](https://mardigrasmambo.app/)**. <!-- facts:promis
   <img src=".github/readme/parade-dark.png" width="24%" alt="A parade page in dark mode, showing the date, the published time and its Confirmed label">
 </p>
 
-| <!-- facts:parades -->more than 320<!-- /facts --> | <!-- facts:places -->more than 110<!-- /facts --> | 8 regions | <!-- facts:routes -->more than 80<!-- /facts --> | <!-- facts:core -->about 145 KB<!-- /facts --> | 0 |
+| <!-- facts:parades -->more than 330<!-- /facts --> | <!-- facts:places -->more than 120<!-- /facts --> | 8 regions | <!-- facts:routes -->more than 80<!-- /facts --> | <!-- facts:core -->about 145 KB<!-- /facts --> | 0 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | parades | towns | in 3 states | routes drawn from words | to work with no signal | runtime dependencies |
 

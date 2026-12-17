@@ -1274,6 +1274,82 @@
           ]
         }
       }
+    },
+    {
+      "id": "krewe-of-vuu-duu",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Vuu Duu Mardi Gras parade",
+      "region": "la-bayou",
+      "place": "Napoleonville",
+      "counties": ["Assumption"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["krewe-of-vuu-duu-2026"],
+              "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-mac",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of M.A.C. Mardi Gras Parade",
+      "region": "la-bayou",
+      "place": "Gramercy",
+      "counties": ["St. James"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["krewe-of-mac-2026"],
+              "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
     }
   ]
 }

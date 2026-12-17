@@ -114,6 +114,18 @@
       "kind": "tourism",
       "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-gheens",
       "publisher": "lafourche-tourism"
+    },
+    "krewe-of-vuu-duu-2026": {
+      "name": "Assumption Parish Sheriff’s Office, Krewe of Vuu Duu Mardi Gras parade (2026)",
+      "kind": "city",
+      "url": "https://www.assumptionsheriff.com/public-service-announcement-krewe-of-vuu-duu/",
+      "publisher": "assumption-sheriff"
+    },
+    "krewe-of-mac-2026": {
+      "name": "Town of Gramercy, Krewe of M.A.C. Mardi Gras Parade (2026)",
+      "kind": "city",
+      "url": "https://www.townofgramercy.com/media/attachments/2026/02/18/min-02-09-2026.pdf#page=2",
+      "publisher": "town-of-gramercy"
     }
   }
 }
