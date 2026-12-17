@@ -1,3 +1,4 @@
+import { refreshForecasts } from "./v1/weather.mjs";
 import { makeHandler, purgeOld } from "./v1/index.mjs";
 import { logFailure } from "./v1/log.mjs";
 import { d1Store } from "./v1/store.mjs";
@@ -14,7 +15,9 @@ export default {
   async scheduled(_event, env) {
     if (!env.DB) return;
     try {
-      await purgeOld({ store: d1Store(env.DB), rules, now: Date.now() });
+      const now = Date.now();
+      await purgeOld({ store: d1Store(env.DB), rules, now });
+      await refreshForecasts(env, now);
     } catch (error) {
       logFailure({ route: "scheduled", code: "store", error });
     }
