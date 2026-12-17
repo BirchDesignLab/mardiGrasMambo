@@ -10212,7 +10212,7 @@
       "id": "huntsville-mardi-gras-grand-parade",
       "region": "al-north",
       "organiser": null,
-      "usualTime": null,
+      "usualTime": "14:30",
       "calendar": "carnival",
       "slot": {
         "type": "offset",
@@ -10227,7 +10227,7 @@
           "runs": [
             {
               "date": "2026-02-14",
-              "time": null
+              "time": "14:30"
             }
           ]
         }

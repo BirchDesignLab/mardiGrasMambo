@@ -1,7 +1,6 @@
 // One-off: five new divisions (inland Alabama and Mississippi), Pearl River County in the Coast, and 17 parades
 // with their latest checked runs. Lane S1 of #323 (regions by state). Reviewers rechecked the pages on 12-17-26.
-// Four pages (Huntsville, Cullman, Prattville, Meridian Dog Parade) refused a plain request on 12-17-26, so their
-// facts come from the reviewers' reading and are flagged in the run notes.
+// Cullman and Prattville sit behind bot checks: their facts come from the 12-17-26 recheck, not reopened here.
 // Usage: node scripts/data-fixes/2026-12-17-inland-al-ms.mjs [--dry-run]
 // Then run node scripts/build-drive-times.mjs with the cached state files for the new towns.
 import { execFileSync } from "node:child_process";
@@ -62,10 +61,10 @@ const parades = [
   {
     id: "huntsville-mardi-gras-grand-parade", name: "Mardi Gras Huntsville Grand Parade",
     region: "al-north", place: "Huntsville", county: "Madison",
-    date: "2026-02-14", time: null, tags: ["day"],
+    date: "2026-02-14", time: "14:30", tags: ["day"],
     kind: "city", publisher: "city-of-huntsville", owner: "City of Huntsville",
     url: "https://www.huntsvilleal.gov/hpd-announces-downtown-traffic-adjustments-for-mardi-gras-parade/",
-    note: "The organizer's 2027 page is not up yet.",
+    note: "No 2027 date found yet.",
   },
   {
     id: "carnegie-carnival-parade", name: "Carnegie Carnival Parade",

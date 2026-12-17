@@ -17,7 +17,7 @@
         "type": "offset",
         "days": -3
       },
-      "usualTime": null,
+      "usualTime": "14:30",
       "route": {
         "status": "none",
         "group": null,
@@ -30,11 +30,11 @@
           "runs": [
             {
               "date": "2026-02-14",
-              "time": null,
+              "time": "14:30",
               "evidence": "confirmed",
               "sources": ["huntsville-mardi-gras-grand-parade-2026"],
               "checked": "2026-12-17",
-              "note": "The organizer's 2027 page is not up yet."
+              "note": "No 2027 date found yet."
             }
           ]
         }
