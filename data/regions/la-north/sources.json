@@ -180,6 +180,30 @@
       "kind": "organiser",
       "url": "https://www.krewederiviere.com",
       "publisher": "krewe-de-riviere"
+    },
+    "leesville-mardi-gras-2026": {
+      "name": "Vernon Parish Tourism, Leesville Mardi Gras Parade (2026)",
+      "kind": "tourism",
+      "url": "https://vernonparish.org/event/greater-vernon-chamber-of-commerce-mardi-gras-parade/",
+      "publisher": "vernon-tourism"
+    },
+    "krewe-of-darbonne-2026": {
+      "name": "KNOE, Krewe of D’Arbonne parade (2026)",
+      "kind": "news",
+      "url": "https://www.knoe.com/2026/01/28/krewe-darbonne-reschedules-mardi-gras-parade-amid-cold-concerns/",
+      "publisher": "knoe"
+    },
+    "many-mardi-gras-2027": {
+      "name": "HappeningNext, Many Mardi Gras Parade (2027)",
+      "kind": "news",
+      "url": "https://happeningnext.com/event/2027-many-gras-parade-eid3a0eggptn3",
+      "publisher": "happeningnext"
+    },
+    "krewe-of-kingfish-2025": {
+      "name": "Winn Parish Journal, Krewe of Kingfish Mardi Gras Parade (2025)",
+      "kind": "news",
+      "url": "https://winnparishjournal.com/mardi-gras-parade-festival-comes-to-main-street-february-22/",
+      "publisher": "winn-parish-journal"
     }
   }
 }

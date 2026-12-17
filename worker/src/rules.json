@@ -6947,6 +6947,56 @@
         }
       }
     },
+    "krewe-of-vuu-duu": {
+      "id": "krewe-of-vuu-duu",
+      "region": "la-bayou",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-mac": {
+      "id": "krewe-of-mac",
+      "region": "la-bayou",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": null
+            }
+          ]
+        }
+      }
+    },
     "mystic-krewe-of-mutts": {
       "id": "mystic-krewe-of-mutts",
       "region": "la-capital",
@@ -9895,6 +9945,161 @@
           "runs": [
             {
               "date": "2026-02-21",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
+    "leesville-mardi-gras": {
+      "id": "leesville-mardi-gras",
+      "region": "la-north",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-darbonne": {
+      "id": "krewe-of-darbonne",
+      "region": "la-north",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
+    "many-mardi-gras": {
+      "id": "many-mardi-gras",
+      "region": "la-north",
+      "organiser": null,
+      "usualTime": "18:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": "18:00"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-aquarius-logansport": {
+      "id": "krewe-of-aquarius-logansport",
+      "region": "la-north",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 4
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-21",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
+    "coushatta-mardi-gras": {
+      "id": "coushatta-mardi-gras",
+      "region": "la-north",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-15",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-kingfish": {
+      "id": "krewe-of-kingfish",
+      "region": "la-north",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2025": {
+          "runs": [
+            {
+              "date": "2025-02-22",
               "time": null,
               "evidence": "reported"
             }
