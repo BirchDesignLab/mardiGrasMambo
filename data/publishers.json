@@ -489,6 +489,102 @@
     "mobile-mask": {
       "name": "Mobile Mask",
       "url": "https://mobilemask.com"
+    },
+    "city-of-mandeville": {
+      "name": "City of Mandeville",
+      "url": "https://www.cityofmandeville.com"
+    },
+    "new-orleans-one-stop": {
+      "name": "City of New Orleans One Stop",
+      "url": "https://onestopapp.nola.gov"
+    },
+    "krewe-of-tchefuncte": {
+      "name": "Krewe of Tchefuncte",
+      "url": "https://kreweoftchefuncte.org"
+    },
+    "krewe-of-bosom-buddies": {
+      "name": "Krewe of Bosom Buddies",
+      "url": "https://bosombuddiesnola.org"
+    },
+    "festivals-in-america": {
+      "name": "Festivals in America",
+      "url": "https://www.festivalsinamerica.com"
+    },
+    "boardwalk-realty": {
+      "name": "Boardwalk Realty",
+      "url": "https://www.boardwalk-realty.com"
+    },
+    "mystic-mutts": {
+      "name": "Mystic Mutts of Revelry",
+      "url": "https://mysticmutts.org"
+    },
+    "baldwin-county": {
+      "name": "Baldwin County",
+      "url": "https://baldwincountyal.legistar.com"
+    },
+    "the-wharf": {
+      "name": "The Wharf",
+      "url": "https://alwharf.com"
+    },
+    "onlooker": {
+      "name": "The Onlooker",
+      "url": "https://cdn2.creativecirclemedia.com/gulfcoast/files/20200218-111616-2-19-20%20onlooker.pdf"
+    },
+    "krewe-of-hyacinthians": {
+      "name": "Krewe of Hyacinthians",
+      "url": "https://hyacinthians.org"
+    },
+    "krewe-of-houmas": {
+      "name": "Krewe of Houmas",
+      "url": "https://kreweofhoumas.wildapricot.org"
+    },
+    "houma-times": {
+      "name": "Houma Times",
+      "url": "https://houmatimes.com"
+    },
+    "thibodaux-police": {
+      "name": "Thibodaux Police Department",
+      "url": "https://thibodauxpd.wordpress.com"
+    },
+    "louisiana-river-parishes": {
+      "name": "Louisiana River Parishes",
+      "url": "https://lariverparishes.com"
+    },
+    "louisiana-deals": {
+      "name": "Louisiana Deals",
+      "url": "https://events.louisiana.deals"
+    },
+    "livingston-parish-chamber": {
+      "name": "Livingston Parish Chamber",
+      "url": "https://business.livingstonparishchamber.org"
+    },
+    "pointe-coupee-news": {
+      "name": "Pointe Coupee newspaper",
+      "url": "https://alpha.creativecirclecdn.com/pointecoupee/files/20260211-202943-3b6-20260212.pdf"
+    },
+    "stayhappening": {
+      "name": "StayHappening",
+      "url": "https://stayhappening.com"
+    },
+    "kqki-news": {
+      "name": "KQKI News",
+      "url": "https://kqkinews.com"
+    },
+    "lakecharles-com": {
+      "name": "LakeCharles.com",
+      "url": "https://lakecharles.com"
+    },
+    "city-of-shreveport": {
+      "name": "City of Shreveport",
+      "url": "https://www.shreveportla.gov"
+    },
+    "explore-natchitoches": {
+      "name": "Explore Natchitoches",
+      "url": "https://www.explorenatchitoches.com"
+    },
+    "avoyelles-online-news": {
+      "name": "Avoyelles Online News",
+      "url": "https://avoyellesonlinenews.com"
     }
   }
 }

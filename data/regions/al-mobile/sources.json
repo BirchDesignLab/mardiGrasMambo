@@ -114,6 +114,42 @@
       "kind": "news",
       "url": "https://mobilemask.com/mobile-mardi-gras/parade-schedule-routes/",
       "publisher": "mobile-mask"
+    },
+    "dauphin-island-parades-route-2026": {
+      "name": "Boardwalk Realty, Dauphin Island parades (2026)",
+      "kind": "business",
+      "url": "https://www.boardwalk-realty.com/tag/dauphin-island-vacation-homes/",
+      "publisher": "boardwalk-realty"
+    },
+    "mystic-mutts-of-revelry-route-2027": {
+      "name": "Mystic Mutts of Revelry, Mystic Mutts of Revelry parade (2027)",
+      "kind": "krewe",
+      "url": "https://mysticmutts.org/pages/parade-route",
+      "publisher": "mystic-mutts"
+    },
+    "krewe-of-mullet-mates-route-2026": {
+      "name": "Baldwin County, Krewe of Mullet Mates parade (2026)",
+      "kind": "city",
+      "url": "https://baldwincountyal.legistar.com/LegislationDetail.aspx?GUID=92A538EB-70DD-41DB-8B59-B1ECE9B4599F&ID=7803963&Options=&Search=",
+      "publisher": "baldwin-county"
+    },
+    "moonpies-on-main-route-2025": {
+      "name": "The Wharf, MoonPies on Main parade (2025)",
+      "kind": "business",
+      "url": "https://alwharf.com/news/beads-bling-its-a-mardi-gras-thing",
+      "publisher": "the-wharf"
+    },
+    "orange-beach-mardi-gras-route-2027": {
+      "name": "City of Orange Beach, Orange Beach Mardi Gras parade (2027)",
+      "kind": "city",
+      "url": "https://www.orangebeachal.gov/DocumentCenter/View/7167/2027-City-of-Orange-Beach-Mardi-Gras-Parade-Float-Application-and-Information-PDF",
+      "publisher": "city-of-orange-beach"
+    },
+    "foley-mardi-gras-route-2020": {
+      "name": "The Onlooker, Foley Mardi Gras parade (2020)",
+      "kind": "news",
+      "url": "https://cdn2.creativecirclemedia.com/gulfcoast/files/20200218-111616-2-19-20%20onlooker.pdf#page=15",
+      "publisher": "onlooker"
     }
   }
 }

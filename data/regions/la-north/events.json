@@ -57,9 +57,9 @@
       },
       "usualTime": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "In 2026 it began at Milam and Common Streets, went east, north on Edwards Street, west on Texas Street and ended at Douglas Street."
+        "status": "text",
+        "group": "shreveport-harambee",
+        "note": ""
       },
       "follows": null,
       "retired": null,
