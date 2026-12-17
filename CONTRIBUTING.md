@@ -1,12 +1,14 @@
 # Contributing
 
-Most useful contributions here are not code. They are a link to the page where a krewe or a city posted this year's date, route or closures. One good link turns an Expected date into a Confirmed one for everyone who opens the page.
+Mardi Gras Mambo is built and run by Birch Design Lab. It is not looking for contributors, and code from outside is not expected.
 
-| You have | Do this | Takes |
-|---|---|---|
-| A link to the right date, route or closure | [Report it](#report-a-wrong-fact) | a minute |
-| A GitHub account and ten minutes | [Fix the date yourself, in the browser](#fix-a-date-yourself-in-the-browser) | nothing to install |
-| Node 22 and an idea | [Work on the code](#work-on-the-code) | read the house rules first |
+Corrections to the facts are always welcome: a link to the page where a krewe or a city posted this year's date, route or closures turns an Expected date into a Confirmed one for everyone who opens the page.
+
+| You have | Do this |
+|---|---|
+| A link to the right date, route or closure | [Report it](#report-a-wrong-fact). Always welcome. |
+| A fix you want to make yourself | [Fix a date in the browser](#fix-a-date-yourself-in-the-browser). It will be read and considered. |
+| Code | Open an issue first and wait for a yes. A pull request will be read and considered, with no promise of a merge or a timeline. |
 
 ## Report a wrong fact
 
@@ -22,7 +24,7 @@ You do not need to install anything.
 
 1. Open the region's folder under [`data/regions/`](data/regions/) on GitHub, open `events.json`, and click the pencil to edit. GitHub makes you a copy.
 2. Find the parade: search the file for its name.
-3. Add or change the season's entry under `seasons`: its `runs`, usually one. [docs/data-format.md](docs/data-format.md#quick-recipes) has the exact shape. Set `evidence` to `confirmed` only if you read it on the organizer's, city's or transit authority's page, and set `checked` to the day you read it. A parade that moved or was cancelled takes a `state` on its run; the same page says how.
+3. Add or change the season's entry under `seasons`: its `runs`, usually one. [docs/data-format.md](docs/data-format.md#quick-recipes) has the exact shape. Set `evidence` to `confirmed` only if you read it on the organizer's, city's or transit authority's page, and set `checked` to the day you read it. A parade that moved or was canceled takes a `state` on its run; the same page says how.
 4. If that page is not already in the folder's `sources.json`, add it there, with its `publisher` (see [the recipe](docs/data-format.md#quick-recipes)).
 5. Click "Propose changes", then "Create pull request". CI checks the file and shows the result at the bottom of the pull request (on a first pull request, a maintainer may have to start the checks). A maintainer reads it before anything changes.
 
@@ -45,9 +47,9 @@ The deploy tool (Wrangler, pinned in `tools/deploy/`) is for the deploy workflow
 
 ### Before you start
 
-- For a small fix, open a pull request.
-- For a new feature, open an issue first. Say who it helps and what it needs every year: many good ideas need someone to type facts in each season, and that hand work is the real cost here.
+- Open an issue first, for a fix or a feature, and wait for a yes before writing code. Say who it helps and what it needs every year: many good ideas need someone to type facts in each season, and that hand work is the real cost here.
 - One change per pull request.
+- A pull request that does not fit the project may be closed without a full review.
 
 ### Unfinished features go behind a flag
 
@@ -72,6 +74,7 @@ These conflict with what the project is, so they are closed even when the code i
 
 - **Plain JavaScript modules.** Logic goes in `lib/` as pure functions with tests in `tests/`. The page shell in `site/` stays thin.
 - **Tests for logic.** Add a test that fails without your change. Use `node:test`, like the tests beside it.
+- **American English only**, in everything a person reads: docs, page text, comments, issues and commit messages. Color, organizer, canceled, defense, gray. A few older data keys and values, such as `organiser` and `cancelled`, stay as they are. Distances in feet and miles, never metric. CI catches metric units and many British spellings in what a person reads.
 - **No em dashes** in any file, comment or commit message. CI refuses them in tracked files. Use a comma, colon, period or parentheses.
 - **Short, plain sentences** in anything a visitor reads, and in docs. Say what it does, not how good it is.
 - **Honest labels.** Every date shows its source and the day it was checked. Every estimate says it is one, every time it appears. If your change shows something new, say where it comes from on the screen.
@@ -89,7 +92,7 @@ The deploy tool and the pinned actions get a Dependabot pull request each month;
 
 Commit with GitHub's no-reply address (Settings, Emails, "Keep my email addresses private"). The public record check fails a pull request whose new commits carry any other address.
 
-Pull requests written with a coding agent are welcome. You are still the author: read the whole diff, run the checks, and make sure the description says what the code does.
+Pull requests written with a coding agent are taken on the same terms. You are still the author: read the whole diff, run the checks, and make sure the description says what the code does.
 
 ## Security
 

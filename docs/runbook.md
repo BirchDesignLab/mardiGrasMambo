@@ -9,7 +9,7 @@ What to do when something on the live site needs a hand. [deploy.md](deploy.md) 
 | Bad live reports on one parade | [Pause live intake](#pause-live-intake), on the admin screen | a key with `live:hide` | on their next live read |
 | A flood of reports, or a cost scare | `LIVE_PAUSED` to `true`, then run Deploy | the repository's settings | when the backend step finishes |
 | The last deploy broke the site | [Roll back](#roll-back): Actions, Deploy, action `rollback` | Actions | backend at once, page on next open with a signal |
-| A parade is delayed, moved or cancelled today | [Post a status](#post-a-status), on the admin screen | a key with `live:status` | within about a minute |
+| A parade is delayed, moved or canceled today | [Post a status](#post-a-status), on the admin screen | a key with `live:status` | within about a minute |
 | A device key is lost | [Revoke a key](#revoke-a-key) | a key with `keys:manage` | on the key's next request |
 | Data in the database was damaged | [Restore the database](#restore-the-database) | the maintainer's machine | at once |
 | A check opened an issue | [When a check opens an issue](#when-a-check-opens-an-issue) | | |
@@ -76,7 +76,7 @@ Reaches phones: the backend at once; the page as at the top of this page. A phon
 
 ## Post a status
 
-On the admin screen (`#/admin`), Live section: pick the parade, choose what happened (rolled, delayed, cancelled, moved, postponed, ended), add the source's own words for a delay and the source's name and link, and post it (`POST /v1/admin/status`, a key with `live:status`). The parade page shows it as a banner under the date with its source and age; the list and Today show it as a chip on the row. Clear it in the same section (`DELETE /v1/admin/status/<occurrence>`). A status is for that day only.
+On the admin screen (`#/admin`), Live section: pick the parade, choose what happened (rolled, delayed, canceled, moved, postponed, ended), add the source's own words for a delay and the source's name and link, and post it (`POST /v1/admin/status`, a key with `live:status`). The parade page shows it as a banner under the date with its source and age; the list and Today show it as a chip on the row. Clear it in the same section (`DELETE /v1/admin/status/<occurrence>`). A status is for that day only.
 
 A cancellation, a move or a postponement also belongs in the dated record: `MAMBO_ADMIN_KEY=<key> node scripts/admin/pull-status.mjs`, then again with `--apply`, then `npm run check` and a pull request. The merge deploys it.
 
@@ -89,7 +89,7 @@ On the admin screen (`#/admin`), Device keys, Revoke next to the key (`POST /v1/
 If the only owner key is lost:
 
 1. On the maintainer's machine, make a new one: `node scripts/admin/new-key.mjs --name "<device name>" --preset owner --expires <YYYY-MM-DD> --out <a folder outside the repository>`. It writes the key, its QR code and the workflow's inputs to that folder and prints the inputs. The name shows in the public run log: a device's name, never a person's.
-2. Add it with the "Add admin key" workflow: Actions, Add admin key, Run workflow, paste the seven inputs. Start it only when no Deploy run is running or waiting: the two share one queue, and a run waiting behind it can be dropped. When it has finished, check that the latest Deploy run on `main` ran; if it was cancelled, run Deploy with action `deploy`. The first time the workflow is used, read its database step's log (the `d1 execute`) and check that it added one row.
+2. Add it with the "Add admin key" workflow: Actions, Add admin key, Run workflow, paste the seven inputs. Start it only when no Deploy run is running or waiting: the two share one queue, and a run waiting behind it can be dropped. When it has finished, check that the latest Deploy run on `main` ran; if it was canceled, run Deploy with action `deploy`. The first time the workflow is used, read its database step's log (the `d1 execute`) and check that it added one row.
 3. Show `key-qr.svg` on the machine's screen and scan it with the phone. `#/admin` says "Signed in on this device as <name>". Delete the folder.
 4. On that phone's admin screen, Device keys: revoke the lost key.
 

@@ -42,7 +42,7 @@ The three public reads need no `Origin` (the answer is the same for everyone, an
 
 ## What it does, in order
 
-**Sightings and parking:** validate; the occurrence must be a real run on that date (scheduled, or moved there by a status) and not cancelled; the reading's time must be inside its window, which opens 45 minutes before the start (06:00 with no start time) and closes 6 hours after; the series must have a traced route, and the miles or the spot must be on it; a pause on the occurrence or on everything refuses it; the per-sender limit applies (sightings 20 a minute, parking 10, since a crowd shares carrier addresses); an end reading is refused when it is ahead of the pooled front; per-day and per-occurrence caps count one row each, never a table scan; then it stores the row and drops this location's cached read. The refusal words are the fixed list in `lib/wire.mjs`.
+**Sightings and parking:** validate; the occurrence must be a real run on that date (scheduled, or moved there by a status) and not canceled; the reading's time must be inside its window, which opens 45 minutes before the start (06:00 with no start time) and closes 6 hours after; the series must have a traced route, and the miles or the spot must be on it; a pause on the occurrence or on everything refuses it; the per-sender limit applies (sightings 20 a minute, parking 10, since a crowd shares carrier addresses); an end reading is refused when it is ahead of the pooled front; per-day and per-occurrence caps count one row each, never a table scan; then it stores the row and drops this location's cached read. The refusal words are the fixed list in `lib/wire.mjs`.
 
 **Pooling:** the largest cluster of recent readings wins, an agreed earlier cluster holds out a single newer reading that is behind it, one report shows as one report, and parking shows a spot only when two reports agree. See `lib/live.mjs`.
 
@@ -115,7 +115,7 @@ Figures read 12-12-26 from developers.cloudflare.com, with the page for each.
 
 ## The rate-limit rule (set by hand by the maintainer)
 
-The free plan allows one rate-limiting rule. It matches on the path, counts per IP over 10 seconds and blocks for 10 seconds. It is the only defence that stops a request before it counts against the Worker's quota, so it is set once, after the first deploy is green:
+The free plan allows one rate-limiting rule. It matches on the path, counts per IP over 10 seconds and blocks for 10 seconds. It is the only defense that stops a request before it counts against the Worker's quota, so it is set once, after the first deploy is green:
 
 - Cloudflare dashboard, the zone for the page's domain, Security, WAF, Rate limiting rules, Create rule.
 - Name: `api v1 burst`.
