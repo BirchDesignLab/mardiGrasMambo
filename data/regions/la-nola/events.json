@@ -3339,18 +3339,6 @@
               "checked": "2026-12-10"
             }
           ]
-        },
-        "2027": {
-          "runs": [
-            {
-              "date": "2027-02-08",
-              "time": "16:00",
-              "evidence": "confirmed",
-              "sources": ["bogue-falaya-second-line-site-2027"],
-              "checked": "2026-12-16",
-              "note": "The page says a second line starts at 4 pm on Lundi Gras, February 8, with no year printed beside it; the rest of the site is the 2027 season."
-            }
-          ]
         }
       }
     },

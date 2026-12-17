@@ -1068,11 +1068,6 @@
     },
     {
       "kind": "publisher",
-      "id": "city-of-fairhope",
-      "appeared": "2026-12-16"
-    },
-    {
-      "kind": "publisher",
       "id": "city-of-gretna",
       "appeared": "2026-12-14"
     },
@@ -3203,11 +3198,6 @@
     },
     {
       "kind": "source",
-      "id": "bogue-falaya-second-line-site-2027",
-      "appeared": "2026-12-16"
-    },
-    {
-      "kind": "source",
       "id": "boheme-2027",
       "appeared": "2026-12-16"
     },
@@ -3259,11 +3249,6 @@
     {
       "kind": "source",
       "id": "chewbacchus-2027",
-      "appeared": "2026-12-16"
-    },
-    {
-      "kind": "source",
-      "id": "city-of-fairhope-bid-27-004-row-utilities-tre-2027",
       "appeared": "2026-12-16"
     },
     {

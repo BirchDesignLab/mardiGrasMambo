@@ -4,7 +4,8 @@
 //             An organiser, city or transit page makes it confirmed; tourism or news, reported.
 //   RECHECKS: the page the run already cites still states the same date, so only `checked` moves.
 //   NOTES:    a source that disagrees with the data on the time, recorded in the run's note.
-// Left alone (not reopened successfully or not a qualifying page): see the PR description.
+// Left alone: pages not reopened successfully, undated or tentative pages (the Fairhope schedule, the Bogue Falaya
+// Lundi Gras second line, Nemesis), and non-qualifying pages; see the PR description.
 // Usage: node scripts/data-fixes/2026-12-16-codex-reads.mjs [--dry-run]
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -39,14 +40,7 @@ const UPGRADES = [
   ["krewe-of-nandi", "2027-02-03", "18:00", "organiser", "https://www.kreweofnandi.org/paraderoute", "krewe-of-nandi", "Krewe of Nandi"],
   ["nomtoc", "2027-02-06", null, "organiser", "https://www.nomtoc.com/", "krewe-of-nomtoc", "Krewe of NOMTOC"],
   ["krewe-of-bogue-fayala", "2027-02-09", null, "organiser", "https://www.carnivalincovington.com/", "carnival-in-covington", "Carnival in Covington"],
-  ["bogue-falaya-second-line", "2027-02-08", "16:00", "organiser", "https://www.carnivalincovington.com/lundi-gras.html", "carnival-in-covington", "Carnival in Covington",
-    "The page says a second line starts at 4 pm on Lundi Gras, February 8, with no year printed beside it; the rest of the site is the 2027 season."],
   ["mid-city-gras", "2027-01-31", "14:00", "organiser", "https://www.midcitygras.org/event-calendar", "mid-city-gras", "Mid City Gras"],
-  // The City of Fairhope's events schedule.
-  ...[["mystic-mutts-of-revelry", "2027-01-30"], ["knights-of-ecor-rouge", "2027-01-30"], ["maids-of-jubilee", "2027-02-05"],
-    ["krewe-of-mullet-mates", "2027-02-06"], ["order-of-mystic-magnolias", "2027-02-08"]].map(([s, d]) =>
-    [s, d, null, "city", "https://www.fairhopeal.gov/DocumentCenter/View/795/Bid-27-004-ROW-Utilities-Tree-Trimming-Annual-Contract?bidId=#page=41", "city-of-fairhope", "City of Fairhope",
-      "The City of Fairhope lists it on its Tentative 2027 Holiday/Special Events Schedule; no start time is given."]),
   // Tourism and news pages that state the 2027 date (reported).
   ["krewe-of-versailles", "2027-01-30", "12:00", "tourism", "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-versailles", "lafourche-tourism", "Lafourche Parish Tourism"],
   ["krewe-of-shaka", "2027-01-31", "12:30", "tourism", "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-shaka", "lafourche-tourism", "Lafourche Parish Tourism"],
