@@ -15,7 +15,7 @@ Live at **[mardigrasmambo.app](https://mardigrasmambo.app/)**. <!-- facts:promis
   <img src=".github/readme/parade-dark.png" width="24%" alt="A parade page in dark mode, showing the date, the published time and its Confirmed label">
 </p>
 
-| <!-- facts:parades -->more than 320<!-- /facts --> | <!-- facts:places -->more than 110<!-- /facts --> | 8 regions | <!-- facts:routes -->more than 70<!-- /facts --> | <!-- facts:core -->about 145 KB<!-- /facts --> | 0 |
+| <!-- facts:parades -->more than 320<!-- /facts --> | <!-- facts:places -->more than 110<!-- /facts --> | 8 regions | <!-- facts:routes -->more than 80<!-- /facts --> | <!-- facts:core -->about 145 KB<!-- /facts --> | 0 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | parades | towns | in 3 states | routes drawn from words | to work with no signal | runtime dependencies |
 
@@ -179,7 +179,7 @@ Live since Thu, Dec 10, 2026, ahead of the first parade of the 2027 season (expe
 
 - **Places.** Eight regions, picked on the first screen: the Mississippi Gulf Coast; Mobile and Baldwin County; and in Louisiana, the New Orleans area, the Bayou and River Parishes, Baton Rouge and the Florida Parishes, Acadiana, Southwest Louisiana, and North and Central Louisiana. Each region downloads only when it is picked.
 - **Dates.** Rechecked as each season's pages go up. Many stay Expected until the organizer or city publishes. New Orleans dates are as reported by the tourism lists until the City Council's motion in January.
-- **Routes.** <!-- facts:routes -->more than 70<!-- /facts --> are drawn; the rest show their route in words where a source gives one. A drawn route stays marked unreviewed until someone who knows it has checked it.
+- **Routes.** <!-- facts:routes -->more than 80<!-- /facts --> are drawn; the rest show their route in words where a source gives one. A drawn route stays marked unreviewed until someone who knows it has checked it.
 - **Live reports.** Sightings and parking reports run at api.mardigrasmambo.app. With no answer the page says so; one report shows as one report, never as a clock time.
 - **Not built yet.** Estimated times, shown as a window.
 
