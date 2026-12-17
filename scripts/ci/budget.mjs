@@ -27,12 +27,20 @@ function readDir(dir) {
   const buildText = read("build.json");
   return { build: buildText ? JSON.parse(buildText) : {}, sw: read("sw.js"), sizeOf };
 }
-const measureDir = (dir, allDir) => measureBuild({ ...readDir(dir), all: allDir ? readDir(allDir) : undefined });
+// The optional build is loaded apart, so a folder that is not a build or has unreadable JSON is reported, not thrown.
+function readOptional(dir) {
+  if (!existsSync(join(dir, "build.json")) && !existsSync(join(dir, "sw.js"))) return { error: "the folder has neither build.json nor sw.js" };
+  try {
+    return readDir(dir);
+  } catch (e) {
+    return { error: e.message };
+  }
+}
+const measureDir = (dir, allDir) => measureBuild({ ...readDir(dir), all: allDir ? readOptional(allDir) : undefined });
 
 // FLAGS_DIST: a build with every flag on, to report what that adds (report only).
 const flagsDir = process.env.FLAGS_DIST;
-const flagsOn = flagsDir && (existsSync(join(flagsDir, "build.json")) || existsSync(join(flagsDir, "sw.js"))) ? flagsDir : null;
-const now = measureDir(dist, flagsOn);
+const now = measureDir(dist, flagsDir || null);
 // In CI every build is minified (tools/minify); a build.json saying otherwise fails the check.
 const builtJson = existsSync(join(dist, "build.json")) ? JSON.parse(readFileSync(join(dist, "build.json"), "utf8")) : {};
 const unminified = Boolean(process.env.CI) && builtJson.minified !== true;
@@ -58,7 +66,7 @@ const md = [
   "",
   `\`${bar(now.gz / 1024 / CORE_BUDGET_KB, 30)}\` ${pct(now.gz / 1024, CORE_BUDGET_KB)}`,
   "",
-  now.every ? `Every flag on: **${kb(now.every.gz)} KB** gzipped (${kb(now.every.raw)} KB raw) of the **${CORE_BUDGET_KB} KB** budget, ${pct(now.every.gz / 1024, CORE_BUDGET_KB)}${now.every.ok ? "" : ", **over**"}${now.every.only.length ? `. Only it has: ${now.every.only.map((f) => `\`${f}\``).join(", ")}` : ""}. Report only; it does not fail the check.` : "",
+  now.every?.error ? `Every flag on: not measured (${now.every.error}). Report only; it does not fail the check.` : now.every ? `Every flag on: **${kb(now.every.gz)} KB** gzipped (${kb(now.every.raw)} KB raw) of the **${CORE_BUDGET_KB} KB** budget, ${pct(now.every.gz / 1024, CORE_BUDGET_KB)}${now.every.ok ? "" : ", **over**"}${now.every.only.length ? `. Only it has: ${now.every.only.map((f) => `\`${f}\``).join(", ")}` : ""}. Report only; it does not fail the check.` : "",
   "",
   now.held.length ? `Also on the phone, not counted: ${now.held.map((f) => `\`${f.path}\` ${kb(f.gz)} KB`).join(", ")} gzipped.` : "",
   "",

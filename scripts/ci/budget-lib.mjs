@@ -34,28 +34,36 @@ const heldFiles = (sizeOf) => HELD.filter((p) => sizeOf(p)).map((p) => sized(siz
 // parade: { none: true, reason, ok: true } or { none: false, files, bytes, map, ok }.
 // held: build.json and sw.js, not counted in line 1.
 // `all` is a second build, every flag on: every is { gz, raw, ok, region, only } for its line 1, `only` the
-// files it has and this build's line 1 lacks; null without `all`. Report only: nothing here fails on it.
+// files it has and this build's line 1 lacks; null without `all`. Only its core and largest region are
+// measured. Report only: nothing here fails on it. A second build that cannot be read or measured gives
+// every = { error } and the primary result stands (`all` may itself be { error } from a failed load).
 export function measureBuild({ build, sw, sizeOf, all }) {
   const m = measureOne({ build, sw, sizeOf });
-  const every = all ? measureOne({ ...all }) : null;
-  const have = new Set(m.core.map((f) => f.path));
-  return {
-    ...m,
-    held: heldFiles(sizeOf),
-    every: every && { gz: every.gz, raw: every.raw, ok: every.ok, region: every.region, only: every.core.map((f) => f.path).filter((p) => !have.has(p)).sort() },
-  };
+  return { ...m, held: heldFiles(sizeOf), every: all ? measureEvery(all, m) : null };
 }
 
-function measureOne({ build, sw, sizeOf }) {
-  if (build?.packs) return measurePacks(build.packs, sizeOf);
+function measureEvery(all, m) {
+  if (all.error) return { error: String(all.error) };
+  try {
+    const every = measureOne({ build: all.build, sw: all.sw, sizeOf: all.sizeOf, linesOnly: true });
+    const have = new Set(m.core.map((f) => f.path));
+    return { gz: every.gz, raw: every.raw, ok: every.ok, region: every.region, only: every.core.map((f) => f.path).filter((p) => !have.has(p)).sort() };
+  } catch (e) {
+    return { error: e.message };
+  }
+}
+
+function measureOne({ build, sw, sizeOf, linesOnly }) {
+  if (build?.packs) return measurePacks(build.packs, sizeOf, linesOnly);
   if (!sw) throw new Error("the build has no packs and no sw.js to read");
   return measureOld(sw, sizeOf);
 }
 
-function measurePacks(packs, sizeOf) {
+function measurePacks(packs, sizeOf, linesOnly) {
   const core = (packs.core?.files ?? []).map(([p]) => sized(sizeOf, p));
   const region = largest(packs, "region:", "gz", sizeOf);
   const m = { mode: "packs", region: region?.id ?? null, extra: [], ...line1([...core, ...(region?.files ?? [])]) };
+  if (linesOnly) return m;
   const maps = Object.keys(packs).some((id) => id.startsWith("map:"));
   if (!maps) return { ...m, parade: { none: true, reason: "the build has no map packs", ok: true } };
   const regionT = largest(packs, "region:", "transfer", sizeOf);

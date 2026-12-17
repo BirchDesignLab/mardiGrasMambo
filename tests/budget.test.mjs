@@ -144,3 +144,24 @@ test("every-flag line: a second build is measured against the core budget and li
   assert.equal(over.every.ok, false, "report only: the line says so, the exit code is the caller's");
   assert.equal(measureBuild({ build, sizeOf }).every, null);
 });
+
+test("every-flag line: only the core and the largest region are measured, so a missing optional map file is no error", () => {
+  const all = { packs: { ...build.packs, "map:gone": { files: [file("map/g/gone.pmtiles")] } } };
+  const m = measureBuild({ build, sizeOf, all: { build: all, sizeOf } });
+  assert.equal(m.every.gz, m.gz);
+  assert.equal(m.every.error, undefined);
+  assert.equal(m.ok, true, "the primary result is untouched");
+});
+
+test("every-flag line: an optional build that cannot be measured is reported, and the primary result stands", () => {
+  const lacksCore = { packs: { ...build.packs, core: { files: [file("index.html"), file("nowhere.mjs")] } } };
+  const a = measureBuild({ build, sizeOf, all: { build: lacksCore, sizeOf } });
+  assert.match(a.every.error, /nowhere\.mjs/);
+  assert.equal(a.gz, 10 * KB + 30 * KB + 20 * KB + 100 + 20 * KB + 10 * KB);
+  assert.equal(a.ok, true);
+  const b = measureBuild({ build, sizeOf, all: { build: {}, sw: null, sizeOf } });
+  assert.match(b.every.error, /no packs/);
+  const c = measureBuild({ build, sizeOf, all: { error: "build.json is not valid JSON" } });
+  assert.equal(c.every.error, "build.json is not valid JSON");
+  assert.throws(() => measureBuild({ build: lacksCore, sizeOf }), /nowhere\.mjs/, "a primary build error stays fatal");
+});
