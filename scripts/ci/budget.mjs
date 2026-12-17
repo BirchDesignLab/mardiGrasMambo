@@ -16,7 +16,7 @@ import { CORE_BUDGET_KB, PARADE_BUDGET_BYTES, compareBuilds, measureBuild } from
 
 const dist = fileURLToPath(new URL("../../dist/", import.meta.url));
 
-function measureDir(dir) {
+function readDir(dir) {
   const sizeOf = (path) => {
     const file = join(dir, path === "./" ? "index.html" : path);
     if (!existsSync(file)) return null;
@@ -25,10 +25,14 @@ function measureDir(dir) {
   };
   const read = (name) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : null);
   const buildText = read("build.json");
-  return measureBuild({ build: buildText ? JSON.parse(buildText) : {}, sw: read("sw.js"), sizeOf });
+  return { build: buildText ? JSON.parse(buildText) : {}, sw: read("sw.js"), sizeOf };
 }
+const measureDir = (dir, allDir) => measureBuild({ ...readDir(dir), all: allDir ? readDir(allDir) : undefined });
 
-const now = measureDir(dist);
+// FLAGS_DIST: a build with every flag on, to report what that adds (report only).
+const flagsDir = process.env.FLAGS_DIST;
+const flagsOn = flagsDir && (existsSync(join(flagsDir, "build.json")) || existsSync(join(flagsDir, "sw.js"))) ? flagsDir : null;
+const now = measureDir(dist, flagsOn);
 // In CI every build is minified (tools/minify); a build.json saying otherwise fails the check.
 const builtJson = existsSync(join(dist, "build.json")) ? JSON.parse(readFileSync(join(dist, "build.json"), "utf8")) : {};
 const unminified = Boolean(process.env.CI) && builtJson.minified !== true;
@@ -53,6 +57,10 @@ const md = [
   `To work with no signal a phone saves **${kb(now.gz)} KB** gzipped (${kb(now.raw)} KB raw, ${now.core.length} files) of a **${CORE_BUDGET_KB} KB** budget${now.region ? `: the core and the largest region, \`${now.region}\`` : ""}.`,
   "",
   `\`${bar(now.gz / 1024 / CORE_BUDGET_KB, 30)}\` ${pct(now.gz / 1024, CORE_BUDGET_KB)}`,
+  "",
+  now.every ? `Every flag on: **${kb(now.every.gz)} KB** gzipped (${kb(now.every.raw)} KB raw) of the **${CORE_BUDGET_KB} KB** budget, ${pct(now.every.gz / 1024, CORE_BUDGET_KB)}${now.every.ok ? "" : ", **over**"}${now.every.only.length ? `. Only it has: ${now.every.only.map((f) => `\`${f}\``).join(", ")}` : ""}. Report only; it does not fail the check.` : "",
+  "",
+  now.held.length ? `Also on the phone, not counted: ${now.held.map((f) => `\`${f.path}\` ${kb(f.gz)} KB`).join(", ")} gzipped.` : "",
   "",
   vs ? `Against main: **${signed(vs.core)}** gzipped (main: ${kb(base.gz)} KB${base.mode === "sw" ? ", read from its worker's lists" : ""}).` : "",
   "",

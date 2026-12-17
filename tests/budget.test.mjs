@@ -116,3 +116,31 @@ test("compareBuilds: per line against a base; an old base has line 1 only", () =
   const none = measureBuild({ build: { packs: { core: build.packs.core, "region:big": build.packs["region:big"] } }, sizeOf });
   assert.equal(compareBuilds(none, now).parade, null);
 });
+
+test("held: build.json and sw.js, gzipped, are reported and are not in line 1", () => {
+  const withHeld = { ...SIZES, "build.json": { raw: 60 * KB, gz: 17 * KB }, "sw.js": { raw: 15 * KB, gz: 5 * KB } };
+  const m = measureBuild({ build, sizeOf: (p) => withHeld[p] ?? null });
+  assert.deepEqual(m.held.map((f) => [f.path, f.gz]), [["build.json", 17 * KB], ["sw.js", 5 * KB]]);
+  assert.equal(m.gz, 10 * KB + 30 * KB + 20 * KB + 100 + 20 * KB + 10 * KB, "line 1 does not count them");
+  assert.ok(!m.core.some((f) => f.path === "build.json" || f.path === "sw.js"));
+  assert.deepEqual(measureBuild({ build, sizeOf }).held, [], "a folder without them reports none");
+});
+
+test("every-flag line: a second build is measured against the core budget and lists its own files", () => {
+  const all = {
+    packs: {
+      ...build.packs,
+      core: { files: [...build.packs.core.files, file("extra.mjs")] },
+      "region:big": { files: [...build.packs["region:big"].files, file("data/r/big/extra.json")] },
+    },
+  };
+  const more = { ...SIZES, "extra.mjs": { raw: 10 * KB, gz: 4 * KB }, "data/r/big/extra.json": { raw: 20 * KB, gz: 6 * KB } };
+  const m = measureBuild({ build, sizeOf, all: { build: all, sizeOf: (p) => more[p] ?? null } });
+  assert.equal(m.every.gz, m.gz + 10 * KB);
+  assert.equal(m.every.ok, true);
+  assert.deepEqual(m.every.only, ["data/r/big/extra.json", "extra.mjs"]);
+  const fat = { ...more, "extra.mjs": { raw: 900 * KB, gz: CORE_BUDGET_KB * KB } };
+  const over = measureBuild({ build, sizeOf, all: { build: all, sizeOf: (p) => fat[p] ?? null } });
+  assert.equal(over.every.ok, false, "report only: the line says so, the exit code is the caller's");
+  assert.equal(measureBuild({ build, sizeOf }).every, null);
+});

@@ -26,9 +26,27 @@ function largest(packs, prefix, key, sizeOf) {
 
 const line1 = (core) => ({ core, raw: sum(core, "raw"), gz: sum(core, "gz"), ok: sum(core, "gz") / 1024 <= CORE_BUDGET_KB });
 
-// What a measure of `{ build, sw, sizeOf }` gives: { mode, core, raw, gz, ok, region, extra, parade }.
+// What the phone also holds, outside every line: the manifest and the worker, gzipped.
+const HELD = ["build.json", "sw.js"];
+const heldFiles = (sizeOf) => HELD.filter((p) => sizeOf(p)).map((p) => sized(sizeOf, p));
+
+// What a measure of `{ build, sw, sizeOf, all }` gives: { mode, core, raw, gz, ok, region, extra, held, every, parade }.
 // parade: { none: true, reason, ok: true } or { none: false, files, bytes, map, ok }.
-export function measureBuild({ build, sw, sizeOf }) {
+// held: build.json and sw.js, not counted in line 1.
+// `all` is a second build, every flag on: every is { gz, raw, ok, region, only } for its line 1, `only` the
+// files it has and this build's line 1 lacks; null without `all`. Report only: nothing here fails on it.
+export function measureBuild({ build, sw, sizeOf, all }) {
+  const m = measureOne({ build, sw, sizeOf });
+  const every = all ? measureOne({ ...all }) : null;
+  const have = new Set(m.core.map((f) => f.path));
+  return {
+    ...m,
+    held: heldFiles(sizeOf),
+    every: every && { gz: every.gz, raw: every.raw, ok: every.ok, region: every.region, only: every.core.map((f) => f.path).filter((p) => !have.has(p)).sort() },
+  };
+}
+
+function measureOne({ build, sw, sizeOf }) {
   if (build?.packs) return measurePacks(build.packs, sizeOf);
   if (!sw) throw new Error("the build has no packs and no sw.js to read");
   return measureOld(sw, sizeOf);
