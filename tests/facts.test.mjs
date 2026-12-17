@@ -84,12 +84,13 @@ test("readme: the core to the nearest 5 KB, tests to the hundred below", () => {
   assert.equal(at(150 * 1024, undefined).tests, undefined);
 });
 
-test("readme: parades and traced route groups to the ten below", () => {
+test("readme: parades, towns and traced route groups to the ten below", () => {
   const f = facts(inputs());
   assert.deepEqual([readme(f).parades, readme(f).routes], ["more than 0", "more than 0"]);
   assert.deepEqual([readme({ ...f, series: 326, routesTraced: 77 }).parades, readme({ ...f, series: 326, routesTraced: 77 }).routes], ["more than 320", "more than 70"]);
   assert.equal(readme({ ...f, series: 330 }).parades, "more than 320");
   assert.equal(readme({ ...f, series: 331 }).parades, "more than 330");
+  assert.equal(readme({ ...f, places: 115 }).places, "more than 110");
 });
 
 // A temp root with a README and the how-it-works page, and a tiny fake build.

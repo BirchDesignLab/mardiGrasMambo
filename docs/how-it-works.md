@@ -2,6 +2,14 @@
 
 The whole project in one page: what runs where, how a route goes from a sentence to a line, how the page survives with no signal, and what to change to use it somewhere else.
 
+Five ideas carry it:
+
+- **Work once, not on the phone.** Streets, routes, boxed-in streets and drive times are worked out on a computer and committed. The phone only reads files.
+- **Packs with hashes.** What a phone keeps is split into packs, every file hash-checked, and an update lands whole or not at all ([Working with no signal](#working-with-no-signal)).
+- **A route is a sentence.** "Along this street to that one", traced on open street data, never drawn by hand ([How a route gets traced](#how-a-route-gets-traced)).
+- **Every fact carries its source.** One module answers "when does this parade roll", and the checker refuses a date without a source and a checked day ([The page](#the-page)).
+- **Scripts do the yearly work.** Bots read the schedules and open pull requests; a person reviews ([Yearly upkeep](#yearly-upkeep)).
+
 ## Three places, three times
 
 Some work happens once a year on a computer. Some happens at every build. Some happens on the phone. Nothing on the phone reaches out to a street database, a routing service or a model.
