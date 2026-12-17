@@ -294,14 +294,7 @@ jobs:
         run: node scripts/ci/offline-drill.mjs
       - name: Build main's version, to drill the update from it
         id: base
-        run: |
-          git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
-          [ ! -d .cache ] || cp -r .cache "$RUNNER_TEMP/base/.cache"
-          if (cd "$RUNNER_TEMP/base" && { [ ! -f tools/minify/package.json ] || npm ci --prefix tools/minify --ignore-scripts; } && node scripts/build-site.mjs); then
-            echo "built=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::main did not build; no update drill from main's version."
-          fi
+        run: node scripts/ci/build-base.mjs
       - name: Saved on main's version, updated to this one, no signal, kill and reopen
         if: steps.base.outputs.built == 'true'
         run: node scripts/ci/offline-drill.mjs --before "$RUNNER_TEMP/base/dist"
@@ -349,14 +342,7 @@ jobs:
         run: node scripts/ci/offline-drill.mjs
       - name: Build main's version with every flag on, to drill the update from it
         id: base
-        run: |
-          git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
-          [ ! -d .cache ] || cp -r .cache "$RUNNER_TEMP/base/.cache"
-          if (cd "$RUNNER_TEMP/base" && { [ ! -f tools/minify/package.json ] || npm ci --prefix tools/minify --ignore-scripts; } && node scripts/build-site.mjs --flags=all); then
-            echo "built=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::main did not build; no update drill from main's version."
-          fi
+        run: node scripts/ci/build-base.mjs --flags=all
       - name: Saved on main's version, updated to this one, no signal, kill and reopen
         if: steps.base.outputs.built == 'true'
         run: node scripts/ci/offline-drill.mjs --before "$RUNNER_TEMP/base/dist"

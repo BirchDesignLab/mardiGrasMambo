@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
-import { askScript, drillArgs, drillPick, drillReport, installCheck, readyLine, reportNameFor, serverRoutes, standInPacks, tweakData } from "../scripts/ci/drill-lib.mjs";
+import { askScript, drillArgs, drillPick, drillReport, installCheck, mapExpectation, publishDrill, readyLine, reportNameFor, scenariosFor, serverRoutes, standInPacks, tweakData, updateVerdict } from "../scripts/ci/drill-lib.mjs";
 
 test("drillArgs: dist/ and no older build by default", () => {
   assert.deepEqual(drillArgs([]), { dist: "dist", before: null });
@@ -223,6 +223,8 @@ test("publish: append adds a section to the report file, and the default overwri
   const { tmpdir } = await import("node:os");
   const { publish } = await import("../scripts/ci/publish.mjs");
   const dir = mkdtempSync(join(tmpdir(), "publish-test-"));
+  const was = process.env.GITHUB_STEP_SUMMARY;
+  process.env.GITHUB_STEP_SUMMARY = join(dir, "summary.md");
   const log = console.log;
   console.log = () => {};
   try {
@@ -233,8 +235,96 @@ test("publish: append adds a section to the report file, and the default overwri
     assert.equal(readFileSync(join(dir, "report-x.md"), "utf8"), "## Three\n");
     publish("y", "## First", { dir, append: true });
     assert.equal(readFileSync(join(dir, "report-y.md"), "utf8"), "## First\n");
+    assert.equal(readFileSync(join(dir, "summary.md"), "utf8"), "## One\n\n## Two\n\n## Three\n\n## First\n\n");
   } finally {
     console.log = log;
+    if (was === undefined) delete process.env.GITHUB_STEP_SUMMARY;
+    else process.env.GITHUB_STEP_SUMMARY = was;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("scenariosFor: the plain run has all three, a --before run only the update", () => {
+  assert.deepEqual(scenariosFor(null), ["The update", "A failed install", "Repeatable packs"]);
+  assert.deepEqual(scenariosFor("old/dist"), ["The update"]);
+});
+
+test("updateVerdict: different versions reach the offline checks, equal ones are an explicit skip in a --before run only", () => {
+  assert.deepEqual(updateVerdict(null, "a1", "b2"), { run: true, ok: true, skip: null });
+  assert.deepEqual(updateVerdict("old", "a1", "b2"), { run: true, ok: true, skip: null });
+  const same = updateVerdict("old", "a1", "a1");
+  assert.equal(same.run, false);
+  assert.match(same.skip, /skipped.*same version \(a1\)/);
+  // the plain run keeps its failure: B must differ from A
+  assert.deepEqual(updateVerdict(null, "a1", "a1"), { run: true, ok: false, skip: null });
+});
+
+test("mapExpectation: a map saved on A must still be listed for the parade on B, under any id", () => {
+  assert.deepEqual(mapExpectation("map:bil-main", ["region:x", "map:bil-main", "mapcode"]), { ok: true, map: "map:bil-main", detail: "map:bil-main" });
+  const moved = mapExpectation("map:bil-main", ["region:x", "map:bil-v2"]);
+  assert.equal(moved.ok, true);
+  assert.equal(moved.map, "map:bil-v2");
+  // B keeps the parade and its data but drops the map: the saved map is lost, never a skip
+  for (const needs of [["region:x", "mapcode"], [], undefined]) {
+    const lost = mapExpectation("map:bil-main", needs);
+    assert.equal(lost.ok, false);
+    assert.equal(lost.map, null);
+    assert.match(lost.detail, /map:bil-main/);
+  }
+  // an A with no usable map is a skip, said so
+  const none = mapExpectation(null, ["region:x"]);
+  assert.equal(none.ok, true);
+  assert.equal(none.map, null);
+  assert.match(none.detail, /saved no map/);
+});
+
+test("drillReport: a completed update claims only what a --before run did", () => {
+  const md = drillReport({ title: "T", outcome: "update", maps: "real", steps: [step("The update", "Saved on A", true)], install: [], notes: [] });
+  assert.match(md, /Every step passed/);
+  assert.match(md, /this version installed whole/);
+  assert.doesNotMatch(md, /data change/);
+  assert.doesNotMatch(md, /failed install/);
+});
+
+test("drillReport: an equal-version skip says nothing ran, and never claims recovery", () => {
+  const md = drillReport({ title: "T", outcome: "skipped", maps: "real", steps: [], install: null, notes: ["The update: skipped, same version (a1)."] });
+  assert.match(md, /Skipped/);
+  assert.match(md, /No step ran/);
+  assert.doesNotMatch(md, /Every step passed|reopened|everything saved/);
+});
+
+test("drillReport: failures take precedence over a completed or skipped outcome", () => {
+  for (const outcome of ["update", "skipped", "plain"]) {
+    const md = drillReport({ outcome, maps: "real", steps: [step("The update", "Build A", false, "gone")], install: null, notes: [] });
+    assert.match(md, /1 of 1 steps failed/);
+    assert.doesNotMatch(md, /Every step passed|Skipped/);
+  }
+});
+
+test("publishDrill: a plain run then a --before run leave both sections, in order, in one report file", async () => {
+  const { mkdtempSync, readFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(join(tmpdir(), "publish-drill-"));
+  const summary = join(dir, "summary.md");
+  const was = process.env.GITHUB_STEP_SUMMARY;
+  process.env.GITHUB_STEP_SUMMARY = summary;
+  const log = console.log;
+  console.log = () => {};
+  const flags = { "offline-ui": true };
+  try {
+    publishDrill({ before: null, flags, results: { maps: "real", steps: [step("The update", "Plain row", true)], install: [], notes: [] }, dir });
+    publishDrill({ before: "old/dist", flags, results: { maps: "real", outcome: "update", steps: [step("The update", "Before row", true)], install: [], notes: [] }, dir });
+    const text = readFileSync(join(dir, "report-offline-drill-flags.md"), "utf8");
+    const heads = [...text.matchAll(/^## .*$/gm)].map((m) => m[0]);
+    assert.deepEqual(heads, ["## Offline drill", "## Offline drill, from main's version to this one"]);
+    const second = text.indexOf("## Offline drill, from main");
+    assert.ok(text.indexOf("Plain row") < second, "the plain row is in the first section");
+    assert.ok(text.indexOf("Before row") > second, "the before row is in the second");
+    assert.match(readFileSync(summary, "utf8"), /Plain row[\s\S]*Before row/);
+  } finally {
+    console.log = log;
+    if (was === undefined) delete process.env.GITHUB_STEP_SUMMARY;
+    else process.env.GITHUB_STEP_SUMMARY = was;
     rmSync(dir, { recursive: true, force: true });
   }
 });

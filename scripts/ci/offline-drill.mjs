@@ -19,8 +19,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { launch, sleep, tap } from "./chrome.mjs";
-import { REG, askScript, drillArgs, drillPick, drillReport, installCheck, readyLine, reportNameFor, serverRoutes, standInPacks, tweakData } from "./drill-lib.mjs";
-import { publish } from "./publish.mjs";
+import { REG, askScript, drillArgs, drillPick, installCheck, mapExpectation, publishDrill, readyLine, scenariosFor, serverRoutes, standInPacks, tweakData, updateVerdict } from "./drill-lib.mjs";
 import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
 import { seasonRows } from "../../lib/season.mjs";
 import { currentSeason } from "../../lib/occurrences.mjs";
@@ -211,9 +210,10 @@ async function coldStart(state) {
   await state.tab.send("Page.navigate", { url: BASE });
 }
 
-// The parade's map pack, answered from the cache with the manifest's hash.
+// The parade's map pack, answered from the cache with the manifest's hash. `map` is what
+// mapExpectation settled on; null is a skip only when the saved build had no map.
 async function mapFromCache(tab, build, map, say) {
-  if (!map) return say("Map from the cache", true, "skipped: the build has no map packs");
+  if (!map) return say("Map from the cache", true, "skipped: the saved build has no map packs");
   const file = build.packs[map]?.files?.[0];
   if (!file) return say("Map from the cache", false, `${map} is not in this build`);
   const got = await fetchedHash(tab, file[0]);
@@ -251,6 +251,12 @@ await scenario("The update", async (say, state) => {
   } catch (err) {
     return say("Build A", false, args.before ? `--before: ${err.message}` : `build A with stand-in map packs: ${err.message}`);
   }
+  const verdict = updateVerdict(args.before, a.build.version, distBuild.version);
+  if (args.before && !verdict.run) {
+    results.outcome = "skipped";
+    results.notes.push(verdict.skip);
+    return;
+  }
   state.profile = join(scratch, "profile");
   state.server = await serve(a.dir);
   state.chrome = await launch({ profile: state.profile });
@@ -268,12 +274,9 @@ await scenario("The update", async (say, state) => {
   } catch (err) {
     return say("Build B", false, `build B: ${err.message}`);
   }
-  if (args.before && b.build.version === a.build.version) {
-    results.notes.push(`The update: skipped, main's build and this one have the same version (${a.build.version}), so a phone has nothing to update.`);
-    return;
-  }
   const what = b.tweak ? `${b.tweak.series} renamed "${b.tweak.name}"` : "--dist";
-  say("Build B", b.build.version !== a.build.version, `${what}, version ${b.build.version}${b.build.version === a.build.version ? ", the same as A" : ""}`);
+  say("Build B", updateVerdict(args.before, a.build.version, b.build.version).ok, `${what}, version ${b.build.version}${b.build.version === a.build.version ? ", the same as A" : ""}`);
+  if (args.before) results.outcome = "update";
   if (args.before) results.notes.push(`The update ran from the --before build (version ${a.build.version}) to --dist (version ${b.build.version}), with no data change.`);
 
   routes.root = b.dir;
@@ -281,7 +284,10 @@ await scenario("The update", async (say, state) => {
   const waiting = await state.tab.waitFor(`${REG}.then((reg) => reg?.waiting?.state === 'installed')`, 60000);
   say("B installed beside A", waiting, waiting ? "a complete copy of B waits" : "no installed waiting worker in 60 s");
   const needs = b.build.needs?.[pick.series] ?? [];
-  const map = needs.find((id) => id.startsWith("map:")) ?? null;
+  // A map saved on A must still be listed for the parade on B; a dropped one is a failure, not a skip.
+  const expected = mapExpectation(pick.map, needs);
+  say("B still lists the saved map", expected.ok, expected.detail);
+  const map = expected.map;
   const ids = ["core", ...needs];
   const problems = await cacheProblems(state.tab, pick.prefix + b.build.version, filesOf(b.build, ids));
   say("B's copy is whole", !problems.length, problems.length ? problems.slice(0, 5).join("; ") : `${ids.join(", ")}: every file with B's hash`);
@@ -317,8 +323,8 @@ await scenario("The update", async (say, state) => {
   }
 });
 
-// With --before only the update is drilled: the failed install and the packs are about this build alone and ran in the plain run.
-if (!args.before) await scenario("A failed install", async (say, state) => {
+// With --before only the update is drilled (scenariosFor): the failed install and the packs are about this build alone and ran in the plain run.
+if (scenariosFor(args.before).includes("A failed install")) await scenario("A failed install", async (say, state) => {
   let a;
   try {
     a = await buildA();
@@ -370,7 +376,7 @@ if (!args.before) await scenario("A failed install", async (say, state) => {
   await onlyCaches(tab, pick.prefix, a.build.version, say);
 });
 
-if (!args.before) await scenario("Repeatable packs", async (say) => {
+if (scenariosFor(args.before).includes("Repeatable packs")) await scenario("Repeatable packs", async (say) => {
   if (results.maps !== "real") {
     results.notes.push("Repeatable packs: skipped, the build has no real map packs.");
     return;
@@ -394,5 +400,5 @@ try {
 } catch { /* Windows can hold a profile a moment; it is in the temp folder */ }
 
 // A --before run adds its section to the report the plain run wrote.
-publish(reportNameFor(distBuild.flags), drillReport(args.before ? { ...results, title: "Offline drill, from main's version to this one" } : results), { append: Boolean(args.before) });
+publishDrill({ before: args.before, flags: distBuild.flags, results });
 process.exitCode = results.steps.some((s) => !s.ok) ? 1 : 0;

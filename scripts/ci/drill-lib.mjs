@@ -2,6 +2,7 @@
 // routes a request, and its report. scripts/ci/offline-drill.mjs does the rest in real Chrome.
 import { extname, join, resolve, sep } from "node:path";
 import { routeGroups } from "../../lib/occurrences.mjs";
+import { publish } from "./publish.mjs";
 
 // The page's registration, or null when there is none within 2 s (an eval must not hang on it).
 export const REG = `Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 2000))])`;
@@ -45,6 +46,36 @@ export function drillArgs(argv) {
 
 // One report per flag mode, so the two drills of a pull request do not overwrite each other.
 export const reportNameFor = (flags) => (Object.values(flags ?? {}).some(Boolean) ? "offline-drill-flags" : "offline-drill");
+
+// The scenarios a run drills: all three, or with --before only the update. The failed install and
+// the packs are about one build alone and ran in the plain run.
+export const scenariosFor = (before) => (before ? ["The update"] : ["The update", "A failed install", "Repeatable packs"]);
+
+// What the update scenario does with A's and B's versions. { run, ok, skip }: `run` false is an
+// explicit skip (said in `skip`): a --before run whose two builds are the same version has nothing
+// to update. In the plain run B must differ from A, and `ok` false is that failure.
+export function updateVerdict(before, aVersion, bVersion) {
+  const same = aVersion === bVersion;
+  if (before && same) return { run: false, ok: true, skip: `The update: skipped, main's build and this one have the same version (${aVersion}), so a phone has nothing to update.` };
+  return { run: true, ok: !same, skip: null };
+}
+
+// The map B must serve for the parade A saved a map for (`savedMap`, null when A had none). B's
+// `needs` for that parade must still list a map, under any id; none left is a lost map, not a skip.
+export function mapExpectation(savedMap, needs) {
+  if (!savedMap) return { ok: true, map: null, detail: "skipped: main's build saved no map for this parade" };
+  const map = (needs ?? []).find((id) => id.startsWith("map:")) ?? null;
+  if (!map) return { ok: false, map: null, detail: `this build no longer lists a map for the parade; main saved ${savedMap}` };
+  return { ok: true, map, detail: map === savedMap ? map : `${map}, main saved ${savedMap}` };
+}
+
+// The drill's report goes to the console, the job summary and ci-out/. A --before run adds its
+// section to what the plain run wrote; the plain run overwrites.
+export function publishDrill({ before, flags, results, dir }) {
+  const md = drillReport(before ? { ...results, title: BEFORE_TITLE, outcome: results.outcome ?? "update" } : results);
+  publish(reportNameFor(flags), md, { append: Boolean(before), ...(dir ? { dir } : {}) });
+}
+const BEFORE_TITLE = "Offline drill, from main's version to this one";
 
 const drawn = (inputs) => (e) => routeGroups(e).some((g) => Object.hasOwn(inputs.routeFeatures, g));
 
@@ -161,10 +192,14 @@ export async function installCheck(send) {
 // `results`: { maps: "real" | "stand-in" | "none", steps: [{ scenario, label, ok, detail }],
 // install: [installability error ids] or null when not reached or not run, installError: why the
 // install check could not run, or null, notes: [lines] }.
-export function drillReport({ title = "Offline drill", maps, steps, install = null, installError = null, notes = [] }) {
+// `outcome`: "plain" (the default), "update" (a --before run that went through) or "skipped" (a --before
+// run with nothing to update). Failed steps come first whatever the outcome.
+export function drillReport({ title = "Offline drill", outcome = "plain", maps, steps, install = null, installError = null, notes = [] }) {
   const failed = steps.filter((s) => !s.ok);
   const headline = failed.length
     ? `**${failed.length} of ${steps.length} steps failed.**`
+    : outcome === "skipped" ? "**Skipped.** No step ran: main's build and this one are the same version, so there is nothing to update."
+    : outcome === "update" ? "Every step passed: a parade saved on main's version, this version installed whole beside it, the signal lost, the browser killed and reopened, and the list, the parade, its map and a day were there and current."
     : "Every step passed: a parade saved, a data change installed whole, the signal lost, the browser killed and reopened, and everything saved was there and current; a failed install left the old copy working.";
   return [
     `## ${title}`,

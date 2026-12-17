@@ -90,7 +90,7 @@ test("the budget job builds every flag first, keeps that dist aside, and passes 
   assert.ok(job.indexOf("FLAGS_DIST") > none, "FLAGS_DIST is set on the budget step, after the builds");
 });
 
-for (const [job, next, flagsOn] of [["offline-drill", "offline-drill-flags", false], ["offline-drill-flags", "live", true]]) {
+for (const [job, next, flags] of [["offline-drill", "offline-drill-flags", null], ["offline-drill-flags", "live", "--flags=all"]]) {
   test(`the ${job} job drills the update from main's build to this one`, () => {
     const ciYml = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
     const start = ciYml.indexOf(`\n  ${job}:\n`);
@@ -98,14 +98,55 @@ for (const [job, next, flagsOn] of [["offline-drill", "offline-drill-flags", fal
     assert.ok(start > 0, `${job} is in ci.yml`);
     assert.match(text, /fetch-depth: 2\b/);
     const own = text.indexOf("node scripts/ci/offline-drill.mjs\n");
-    const base = text.indexOf('git worktree add --detach "$RUNNER_TEMP/base" HEAD^1');
+    const base = text.indexOf("node scripts/ci/build-base.mjs");
     const before = text.indexOf('node scripts/ci/offline-drill.mjs --before "$RUNNER_TEMP/base/dist"');
     assert.ok(own > 0, "the existing drill run stays");
     assert.ok(base > own, "main is built after the existing run");
     assert.ok(before > base, "the --before run comes after main's build");
-    const baseBuild = text.slice(base, before);
-    assert.equal(/--flags=all/.test(baseBuild), flagsOn, "main is built with the same flags as this change");
-    assert.match(baseBuild, /::notice::main did not build/);
+    const call = text.slice(base, text.indexOf("\n", base));
+    assert.equal(call, flags ? `node scripts/ci/build-base.mjs ${flags}` : "node scripts/ci/build-base.mjs", "main is built with the same flags as this change");
+    assert.match(text.slice(base - 120, base), /id: base/);
     assert.match(text.slice(before - 120, before), /if: steps\.base\.outputs\.built == 'true'/);
+    assert.doesNotMatch(text, /git worktree add/, "the parent build lives in the shared helper only");
   });
 }
+
+test("build-base: builds the parent in a worktree with the given flags and reports built=true only when it built", async () => {
+  const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { buildBase } = await import("../scripts/ci/build-base.mjs");
+  const root = mkdtempSync(join(tmpdir(), "build-base-"));
+  const log = console.log;
+  const lines = [];
+  console.log = (l) => lines.push(l);
+  try {
+    mkdirSync(join(root, ".cache"));
+    writeFileSync(join(root, ".cache", "x"), "x");
+    const dir = join(root, "base");
+    const out = join(root, "out");
+    const seen = [];
+    const run = (cmd, args) => {
+      seen.push([cmd, ...args].join(" "));
+      if (cmd === "git") {
+        mkdirSync(join(dir, "tools", "minify"), { recursive: true });
+        writeFileSync(join(dir, "tools", "minify", "package.json"), "{}");
+      }
+    };
+    assert.equal(buildBase({ root, dir, flags: ["--flags=all"], out, run }), true);
+    assert.equal(readFileSync(out, "utf8"), "built=true\n");
+    assert.equal(readFileSync(join(dir, ".cache", "x"), "utf8"), "x", "the map cache is copied in");
+    assert.equal(seen[0], `git worktree add --detach ${dir} HEAD^1`);
+    assert.equal(seen.at(-1), "node scripts/build-site.mjs --flags=all");
+    assert.ok(seen.some((s) => s.startsWith("npm ci --prefix tools/minify")), "the minifier is installed");
+    // a build that fails: a notice, no success output
+    const out2 = join(root, "out2");
+    const bad = buildBase({ root, dir: join(root, "base2"), flags: [], out: out2, run: (cmd) => { if (cmd === "node") throw new Error("boom"); } });
+    assert.equal(bad, false);
+    assert.throws(() => readFileSync(out2, "utf8"), /ENOENT/);
+    assert.ok(lines.some((l) => /^::notice::main did not build/.test(l)));
+  } finally {
+    console.log = log;
+    rmSync(root, { recursive: true, force: true });
+  }
+});
