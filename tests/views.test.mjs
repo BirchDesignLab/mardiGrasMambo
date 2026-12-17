@@ -201,14 +201,16 @@ test("paradeView: expected row shows last season", () => {
   assert.match(h, /Expected/);
 });
 
-test("paradeView: spot, and the corrections link only when a backend is set", () => {
+test("paradeView: spot, and the corrections link only when a backend is set and the reports flag is on", () => {
   const row = byId("a");
   const ri = routeInfo(row, null, 2027);
   const h = paradeView({ row, routeInfo: ri, config: { ...config, live: null }, spot: { lat: 30.41123, lon: -88.82789 } });
   assert.match(h, /Someone shared a spot with you: 30\.4112, -88\.8279\./);
   assert.doesNotMatch(h, /Something wrong\?/);
-  const h2 = paradeView({ row, routeInfo: ri, config, spot: null });
+  const h2 = paradeView({ row, routeInfo: ri, config, spot: null, reports: true });
   assert.match(h2, /<a href="#\/p\/a\/fix"[^>]*>Something wrong\?<\/a>/);
+  const off = paradeView({ row, routeInfo: ri, config, spot: null });
+  assert.doesNotMatch(off, /Something wrong\?|krewe-card|add-place/, "the form waits behind its flag");
 });
 
 test("aboutView and notFoundView", () => {
@@ -652,7 +654,7 @@ test("paradeView: the krewe's card and places open during the parade, each with 
   const row = byId("a");
   const krewe = { lines: [["Theme", "Under <the> sea"], ["Floats", "24"]], lastSeasonYear: null, sourceLinks: [{ name: "Krewe page", url: "https://example.org/k" }], checkedText: "Tue, Dec 1, 2026" };
   const places = { year: 2027, items: [{ name: "Corner Cafe", where: "Howard Avenue at Lameuse Street", offers: "Open during the parade, Restroom for customers", hours: null, sourceLinks: [{ name: "Listing", url: "https://example.org/c" }], checkedText: "Tue, Dec 1, 2026" }] };
-  const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null, krewe, places });
+  const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null, krewe, places, reports: true });
   assert.match(h, /<h2>The krewe<\/h2>[\s\S]*From the krewe:[\s\S]*<dt>Theme<\/dt><dd>Under &lt;the&gt; sea<\/dd>/);
   assert.match(h, /<h2>Open during the parade<\/h2>[\s\S]*Each business sent this in for 2027\. Hours change on the day: check with them\./);
   assert.match(h, /<strong>Corner Cafe<\/strong> Howard Avenue at Lameuse Street\.<br>Open during the parade, Restroom for customers\./);
