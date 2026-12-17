@@ -18,8 +18,18 @@
     },
     {
       "kind": "group",
+      "id": "baton-rouge-downtown",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
       "id": "baton-rouge-mid-city",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
+      "id": "baton-rouge-southdowns",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "group",
@@ -293,6 +303,11 @@
     },
     {
       "kind": "group",
+      "id": "new-orleans-joan-of-arc",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
       "id": "new-orleans-mosaique",
       "appeared": "2026-12-16"
     },
@@ -370,6 +385,11 @@
       "kind": "group",
       "id": "pineville-main",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
+      "id": "plaquemine-belleview",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "group",
@@ -1225,6 +1245,11 @@
       "kind": "publisher",
       "id": "carnival-in-covington",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "city-of-baton-rouge",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "publisher",
@@ -4728,6 +4753,11 @@
     },
     {
       "kind": "source",
+      "id": "southdowns-route-2024",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
       "id": "spanish-town-2027",
       "appeared": "2026-12-14"
     },
@@ -4860,6 +4890,11 @@
       "kind": "source",
       "id": "wafb-capital-2026",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
+      "id": "wafb-downtown-route-2026",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",

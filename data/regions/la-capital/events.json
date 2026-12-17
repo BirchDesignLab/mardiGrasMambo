@@ -96,8 +96,8 @@
       },
       "usualTime": "18:30",
       "route": {
-        "status": "none",
-        "group": null,
+        "status": "text",
+        "group": "baton-rouge-downtown",
         "note": "No route published yet. Downtown, near St. Philip Street."
       },
       "follows": null,
@@ -175,9 +175,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "baton-rouge-downtown",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -251,8 +251,8 @@
       },
       "usualTime": "19:00",
       "route": {
-        "status": "none",
-        "group": null,
+        "status": "text",
+        "group": "baton-rouge-southdowns",
         "note": "No 2027 route yet. In 2026 it began at Glasgow Middle School and ended at Acadian-Perkins Shopping Center."
       },
       "follows": null,
@@ -365,8 +365,8 @@
       },
       "usualTime": "19:00",
       "route": {
-        "status": "none",
-        "group": null,
+        "status": "text",
+        "group": "plaquemine-belleview",
         "note": "Starts at Main Street and Highway 1, goes south to Belleview Drive, then west on Belleview to the Carl F. Grant Civic Center."
       },
       "follows": null,

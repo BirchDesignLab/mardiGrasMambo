@@ -673,6 +673,10 @@
     "winn-parish-journal": {
       "name": "Winn Parish Journal",
       "url": "https://winnparishjournal.com"
+    },
+    "city-of-baton-rouge": {
+      "name": "City of Baton Rouge",
+      "url": "https://city.brla.gov"
     }
   }
 }

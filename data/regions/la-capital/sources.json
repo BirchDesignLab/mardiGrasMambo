@@ -210,6 +210,18 @@
       "kind": "news",
       "url": "https://www.wafb.com/2026/02/18/white-castle-keeps-mardi-gras-spirit-alive-with-family-parade/",
       "publisher": "wafb"
+    },
+    "wafb-downtown-route-2026": {
+      "name": "WAFB, downtown Baton Rouge parade route (2026)",
+      "kind": "news",
+      "url": "https://www.wafb.com/2026/02/07/big-weekend-parades-planned-br-area/",
+      "publisher": "wafb"
+    },
+    "southdowns-route-2024": {
+      "name": "City of Baton Rouge, Southdowns parade street closures (2024)",
+      "kind": "city",
+      "url": "https://city.brla.gov/gis/closuredet.asp?id=42562",
+      "publisher": "city-of-baton-rouge"
     }
   }
 }

@@ -37,6 +37,16 @@
       },
       "start": "31.284,-92.460"
     },
+    "baton-rouge-downtown": {
+      "lengthMiles": 0.81,
+      "box": {
+        "south": 30.434,
+        "west": -91.203,
+        "north": 30.466,
+        "east": -91.165
+      },
+      "start": "30.451,-91.187"
+    },
     "baton-rouge-mid-city": {
       "lengthMiles": 1.81,
       "box": {
@@ -46,6 +56,16 @@
         "east": -91.123
       },
       "start": "30.448,-91.169"
+    },
+    "baton-rouge-southdowns": {
+      "lengthMiles": 2.5,
+      "box": {
+        "south": 30.392,
+        "west": -91.174,
+        "north": 30.431,
+        "east": -91.127
+      },
+      "start": "30.406,-91.145"
     },
     "biloxi-childrens": {
       "lengthMiles": 0.46,
@@ -587,6 +607,16 @@
       },
       "start": "29.969,-90.050"
     },
+    "new-orleans-joan-of-arc": {
+      "lengthMiles": 1.18,
+      "box": {
+        "south": 29.939,
+        "west": -90.083,
+        "north": 29.976,
+        "east": -90.042
+      },
+      "start": "29.953,-90.064"
+    },
     "new-orleans-mosaique": {
       "lengthMiles": 1.03,
       "box": {
@@ -746,6 +776,16 @@
         "east": -92.413
       },
       "start": "31.316,-92.440"
+    },
+    "plaquemine-belleview": {
+      "lengthMiles": 1.83,
+      "box": {
+        "south": 30.25,
+        "west": -91.267,
+        "north": 30.295,
+        "east": -91.211
+      },
+      "start": "30.281,-91.228"
     },
     "real-people": {
       "lengthMiles": 2.77,
@@ -1725,7 +1765,7 @@
         "day": 6
       },
       "route": {
-        "group": null
+        "group": "new-orleans-joan-of-arc"
       },
       "retired": null,
       "seasons": {
@@ -7018,7 +7058,7 @@
         "days": -10
       },
       "route": {
-        "group": null
+        "group": "baton-rouge-downtown"
       },
       "retired": null,
       "seasons": {
@@ -7068,7 +7108,7 @@
         "days": -10
       },
       "route": {
-        "group": null
+        "group": "baton-rouge-downtown"
       },
       "retired": null,
       "seasons": {
@@ -7118,7 +7158,7 @@
         "days": -4
       },
       "route": {
-        "group": null
+        "group": "baton-rouge-southdowns"
       },
       "retired": null,
       "seasons": {
@@ -7193,7 +7233,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "plaquemine-belleview"
       },
       "retired": null,
       "seasons": {
