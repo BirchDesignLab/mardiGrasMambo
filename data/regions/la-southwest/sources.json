@@ -108,6 +108,30 @@
       "kind": "city",
       "url": "https://www.sulphur.org/eGov/apps/document/center.egov?id=3680&view=item#page=1",
       "publisher": "city-of-sulphur"
+    },
+    "mgswla-childrens-parade-2027": {
+      "name": "Mardi Gras of Southwest Louisiana, Children's parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.mgswla.com/chilrens-day-parade",
+      "publisher": "mardi-gras-southwest-louisiana"
+    },
+    "mgswla-jeeps-2027": {
+      "name": "Mardi Gras of Southwest Louisiana, Jeeps on Parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.mgswla.com/jeeps-on-parade",
+      "publisher": "mardi-gras-southwest-louisiana"
+    },
+    "mgswla-motorgras-2027": {
+      "name": "Mardi Gras of Southwest Louisiana, Motor Cars parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.mgswla.com/motorgras-parade",
+      "publisher": "mardi-gras-southwest-louisiana"
+    },
+    "mgswla-second-line-2027": {
+      "name": "Mardi Gras of Southwest Louisiana, Second Line Stroll (2027)",
+      "kind": "organiser",
+      "url": "https://www.mgswla.com/second-line-stroll",
+      "publisher": "mardi-gras-southwest-louisiana"
     }
   }
 }
