@@ -1008,6 +1008,11 @@
     },
     {
       "kind": "publisher",
+      "id": "bogalusa-daily-news",
+      "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
       "id": "breaking-travel-news",
       "appeared": "2026-12-09"
     },
@@ -1595,6 +1600,11 @@
       "kind": "series",
       "id": "crewe-of-columbus",
       "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "dage",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "series",
@@ -3055,6 +3065,11 @@
       "kind": "source",
       "id": "biloxi-safety-2026",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "bogalusa-daily-news-mcca-2027",
+      "appeared": "2026-12-16"
     },
     {
       "kind": "source",

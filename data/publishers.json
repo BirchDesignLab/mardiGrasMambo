@@ -389,6 +389,10 @@
     "krewe-du-vieux": {
       "name": "Krewe du Vieux",
       "url": "https://www.kreweduvieux.org"
+    },
+    "bogalusa-daily-news": {
+      "name": "The Bogalusa Daily News",
+      "url": "https://bogalusadailynews.com"
     }
   }
 }

@@ -1164,6 +1164,45 @@
           ]
         }
       }
+    },
+    {
+      "id": "dage",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "D.A.G.E. parade",
+      "region": "la-bayou",
+      "place": "LaPlace",
+      "counties": ["St. John the Baptist"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Lineup at the St. John Community Center; ends at the corner of Fairway Drive and Belle Terre Blvd (parish council minutes, Nov 10, 2026). No full route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["sjb-council-minutes-2026-11-10"],
+              "checked": "2026-12-16",
+              "note": "The parish permit gives the date and says the parade route begins lineup at the St. John Community Center and ends at Fairway Drive and Belle Terre Blvd. No start time is written."
+            }
+          ]
+        }
+      }
     }
   ]
 }
