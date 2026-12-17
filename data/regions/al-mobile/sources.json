@@ -114,6 +114,18 @@
       "kind": "news",
       "url": "https://mobilemask.com/mobile-mardi-gras/parade-schedule-routes/",
       "publisher": "mobile-mask"
+    },
+    "azalea-dles-femmes-2027": {
+      "name": "City of Loxley, Azalea d’Les Femmes Inaugural Parade (2027)",
+      "kind": "city",
+      "url": "https://cityofloxley.com/event/azalea-dles-femmes-inaugural-parade/",
+      "publisher": "city-of-loxley"
+    },
+    "pleasure-island-revelers-2027": {
+      "name": "Foley News, Pleasure Island Revelers Mardi Gras Parade (2027)",
+      "kind": "news",
+      "url": "https://foleynews.com/gulf-shores-expands-mardi-gras-celebration-with-new-weekend-parade/",
+      "publisher": "foley-news"
     }
   }
 }

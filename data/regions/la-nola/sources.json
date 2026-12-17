@@ -276,6 +276,18 @@
       "kind": "organiser",
       "url": "https://www.carnivalincovington.com/",
       "publisher": "carnival-in-covington"
+    },
+    "krewe-of-rosethorne-2027": {
+      "name": "HappeningNext, Krewe of Rosethorne parade (2027)",
+      "kind": "news",
+      "url": "https://happeningnext.com/event/krewe-of-rosethorne-parade-eid3a0ed7um3x",
+      "publisher": "happeningnext"
+    },
+    "krewe-of-kings-2026": {
+      "name": "Where Y'at New Orleans, Krewe of Kings parade (2026)",
+      "kind": "news",
+      "url": "https://www.whereyat.com/mardi-gras-2026",
+      "publisher": "where-yat"
     }
   }
 }

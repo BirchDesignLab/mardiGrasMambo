@@ -108,6 +108,24 @@
       "kind": "tourism",
       "url": "https://travelavoyelles.com/events2/",
       "publisher": "travel-avoyelles"
+    },
+    "springhill-main-street-2026": {
+      "name": "Visit Webster Parish, Springhill Main Street Mardi Gras Parade (2026)",
+      "kind": "tourism",
+      "url": "https://www.visitwebster.net/events/mardi-gras-on-main/",
+      "publisher": "webster-tourism"
+    },
+    "krewe-de-riviere-2027": {
+      "name": "Discover Monroe-West Monroe, Krewe de Rivière parade (2027)",
+      "kind": "tourism",
+      "url": "https://www.monroe-westmonroe.org/events/krewe-de-riviere-6th-annual-mardi-gras-parade/",
+      "publisher": "monroe-west-monroe-cvb"
+    },
+    "krewe-of-the-9-2026": {
+      "name": "Red River Parish Journal, Krewe of the 9 parade (2026)",
+      "kind": "news",
+      "url": "https://redriverparishjournal.com/2026/02/13/throw-me-something-mister-local-parade-dates-2-2-2-2/",
+      "publisher": "red-river-parish-journal"
     }
   }
 }

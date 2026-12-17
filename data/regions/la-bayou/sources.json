@@ -54,6 +54,18 @@
       "kind": "tourism",
       "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-chronos",
       "publisher": "lafourche-tourism"
+    },
+    "krewe-of-gheens-2027": {
+      "name": "Louisiana’s Cajun Bayou Tourism, Krewe of Gheens parade (2027)",
+      "kind": "tourism",
+      "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-gheens",
+      "publisher": "lafourche-tourism"
+    },
+    "krewe-of-king-cake-2027": {
+      "name": "Lafourche Education Foundation, Krewe of King Cake Children’s Parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.eventbrite.com/e/2027-louisiana-king-cake-festival-tickets-19938497%310156",
+      "publisher": "lafourche-education-foundation"
     }
   }
 }

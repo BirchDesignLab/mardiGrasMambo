@@ -5,7 +5,7 @@
   "shortName": "New Orleans",
   "title": "Every parade in the New Orleans area",
   "counties": ["Orleans", "Jefferson", "St. Tammany", "St. Bernard"],
-  "bbox": [29.75, -90.45, 30.75, -89.45],
+  "bbox": [29.7, -90.45, 30.75, -89.45],
   "osm": "louisiana-latest.osm.pbf",
   "places": [
     "Abita Springs",
@@ -14,6 +14,7 @@
     "Covington",
     "Folsom",
     "Gretna",
+    "Jean Lafitte",
     "Kenner",
     "Lacombe",
     "Madisonville",

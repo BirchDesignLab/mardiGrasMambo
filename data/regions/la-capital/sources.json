@@ -144,6 +144,36 @@
       "kind": "tourism",
       "url": "https://visitlasweetspot.com/acf-event/krewe-of-ascension-mambo-mardi-gras-parade/",
       "publisher": "ascension-parish-tourism"
+    },
+    "krewe-of-omega-hammond-2027": {
+      "name": "Krewe of Omega, Krewe of Omega parade (2027)",
+      "kind": "organiser",
+      "url": "https://kreweofomega.org/calendar-of-events",
+      "publisher": "omega-hammond"
+    },
+    "krewe-of-dville-2027": {
+      "name": "City of Donaldsonville, Krewe of D’Ville Mardi Gras Parade (2027)",
+      "kind": "city",
+      "url": "https://donaldsonville-la.gov/",
+      "publisher": "city-of-donaldsonville"
+    },
+    "royal-krewe-of-royalty-2027": {
+      "name": "Royal Krewe of Royalty, Royal Krewe of Royalty Parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.royalkreweofroyalty.com/parade-entry-form",
+      "publisher": "royal-krewe-royalty"
+    },
+    "maringouin-mardi-gras-2026": {
+      "name": "Iberville Parish Government, Maringouin Mardi Gras Parade (2026)",
+      "kind": "city",
+      "url": "https://ibervilleparish.com/wp-content/uploads/Imagine-December-2025-low-res.pdf#page=10",
+      "publisher": "iberville-parish"
+    },
+    "white-castle-mardi-gras-2026": {
+      "name": "WAFB, Town of White Castle Mardi Gras Parade (2026)",
+      "kind": "news",
+      "url": "https://www.wafb.com/2026/02/18/white-castle-keeps-mardi-gras-spirit-alive-with-family-parade/",
+      "publisher": "wafb"
     }
   }
 }

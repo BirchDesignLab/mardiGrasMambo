@@ -489,6 +489,70 @@
     "mobile-mask": {
       "name": "Mobile Mask",
       "url": "https://mobilemask.com"
+    },
+    "happeningnext": {
+      "name": "HappeningNext",
+      "url": "https://happeningnext.com"
+    },
+    "where-yat": {
+      "name": "Where Y'at New Orleans",
+      "url": "https://www.whereyat.com"
+    },
+    "omega-hammond": {
+      "name": "Krewe of Omega",
+      "url": "https://kreweofomega.org"
+    },
+    "city-of-donaldsonville": {
+      "name": "City of Donaldsonville",
+      "url": "https://donaldsonville-la.gov"
+    },
+    "lafourche-education-foundation": {
+      "name": "Lafourche Education Foundation",
+      "url": "https://www.eventbrite.com"
+    },
+    "royal-krewe-royalty": {
+      "name": "Royal Krewe of Royalty",
+      "url": "https://www.royalkreweofroyalty.com"
+    },
+    "iberville-parish": {
+      "name": "Iberville Parish Government",
+      "url": "https://ibervilleparish.com"
+    },
+    "city-of-scott": {
+      "name": "City of Scott",
+      "url": "https://www.cityofscott.org"
+    },
+    "city-of-youngsville": {
+      "name": "City of Youngsville",
+      "url": "https://www.youngsville.us"
+    },
+    "newcomers-club": {
+      "name": "The Newcomers Club",
+      "url": "https://www.thenewcomersclub.com"
+    },
+    "city-of-sulphur": {
+      "name": "City of Sulphur",
+      "url": "https://www.sulphur.org"
+    },
+    "vermilion-tourism": {
+      "name": "Vermilion Parish Tourism",
+      "url": "https://mostcajun.com"
+    },
+    "webster-tourism": {
+      "name": "Visit Webster Parish",
+      "url": "https://www.visitwebster.net"
+    },
+    "red-river-parish-journal": {
+      "name": "Red River Parish Journal",
+      "url": "https://redriverparishjournal.com"
+    },
+    "city-of-loxley": {
+      "name": "City of Loxley",
+      "url": "https://cityofloxley.com"
+    },
+    "foley-news": {
+      "name": "Foley News",
+      "url": "https://foleynews.com"
     }
   }
 }

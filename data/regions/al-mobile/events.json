@@ -2710,6 +2710,83 @@
           ]
         }
       }
+    },
+    {
+      "id": "azalea-dles-femmes",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Azalea d’Les Femmes Inaugural Parade",
+      "region": "al-mobile",
+      "place": "Loxley",
+      "counties": ["Baldwin"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "18:30",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["azalea-dles-femmes-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pleasure-island-revelers",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Pleasure Island Revelers Mardi Gras Parade",
+      "region": "al-mobile",
+      "place": "Gulf Shores",
+      "counties": ["Baldwin"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["pleasure-island-revelers-2027"],
+              "checked": "2026-12-16",
+              "note": "Council approval depends on insurance."
+            }
+          ]
+        }
+      }
     }
   ]
 }

@@ -60,6 +60,48 @@
       "kind": "organiser",
       "url": "https://riolafayette.com/parada/",
       "publisher": "krewe-of-rio-lafayette"
+    },
+    "bayou-mardi-gras-association-2027": {
+      "name": "Iberia Parish Convention & Visitors Bureau, Bayou Mardi Gras Association Parade (2027)",
+      "kind": "tourism",
+      "url": "https://iberiatravel.com/events/bayou-mardi-gras-parade/",
+      "publisher": "iberia-tourism"
+    },
+    "jeanerette-mardi-gras-2027": {
+      "name": "Iberia Parish Convention & Visitors Bureau, Jeanerette Mardi Gras parade (2027)",
+      "kind": "tourism",
+      "url": "https://iberiatravel.com/events/krewe-of-ezana-jeanerette-mardi-gras-parade/",
+      "publisher": "iberia-tourism"
+    },
+    "scott-mardi-gras-2027": {
+      "name": "City of Scott, Scott Mardi Gras Parade (2027)",
+      "kind": "city",
+      "url": "https://www.cityofscott.org/2026-scott-mardi-gras-parade",
+      "publisher": "city-of-scott"
+    },
+    "youngsville-mardi-gras-2027": {
+      "name": "City of Youngsville, Youngsville Mardi Gras Parade (2027)",
+      "kind": "city",
+      "url": "https://www.youngsville.us/event/youngsville-mardi-gras-parade-7/",
+      "publisher": "city-of-youngsville"
+    },
+    "st-martinville-newcomers-2027": {
+      "name": "The Newcomers Club, St. Martinville Newcomers Club Mardi Gras Parade (2027)",
+      "kind": "organiser",
+      "url": "https://www.thenewcomersclub.com/parade-info",
+      "publisher": "newcomers-club"
+    },
+    "krewe-chic-a-la-pie-2026": {
+      "name": "Vermilion Parish Tourism, Krewe Chic-a-La-Pie Mardi Gras Parade (2026)",
+      "kind": "tourism",
+      "url": "https://mostcajun.com/event/touchets-jam-session-4/",
+      "publisher": "vermilion-tourism"
+    },
+    "sunset-kidz-wagon-2027": {
+      "name": "St. Landry Parish Tourism, Annual Sunset Kidz Mardi Gras Wagon Parade (2027)",
+      "kind": "tourism",
+      "url": "https://cajuntravel.com/events/sunset-kidz-wagon-parade/",
+      "publisher": "st-landry-tourism"
     }
   }
 }
