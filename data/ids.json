@@ -1553,6 +1553,11 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-oshun",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-pontchartrain",
       "appeared": "2026-12-16"
     },
@@ -4243,6 +4248,16 @@
     },
     {
       "kind": "source",
+      "id": "mgswla-childrens-parade-2027",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
+      "id": "mgswla-jeeps-2027",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
       "id": "mgswla-krewe-of-krewes-2027",
       "appeared": "2026-12-16"
     },
@@ -4255,6 +4270,16 @@
       "kind": "source",
       "id": "mgswla-merchants-2027",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "mgswla-motorgras-2027",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
+      "id": "mgswla-second-line-2027",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",
@@ -4475,6 +4500,11 @@
       "kind": "source",
       "id": "oscarnival",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "source",
+      "id": "oshun-2027",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",
