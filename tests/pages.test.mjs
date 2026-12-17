@@ -102,7 +102,7 @@ test("every case's description carries its label, source and checked date, and s
   assert.equal(d("confnotime"), `Confirmed no time, Biloxi. Confirmed: Sat, Jan 30, 2027, Time not published. ${tail}`);
   assert.equal(d("rep"), "Reported, Gulfport. Expected: Tue, Feb 2, 2027, Time not published (historically 1:00 pm). Source: News, checked Mon, Nov 23, 2026.");
   assert.match(d("exp"), /^Expected, Gulfport\. Expected: Sat, Feb 6, 2027, 12:00 pm \(usual time\)\. No source has published this date yet\.$/);
-  assert.equal(d("canc"), `Cancelled one, Pascagoula. Cancelled for 2027. ${tail}`);
+  assert.equal(d("canc"), `Cancelled one, Pascagoula. Canceled for 2027. ${tail}`);
   assert.equal(d("moved"), `Moved one, Pascagoula. Confirmed: Sat, Feb 6, 2027, 10:00 am. Moved from Fri, Feb 5. ${tail}`);
   assert.equal(d("post"), `Postponed one, Waveland. Postponed from Fri, Feb 5. No new date published yet. ${tail}`);
   assert.equal(d("nh"), `Not held, Waveland. Not rolling in 2027. ${tail}`);

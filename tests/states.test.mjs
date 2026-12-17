@@ -41,16 +41,16 @@ const off = notRolling(data, "2027");
 const offRow = (id) => off.find((r) => r.id === id);
 
 const S12 = {
-  cancelled: "Cancelled",
+  cancelled: "Canceled",
   postponed: "Postponed",
   movedLine: "Moved from Fri, Feb 5",
   postLine: "Was set for Fri, Feb 5",
-  cancelledStatus: "Cancelled.",
+  cancelledStatus: "Canceled.",
   movedStatus: "Moved from Fri, Feb 5, 2027.",
   postStatus: "Postponed from Fri, Feb 5, 2027. No new date published yet.",
   nhStatus: "Not rolling in 2027.",
   retStatus: "No longer rolls. Last rolled in 2026.",
-  group: "Cancelled or postponed",
+  group: "Canceled or postponed",
   foot: "Not rolling in 2027",
 };
 
@@ -129,7 +129,7 @@ test("the next parade, the day counts and the pair leave out cancelled and postp
 
 test("list: the time words, the line under the name, the foot list, and the calendar count", () => {
   const h = list();
-  assert.match(itemOf(h, "canc"), /<span class="t-none">Cancelled<\/span>/);
+  assert.match(itemOf(h, "canc"), /<span class="t-none">Canceled<\/span>/);
   assert.match(itemOf(h, "post"), /<span class="t-none">Postponed<\/span>/);
   assert.ok(itemOf(h, "moved").includes(S12.movedLine));
   assert.ok(itemOf(h, "post").includes(S12.postLine));
@@ -204,9 +204,9 @@ test("calendar files: the single download refuses postponed and not-held runs", 
 
 test("calendar files: cancelled and moved", () => {
   const c = unfold(paradeIcs(row("canc"), config, { stamp }));
-  assert.ok(c.includes("\r\nSUMMARY:Cancelled: P canc\r\n"));
+  assert.ok(c.includes("\r\nSUMMARY:Canceled: P canc\r\n"));
   assert.ok(c.includes("\r\nSTATUS:CANCELLED\r\n"));
-  assert.ok(c.includes("DESCRIPTION:Cancelled.\\n"));
+  assert.ok(c.includes("DESCRIPTION:Canceled.\\n"));
   const m = unfold(paradeIcs(row("moved"), config, { stamp }));
   assert.ok(m.includes("\r\nUID:moved-2027@mambo\r\n"));
   assert.ok(m.includes("DTSTART;TZID=America/Chicago:20270207T130000"));
@@ -235,7 +235,7 @@ test("no S12 text holds an em dash, a clock time or the word estimate", () => {
   const texts = [...rows, ...off].flatMap((r) => [r.stateWord, r.stateLine, r.stateText]).filter(Boolean);
   // The summaries and the first description line of the marked events.
   texts.push(...events_(seasonIcs(rows, config, { stamp })).flatMap((e) => e.split("\r\n"))
-    .filter((l) => /^(SUMMARY|DESCRIPTION):(Cancelled|Postponed|Moved|New date)/.test(l)).map((l) => l.split("\\n")[0]));
+    .filter((l) => /^(SUMMARY|DESCRIPTION):(Canceled|Postponed|Moved|New date)/.test(l)).map((l) => l.split("\\n")[0]));
   assert.ok(texts.length >= 10);
   for (const t of [...texts, S12.group, S12.foot]) {
     assert.ok(!t.includes(String.fromCharCode(0x2014)), t);

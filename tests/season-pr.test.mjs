@@ -113,7 +113,7 @@ test("newParadeCandidates lists each name once and leaves out a projected list's
 });
 
 test("stateWords: each written state in plain words; a scheduled run has none", () => {
-  assert.equal(stateWords(run({ state: "cancelled" }), "2027"), "Cancelled.");
+  assert.equal(stateWords(run({ state: "cancelled" }), "2027"), "Canceled.");
   assert.equal(stateWords(run({ date: "2027-02-07", state: "moved", movedFrom: "2027-02-05" }), "2027"), "Moved from Fri, Feb 5, 2027.");
   assert.equal(stateWords(run({ date: null, state: "postponed", movedFrom: "2027-02-05" }), "2027"), "Postponed from Fri, Feb 5, 2027. No new date published yet.");
   assert.equal(stateWords(run({ date: null, state: "not-held" }), "2027"), "Not rolling in 2027.");
@@ -123,7 +123,7 @@ test("stateWords: each written state in plain words; a scheduled run has none", 
 test("prBody says each changed run's state in plain words", () => {
   const before = fixture();
   for (const [state, extra, words] of [
-    ["cancelled", {}, /\n {2}- Cancelled\.\n/],
+    ["cancelled", {}, /\n {2}- Canceled\.\n/],
     ["moved", { date: "2027-02-07", movedFrom: DAY }, /\n {2}- Moved from Sat, Feb 6, 2027\.\n/],
     ["postponed", { date: null, movedFrom: DAY }, /\n {2}- Postponed from Sat, Feb 6, 2027\. No new date published yet\.\n/],
     ["not-held", { date: null }, /\n {2}- Not rolling in 2027\.\n/],

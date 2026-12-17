@@ -166,6 +166,19 @@ test("spelling rule: -ise words are British too; a bare data token is not reader
   assert.deepEqual(units({ "data/r.json": JSON.stringify({ kind: "organiser", organiser: "organisers", id: "st-pauls-tow-organiser" }) }), []);
 });
 
+test("spelling rule: canceled, gray, defense, license; the run state and iCalendar's CANCELLED are not prose", () => {
+  for (const s of ["Cancelled.", "Canceled or cancelled", "a grey sky", "the only defence", "their licence texts", "labelled", "travelled", "whilst"]) {
+    assert.equal(units({ "app.mjs": `const s = ${JSON.stringify(s)};` }).length, 1, s);
+  }
+  assert.equal(units({ "p/x/index.html": "<p>Cancelled for 2027.</p>" }).length, 1);
+  assert.deepEqual(units({ "app.mjs": 'const s = "Canceled.", t = "gray", u = row.state === "cancelled";' }), []);
+  assert.deepEqual(units({ "data/r.json": JSON.stringify({ state: "cancelled", cancellation: "Canceled for rain" }) }), []);
+  assert.deepEqual(units({ "feed/v1/x/season.ics": "BEGIN:VEVENT\r\nSUMMARY:Canceled: Night Parade\r\nSTATUS:CANCELLED\r\nEND:VEVENT" }), []);
+  assert.equal(units({ "feed/v1/x/season.ics": "SUMMARY:Cancelled: Night Parade" }).length, 1);
+  assert.equal(docsProblems("docs/x.md", "A parade that was cancelled.").length, 1);
+  assert.deepEqual(docsProblems("docs/x.md", 'Set `"state": "cancelled"`; the page says canceled.'), []);
+});
+
 test("units rule: page text is read too, tags and scripts are told apart", () => {
   assert.equal(units({ "about.html": "<p>Rounded to about 100 metres.</p>" }).length, 1);
   assert.equal(units({ "about.html": '<p class="centre">Fine</p><script>const metres = 3;</script>' }).length, 0);

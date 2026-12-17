@@ -70,7 +70,7 @@ test("statusLine words each state as the Live plan has them", () => {
   const line = (over) => statusLine(entry(over), NOW);
   assert.deepEqual(line({ state: "delayed" }), { state: "delayed", text: 'Delayed. "Floats are late." From City of Biloxi, 12 minutes ago.' });
   assert.equal(line({ state: "rolled", note: null }).text, "Rolled. From City of Biloxi, 12 minutes ago.");
-  assert.equal(line({ state: "cancelled", note: null }).text, "Cancelled. From City of Biloxi, 12 minutes ago.");
+  assert.equal(line({ state: "cancelled", note: null }).text, "Canceled. From City of Biloxi, 12 minutes ago.");
   assert.equal(line({ state: "moved", newDate: "2027-02-07" }).text, "Moved to Sun, Feb 7. From City of Biloxi, 12 minutes ago.");
   assert.equal(line({ state: "moved" }).text, "Moved. From City of Biloxi, 12 minutes ago.");
   assert.equal(line({ state: "postponed" }).text, "Postponed. From City of Biloxi, 12 minutes ago.");
@@ -81,7 +81,7 @@ test("only a delayed status quotes its note, as given, and without one it reads 
   assert.equal(statusLine(entry({ note: "  Back at 4  " }), NOW).text, 'Delayed. "Back at 4" From City of Biloxi, 12 minutes ago.');
   assert.equal(statusLine(entry({ note: null }), NOW).text, "Delayed. From City of Biloxi, 12 minutes ago.");
   assert.equal(statusLine(entry({ note: "   " }), NOW).text, "Delayed. From City of Biloxi, 12 minutes ago.");
-  assert.equal(statusLine(entry({ state: "cancelled", note: "Rain" }), NOW).text, "Cancelled. From City of Biloxi, 12 minutes ago.");
+  assert.equal(statusLine(entry({ state: "cancelled", note: "Rain" }), NOW).text, "Canceled. From City of Biloxi, 12 minutes ago.");
 });
 
 test("statusLine age bands", () => {

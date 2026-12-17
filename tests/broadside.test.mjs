@@ -77,7 +77,7 @@ test("cancelled and moved runs say so in words", () => {
     series("b", "Shifted", "Biloxi", [run("2026-02-13", "14:00", "confirmed", "2026-12-09", ["wlox-2026"], { state: "moved", movedFrom: "2026-02-06" })]),
   ]);
   const gone = s.rows.find((r) => r.name === "Gone");
-  assert.equal(gone.stateText, "Cancelled");
+  assert.equal(gone.stateText, "Canceled");
   const moved = s.rows.find((r) => r.name === "Shifted");
   assert.equal(moved.dateText, "Fri Feb 13");
   assert.equal(moved.stateText, "Moved from Fri Feb 6");
