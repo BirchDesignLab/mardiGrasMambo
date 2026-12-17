@@ -4,7 +4,7 @@
 // the default gh account. Then open a pull request with the new data/map-files.json.
 //
 // Usage: node scripts/maps/release-maps.mjs [--tag maps-YYYY-MM-DD] --build <region>=<protomaps build>,... [--upload]
-//   --tag    default maps-<today>
+//   --tag    default maps-<today>; maps-<today>-2 and on for a second release the same day
 //   --build  the Protomaps daily build each region's map was cut from, e.g. ms-coast=20261210
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -59,7 +59,7 @@ const shellWord = (w) => (/^[\w./=:@-]+$/.test(w) ? w : `"${w}"`);
 // runs gh. Reads everything before writing anything.
 export async function releaseMaps({ root, regions, tag, builds, upload = false, fetch, spawn, now = () => new Date(), log = console.log }) {
   tag ??= `maps-${isoDate(now())}`;
-  const date = /^maps-(\d{4}-\d{2}-\d{2})$/.exec(tag)?.[1] ?? isoDate(now());
+  const date = /^maps-(\d{4}-\d{2}-\d{2})(?:-\d+)?$/.exec(tag)?.[1] ?? isoDate(now());
   const cache = join(root, ".cache", "map");
   const read = (rel) => {
     const file = join(root, rel);
@@ -123,7 +123,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   };
   try {
     const tag = arg("--tag");
-    if (tag !== undefined && !/^maps-\d{4}-\d{2}-\d{2}$/.test(tag)) throw new Error("--tag: expected maps-YYYY-MM-DD");
+    if (tag !== undefined && !/^maps-\d{4}-\d{2}-\d{2}(?:-\d+)?$/.test(tag)) throw new Error("--tag: expected maps-YYYY-MM-DD, or maps-YYYY-MM-DD-N for a later release the same day");
     const data = flat(readModel(root));
     const groups = readdirSync(join(root, "data", "routes")).filter((f) => f.endsWith(".geojson")).map((f) => f.replace(/\.geojson$/, ""));
     await releaseMaps({ root, regions: drawnRegions(data, groups), tag, builds: parseBuilds(arg("--build")), upload: argv.includes("--upload"), fetch, spawn: spawnSync });
