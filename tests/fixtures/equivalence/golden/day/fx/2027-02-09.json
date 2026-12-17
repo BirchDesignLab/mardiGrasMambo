@@ -62,9 +62,9 @@
       "routeStatus": "none",
       "routeNote": "",
       "rolling": false,
-      "stateWord": "Cancelled",
+      "stateWord": "Canceled",
       "stateLine": null,
-      "stateText": "Cancelled."
+      "stateText": "Canceled."
     }
   ]
 }

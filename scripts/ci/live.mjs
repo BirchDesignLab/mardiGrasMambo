@@ -440,7 +440,7 @@ try {
     check(A, "a cancelled status is posted", cancelled.status < 300, `${cancelled.status} ${cancelled.text}`);
     await both(`${DATE}T14:09`);
     await open();
-    const gone = await waitText("[data-status-banner]", /^Cancelled\. From City of Biloxi/);
+    const gone = await waitText("[data-status-banner]", /^Canceled\. From City of Biloxi/);
     check(A, "a cancelled status replaces the banner", gone, gone || await text("[data-status-banner]"));
     check(A, "a cancelled run has no sighting buttons", (await buttons()).sight === 0, `${(await buttons()).sight} found`);
     const cleared = await admin("DELETE", `/v1/admin/status/${encodeURIComponent(O)}`);

@@ -264,7 +264,7 @@ Postponed: no new day yet, so `date` and `time` are `null` and `movedFrom` is th
 { "date": "2027-02-06", "time": "13:00", "evidence": "confirmed", "state": "cancelled", "sources": ["gcca-2027"], "checked": "2027-02-05" }
 ```
 
-Canceled: `date` is the day it would have rolled. The page reads "Cancelled" where the time goes.
+Canceled: `date` is the day it would have rolled. The page reads "Canceled" where the time goes.
 
 ```json
 { "date": null, "time": null, "evidence": "confirmed", "state": "not-held", "sources": ["gcca-2028"], "checked": "2027-12-02",

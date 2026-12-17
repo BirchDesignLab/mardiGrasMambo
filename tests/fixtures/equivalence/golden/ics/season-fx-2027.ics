@@ -147,13 +147,13 @@ BEGIN:VEVENT
 UID:fx-cancelled-2027@mambo
 DTSTAMP:20261210T120000Z
 DTSTART;TZID=America/Chicago:20270209T110000
-SUMMARY:Cancelled: Krewe of Cancelled
+SUMMARY:Canceled: Krewe of Cancelled
 STATUS:CANCELLED
 URL:https://example.test/p/fx-cancelled/
-DESCRIPTION:Cancelled.\nBiloxi\nConfirmed: Read on the organizer's or the c
- ity's page.\nParades get moved and rained out: check the source on the day
- .\nOrg: https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://e
- xample.test/p/fx-cancelled/
+DESCRIPTION:Canceled.\nBiloxi\nConfirmed: Read on the organizer's or the ci
+ ty's page.\nParades get moved and rained out: check the source on the day.
+ \nOrg: https://example.org/\nChecked: Wed\, Dec 9\, 2026\nPage: https://ex
+ ample.test/p/fx-cancelled/
 LOCATION:Biloxi
 END:VEVENT
 BEGIN:VEVENT

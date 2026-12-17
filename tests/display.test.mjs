@@ -43,7 +43,7 @@ test("today's runs in time order, then no time, then cancelled, with moved shown
   assert.equal(kings.place, "Biloxi");
   assert.equal(kings.timeText, "2:00 pm");
   assert.equal(kings.label, "Confirmed");
-  assert.equal(m.runs.find((r) => r.id === "rained").stateText, "Cancelled");
+  assert.equal(m.runs.find((r) => r.id === "rained").stateText, "Canceled");
   assert.match(m.runs.find((r) => r.id === "shifted").stateText, /^Moved from /);
   assert.equal(m.runs.find((r) => r.id === "untimed").timeText, "Time not published");
   assert.equal(m.empty, null);
@@ -156,7 +156,7 @@ test("the view: a ticket per run, a code for each of up to three, the foot", () 
   assert.equal((html.match(/data-run="/g) ?? []).length, 5);
   assert.match(html, /Streets close at 4:30 pm\./);
   assert.match(html, /City of Biloxi\./);
-  assert.match(html, /Cancelled/);
+  assert.match(html, /Canceled/);
   assert.match(html, /Check the source on the day\./);
   assert.match(html, /Updated 1:42 pm\./);
   assert.match(html, /Made by Birch Design Lab/);

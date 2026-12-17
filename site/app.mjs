@@ -1008,7 +1008,7 @@ document.addEventListener("click", (e) => {
     if (on === undefined) return;
     el.setAttribute("aria-pressed", String(on));
     el.textContent = on ? "Tap the map to drop the pin (cancel)" : "Pin my car here";
-    say(on ? "Tap the map where your car is." : "Cancelled.");
+    say(on ? "Tap the map where your car is." : "Canceled.");
     return;
   }
   if (el && el.dataset.action === "suggest-region") { suggestPlace(); return; }

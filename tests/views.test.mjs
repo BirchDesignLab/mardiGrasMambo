@@ -447,7 +447,7 @@ test("fixView: words, fields and the trap", () => {
   assert.match(h, /Do not put anyone's name, phone number or email here. We ask for no contact details, so we cannot reply\./);
   assert.match(h, /<form[^>]*data-form="fix"/);
   assert.match(h, /<select[^>]*name="kind"/);
-  for (const k of ["The date or time", "The route", "Closures, bus or parking", "It is cancelled or moved", "Something else"]) assert.ok(h.includes(k), k);
+  for (const k of ["The date or time", "The route", "Closures, bus or parking", "It is canceled or moved", "Something else"]) assert.ok(h.includes(k), k);
   assert.match(h, /<textarea[^>]*name="text"[^>]*maxlength="600"[^>]*required/);
   assert.match(h, /What is wrong\?/);
   assert.match(h, /<input[^>]*name="source"[^>]*type="url"[^>]*maxlength="300"/);
@@ -876,7 +876,7 @@ test("parade page: a status shows as one .warn banner right under the date card,
 test("parade page: each state's banner words, a link only when given, and no banner without a status", () => {
   const words = (over) => sParade(sRow({ [sKey()]: sEntry(over) })).match(/<p class="warn" data-status-banner>([^]*?)<\/p>/)[1].replace(/<[^>]+>/g, "");
   assert.equal(words({ state: "rolled" }), "Rolled. From City of &lt;Biloxi&gt;, 12 minutes ago.");
-  assert.equal(words({ state: "cancelled" }), "Cancelled. From City of &lt;Biloxi&gt;, 12 minutes ago.");
+  assert.equal(words({ state: "cancelled" }), "Canceled. From City of &lt;Biloxi&gt;, 12 minutes ago.");
   assert.equal(words({ state: "moved", newDate: "2027-02-07" }), "Moved to Sun, Feb 7. From City of &lt;Biloxi&gt;, 12 minutes ago.");
   assert.equal(words({ state: "postponed" }), "Postponed. From City of &lt;Biloxi&gt;, 12 minutes ago.");
   assert.equal(words({ state: "ended" }), "Ended. From City of &lt;Biloxi&gt;, 12 minutes ago.");
@@ -896,7 +896,7 @@ test("list and Today rows: the state word as a .tag chip beside the name, source
   assert.ok(!li.includes("Floats are late"), "the note is the banner's, on the parade page");
   assert.ok(!h.includes("live-status\" data-live-status"), "no separate status line under the name");
   const t = todayView({ day: dayInfo(sRows({ [sKey()]: sEntry({ state: "cancelled" }) }), "2027-01-30"), nowMinutes: 600 });
-  assert.match(t, /<span class="tag">Cancelled<\/span>/);
+  assert.match(t, /<span class="tag">Canceled<\/span>/);
   assert.match(t, /From City of &lt;Biloxi&gt;, <span data-status-age="[^"]+">12 minutes ago<\/span>\./);
   const plain = listView({ rows: sRows({}), cities: [], tags: [], filters, year: 2027, config });
   assert.ok(!plain.includes("data-status-age") && !plain.includes('<span class="tag">'));

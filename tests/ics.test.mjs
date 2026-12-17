@@ -104,7 +104,7 @@ test("no em dash in output", () => {
 test("eventsIcs writes generic all-day and timed feature events without changing parade files", () => {
   const t = eventsIcs([
     { uid: "run.one@mambo", date: "2027-02-06", time: null, summary: "Near the route", description: ["Straight line", "Check the source on the day."], location: "Ocean Springs", status: null, url: "https://example.test/p/os-night/" },
-    { uid: "run.two@mambo", date: "2027-02-13", time: "18:30", summary: "Cancelled: Near the route", description: ["Moved"], location: "Ocean Springs", status: "CANCELLED" },
+    { uid: "run.two@mambo", date: "2027-02-13", time: "18:30", summary: "Canceled: Near the route", description: ["Moved"], location: "Ocean Springs", status: "CANCELLED" },
   ], config, { stamp });
   assert.equal(t.match(/BEGIN:VEVENT/g).length, 2);
   assert.ok(t.includes("DTSTART;VALUE=DATE:20270206"));
@@ -147,8 +147,8 @@ test("a lone carriage return in text does not break a line", () => {
 
 test("a cancelled run is marked cancelled; a postponed one has no single download", () => {
   const t = unfold(paradeIcs({ ...base, state: "cancelled" }, config, { stamp }));
-  assert.ok(t.includes("\r\nSUMMARY:Cancelled: Night Parade\r\nSTATUS:CANCELLED\r\n"));
-  assert.ok(t.includes("DESCRIPTION:Cancelled.\\nOcean Springs"));
+  assert.ok(t.includes("\r\nSUMMARY:Canceled: Night Parade\r\nSTATUS:CANCELLED\r\n"));
+  assert.ok(t.includes("DESCRIPTION:Canceled.\\nOcean Springs"));
   assert.throws(() => paradeIcs({ ...base, state: "postponed", date: "2027-02-06", time: null }, config, { stamp }), /postponed/);
   const s = unfold(seasonIcs([{ ...base, state: "postponed", time: null }], config, { stamp }));
   assert.ok(s.includes("\r\nUID:os-night-2027@mambo\r\n"));

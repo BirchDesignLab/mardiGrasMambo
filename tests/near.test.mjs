@@ -48,7 +48,7 @@ test("nearHere groups straight-line route matches and keeps honest date and rout
   assert.equal(confirmed.review, "unreviewed");
   assert.equal(confirmed.checkedText, "Thu, Dec 10, 2026");
   assert.deepEqual(confirmed.sourceLinks, [{ name: "City parade page", url: "https://example.test/city" }]);
-  assert.equal(result.groups[1].rows.find((r) => r.id === "near-route").stateWord, "Cancelled");
+  assert.equal(result.groups[1].rows.find((r) => r.id === "near-route").stateWord, "Canceled");
   assert.equal(result.groups[2].rows.find((r) => r.id === "near-route").stateLine, "Moved from Sat, Feb 6");
   assert.equal(result.noLine[0].name, "No Line Parade");
   assert.equal(result.noLine[0].label, "Expected");
