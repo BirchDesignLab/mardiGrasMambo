@@ -1488,9 +1488,9 @@
       },
       "usualTime": "13:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "new-orleans-barkus",
+        "note": "The krewe's 2026 route map; check the krewe's page for 2027."
       },
       "follows": null,
       "retired": null,

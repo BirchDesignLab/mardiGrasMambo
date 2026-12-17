@@ -4245,6 +4245,274 @@
         "wafb-downtown-route-2026"
       ],
       "note": ""
+    },
+    "lafayette-childrens": {
+      "town": "Lafayette",
+      "bbox": [
+        30.195,
+        -92.06,
+        30.24,
+        -91.99
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Jefferson Street": [
+          "Rue Jefferson",
+          "Jefferson Boulevard"
+        ],
+        "Chestnut Street": [
+          "North Chestnut Street"
+        ],
+        "West Vermilion Street": [
+          "Rue Vermilion Ouest",
+          "East Vermilion Street",
+          "Rue Vermilion Est"
+        ],
+        "North College Drive": [
+          "North College Road"
+        ]
+      },
+      "joinCornersMetres": 30,
+      "start": {
+        "street": "Lafayette Street",
+        "cross": "West Vermilion Street"
+      },
+      "legs": [
+        {
+          "along": "West Vermilion Street",
+          "to": "Johnston Street"
+        },
+        {
+          "along": "Johnston Street",
+          "to": "North College Drive"
+        },
+        {
+          "along": "North College Drive",
+          "to": "Reinhardt Drive"
+        }
+      ],
+      "read from": [
+        "lafayette-2026",
+        "lafayette-route-map-2026"
+      ],
+      "note": "Read from the City of Lafayette's 2026 map. The map turns north on Reinhardt Drive and ends inside the Cajun Field lots; the end is placed at the corner of North College Road and Reinhardt Drive, the nearest cross street. The Children's Parade starts at Lafayette Street and West Vermilion Street, per the city."
+    },
+    "baton-rouge-mutts": {
+      "town": "Baton Rouge",
+      "bbox": [
+        30.438,
+        -91.196,
+        30.46,
+        -91.172
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "St. Ferdinand Street": [
+          "Saint Ferdinand Street"
+        ],
+        "8th Street": [
+          "North 8th Street"
+        ],
+        "4th Street": [
+          "North 4th Street"
+        ]
+      },
+      "start": {
+        "street": "North Boulevard",
+        "cross": "St. Ferdinand Street"
+      },
+      "legs": [
+        {
+          "along": "North Boulevard",
+          "to": "8th Street"
+        },
+        {
+          "along": "8th Street",
+          "to": "North Boulevard"
+        },
+        {
+          "along": "North Boulevard",
+          "to": "4th Street"
+        }
+      ],
+      "read from": [
+        "mutts-2027",
+        "mutts-parade-map"
+      ],
+      "note": "Read from the organizer's parade map (undated image) and the 2027 page, which says the parade rolls on North Boulevard from a lineup on St. Ferdinand Street. Up one side of North Boulevard, around at 8th Street, back down the other side to 4th Street."
+    },
+    "new-orleans-barkus": {
+      "town": "New Orleans",
+      "bbox": [
+        29.952,
+        -90.076,
+        29.966,
+        -90.059
+      ],
+      "year": 2026,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "St. Ann Street": [
+          "Saint Ann Street"
+        ],
+        "Orleans Avenue": [
+          "Orleans Street"
+        ]
+      },
+      "start": {
+        "street": "St. Ann Street",
+        "cross": "North Rampart Street"
+      },
+      "legs": [
+        {
+          "along": "North Rampart Street",
+          "to": "Dumaine Street"
+        },
+        {
+          "along": "Dumaine Street",
+          "to": "Burgundy Street"
+        },
+        {
+          "along": "Burgundy Street",
+          "to": "St. Ann Street"
+        },
+        {
+          "along": "St. Ann Street",
+          "to": "Dauphine Street"
+        },
+        {
+          "along": "Dauphine Street",
+          "to": "Dumaine Street"
+        },
+        {
+          "along": "Dumaine Street",
+          "to": "Royal Street"
+        },
+        {
+          "along": "Royal Street",
+          "to": "Orleans Avenue"
+        },
+        {
+          "along": "Orleans Avenue",
+          "to": "North Rampart Street"
+        }
+      ],
+      "read from": [
+        "krewe-of-barkus-site-2027",
+        "barkus-route-map-2026"
+      ],
+      "note": "Read from the krewe's route map, a photo dated 01-20-26 on its 2027 parade page, which also says the parade is 15 blocks, stops at Good Friends Bar at Dauphine and St. Ann, and ends inside Armstrong Park through the Basin Street entrance."
+    },
+    "shreveport-highland": {
+      "town": "Shreveport",
+      "bbox": [
+        32.465,
+        -93.756,
+        32.508,
+        -93.725
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Gladstone Street": [
+          "Gladstone Boulevard"
+        ]
+      },
+      "start": {
+        "street": "Gilbert Drive",
+        "cross": "Gregg Avenue"
+      },
+      "legs": [
+        {
+          "along": "Gilbert Drive",
+          "to": "Gladstone Street"
+        },
+        {
+          "along": "Gladstone Street",
+          "to": "Creswell Avenue"
+        },
+        {
+          "along": "Creswell Avenue",
+          "to": "Herndon Street"
+        },
+        {
+          "along": "Herndon Street",
+          "to": "Centenary Boulevard"
+        },
+        {
+          "along": "Centenary Boulevard",
+          "to": "Gladstone Street"
+        },
+        {
+          "along": "Gladstone Street",
+          "to": "Gilbert Drive"
+        }
+      ],
+      "read from": [
+        "highland-2027"
+      ],
+      "note": "Read from the route graphic on the krewe's page, made for the 2020 season. The 2027 page text agrees: the parade starts at Gilbert and Ockley (Gregg Avenue) and ends when the float turns south from Centenary Boulevard and Gladstone Street onto Gilbert Drive. The map's west street is Creswell Avenue."
+    },
+    "larose-versailles": {
+      "town": "Larose",
+      "bbox": [
+        29.53,
+        -90.39,
+        29.59,
+        -90.33
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "East Main Street",
+        "cross": "East 5th Street"
+      },
+      "legs": [
+        {
+          "along": "East Main Street",
+          "to": "ABC Lane"
+        }
+      ],
+      "read from": [
+        "lafourche-tourism-krewe-of-versailles-2027"
+      ],
+      "note": "Read from the route image on the tourism page (undated): from East 5th Street in Larose along Main Street, across the bayou, to Cut Off Elementary on West 5th Street, Cut Off."
+    },
+    "larose-bon-temps": {
+      "town": "Larose",
+      "bbox": [
+        29.5,
+        -90.39,
+        29.59,
+        -90.33
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "start": {
+        "street": "West Main Street",
+        "point": [
+          -90.3743,
+          29.5678
+        ]
+      },
+      "legs": [
+        {
+          "along": "West Main Street",
+          "to": "West 79th Street"
+        }
+      ],
+      "read from": [
+        "krewe-du-bon-temps-2027"
+      ],
+      "note": "Read from the route image on the tourism page (undated): from West 15th Street in Larose (the start is the point on West Main Street nearest the end of West 15th Street, which does not touch it in the street data) along West Main Street (LA 1, the west bank of the bayou) to the Cut Off Youth Center at West 79th Street."
     }
   },
   "pending": {}

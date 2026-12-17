@@ -114,6 +114,12 @@
       "kind": "tourism",
       "url": "https://cajuntravel.com/events/sunset-kidz-wagon-parade/",
       "publisher": "st-landry-tourism"
+    },
+    "lafayette-route-map-2026": {
+      "name": "City of Lafayette, 2026 Mardi Gras route map",
+      "kind": "city",
+      "url": "https://www.lafayettela.gov/media/m1xpsq0p/mardi-gras-map-2026.png",
+      "publisher": "city-of-lafayette"
     }
   }
 }

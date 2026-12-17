@@ -228,6 +228,12 @@
       "kind": "city",
       "url": "https://www.addisla.org/wp-content/uploads/2026/12/2027-MARDI-GRAS-PARADE-ENTRY-FORM-RULES-MAP.pdf",
       "publisher": "town-of-addis"
+    },
+    "mutts-parade-map": {
+      "name": "CAAWS, Mystic Krewe of Mutts parade map",
+      "kind": "organiser",
+      "url": "https://caaws.org/wp-content/uploads/2020/06/Parade-Map.jpg",
+      "publisher": "caaws"
     }
   }
 }

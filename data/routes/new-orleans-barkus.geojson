@@ -1,0 +1,168 @@
+{
+  "type": "Feature",
+  "properties": {
+    "group": "new-orleans-barkus",
+    "town": "New Orleans",
+    "year": 2026,
+    "review": "unreviewed",
+    "directionKnown": true,
+    "lengthMiles": 0.87,
+    "legs": [
+      {
+        "along": "North Rampart Street",
+        "to": "Dumaine Street",
+        "lengthMiles": 0.07
+      },
+      {
+        "along": "Dumaine Street",
+        "to": "Burgundy Street",
+        "lengthMiles": 0.07
+      },
+      {
+        "along": "Burgundy Street",
+        "to": "St. Ann Street",
+        "lengthMiles": 0.07
+      },
+      {
+        "along": "St. Ann Street",
+        "to": "Dauphine Street",
+        "lengthMiles": 0.07
+      },
+      {
+        "along": "Dauphine Street",
+        "to": "Dumaine Street",
+        "lengthMiles": 0.07
+      },
+      {
+        "along": "Dumaine Street",
+        "to": "Royal Street",
+        "lengthMiles": 0.14
+      },
+      {
+        "along": "Royal Street",
+        "to": "Orleans Avenue",
+        "lengthMiles": 0.11
+      },
+      {
+        "along": "Orleans Avenue",
+        "to": "North Rampart Street",
+        "lengthMiles": 0.28
+      }
+    ],
+    "defHash": "65aa0b96f8d478d2",
+    "attribution": "© OpenStreetMap contributors"
+  },
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        -90.0676077,
+        29.9613202
+      ],
+      [
+        -90.0669025,
+        29.9621096
+      ],
+      [
+        -90.0659722,
+        29.9614757
+      ],
+      [
+        -90.0666748,
+        29.9606909
+      ],
+      [
+        -90.0658111,
+        29.9601074
+      ],
+      [
+        -90.0657717,
+        29.9600819
+      ],
+      [
+        -90.0657477,
+        29.960108
+      ],
+      [
+        -90.0654018,
+        29.9604948
+      ],
+      [
+        -90.065099,
+        29.9608341
+      ],
+      [
+        -90.0650654,
+        29.9608675
+      ],
+      [
+        -90.0650353,
+        29.9608465
+      ],
+      [
+        -90.0642269,
+        29.9602846
+      ],
+      [
+        -90.064175,
+        29.960248
+      ],
+      [
+        -90.0641444,
+        29.960228
+      ],
+      [
+        -90.0632766,
+        29.9596451
+      ],
+      [
+        -90.0639742,
+        29.9588693
+      ],
+      [
+        -90.0642705,
+        29.9585397
+      ],
+      [
+        -90.0643824,
+        29.9584152
+      ],
+      [
+        -90.0644312,
+        29.9584479
+      ],
+      [
+        -90.0652382,
+        29.9589896
+      ],
+      [
+        -90.0652762,
+        29.9590151
+      ],
+      [
+        -90.0661318,
+        29.9595889
+      ],
+      [
+        -90.0661468,
+        29.959599
+      ],
+      [
+        -90.0661833,
+        29.9596241
+      ],
+      [
+        -90.066221,
+        29.9596481
+      ],
+      [
+        -90.0670836,
+        29.9602283
+      ],
+      [
+        -90.0680209,
+        29.9608576
+      ]
+    ]
+  }
+}

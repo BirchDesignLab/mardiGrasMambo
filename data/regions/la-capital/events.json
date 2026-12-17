@@ -19,9 +19,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet. Starts at 222 North Boulevard."
+        "status": "text",
+        "group": "baton-rouge-mutts",
+        "note": ""
       },
       "follows": null,
       "retired": null,

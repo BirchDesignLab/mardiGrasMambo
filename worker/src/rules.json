@@ -57,6 +57,16 @@
       },
       "start": "30.448,-91.169"
     },
+    "baton-rouge-mutts": {
+      "lengthMiles": 0.51,
+      "box": {
+        "south": 30.433,
+        "west": -91.203,
+        "north": 30.461,
+        "east": -91.167
+      },
+      "start": "30.447,-91.187"
+    },
     "baton-rouge-southdowns": {
       "lengthMiles": 2.5,
       "box": {
@@ -337,6 +347,16 @@
       },
       "start": "30.332,-89.339"
     },
+    "lafayette-childrens": {
+      "lengthMiles": 2.72,
+      "box": {
+        "south": 30.193,
+        "west": -92.061,
+        "north": 30.238,
+        "east": -91.999
+      },
+      "start": "30.224,-92.021"
+    },
     "lake-charles-event-center": {
       "lengthMiles": 2.15,
       "box": {
@@ -386,6 +406,26 @@
         "east": -93.201
       },
       "start": "30.232,-93.217"
+    },
+    "larose-bon-temps": {
+      "lengthMiles": 4.85,
+      "box": {
+        "south": 29.501,
+        "west": -90.391,
+        "north": 29.582,
+        "east": -90.318
+      },
+      "start": "29.568,-90.375"
+    },
+    "larose-versailles": {
+      "lengthMiles": 3.9,
+      "box": {
+        "south": 29.522,
+        "west": -90.396,
+        "north": 29.585,
+        "east": -90.319
+      },
+      "start": "29.571,-90.380"
     },
     "little-rascals": {
       "lengthMiles": 0.29,
@@ -586,6 +626,16 @@
         "east": -89.343
       },
       "start": "30.313,-89.359"
+    },
+    "new-orleans-barkus": {
+      "lengthMiles": 0.87,
+      "box": {
+        "south": 29.944,
+        "west": -90.084,
+        "north": 29.976,
+        "east": -90.047
+      },
+      "start": "29.961,-90.068"
     },
     "new-orleans-bosom-buddies": {
       "lengthMiles": 0.77,
@@ -846,6 +896,16 @@
         "east": -93.731
       },
       "start": "32.510,-93.752"
+    },
+    "shreveport-highland": {
+      "lengthMiles": 3.91,
+      "box": {
+        "south": 32.457,
+        "west": -93.758,
+        "north": 32.51,
+        "east": -93.717
+      },
+      "start": "32.471,-93.737"
     },
     "shreveport-sobek": {
       "lengthMiles": 1.53,
@@ -1905,7 +1965,7 @@
         "days": -9
       },
       "route": {
-        "group": null
+        "group": "new-orleans-barkus"
       },
       "retired": null,
       "seasons": {
@@ -3460,7 +3520,7 @@
         "days": -11
       },
       "route": {
-        "group": null
+        "group": "houma-bayou-gardens"
       },
       "retired": null,
       "seasons": {
@@ -3510,7 +3570,7 @@
         "days": -10
       },
       "route": {
-        "group": null
+        "group": "houma-bayou-gardens"
       },
       "retired": null,
       "seasons": {
@@ -3560,7 +3620,7 @@
         "days": -9
       },
       "route": {
-        "group": null
+        "group": "houma-bayou-gardens"
       },
       "retired": null,
       "seasons": {
@@ -3586,7 +3646,7 @@
         "days": -4
       },
       "route": {
-        "group": null
+        "group": "houma-bayou-gardens"
       },
       "retired": null,
       "seasons": {
@@ -3686,7 +3746,7 @@
         "days": -1
       },
       "route": {
-        "group": null
+        "group": "houma-bayou-gardens"
       },
       "retired": null,
       "seasons": {
@@ -3711,7 +3771,7 @@
         "days": 0
       },
       "route": {
-        "group": null
+        "group": "houma-bayou-gardens"
       },
       "retired": null,
       "seasons": {
@@ -3736,7 +3796,7 @@
         "days": 0
       },
       "route": {
-        "group": null
+        "group": "houma-bayou-gardens"
       },
       "retired": null,
       "seasons": {
@@ -3787,7 +3847,7 @@
         "days": -10
       },
       "route": {
-        "group": null
+        "group": "larose-versailles"
       },
       "retired": null,
       "seasons": {
@@ -3954,7 +4014,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "larose-bon-temps"
       },
       "retired": null,
       "seasons": {
@@ -4395,7 +4455,7 @@
         "days": -16
       },
       "route": {
-        "group": null
+        "group": "baton-rouge-mutts"
       },
       "retired": null,
       "seasons": {
@@ -5164,7 +5224,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "lafayette-childrens"
       },
       "retired": null,
       "seasons": {
@@ -7017,7 +7077,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "shreveport-highland"
       },
       "retired": null,
       "seasons": {
