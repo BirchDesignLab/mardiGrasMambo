@@ -971,9 +971,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Route A on the published schedule. Not drawn here yet."
+        "status": "text",
+        "group": "mobile-route-a",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -1919,9 +1919,9 @@
       },
       "usualTime": "12:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Along U.S. Highway 43 from Bayou Avenue to Jacintoport Avenue, per Mobile County's 2026 page."
+        "status": "text",
+        "group": "saraland-us-43",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -2068,9 +2068,9 @@
       },
       "usualTime": "15:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "In downtown Fairhope, per Bham Now's 2026 list. No route map found."
+        "status": "text",
+        "group": "fairhope-mystic-mutts",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -2680,9 +2680,9 @@
       },
       "usualTime": "13:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Along Fort Morgan Road from Triple Tail Lane to Bernard Court East, per Bham Now's 2026 list."
+        "status": "text",
+        "group": "fort-morgan-road",
+        "note": ""
       },
       "follows": null,
       "retired": null,

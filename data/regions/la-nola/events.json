@@ -293,9 +293,9 @@
       },
       "usualTime": "19:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "new-orleans-chewbacchus",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -2020,9 +2020,9 @@
       },
       "usualTime": "11:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "new-orleans-bosom-buddies",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -3523,9 +3523,9 @@
       },
       "usualTime": "18:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Through Marrero: Lapalco Boulevard east from Berger Road, north on a street the parish's 2025 map leaves unnamed, then east on the Westbank Expressway to its end past Walkertown Way. Not drawn here, since the map does not name that street."
+        "status": "text",
+        "group": "marrero-westbank",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -3599,9 +3599,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Along Huey P. Long Avenue from 3rd to 8th Street, then back to 3rd (2026)."
+        "status": "text",
+        "group": "gretna-kuties",
+        "note": ""
       },
       "follows": null,
       "retired": null,
@@ -3637,9 +3637,9 @@
       },
       "usualTime": "11:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "In 2025 it used the same Mardi Gras Day route as the Covington Lions Club parade."
+        "status": "text",
+        "group": "covington-mardi-gras-day",
+        "note": ""
       },
       "follows": null,
       "retired": null,

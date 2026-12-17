@@ -109,6 +109,48 @@
       "url": "https://travelavoyelles.com/events2/",
       "publisher": "travel-avoyelles"
     },
+    "krewe-of-harambee-route-2026": {
+      "name": "City of Shreveport, Krewe of Harambee parade (2026)",
+      "kind": "city",
+      "url": "https://www.shreveportla.gov/DocumentCenter/View/29729/Krewe-of-Harambee-2026?bidId=#page=1",
+      "publisher": "city-of-shreveport"
+    },
+    "krewe-of-centaur-route": {
+      "name": "Krewe of Centaur, Krewe of Centaur parade",
+      "kind": "krewe",
+      "url": "https://www.kreweofcentaur.org/parade-day-tips",
+      "publisher": "krewe-of-centaur"
+    },
+    "shreveport-centaur-gemini-route-2026": {
+      "name": "City of Shreveport, Centaur and Gemini parade route (2026)",
+      "kind": "city",
+      "url": "https://www.shreveportla.gov/DocumentCenter/View/29730/Krewe-of-Centaur-2026#page=1",
+      "publisher": "city-of-shreveport"
+    },
+    "alexandria-krewes-route-2027": {
+      "name": "Alexandria Mardi Gras Association, Alexandria Krewes parade (2027)",
+      "kind": "organiser",
+      "url": "https://alexmardigras.net/parades/krewes-parade/",
+      "publisher": "alexandria-mardi-gras-association"
+    },
+    "pineville-night-of-lights-route-2026": {
+      "name": "Rapides Parish Journal, Pineville Night of Lights parade (2026)",
+      "kind": "news",
+      "url": "https://rapidesparishjournal.com/2026/02/06/road-closure-for-night-of-lights-mardi-gras-parade/",
+      "publisher": "rapides-parish-journal"
+    },
+    "krewe-of-dionysos-route": {
+      "name": "Explore Natchitoches, Krewe of Dionysos parade",
+      "kind": "tourism",
+      "url": "https://www.explorenatchitoches.com/events-and-festivals/krewe-of-dionysus-mardi-gras-parade/",
+      "publisher": "explore-natchitoches"
+    },
+    "marksville-mardi-gras-route-2026": {
+      "name": "Avoyelles Online News, Marksville Mardi Gras parade (2026)",
+      "kind": "news",
+      "url": "https://avoyellesonlinenews.com/2025/12/31/rotary-club-of-avoyelles-announces-date-of-new-parade-route-for-mardi-gras/",
+      "publisher": "avoyelles-online-news"
+    },
     "springhill-main-street-2026": {
       "name": "Visit Webster Parish, Springhill Main Street Mardi Gras Parade (2026)",
       "kind": "tourism",

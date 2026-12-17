@@ -1274,44 +1274,6 @@
           ]
         }
       }
-    },
-    {
-      "id": "krewe-of-king-cake",
-      "was": [],
-      "kind": "parade",
-      "shape": "route",
-      "calendar": "carnival",
-      "name": "Krewe of King Cake Children’s Parade",
-      "region": "la-bayou",
-      "place": "Thibodaux",
-      "counties": ["Lafourche"],
-      "organiser": null,
-      "tags": ["day", "kids"],
-      "slot": {
-        "type": "offset",
-        "days": -23
-      },
-      "usualTime": "10:30",
-      "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
-      },
-      "follows": null,
-      "retired": null,
-      "seasons": {
-        "2027": {
-          "runs": [
-            {
-              "date": "2027-01-17",
-              "time": "10:30",
-              "evidence": "confirmed",
-              "sources": ["krewe-of-king-cake-2027"],
-              "checked": "2026-12-16"
-            }
-          ]
-        }
-      }
     }
   ]
 }

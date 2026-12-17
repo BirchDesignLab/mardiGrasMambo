@@ -277,6 +277,72 @@
       "url": "https://www.carnivalincovington.com/",
       "publisher": "carnival-in-covington"
     },
+    "mande-kings-day-route-2023": {
+      "name": "City of Mandeville, Mande Milkshakers King's Day parade (2023)",
+      "kind": "city",
+      "url": "https://www.cityofmandeville.com/sites/default/files/fileattachments/city_council/meeting/packets/3021/agenda_packet.pdf#page=97",
+      "publisher": "city-of-mandeville"
+    },
+    "krewe-mosaique-route-2027": {
+      "name": "City of New Orleans One Stop, Krewe Mosaique parade (2027)",
+      "kind": "city",
+      "url": "https://onestopapp.nola.gov/SummaryContent.aspx?id=1117218&type=Permit",
+      "publisher": "new-orleans-one-stop"
+    },
+    "krewe-of-chewbacchus-route-2026": {
+      "name": "City of New Orleans One Stop, Krewe of Chewbacchus parade (2026)",
+      "kind": "city",
+      "url": "https://onestopapp.nola.gov/SummaryContent.aspx?id=1087124&type=Permit",
+      "publisher": "new-orleans-one-stop"
+    },
+    "krewe-of-bilge-route-2027": {
+      "name": "Krewe of Bilge, Krewe of Bilge boat parade (2027)",
+      "kind": "krewe",
+      "url": "https://kreweofbilge.com/parade-info",
+      "publisher": "krewe-of-bilge"
+    },
+    "krewe-of-tchefuncte-route": {
+      "name": "Krewe of Tchefuncte, Krewe of Tchefuncte boat parade",
+      "kind": "krewe",
+      "url": "https://kreweoftchefuncte.org/about-us/",
+      "publisher": "krewe-of-tchefuncte"
+    },
+    "krewe-of-bosom-buddies-route-2026": {
+      "name": "Krewe of Bosom Buddies, Krewe of Bosom Buddies parade (2026)",
+      "kind": "krewe",
+      "url": "https://bosombuddiesnola.org/",
+      "publisher": "krewe-of-bosom-buddies"
+    },
+    "bogue-falaya-second-line-route-2027": {
+      "name": "Carnival in Covington, Krewe of Bogue Falaya Lundi Gras second line (2027)",
+      "kind": "krewe",
+      "url": "https://www.carnivalincovington.com/lundi-gras.html",
+      "publisher": "carnival-in-covington"
+    },
+    "krewe-of-chahta-route-2026": {
+      "name": "Festivals in America, Krewe of Chahta parade (2026)",
+      "kind": "business",
+      "url": "https://www.festivalsinamerica.com/festival/krewe-of-chahta-mardi-gras-parade-lacombe",
+      "publisher": "festivals-in-america"
+    },
+    "mystic-krewe-of-music-route-2026": {
+      "name": "Jefferson Parish, Mystic Krewe of Music parade (2026)",
+      "kind": "city",
+      "url": "https://www.jeffparish.gov/DocumentCenter/View/4003/Mystic-Krewe-of-Music-Parade-Route-PDF",
+      "publisher": "jefferson-parish"
+    },
+    "krewe-of-driftwood-route-2026": {
+      "name": "City of Kenner, Krewe of Driftwood parade (2026)",
+      "kind": "city",
+      "url": "https://www.kenner.la.us/443/Krewe-of-Driftwood",
+      "publisher": "city-of-kenner"
+    },
+    "krewe-of-kuties-route-2024": {
+      "name": "City of Gretna, Krewe of Kuties parade (2024)",
+      "kind": "city",
+      "url": "https://www.gretnala.com/wp-content/uploads/2024/01/Mardi-Gras-2024-events-week-of-1-22-REVISED.pdf",
+      "publisher": "city-of-gretna"
+    },
     "krewe-of-rosethorne-2027": {
       "name": "HappeningNext, Krewe of Rosethorne parade (2027)",
       "kind": "news",

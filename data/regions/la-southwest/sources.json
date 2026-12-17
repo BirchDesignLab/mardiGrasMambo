@@ -85,6 +85,24 @@
       "url": "https://www.visitlakecharles.org/event/lake-charles-mardi-gras-parade-%26-zydeco-dance/49073/",
       "publisher": "visit-lake-charles"
     },
+    "lake-charles-krewe-of-barkus-route": {
+      "name": "LakeCharles.com, Lake Charles Krewe of Barkus parade",
+      "kind": "business",
+      "url": "https://lakecharles.com/mardi-gras/parades",
+      "publisher": "lakecharles-com"
+    },
+    "oak-park-elementary-route-2027": {
+      "name": "Visit Lake Charles, Oak Park Elementary Mardi Gras parade (2027)",
+      "kind": "tourism",
+      "url": "https://www.visitlakecharles.org/event/oak-park-elementary-mardi-gras-parade/48050/",
+      "publisher": "visit-lake-charles"
+    },
+    "iowa-chicken-run-route-2027": {
+      "name": "Visit Lake Charles, Iowa Chicken Run parade (2027)",
+      "kind": "tourism",
+      "url": "https://www.visitlakecharles.org/event/iowa-chicken-run/46286/",
+      "publisher": "visit-lake-charles"
+    },
     "stonebridge-mardi-gras-2026": {
       "name": "City of Sulphur, Stonebridge community Mardi Gras Parade (2026)",
       "kind": "city",

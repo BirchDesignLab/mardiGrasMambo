@@ -55,17 +55,65 @@
       "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-chronos",
       "publisher": "lafourche-tourism"
     },
+    "krewe-of-tee-caillou-route-2026": {
+      "name": "Explore Houma, Krewe of Tee Caillou parade (2026)",
+      "kind": "tourism",
+      "url": "https://explorehouma.com/events/krewe-of-tee-caillou-parade-2026/",
+      "publisher": "explore-houma"
+    },
+    "krewe-of-hyacinthians-route-2027": {
+      "name": "Krewe of Hyacinthians, Krewe of Hyacinthians parade (2027)",
+      "kind": "krewe",
+      "url": "https://hyacinthians.org/page-7743",
+      "publisher": "krewe-of-hyacinthians"
+    },
+    "krewe-of-terreanians-route-2025": {
+      "name": "Explore Houma, Krewe of Terreanians parade (2025)",
+      "kind": "tourism",
+      "url": "https://explorehouma.com/events/2025-krewe-of-terreanians-parade/",
+      "publisher": "explore-houma"
+    },
+    "krewe-of-houmas-route": {
+      "name": "Krewe of Houmas, Krewe of Houmas parade",
+      "kind": "krewe",
+      "url": "https://kreweofhoumas.wildapricot.org/parade-route",
+      "publisher": "krewe-of-houmas"
+    },
+    "krewe-de-bonne-terre-route-2026": {
+      "name": "Explore Houma, Krewe de Bonne Terre parade (2026)",
+      "kind": "tourism",
+      "url": "https://explorehouma.com/events/krewe-of-de-bonne-terre-parade-2026/",
+      "publisher": "explore-houma"
+    },
+    "krewe-of-versailles-route-2014": {
+      "name": "Houma Times, Krewe of Versailles parade (2014)",
+      "kind": "news",
+      "url": "https://houmatimes.com/gumbo/catch-the-mardi-gras-action-around-the-tri-parishes/",
+      "publisher": "houma-times"
+    },
+    "thibodaux-police-route-2026": {
+      "name": "Thibodaux Police Department, Thibodaux parade routes (2026)",
+      "kind": "city",
+      "url": "https://thibodauxpd.wordpress.com/2026/02/02/2026-city-of-thibodaux-mardi-gras-parade-routes-safety-tips/",
+      "publisher": "thibodaux-police"
+    },
+    "krewe-of-des-allemands-route-2026": {
+      "name": "The Herald-Guide, Krewe of Des Allemands parade (2026)",
+      "kind": "news",
+      "url": "https://www.heraldguide.com/news/for-more-than-70-years-krewe-of-des-allemands-has-kept-the-good-times-rolling/",
+      "publisher": "the-herald-guide"
+    },
+    "dage-route-2022": {
+      "name": "Louisiana River Parishes, D.A.G.E. parade (2022)",
+      "kind": "tourism",
+      "url": "https://lariverparishes.com/event/krewe-du-monde-krewe-of-dage-parades/",
+      "publisher": "louisiana-river-parishes"
+    },
     "krewe-of-gheens-2027": {
       "name": "Louisiana’s Cajun Bayou Tourism, Krewe of Gheens parade (2027)",
       "kind": "tourism",
       "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-gheens",
       "publisher": "lafourche-tourism"
-    },
-    "krewe-of-king-cake-2027": {
-      "name": "Lafourche Education Foundation, Krewe of King Cake Children’s Parade (2027)",
-      "kind": "organiser",
-      "url": "https://www.eventbrite.com/e/2027-louisiana-king-cake-festival-tickets-19938497%310156",
-      "publisher": "lafourche-education-foundation"
     }
   }
 }

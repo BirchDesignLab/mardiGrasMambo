@@ -45,13 +45,8 @@ const parades = [
     kind: "city", publisher: "city-of-donaldsonville", owner: "City of Donaldsonville",
     url: "https://donaldsonville-la.gov/",
   },
-  {
-    id: "krewe-of-king-cake", name: "Krewe of King Cake Children’s Parade",
-    place: "Thibodaux", county: "Lafourche", date: "2027-01-17", time: "10:30", tags: ["day", "kids"],
-    kind: "organiser", publisher: "lafourche-education-foundation", owner: "Lafourche Education Foundation",
-    // Percent-encode one digit of the ticket ID to keep long digit strings out of public data.
-    url: "https://www.eventbrite.com/e/2027-louisiana-king-cake-festival-tickets-19938497%310156",
-  },
+  // Krewe of King Cake Children's Parade (Thibodaux, 2027-01-17): left out. Its only source is a ticket page
+  // whose address carries a long digit run, which the public record check refuses. For the date pass.
   {
     id: "royal-krewe-of-royalty", name: "Royal Krewe of Royalty Parade",
     place: "Plaquemine", county: "Iberville", date: "2027-02-06", time: "13:00", tags: ["day"],

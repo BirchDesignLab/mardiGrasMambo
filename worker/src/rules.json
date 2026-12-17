@@ -1,9 +1,9 @@
 {
   "timeZone": "America/Chicago",
   "box": {
-    "south": 29.817,
-    "west": -93.319,
-    "north": 31.412,
+    "south": 29.775,
+    "west": -93.854,
+    "north": 32.614,
     "east": -87.588
   },
   "groups": {
@@ -97,6 +97,26 @@
       },
       "start": "30.381,-89.379"
     },
+    "fairhope-mystic-mutts": {
+      "lengthMiles": 0.64,
+      "box": {
+        "south": 30.506,
+        "west": -87.921,
+        "north": 30.537,
+        "east": -87.887
+      },
+      "start": "30.520,-87.905"
+    },
+    "fort-morgan-road": {
+      "lengthMiles": 1.79,
+      "box": {
+        "south": 30.217,
+        "west": -88.002,
+        "north": 30.248,
+        "east": -87.94
+      },
+      "start": "30.234,-87.956"
+    },
     "gautier": {
       "lengthMiles": 1.49,
       "box": {
@@ -116,6 +136,16 @@
         "east": -89.073
       },
       "start": "30.373,-89.093"
+    },
+    "gretna-kuties": {
+      "lengthMiles": 0.71,
+      "box": {
+        "south": 29.899,
+        "west": -90.082,
+        "north": 29.931,
+        "east": -90.046
+      },
+      "start": "29.917,-90.066"
     },
     "gulf-shores": {
       "lengthMiles": 1.56,
@@ -237,6 +267,16 @@
       },
       "start": "30.352,-89.147"
     },
+    "marrero-westbank": {
+      "lengthMiles": 3.99,
+      "box": {
+        "south": 29.861,
+        "west": -90.144,
+        "north": 29.908,
+        "east": -90.089
+      },
+      "start": "29.884,-90.128"
+    },
     "mobile-route-a": {
       "lengthMiles": 3.23,
       "box": {
@@ -346,6 +386,26 @@
         "east": -89.343
       },
       "start": "30.313,-89.359"
+    },
+    "new-orleans-bosom-buddies": {
+      "lengthMiles": 0.77,
+      "box": {
+        "south": 29.941,
+        "west": -90.085,
+        "north": 29.973,
+        "east": -90.048
+      },
+      "start": "29.957,-90.067"
+    },
+    "new-orleans-chewbacchus": {
+      "lengthMiles": 1.61,
+      "box": {
+        "south": 29.94,
+        "west": -90.081,
+        "north": 29.983,
+        "east": -90.034
+      },
+      "start": "29.969,-90.050"
     },
     "nola-central-city": {
       "lengthMiles": 4.24,
@@ -487,6 +547,16 @@
       },
       "start": "30.309,-89.337"
     },
+    "saraland-us-43": {
+      "lengthMiles": 3.51,
+      "box": {
+        "south": 30.791,
+        "west": -88.088,
+        "north": 30.867,
+        "east": -88.041
+      },
+      "start": "30.853,-88.057"
+    },
     "seahorse": {
       "lengthMiles": 1.8,
       "box": {
@@ -516,6 +586,16 @@
         "east": -89.039
       },
       "start": "30.369,-89.089"
+    },
+    "shreveport-harambee": {
+      "lengthMiles": 0.75,
+      "box": {
+        "south": 32.496,
+        "west": -93.77,
+        "north": 32.528,
+        "east": -93.731
+      },
+      "start": "32.510,-93.752"
     },
     "slidell-gause": {
       "lengthMiles": 4.48,
@@ -1572,7 +1652,7 @@
         "days": -24
       },
       "route": {
-        "group": null
+        "group": "new-orleans-chewbacchus"
       },
       "retired": null,
       "seasons": {
@@ -2734,7 +2814,7 @@
         "days": -4
       },
       "route": {
-        "group": null
+        "group": "new-orleans-bosom-buddies"
       },
       "retired": null,
       "seasons": {
@@ -3750,7 +3830,7 @@
         "days": -8
       },
       "route": {
-        "group": null
+        "group": "marrero-westbank"
       },
       "retired": null,
       "seasons": {
@@ -3800,7 +3880,7 @@
         "days": -24
       },
       "route": {
-        "group": null
+        "group": "gretna-kuties"
       },
       "retired": null,
       "seasons": {
@@ -3825,7 +3905,7 @@
         "days": 0
       },
       "route": {
-        "group": null
+        "group": "covington-mardi-gras-day"
       },
       "retired": null,
       "seasons": {
@@ -4552,7 +4632,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "mobile-route-a"
       },
       "retired": null,
       "seasons": {
@@ -5176,7 +5256,7 @@
         "days": -10
       },
       "route": {
-        "group": null
+        "group": "saraland-us-43"
       },
       "retired": null,
       "seasons": {
@@ -5275,7 +5355,7 @@
         "days": -10
       },
       "route": {
-        "group": null
+        "group": "fairhope-mystic-mutts"
       },
       "retired": null,
       "seasons": {
@@ -5681,7 +5761,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "fort-morgan-road"
       },
       "retired": null,
       "seasons": {
@@ -6593,31 +6673,6 @@
             {
               "date": "2027-02-09",
               "time": "11:00"
-            }
-          ]
-        }
-      }
-    },
-    "krewe-of-king-cake": {
-      "id": "krewe-of-king-cake",
-      "region": "la-bayou",
-      "organiser": null,
-      "usualTime": "10:30",
-      "calendar": "carnival",
-      "slot": {
-        "type": "offset",
-        "days": -23
-      },
-      "route": {
-        "group": null
-      },
-      "retired": null,
-      "seasons": {
-        "2027": {
-          "runs": [
-            {
-              "date": "2027-01-17",
-              "time": "10:30"
             }
           ]
         }
@@ -9119,7 +9174,7 @@
         "days": -22
       },
       "route": {
-        "group": null
+        "group": "shreveport-harambee"
       },
       "retired": null,
       "seasons": {
