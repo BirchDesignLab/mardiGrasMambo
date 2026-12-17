@@ -86,8 +86,10 @@ export async function show(ctx) {
         ctx.save(SPOTS, spots);
       }
     } else if (pendingPosition) {
+      // addSpot rounds the position and may refuse the spot: it was saved if the list grew.
+      const before = spots.length;
       spots = addSpot(spots, { name, ...pendingPosition });
-      if (spots.some((spot) => spot.lat === pendingPosition.lat && spot.lon === pendingPosition.lon && spot.name.toLowerCase() === name.toLowerCase())) {
+      if (spots.length > before) {
         active = spots.at(-1)?.name ?? active;
         ctx.save(SPOTS, spots);
         announce("Spot saved on this phone.");
