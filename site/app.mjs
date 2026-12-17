@@ -5,7 +5,7 @@ import { blockHash, changesAddress, displayHash, embedAddress, routeDecision, pr
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { regionById, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
-import { installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, savedList, saveFailLine } from "./lib/offline.mjs";
+import { featurePacks, installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, savedList, saveFailLine } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
 import { readCard, bingoView, readSpot, parkedView, STALE_FIX_MS, fixAgeLine } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
@@ -1099,6 +1099,8 @@ darkQuery?.addEventListener?.("change", () => {
 // either way there is no list to show.
 load().then(() => {
   offline = initOffline({ config: state.config, build: state.build, onChange: offlineChanged, ui: state.on("offline-ui") });
+  // A feature this phone turned on for itself is saved for no signal; a whole copy costs only a check.
+  savePacks(featurePacks({ packs: state.build.packs, flags: state.flags }), { explicit: false });
   render(); showPreviewNote(); showInstallHint(); report.showUnsent(); refreshClock();
 }).catch(() => {
   const p = document.createElement("p");

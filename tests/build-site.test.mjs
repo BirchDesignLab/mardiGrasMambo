@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { BROWSER_LIBS, planBuild, resolveCommit } from "../lib/build-site.mjs";
 import { readBuildInputs } from "../lib/build-inputs.mjs";
-import { UNCACHED, mapPackName, packOf } from "../lib/packs.mjs";
+import { FEATURE_PACKS, UNCACHED, mapPackName, packOf } from "../lib/packs.mjs";
 import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { withRuns } from "../lib/occurrences.mjs";
@@ -56,7 +56,7 @@ test("output paths", () => {
   assert.deepEqual(Object.keys(b), ["version", "built", "commit", "dirty", "flags", "flagWords", "packs", "needs"]);
   assert.deepEqual({ ...b, packs: null }, { version, built: "2026-11-23T12:00:00.000Z", commit: null, dirty: null, flags: {}, flagWords: {}, packs: null, needs: { p1: ["region:r1"] } });
   assert.ok(!("map" in b) && !("maps" in b));
-  assert.deepEqual(Object.keys(b.packs), ["core", "region:r1"]);
+  assert.deepEqual(Object.keys(b.packs), ["core", "feature:display", "feature:my-block", "feature:near-here", "feature:weather", "region:r1"]);
 });
 
 test("facts.json is in the core, from the data, and does not move with the build clock", () => {
@@ -76,7 +76,7 @@ test("build.json lists every cached file in exactly one pack, with its hash and 
     for (const [path, hash, bytes] of pack.files) {
       assert.ok(!listed.has(path), `${path} is in two packs`);
       listed.set(path, id);
-      assert.equal(packOf(path), id, path);
+      assert.equal(packOf(path, JSON.parse(files.get("build.json")).flags), id, path);
       const body = files.get(path);
       assert.equal(hash, createHash("sha256").update(body).digest("hex"), path);
       assert.equal(bytes, typeof body === "string" ? Buffer.byteLength(body) : body.length, path);
@@ -436,12 +436,14 @@ test("no output text holds an em dash", () => {
   for (const [path, text] of planBuild(input()).files) assert.ok(!text.includes(EM), path);
 });
 
-test("the core pack leaves out the worker, build record, route cards and region files", () => {
+// With every flag off, each feature's own modules are a feature pack, not core.
+const FEATURE_OUT = Object.values(FEATURE_PACKS).flat();
+test("the core pack leaves out the worker, build record, route cards, region files and flagged-off feature modules", () => {
   const { files } = planBuild(input());
   const core = packsOfBuild(files).core.files.map((f) => f[0]);
   assert.ok(!core.includes("sw.js") && !core.includes("build.json"));
   assert.ok(core.includes("index.html"));
-  for (const p of files.keys()) if (!["sw.js", "build.json", "one/index.html", "p/p1/index.html", "robots.txt", "sitemap.xml"].includes(p) && !p.startsWith("card/") && !p.startsWith("data/r/")) assert.ok(core.includes(p), p);
+  for (const p of files.keys()) if (!["sw.js", "build.json", "one/index.html", "p/p1/index.html", "robots.txt", "sitemap.xml"].includes(p) && !p.startsWith("card/") && !p.startsWith("data/r/") && !FEATURE_OUT.includes(p)) assert.ok(core.includes(p), p);
 });
 
 test("version changes when sw.js, the manifest or the icon changes", () => {
