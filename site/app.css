@@ -102,6 +102,8 @@ a { color: inherit; text-decoration-color: var(--line); text-decoration-thicknes
 #app .map-frame [data-action=map-pin]:focus-visible, #app .map-frame [data-action=locate]:focus-visible { box-shadow: 0 0 0 2px var(--paper), 3px 3px 0 var(--shadow-c); }
 #app .map-frame .maplibregl-ctrl-group button:focus-visible { outline: 3px solid var(--focus); outline-offset: -5px; box-shadow: inset 0 0 0 2px var(--paper); }
 .cal-grid .fat:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* The cells touch, so the ring lies over their neighbors (gold, or purple in the busy days): paper under all of it. */
+.cal-grid a.d:focus-visible { box-shadow: 0 0 0 5px var(--paper); }
 main:focus, h1:focus, h2:focus { outline: none; box-shadow: none; }
 ::selection { background: var(--gold); color: var(--on-gold); }
 h1, h2, h3 { text-wrap: balance; line-height: 1.1; }
