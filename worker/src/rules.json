@@ -3944,6 +3944,58 @@
         }
       }
     },
+    "krewe-of-rosethorne": {
+      "id": "krewe-of-rosethorne",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-kings": {
+      "id": "krewe-of-kings",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
     "conde-cavaliers": {
       "id": "conde-cavaliers",
       "region": "al-mobile",
@@ -5731,6 +5783,56 @@
         }
       }
     },
+    "azalea-dles-femmes": {
+      "id": "azalea-dles-femmes",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "18:30"
+            }
+          ]
+        }
+      }
+    },
+    "pleasure-island-revelers": {
+      "id": "pleasure-island-revelers",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "18:00"
+            }
+          ]
+        }
+      }
+    },
     "krewe-of-hercules": {
       "id": "krewe-of-hercules",
       "region": "la-bayou",
@@ -6551,6 +6653,31 @@
         }
       }
     },
+    "krewe-of-gheens": {
+      "id": "krewe-of-gheens",
+      "region": "la-bayou",
+      "organiser": null,
+      "usualTime": "11:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "11:00"
+            }
+          ]
+        }
+      }
+    },
     "mystic-krewe-of-mutts": {
       "id": "mystic-krewe-of-mutts",
       "region": "la-capital",
@@ -7131,6 +7258,132 @@
             {
               "date": "2026-02-15",
               "time": "13:00"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-omega-hammond": {
+      "id": "krewe-of-omega-hammond",
+      "region": "la-capital",
+      "organiser": null,
+      "usualTime": "18:30",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:30"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-dville": {
+      "id": "krewe-of-dville",
+      "region": "la-capital",
+      "organiser": null,
+      "usualTime": "14:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -23
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-17",
+              "time": "14:00"
+            }
+          ]
+        }
+      }
+    },
+    "royal-krewe-of-royalty": {
+      "id": "royal-krewe-of-royalty",
+      "region": "la-capital",
+      "organiser": null,
+      "usualTime": "13:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00"
+            }
+          ]
+        }
+      }
+    },
+    "maringouin-mardi-gras": {
+      "id": "maringouin-mardi-gras",
+      "region": "la-capital",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-14",
+              "time": null
+            }
+          ]
+        }
+      }
+    },
+    "white-castle-mardi-gras": {
+      "id": "white-castle-mardi-gras",
+      "region": "la-capital",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -8092,6 +8345,182 @@
         }
       }
     },
+    "bayou-mardi-gras-association": {
+      "id": "bayou-mardi-gras-association",
+      "region": "la-acadiana",
+      "organiser": null,
+      "usualTime": "16:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
+              "time": "16:00"
+            }
+          ]
+        }
+      }
+    },
+    "jeanerette-mardi-gras": {
+      "id": "jeanerette-mardi-gras",
+      "region": "la-acadiana",
+      "organiser": null,
+      "usualTime": "13:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "13:00"
+            }
+          ]
+        }
+      }
+    },
+    "scott-mardi-gras": {
+      "id": "scott-mardi-gras",
+      "region": "la-acadiana",
+      "organiser": null,
+      "usualTime": "11:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "11:00"
+            }
+          ]
+        }
+      }
+    },
+    "youngsville-mardi-gras": {
+      "id": "youngsville-mardi-gras",
+      "region": "la-acadiana",
+      "organiser": null,
+      "usualTime": "11:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "11:00"
+            }
+          ]
+        }
+      }
+    },
+    "st-martinville-newcomers": {
+      "id": "st-martinville-newcomers",
+      "region": "la-acadiana",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null
+            }
+          ]
+        }
+      }
+    },
+    "krewe-chic-a-la-pie": {
+      "id": "krewe-chic-a-la-pie",
+      "region": "la-acadiana",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-17",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
+    "sunset-kidz-wagon": {
+      "id": "sunset-kidz-wagon",
+      "region": "la-acadiana",
+      "organiser": null,
+      "usualTime": "12:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "12:00"
+            }
+          ]
+        }
+      }
+    },
     "krewe-of-krewes": {
       "id": "krewe-of-krewes",
       "region": "la-southwest",
@@ -8658,6 +9087,57 @@
         }
       }
     },
+    "vinton-mardi-gras": {
+      "id": "vinton-mardi-gras",
+      "region": "la-southwest",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
+    "stonebridge-mardi-gras": {
+      "id": "stonebridge-mardi-gras",
+      "region": "la-southwest",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -5
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-12",
+              "time": null
+            }
+          ]
+        }
+      }
+    },
     "krewe-of-sobek": {
       "id": "krewe-of-sobek",
       "region": "la-north",
@@ -9071,6 +9551,83 @@
             {
               "date": "2027-01-31",
               "time": "13:00"
+            }
+          ]
+        }
+      }
+    },
+    "springhill-main-street": {
+      "id": "springhill-main-street",
+      "region": "la-north",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -18
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-01-30",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-de-riviere": {
+      "id": "krewe-de-riviere",
+      "region": "la-north",
+      "organiser": null,
+      "usualTime": "15:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "15:00"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-the-9": {
+      "id": "krewe-of-the-9",
+      "region": "la-north",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 4
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-21",
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }

@@ -3694,6 +3694,83 @@
           ]
         }
       }
+    },
+    {
+      "id": "krewe-of-rosethorne",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Rosethorne parade",
+      "region": "la-nola",
+      "place": "Jean Lafitte",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["krewe-of-rosethorne-2027"],
+              "checked": "2026-12-16",
+              "note": "The listing gives conflicting start times of noon and 2 pm."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-kings",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Kings parade",
+      "region": "la-nola",
+      "place": "Metairie",
+      "counties": ["Jefferson"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2026": {
+          "runs": [
+            {
+              "date": "2026-02-16",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["krewe-of-kings-2026"],
+              "checked": "2026-12-16"
+            }
+          ]
+        }
+      }
     }
   ]
 }
