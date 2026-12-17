@@ -54,11 +54,11 @@ function model() {
     edition: {
       name: "Made Up", shortName: "Made Up", tagline: "Made up parades.", origin: "https://made-up.example", live: "https://api.made-up.example",
       corrections: null, turnstileSiteKey: null, timeZone: "America/Chicago", storagePrefix: "made-up-",
-      calendars: ["carnival", "civil"], kinds: ["parade"], regions: ["nowhere"],
+      calendars: ["carnival", "civil"], kinds: ["parade"], states: [{ id: "ms", slug: "mississippi", name: "Mississippi", regions: ["nowhere"] }],
     },
     regions: {
       nowhere: {
-        region: { id: "nowhere", name: "Nowhere", counties: ["Nowhere"], places: ["Elsewhere", "Nowhere Town"], steward: null },
+        region: { id: "nowhere", state: "MS", name: "Nowhere", counties: ["Nowhere"], places: ["Elsewhere", "Nowhere Town"], steward: null },
         events: EVENTS(),
         notices: [],
         sources: structuredClone(SOURCES),

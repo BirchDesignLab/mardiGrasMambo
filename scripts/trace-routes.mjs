@@ -12,7 +12,7 @@ import { buildLine } from "../lib/route-line.mjs";
 import { writeTracedRoute } from "../lib/trace-write.mjs";
 import { fetchStreets, routeStreetNames } from "../lib/street-data.mjs";
 import { streetsNamed, applyAliases, namesWithAliases, bridgeGaps, joinCorners } from "../lib/osm-pbf.mjs";
-import { regionOfBox, extractReader } from "../lib/region-files.mjs";
+import { groupRegions, regionOfBox, extractReader } from "../lib/region-files.mjs";
 
 const root = new URL("../", import.meta.url);
 let defs;
@@ -30,12 +30,14 @@ const args = process.argv.slice(2);
 const online = args.includes("--online");
 const wanted = args.filter((a) => a !== "--online");
 // Each route reads the extract of the region its box sits in (data/regions/<id>/region.json).
-const { regions } = flat(readModel(fileURLToPath(root)));
+// A route takes its parade's region first; the box only for a route no series uses.
+const { regions, events } = flat(readModel(fileURLToPath(root)));
+const byGroup = groupRegions(events);
 const extractOf = extractReader(root);
 console.log(online ? "street data: public service" : "street data: local extract per region, public service where none");
-const streetsFor = async (def) => {
+const streetsFor = async (def, group) => {
   const names = namesWithAliases(routeStreetNames(def), def.aliases);
-  const region = regionOfBox(def.bbox, regions);
+  const region = byGroup[group] ?? regionOfBox(def.bbox, regions);
   const extract = !online && region ? extractOf(region) : null;
   const ways = extract
     ? streetsNamed(extract.streets, names, def.bbox)
@@ -50,7 +52,7 @@ for (const group of groups) {
   try {
     const def = defs.routes?.[group];
     if (!def) throw new Error("no such route in data/route-defs.json");
-    const ways = await streetsFor(def);
+    const ways = await streetsFor(def, group);
     const line = buildLine(def, ways);
     const { feature, kept, earlier } = writeTracedRoute({ root: fileURLToPath(root), group, def, line, now: new Date().toISOString() });
     console.log(`${group}: ${feature.properties.lengthMiles} miles${kept ? `; the ${earlier.year} line is kept in data/routes/history/` : ""}`);

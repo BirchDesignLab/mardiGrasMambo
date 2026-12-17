@@ -40,7 +40,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const PORT = Number(process.env.PHONE_PORT ?? 4199);
 const BASE = `http://localhost:${PORT}/`;
 // The Coast by its address: with more than one region listed, the bare address shows the picker first.
-const COAST = `${BASE}#/r/coast`;
+const COAST = `${BASE}#/r/mississippi/coast`;
 const SLOW_BUDGET_MS = 6000; // list on screen, slow 4G, 4x slower CPU
 const data = flat(readModel(root));
 // A build from before packs has no `packs` in build.json: the walk is then the old one.
@@ -300,8 +300,8 @@ try {
       requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "text/javascript" }],
       body: Buffer.from("window.initialHash = location.hash;").toString("base64"),
     }));
-    await tab.send("Page.navigate", { url: OTHER + "coast/" });
-    if (!(await tab.waitFor(`window.initialHash === "#/r/coast"`))) problems.push("the cached app missed the region");
+    await tab.send("Page.navigate", { url: OTHER + "mississippi/coast/" });
+    if (!(await tab.waitFor(`window.initialHash === "#/r/mississippi/coast"`))) problems.push("the cached app missed the region");
     await tab.send("Fetch.disable");
     // About can lose its optional counts without losing the list.
     await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: `
@@ -319,7 +319,7 @@ try {
       if (at !== `/${want}`) problems.push(`the address became ${at}, expected /${want}`);
     }
     await tab.send("Page.navigate", { url: `${OTHER}?utm_source=x` });
-    const card = `a.region-pick[href="${regionHash("coast")}"]`;
+    const card = `a.region-pick[href="${regionHash("mississippi/coast")}"]`;
     if (!(await tab.waitFor(`!!document.querySelector(${JSON.stringify(card)})`, 15000))) problems.push("a query string at the root did not show the picker");
     else {
       await tab.eval(`window.__noReload = true`);
@@ -348,7 +348,7 @@ try {
     if (packed) {
       const region = `region:${coastId}`;
       await tab.send("Page.navigate", { url: `${BASE}#/regions` });
-      const card = `a.region-pick[href="${regionHash("coast")}"]`;
+      const card = `a.region-pick[href="${regionHash("mississippi/coast")}"]`;
       if (!(await tab.waitFor(`!!document.querySelector(${JSON.stringify(card)})`, 15000))) how.problems.push("the region picker did not show the Coast card");
       else {
         await tap(tab, card, true);
@@ -362,14 +362,14 @@ try {
         const bar = await tab.waitFor(`${barText} && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, 8000);
         if (!bar) how.problems.push("the header did not name the Coast with a way to change it");
         await tap(tab, "[data-region-bar]", true);
-        const toNola = await tab.waitFor(`!!document.querySelector('a.region-pick[href="${regionHash(other.slug)}"]')`, 8000);
+        const toNola = await tab.waitFor(`!!document.querySelector('a.region-pick[href="${regionHash(other.path)}"]')`, 8000);
         if (!toNola) how.problems.push("the bar did not open the picker");
-        await tap(tab, `a.region-pick[href="${regionHash(other.slug)}"]`, true);
+        await tap(tab, `a.region-pick[href="${regionHash(other.path)}"]`, true);
         const switched = await tab.waitFor(`${LIST_READY} && ${barText} && !/Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, 15000);
         if (!switched) how.problems.push(`switching to ${other.name} from the header did not change the list and the bar`);
         await tap(tab, "[data-region-bar]", true);
-        await tab.waitFor(`!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`, 8000);
-        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
+        await tab.waitFor(`!!document.querySelector('a.region-pick[href="${regionHash("mississippi/coast")}"]')`, 8000);
+        await tap(tab, `a.region-pick[href="${regionHash("mississippi/coast")}"]`, true);
         const back = await tab.waitFor(`${LIST_READY} && ${barText} && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, 15000);
         if (!back) how.problems.push("switching back to the Coast did not change the list and the bar");
         await save(tab, "region-bar");
@@ -397,14 +397,14 @@ try {
         const went = await tab.waitFor(`${LIST_READY} && ${barText} && document.querySelector('[data-region-bar]').textContent.includes(${JSON.stringify(mobile.name)})`, 15000);
         if (!went) how.problems.push("Yes did not show Mobile's list");
         await tap(tab, "[data-region-bar]", true);
-        await tab.waitFor(`!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`, 8000);
-        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
+        await tab.waitFor(`!!document.querySelector('a.region-pick[href="${regionHash("mississippi/coast")}"]')`, 8000);
+        await tap(tab, `a.region-pick[href="${regionHash("mississippi/coast")}"]`, true);
         await tab.waitFor(`${LIST_READY} && /Mississippi/.test(document.querySelector('[data-region-bar]')?.textContent ?? '')`, 15000);
       }
       await tab.eval(`location.hash = '#/regions'`);
       const keepBtn = `document.querySelector('button[data-action="save-packs"][data-region="${coastId}"]')`;
       // Without map packs the pick itself can finish saving everything.
-      const allSaved = `/All saved on this phone/.test([...document.querySelectorAll('.region-list li')].find((li) => li.querySelector('a[href="${regionHash("coast")}"]'))?.textContent ?? '')`;
+      const allSaved = `/All saved on this phone/.test([...document.querySelectorAll('.region-list li')].find((li) => li.querySelector('a[href="${regionHash("mississippi/coast")}"]'))?.textContent ?? '')`;
       if (!(await tab.waitFor(`!!${keepBtn} || ${allSaved}`, 8000))) how.problems.push("the Coast was neither saved nor available to save");
       else {
         if (await tab.eval(`!!${keepBtn}`)) await tap(tab, `button[data-action="save-packs"][data-region="${coastId}"]`, true);
@@ -500,12 +500,12 @@ try {
       await tab.send("Emulation.setGeolocationOverride", TOUR_CAR);
       await step("Suggest my place, no signal", async () => { await tab.eval(`location.hash = '#/regions'`); await tab.waitFor(`!!document.querySelector('[data-action="suggest-region"]')`, 8000); await tap(tab, '[data-action="suggest-region"]', true); }, `/You look to be in Mississippi/.test(document.querySelector('[data-suggest-text]')?.textContent ?? '')`, "offline-suggest");
     }
-    await step("Region picker, what is saved", () => tab.eval(`location.hash = '#/regions'`), `/All saved on this phone/.test(document.querySelector('.region-list')?.textContent ?? '')`, "offline-regions");
+    await step("Region picker, what is saved", () => tab.eval(`location.hash = '#/regions'`), `/All saved on this phone/.test([...document.querySelectorAll('.region-list')].map((l) => l.textContent).join(' '))`, "offline-regions");
     await step("Header names the region", () => tab.eval(`location.hash = '#/'`), `document.querySelector('[data-region-bar]')?.hidden === false && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, null);
     // A page address and a short region address, answered from the saved copy: the app reads the path.
     for (const suffix of ["/", ""]) {
       if (routed) await step(`/p/${routed.id}${suffix}, no signal`, () => tab.send("Page.navigate", { url: `${BASE}p/${routed.id}${suffix}` }), `document.querySelector('article.parade h1')?.textContent === ${JSON.stringify(routed.name)} && location.hash === ${JSON.stringify(paradeHash(routed.id))}`, null);
-      await step(`/coast${suffix}, no signal`, () => tab.send("Page.navigate", { url: `${BASE}coast${suffix}` }), `document.querySelector('[data-region-bar]')?.hidden === false && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent) && location.pathname === '/' && location.hash === ${JSON.stringify(regionHash("coast"))} && !!document.querySelector('ol.parades li a')`, null);
+      await step(`/mississippi/coast${suffix}, no signal`, () => tab.send("Page.navigate", { url: `${BASE}mississippi/coast${suffix}` }), `document.querySelector('[data-region-bar]')?.hidden === false && /Mississippi/.test(document.querySelector('[data-region-bar]').textContent) && location.pathname === '/' && location.hash === ${JSON.stringify(regionHash("mississippi/coast"))} && !!document.querySelector('ol.parades li a')`, null);
     }
     await step("A day page", () => tab.eval(`location.hash = ${JSON.stringify(dayHash(busiestDay))}`), `document.querySelector('section.day h1')`, "offline-day");
     await step("Throw bingo", () => tab.eval(`location.hash = '#/bingo'`), `document.querySelector('.bingo-card')`, null);

@@ -66,7 +66,7 @@ flowchart LR
 
 ## The page
 
-There is no framework. `site/index.html` is a shell. `site/app.mjs` reads the address after `#` (`#/p/<parade id>`, `#/day/<date>`, `#/about` and a few more), asks the view model for what the screen shows, and puts the HTML in place.
+There is no framework. `site/index.html` is a shell. `site/app.mjs` reads the address after `#` (`#/p/<parade id>`, `#/day/<date>`, `#/r/<state>/<region>`, `#/s/<state>`, `#/about` and a few more), asks the view model for what the screen shows, and puts the HTML in place.
 
 The logic lives in `lib/`, split so it can be tested without a browser:
 
@@ -82,7 +82,7 @@ The build copies only the modules the browser needs, and refuses to build if one
 
 The first visit installs a service worker. What a phone saves is split into packs, each listed in `build.json` with every file's SHA-256 hash and size:
 
-1. **The core**: the page, the styles, the browser modules and the fonts. Small, with a <!-- facts:budget -->160 KB<!-- /facts --> gzipped budget that CI enforces. The build minifies the browser code with esbuild (pinned in `tools/minify/`; without it a local build is unminified, and CI refuses that) and the stylesheet, and sends the route lines as encoded polylines; the files in the repo stay readable. Always saved, so the page opens with no signal. The install icons are in no pack (they would not fit the budget): they come from the network when a phone is adding the page to its Home Screen.
+1. **The core**: the page, the styles, the browser modules and the fonts. Small, with a <!-- facts:budget -->160 KB<!-- /facts --> gzipped budget that CI enforces. The build minifies the browser code with esbuild (pinned in `tools/minify/`; without it a local build is unminified, and CI refuses that) and the stylesheet. Before minifying, an export of a shared module that no phone file imports loses its `export`, so esbuild's tree shaking leaves out code only the build and tests use (`lib/tree-shake.mjs`), and sends the route lines as encoded polylines; the files in the repo stay readable. Always saved, so the page opens with no signal. The install icons are in no pack (they would not fit the budget): they come from the network when a phone is adding the page to its Home Screen.
 2. **A region's data**: its parades, routes, drive times and notices. Saved when a visitor picks the region.
 3. **One route group's map**: a small file of vector tiles cut from the region's map source by the build, fenced to that group's route box. Saved when a parade that needs it is opened, or with Save my day. Several parades on one route share one map.
 4. **The map drawing code**: saved with the first map and removed with the last.
@@ -184,12 +184,12 @@ The page code names no place. To run it for another carnival region:
 
 | Change | Where |
 |---|---|
-| The region, its counties, towns, address (`slug`), box and state file | `data/regions/<region>/region.json`, and the region's id in `regions` in `data/edition.json` (see [data-format.md](data-format.md)) |
+| The region, its state, counties, towns, address (`slug`), box and state file | `data/regions/<region>/region.json`, and the region's id under its state in `states` in `data/edition.json`; a new state is a new entry there (see [data-format.md](data-format.md)) |
 | Its parades, notices and sources | `events.json`, `notices.json` and `sources.json` in the same folder |
 | The routes in words | `data/route-defs.json` |
 | The name, short name, tagline and time zone | `data/edition.json` |
 | The state street file's download address | The top of `scripts/build-street-extract.mjs`; the file name is the region's `osm` |
-| The area to cut streets from, as `[south, west, north, east]` | The region's `bbox`. Scripts tell a route's region by which box holds it (`lib/region-files.mjs`) |
+| The area to cut streets from, as `[south, west, north, east]` | The region's `bbox`. Scripts give a route the region of the parade that uses it, and fall back to the box that holds it only for a route no parade uses (`lib/region-files.mjs`). The picker's Suggest my place uses the box until the region has a drawn route |
 | The street extract, one per region (`.cache/osm/streets-<region>.json`) | `scripts/build-street-extract.mjs` writes it; tracing and `find-streets --region` read it |
 | Calendar time zone rules, if not US Central | `ZONES` in `lib/ics.mjs` (the build fails with a clear message if the zone is missing) |
 | Sun position time zone, if not US Central | `centralMoment` in `lib/sun.mjs`, which assumes US Central time today |
@@ -202,7 +202,7 @@ Boxed-in streets and places to sit need no change: they read the area around the
 | Path | What |
 |---|---|
 | `data/regions/<region>/` | One folder per region: the region, its parades with their runs, its notices and its sources. |
-| `data/edition.json` | Name, short name, tagline, time zone, the page's address, the report form's settings, the calendars and kinds it knows, and the order of its regions. |
+| `data/edition.json` | Name, short name, tagline, time zone, the page's address, the report form's settings, the calendars and kinds it knows, and its states with the order of the regions in each. |
 | `data/publishers.json`, `data/organisers.json`, `data/ids.json` | Who publishes the sources, who runs the parades, and the ledger of ids that never change. |
 | `data/route-defs.json` | Each route written as a start corner and "along this street to that one". |
 | `data/routes/` | The traced lines, with boxed-in streets and places to sit. Generated; do not edit by hand. |

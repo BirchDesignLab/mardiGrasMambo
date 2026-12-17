@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { extractSeats } from "../lib/osm-pbf.mjs";
-import { readPerRegion } from "../lib/region-files.mjs";
+import { groupRegions, readPerRegion } from "../lib/region-files.mjs";
 import { sitDownSpots } from "../lib/sit-down.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -27,7 +27,7 @@ const refused = (name) => typeof name === "string" && wordList.some((re) => re.t
 const positional = args.filter((a, i) => a !== "--word-list" && args[i - 1] !== "--word-list");
 // A state file given on the command line is used for every region; otherwise each region's own.
 const input = positional[0] ?? null;
-const { regions } = flat(readModel(root));
+const { regions, events } = flat(readModel(root));
 const dir = `${root}data/routes/`;
 
 const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".geojson")).sort() : [];
@@ -39,7 +39,7 @@ if (routes.length === 0) {
 
 let found;
 try {
-  found = readPerRegion(root, routes, regions, 1, (state, bbox) => extractSeats(state, bbox), input);
+  found = readPerRegion(root, routes, regions, 1, (state, bbox) => extractSeats(state, bbox), input, groupRegions(events));
 } catch (e) {
   console.error(e.message);
   process.exit(1);

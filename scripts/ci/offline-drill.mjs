@@ -163,7 +163,7 @@ async function saveOn(tab, a, say, scenario) {
   const pick = drillPick(a.build, readJson(a.dir, "data/regions.json"));
   const edition = readJson(a.dir, "data/edition.json");
   await tab.send("Page.navigate", { url: `${BASE}#/regions` });
-  const card = `a.region-pick[href="${regionHash(pick.slug)}"]`;
+  const card = `a.region-pick[href="${regionHash(pick.path)}"]`;
   say("Region picker", await tab.waitFor(`!!document.querySelector(${JSON.stringify(card)})`, 15000), `card for ${pick.region}`);
   await tap(tab, card);
   say("Region picked with a tap", await tab.waitFor(LIST_READY, 15000), `${pick.region}'s list`);

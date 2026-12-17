@@ -63,8 +63,8 @@ export async function run(build) {
     await tab.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
     await tab.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
     await tab.send("Page.navigate", { url: `${ORIGIN}#/regions` });
-    if (!(await tab.waitFor(`!!document.querySelector('a.region-pick[href=${JSON.stringify(regionHash("coast"))}]')`, 15000))) throw new Error("the Coast picker option did not appear");
-    await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
+    if (!(await tab.waitFor(`!!document.querySelector('a.region-pick[href=${JSON.stringify(regionHash("mississippi/coast"))}]')`, 15000))) throw new Error("the Coast picker option did not appear");
+    await tap(tab, `a.region-pick[href="${regionHash("mississippi/coast")}"]`, true);
     if (!(await tab.waitFor(`document.querySelectorAll('ol.parades li').length > 0`, 15000))) throw new Error("the Coast list did not appear");
     const coastHome = await tab.eval(`localStorage.getItem('mambo-region')`);
     if (!String(coastHome).includes(coast.id)) throw new Error("picking the Coast did not save it as home");

@@ -51,29 +51,29 @@ export async function runTour(ctx) {
     if (!other) return ["no second region with parades to switch to"];
     const card = (slug) => `a.region-pick[href="${regionHash(slug)}"]`;
     const heading = () => tab.eval(text("main h1"));
-    if (!(await go("#/regions", `!!document.querySelector(${JSON.stringify(card("coast"))})`))) return ["the picker did not show"];
+    if (!(await go("#/regions", `!!document.querySelector(${JSON.stringify(card("mississippi/coast"))})`))) return ["the picker did not show"];
     if (await home()) out.push("a home region was saved before any pick");
-    await tap(tab, card("coast"), true);
+    await tap(tab, card("mississippi/coast"), true);
     if (!(await tab.waitFor(LIST_ROWS, 15000))) return ["picking the Coast did not show its list"];
     const coast = { h1: await heading(), row: await tab.eval(FIRST_ROW) };
     if (!String(await home()).includes(coastId)) out.push("picking the Coast did not save it as home");
     await tap(tab, "[data-region-bar]", true);
-    await tab.waitFor(`!!document.querySelector(${JSON.stringify(card(other.slug))})`, 8000);
-    await tap(tab, card(other.slug), true);
+    await tab.waitFor(`!!document.querySelector(${JSON.stringify(card(other.path))})`, 8000);
+    await tap(tab, card(other.path), true);
     const changed = await tab.waitFor(`${LIST_ROWS} && ${FIRST_ROW} !== ${JSON.stringify(coast.row)}`, 15000);
     const nola = { h1: await heading(), row: await tab.eval(FIRST_ROW) };
     if (!changed) out.push(`the first row did not change after switching to ${other.name}`);
     if (nola.h1 === coast.h1) out.push(`the list heading did not change (${nola.h1})`);
     if (!String(await home()).includes(other.id)) out.push(`picking ${other.name} did not save it as home`);
     // A region reached by a link changes nothing that is saved (contracts, section 7).
-    await go(regionHash("coast"), `${LIST_ROWS} && ${FIRST_ROW} === ${JSON.stringify(coast.row)}`);
+    await go(regionHash("mississippi/coast"), `${LIST_ROWS} && ${FIRST_ROW} === ${JSON.stringify(coast.row)}`);
     if (!String(await home()).includes(other.id)) out.push("a region reached by a link changed the saved home");
     if (!(await tab.eval(`!!document.querySelector('[data-action="keep-region"]')`))) out.push("a region reached by a link did not offer to keep it");
     return out;
   });
 
   await step("Filter toggle: open the control, pick a tag, the row count drops, clear it, the count returns", async () => {
-    if (!(await go(regionHash("coast"), LIST_ROWS))) return ["the Coast list did not show"];
+    if (!(await go(regionHash("mississippi/coast"), LIST_ROWS))) return ["the Coast list did not show"];
     const before = await tab.eval(LIST_ROWS);
     await tap(tab, "details.filter-box summary", true);
     if (!(await tab.waitFor(`document.querySelector('details.filter-box')?.open`, 4000))) return ["the filter control did not open"];
@@ -174,8 +174,8 @@ export async function runTour(ctx) {
     try {
       await step("Invite: a pick is the person's first save and shows the invite once", async () => {
         await freshPhone();
-        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`);
-        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
+        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("mississippi/coast")}"]')`);
+        await tap(tab, `a.region-pick[href="${regionHash("mississippi/coast")}"]`, true);
         const saved = await tab.waitFor(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`, 20000);
         return [!saved && "a region pick did not count as a first save (no invite was shown)", saved && (await shown()) !== 1 && `the invite was counted ${await shown()} times`];
       });
@@ -184,7 +184,7 @@ export async function runTour(ctx) {
         await freshPhone();
         await tab.eval(`localStorage.setItem('mambo-region', ${JSON.stringify(JSON.stringify(coastId))})`);
         const home = await tab.eval(`localStorage.getItem('mambo-region')`);
-        await go(regionHash("coast"), LIST_ROWS);
+        await go(regionHash("mississippi/coast"), LIST_ROWS);
         if (!String(await tab.eval(`localStorage.getItem('mambo-region')`)).includes(coastId)) return [`could not make the Coast home (${home})`];
         await go("#/admin", `document.getElementById("admin-root")`);
         // The page saves the admin code on its own: wait until it has, then it must not have counted.
@@ -217,8 +217,8 @@ export async function runTour(ctx) {
 
       await step("Invite: Install uses the browser's prompt once and the invite is done for good", async () => {
         await freshPhone();
-        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`);
-        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
+        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("mississippi/coast")}"]')`);
+        await tap(tab, `a.region-pick[href="${regionHash("mississippi/coast")}"]`, true);
         await tab.waitFor(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`, 20000);
         await go(`#/p/${mapped.id}`, `document.querySelector('[data-ready]')`);
         await tap(tab, "[data-action='toggle-ready']", true);
@@ -231,8 +231,8 @@ export async function runTour(ctx) {
 
       await step("Saved screen and admin: the saved list matches what is saved; admin is saved once and is not a first save", async () => {
         await freshPhone();
-        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("coast")}"]')`);
-        await tap(tab, `a.region-pick[href="${regionHash("coast")}"]`, true);
+        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("mississippi/coast")}"]')`);
+        await tap(tab, `a.region-pick[href="${regionHash("mississippi/coast")}"]`, true);
         await tab.waitFor(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`, 20000);
         const before = await shown();
         const out = [];

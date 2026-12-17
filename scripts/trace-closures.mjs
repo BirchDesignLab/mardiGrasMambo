@@ -45,7 +45,7 @@ function waysFor(notice) {
   for (const [name, others] of Object.entries(aliases)) {
     if (wanted.has(norm(name))) for (const o of others) wanted.add(norm(o));
   }
-  const extract = extractOf(regionOfBox([south, west, north, east], data.regions));
+  const extract = extractOf(notice.region ?? regionOfBox([south, west, north, east], data.regions));
   if (!extract) throw new Error("no street extract for this region; run scripts/build-street-extract.mjs");
   const inBox = extract.streets.filter(
     (w) =>

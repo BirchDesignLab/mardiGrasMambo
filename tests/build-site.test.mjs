@@ -49,7 +49,7 @@ const PREFIX = /*PREFIX*/;
 test("output paths", () => {
   const { files, version } = planBuild(input());
   const want = ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg", ...BROWSER_LIBS.map((n) => `lib/${n}`),
-    "data/regions.json", "data/r/r1/events.json", "data/r/r1/routes.json", "data/r/r1/watch.json", "one/index.html", "p/p1/index.html", "card/p1.svg", "data/edition.json", "facts.json", "build.json", "robots.txt"].sort();
+    "data/regions.json", "data/r/r1/events.json", "data/r/r1/routes.json", "data/r/r1/watch.json", "mississippi/one/index.html", "p/p1/index.html", "card/p1.svg", "data/edition.json", "facts.json", "build.json", "robots.txt"].sort();
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
@@ -86,7 +86,7 @@ test("build.json lists every cached file in exactly one pack, with its hash and 
   for (const path of files.keys()) assert.equal(listed.has(path), packOf(path) !== UNCACHED, path);
   assert.ok(!listed.has("build.json") && !listed.has("sw.js") && !listed.has("card/p1.svg"));
   assert.equal(listed.get("data/regions.json"), "core");
-  assert.ok(!listed.has("one/index.html"));
+  assert.ok(!listed.has("mississippi/one/index.html"));
   assert.equal(listed.get("data/r/r1/events.json"), "region:r1");
 });
 
@@ -359,9 +359,9 @@ test("regions: the list, each parade's region, a short address, and no files for
   assert.ok(!("year" in idx));
   assert.deepEqual(idx.index, { p1: "r1" });
   assert.deepEqual(idx.regions.map((r) => [r.id, r.slug, r.count, r.first]), [["r1", "one", 1, "2027-02-06"], ["r2", "two", 0, null]]);
-  assert.ok(![...files.keys()].some((p) => p.startsWith("data/r/r2/") || p.startsWith("two/")));
-  assert.match(files.get("one/index.html"), /<title>Every parade in Region \| Parade Day<\/title>/);
-  assert.ok(!files.get("one/index.html").includes("http-equiv"));
+  assert.ok(![...files.keys()].some((p) => p.startsWith("data/r/r2/") || p.startsWith("mississippi/two/")));
+  assert.match(files.get("mississippi/one/index.html"), /<title>Every parade in Region \| Parade Day<\/title>/);
+  assert.ok(!files.get("mississippi/one/index.html").includes("http-equiv"));
   const data = JSON.parse(files.get("data/r/r1/events.json"));
   assert.deepEqual(Object.keys(data.sources), ["s1"]); // only the sources its parades cite
 });
@@ -443,7 +443,7 @@ test("the core pack leaves out the worker, build record, route cards, region fil
   const core = packsOfBuild(files).core.files.map((f) => f[0]);
   assert.ok(!core.includes("sw.js") && !core.includes("build.json"));
   assert.ok(core.includes("index.html"));
-  for (const p of files.keys()) if (!["sw.js", "build.json", "one/index.html", "p/p1/index.html", "robots.txt", "sitemap.xml"].includes(p) && !p.startsWith("card/") && !p.startsWith("data/r/") && !FEATURE_OUT.includes(p)) assert.ok(core.includes(p), p);
+  for (const p of files.keys()) if (!["sw.js", "build.json", "mississippi/one/index.html", "p/p1/index.html", "robots.txt", "sitemap.xml"].includes(p) && !p.startsWith("card/") && !p.startsWith("data/r/") && !FEATURE_OUT.includes(p)) assert.ok(core.includes(p), p);
 });
 
 test("version changes when sw.js, the manifest or the icon changes", () => {
@@ -639,4 +639,14 @@ test("watch.json: each region gets only its own notes, and an empty list is writ
   const empty = planBuild({ ...i, watch: { version: 1, generated: null, notes: [] } }).files;
   assert.equal(empty.get("data/r/r1/watch.json"), "[]");
   assert.equal(planBuild(i).files.get("data/r/r2/watch.json"), "[]");
+});
+
+test("with a minifier, an export no phone file imports loses export before minifying; without one nothing changes", () => {
+  const seen = new Map();
+  const i = input({ minifyJs: (text, path) => { seen.set(path, text); return text; } });
+  i.siteFiles["app.mjs"] = `import { x } from "./lib/links.mjs";\nexport {};`;
+  planBuild(i);
+  assert.match(seen.get("lib/links.mjs"), /^export const x/);
+  assert.match(seen.get("lib/regions.mjs"), /^const x/);
+  assert.match(planBuild(input()).files.get("lib/regions.mjs"), /^export const x/);
 });

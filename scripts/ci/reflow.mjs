@@ -141,7 +141,7 @@ export async function runReflow(ctx) {
   const day = ctx.busiestDay;
   const regions = Object.values(data.regions).filter((r) => data.events.some((e) => e.region === r.id));
   const pages = [
-    ...regions.map((r) => [`the ${r.slug} list`, regionHash(r.slug)]),
+    ...regions.map((r) => [`the ${r.slug} list`, regionHash(r.path)]),
     parade && ["a parade page", paradeHash(parade.id)],
     day && ["a day page", dayHash(day)],
     ["Today", "#/today"],
@@ -176,7 +176,7 @@ export async function runReflow(ctx) {
     }
   }
 
-  const focusPages = [["the list", regionHash("coast")], parade && ["a parade page", paradeHash(parade.id)], ["About", "#/about"]].filter(Boolean);
+  const focusPages = [["the list", regionHash("mississippi/coast")], parade && ["a parade page", paradeHash(parade.id)], ["About", "#/about"]].filter(Boolean);
   for (const dark of [false, true]) {
     await step(steps, `Focus, ${dark ? "dark" : "light"}: Tab reaches every control and each shows a ring of 3:1 or more`, async () => {
       const out = [];

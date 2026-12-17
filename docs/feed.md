@@ -41,7 +41,8 @@ Each entry in the `regions` list in `regions.json` describes one region. All lin
 | Field | Meaning |
 |---|---|
 | `id` | The permanent region id used in feed addresses. |
-| `slug` | The short name in the region's page address. |
+| `slug` | The region's own part of its page address, under its state's (`coast` in `/mississippi/coast/`). |
+| `state` | The region's state as a postal code (`MS`). Added in v1 without a break; `null` only in test data. |
 | `name` | The region's display name. |
 | `timeZone` | The time zone for local dates and starts, such as `America/Chicago`. |
 | `page` | The region's page on the site. |

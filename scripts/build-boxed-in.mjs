@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { extractRoads } from "../lib/osm-pbf.mjs";
-import { readPerRegion } from "../lib/region-files.mjs";
+import { groupRegions, readPerRegion } from "../lib/region-files.mjs";
 import { boxedInStreets } from "../lib/boxed-in-build.mjs";
 import { feetWords } from "../lib/distance-words.mjs";
 
@@ -22,7 +22,7 @@ const MARGIN_KM = 2;
 const root = fileURLToPath(new URL("..", import.meta.url));
 // A state file given on the command line is used for every region; otherwise each region's own.
 const input = process.argv[2] ?? null;
-const { regions } = flat(readModel(root));
+const { regions, events } = flat(readModel(root));
 const dir = `${root}data/routes/`;
 
 const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".geojson")).sort() : [];
@@ -34,7 +34,7 @@ if (routes.length === 0) {
 
 let found;
 try {
-  found = readPerRegion(root, routes, regions, MARGIN_KM, (state, bbox) => extractRoads(state, bbox), input);
+  found = readPerRegion(root, routes, regions, MARGIN_KM, (state, bbox) => extractRoads(state, bbox), input, groupRegions(events));
 } catch (e) {
   console.error(e.message);
   process.exit(1);

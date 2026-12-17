@@ -1,6 +1,7 @@
 {
   "id": "al-north",
-  "slug": "north-alabama",
+  "slug": "north",
+  "state": "AL",
   "name": "North Alabama",
   "shortName": "North Alabama",
   "title": "Every parade in North Alabama",

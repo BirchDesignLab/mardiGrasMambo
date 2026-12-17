@@ -68,9 +68,9 @@ export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
     out.set(path, value);
   };
 
-  put(FILES.index(), { season: list.season, regions: list.regions, index: list.index });
+  put(FILES.index(), { season: list.season, ...(list.states ? { states: list.states } : {}), regions: list.regions, index: list.index });
   const pickable = regionsLib.pickable(list.regions);
-  put(FILES.regions(), views.regionsView({ regions: pickable, current: null, config }));
+  put(FILES.regions(), views.regionsView({ regions: pickable, states: list.states ?? [], current: null, config }));
   const current = Object.fromEntries(TODAYS.map((t) => [t, {}]));
 
   for (const region of pickable) {
@@ -132,7 +132,7 @@ export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
       const counts = vm.aboutCounts ? vm.aboutCounts(rows) : aboutCountsOld(rows);
       put(FILES.about(region.id, season), views.aboutView({
         config, build: buildInfo, counts, year: season, about: config.about, regionCounts: facts?.bySeason?.[season],
-        region: regionsLib.regionById(list.regions, region.id), regions: pickable,
+        region: regionsLib.regionById(list.regions, region.id), regions: pickable, states: list.states ?? [],
         privacy: wire ? wire.privacyLine({ botCheck: Boolean(config.turnstileSiteKey) }) : undefined,
       }));
     }

@@ -120,7 +120,15 @@ test("routeFromLocation reads parade pages and shared spots and sightings", () =
 });
 
 test("routeFromLocation reads region slugs and gives hash routes priority", () => {
-  assert.deepEqual(routeFromLocation("/coast/", ""), { view: "list", region: "coast" });
+  assert.deepEqual(routeFromLocation("/mississippi/coast/", ""), { view: "list", region: "mississippi/coast" });
+  assert.deepEqual(routeFromLocation("/mississippi", ""), { view: "regions", state: "mississippi" });
+  assert.deepEqual(routeFromLocation("/mississippi/", ""), { view: "regions", state: "mississippi" });
+  assert.deepEqual(parseHash("#/r/louisiana/north"), { view: "list", region: "louisiana/north" });
+  assert.deepEqual(parseHash("#/s/alabama"), { view: "regions", state: "alabama" });
+  assert.deepEqual(parseHash("#/display/alabama/mobile"), { view: "display", region: "alabama/mobile" });
+  assert.deepEqual(parseHash("#/r/a/b/c"), { view: "list" });
+  assert.equal(hashFor({ view: "regions", state: "alabama" }), "#/s/alabama");
+  assert.equal(hashFor({ view: "list", region: "alabama/mobile" }), "#/r/alabama/mobile");
   assert.deepEqual(routeFromLocation("/p/x/", "#/about"), { view: "about" });
   assert.deepEqual(routeFromLocation("/", "#/p/x"), parseHash("#/p/x"));
 });

@@ -10,13 +10,13 @@ test("only the changes build writes a script-free comparison per region", () => 
   const build = changes => planBuild({ ...inputs, flags: { changes, events: false }, builtIso: "2026-12-16T12:00:00Z" }).files;
   assert.ok(![...build(false).keys()].some(k => k.startsWith("changes/")));
   const files = build(true);
-  for (const { slug } of Object.values(inputs.model.regions)) {
+  for (const { path: slug } of Object.values(inputs.model.regions)) {
     const html = files.get(`changes/${slug}/index.html`);
     assert.match(html, /What changed for the .* season in/);
     assert.match(html, /Routes that moved.*Dates off their usual day.*New this season.*Not rolling this season/s);
     assert.match(html, /Check the source on the day\./);
     assert.ok(html.includes(`href="/${slug}/"`));
-    assert.ok(html.includes('href="../../app.css"'));
+    assert.ok(html.includes('href="../../../app.css"'), "three folders down: changes/<state>/<region>/");
     assert.doesNotMatch(html, /<script/);
   }
 });

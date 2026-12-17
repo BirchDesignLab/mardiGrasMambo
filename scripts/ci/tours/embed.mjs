@@ -5,7 +5,7 @@ import { launch } from "../chrome.mjs";
 const root = new URL("../../../", import.meta.url);
 const output = new URL("ci-out/tours/", root);
 const port = 4215;
-const url = `http://localhost:${port}/embed/coast/weekend/`;
+const url = `http://localhost:${port}/embed/mississippi/coast/weekend/`;
 
 function ready(server) {
   return new Promise((resolve, reject) => {
@@ -43,7 +43,7 @@ export async function run(build) {
         await tab.send("Network.setBlockedURLs", { urls: ["*/feed/v1/*/events.json"] });
       }
       await tab.send("Page.navigate", { url });
-      const selector = fail ? '#fallback:not([hidden]) a[href="/coast/"]'
+      const selector = fail ? '#fallback:not([hidden]) a[href="/mississippi/coast/"]'
         : `#weekend li a[href="/p/${event.id}/"][target="_blank"][rel="noopener"]`;
       if (!await tab.waitFor(`document.querySelector(${JSON.stringify(selector)}) !== null`))
         throw new Error(`Weekend block missing ${selector}`);

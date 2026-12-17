@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
-import { regionChoice, pickable, regionSpan, regionBySlug } from "../lib/regions.mjs";
+import { regionChoice, pickable, regionSpan, regionByPath, regionGroups, regionPath } from "../lib/regions.mjs";
 import { regionData, regionRoutes, regionDriveTimes, regionClosures, regionsIndex } from "../lib/region-split.mjs";
-import { regionAt, regionOfBox, regionOfLine, extractUrl, stateFileUrl } from "../lib/region-files.mjs";
+import { groupRegions, readPerRegion, regionAt, regionOfBox, regionOfLine, extractUrl, stateFileUrl } from "../lib/region-files.mjs";
 import { parseHash, regionHash } from "../lib/links.mjs";
 import { regionsView, listView } from "../lib/views.mjs";
 import { checkData } from "../lib/check-data.mjs";
@@ -48,7 +48,7 @@ test("regionChoice: a region with no parades, or an unknown name, does not count
   assert.equal(regionChoice({ route: { view: "list", region: "nowhere" }, index, regions, home: "al-mobile" }), null);
   assert.equal(regionChoice({ route: { view: "list" }, index, regions, visiting: "al-mobile" }), null);
   assert.deepEqual(pickable(regions).map((r) => r.id), ["ms-coast", "la-nola"]);
-  assert.equal(regionBySlug(regions, "nola").id, "la-nola");
+  assert.equal(regionByPath(regions, "nola").id, "la-nola");
 });
 
 test("regionSpan reads as month and day", () => {
@@ -143,6 +143,55 @@ test("regionsIndex: the count and span are the rolling runs only", () => {
   assert.deepEqual(idx.regions.map((r) => [r.id, r.count, r.first, r.last]), [["a", 1, "2027-02-06", "2027-02-06"], ["b", 0, null, null]]);
 });
 
+test("regions by state: each region's path is its state's slug and its own; the index lists the states in order", () => {
+  const m = model({ regions: [region({ id: "ms-a", slug: "a" }), region({ id: "la-b", slug: "b" }), region({ id: "al-c", slug: "north" }), region({ id: "la-d", slug: "north" })],
+    events: [series({ id: "p1", region: "ms-a" }), series({ id: "p2", region: "la-b", place: "Town" }), series({ id: "p3", region: "la-d", place: "Town" })],
+    edition: undefined });
+  m.edition.states = [
+    { id: "la", slug: "louisiana", name: "Louisiana", regions: ["la-b", "la-d"] },
+    { id: "ms", slug: "mississippi", name: "Mississippi", regions: ["ms-a"] },
+    { id: "al", slug: "alabama", name: "Alabama", regions: ["al-c"] },
+  ];
+  const d = flat(m);
+  assert.deepEqual(Object.keys(d.regions), ["la-b", "la-d", "ms-a", "al-c"], "page order: states, then regions within");
+  assert.deepEqual(Object.values(d.regions).map(regionPath), ["louisiana/b", "louisiana/north", "mississippi/a", "alabama/north"]);
+  const idx = regionsIndex(d, "2027");
+  assert.deepEqual(idx.regions.map((r) => [r.id, r.state, r.path]), [["la-b", "LA", "louisiana/b"], ["la-d", "LA", "louisiana/north"], ["ms-a", "MS", "mississippi/a"], ["al-c", "AL", "alabama/north"]]);
+  assert.deepEqual(idx.states.map((s) => [s.slug, s.regions, s.count]), [["louisiana", ["la-b", "la-d"], 2], ["mississippi", ["ms-a"], 1], ["alabama", ["al-c"], 0]]);
+  assert.deepEqual(idx.regions.find((r) => r.id === "al-c").box, [-89.75, 30.1, -88.35, 30.75], "no drawn route: the region's bbox, west south east north");
+  const groups = regionGroups(idx.states, pickable(idx.regions));
+  assert.deepEqual(groups.map((g) => [g.state.name, g.regions.map((r) => r.id)]), [["Louisiana", ["la-b", "la-d"]], ["Mississippi", ["ms-a"]]], "a state with nothing to pick has no heading");
+  assert.deepEqual(regionGroups([], idx.regions).map((g) => [g.state, g.regions.length]), [[null, 4]]);
+  assert.equal(checkData(m).filter((p) => p.where.startsWith("regions") || p.where === "edition").length, 0, "the same slug in two states is fine");
+});
+
+test("picker: one plain heading per state; #/s/<state> shows that state's places only", () => {
+  const rs = [
+    { id: "la-b", slug: "b", path: "louisiana/b", name: "B place", count: 2 },
+    { id: "ms-a", slug: "a", path: "mississippi/a", name: "A place", count: 1 },
+  ];
+  const states = [{ id: "la", slug: "louisiana", name: "Louisiana", regions: ["la-b"] }, { id: "ms", slug: "mississippi", name: "Mississippi", regions: ["ms-a"] }];
+  const all = regionsView({ regions: rs, states, config: { name: "Mambo" } });
+  assert.match(all, /<h2 class="region-state">Louisiana<\/h2>\n<ul class="region-list">\n<li><a class="region-pick" href="#\/r\/louisiana\/b">/);
+  assert.match(all, /<h2 class="region-state">Mississippi<\/h2>/);
+  assert.ok(all.indexOf("Louisiana") < all.indexOf("Mississippi"));
+  const one = regionsView({ regions: rs, states, state: "mississippi", config: { name: "Mambo" } });
+  assert.match(one, /<h1>Parades in Mississippi<\/h1>/);
+  assert.doesNotMatch(one, /louisiana\/b/);
+  assert.match(one, /<a href="#\/regions">Every place on this page<\/a>/);
+  assert.match(regionsView({ regions: rs, states, state: "nowhere", config: { name: "Mambo" } }), /Louisiana[\s\S]*Mississippi/, "an unknown state shows every place");
+});
+
+test("region-files: a route takes its parade's region before any box", () => {
+  const events = [series({ id: "a", region: "la-nola", route: { status: "text", group: "picayune", note: "" } }), series({ id: "b", region: "ms-coast", route: { status: "text", group: "picayune", note: "" } })];
+  assert.deepEqual(groupRegions(events), { picayune: "la-nola" }, "the first series that uses a group names its region");
+  const regions = { "ms-coast": { bbox: [30, -90, 31, -89], osm: "x.osm.pbf" }, "la-nola": { bbox: [30, -90, 31, -89], osm: "y.osm.pbf" } };
+  const routes = [{ file: "picayune.geojson", feature: { geometry: { coordinates: [[-89.5, 30.5]] } } }];
+  const seen = [];
+  assert.throws(() => readPerRegion("C:/nowhere/", routes, regions, 1, (s, b, id) => seen.push(id), null, groupRegions(events)), /state file for la-nola not found/);
+  assert.throws(() => readPerRegion("C:/nowhere/", routes, regions, 1, () => {}, null, {}), /state file for ms-coast not found/, "no parade: the first box that holds it");
+});
+
 test("region-files: a box, a point or a line belongs to the region holding it", () => {
   const real = flat(readModel(fileURLToPath(new URL("..", import.meta.url)))).regions;
   assert.equal(regionAt([30.396, -88.885], real), "ms-coast"); // Biloxi
@@ -164,7 +213,7 @@ function has(mutate, where, expected) {
 
 test("check-data: region slug, box and state file are checked, and slugs are unique", () => {
   const two = model({ regions: [region(), region({ id: "s", slug: "r", places: [] })] });
-  assert.ok(checkData(two).some((p) => p.problem === "slug r is used twice"));
+  assert.ok(checkData(two).some((p) => p.problem === "slug r is used twice in Mississippi"));
   has((m) => { m.regions.r.region.slug = "Not Ok"; }, "regions.r", "slug must be lowercase");
   has((m) => { m.regions.r.region.bbox = [31, -88, 30, -87]; }, "regions.r", "bbox must be");
   has((m) => { m.regions.r.region.osm = "x.zip"; }, "regions.r", "osm must be a state file name");

@@ -8,7 +8,7 @@ import { formatJson } from "../lib/format-data.mjs";
 import { readModel, writeModel, flat, readModelAtRef, appendIds, addSource, addEvent, modelFiles, readPublisherTable } from "../lib/data-files.mjs";
 import { toModel } from "../scripts/migrations/2026-12-events-with-runs.lib.mjs";
 import { frozenData } from "./fixtures/data.mjs";
-import { frozenModel } from "./fixtures/model.mjs";
+import { frozenModel, MODEL_ROOT } from "./fixtures/model.mjs";
 
 const base = join(tmpdir(), `mambo-migrate-${process.pid}`);
 after(() => rmSync(base, { recursive: true, force: true }));
@@ -145,7 +145,7 @@ test("flat merges sources and keeps region order, sorted by region id", () => {
 
 test("flat follows the edition's region order when it has one", () => {
   const m = smallModel();
-  m.edition.regions = ["r-b", "r-a"];
+  m.edition.states = [{ id: "ms", slug: "mississippi", name: "Mississippi", regions: ["r-b", "r-a"] }];
   const f = flat(m);
   assert.deepEqual(Object.keys(f.regions), ["r-b", "r-a"]);
   assert.deepEqual(f.events.map((e) => e.id), ["b1", "b2", "a1"]);
@@ -206,6 +206,11 @@ test("frozenModel is the frozen parade file converted, flat, and a fresh copy ea
   const routeDefs = JSON.parse(readFileSync(new URL("../data/route-defs.json", import.meta.url), "utf8"));
   const model = toModel(frozenData(), siteFile(), { table: readPublisherTable(), routeDefs });
   const frozen = frozenModel();
+  // The regions-by-state shape (#323) came after the conversion: the same states, each region's state.
+  const shaped = readModel(MODEL_ROOT);
+  delete model.edition.regions;
+  model.edition.states = shaped.edition.states;
+  for (const [id, r] of Object.entries(model.regions)) r.region = { ...r.region, state: shaped.regions[id].region.state };
   const converted = flat(model);
   for (const key of ["events", "notices", "sources", "regions", "organisers", "kreweCards", "openDuring"]) assert.deepEqual(frozen[key], converted[key], key);
   assert.equal(frozen.events.length, 177);

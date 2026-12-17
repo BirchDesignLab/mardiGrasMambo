@@ -423,7 +423,7 @@ try {
     const asked = sent("/v1/status?", from).map((c) => new URL(c.url).search);
     check(A, "the page asks the fake's own /v1/status for the region and the date", asked.includes(`?region=${SERIES.region}&date=${DATE}`), asked.join(", ") || "no ask");
 
-    const slug = JSON.parse(readFileSync(join(dist, "data", "regions.json"), "utf8")).regions.find((r) => r.id === SERIES.region).slug;
+    const slug = JSON.parse(readFileSync(join(dist, "data", "regions.json"), "utf8")).regions.find((r) => r.id === SERIES.region).path;
     const row = `a[href="#/p/${PARADE}"]`;
     await go(`#/r/${slug}`, `!!document.querySelector(${JSON.stringify(row)})`);
     const chip = await waitText(`${row} .tag`, /Delayed/);

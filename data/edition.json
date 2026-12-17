@@ -1,7 +1,7 @@
 {
   "name": "Mardi Gras Mambo",
   "shortName": "Mambo",
-  "tagline": "Mardi Gras parades across Louisiana, on the Mississippi Gulf Coast and in Mobile, on one phone page. Works with no signal.",
+  "tagline": "Mardi Gras parades in Louisiana, Mississippi and Alabama, on one phone page. Works with no signal.",
   "origin": "https://mardigrasmambo.app",
   "live": "https://api.mardigrasmambo.app",
   "corrections": null,
@@ -10,21 +10,36 @@
   "storagePrefix": "mambo-",
   "calendars": ["carnival", "civil"],
   "kinds": ["parade"],
-  "regions": [
-    "ms-coast",
-    "la-nola",
-    "al-mobile",
-    "la-bayou",
-    "la-capital",
-    "la-acadiana",
-    "la-southwest",
-    "la-north",
-    "al-north",
-    "al-central",
-    "al-wiregrass",
-    "ms-pines",
-    "ms-north"
+  "states": [
+    {
+      "id": "la",
+      "slug": "louisiana",
+      "name": "Louisiana",
+      "regions": ["la-nola", "la-bayou", "la-capital", "la-acadiana", "la-southwest", "la-north"]
+    },
+    {
+      "id": "ms",
+      "slug": "mississippi",
+      "name": "Mississippi",
+      "regions": ["ms-coast", "ms-pines", "ms-north"]
+    },
+    {
+      "id": "al",
+      "slug": "alabama",
+      "name": "Alabama",
+      "regions": ["al-mobile", "al-north", "al-central", "al-wiregrass"]
+    }
   ],
+  "oldPaths": {
+    "coast": "ms-coast",
+    "nola": "la-nola",
+    "mobile": "al-mobile",
+    "bayou": "la-bayou",
+    "capital": "la-capital",
+    "acadiana": "la-acadiana",
+    "southwest": "la-southwest",
+    "north": "la-north"
+  },
   "about": {
     "maker": {
       "text": "Made by Birch Design Lab",
