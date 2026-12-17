@@ -222,6 +222,12 @@
       "kind": "city",
       "url": "https://city.brla.gov/gis/closuredet.asp?id=42562",
       "publisher": "city-of-baton-rouge"
+    },
+    "addis-firemans-2027": {
+      "name": "Town of Addis, Addis Fireman's parade (2027)",
+      "kind": "city",
+      "url": "https://www.addisla.org/wp-content/uploads/2026/12/2027-MARDI-GRAS-PARADE-ENTRY-FORM-RULES-MAP.pdf",
+      "publisher": "town-of-addis"
     }
   }
 }

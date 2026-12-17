@@ -638,6 +638,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["welsh-mardi-gras-2027"],
+              "checked": "2026-12-17"
+            }
+          ]
         }
       }
     },
@@ -674,6 +685,17 @@
               "evidence": "reported",
               "sources": ["nws-lake-charles-2026", "visit-jeff-davis-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["lake-arthur-mardi-gras-2027"],
+              "checked": "2026-12-17"
             }
           ]
         }
@@ -713,6 +735,17 @@
               "sources": ["visit-jeff-davis-2026", "nws-lake-charles-2026"],
               "checked": "2026-12-14",
               "note": "One list says 8 am for the run and another gave an afternoon start in earlier years."
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["welsh-mardi-gras-2027"],
+              "checked": "2026-12-17"
             }
           ]
         }

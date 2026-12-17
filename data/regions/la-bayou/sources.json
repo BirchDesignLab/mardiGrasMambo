@@ -126,6 +126,36 @@
       "kind": "city",
       "url": "https://www.townofgramercy.com/media/attachments/2026/02/18/min-02-09-2026.pdf#page=2",
       "publisher": "town-of-gramercy"
+    },
+    "krewe-des-couyons-2027": {
+      "name": "Lafourche Parish Tourism, Krewe Des Couyons parade (2027)",
+      "kind": "tourism",
+      "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewedescouyons",
+      "publisher": "lafourche-tourism"
+    },
+    "krewe-of-athena-golden-meadow-2027": {
+      "name": "Lafourche Parish Tourism, Krewe of Athena parade (Golden Meadow) (2027)",
+      "kind": "tourism",
+      "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-athena",
+      "publisher": "lafourche-tourism"
+    },
+    "krewe-du-bon-temps-2027": {
+      "name": "Lafourche Parish Tourism, Le Krewe du Bon Temps parade (2027)",
+      "kind": "tourism",
+      "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/lekrewe-dubontemps",
+      "publisher": "lafourche-tourism"
+    },
+    "krewe-of-nereids-2027": {
+      "name": "Lafourche Parish Tourism, Krewe of Nereids parade (2027)",
+      "kind": "tourism",
+      "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-nereids",
+      "publisher": "lafourche-tourism"
+    },
+    "krewe-of-choupic-2027": {
+      "name": "Lafourche Parish Tourism, Krewe of Choupic parade (2027)",
+      "kind": "tourism",
+      "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-choupic",
+      "publisher": "lafourche-tourism"
     }
   }
 }

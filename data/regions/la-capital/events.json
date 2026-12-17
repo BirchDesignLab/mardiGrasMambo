@@ -850,6 +850,18 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["addis-firemans-2027"],
+              "checked": "2026-12-17",
+              "note": "The town's 2027 entry form gives the Addis Mardi Gras parade at 1 pm; it does not use the Fireman's name."
+            }
+          ]
         }
       }
     },

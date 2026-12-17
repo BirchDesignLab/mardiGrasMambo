@@ -1888,6 +1888,11 @@
     },
     {
       "kind": "publisher",
+      "id": "town-of-addis",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "publisher",
       "id": "town-of-gramercy",
       "appeared": "2026-12-17"
     },
@@ -3718,6 +3723,11 @@
     },
     {
       "kind": "source",
+      "id": "addis-firemans-2027",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
       "id": "alexandria-krewes-route-2027",
       "appeared": "2026-12-16"
     },
@@ -4078,6 +4088,16 @@
     },
     {
       "kind": "source",
+      "id": "krewe-des-couyons-2027",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-du-bon-temps-2027",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
       "id": "krewe-mosaique-route-2027",
       "appeared": "2026-12-16"
     },
@@ -4090,6 +4110,11 @@
       "kind": "source",
       "id": "krewe-of-antheia-site-2027",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-athena-golden-meadow-2027",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",
@@ -4140,6 +4165,11 @@
       "kind": "source",
       "id": "krewe-of-chewbacchus-route-2026",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-choupic-2027",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",
@@ -4263,6 +4293,11 @@
     },
     {
       "kind": "source",
+      "id": "krewe-of-nereids-2027",
+      "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
       "id": "krewe-of-olympia-site-2027",
       "appeared": "2026-12-16"
     },
@@ -4345,6 +4380,11 @@
       "kind": "source",
       "id": "lafourche-tourism-krewe-of-versailles-2027",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "lake-arthur-mardi-gras-2027",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",
@@ -4910,6 +4950,11 @@
       "kind": "source",
       "id": "wbrz-new-roads-2026",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
+      "id": "welsh-mardi-gras-2027",
+      "appeared": "2026-12-17"
     },
     {
       "kind": "source",
