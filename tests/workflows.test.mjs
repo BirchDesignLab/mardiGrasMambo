@@ -155,6 +155,10 @@ updates:
     directory: /tools/deploy
     schedule:
       interval: monthly
+  - package-ecosystem: npm
+    directory: /tools/minify
+    schedule:
+      interval: monthly
 `;
 
 test("dependabot: the expected file has no problems", () => {
@@ -169,10 +173,11 @@ test("dependabot: version 2 is required", () => {
   assert.match(problems[0], /version: 2/);
 });
 
-test("dependabot: github-actions at / and npm at /tools/deploy are required, each monthly", () => {
+test("dependabot: github-actions at /, npm at /tools/deploy and /tools/minify are required, each monthly", () => {
   assert.equal(dependabotProblems(dependabot.replace("github-actions", "cargo")).length, 1);
   assert.equal(dependabotProblems(dependabot.replace("/tools/deploy", "/other")).length, 1);
-  assert.equal(dependabotProblems("version: 2\nupdates: []\n").length, 2);
+  assert.equal(dependabotProblems(dependabot.replace("/tools/minify", "/other")).length, 1);
+  assert.equal(dependabotProblems("version: 2\nupdates: []\n").length, 3);
   const weekly = dependabot.replace("interval: monthly", "interval: weekly");
   assert.equal(dependabotProblems(weekly).length, 1);
   assert.match(dependabotProblems(weekly)[0], /monthly/);

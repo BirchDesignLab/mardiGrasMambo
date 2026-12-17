@@ -28,6 +28,16 @@ test("blockView labels straight-line distances in feet and preserves honesty tex
   assert.match(html, /Worked out on this phone\. Your spots never leave it/);
 });
 
+test("blockView names every town with no drawn route and renders the inline name form", () => {
+  const html = blockView({
+    ...model,
+    editor: { mode: "add", name: "Home" },
+    result: { ...model.result, noLine: [{ id: "one", name: "Parade One", place: "Bay Town" }, { id: "two", name: "Parade Two", place: "River Town" }] },
+  });
+  assert.match(html, /These parades in Bay Town, River Town have no drawn route yet/);
+  assert.match(html, /<form data-form="spot-name"><label>Name this spot <input name="spotName" maxlength="24" value="Home" required><\/label><button type="submit">Save<\/button><\/form>/);
+});
+
 test("blockIcs has stable spot UIDs, status, sources, and no invented end time", () => {
   const first = blockIcs(model, "Home", model.config, { stamp: "2027-01-05T12:30:45Z" });
   const again = blockIcs(model, "Home", model.config, { stamp: "2027-01-05T12:30:45Z" });

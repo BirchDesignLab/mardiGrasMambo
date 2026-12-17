@@ -389,6 +389,106 @@
     "krewe-du-vieux": {
       "name": "Krewe du Vieux",
       "url": "https://www.kreweduvieux.org"
+    },
+    "bogalusa-daily-news": {
+      "name": "The Bogalusa Daily News",
+      "url": "https://bogalusadailynews.com"
+    },
+    "krewe-of-titans": {
+      "name": "Mystic Krewe of Titans",
+      "url": "https://kreweoftitans.com"
+    },
+    "krewe-of-poseidon": {
+      "name": "Krewe of Poseidon",
+      "url": "https://poseidon.clubexpress.com"
+    },
+    "krewe-of-antheia": {
+      "name": "Krewe of Antheia",
+      "url": "https://kreweofantheia.com"
+    },
+    "krewe-of-nefertiti": {
+      "name": "Krewe of Nefertiti",
+      "url": "https://www.kreweofnefertiti.org"
+    },
+    "krewe-of-cork": {
+      "name": "Krewe of Cork",
+      "url": "https://thekreweofcork.com"
+    },
+    "krewe-of-excalibur": {
+      "name": "Krewe of Excalibur",
+      "url": "https://www.kreweofexcalibur.com"
+    },
+    "krewe-of-cleopatra": {
+      "name": "Krewe of Cleopatra",
+      "url": "https://kreweofcleopatra.org"
+    },
+    "krewe-of-eve": {
+      "name": "Krewe of Eve",
+      "url": "https://kreweofeve.wixsite.com"
+    },
+    "krewe-of-pontchartrain": {
+      "name": "Krewe of Pontchartrain",
+      "url": "https://www.kofp.com"
+    },
+    "legion-of-mars": {
+      "name": "Legion of Mars",
+      "url": "https://legionofmars.com"
+    },
+    "krewe-of-freret": {
+      "name": "Krewe of Freret",
+      "url": "https://kreweoffreret.org"
+    },
+    "krewe-of-bilge": {
+      "name": "Krewe of Bilge",
+      "url": "https://kreweofbilge.com"
+    },
+    "krewe-of-olympia": {
+      "name": "Krewe of Olympia",
+      "url": "https://www.kreweofolympia.net"
+    },
+    "krewe-of-barkus": {
+      "name": "Krewe of Barkus",
+      "url": "https://kreweofbarkus.org"
+    },
+    "krewe-of-carrollton": {
+      "name": "Krewe of Carrollton",
+      "url": "https://kreweofcarrollton.org"
+    },
+    "krewe-of-isis": {
+      "name": "Krewe of Isis",
+      "url": "https://www.kreweofisis.com"
+    },
+    "krewe-of-athena": {
+      "name": "Krewe of Athena",
+      "url": "https://www.kreweofathena.org"
+    },
+    "krewe-of-nandi": {
+      "name": "Krewe of Nandi",
+      "url": "https://www.kreweofnandi.org"
+    },
+    "krewe-of-nomtoc": {
+      "name": "Krewe of NOMTOC",
+      "url": "https://www.nomtoc.com"
+    },
+    "carnival-in-covington": {
+      "name": "Carnival in Covington",
+      "url": "https://www.carnivalincovington.com"
+    },
+    "mid-city-gras": {
+      "name": "Mid City Gras",
+      "url": "https://www.midcitygras.org"
+    },
+    "lafourche-tourism": {
+      "name": "Lafourche Parish Tourism",
+      "url": "https://www.lacajunbayou.com"
+    },
+    "ascension-parish-tourism": {
+      "name": "Ascension Parish Tourism",
+      "url": "https://visitlasweetspot.com"
+    },
+    "mobile-mask": {
+      "name": "Mobile Mask",
+      "url": "https://mobilemask.com"
     }
   }
 }

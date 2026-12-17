@@ -21,6 +21,15 @@ test("spots are cleaned, bounded, rounded, and changed immutably", () => {
   assert.deepEqual(removeSpot(added, "Home"), [{ name: "Work", lat: 3, lon: 4 }]);
 });
 
+test("spot names are unique after trimming and ignoring case", () => {
+  const saved = [
+    { name: "Home", lat: 1, lon: 2 },
+    { name: "Work", lat: 3, lon: 4 },
+  ];
+  assert.deepEqual(addSpot(saved, { name: " home ", lat: 5, lon: 6 }), saved);
+  assert.deepEqual(renameSpot(saved, "Work", " HOME "), saved);
+});
+
 test("block season uses the nearest route line, the season route, and the parade notice accessor", () => {
   const result = blockSeason({
     spot: { name: "Home", lat: 30.0005, lon: -89.995 }, events, routes, regions, noticesFor,

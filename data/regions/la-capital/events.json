@@ -147,8 +147,11 @@
               "date": "2027-01-30",
               "time": "12:00",
               "evidence": "reported",
-              "sources": ["vbr-mardi-gras-2027"],
-              "checked": "2026-12-14"
+              "sources": [
+                "vbr-mardi-gras-2027",
+                "visit-baton-rouge-krewe-of-oshun-parade-and-fe-2027"
+              ],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -186,7 +189,7 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["downtown-br-2027", "vbr-mardi-gras-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -222,9 +225,9 @@
             {
               "date": "2027-01-31",
               "time": "14:00",
-              "evidence": "reported",
-              "sources": ["vbr-mardi-gras-2027"],
-              "checked": "2026-12-14"
+              "evidence": "confirmed",
+              "sources": ["vbr-mardi-gras-2027", "mid-city-gras-site-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -493,6 +496,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["bogalusa-daily-news-mcca-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -536,11 +550,14 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null,
+              "time": "15:00",
               "evidence": "reported",
-              "sources": ["louisiana-record-mambo-2027"],
+              "sources": [
+                "louisiana-record-mambo-2027",
+                "ascension-parish-tourism-krewe-of-ascension-mambo-mar-2027"
+              ],
               "checked": "2026-12-16",
-              "note": "The Gonzales council meeting record gives the permit request as 2 pm to 6 pm; the applicants asked there to start at 3 pm. No start time is written."
+              "note": "The Gonzales council meeting record gives the permit request as 2 pm to 6 pm; the applicants asked there to start at 3 pm. No start time is written. The Gonzales council record (as summarized by The Louisiana Record) approves the parade for 3 pm to 5 pm; organizers asked for a 3 pm start so the city has cleanup time. No tourism page listing a 2027 time could be found, so this time rests on that one news summary. Ascension Parish tourism also lists it at 3 pm."
             }
           ]
         }

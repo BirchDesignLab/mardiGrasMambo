@@ -20,9 +20,10 @@ test("near view labels date sources, checked dates, straight-line distance and u
   for (const word of ["Parades near here", "within about 5 minutes on foot", "straight line", "Confirmed", "City parade page", "Checked Thu, Dec 10, 2026", "Not yet checked by someone who knows the route.", "/p/route/", "Check the source on the day"]) {
     assert.ok(html.includes(word), `missing ${word}`);
   }
+  assert.match(html, /Fri, Feb 5, 2027 to Fri, Feb 5, 2027/);
 });
 
 test("near view names an empty range and an uncovered area clearly", () => {
   const html = nearView({ groups: [], noLine: [], from: "2027-02-05", to: "2027-02-07", walk: 10, config: {} });
-  assert.match(html, /No parade passes within about 10 minutes of this spot between 2027-02-05 and 2027-02-07/);
+  assert.match(html, /No parade passes within about 10 minutes of this spot between Fri, Feb 5, 2027 and Sun, Feb 7, 2027/);
 });

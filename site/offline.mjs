@@ -258,7 +258,7 @@ async function keepStorage() {
 export function invitation() {
   if (!ui) return { detail: null, line: null };
   const now = {
-    platform: state.platform, saveCount: state.saved.filter((id) => id !== "admin").length, saving: state.saving.length > 0,
+    platform: state.platform, saveCount: state.saved.filter((id) => id !== "admin" && !id.startsWith("feature:")).length, saving: state.saving.length > 0,
     now: Date.now(), hasPrompt: Boolean(state.installEvent),
   };
   return { detail: inviteFor({ ...now, store: readStore() }), line: state.inviteLine ? inviteFor({ ...now, store: {} }) : null };

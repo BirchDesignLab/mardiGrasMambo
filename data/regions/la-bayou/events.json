@@ -33,7 +33,7 @@
               "time": "18:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -71,7 +71,7 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -109,7 +109,7 @@
               "time": "18:30",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -147,7 +147,7 @@
               "time": "12:30",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -185,7 +185,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -223,7 +223,7 @@
               "time": "18:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -261,7 +261,7 @@
               "time": "18:30",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -299,7 +299,7 @@
               "time": "12:30",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -337,7 +337,7 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -375,7 +375,7 @@
               "time": "18:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -413,7 +413,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -451,7 +451,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -489,7 +489,7 @@
               "time": "16:30",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -530,6 +530,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["lafourche-tourism-krewe-of-versailles-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -566,6 +577,17 @@
               "evidence": "reported",
               "sources": ["225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "12:30",
+              "evidence": "reported",
+              "sources": ["lafourche-tourism-krewe-of-shaka-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -807,6 +829,17 @@
               "evidence": "reported",
               "sources": ["225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["lafourche-tourism-krewe-of-chronos-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1160,6 +1193,45 @@
               "evidence": "reported",
               "sources": ["225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dage",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "D.A.G.E. parade",
+      "region": "la-bayou",
+      "place": "LaPlace",
+      "counties": ["St. John the Baptist"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Lineup at the St. John Community Center; ends at the corner of Fairway Drive and Belle Terre Blvd (parish council minutes, Nov 10, 2026). No full route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["sjb-council-minutes-2026-11-10"],
+              "checked": "2026-12-16",
+              "note": "The parish permit gives the date and says the parade route begins lineup at the St. John Community Center and ends at Fairway Drive and Belle Terre Blvd. No start time is written. The parish permit gives the date and says the parade route begins lineup at the St. John Community Center and ends at Fairway Drive and Belle Terre Blvd. No start time is written. The minutes name no town; the Community Center is in LaPlace per a WBRZ report of Jul 31, 2020 (https://www.wbrz.com/news/covid-19-testing-available-at-st-john-parish-community-center). The parish site refused automated reads."
             }
           ]
         }

@@ -7,6 +7,7 @@ import { flat, readModel } from "../../../lib/data-files.mjs";
 import { seasonRows } from "../../../lib/season.mjs";
 import { regionHash } from "../../../lib/links.mjs";
 import { routeFor } from "../../../lib/occurrences.mjs";
+import { decodeRoutes } from "../../../lib/route-code.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const PORT = 4214;
@@ -39,7 +40,7 @@ export async function run(build) {
   if (!coast || !nola) throw new Error("the Coast or New Orleans region is missing");
   const events = data.events.filter((e) => e.region === nola.id);
   const season = seasonRows({ events }, "2027");
-  const routeFiles = JSON.parse(readFileSync(join(root, "dist", "data", "r", nola.id, "routes.json"), "utf8"));
+  const routeFiles = decodeRoutes(JSON.parse(readFileSync(join(root, "dist", "data", "r", nola.id, "routes.json"), "utf8")));
   const chosen = season.find((row) => {
     const event = events.find((e) => e.id === row.id);
     const route = event && routeFor(event, row.season);
@@ -81,7 +82,7 @@ export async function run(build) {
     if (!(await tab.waitFor(`document.querySelector('[data-region-bar]')?.textContent?.includes('Mississippi') && document.querySelectorAll('ol.parades li').length > 0`, 15000))) throw new Error("returning to the bare address did not show the saved Coast list");
     if (await tab.eval(`localStorage.getItem('mambo-region')`) !== coastHome) throw new Error("returning to the bare address changed the saved region");
 
-    const coastRoutes = JSON.parse(readFileSync(join(root, "dist", "data", "r", coast.id, "routes.json"), "utf8"));
+    const coastRoutes = decodeRoutes(JSON.parse(readFileSync(join(root, "dist", "data", "r", coast.id, "routes.json"), "utf8")));
     const coastEvent = data.events.find((e) => e.region === coast.id && e.route?.group && coastRoutes[e.route.group]?.geometry?.coordinates?.length > 1);
     const coastPoint = coastRoutes[coastEvent.route.group].geometry.coordinates[0];
     await tab.send("Emulation.setGeolocationOverride", { latitude: coastPoint[1], longitude: coastPoint[0], accuracy: 8 });

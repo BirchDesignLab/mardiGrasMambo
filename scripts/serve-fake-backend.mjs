@@ -17,6 +17,8 @@
 // year, so a pretend day in the coming season still finds it valid) is printed at start. Paste it at #/admin.
 import { createServer } from "node:http";
 import { makeHandler } from "../worker/src/v1/index.mjs";
+import { upcoming } from "../worker/src/v1/weather.mjs";
+import { rollMs } from "../lib/weather.mjs";
 import { memoryStore } from "../worker/src/v1/store.mjs";
 import { keyHash, newId, newKey } from "../lib/admin.mjs";
 import rules from "../worker/src/rules.json" with { type: "json" };
@@ -99,6 +101,17 @@ createServer(async (req, res) => {
   const request = new Request(`http://127.0.0.1:${port}${req.url}`, { method: req.method, headers, body: hasBody ? Buffer.concat(chunks) : undefined });
   const out = await v1(request, env, { waitUntil() {} });
   res.writeHead(out.status, Object.fromEntries(out.headers));
-  res.end(out.status === 204 ? undefined : await out.text());
+  if (out.ok && parts[2]?.startsWith("status?")) {
+    const body = await out.json();
+    const at = {};
+    for (const r of upcoming(rules, body.date, body.date)) {
+      if (r.region !== body.region) continue;
+      const hour = rollMs(r.date, r.time, rules.timeZone);
+      at[r.o] = { timeWord: r.timeWord, fetchedAt: clock(), startTime: new Date(hour - hour % 3600000).toISOString(),
+        shortForecast: "Chance Showers", rainChance: 40, temperature: 58, unit: "F", windDirection: "N", windSpeed: "10 mph" };
+    }
+    if (Object.keys(at).length) body.weather = { source: "National Weather Service", at };
+    res.end(JSON.stringify(body));
+  } else res.end(out.status === 204 ? undefined : await out.text());
 }).listen(port, "127.0.0.1", () => console.log(`fake backend on http://127.0.0.1:${port}/ for ${origin}
 admin key for this run: ${ownerKey}`));

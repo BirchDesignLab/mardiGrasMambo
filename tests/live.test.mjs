@@ -62,7 +62,7 @@ test("rules are the zone, the box, the group lengths, the former ids and each se
   assert.deepEqual(got, {
     timeZone: ZONE,
     box: { south: 30.2, west: -89.3, north: 30.6, east: -88.4 },
-    groups: { g: { lengthMiles: 2.31, box: got.groups.g.box }, h: { lengthMiles: 1.5, box: got.groups.h.box } },
+    groups: { g: { lengthMiles: 2.31, box: got.groups.g.box, start: "30.300,-89.000" }, h: { lengthMiles: 1.5, box: got.groups.h.box, start: "30.400,-89.200" } },
     was: { "a-old": "a", "a-older": "a" },
     events: {
       a: row("a", { route: { group: "g" }, region: "r1", organiser: "o1", usualTime: "19:00" }, { 2027: { runs: [{ date: "2027-02-06", time: null }] } }),

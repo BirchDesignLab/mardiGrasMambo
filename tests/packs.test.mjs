@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { UNCACHED, mapPackName, needsFor, packOf, planPacks } from "../lib/packs.mjs";
+import { FEATURE_PACKS, UNCACHED, mapPackName, needsFor, packOf, planPacks } from "../lib/packs.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
@@ -43,6 +43,21 @@ test("packOf: each row of the table", () => {
     ["something-new.txt", "core"],
   ];
   for (const [path, pack] of rows) assert.equal(packOf(path), pack, path);
+});
+
+test("packOf: a feature's modules are its own pack with its flag off, core with it on or no flags given", () => {
+  for (const [flag, paths] of Object.entries(FEATURE_PACKS)) {
+    for (const path of paths) {
+      assert.equal(packOf(path, { [flag]: false }), `feature:${flag}`, path);
+      assert.equal(packOf(path, {}), `feature:${flag}`, path);
+      assert.equal(packOf(path, { [flag]: true }), "core", path);
+      assert.equal(packOf(path), "core", path);
+    }
+  }
+  assert.equal(packOf("app.mjs", { "my-block": false }), "core");
+  const { packs } = planPacks(new Map([["block.mjs", "a"], ["lib/block.mjs", "b"], ["app.mjs", "c"]]), { "my-block": false });
+  assert.deepEqual(Object.keys(packs), ["core", "feature:my-block"]);
+  assert.deepEqual(packs["feature:my-block"].files.map((f) => f[0]), ["block.mjs", "lib/block.mjs"]);
 });
 
 test("packOf: a name under map/g/ that is not <group>.<8 hex>.pmtiles throws", () => {

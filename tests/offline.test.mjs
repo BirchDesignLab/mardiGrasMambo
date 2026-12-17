@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { installHint, needsReload, packsToSave, bytesToFetch, listDate, mapPackOf } from "../lib/offline.mjs";
+import { featurePacks, installHint, needsReload, packsToSave, bytesToFetch, listDate, mapPackOf } from "../lib/offline.mjs";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
 const IPAD = "Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
@@ -77,6 +77,14 @@ test("packsToSave: anything reached by a link saves nothing", () => {
   assert.deepEqual(packsToSave({ via: "link", region: "ms-coast", row: kings, needs: build.needs, saved: [] }), []);
   assert.deepEqual(packsToSave({ via: "link", region: "ms-coast", saved: [] }), []);
   assert.deepEqual(packsToSave({ via: "link", region: "la-nola", row: kings, needs: build.needs, saved: ["region:ms-coast"] }), []);
+});
+
+test("featurePacks: the left-out feature packs of flags on for this phone", () => {
+  const packs = { core: {}, "feature:my-block": {}, "feature:display": {}, "region:a": {} };
+  assert.deepEqual(featurePacks({ packs, flags: { "my-block": true, display: false } }), ["feature:my-block"]);
+  assert.deepEqual(featurePacks({ packs, flags: { "my-block": true, display: true } }), ["feature:display", "feature:my-block"]);
+  assert.deepEqual(featurePacks({ packs: { core: {} }, flags: { "my-block": true } }), []);
+  assert.deepEqual(featurePacks({ packs, flags: {} }), []);
 });
 
 test("bytesToFetch: the bytes of packs not yet saved, a shared file counted once", () => {

@@ -1,0 +1,8 @@
+{
+  "name": "mambo-minify-tools",
+  "private": true,
+  "description": "esbuild, pinned, for minifying the phone's JavaScript at build time. The page and the repo root have no dependencies.",
+  "dependencies": {
+    "esbuild": "0.28.2"
+  }
+}

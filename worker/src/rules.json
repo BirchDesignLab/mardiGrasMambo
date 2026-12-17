@@ -14,7 +14,8 @@
         "west": -90.053,
         "north": 30.493,
         "east": -90.015
-      }
+      },
+      "start": "30.476,-90.031"
     },
     "alexandria-downtown": {
       "lengthMiles": 0.5,
@@ -23,7 +24,8 @@
         "west": -92.463,
         "north": 31.326,
         "east": -92.426
-      }
+      },
+      "start": "31.310,-92.446"
     },
     "biloxi-childrens": {
       "lengthMiles": 0.46,
@@ -32,7 +34,8 @@
         "west": -88.91,
         "north": 30.411,
         "east": -88.871
-      }
+      },
+      "start": "30.397,-88.894"
     },
     "biloxi-main": {
       "lengthMiles": 2.05,
@@ -41,7 +44,8 @@
         "west": -88.918,
         "north": 30.413,
         "east": -88.869
-      }
+      },
+      "start": "30.399,-88.886"
     },
     "chalmette-nemesis": {
       "lengthMiles": 5.47,
@@ -50,7 +54,8 @@
         "west": -90,
         "north": 29.969,
         "east": -89.93
-      }
+      },
+      "start": "29.938,-89.946"
     },
     "covington-mardi-gras-day": {
       "lengthMiles": 2.85,
@@ -59,7 +64,8 @@
         "west": -90.127,
         "north": 30.496,
         "east": -90.078
-      }
+      },
+      "start": "30.482,-90.096"
     },
     "covington-olympia": {
       "lengthMiles": 3.56,
@@ -68,7 +74,8 @@
         "west": -90.127,
         "north": 30.496,
         "east": -90.078
-      }
+      },
+      "start": "30.482,-90.096"
     },
     "daphne-main": {
       "lengthMiles": 1.45,
@@ -77,7 +84,8 @@
         "west": -87.925,
         "north": 30.632,
         "east": -87.887
-      }
+      },
+      "start": "30.618,-87.909"
     },
     "diamondhead": {
       "lengthMiles": 1.88,
@@ -86,7 +94,8 @@
         "west": -89.395,
         "north": 30.402,
         "east": -89.346
-      }
+      },
+      "start": "30.381,-89.379"
     },
     "gautier": {
       "lengthMiles": 1.49,
@@ -95,7 +104,8 @@
         "west": -88.675,
         "north": 30.411,
         "east": -88.636
-      }
+      },
+      "start": "30.398,-88.653"
     },
     "gemini": {
       "lengthMiles": 1.72,
@@ -104,7 +114,8 @@
         "west": -89.111,
         "north": 30.387,
         "east": -89.073
-      }
+      },
+      "start": "30.373,-89.093"
     },
     "gulf-shores": {
       "lengthMiles": 1.56,
@@ -113,7 +124,8 @@
         "west": -87.706,
         "north": 30.285,
         "east": -87.672
-      }
+      },
+      "start": "30.271,-87.688"
     },
     "jcca": {
       "lengthMiles": 2.32,
@@ -122,7 +134,8 @@
         "west": -88.573,
         "north": 30.38,
         "east": -88.532
-      }
+      },
+      "start": "30.355,-88.554"
     },
     "jeep-a-gras": {
       "lengthMiles": 0.32,
@@ -131,7 +144,8 @@
         "west": -89.168,
         "north": 30.365,
         "east": -89.133
-      }
+      },
+      "start": "30.351,-89.152"
     },
     "jefferson-kenner": {
       "lengthMiles": 4.78,
@@ -140,7 +154,8 @@
         "west": -90.285,
         "north": 30.052,
         "east": -90.222
-      }
+      },
+      "start": "30.020,-90.239"
     },
     "jefferson-metairie": {
       "lengthMiles": 4.92,
@@ -149,7 +164,8 @@
         "west": -90.202,
         "north": 30.023,
         "east": -90.115
-      }
+      },
+      "start": "30.005,-90.185"
     },
     "krewe-of-kids": {
       "lengthMiles": 0.69,
@@ -158,7 +174,8 @@
         "west": -89.355,
         "north": 30.346,
         "east": -89.318
-      }
+      },
+      "start": "30.332,-89.339"
     },
     "lake-charles-krewes": {
       "lengthMiles": 3.68,
@@ -167,7 +184,8 @@
         "west": -93.235,
         "north": 30.247,
         "east": -93.201
-      }
+      },
+      "start": "30.231,-93.219"
     },
     "lake-charles-ryan": {
       "lengthMiles": 3.44,
@@ -176,7 +194,8 @@
         "west": -93.235,
         "north": 30.247,
         "east": -93.201
-      }
+      },
+      "start": "30.233,-93.217"
     },
     "lake-charles-second-line": {
       "lengthMiles": 0.88,
@@ -185,7 +204,8 @@
         "west": -93.235,
         "north": 30.246,
         "east": -93.201
-      }
+      },
+      "start": "30.232,-93.217"
     },
     "little-rascals": {
       "lengthMiles": 0.29,
@@ -194,7 +214,8 @@
         "west": -88.575,
         "north": 30.381,
         "east": -88.542
-      }
+      },
+      "start": "30.367,-88.559"
     },
     "lizana": {
       "lengthMiles": 9.32,
@@ -203,7 +224,8 @@
         "west": -89.276,
         "north": 30.554,
         "east": -89.219
-      }
+      },
+      "start": "30.509,-89.235"
     },
     "long-beach": {
       "lengthMiles": 1.17,
@@ -212,7 +234,8 @@
         "west": -89.167,
         "north": 30.366,
         "east": -89.127
-      }
+      },
+      "start": "30.352,-89.147"
     },
     "mobile-route-a": {
       "lengthMiles": 3.23,
@@ -221,7 +244,8 @@
         "west": -88.072,
         "north": 30.707,
         "east": -88.024
-      }
+      },
+      "start": "30.687,-88.044"
     },
     "mobile-route-b": {
       "lengthMiles": 5.04,
@@ -230,7 +254,8 @@
         "west": -88.085,
         "north": 30.715,
         "east": -88.024
-      }
+      },
+      "start": "30.695,-88.055"
     },
     "mobile-route-c": {
       "lengthMiles": 3.07,
@@ -239,7 +264,8 @@
         "west": -88.072,
         "north": 30.709,
         "east": -88.025
-      }
+      },
+      "start": "30.695,-88.043"
     },
     "mobile-route-d": {
       "lengthMiles": 3.07,
@@ -248,7 +274,8 @@
         "west": -88.085,
         "north": 30.715,
         "east": -88.035
-      }
+      },
+      "start": "30.694,-88.052"
     },
     "mobile-route-e": {
       "lengthMiles": 3.71,
@@ -257,7 +284,8 @@
         "west": -88.072,
         "north": 30.707,
         "east": -88.023
-      }
+      },
+      "start": "30.692,-88.039"
     },
     "mobile-route-f": {
       "lengthMiles": 2.61,
@@ -266,7 +294,8 @@
         "west": -88.072,
         "north": 30.707,
         "east": -88.024
-      }
+      },
+      "start": "30.688,-88.055"
     },
     "mobile-route-g": {
       "lengthMiles": 3.12,
@@ -275,7 +304,8 @@
         "west": -88.072,
         "north": 30.707,
         "east": -88.024
-      }
+      },
+      "start": "30.688,-88.051"
     },
     "mobile-route-h": {
       "lengthMiles": 3.57,
@@ -284,7 +314,8 @@
         "west": -88.072,
         "north": 30.707,
         "east": -88.024
-      }
+      },
+      "start": "30.687,-88.050"
     },
     "mobile-route-i": {
       "lengthMiles": 3.14,
@@ -293,7 +324,8 @@
         "west": -88.072,
         "north": 30.707,
         "east": -88.024
-      }
+      },
+      "start": "30.690,-88.055"
     },
     "moss-point-main": {
       "lengthMiles": 1.66,
@@ -302,7 +334,8 @@
         "west": -88.555,
         "north": 30.427,
         "east": -88.519
-      }
+      },
+      "start": "30.390,-88.535"
     },
     "nereids": {
       "lengthMiles": 2.45,
@@ -311,7 +344,8 @@
         "west": -89.414,
         "north": 30.327,
         "east": -89.343
-      }
+      },
+      "start": "30.313,-89.359"
     },
     "nola-central-city": {
       "lengthMiles": 4.24,
@@ -320,7 +354,8 @@
         "west": -90.106,
         "north": 29.985,
         "east": -90.053
-      }
+      },
+      "start": "29.945,-90.090"
     },
     "nola-mid-city": {
       "lengthMiles": 5.02,
@@ -329,7 +364,8 @@
         "west": -90.118,
         "north": 29.998,
         "east": -90.053
-      }
+      },
+      "start": "29.984,-90.102"
     },
     "nola-uptown-a": {
       "lengthMiles": 3.75,
@@ -338,7 +374,8 @@
         "west": -90.118,
         "north": 29.967,
         "east": -90.05
-      }
+      },
+      "start": "29.921,-90.101"
     },
     "nola-uptown-b": {
       "lengthMiles": 4.01,
@@ -347,7 +384,8 @@
         "west": -90.118,
         "north": 29.967,
         "east": -90.05
-      }
+      },
+      "start": "29.917,-90.101"
     },
     "nola-uptown-c": {
       "lengthMiles": 4.57,
@@ -356,7 +394,8 @@
         "west": -90.131,
         "north": 29.967,
         "east": -90.05
-      }
+      },
+      "start": "29.921,-90.115"
     },
     "nola-uptown-d": {
       "lengthMiles": 3.68,
@@ -365,7 +404,8 @@
         "west": -90.119,
         "north": 29.967,
         "east": -90.05
-      }
+      },
+      "start": "29.931,-90.103"
     },
     "nola-uptown-e": {
       "lengthMiles": 5.7,
@@ -374,7 +414,8 @@
         "west": -90.143,
         "north": 29.967,
         "east": -90.05
-      }
+      },
+      "start": "29.917,-90.123"
     },
     "nola-uptown-f": {
       "lengthMiles": 4.13,
@@ -383,7 +424,8 @@
         "west": -90.12,
         "north": 29.967,
         "east": -90.05
-      }
+      },
+      "start": "29.940,-90.104"
     },
     "nola-uptown-g": {
       "lengthMiles": 4.49,
@@ -392,7 +434,8 @@
         "west": -90.12,
         "north": 29.972,
         "east": -90.053
-      }
+      },
+      "start": "29.940,-90.104"
     },
     "north-bay": {
       "lengthMiles": 3.66,
@@ -401,7 +444,8 @@
         "west": -88.916,
         "north": 30.457,
         "east": -88.845
-      }
+      },
+      "start": "30.443,-88.861"
     },
     "os-downtown": {
       "lengthMiles": 2.07,
@@ -410,7 +454,8 @@
         "west": -88.857,
         "north": 30.428,
         "east": -88.794
-      }
+      },
+      "start": "30.411,-88.841"
     },
     "pawseidon": {
       "lengthMiles": 0.37,
@@ -419,7 +464,8 @@
         "west": -89.351,
         "north": 30.323,
         "east": -89.316
-      }
+      },
+      "start": "30.308,-89.335"
     },
     "pine-island": {
       "lengthMiles": 4,
@@ -428,7 +474,8 @@
         "west": -88.683,
         "north": 30.516,
         "east": -88.622
-      }
+      },
+      "start": "30.489,-88.638"
     },
     "real-people": {
       "lengthMiles": 2.77,
@@ -437,7 +484,8 @@
         "west": -89.36,
         "north": 30.327,
         "east": -89.31
-      }
+      },
+      "start": "30.309,-89.337"
     },
     "seahorse": {
       "lengthMiles": 1.8,
@@ -446,7 +494,8 @@
         "west": -89.353,
         "north": 30.329,
         "east": -89.308
-      }
+      },
+      "start": "30.308,-89.335"
     },
     "second-liners": {
       "lengthMiles": 1.17,
@@ -455,7 +504,8 @@
         "west": -88.907,
         "north": 30.412,
         "east": -88.866
-      }
+      },
+      "start": "30.396,-88.882"
     },
     "second-street": {
       "lengthMiles": 2.14,
@@ -464,7 +514,8 @@
         "west": -89.105,
         "north": 30.392,
         "east": -89.039
-      }
+      },
+      "start": "30.369,-89.089"
     },
     "slidell-gause": {
       "lengthMiles": 4.48,
@@ -473,7 +524,8 @@
         "west": -89.81,
         "north": 30.3,
         "east": -89.738
-      }
+      },
+      "start": "30.248,-89.794"
     },
     "slidell-poseidon": {
       "lengthMiles": 4.6,
@@ -482,7 +534,8 @@
         "west": -89.81,
         "north": 30.3,
         "east": -89.738
-      }
+      },
+      "start": "30.247,-89.792"
     },
     "slidell-selene": {
       "lengthMiles": 4.3,
@@ -491,7 +544,8 @@
         "west": -89.81,
         "north": 30.3,
         "east": -89.741
-      }
+      },
+      "start": "30.248,-89.794"
     },
     "st-pauls": {
       "lengthMiles": 2.14,
@@ -500,7 +554,8 @@
         "west": -89.273,
         "north": 30.332,
         "east": -89.226
-      }
+      },
+      "start": "30.318,-89.243"
     }
   },
   "was": {},
@@ -561,7 +616,8 @@
           "runs": [
             {
               "date": "2027-01-09",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -594,7 +650,8 @@
           "runs": [
             {
               "date": "2027-01-23",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -627,7 +684,8 @@
           "runs": [
             {
               "date": "2027-01-23",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -901,7 +959,8 @@
           "runs": [
             {
               "date": "2025-02-22",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -1000,7 +1059,8 @@
           "runs": [
             {
               "date": "2027-02-06",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -1149,7 +1209,8 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -1207,7 +1268,8 @@
           "runs": [
             {
               "date": "2027-02-08",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -1273,7 +1335,8 @@
           "runs": [
             {
               "date": "2027-02-09",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -1306,7 +1369,8 @@
           "runs": [
             {
               "date": "2027-02-14",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -1332,7 +1396,8 @@
           "runs": [
             {
               "date": "2027-01-06",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -1384,7 +1449,8 @@
           "runs": [
             {
               "date": "2027-01-06",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -1567,6 +1633,14 @@
               "time": "18:30"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-22",
+              "time": "18:30"
+            }
+          ]
         }
       }
     },
@@ -1614,7 +1688,8 @@
           "runs": [
             {
               "date": "2027-01-23",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -1639,6 +1714,14 @@
           "runs": [
             {
               "date": "2026-01-31",
+              "time": "18:00"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
               "time": "18:00"
             }
           ]
@@ -1683,6 +1766,14 @@
               "time": "13:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24",
+              "time": null
+            }
+          ]
         }
       }
     },
@@ -1705,7 +1796,8 @@
           "runs": [
             {
               "date": "2027-01-24",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -1755,7 +1847,7 @@
           "runs": [
             {
               "date": "2027-01-24",
-              "time": null
+              "time": "13:00"
             }
           ]
         }
@@ -1780,7 +1872,7 @@
           "runs": [
             {
               "date": "2027-01-29",
-              "time": null
+              "time": "15:00"
             }
           ]
         }
@@ -1800,7 +1892,16 @@
         "group": "jefferson-metairie"
       },
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:30"
+            }
+          ]
+        }
+      }
     },
     "krewe-of-oshun": {
       "id": "krewe-of-oshun",
@@ -1829,7 +1930,8 @@
           "runs": [
             {
               "date": "2027-01-29",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -1862,7 +1964,7 @@
           "runs": [
             {
               "date": "2027-01-29",
-              "time": null
+              "time": "18:00"
             }
           ]
         }
@@ -1887,6 +1989,14 @@
           "runs": [
             {
               "date": "2026-02-06",
+              "time": "19:00"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
               "time": "19:00"
             }
           ]
@@ -1936,7 +2046,7 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null
+              "time": "11:30"
             }
           ]
         }
@@ -2002,7 +2112,8 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2068,7 +2179,8 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2101,7 +2213,8 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2126,6 +2239,14 @@
           "runs": [
             {
               "date": "2026-01-31",
+              "time": "12:00"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
               "time": "12:00"
             }
           ]
@@ -2204,6 +2325,14 @@
               "time": "18:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "18:00"
+            }
+          ]
         }
       }
     },
@@ -2251,7 +2380,7 @@
           "runs": [
             {
               "date": "2027-01-31",
-              "time": null
+              "time": "13:00"
             }
           ]
         }
@@ -2284,7 +2413,8 @@
           "runs": [
             {
               "date": "2027-01-31",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2350,7 +2480,8 @@
           "runs": [
             {
               "date": "2027-01-31",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2449,7 +2580,8 @@
           "runs": [
             {
               "date": "2027-02-03",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2482,7 +2614,8 @@
           "runs": [
             {
               "date": "2027-02-03",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2515,7 +2648,8 @@
           "runs": [
             {
               "date": "2027-02-04",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2548,7 +2682,8 @@
           "runs": [
             {
               "date": "2027-02-04",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2581,7 +2716,8 @@
           "runs": [
             {
               "date": "2027-02-04",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2606,7 +2742,8 @@
           "runs": [
             {
               "date": "2027-02-05",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2639,7 +2776,8 @@
           "runs": [
             {
               "date": "2027-02-05",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2672,7 +2810,8 @@
           "runs": [
             {
               "date": "2027-02-05",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2705,7 +2844,8 @@
           "runs": [
             {
               "date": "2027-02-05",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2763,7 +2903,8 @@
           "runs": [
             {
               "date": "2027-02-06",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2796,7 +2937,8 @@
           "runs": [
             {
               "date": "2027-02-06",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2829,7 +2971,8 @@
           "runs": [
             {
               "date": "2027-02-06",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2882,6 +3025,14 @@
               "time": null
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "18:00"
+            }
+          ]
         }
       }
     },
@@ -2899,7 +3050,16 @@
         "group": "jefferson-metairie"
       },
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "18:30"
+            }
+          ]
+        }
+      }
     },
     "krewe-of-okeanos": {
       "id": "krewe-of-okeanos",
@@ -2928,7 +3088,8 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2961,7 +3122,8 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -2994,7 +3156,8 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -3027,7 +3190,8 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -3092,7 +3256,8 @@
           "runs": [
             {
               "date": "2027-02-08",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -3125,7 +3290,8 @@
           "runs": [
             {
               "date": "2027-02-08",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -3190,7 +3356,8 @@
           "runs": [
             {
               "date": "2027-02-09",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -3223,7 +3390,8 @@
           "runs": [
             {
               "date": "2027-02-09",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -3256,7 +3424,8 @@
           "runs": [
             {
               "date": "2027-02-09",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -3289,7 +3458,8 @@
           "runs": [
             {
               "date": "2027-02-09",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -3342,6 +3512,14 @@
               "time": "10:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null
+            }
+          ]
         }
       }
     },
@@ -3390,6 +3568,14 @@
             {
               "date": "2026-02-14",
               "time": "10:45"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": null
             }
           ]
         }
@@ -3539,6 +3725,14 @@
           "runs": [
             {
               "date": "2026-02-11",
+              "time": "18:00"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-03",
               "time": "18:00"
             }
           ]
@@ -4842,6 +5036,14 @@
               "time": "13:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": "13:00"
+            }
+          ]
         }
       }
     },
@@ -4864,6 +5066,14 @@
           "runs": [
             {
               "date": "2026-01-24",
+              "time": "13:00"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
               "time": "13:00"
             }
           ]
@@ -4892,6 +5102,14 @@
               "time": "18:30"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24",
+              "time": "18:30"
+            }
+          ]
         }
       }
     },
@@ -4915,6 +5133,14 @@
             {
               "date": "2026-02-07",
               "time": "12:00"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "19:00"
             }
           ]
         }
@@ -4942,6 +5168,14 @@
               "time": "12:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00"
+            }
+          ]
         }
       }
     },
@@ -4965,6 +5199,14 @@
             {
               "date": "2026-02-14",
               "time": null
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00"
             }
           ]
         }
@@ -5117,6 +5359,14 @@
               "time": "18:45"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:45"
+            }
+          ]
         }
       }
     },
@@ -5142,6 +5392,14 @@
               "time": "18:45"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "18:45"
+            }
+          ]
         }
       }
     },
@@ -5164,6 +5422,14 @@
           "runs": [
             {
               "date": "2026-02-15",
+              "time": "14:29"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
               "time": "14:29"
             }
           ]
@@ -5291,6 +5557,14 @@
               "time": "10:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "10:00"
+            }
+          ]
         }
       }
     },
@@ -5363,6 +5637,14 @@
           "runs": [
             {
               "date": "2026-02-15",
+              "time": "13:00"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
               "time": "13:00"
             }
           ]
@@ -5488,7 +5770,8 @@
           "runs": [
             {
               "date": "2027-01-31",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -5663,7 +5946,8 @@
           "runs": [
             {
               "date": "2027-02-09",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -5716,6 +6000,14 @@
               "time": "12:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "12:00"
+            }
+          ]
         }
       }
     },
@@ -5738,6 +6030,14 @@
           "runs": [
             {
               "date": "2026-02-08",
+              "time": "12:30"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
               "time": "12:30"
             }
           ]
@@ -5822,6 +6122,7 @@
             {
               "date": "2027-02-06",
               "time": null,
+              "evidence": "reported",
               "state": "cancelled"
             }
           ]
@@ -5897,6 +6198,14 @@
           "runs": [
             {
               "date": "2026-02-15",
+              "time": "14:00"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
               "time": "14:00"
             }
           ]
@@ -6072,7 +6381,8 @@
           "runs": [
             {
               "date": "2026-02-15",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -6131,6 +6441,31 @@
             {
               "date": "2026-02-15",
               "time": "11:00"
+            }
+          ]
+        }
+      }
+    },
+    "dage": {
+      "id": "dage",
+      "region": "la-bayou",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null
             }
           ]
         }
@@ -6458,6 +6793,14 @@
               "time": "13:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "13:00"
+            }
+          ]
         }
       }
     },
@@ -6488,7 +6831,7 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null
+              "time": "15:00"
             }
           ]
         }
@@ -6546,7 +6889,8 @@
           "runs": [
             {
               "date": "2026-01-24",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -6621,7 +6965,8 @@
           "runs": [
             {
               "date": "2026-01-31",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         },
@@ -6654,7 +6999,8 @@
           "runs": [
             {
               "date": "2026-02-15",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -7020,7 +7366,8 @@
           "runs": [
             {
               "date": "2027-01-31",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -7145,7 +7492,8 @@
           "runs": [
             {
               "date": "2027-02-09",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -7816,7 +8164,8 @@
           "runs": [
             {
               "date": "2026-02-14",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         },
@@ -8122,7 +8471,8 @@
           "runs": [
             {
               "date": "2026-02-14",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -8272,7 +8622,8 @@
           "runs": [
             {
               "date": "2027-01-18",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -8322,7 +8673,8 @@
           "runs": [
             {
               "date": "2027-01-31",
-              "time": null
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }

@@ -61,6 +61,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Install the minifier (esbuild, pinned in tools/minify)
+        run: npm ci --prefix tools/minify --ignore-scripts
       - name: Map files, from the cache when the list has not changed
         id: map-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

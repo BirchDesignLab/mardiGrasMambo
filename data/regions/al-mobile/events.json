@@ -984,9 +984,9 @@
               "date": "2027-02-06",
               "time": "14:00",
               "evidence": "reported",
-              "sources": ["visit-mobile-2027"],
-              "checked": "2026-12-09",
-              "note": "The City of Mobile's schedule lists Joy of Life at this time instead."
+              "sources": ["visit-mobile-2027", "mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-16",
+              "note": "The City of Mobile's schedule lists Joy of Life at this time instead. Mobile Mask lists the Krewe of Saint Jude at noon on February 6; the City of Mobile's schedule PDF lists 2 pm. Check the source on the day."
             }
           ]
         }
@@ -1789,6 +1789,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -1825,6 +1836,17 @@
               "evidence": "reported",
               "sources": ["bhamnow-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -1865,6 +1887,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24",
+              "time": "18:30",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -1901,6 +1934,19 @@
               "evidence": "confirmed",
               "sources": ["mobile-county-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-16",
+              "note": "Mobile Mask lists it on February 6 at 7 pm, not on the usual January 30 slot.",
+              "slotException": "Mobile Mask's 2027 schedule gives this day; the usual slot is a week earlier"
             }
           ]
         }
@@ -1941,6 +1987,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -1977,6 +2034,17 @@
               "evidence": "confirmed",
               "sources": ["mobile-county-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2207,6 +2275,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:45",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -2245,6 +2324,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "18:45",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -2281,6 +2371,17 @@
               "evidence": "reported",
               "sources": ["bhamnow-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:29",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }
@@ -2471,6 +2572,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-16"
+            }
+          ]
         }
       }
     },
@@ -2583,6 +2695,17 @@
               "evidence": "reported",
               "sources": ["bhamnow-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-16"
             }
           ]
         }

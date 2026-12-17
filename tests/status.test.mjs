@@ -192,6 +192,16 @@ test("shouldRedrawStatus: only list, Today and parade, only on a change, never o
   for (const view of ["fix", "admin", "day", "about", "bingo", "parked", "sign", "card", "regions"]) assert.equal(go({ view }), false, view);
 });
 
+test("weather passes beside statuses only for the date and region asked for", async () => {
+  const weather = { source: "National Weather Service", at: { [KEY]: {
+    fetchedAt: NOW, startTime: new Date(NOW).toISOString(), timeWord: "the published time", rainChance: 0,
+  } } };
+  const ask = region => fetchStatuses({ live: "https://api.example", region: REGION, date: DATE,
+    fetchFn: async () => Response.json({ region, date: DATE, statuses: {}, weather }) });
+  assert.deepEqual(await ask(REGION), { statuses: {}, note: "", weather });
+  assert.equal((await ask("other")).weather, undefined);
+});
+
 test("fetchStatuses asks for the region and date only, and reads the reply", async () => {
   const seen = [];
   const fetchFn = async (url, init) => { seen.push([url, init]); return { ok: true, json: async () => reply({ [KEY]: entry() }) }; };

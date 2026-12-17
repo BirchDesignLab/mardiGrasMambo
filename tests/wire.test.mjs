@@ -2,11 +2,21 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  CALLS, ERRORS, OUTSIDE, RETAIN_WORDS, cell, date, fail, https, id, int, num, occ, one, opt, outsideHosts, pack, privacyLine, str, validate,
+  validStatusWeather, CALLS, ERRORS, OUTSIDE, RETAIN_WORDS, cell, date, fail, https, id, int, num, occ, one, opt, outsideHosts, pack, privacyLine, str, validate,
 } from "../lib/wire.mjs";
 import { REPORT_KINDS, SUBMIT_KINDS } from "../lib/report.mjs";
 
 const O = "night-krewe@2027-02-06";
+
+test("status weather is optional and rejects extra fields at either level", () => {
+  const entry = { fetchedAt: 1, startTime: "2027-02-06T12:00:00Z", timeWord: "the usual time", rainChance: 0 };
+  const weather = { source: "National Weather Service", at: { [O]: entry } };
+  assert.ok(validStatusWeather({}));
+  assert.ok(validStatusWeather({ weather }));
+  assert.equal(validStatusWeather({ weather: { ...weather, extra: true } }), false);
+  entry.extra = true;
+  assert.equal(validStatusWeather({ weather }), false);
+});
 
 // One good request per call: the query for a GET, the body otherwise.
 const GOOD = {
