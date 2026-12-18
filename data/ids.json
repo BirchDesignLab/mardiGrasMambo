@@ -8,6 +8,11 @@
     },
     {
       "kind": "group",
+      "id": "addis-first-street",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "group",
       "id": "alexandria-downtown",
       "appeared": "2026-12-14"
     },
@@ -38,6 +43,11 @@
     },
     {
       "kind": "group",
+      "id": "baton-rouge-spanish-town",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "group",
       "id": "biloxi-childrens",
       "appeared": "2026-11-23"
     },
@@ -45,6 +55,11 @@
       "kind": "group",
       "id": "biloxi-main",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "bush-recreation-center",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "group",
@@ -100,6 +115,11 @@
       "kind": "group",
       "id": "foley-downtown",
       "appeared": "2026-12-17"
+    },
+    {
+      "kind": "group",
+      "id": "folsom-magnolia-park",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "group",
@@ -243,6 +263,11 @@
     },
     {
       "kind": "group",
+      "id": "mandeville-eve",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "group",
       "id": "mandeville-kings-day",
       "appeared": "2026-12-16"
     },
@@ -303,6 +328,21 @@
     },
     {
       "kind": "group",
+      "id": "morgan-city-adonis",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "group",
+      "id": "morgan-city-galatea",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "group",
+      "id": "morgan-city-hephaestus",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "group",
       "id": "moss-point-main",
       "appeared": "2026-11-23"
     },
@@ -323,6 +363,11 @@
     },
     {
       "kind": "group",
+      "id": "new-orleans-boheme",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "group",
       "id": "new-orleans-bosom-buddies",
       "appeared": "2026-12-16"
     },
@@ -333,13 +378,33 @@
     },
     {
       "kind": "group",
+      "id": "new-orleans-cork",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "group",
       "id": "new-orleans-joan-of-arc",
       "appeared": "2026-12-17"
     },
     {
       "kind": "group",
+      "id": "new-orleans-krewe-du-vieux",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "group",
+      "id": "new-orleans-krewedelusion",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "group",
       "id": "new-orleans-mosaique",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
+      "id": "new-orleans-tit-rex",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "group",
@@ -388,6 +453,11 @@
     },
     {
       "kind": "group",
+      "id": "nomtoc-westbank",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "group",
       "id": "north-bay",
       "appeared": "2026-11-23"
     },
@@ -405,6 +475,11 @@
       "kind": "group",
       "id": "pawseidon",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "group",
+      "id": "pearl-river-lions",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "group",
@@ -4788,6 +4863,51 @@
     },
     {
       "kind": "source",
+      "id": "mgno-krewe-boheme-route-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-krewe-du-vieux-route-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-krewe-of-bush-route-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-krewe-of-cork-route-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-krewe-of-eve-route-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-krewe-of-folsom-route-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-krewe-of-nomtoc-route-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-krewe-of-pearl-river-lions-club-route-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-krewedelusion-route-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
       "id": "mgno-poseidon-route-2026",
       "appeared": "2026-12-10"
     },
@@ -4805,6 +4925,11 @@
       "kind": "source",
       "id": "mgno-slidell-route-2026",
       "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "mgno-tit-rex-route-2027",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "source",
@@ -5200,6 +5325,11 @@
       "kind": "source",
       "id": "spanish-town-2027",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
+      "id": "spanish-town-parade-map-2027",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "source",

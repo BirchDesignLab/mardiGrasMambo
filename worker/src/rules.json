@@ -17,6 +17,16 @@
       },
       "start": "30.476,-90.031"
     },
+    "addis-first-street": {
+      "lengthMiles": 1.6,
+      "box": {
+        "south": 30.33,
+        "west": -91.282,
+        "north": 30.38,
+        "east": -91.244
+      },
+      "start": "30.366,-91.260"
+    },
     "alexandria-downtown": {
       "lengthMiles": 0.5,
       "box": {
@@ -77,6 +87,16 @@
       },
       "start": "30.406,-91.145"
     },
+    "baton-rouge-spanish-town": {
+      "lengthMiles": 2.72,
+      "box": {
+        "south": 30.434,
+        "west": -91.207,
+        "north": 30.469,
+        "east": -91.165
+      },
+      "start": "30.455,-91.186"
+    },
     "biloxi-childrens": {
       "lengthMiles": 0.46,
       "box": {
@@ -96,6 +116,16 @@
         "east": -88.869
       },
       "start": "30.399,-88.886"
+    },
+    "bush-recreation-center": {
+      "lengthMiles": 2.83,
+      "box": {
+        "south": 30.584,
+        "west": -89.913,
+        "north": 30.623,
+        "east": -89.868
+      },
+      "start": "30.601,-89.896"
     },
     "carnegie-carnival-parade": {
       "lengthMiles": 0.62,
@@ -206,6 +236,16 @@
         "east": -87.669
       },
       "start": "30.402,-87.685"
+    },
+    "folsom-magnolia-park": {
+      "lengthMiles": 0.88,
+      "box": {
+        "south": 30.612,
+        "west": -90.206,
+        "north": 30.644,
+        "east": -90.17
+      },
+      "start": "30.628,-90.190"
     },
     "fort-morgan-road": {
       "lengthMiles": 1.79,
@@ -487,6 +527,16 @@
       },
       "start": "29.934,-90.364"
     },
+    "mandeville-eve": {
+      "lengthMiles": 4.77,
+      "box": {
+        "south": 30.357,
+        "west": -90.122,
+        "north": 30.414,
+        "east": -90.059
+      },
+      "start": "30.392,-90.083"
+    },
     "mandeville-kings-day": {
       "lengthMiles": 1.18,
       "box": {
@@ -607,6 +657,36 @@
       },
       "start": "30.690,-88.055"
     },
+    "morgan-city-adonis": {
+      "lengthMiles": 2.89,
+      "box": {
+        "south": 29.683,
+        "west": -91.23,
+        "north": 29.724,
+        "east": -91.172
+      },
+      "start": "29.699,-91.210"
+    },
+    "morgan-city-galatea": {
+      "lengthMiles": 2.89,
+      "box": {
+        "south": 29.683,
+        "west": -91.23,
+        "north": 29.724,
+        "east": -91.172
+      },
+      "start": "29.699,-91.210"
+    },
+    "morgan-city-hephaestus": {
+      "lengthMiles": 2.25,
+      "box": {
+        "south": 29.683,
+        "west": -91.227,
+        "north": 29.729,
+        "east": -91.172
+      },
+      "start": "29.715,-91.211"
+    },
     "moss-point-main": {
       "lengthMiles": 1.66,
       "box": {
@@ -647,6 +727,16 @@
       },
       "start": "29.961,-90.068"
     },
+    "new-orleans-boheme": {
+      "lengthMiles": 2.27,
+      "box": {
+        "south": 29.936,
+        "west": -90.085,
+        "north": 29.978,
+        "east": -90.038
+      },
+      "start": "29.963,-90.054"
+    },
     "new-orleans-bosom-buddies": {
       "lengthMiles": 0.77,
       "box": {
@@ -667,6 +757,16 @@
       },
       "start": "29.969,-90.050"
     },
+    "new-orleans-cork": {
+      "lengthMiles": 1.18,
+      "box": {
+        "south": 29.941,
+        "west": -90.085,
+        "north": 29.973,
+        "east": -90.047
+      },
+      "start": "29.957,-90.065"
+    },
     "new-orleans-joan-of-arc": {
       "lengthMiles": 1.18,
       "box": {
@@ -677,6 +777,26 @@
       },
       "start": "29.953,-90.064"
     },
+    "new-orleans-krewe-du-vieux": {
+      "lengthMiles": 2.84,
+      "box": {
+        "south": 29.928,
+        "west": -90.084,
+        "north": 29.979,
+        "east": -90.035
+      },
+      "start": "29.963,-90.055"
+    },
+    "new-orleans-krewedelusion": {
+      "lengthMiles": 2.46,
+      "box": {
+        "south": 29.928,
+        "west": -90.084,
+        "north": 29.979,
+        "east": -90.035
+      },
+      "start": "29.965,-90.051"
+    },
     "new-orleans-mosaique": {
       "lengthMiles": 1.03,
       "box": {
@@ -686,6 +806,16 @@
         "east": -90.045
       },
       "start": "29.961,-90.068"
+    },
+    "new-orleans-tit-rex": {
+      "lengthMiles": 1.05,
+      "box": {
+        "south": 29.951,
+        "west": -90.073,
+        "north": 29.984,
+        "east": -90.035
+      },
+      "start": "29.970,-90.052"
     },
     "nola-central-city": {
       "lengthMiles": 4.24,
@@ -777,6 +907,16 @@
       },
       "start": "29.940,-90.104"
     },
+    "nomtoc-westbank": {
+      "lengthMiles": 4.56,
+      "box": {
+        "south": 29.919,
+        "west": -90.068,
+        "north": 29.96,
+        "east": -89.997
+      },
+      "start": "29.933,-90.013"
+    },
     "north-bay": {
       "lengthMiles": 3.66,
       "box": {
@@ -816,6 +956,16 @@
         "east": -89.316
       },
       "start": "30.308,-89.335"
+    },
+    "pearl-river-lions": {
+      "lengthMiles": 2.56,
+      "box": {
+        "south": 30.346,
+        "west": -89.782,
+        "north": 30.39,
+        "east": -89.728
+      },
+      "start": "30.376,-89.747"
     },
     "pine-island": {
       "lengthMiles": 4,
@@ -1211,7 +1361,7 @@
         "days": -18
       },
       "route": {
-        "group": null
+        "group": "new-orleans-boheme"
       },
       "retired": null,
       "seasons": {
@@ -1269,7 +1419,7 @@
         "days": -17
       },
       "route": {
-        "group": null
+        "group": "new-orleans-krewe-du-vieux"
       },
       "retired": null,
       "seasons": {
@@ -1294,7 +1444,7 @@
         "days": -17
       },
       "route": {
-        "group": null
+        "group": "new-orleans-krewedelusion"
       },
       "retired": null,
       "seasons": {
@@ -1401,7 +1551,7 @@
         "days": -16
       },
       "route": {
-        "group": null
+        "group": "new-orleans-tit-rex"
       },
       "retired": null,
       "seasons": {
@@ -1427,7 +1577,7 @@
         "days": -16
       },
       "route": {
-        "group": null
+        "group": "pearl-river-lions"
       },
       "retired": null,
       "seasons": {
@@ -1477,7 +1627,7 @@
         "days": -11
       },
       "route": {
-        "group": null
+        "group": "new-orleans-cork"
       },
       "retired": null,
       "seasons": {
@@ -1593,7 +1743,7 @@
         "days": -11
       },
       "route": {
-        "group": null
+        "group": "mandeville-eve"
       },
       "retired": null,
       "seasons": {
@@ -2597,7 +2747,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "bush-recreation-center"
       },
       "retired": null,
       "seasons": {
@@ -3140,7 +3290,7 @@
         "days": 0
       },
       "route": {
-        "group": null
+        "group": "folsom-magnolia-park"
       },
       "retired": null,
       "seasons": {
@@ -3165,7 +3315,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "nomtoc-westbank"
       },
       "retired": null,
       "seasons": {
@@ -4643,7 +4793,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "baton-rouge-spanish-town"
       },
       "retired": null,
       "seasons": {
@@ -5003,7 +5153,7 @@
         "days": -10
       },
       "route": {
-        "group": null
+        "group": "addis-first-street"
       },
       "retired": null,
       "seasons": {
@@ -5780,7 +5930,7 @@
         "days": -4
       },
       "route": {
-        "group": null
+        "group": "morgan-city-adonis"
       },
       "retired": null,
       "seasons": {
@@ -5879,7 +6029,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "morgan-city-galatea"
       },
       "retired": null,
       "seasons": {
@@ -5912,7 +6062,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "morgan-city-galatea"
       },
       "retired": null,
       "seasons": {
@@ -5945,7 +6095,7 @@
         "days": -2
       },
       "route": {
-        "group": null
+        "group": "morgan-city-galatea"
       },
       "retired": null,
       "seasons": {
@@ -6011,7 +6161,7 @@
         "days": -1
       },
       "route": {
-        "group": null
+        "group": "morgan-city-galatea"
       },
       "retired": null,
       "seasons": {
@@ -6110,7 +6260,7 @@
         "days": 0
       },
       "route": {
-        "group": null
+        "group": "morgan-city-hephaestus"
       },
       "retired": null,
       "seasons": {

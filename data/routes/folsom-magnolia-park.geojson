@@ -1,0 +1,125 @@
+{
+  "type": "Feature",
+  "properties": {
+    "group": "folsom-magnolia-park",
+    "town": "Folsom",
+    "year": 2027,
+    "review": "unreviewed",
+    "directionKnown": true,
+    "lengthMiles": 0.88,
+    "legs": [
+      {
+        "along": "Olive Street",
+        "to": "Cleveland Street",
+        "lengthMiles": 0.18
+      },
+      {
+        "along": "Cleveland Street",
+        "to": "Highway 25",
+        "lengthMiles": 0.11
+      },
+      {
+        "along": "Highway 25",
+        "to": "Jackson Street",
+        "lengthMiles": 0.28
+      },
+      {
+        "along": "Jackson Street",
+        "to": "Olive Street",
+        "lengthMiles": 0.16
+      },
+      {
+        "along": "Olive Street",
+        "to": "Olive Street",
+        "lengthMiles": 0.14
+      }
+    ],
+    "defHash": "9fa60857fc8d119f",
+    "attribution": "© OpenStreetMap contributors"
+  },
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        -90.1896651,
+        30.627582
+      ],
+      [
+        -90.1889381,
+        30.6277559
+      ],
+      [
+        -90.18917,
+        30.628742
+      ],
+      [
+        -90.189544,
+        30.629709
+      ],
+      [
+        -90.1888037,
+        30.6298979
+      ],
+      [
+        -90.18769,
+        30.630178
+      ],
+      [
+        -90.187377,
+        30.629179
+      ],
+      [
+        -90.187309,
+        30.628988
+      ],
+      [
+        -90.1870666,
+        30.6282068
+      ],
+      [
+        -90.1868627,
+        30.627577
+      ],
+      [
+        -90.1867587,
+        30.627253
+      ],
+      [
+        -90.1865666,
+        30.6266671
+      ],
+      [
+        -90.1864324,
+        30.6262293
+      ],
+      [
+        -90.187362,
+        30.626012
+      ],
+      [
+        -90.187866,
+        30.625889
+      ],
+      [
+        -90.1889647,
+        30.6256084
+      ],
+      [
+        -90.18901,
+        30.625696
+      ],
+      [
+        -90.189193,
+        30.626434
+      ],
+      [
+        -90.189254,
+        30.626598
+      ],
+      [
+        -90.1896651,
+        30.627582
+      ]
+    ]
+  }
+}

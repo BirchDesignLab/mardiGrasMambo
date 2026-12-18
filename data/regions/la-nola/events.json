@@ -331,9 +331,9 @@
       },
       "usualTime": "19:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "new-orleans-boheme",
+        "note": "The map linked from MardiGrasNewOrleans.com, titled 2025. The end is placed from the map's finish mark."
       },
       "follows": null,
       "retired": null,
@@ -418,9 +418,9 @@
       },
       "usualTime": "18:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "new-orleans-krewe-du-vieux",
+        "note": "The map linked from MardiGrasNewOrleans.com, titled 2025. The krewe's own 2027 route picture shows no route line."
       },
       "follows": null,
       "retired": null,
@@ -456,9 +456,9 @@
       },
       "usualTime": null,
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "new-orleans-krewedelusion",
+        "note": "The map linked from MardiGrasNewOrleans.com, titled 2025."
       },
       "follows": "krewe-du-vieux",
       "retired": null,
@@ -618,9 +618,9 @@
       },
       "usualTime": "16:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "new-orleans-tit-rex",
+        "note": "The map linked from MardiGrasNewOrleans.com (undated)."
       },
       "follows": null,
       "retired": null,
@@ -656,9 +656,9 @@
       },
       "usualTime": "13:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From Oak and Ash streets north, left on Church Street past Town Hall, right on Spur 41 to LA 3081, right to LA 41, and right to Taylor Street, where it ends, per MardiGrasNewOrleans.com."
+        "status": "map-seen",
+        "group": "pearl-river-lions",
+        "note": "The map linked from MardiGrasNewOrleans.com (undated). An earlier text on this page gave a different start and end."
       },
       "follows": null,
       "retired": null,
@@ -732,9 +732,9 @@
       },
       "usualTime": "15:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "new-orleans-cork",
+        "note": "The map linked from MardiGrasNewOrleans.com (undated)."
       },
       "follows": null,
       "retired": null,
@@ -906,9 +906,9 @@
       },
       "usualTime": "19:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From Ashbury Drive and Highway 190 west through town on 190 and Highway 22, then the West Causeway Approach, under N. Causeway Blvd, and back east on the East Causeway Approach to 190, per MardiGrasNewOrleans.com."
+        "status": "map-seen",
+        "group": "mandeville-eve",
+        "note": "The map linked from MardiGrasNewOrleans.com, titled 2025; the krewe's own site gives the 2027 date and no route."
       },
       "follows": null,
       "retired": null,
@@ -2390,9 +2390,9 @@
       },
       "usualTime": "09:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From the St. Tammany Recreation Center south on Watt-Thomas Road, left on Cowart Road to Highway 41, left on 41 and left on Watt-Thomas Road back to the center, per MardiGrasNewOrleans.com."
+        "status": "map-seen",
+        "group": "bush-recreation-center",
+        "note": "The map linked from MardiGrasNewOrleans.com (undated)."
       },
       "follows": null,
       "retired": null,
@@ -3197,9 +3197,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From Magnolia Park (Olive and Garfield streets) north on Olive, right on Cleveland, right on Orange Street (Highway 25) and right on Jackson Street back to the park, per MardiGrasNewOrleans.com."
+        "status": "map-seen",
+        "group": "folsom-magnolia-park",
+        "note": "The map linked from MardiGrasNewOrleans.com (undated)."
       },
       "follows": null,
       "retired": null,
@@ -3235,9 +3235,9 @@
       },
       "usualTime": "10:45",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "The Westbank route on the published schedule. Not drawn here yet."
+        "status": "map-seen",
+        "group": "nomtoc-westbank",
+        "note": "The map linked from MardiGrasNewOrleans.com, titled 2025; the krewe's own site gives the 2027 date and no route."
       },
       "follows": null,
       "retired": null,
