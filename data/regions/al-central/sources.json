@@ -30,6 +30,12 @@
       "kind": "organiser",
       "url": "https://www.krewedetigris.com/parade",
       "publisher": "krewe-de-tigris"
+    },
+    "auburn-parade-closures-2026": {
+      "name": "City of Auburn, downtown streets to close for the Mardi Gras Parade (2026)",
+      "kind": "city",
+      "url": "https://openline.auburnalabama.org/article/9538/",
+      "publisher": "city-of-auburn"
     }
   }
 }
