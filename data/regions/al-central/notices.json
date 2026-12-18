@@ -1,4 +1,25 @@
 {
   "version": 1,
-  "notices": []
+  "notices": [
+    {
+      "id": "al-central-closure-2026-1",
+      "kind": "closure",
+      "region": "al-central",
+      "season": "2026",
+      "events": ["krewe-de-tigris-mardi-gras-parade"],
+      "text": "Auburn closes downtown streets at 1 pm for the 3 pm parade, which loops Thach Ave, Gay St, Tichenor Ave and College St. Streets reopen after the parade and cleanup.",
+      "sources": ["auburn-parade-closures-2026"],
+      "checked": "2026-12-18"
+    },
+    {
+      "id": "al-central-tow-2026-1",
+      "kind": "tow",
+      "region": "al-central",
+      "season": "2026",
+      "events": ["krewe-de-tigris-mardi-gras-parade"],
+      "text": "On-street parking inside the route closes at 1 pm; cars must be out by 2 pm or are towed at the owner's expense. City suggests the Wright St deck, Burton St deck, East Glenn Ave lot or Felton Little Park.",
+      "sources": ["auburn-parade-closures-2026"],
+      "checked": "2026-12-18"
+    }
+  ]
 }

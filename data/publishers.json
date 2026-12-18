@@ -777,6 +777,10 @@
     "louisiana-dotd": {
       "name": "Louisiana Department of Transportation and Development",
       "url": "https://wwwapps.dotd.la.gov"
+    },
+    "city-of-auburn": {
+      "name": "City of Auburn",
+      "url": "https://www.auburnalabama.org"
     }
   }
 }

@@ -568,6 +568,21 @@
     },
     {
       "kind": "notice",
+      "id": "al-central-closure-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "al-central-tow-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "al-north-closure-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
       "id": "biloxi-closure-gcca-2026",
       "appeared": "2026-11-23"
     },
@@ -1430,6 +1445,11 @@
       "kind": "publisher",
       "id": "carnival-in-covington",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "city-of-auburn",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "publisher",
@@ -4155,6 +4175,11 @@
       "kind": "source",
       "id": "ascension-parish-tourism-krewe-of-ascension-mambo-mar-2027",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "auburn-parade-closures-2026",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "source",

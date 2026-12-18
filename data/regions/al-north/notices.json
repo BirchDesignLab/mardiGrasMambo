@@ -1,4 +1,15 @@
 {
   "version": 1,
-  "notices": []
+  "notices": [
+    {
+      "id": "al-north-closure-2026-1",
+      "kind": "closure",
+      "region": "al-north",
+      "season": "2026",
+      "events": ["huntsville-mardi-gras-grand-parade"],
+      "text": "Huntsville police close downtown streets from 2 pm for the 2:30 pm parade, which starts at Meridian St and Cleveland Ave. Streets reopen soon after about 4 pm. Parking is restricted along parts of the route.",
+      "sources": ["huntsville-mardi-gras-grand-parade-2026"],
+      "checked": "2026-12-18"
+    }
+  ]
 }
