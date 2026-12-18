@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { series } from "./fixtures/build.mjs";
 import { paradeRows, parkingInfo, closureShapes } from "../lib/view-model.mjs";
 import { paradeView, esc } from "../lib/views.mjs";
-import { mapLegend, closureMarks, closureLayers, dropClosureLegend } from "../lib/map-data.mjs";
+import { closureMarks, closureLayers } from "../lib/map-data.mjs";
+import { mapLegend, dropClosureLegend } from "../lib/map-legend.mjs";
 
 const data = {
   sources: { city: { name: "City page", kind: "city", url: "https://example.org/city" } },

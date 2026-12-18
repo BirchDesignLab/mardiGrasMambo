@@ -116,8 +116,6 @@ test("every flags-off path keeps its original pack", () => {
 
 // Today's stranded exports: core code that only the map runs. The list may shrink, never grow.
 const KNOWN = [
-  ...["routeBox", "inBounds", "routeMarks", "routeLayers", "waitLayers", "boxedInLayers", "closureMarks", "closureLayers", "lotMarks", "lotLayers",
-    "sitDownMarks", "sitDownLayers", "ringLayers", "mapStyle", "positionNote"].map((n) => "lib/map-data.mjs:" + n),
   "lib/along.mjs:sliceAlong", "lib/boxed-in.mjs:whereNote",
 ];
 

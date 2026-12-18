@@ -18,6 +18,8 @@ test("packOf: each row of the table", () => {
     ["map/layers-dark.json", "mapcode"],
     ["map/no-fflate.mjs", "mapcode"],
     ["lib/walk-rings.mjs", "mapcode"],
+    ["lib/map-data.mjs", "mapcode"],
+    ["lib/map-legend.mjs", "core"],
     ["admin/app.mjs", "admin"],
     ["admin/lib/admin.mjs", "admin"],
     ["card/p1.svg", UNCACHED],
@@ -47,10 +49,11 @@ test("packOf: each row of the table", () => {
 });
 
 test("packOf: each map lib is in the map code pack, and a core lib with a similar name is not", () => {
-  assert.deepEqual(MAP_LIBS, ["walk-rings.mjs"]);
+  assert.deepEqual(MAP_LIBS, ["walk-rings.mjs", "map-data.mjs"]);
   for (const name of MAP_LIBS) assert.equal(packOf(`lib/${name}`), "mapcode", name);
   assert.equal(packOf("walk-rings.mjs"), "core");
-  assert.equal(packOf("lib/map-data.mjs"), "core");
+  assert.equal(packOf("lib/map-data.mjs"), "mapcode");
+  assert.equal(packOf("lib/map-legend.mjs"), "core");
 });
 
 test("packOf: a feature's modules are its own pack with its flag off, core with it on or no flags given", () => {

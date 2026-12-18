@@ -131,7 +131,7 @@ test("mapPacks: each group at its hashed name in its pack, the map library with 
   assert.deepEqual(files.get(name), bytes);
   const b = JSON.parse(files.get("build.json"));
   assert.deepEqual(b.packs["map:a-group"].files.map((f) => f[0]), [name]);
-  assert.deepEqual(b.packs.mapcode.files.map((f) => f[0]), ["lib/walk-rings.mjs", "map/layers-light.json", "map/no-fflate.mjs", "vendor/maplibre/maplibre-gl.mjs"]);
+  assert.deepEqual(b.packs.mapcode.files.map((f) => f[0]), ["lib/map-data.mjs", "lib/walk-rings.mjs", "map/layers-light.json", "map/no-fflate.mjs", "vendor/maplibre/maplibre-gl.mjs"]);
   assert.deepEqual(b.needs, { p1: ["region:r1", "map:a-group", "mapcode"] });
   const idx = JSON.parse(files.get("data/regions.json"));
   assert.deepEqual(idx.regions.map((r) => [r.id, r.map]), [["r1", true], ["r2", false]]);
@@ -472,7 +472,7 @@ test("map.mjs is copied when there is a map pack, and left out (so no orphan map
   const i = input({ mapPacks: { "a-group": Buffer.from([1]) } });
   i.siteFiles["map.mjs"] = "export const m = 1;\n";
   assert.equal(planBuild(i).files.get("map.mjs"), "export const m = 1;\n");
-  assert.deepEqual(JSON.parse(planBuild(i).files.get("build.json")).packs.mapcode.files.map((f) => f[0]), ["lib/walk-rings.mjs", "map.mjs"]);
+  assert.deepEqual(JSON.parse(planBuild(i).files.get("build.json")).packs.mapcode.files.map((f) => f[0]), ["lib/map-data.mjs", "lib/walk-rings.mjs", "map.mjs"]);
   const none = input();
   none.siteFiles["map.mjs"] = "export const m = 1;\n";
   const { files } = planBuild(none);
@@ -486,6 +486,8 @@ test("a map lib goes with the map code: built with a map pack, left out without 
   assert.ok(JSON.parse(withMap.files.get("build.json")).packs.mapcode.files.some((f) => f[0] === "lib/walk-rings.mjs"));
   assert.ok(!JSON.parse(withMap.files.get("build.json")).packs.core.files.some((f) => f[0] === "lib/walk-rings.mjs"));
   const { files } = planBuild(input());
+  assert.ok(!files.has("lib/map-data.mjs"));
+  assert.ok(files.has("lib/map-legend.mjs"));
   assert.ok(!files.has("lib/walk-rings.mjs"));
   assert.ok(!("mapcode" in packsOfBuild(files)));
 });
