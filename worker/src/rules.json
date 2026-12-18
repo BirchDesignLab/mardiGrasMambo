@@ -1292,8 +1292,7 @@
           "runs": [
             {
               "date": "2027-01-23",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -1816,8 +1815,7 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -2319,8 +2317,7 @@
           "runs": [
             {
               "date": "2027-02-04",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -2540,8 +2537,7 @@
           "runs": [
             {
               "date": "2027-02-06",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -2574,8 +2570,7 @@
           "runs": [
             {
               "date": "2027-02-06",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -2691,8 +2686,7 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -2793,8 +2787,7 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }

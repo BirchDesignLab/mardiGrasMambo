@@ -366,6 +366,48 @@
       "kind": "organiser",
       "url": "https://cdn.shopify.com/s/files/1/1408/6056/files/IMG_20260120_143032.jpg",
       "publisher": "krewe-of-barkus"
+    },
+    "bacchus-2027": {
+      "name": "Krewe of Bacchus home page (2027)",
+      "kind": "organiser",
+      "url": "https://kreweofbacchus.org/",
+      "publisher": "krewe-of-bacchus"
+    },
+    "tucks-2027": {
+      "name": "Krewe of Tucks home page (2027)",
+      "kind": "organiser",
+      "url": "https://kreweoftucks.com/",
+      "publisher": "krewe-of-tucks"
+    },
+    "endymion-2027": {
+      "name": "Krewe of Endymion home page (2027)",
+      "kind": "organiser",
+      "url": "https://endymion.org/",
+      "publisher": "krewe-of-endymion"
+    },
+    "muses-2027": {
+      "name": "Krewe of Muses home page (2027)",
+      "kind": "organiser",
+      "url": "https://www.kreweofmuses.org/",
+      "publisher": "krewe-of-muses"
+    },
+    "krewedelusion-2027": {
+      "name": "krewedelusion home page (2027)",
+      "kind": "organiser",
+      "url": "https://www.krewedelusion.com/",
+      "publisher": "krewedelusion"
+    },
+    "okeanos-2027": {
+      "name": "Krewe of Okeanos home page (2027)",
+      "kind": "organiser",
+      "url": "https://www.kreweofokeanos.org/",
+      "publisher": "krewe-of-okeanos"
+    },
+    "pygmalion-2027": {
+      "name": "Krewe of Pygmalion home page (2027)",
+      "kind": "organiser",
+      "url": "https://www.kreweofpygmalion.org/",
+      "publisher": "krewe-of-pygmalion"
     }
   }
 }
