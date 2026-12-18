@@ -69,9 +69,15 @@ async function readSaved() {
   return hit ? hit.json() : null;
 }
 
-async function writeSaved(packs, savedAt) {
+async function writeSaved(packs, savedAt, mapReasons = {}) {
   const set = { packs: [...new Set(packs)].sort(), savedAt: {} };
-  for (const id of set.packs) set.savedAt[id] = savedAt[id];
+  for (const id of set.packs) {
+    set.savedAt[id] = savedAt[id];
+    if (mapReasons[id]) {
+      set.mapReasons ??= {};
+      set.mapReasons[id] = mapReasons[id].filter((why) => why === "parade" || why === "legacy" || set.packs.includes(why));
+    }
+  }
   await (await caches.open(SAVED)).put(SAVED_KEY, new Response(JSON.stringify(set), { headers: { "content-type": "application/json" } }));
   return set;
 }
@@ -161,10 +167,10 @@ async function install() {
     const now = (await readSaved()) ?? { packs: [], savedAt: {} };
     const at = new Date().toISOString();
     const packs = [...now.packs, ...migrated].filter(known);
-    await writeSaved(packs, Object.fromEntries(packs.map((id) => [id, now.savedAt?.[id] ?? at])));
+    await writeSaved(packs, Object.fromEntries(packs.map((id) => [id, now.savedAt?.[id] ?? at])), now.mapReasons);
     // Again after the write's awaits; if the cache went meanwhile, the set in use is put back.
     if (!(await caches.has(CACHE))) {
-      await writeSaved(now.packs, now.savedAt ?? {});
+      await writeSaved(now.packs, now.savedAt ?? {}, now.mapReasons);
       throw new Error("this version's cache was deleted during the install");
     }
   } catch (err) {
@@ -206,7 +212,7 @@ async function activate() {
     if (dropped.length) {
       const kept = set.packs.filter((id) => !dropped.includes(id));
       await dropFiles(cache, b, dropped, kept);
-      await writeSaved(kept, set.savedAt ?? {});
+      await writeSaved(kept, set.savedAt ?? {}, set.mapReasons);
       await broadcast(await status(null));
     }
   }
@@ -219,7 +225,7 @@ self.addEventListener("activate", (event) => {
 });
 
 // One pack, file by file, each checked. A failure removes what this save added.
-async function savePack(cache, b, id, req) {
+async function savePack(cache, b, id, req, reason) {
   const files = b.packs[id].files;
   let bytesLeft = files.reduce((n, f) => n + f[2], 0);
   const added = [];
@@ -239,10 +245,22 @@ async function savePack(cache, b, id, req) {
   const set = (await readSaved()) ?? { packs: [], savedAt: {} };
   // A pack saved before and found whole keeps its first saved time; a save that added files dates it again.
   const kept = set.packs.includes(id) && added.length === 0 && set.savedAt?.[id];
-  await writeSaved([...new Set([...set.packs, id])], { ...set.savedAt, [id]: kept || new Date().toISOString() });
+  const packs = [...set.packs, id];
+  const reasons = set.mapReasons ?? {};
+  // The picker asks only for missing packs. Credit its division for shared maps already here too.
+  let maps = [];
+  if (reason === "parade") maps = [id];
+  else if (typeof reason === "string" && reason.startsWith("region:")) maps = b.needs?.[reason.slice("region:".length)] ?? [];
+  for (const map of maps) {
+    if (!map.startsWith("map:") || !packs.includes(map)) continue;
+    // A new division credit cannot tell us why an older map was saved.
+    const prior = reasons[map] ?? (set.packs.includes(map) && reason !== "parade" ? ["legacy"] : []);
+    reasons[map] = [...new Set([...prior, reason])];
+  }
+  await writeSaved(packs, { ...set.savedAt, [id]: kept || new Date().toISOString() }, reasons);
 }
 
-async function savePacks(ids, req) {
+async function savePacks(ids, req, saveReason) {
   const b = await ownBuild();
   const cache = await caches.open(CACHE);
   const done = [];
@@ -252,7 +270,7 @@ async function savePacks(ids, req) {
     for (const id of ids) {
       try {
         if (!b || id === "core" || !Object.hasOwn(b.packs, id)) throw new Failed("unknown-pack");
-        await savePack(cache, b, id, req);
+        await savePack(cache, b, id, req, saveReason);
         done.push(id);
       } catch (err) {
         const reason = err instanceof Failed ? err.reason : err?.name === "QuotaExceededError" ? "quota" : "network";
@@ -266,15 +284,23 @@ async function savePacks(ids, req) {
   }
 }
 
-// A region takes with it every map whose divisions (the regions that list it in build.json) are all
-// removed; the last map takes the map code.
+// A parade save stands on its own. For maps of unknown origin, keep the original rule:
+// every division listing the map must be removed in the same call.
 async function removePacks(ids, req) {
   const b = await ownBuild();
   const set = (await readSaved()) ?? { packs: [], savedAt: {} };
   const gone = new Set(ids.filter((id) => id !== "core"));
   for (const id of Object.keys(b?.packs ?? {}).filter((k) => k.startsWith("map:"))) {
-    const users = Object.keys(b.needs ?? {}).filter((region) => b.needs[region].includes(id));
-    if (users.length && users.every((region) => gone.has(`region:${region}`))) gone.add(id);
+    const users = Object.keys(b.needs ?? {}).filter((region) => b.needs[region].includes(id)).map((region) => `region:${region}`);
+    const reasons = set.mapReasons?.[id];
+    if (reasons?.includes("parade")) continue;
+    if (!reasons || reasons.includes("legacy")) {
+      if (users.length && users.every((region) => gone.has(region))) gone.add(id);
+      continue;
+    }
+    const affected = [...users, ...reasons].some((region) => gone.has(region));
+    const stillNeeded = users.some((region) => set.packs.includes(region) && !gone.has(region));
+    if (affected && !stillNeeded) gone.add(id);
   }
   let kept = set.packs.filter((id) => !gone.has(id));
   if (!kept.some((id) => id.startsWith("map:"))) {
@@ -282,7 +308,7 @@ async function removePacks(ids, req) {
     kept = kept.filter((id) => id !== "mapcode");
   }
   if (b) await dropFiles(await caches.open(CACHE), b, [...gone], kept);
-  await writeSaved(kept, set.savedAt ?? {});
+  await writeSaved(kept, set.savedAt ?? {}, set.mapReasons);
   await broadcast({ type: "removed", req, packs: [...gone].filter((id) => ids.includes(id) || set.packs.includes(id)).sort() });
 }
 
@@ -331,7 +357,7 @@ self.addEventListener("message", (event) => {
       req = null;
     }
     for (const id of ids) saving.add(id);
-    event.waitUntil(enqueue(() => savePacks(ids, req)));
+    event.waitUntil(enqueue(() => savePacks(ids, req, data.reason)));
   } else if (data.type === "remove-pack") {
     event.waitUntil(enqueue(() => removePacks(ids, data.req)));
   } else if (data.type === "pack-status") {

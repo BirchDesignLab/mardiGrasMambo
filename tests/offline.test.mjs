@@ -2,10 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { featurePacks, installHint, needsReload, packsToSave, bytesToFetch, listDate, mapPackOf, seriesNeeds } from "../lib/offline.mjs";
+import { featurePacks, installHint, needsReload, packsToSave, bytesToFetch, listDate, mapPackOf, savedList, seriesNeeds } from "../lib/offline.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
-import { routeGroups } from "../lib/occurrences.mjs";
 import { needsFor } from "../lib/packs.mjs";
+import { seasonRoutes } from "../lib/occurrences.mjs";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
 const IPAD = "Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
@@ -193,19 +193,40 @@ test("page: a status with no ask (activation dropped packs) changes the saved se
   assert.ok(seen.includes("status"));
 });
 
+test("savedList: an unloaded division shows only its size unless the index gives a count", () => {
+  const saved = ["region:la-nola"];
+  const loaded = { "biloxi-kings": needs["biloxi-kings"], "no-route": needs["no-route"] };
+  const detail = (region) => savedList({ saved, packs: build.packs, needs: loaded, regions: [region] })[0].detail;
+  assert.equal(detail({ id: "la-nola" }), "5 KB");
+  assert.equal(detail({ id: "la-nola", count: 0 }), "0 parades, 5 KB");
+});
+
+test("seriesNeeds: a route group named by both the series and a season needs one map", () => {
+  const series = {
+    region: "ms-coast", route: { group: "biloxi-main" },
+    seasons: { "2027": { route: { group: "biloxi-main" } } },
+  };
+  assert.deepEqual(seriesNeeds(series, build.packs), ["region:ms-coast", "map:biloxi-main", "mapcode"]);
+});
+
 test("seriesNeeds: for every series in the real model it gives what each series needed when build.json listed it per series", () => {
   const { events } = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
-  // Stand-in packs: a map for most route groups (every third left out), a data pack per region, the map code.
-  const groups = [...new Set(events.flatMap(routeGroups))].sort();
+  // Read the route declarations through seasonRoutes, not routeGroups, so the test stands apart from seriesNeeds.
+  const groupsOf = (s) => [s.route?.group, ...seasonRoutes(s).map(([, route]) => route.group)].filter(Boolean);
+  const groups = [...new Set(events.flatMap(groupsOf))].sort();
+  const available = groups.filter((_, i) => i % 3 !== 0);
   const packs = Object.fromEntries([
     ...[...new Set(events.map((e) => e.region))].map((r) => [`region:${r}`, { files: [] }]),
-    ...groups.filter((_, i) => i % 3 !== 0).map((g) => [`map:${g}`, { files: [] }]),
+    ...available.map((g) => [`map:${g}`, { files: [] }]),
     ["mapcode", { files: [] }],
   ]);
-  // The old per-series list: the region, the series' maps sorted, then the map code when it has any.
+  // Each available map belongs in the old list once if any declaration names it.
   const before = (s) => {
-    const maps = routeGroups(s).sort().map((g) => `map:${g}`).filter((id) => id in packs);
-    return [`region:${s.region}`, ...maps, ...(maps.length ? ["mapcode"] : [])];
+    const declared = groupsOf(s);
+    const ids = [`region:${s.region}`];
+    for (const group of available) if (declared.includes(group)) ids.push(`map:${group}`);
+    if (ids.length > 1) ids.push("mapcode");
+    return ids;
   };
   assert.ok(events.length > 50 && events.some((s) => before(s).length > 2), "the real model has series with maps");
   for (const s of events) assert.deepEqual(seriesNeeds(s, packs), before(s), s.id);
@@ -221,4 +242,26 @@ test("seriesNeeds: no packs or no route group needs only the region", () => {
   assert.deepEqual(seriesNeeds({ id: "a", region: "r", route: { group: "g" } }, {}), ["region:r"]);
   assert.deepEqual(seriesNeeds({ id: "a", region: "r" }, { "map:g": {}, mapcode: {} }), ["region:r"]);
   assert.deepEqual(seriesNeeds({ id: "a", region: "r", route: { group: "g" } }, undefined), ["region:r"]);
+});
+
+test("page: a map save tells the worker which division or parade requested it", async (t) => {
+  const sw = new EventTarget();
+  const posted = [];
+  sw.controller = { postMessage(m) {
+    posted.push(m);
+    const e = new Event("message");
+    e.data = { type: "saved", packs: m.packs, req: m.req };
+    sw.dispatchEvent(e);
+  } };
+  sw.register = () => new Promise(() => {});
+  for (const [key, value] of Object.entries({ navigator: { serviceWorker: sw }, window: {}, caches: { open: async () => ({}), delete: async () => true } })) {
+    const before = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+    t.after(() => { if (before) Object.defineProperty(globalThis, key, before); else delete globalThis[key]; });
+  }
+  const { initOffline, savePacks } = await loadPageOffline();
+  initOffline({ build: { version: "v1" } });
+  await savePacks(["map:g1"], { reason: "region:r1" });
+  await savePacks(["map:g2"], { reason: "parade", explicit: false });
+  assert.deepEqual(posted.map((m) => m.reason), ["region:r1", "parade"]);
 });
