@@ -1573,6 +1573,11 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-bacchus",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-barkus",
       "appeared": "2026-12-16"
     },
@@ -1633,6 +1638,11 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-endymion",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-eve",
       "appeared": "2026-12-16"
     },
@@ -1683,6 +1693,11 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-muses",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-nandi",
       "appeared": "2026-12-16"
     },
@@ -1708,6 +1723,11 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-okeanos",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-olympia",
       "appeared": "2026-12-16"
     },
@@ -1730,6 +1750,11 @@
       "kind": "publisher",
       "id": "krewe-of-poseidon",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-pygmalion",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "publisher",
@@ -1770,6 +1795,16 @@
       "kind": "publisher",
       "id": "krewe-of-titans",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewe-of-tucks",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "publisher",
+      "id": "krewedelusion",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "publisher",
@@ -3988,6 +4023,11 @@
     },
     {
       "kind": "source",
+      "id": "bacchus-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
       "id": "barkus-route-map-2026",
       "appeared": "2026-12-17"
     },
@@ -4180,6 +4220,11 @@
       "kind": "source",
       "id": "du-vieux-2027",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "endymion-2027",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "source",
@@ -4643,6 +4688,11 @@
     },
     {
       "kind": "source",
+      "id": "krewedelusion-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
       "id": "la-petite-parade-headland-2027",
       "appeared": "2026-12-17"
     },
@@ -4908,6 +4958,11 @@
     },
     {
       "kind": "source",
+      "id": "muses-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
       "id": "mutts-2027",
       "appeared": "2026-12-14"
     },
@@ -4998,6 +5053,11 @@
     },
     {
       "kind": "source",
+      "id": "okeanos-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
       "id": "olive-branch-mardi-gras-parade-2027",
       "appeared": "2026-12-17"
     },
@@ -5050,6 +5110,11 @@
       "kind": "source",
       "id": "prattville-mardi-gras-parade-2027",
       "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
+      "id": "pygmalion-2027",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "source",
@@ -5185,6 +5250,11 @@
       "kind": "source",
       "id": "travel-avoyelles-2027",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "tucks-2027",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "source",

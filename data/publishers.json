@@ -745,6 +745,34 @@
     "desoto-county-news": {
       "name": "DeSoto County News",
       "url": "https://desotocountynews.com"
+    },
+    "krewe-of-bacchus": {
+      "name": "Krewe of Bacchus",
+      "url": "https://kreweofbacchus.org"
+    },
+    "krewe-of-tucks": {
+      "name": "Krewe of Tucks",
+      "url": "https://kreweoftucks.com"
+    },
+    "krewe-of-endymion": {
+      "name": "Krewe of Endymion",
+      "url": "https://endymion.org"
+    },
+    "krewe-of-muses": {
+      "name": "Krewe of Muses",
+      "url": "https://www.kreweofmuses.org"
+    },
+    "krewedelusion": {
+      "name": "krewedelusion",
+      "url": "https://www.krewedelusion.com"
+    },
+    "krewe-of-okeanos": {
+      "name": "Krewe of Okeanos",
+      "url": "https://www.kreweofokeanos.org"
+    },
+    "krewe-of-pygmalion": {
+      "name": "Krewe of Pygmalion",
+      "url": "https://www.kreweofpygmalion.org"
     }
   }
 }

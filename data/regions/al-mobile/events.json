@@ -1797,7 +1797,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -1846,7 +1846,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -1895,7 +1895,7 @@
               "time": "18:30",
               "evidence": "reported",
               "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -1944,7 +1944,7 @@
               "time": "19:00",
               "evidence": "reported",
               "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2026-12-16",
+              "checked": "2026-12-18",
               "note": "Mobile Mask lists it on February 6 at 7 pm, not on the usual January 30 slot.",
               "slotException": "Mobile Mask's 2027 schedule gives this day; the usual slot is a week earlier"
             }
@@ -1995,7 +1995,7 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -2044,7 +2044,7 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -2283,7 +2283,7 @@
               "time": "18:45",
               "evidence": "reported",
               "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -2332,7 +2332,7 @@
               "time": "18:45",
               "evidence": "reported",
               "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -2381,7 +2381,7 @@
               "time": "14:29",
               "evidence": "reported",
               "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -2431,8 +2431,8 @@
               "time": "18:00",
               "evidence": "confirmed",
               "sources": ["orange-beach-city-2027", "gulf-shores-tourism-2027"],
-              "checked": "2026-12-10",
-              "note": "The city gives Saturday, February 6; the tourism page's heading says Friday, February 5."
+              "checked": "2026-12-18",
+              "note": "The city and the tourism page both give Saturday, February 6; the tourism page has the Marshals at 5:30 p.m., then the Mystics at 6 p.m."
             }
           ]
         }
@@ -2481,7 +2481,7 @@
               "time": "18:00",
               "evidence": "confirmed",
               "sources": ["orange-beach-city-2027", "gulf-shores-tourism-2027"],
-              "checked": "2026-12-10",
+              "checked": "2026-12-18",
               "note": "The float parade is at 6 pm; a kid and pet parade goes first, at 4 pm."
             }
           ]
@@ -2531,7 +2531,7 @@
               "time": "14:00",
               "evidence": "confirmed",
               "sources": ["orange-beach-city-2027", "gulf-shores-tourism-2027"],
-              "checked": "2026-12-10"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -2580,7 +2580,7 @@
               "time": "10:00",
               "evidence": "reported",
               "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -2743,7 +2743,7 @@
               "time": "18:30",
               "evidence": "confirmed",
               "sources": ["azalea-dles-femmes-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -2781,7 +2781,7 @@
               "time": "18:00",
               "evidence": "reported",
               "sources": ["pleasure-island-revelers-2027"],
-              "checked": "2026-12-16",
+              "checked": "2026-12-18",
               "note": "Council approval depends on insurance."
             }
           ]
