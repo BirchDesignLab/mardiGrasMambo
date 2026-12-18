@@ -468,6 +468,18 @@
       "kind": "tourism",
       "url": "https://www.mardigrasneworleans.com/parades/tit-rex",
       "publisher": "mardigrasneworleans-com"
+    },
+    "hermes-2027": {
+      "name": "Mystic Krewe of Hermes, home page (2027)",
+      "kind": "organiser",
+      "url": "https://mystickreweofhermes.com/",
+      "publisher": "mystic-krewe-of-hermes"
+    },
+    "king-arthur-2027": {
+      "name": "Krewe of King Arthur, home page (2027)",
+      "kind": "organiser",
+      "url": "https://kreweofkingarthur.com/",
+      "publisher": "krewe-of-king-arthur"
     }
   }
 }

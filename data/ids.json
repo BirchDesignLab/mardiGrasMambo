@@ -1853,6 +1853,11 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-king-arthur",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-muses",
       "appeared": "2026-12-18"
     },
@@ -2050,6 +2055,11 @@
       "kind": "publisher",
       "id": "monroe-west-monroe-cvb",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "mystic-krewe-of-hermes",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "publisher",
@@ -4488,6 +4498,11 @@
     },
     {
       "kind": "source",
+      "id": "hermes-2027",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
       "id": "highland-2027",
       "appeared": "2026-12-14"
     },
@@ -4545,6 +4560,11 @@
       "kind": "source",
       "id": "kenner-carnival-2026",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
+      "id": "king-arthur-2027",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "source",
