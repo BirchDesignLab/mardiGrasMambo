@@ -75,7 +75,7 @@ async function writeSaved(packs, savedAt, mapReasons = {}) {
     set.savedAt[id] = savedAt[id];
     if (mapReasons[id]) {
       set.mapReasons ??= {};
-      set.mapReasons[id] = mapReasons[id].filter((why) => why === "parade" || set.packs.includes(why));
+      set.mapReasons[id] = mapReasons[id].filter((why) => why === "parade" || why === "legacy" || set.packs.includes(why));
     }
   }
   await (await caches.open(SAVED)).put(SAVED_KEY, new Response(JSON.stringify(set), { headers: { "content-type": "application/json" } }));
@@ -253,7 +253,9 @@ async function savePack(cache, b, id, req, reason) {
   else if (typeof reason === "string" && reason.startsWith("region:")) maps = b.needs?.[reason.slice("region:".length)] ?? [];
   for (const map of maps) {
     if (!map.startsWith("map:") || !packs.includes(map)) continue;
-    reasons[map] = [...new Set([...(reasons[map] ?? []), reason])];
+    // A new division credit cannot tell us why an older map was saved.
+    const prior = reasons[map] ?? (set.packs.includes(map) && reason !== "parade" ? ["legacy"] : []);
+    reasons[map] = [...new Set([...prior, reason])];
   }
   await writeSaved(packs, { ...set.savedAt, [id]: kept || new Date().toISOString() }, reasons);
 }
@@ -282,7 +284,7 @@ async function savePacks(ids, req, saveReason) {
   }
 }
 
-// A parade save stands on its own. For older maps without reasons, keep the original rule:
+// A parade save stands on its own. For maps of unknown origin, keep the original rule:
 // every division listing the map must be removed in the same call.
 async function removePacks(ids, req) {
   const b = await ownBuild();
@@ -291,11 +293,11 @@ async function removePacks(ids, req) {
   for (const id of Object.keys(b?.packs ?? {}).filter((k) => k.startsWith("map:"))) {
     const users = Object.keys(b.needs ?? {}).filter((region) => b.needs[region].includes(id)).map((region) => `region:${region}`);
     const reasons = set.mapReasons?.[id];
-    if (!reasons) {
+    if (reasons?.includes("parade")) continue;
+    if (!reasons || reasons.includes("legacy")) {
       if (users.length && users.every((region) => gone.has(region))) gone.add(id);
       continue;
     }
-    if (reasons.includes("parade")) continue;
     const affected = [...users, ...reasons].some((region) => gone.has(region));
     const stillNeeded = users.some((region) => set.packs.includes(region) && !gone.has(region));
     if (affected && !stillNeeded) gone.add(id);

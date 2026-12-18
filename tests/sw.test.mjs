@@ -646,3 +646,24 @@ test("a pre-update saved set without reasons keeps the original all-divisions re
   await sw.message({ type: "remove-pack", packs: ["region:r1", "region:r2"] });
   assert.deepEqual(savedSet(world).packs, []);
 });
+
+test("a division-only save preserves unknown ownership of a legacy shared map", async () => {
+  const a = version((s) => { s.events.push(parade("p3", "r2", "g1")); });
+  const world = makeWorld();
+  const packs = ["map:g1", "mapcode"];
+  world.put("mambo-saved", "saved.json", JSON.stringify({ packs, savedAt: {} }));
+  const sw = await installed(world, a);
+  const before = savedSet(world);
+  await sw.message({ type: "save-pack", packs: ["region:r1"], reason: "region:r1" });
+  const credited = savedSet(world);
+  await sw.message({ type: "remove-pack", packs: ["region:r1"] });
+  assert.deepEqual(savedSet(world).packs, packs);
+  assert.deepEqual(savedSet(world).savedAt, before.savedAt);
+  assert.deepEqual(credited.mapReasons["map:g1"], ["legacy", "region:r1"]);
+  assert.deepEqual(savedSet(world).mapReasons["map:g1"], ["legacy"]);
+  for (const path of pathsOf(a, packs)) assert.equal(world.text(cacheOf(a), path), bodyOf(a, path), path);
+
+  await sw.message({ type: "remove-pack", packs: ["region:r1", "region:r2"] });
+  assert.deepEqual(savedSet(world), { packs: [], savedAt: {} });
+  for (const path of pathsOf(a, packs)) assert.equal(world.text(cacheOf(a), path), undefined, path);
+});
