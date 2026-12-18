@@ -288,6 +288,7 @@ await scenario("The update", async (say, state) => {
   const expected = mapExpectation(pick.map, needs);
   say("B still lists the saved map", expected.ok, expected.detail);
   const map = expected.map;
+  if (!map) results.mapSkipped = true;
   const ids = ["core", ...needs];
   const problems = await cacheProblems(state.tab, pick.prefix + b.build.version, filesOf(b.build, ids));
   say("B's copy is whole", !problems.length, problems.length ? problems.slice(0, 5).join("; ") : `${ids.join(", ")}: every file with B's hash`);

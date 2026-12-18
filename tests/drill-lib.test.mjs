@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
 import { askScript, drillArgs, drillPick, drillReport, installCheck, mapExpectation, publishDrill, readyLine, reportNameFor, scenariosFor, serverRoutes, standInPacks, tweakData, updateVerdict } from "../scripts/ci/drill-lib.mjs";
@@ -318,7 +319,8 @@ test("publishDrill: a plain run then a --before run leave both sections, in orde
     const heads = [...text.matchAll(/^## .*$/gm)].map((m) => m[0]);
     assert.deepEqual(heads, ["## Offline drill", "## Offline drill, from main's version to this one"]);
     const second = text.indexOf("## Offline drill, from main");
-    assert.ok(text.indexOf("Plain row") < second, "the plain row is in the first section");
+    assert.ok(second > 0, "the --before heading is in the file");
+    assert.ok(text.indexOf("Plain row") >= 0 && text.indexOf("Plain row") < second, "the plain row is in the first section");
     assert.ok(text.indexOf("Before row") > second, "the before row is in the second");
     assert.match(readFileSync(summary, "utf8"), /Plain row[\s\S]*Before row/);
   } finally {
@@ -327,4 +329,51 @@ test("publishDrill: a plain run then a --before run leave both sections, in orde
     else process.env.GITHUB_STEP_SUMMARY = was;
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// The driver needs real Chrome, so these read its source: they hold the wiring the pure helpers
+// above are tested for. Each fails if the driver stops using the helper it names.
+const driver = () => readFileSync(new URL("../scripts/ci/offline-drill.mjs", import.meta.url), "utf8");
+
+test("offline-drill reports through publishDrill only, passing its own --before", () => {
+  const src = driver();
+  assert.match(src, /^publishDrill\(\{ before: args\.before, flags: distBuild\.flags, results \}\);$/m);
+  assert.doesNotMatch(src, /(^|[^.\w])publish\(/m, "no direct publish call that could overwrite the plain run's section");
+  assert.doesNotMatch(src, /from "\.\/publish\.mjs"/);
+});
+
+test("offline-drill selects scenarios with scenariosFor and stops the update on updateVerdict's skip", () => {
+  const src = driver();
+  for (const name of ["A failed install", "Repeatable packs"]) {
+    assert.match(src, new RegExp(`^if \\(scenariosFor\\(args\\.before\\)\\.includes\\("${name}"\\)\\) await scenario\\("${name}"`, "m"), `${name} is gated by scenariosFor`);
+  }
+  assert.match(src, /^await scenario\("The update"/m, "the update always runs");
+  assert.match(src, /const verdict = updateVerdict\(args\.before, a\.build\.version, distBuild\.version\);\s*if \((args\.before && )?!verdict\.run\) \{\s*results\.outcome = "skipped";\s*results\.notes\.push\(verdict\.skip\);\s*return;/,
+    "an equal-version --before run is an explicit skip and drills nothing");
+  assert.match(src, /say\("Build B", updateVerdict\(args\.before, a\.build\.version, b\.build\.version\)\.ok,/, "the plain run's same-version B stays a failure");
+});
+
+test("scenario selection: plain, --before with a new version, --before with the same version", () => {
+  const plan = (before, a, b) => ({ scenarios: scenariosFor(before), ...updateVerdict(before, a, b) });
+  const plain = plan(null, "a1", "b2");
+  assert.deepEqual(plain.scenarios, ["The update", "A failed install", "Repeatable packs"]);
+  assert.equal(plain.run && plain.ok, true);
+  const moved = plan("base/dist", "a1", "b2");
+  assert.deepEqual(moved.scenarios, ["The update"]);
+  assert.equal(moved.run && moved.ok, true, "a new version goes on to the offline checks");
+  const same = plan("base/dist", "a1", "a1");
+  assert.equal(same.run, false);
+  assert.match(same.skip, /skipped/);
+  const plainSame = plan(null, "a1", "a1");
+  assert.equal(plainSame.run, true);
+  assert.equal(plainSame.ok, false, "a plain run whose B equals A is still a failure");
+});
+
+test("drillReport: a completed update with no saved map does not claim the map came back", () => {
+  const md = drillReport({ title: "T", outcome: "update", mapSkipped: true, maps: "real", steps: [step("The update", "Saved on A", true)], install: [], notes: [] });
+  assert.match(md, /Every step passed/);
+  assert.doesNotMatch(md, /its map/);
+  assert.match(md, /no map/);
+  const withMap = drillReport({ title: "T", outcome: "update", maps: "real", steps: [step("The update", "Saved on A", true)], install: [], notes: [] });
+  assert.match(withMap, /its map/);
 });

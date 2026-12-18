@@ -28,7 +28,8 @@ const line1 = (core) => ({ core, raw: sum(core, "raw"), gz: sum(core, "gz"), ok:
 
 // What the phone also holds, outside every line: the manifest and the worker, gzipped.
 const HELD = ["build.json", "sw.js"];
-const heldFiles = (sizeOf) => HELD.filter((p) => sizeOf(p)).map((p) => sized(sizeOf, p));
+// One read of each held file (sizeOf reads and gzips).
+const heldFiles = (sizeOf) => HELD.flatMap((p) => { const size = sizeOf(p); return size ? [{ path: p, raw: size.raw, gz: size.gz, transfer: transferBytes(p, size) }] : []; });
 
 // What a measure of `{ build, sw, sizeOf, all }` gives: { mode, core, raw, gz, ok, region, extra, held, every, parade }.
 // parade: { none: true, reason, ok: true } or { none: false, files, bytes, map, ok }.

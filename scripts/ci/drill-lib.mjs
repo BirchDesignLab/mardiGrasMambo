@@ -193,13 +193,14 @@ export async function installCheck(send) {
 // install: [installability error ids] or null when not reached or not run, installError: why the
 // install check could not run, or null, notes: [lines] }.
 // `outcome`: "plain" (the default), "update" (a --before run that went through) or "skipped" (a --before
-// run with nothing to update). Failed steps come first whatever the outcome.
-export function drillReport({ title = "Offline drill", outcome = "plain", maps, steps, install = null, installError = null, notes = [] }) {
+// run with nothing to update). Failed steps come first whatever the outcome. `mapSkipped`: the update had
+// no saved map to check, so its headline does not claim one came back.
+export function drillReport({ title = "Offline drill", outcome = "plain", mapSkipped = false, maps, steps, install = null, installError = null, notes = [] }) {
   const failed = steps.filter((s) => !s.ok);
   const headline = failed.length
     ? `**${failed.length} of ${steps.length} steps failed.**`
     : outcome === "skipped" ? "**Skipped.** No step ran: main's build and this one are the same version, so there is nothing to update."
-    : outcome === "update" ? "Every step passed: a parade saved on main's version, this version installed whole beside it, the signal lost, the browser killed and reopened, and the list, the parade, its map and a day were there and current."
+    : outcome === "update" ? `Every step passed: a parade saved on main's version, this version installed whole beside it, the signal lost, the browser killed and reopened, and the list, the parade${mapSkipped ? "" : ", its map"} and a day were there and current${mapSkipped ? " (main's build saved no map for it, so no map was checked)" : ""}.`
     : "Every step passed: a parade saved, a data change installed whole, the signal lost, the browser killed and reopened, and everything saved was there and current; a failed install left the old copy working.";
   return [
     `## ${title}`,
