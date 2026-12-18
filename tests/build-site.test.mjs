@@ -498,6 +498,9 @@ test("a core lib importing a map lib stops the build", () => {
     `export const x = () => import("./walk-rings.mjs");\n`,
     `export const x = () => import(/* optional */ "./walk-rings.mjs");\n`,
     `export const x = () => import( /* a */ /* b */ './walk-rings.mjs');\n`,
+    // A comment match stops at its own */: it must not run on to a later import's comment and swallow
+    // the forbidden import between them.
+    `import /* note */ { walkRings } from "./walk-rings.mjs";\nexport const x = walkRings;\nexport const y = () => import(/* later */ "./tools.mjs");\n`,
   ];
   for (const mapPacks of [{}, { "a-group": Buffer.from([1]) }]) {
     for (const body of bodies) {
@@ -702,4 +705,16 @@ test("the version hashes the pack assignment, so moving a file between packs sen
   const row = moved.mapcode.files.splice(moved.mapcode.files.findIndex((f) => f[0] === "lib/walk-rings.mjs"), 1)[0];
   moved.core.files.push(row);
   assert.notEqual(version, digest(moved));
+});
+
+test("two builds: the same input gives the same version and packs; a changed phone file moves it", () => {
+  const make = () => input({ mapPacks: { "a-group": Buffer.from([1]) } });
+  const first = planBuild(make());
+  const second = planBuild(make());
+  assert.equal(first.version, second.version);
+  assert.deepEqual(JSON.parse(first.files.get("build.json")).packs, JSON.parse(second.files.get("build.json")).packs);
+  // A phone file changed in a second build moves the version.
+  const changed = make();
+  changed.libFiles["walk-rings.mjs"] = changed.libFiles["walk-rings.mjs"] + "\nexport const extra = 1;\n";
+  assert.notEqual(planBuild(changed).version, first.version);
 });
