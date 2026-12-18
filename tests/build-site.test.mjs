@@ -50,7 +50,7 @@ const PREFIX = /*PREFIX*/;
 test("output paths", () => {
   const { files, version } = planBuild(input());
   const want = ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg", ...BROWSER_LIBS.filter((n) => !MAP_LIBS.includes(n)).map((n) => `lib/${n}`),
-    "data/regions.json", "data/r/r1/events.json", "data/r/r1/routes.json", "data/r/r1/watch.json", "mississippi/one/index.html", "p/p1/index.html", "card/p1.svg", "data/edition.json", "facts.json", "build.json", "robots.txt"].sort();
+    "data/regions.json", "data/index.json", "data/r/r1/events.json", "data/r/r1/routes.json", "data/r/r1/watch.json", "mississippi/one/index.html", "p/p1/index.html", "card/p1.svg", "data/edition.json", "facts.json", "build.json", "robots.txt"].sort();
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
@@ -204,7 +204,7 @@ test("flag events: a series of another kind reaches the phone only with the flag
   const off = planBuild(i(false)).files;
   assert.deepEqual(JSON.parse(off.get("data/r/r1/events.json")).events.map((e) => e.id), ["p1"]);
   assert.deepEqual(JSON.parse(off.get("data/r/r1/events.json")).notices, []);
-  assert.deepEqual(Object.keys(JSON.parse(off.get("data/regions.json")).index), ["p1"]);
+  assert.deepEqual(Object.keys(JSON.parse(off.get("data/index.json")).index), ["p1"]);
   const on = planBuild(i(true)).files;
   assert.deepEqual(JSON.parse(on.get("data/r/r1/events.json")).events.map((e) => e.id), ["p1", "t1"]);
   assert.deepEqual(JSON.parse(on.get("data/r/r1/events.json")).notices.map((n) => n.id), ["n-talk"]);
@@ -353,12 +353,29 @@ test("routes.json is keyed by group, per region, with only the groups its parade
   assert.deepEqual(Object.keys(JSON.parse(files.get("data/r/r1/routes.json"))), ["a-group"]);
 });
 
-test("regions: the list, each parade's region, a short address, and no files for an empty region", () => {
+test("data/index.json maps every series to its region outside all packs, and each region gets only its own former ids", () => {
+  const i = input();
+  i.model.events.push({ ...i.model.events[0], id: "p2", region: "r2", counties: ["Y"], was: ["old-two"] });
+  i.model.ids = [{ kind: "series", id: "old-one", resolves: "p1" }];
+  const { files } = planBuild(i);
+  const path = "data/index.json";
+  assert.ok(files.has(path));
+  assert.deepEqual(JSON.parse(files.get(path)), {
+    index: { p1: "r1", p2: "r2" },
+    former: { "old-one": "p1", "old-two": "p2" },
+  });
+  for (const pack of Object.values(packsOfBuild(files))) assert.ok(!pack.files.some(([p]) => p === path));
+  assert.deepEqual(JSON.parse(files.get("data/r/r1/events.json")).former, { "old-one": "p1" });
+  assert.deepEqual(JSON.parse(files.get("data/r/r2/events.json")).former, { "old-two": "p2" });
+});
+
+test("regions: the list without parade lookups, a short address, and no files for an empty region", () => {
   const { files } = planBuild(input());
   const idx = JSON.parse(files.get("data/regions.json"));
   assert.equal(idx.season, "2027");
   assert.ok(!("year" in idx));
-  assert.deepEqual(idx.index, { p1: "r1" });
+  assert.ok(!("index" in idx));
+  assert.ok(!("former" in idx));
   assert.deepEqual(idx.regions.map((r) => [r.id, r.slug, r.count, r.first]), [["r1", "one", 1, "2027-02-06"], ["r2", "two", 0, null]]);
   assert.ok(![...files.keys()].some((p) => p.startsWith("data/r/r2/") || p.startsWith("mississippi/two/")));
   assert.match(files.get("mississippi/one/index.html"), /<title>Every parade in Region \| Parade Day<\/title>/);
@@ -444,7 +461,7 @@ test("the core pack leaves out the worker, build record, route cards, region fil
   const core = packsOfBuild(files).core.files.map((f) => f[0]);
   assert.ok(!core.includes("sw.js") && !core.includes("build.json"));
   assert.ok(core.includes("index.html"));
-  for (const p of files.keys()) if (!["sw.js", "build.json", "mississippi/one/index.html", "p/p1/index.html", "robots.txt", "sitemap.xml"].includes(p) && !p.startsWith("card/") && !p.startsWith("data/r/") && !FEATURE_OUT.includes(p)) assert.ok(core.includes(p), p);
+  for (const p of files.keys()) if (!["sw.js", "build.json", "data/index.json", "mississippi/one/index.html", "p/p1/index.html", "robots.txt", "sitemap.xml"].includes(p) && !p.startsWith("card/") && !p.startsWith("data/r/") && !FEATURE_OUT.includes(p)) assert.ok(core.includes(p), p);
 });
 
 test("version changes when sw.js, the manifest or the icon changes", () => {

@@ -15,7 +15,7 @@ Live at **[mardigrasmambo.app](https://mardigrasmambo.app/)**. <!-- facts:promis
   <img src=".github/readme/parade-dark.png" width="24%" alt="A parade page in dark mode, showing the date, the published time and its Confirmed label">
 </p>
 
-| <!-- facts:parades -->more than 350<!-- /facts --> | <!-- facts:places -->more than 130<!-- /facts --> | <!-- facts:regions -->13 regions<!-- /facts --> | <!-- facts:routes -->more than 90<!-- /facts --> | <!-- facts:core -->about 140 KB<!-- /facts --> | 0 |
+| <!-- facts:parades -->more than 350<!-- /facts --> | <!-- facts:places -->more than 130<!-- /facts --> | <!-- facts:regions -->13 regions<!-- /facts --> | <!-- facts:routes -->more than 90<!-- /facts --> | <!-- facts:core -->about 135 KB<!-- /facts --> | 0 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | parades | towns | <!-- facts:states -->in 3 states<!-- /facts --> | routes drawn from words | to work with no signal | runtime dependencies |
 
@@ -33,7 +33,7 @@ Four problems stood in the way.
 
 The first visit installs a service worker, and what a phone keeps is split into packs, each file listed with its SHA-256 hash and size:
 
-- **The core**: the page, styles, code and fonts, <!-- facts:core -->about 140 KB<!-- /facts --> gzipped against a <!-- facts:budget -->160 KB<!-- /facts --> budget. CI fails any change that breaks it.
+- **The core**: the page, styles, code and fonts, <!-- facts:core -->about 135 KB<!-- /facts --> gzipped against a <!-- facts:budget -->160 KB<!-- /facts --> budget. CI fails any change that breaks it.
 - **A region**: its parades, routes and notices, saved when you pick it.
 - **One route's map**: a small vector tile file cut for that route alone, saved when you open a parade on it.
 

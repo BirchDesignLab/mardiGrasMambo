@@ -101,6 +101,8 @@ test("drillPick: a build that lists maps per division gets each series' maps fro
   const build = { packs: { "map:bil-main": { files: [] }, mapcode: { files: [] } }, needs: { "ms-coast": ["map:bil-main", "mapcode"] } };
   const events = { "la-nola": [{ id: "nola-words", region: "la-nola" }], "ms-coast": [{ id: "coast-plain", region: "ms-coast" }, { id: "coast-bil", region: "ms-coast", route: { group: "bil-main" } }], "al-mobile": [{ id: "mob-one", region: "al-mobile" }] };
   assert.deepEqual(drillPick(build, regions, (r) => events[r]), { region: "ms-coast", slug: "coast", path: "coast", series: "coast-bil", packs: ["region:ms-coast", "map:bil-main", "mapcode"], map: "map:bil-main" });
+  const list = { regions: regions.regions };
+  assert.deepEqual(drillPick(build, list, (r) => events[r], () => ({ index: regions.index })), drillPick(build, regions, (r) => events[r]));
   assert.deepEqual(needsOfSeries(build, "coast-plain", events["ms-coast"]), ["region:ms-coast"]);
   assert.equal(needsOfSeries(build, "unknown", events["ms-coast"]), null);
   assert.equal(needsOfSeries({}, "coast-bil", events["ms-coast"]), null, "no needs at all");

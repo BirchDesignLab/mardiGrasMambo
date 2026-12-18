@@ -81,19 +81,22 @@ test("a former id without an origin redirects without a fragment canonical", () 
   assert.ok(html.includes('href="/p/p1/"'));
 });
 
-test("the region list points former ids to visible series and keeps the region index intact", () => {
-  const { index, former } = JSON.parse(build().get("data/regions.json"));
+test("the parade index points former ids to visible series and lists their regions", () => {
+  const { index, former } = JSON.parse(build().get("data/index.json"));
   assert.deepEqual(index, { p1: "r" });
   assert.deepEqual(former, { first: "p1", old: "p1" });
 });
 
-test("resolve a former hash before choosing the region and keep the full suffix", () => {
-  const { former, index, regions } = JSON.parse(build().get("data/regions.json"));
+test("resolve a former hash before choosing the region and keep the full suffix", async () => {
+  const files = build();
+  const { regions } = JSON.parse(files.get("data/regions.json"));
   for (const [id, tail] of [["old", ""], ["old", "/at/30.40,-88.91"], ["first", "/seen/front/1.20/29999999"], ["old", "/card"], ["p1", ""]]) {
-    const { route, replaceWith } = resolveHash(paradeHash(id) + tail, former);
+    const { route, replaceWith, paradeRegion } = await resolveHash(paradeHash(id) + tail, {
+      saved: async () => [], read: async (path) => JSON.parse(files.get(path)), online: true,
+    });
     assert.equal(replaceWith, id === "p1" ? null : "#/p/p1" + tail);
     assert.deepEqual(route, parseHash("#/p/p1" + tail));
-    assert.deepEqual(regionChoice({ route, index, regions, home: "home" }), { id: "r", via: "link" });
+    assert.deepEqual(regionChoice({ route, paradeRegion, regions, home: "home" }), { id: "r", via: "link" });
   }
 });
 

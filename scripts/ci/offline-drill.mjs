@@ -46,6 +46,7 @@ if (!existsSync(join(dist, "build.json"))) {
   process.exit(1);
 }
 const distBuild = readJson(dist, "build.json");
+const pickIn = (dir, build) => drillPick(build, readJson(dir, "data/regions.json"), eventsIn(dir), () => readJson(dir, "data/index.json"));
 const scratch = join(tmpdir(), `mambo-drill-${process.pid}`);
 const mapsOf = (build) => (!build.packs ? "none" : Object.keys(build.packs).some((id) => id.startsWith("map:")) ? "real" : "stand-in");
 const results = { maps: mapsOf(distBuild), steps: [], install: null, installError: null, notes: [] };
@@ -163,7 +164,7 @@ const activeVersion = (tab) => tab.eval(`fetch('build.json').then((r) => r.json(
 // The region picked with a tap, its parade opened, and every pack that parade needs saved. The page
 // saves on its own; whatever it has not saved after a while, the drill asks the worker for.
 async function saveOn(tab, a, say, scenario) {
-  const pick = drillPick(a.build, readJson(a.dir, "data/regions.json"), eventsIn(a.dir));
+  const pick = pickIn(a.dir, a.build);
   const edition = readJson(a.dir, "data/edition.json");
   await tab.send("Page.navigate", { url: `${BASE}#/regions` });
   const card = `a.region-pick[href="${regionHash(pick.path)}"]`;
@@ -386,7 +387,7 @@ if (scenariosFor(args.before).includes("Repeatable packs")) await scenario("Repe
     results.notes.push("Repeatable packs: skipped, the build has no real map packs.");
     return;
   }
-  const pick = drillPick(distBuild, readJson(dist, "data/regions.json"), eventsIn(dist));
+  const pick = pickIn(dist, distBuild);
   let planned;
   try {
     planned = await planHere({ series: pick.series, mapPacks: distPacks(dist, distBuild) });

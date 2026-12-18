@@ -47,7 +47,7 @@ const data = flat(readModel(root));
 // A build from before packs has no `packs` in build.json: the walk is then the old one.
 const build = JSON.parse(readFileSync(`${root}dist/build.json`, "utf8"));
 const packed = Boolean(build.packs);
-// The Coast's series: the region this check opens, and the only one the phone saves.
+// The Coast's series: the region this check opens first and returns to as home.
 const coastId = Object.values(data.regions).find((r) => r.slug === "coast").id;
 const parades = data.events.filter((e) => e.region === coastId);
 // The season's busiest day: the day page has the most to draw there.
@@ -346,6 +346,7 @@ try {
   // 3. No signal. Wait until the phone has saved the site, then pull the plug on the server.
   {
     const tab = keep;
+    let otherParade;
     const how = { path: packed ? "packs" : "old worker lists", notes: [], problems: [] };
     if (packed) {
       const region = `region:${coastId}`;
@@ -369,6 +370,9 @@ try {
         await tap(tab, `a.region-pick[href="${regionHash(other.path)}"]`, true);
         const switched = await tab.waitFor(`${LIST_READY} && ${barText} && !/Mississippi/.test(document.querySelector('[data-region-bar]').textContent)`, 15000);
         if (!switched) how.problems.push(`switching to ${other.name} from the header did not change the list and the bar`);
+        const link = await tab.eval(`document.querySelector('ol.parades li a')?.getAttribute('href')`);
+        otherParade = data.events.find((e) => e.region === other.id && paradeHash(e.id) === link);
+        if (!otherParade) how.problems.push(`no parade link found in ${other.name}`);
         await tap(tab, "[data-region-bar]", true);
         await tab.waitFor(`!!document.querySelector('a.region-pick[href="${regionHash("mississippi/coast")}"]')`, 8000);
         await tap(tab, `a.region-pick[href="${regionHash("mississippi/coast")}"]`, true);
@@ -512,6 +516,10 @@ try {
     await step("A day page", () => tab.eval(`location.hash = ${JSON.stringify(dayHash(busiestDay))}`), `document.querySelector('section.day h1')`, "offline-day");
     await step("Throw bingo", () => tab.eval(`location.hash = '#/bingo'`), `document.querySelector('.bingo-card')`, null);
     await step("First-timer card", () => tab.eval(`location.hash = '#/first-time'`), `document.querySelector('section.first-timer h1')`, "offline-first-time");
+    if (otherParade) {
+      await step("A parade link in another saved division", () => tab.eval(`location.hash = ${JSON.stringify(paradeHash(otherParade.id))}`),
+        `document.querySelector('article.parade h1')?.textContent === ${JSON.stringify(otherParade.name)}`, null);
+    }
     await step("About", () => tab.eval(`location.hash = '#/about'`), `document.querySelector('section.about h1')`, null);
     const errors = tab.errors.filter((e) => !/Failed to load resource|ERR_INTERNET_DISCONNECTED|ERR_CONNECTION_REFUSED/.test(e));
     results.offline = { saved: saved || 0, gone, steps, errors, how, problems: [...how.problems, !saved && "site was never saved for offline use", !gone && "the network was still reachable", ...steps.flatMap((s) => s.problems.map((p) => `${s.label}: ${p}`)), ...errors.map((e) => `console: ${e}`)].filter(Boolean) };

@@ -123,20 +123,22 @@ export function needsOfSeries(build, series, events = []) {
 // series that needs a map, and its first such series. With no map anywhere, the first series.
 // `packs` is null when the build lists no needs (a build from before packs).
 // `eventsOf(region)` gives the region's series (data/r/<region>/events.json), for a build that lists maps per division.
-export function drillPick(build, regionsIndex, eventsOf = () => []) {
-  const ids = Object.keys(regionsIndex.index);
-  const needsOf = (id) => needsOfSeries(build, id, eventsOf(regionsIndex.index[id]));
+// Older builds carry the index in the region list and have no separate file.
+export function drillPick(build, { regions, index }, eventsOf = () => [], readIndex) {
+  index ??= readIndex().index;
+  const ids = Object.keys(index);
+  const needsOf = (id) => needsOfSeries(build, id, eventsOf(index[id]));
   const mapOf = (id) => needsOf(id)?.find((p) => p.startsWith("map:")) ?? null;
   const pick = (series) => {
-    const r = regionsIndex.regions.find((x) => x.id === regionsIndex.index[series]);
+    const r = regions.find((x) => x.id === index[series]);
     return { region: r.id, slug: r.slug, path: r.path ?? r.slug, series, packs: needsOf(series), map: mapOf(series) };
   };
-  for (const r of regionsIndex.regions) {
-    const series = ids.find((id) => regionsIndex.index[id] === r.id && mapOf(id));
+  for (const r of regions) {
+    const series = ids.find((id) => index[id] === r.id && mapOf(id));
     if (series) return pick(series);
   }
-  const first = regionsIndex.regions.map((r) => ids.find((id) => regionsIndex.index[id] === r.id)).find(Boolean);
-  if (!first) throw new Error("data/regions.json lists no series");
+  const first = regions.map((r) => ids.find((id) => index[id] === r.id)).find(Boolean);
+  if (!first) throw new Error("the parade index lists no series");
   return pick(first);
 }
 
