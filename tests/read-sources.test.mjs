@@ -21,3 +21,26 @@ test("a source not read still says who publishes it", async () => {
   const [r] = await readSources({ sources: [{ ...source, parse: null, why: "Posted as a picture." }], data, aliases: {}, today: "2026-12-20" });
   assert.deepEqual([r.state, r.publisher], ["not read", "made-up-news"]);
 });
+
+const timedOut = () => Object.assign(new Error("timed out"), { name: "TimeoutError" });
+
+test("a page that times out is read once more before the source counts as failed", async () => {
+  let calls = 0;
+  const fetcher = async () => {
+    calls += 1;
+    if (calls === 1) throw timedOut();
+    return "<html></html>";
+  };
+  const [r] = await readSources({ sources: [source], data, aliases: {}, today: "2026-12-20", fetcher, pause: async () => {} });
+  assert.equal(calls, 2);
+  assert.equal(r.state, "read");
+});
+
+test("a page that times out twice fails, and an HTTP refusal is not tried again", async () => {
+  let calls = 0;
+  const [slow] = await readSources({ sources: [source], data, aliases: {}, today: "2026-12-20", fetcher: async () => { calls += 1; throw timedOut(); }, pause: async () => {} });
+  assert.deepEqual([calls, slow.state, slow.why], [2, "failed", "timed out"]);
+  calls = 0;
+  const [refused] = await readSources({ sources: [source], data, aliases: {}, today: "2026-12-20", fetcher: async () => { calls += 1; throw new Error("HTTP 403"); }, pause: async () => {} });
+  assert.deepEqual([calls, refused.state], [1, "failed"]);
+});

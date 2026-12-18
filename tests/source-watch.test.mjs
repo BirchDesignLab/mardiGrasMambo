@@ -460,3 +460,20 @@ test("watchBody: brackets in an address do not break the link", () => {
   const notes = [{ key: "neptune@2027-02-06", source: "near", url: "https://example.org/a_(b)", changed: W_TODAY, words: "changed" }];
   assert.match(watchBody(notes, { data: watchData, today: W_TODAY }), /\]\(https:\/\/example\.org\/a_%28b%29\) changed/);
 });
+
+const sharedHit = (text, parade) => compareParade({ text, facts: extractFacts(text), parade, row: { date: "2027-02-09" }, year: 2027, shared: true });
+
+test("a parade's name still matches with filler words between its key words on the page", () => {
+  const r = sharedHit("Tee-Mamou - Iota Mardi Gras Festival, Mardi Gras Day (February 9, 2027)", { name: "Tee-Mamou Iota Mardi Gras festival", organiser: null });
+  assert.deepEqual([r.found, r.dateMatch], [true, true]);
+});
+
+test("a name that starts with its town also matches the page's name without the town", () => {
+  assert.ok(paradeKeys({ name: "Lake Charles Krewe of Barkus parade", organiser: null, place: "Lake Charles" }).includes("barkus"));
+  const r = sharedHit("Krewe of Barkus Parade, Tuesday February 9, 2027. Other parades follow.", { name: "Lake Charles Krewe of Barkus parade", organiser: null, place: "Lake Charles" });
+  assert.deepEqual([r.found, r.dateMatch], [true, true]);
+});
+
+test("a town-less key shorter than four letters is not used", () => {
+  assert.deepEqual(paradeKeys({ name: "Iota Run", organiser: null, place: "Iota" }), ["iota run"]);
+});
