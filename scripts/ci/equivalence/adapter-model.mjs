@@ -23,8 +23,10 @@ const firstPoint = (coords) => (typeof coords[0] === "number" ? coords : firstPo
 // Returns Map<path, JSON value or text>: every file and field the vocabulary names.
 export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
   const mod = (name) => import(pathToFileURL(join(repo, "lib", name)).href);
-  const [vm, viewModule, regionsLib, legendLib, along, links, ics, build, occ, files, flagsLib] = await Promise.all(
-    ["view-model.mjs", "views.mjs", "regions.mjs", "map-legend.mjs", "along.mjs", "links.mjs", "ics.mjs", "build-site.mjs", "occurrences.mjs", "data-files.mjs", "flags.mjs"].map(mod));
+  const [vm, viewModule, regionsLib, along, links, ics, build, occ, files, flagsLib] = await Promise.all(
+    ["view-model.mjs", "views.mjs", "regions.mjs", "along.mjs", "links.mjs", "ics.mjs", "build-site.mjs", "occurrences.mjs", "data-files.mjs", "flags.mjs"].map(mod));
+  // The legend words are in lib/map-legend.mjs in a tree that has split them out of lib/map-data.mjs, and in map-data.mjs before.
+  const legendLib = await mod(existsSync(join(repo, "lib", "map-legend.mjs")) ? "map-legend.mjs" : "map-data.mjs");
   const read = (...p) => readFileSync(join(repo, ...p), "utf8");
   const has = (...p) => existsSync(join(repo, ...p));
   // The live screens are in their own module in newer trees; an older tree has them in views.mjs.
