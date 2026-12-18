@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { featurePacks, installHint, needsReload, packsToSave, bytesToFetch, listDate, mapPackOf, savedList, seriesNeeds } from "../lib/offline.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { needsFor } from "../lib/packs.mjs";
+import { seasonRoutes } from "../lib/occurrences.mjs";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
 const IPAD = "Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
@@ -210,8 +211,8 @@ test("seriesNeeds: a route group named by both the series and a season needs one
 
 test("seriesNeeds: for every series in the real model it gives what each series needed when build.json listed it per series", () => {
   const { events } = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
-  // Read the route declarations directly, including repeats.
-  const groupsOf = (s) => [s, ...Object.values(s.seasons ?? {})].map((entry) => entry?.route?.group).filter(Boolean);
+  // Read the route declarations through seasonRoutes, not routeGroups, so the test stands apart from seriesNeeds.
+  const groupsOf = (s) => [s.route?.group, ...seasonRoutes(s).map(([, route]) => route.group)].filter(Boolean);
   const groups = [...new Set(events.flatMap(groupsOf))].sort();
   const available = groups.filter((_, i) => i % 3 !== 0);
   const packs = Object.fromEntries([
