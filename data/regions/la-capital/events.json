@@ -289,9 +289,9 @@
       },
       "usualTime": "12:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route in words. The organizer links a parade map."
+        "status": "map-seen",
+        "group": "baton-rouge-spanish-town",
+        "note": "The parade map linked from the krewe's 2027 page; the numbered streets other than 3rd and 9th are counted from the map's spacing."
       },
       "follows": null,
       "retired": null,
@@ -833,9 +833,9 @@
       },
       "usualTime": "13:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "map-seen",
+        "group": "addis-first-street",
+        "note": "The Town of Addis's 2027 parade notice and map: north to south along First Street, about 1.5 miles."
       },
       "follows": null,
       "retired": null,

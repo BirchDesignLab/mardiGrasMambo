@@ -916,9 +916,9 @@
       },
       "usualTime": "19:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Begins on 2nd Street under the La. 182 bridge, continues down Sixth Street and ends at the Morgan City Auditorium on Myrtle Street."
+        "status": "text",
+        "group": "morgan-city-adonis",
+        "note": "Cajun Coast's 2027 list. The end is placed at Myrtle Street, the nearest cross street to the Morgan City Auditorium."
       },
       "follows": null,
       "retired": null,
@@ -1063,9 +1063,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "morgan-city-galatea",
+        "note": "Cajun Coast's 2027 list. The end is placed at Myrtle Street, the nearest cross street to the Morgan City Auditorium."
       },
       "follows": null,
       "retired": null,
@@ -1112,9 +1112,9 @@
       },
       "usualTime": "14:30",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "morgan-city-galatea",
+        "note": "Cajun Coast's 2027 list says Nike follows the Galatea parade, so the route is Galatea's. The end is placed at Myrtle Street, the nearest cross street to the Morgan City Auditorium."
       },
       "follows": null,
       "retired": null,
@@ -1161,9 +1161,9 @@
       },
       "usualTime": "14:45",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "morgan-city-galatea",
+        "note": "Cajun Coast's 2027 list says Hannibal follows the Nike parade, which follows Galatea, so the route is Galatea's. The end is placed at Myrtle Street, the nearest cross street to the Morgan City Auditorium."
       },
       "follows": null,
       "retired": null,
@@ -1259,9 +1259,9 @@
       },
       "usualTime": "19:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "morgan-city-galatea",
+        "note": "Cajun Coast's 2027 list gives Hera the same streets as Galatea. The end is placed at Myrtle Street, the nearest cross street to the Morgan City Auditorium."
       },
       "follows": null,
       "retired": null,
@@ -1406,9 +1406,9 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "From Sixth and Sycamore Streets to the Morgan City Auditorium."
+        "status": "text",
+        "group": "morgan-city-hephaestus",
+        "note": "Cajun Coast's 2027 list. The end is placed at Myrtle Street, the nearest cross street to the Morgan City Auditorium."
       },
       "follows": null,
       "retired": null,

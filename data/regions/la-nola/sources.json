@@ -408,6 +408,66 @@
       "kind": "organiser",
       "url": "https://www.kreweofpygmalion.org/",
       "publisher": "krewe-of-pygmalion"
+    },
+    "mgno-krewe-of-eve-route-2027": {
+      "name": "MardiGrasNewOrleans.com: Krewe of Eve parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-eve",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "mgno-krewe-of-bush-route-2027": {
+      "name": "MardiGrasNewOrleans.com: Krewe of Bush parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-bush",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "mgno-krewe-of-folsom-route-2027": {
+      "name": "MardiGrasNewOrleans.com: Krewe of Folsom parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-folsom",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "mgno-krewe-of-pearl-river-lions-club-route-2027": {
+      "name": "MardiGrasNewOrleans.com: Pearl River Lions parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-pearl-river-lions-club",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "mgno-krewe-of-nomtoc-route-2027": {
+      "name": "MardiGrasNewOrleans.com: Krewe of NOMTOC parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-nomtoc",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "mgno-krewe-boheme-route-2027": {
+      "name": "MardiGrasNewOrleans.com: Krewe Boheme parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-boheme",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "mgno-krewe-du-vieux-route-2027": {
+      "name": "MardiGrasNewOrleans.com: Krewe du Vieux parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-du-vieux",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "mgno-krewe-of-cork-route-2027": {
+      "name": "MardiGrasNewOrleans.com: Krewe of Cork parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewe-of-cork",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "mgno-krewedelusion-route-2027": {
+      "name": "MardiGrasNewOrleans.com: krewedelusion parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/krewedelusion",
+      "publisher": "mardigrasneworleans-com"
+    },
+    "mgno-tit-rex-route-2027": {
+      "name": "MardiGrasNewOrleans.com: 'tit Rex parade route",
+      "kind": "tourism",
+      "url": "https://www.mardigrasneworleans.com/parades/tit-rex",
+      "publisher": "mardigrasneworleans-com"
     }
   }
 }
