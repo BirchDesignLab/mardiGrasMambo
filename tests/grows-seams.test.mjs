@@ -118,7 +118,7 @@ test("every flags-off path keeps its original pack", () => {
 const KNOWN = [
   ...["routeBox", "inBounds", "routeMarks", "routeLayers", "waitLayers", "boxedInLayers", "closureMarks", "closureLayers", "lotMarks", "lotLayers",
     "sitDownMarks", "sitDownLayers", "ringLayers", "mapStyle", "positionNote"].map((n) => "lib/map-data.mjs:" + n),
-  "lib/walk-rings.mjs:walkRings", "lib/walk-rings.mjs:RING_MINUTES", "lib/along.mjs:sliceAlong", "lib/boxed-in.mjs:whereNote",
+  "lib/along.mjs:sliceAlong", "lib/boxed-in.mjs:whereNote",
 ];
 
 test("a core file imports only core files, and code only the map or admin uses is the known list", () => {

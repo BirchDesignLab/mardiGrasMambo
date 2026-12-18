@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { BROWSER_LIBS, planBuild, resolveCommit } from "../lib/build-site.mjs";
 import { readBuildInputs } from "../lib/build-inputs.mjs";
-import { FEATURE_PACKS, UNCACHED, mapPackName, packOf } from "../lib/packs.mjs";
+import { FEATURE_PACKS, MAP_LIBS, UNCACHED, mapPackName, packOf } from "../lib/packs.mjs";
 import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { withRuns } from "../lib/occurrences.mjs";
@@ -48,7 +48,7 @@ const PREFIX = /*PREFIX*/;
 
 test("output paths", () => {
   const { files, version } = planBuild(input());
-  const want = ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg", ...BROWSER_LIBS.map((n) => `lib/${n}`),
+  const want = ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg", ...BROWSER_LIBS.filter((n) => !MAP_LIBS.includes(n)).map((n) => `lib/${n}`),
     "data/regions.json", "data/r/r1/events.json", "data/r/r1/routes.json", "data/r/r1/watch.json", "mississippi/one/index.html", "p/p1/index.html", "card/p1.svg", "data/edition.json", "facts.json", "build.json", "robots.txt"].sort();
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
@@ -130,7 +130,7 @@ test("mapPacks: each group at its hashed name in its pack, the map library with 
   assert.deepEqual(files.get(name), bytes);
   const b = JSON.parse(files.get("build.json"));
   assert.deepEqual(b.packs["map:a-group"].files.map((f) => f[0]), [name]);
-  assert.deepEqual(b.packs.mapcode.files.map((f) => f[0]), ["map/layers-light.json", "map/no-fflate.mjs", "vendor/maplibre/maplibre-gl.mjs"]);
+  assert.deepEqual(b.packs.mapcode.files.map((f) => f[0]), ["lib/walk-rings.mjs", "map/layers-light.json", "map/no-fflate.mjs", "vendor/maplibre/maplibre-gl.mjs"]);
   assert.deepEqual(b.needs, { p1: ["region:r1", "map:a-group", "mapcode"] });
   const idx = JSON.parse(files.get("data/regions.json"));
   assert.deepEqual(idx.regions.map((r) => [r.id, r.map]), [["r1", true], ["r2", false]]);
@@ -471,12 +471,33 @@ test("map.mjs is copied when there is a map pack, and left out (so no orphan map
   const i = input({ mapPacks: { "a-group": Buffer.from([1]) } });
   i.siteFiles["map.mjs"] = "export const m = 1;\n";
   assert.equal(planBuild(i).files.get("map.mjs"), "export const m = 1;\n");
-  assert.deepEqual(JSON.parse(planBuild(i).files.get("build.json")).packs.mapcode.files.map((f) => f[0]), ["map.mjs"]);
+  assert.deepEqual(JSON.parse(planBuild(i).files.get("build.json")).packs.mapcode.files.map((f) => f[0]), ["lib/walk-rings.mjs", "map.mjs"]);
   const none = input();
   none.siteFiles["map.mjs"] = "export const m = 1;\n";
   const { files } = planBuild(none);
   assert.ok(!files.has("map.mjs"));
   assert.ok(!("mapcode" in packsOfBuild(files)));
+});
+
+test("a map lib goes with the map code: built with a map pack, left out without one", () => {
+  const withMap = planBuild(input({ mapPacks: { "a-group": Buffer.from([1]) } }));
+  assert.ok(withMap.files.has("lib/walk-rings.mjs"));
+  assert.ok(JSON.parse(withMap.files.get("build.json")).packs.mapcode.files.some((f) => f[0] === "lib/walk-rings.mjs"));
+  assert.ok(!JSON.parse(withMap.files.get("build.json")).packs.core.files.some((f) => f[0] === "lib/walk-rings.mjs"));
+  const { files } = planBuild(input());
+  assert.ok(!files.has("lib/walk-rings.mjs"));
+  assert.ok(!("mapcode" in packsOfBuild(files)));
+});
+
+test("a core lib importing a map lib stops the build", () => {
+  for (const mapPacks of [{}, { "a-group": Buffer.from([1]) }]) {
+    const i = input({ mapPacks });
+    i.libFiles["views.mjs"] = `import { walkRings } from "./walk-rings.mjs";\nexport const x = walkRings;\n`;
+    assert.throws(() => planBuild(i), /views\.mjs imports \.\/walk-rings\.mjs/);
+  }
+  const ok = input({ mapPacks: { "a-group": Buffer.from([1]) } });
+  ok.libFiles["walk-rings.mjs"] = `import { esc } from "./views.mjs";\nexport const w = esc;\n`;
+  assert.doesNotThrow(() => planBuild(ok));
 });
 
 test("offline.mjs is read from site/ and goes to dist with its comments stripped", () => {

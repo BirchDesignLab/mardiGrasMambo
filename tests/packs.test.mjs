@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { FEATURE_PACKS, UNCACHED, mapPackName, needsFor, packOf, planPacks } from "../lib/packs.mjs";
+import { FEATURE_PACKS, MAP_LIBS, UNCACHED, mapPackName, needsFor, packOf, planPacks } from "../lib/packs.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
@@ -17,6 +17,7 @@ test("packOf: each row of the table", () => {
     ["map/layers-light.json", "mapcode"],
     ["map/layers-dark.json", "mapcode"],
     ["map/no-fflate.mjs", "mapcode"],
+    ["lib/walk-rings.mjs", "mapcode"],
     ["admin/app.mjs", "admin"],
     ["admin/lib/admin.mjs", "admin"],
     ["card/p1.svg", UNCACHED],
@@ -43,6 +44,13 @@ test("packOf: each row of the table", () => {
     ["something-new.txt", "core"],
   ];
   for (const [path, pack] of rows) assert.equal(packOf(path), pack, path);
+});
+
+test("packOf: each map lib is in the map code pack, and a core lib with a similar name is not", () => {
+  assert.deepEqual(MAP_LIBS, ["walk-rings.mjs"]);
+  for (const name of MAP_LIBS) assert.equal(packOf(`lib/${name}`), "mapcode", name);
+  assert.equal(packOf("walk-rings.mjs"), "core");
+  assert.equal(packOf("lib/map-data.mjs"), "core");
 });
 
 test("packOf: a feature's modules are its own pack with its flag off, core with it on or no flags given", () => {
