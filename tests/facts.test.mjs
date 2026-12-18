@@ -94,14 +94,14 @@ test("readme: parades, towns and traced route groups to the ten below", () => {
 });
 
 // A temp root with a README and the how-it-works page, and a tiny fake build.
-function tempRoot(readmeText) {
+function tempRoot(readmeText, { minified = true } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "mambo-facts-"));
   mkdirSync(join(dir, "docs"));
   mkdirSync(join(dir, "dist"));
   writeFileSync(join(dir, "README.md"), readmeText);
   writeFileSync(join(dir, "docs", "how-it-works.md"), "Budget <!-- facts:budget -->200 KB<!-- /facts -->.\n");
   writeFileSync(join(dir, "dist", "core.js"), randomBytes(6000));
-  writeFileSync(join(dir, "dist", "build.json"), JSON.stringify({ packs: { core: { files: [["core.js", "h", 2000]] } } }));
+  writeFileSync(join(dir, "dist", "build.json"), JSON.stringify({ minified, packs: { core: { files: [["core.js", "h", 2000]] } } }));
   return dir;
 }
 const facts_ = (dir, ...args) => spawnSync(process.execPath, [SCRIPT, "--root", dir, "--dist", join(dir, "dist"), ...args], { encoding: "utf8" });
@@ -119,6 +119,22 @@ test("scripts/facts.mjs: --check names a stale span and exits 1; --write fixes i
     assert.match(readFileSync(join(dir, "README.md"), "utf8"), /<!-- facts:core -->about 5 KB<!-- \/facts -->/);
     const clean = facts_(dir, "--check");
     assert.equal(clean.status, 0, clean.stdout + clean.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("scripts/facts.mjs: an unminified build leaves the core span alone and says why", () => {
+  const dir = tempRoot("Small: <!-- facts:core -->about 999 KB<!-- /facts -->.\n", { minified: false });
+  try {
+    const written = facts_(dir, "--write");
+    assert.equal(written.status, 0, written.stdout + written.stderr);
+    assert.match(readFileSync(join(dir, "README.md"), "utf8"), /about 999 KB/);
+    const check = facts_(dir, "--check");
+    assert.equal(check.status, 0, check.stdout + check.stderr);
+    assert.doesNotMatch(check.stdout, /facts:core says/);
+    assert.match(check.stdout + check.stderr, /not minified/);
+    assert.match(check.stdout + check.stderr, /npm ci --prefix tools\/minify --ignore-scripts/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
