@@ -1,4 +1,35 @@
 {
   "version": 1,
-  "notices": []
+  "notices": [
+    {
+      "id": "la-acadiana-closure-2026-1",
+      "kind": "closure",
+      "region": "la-acadiana",
+      "season": "2026",
+      "places": ["Lafayette"],
+      "text": "Streets along and around the parade routes close one hour before each parade. On Mardi Gras Day they close an hour before the first parade and stay closed until the last parade ends and the area is clear.",
+      "sources": ["lafayette-2026"],
+      "checked": "2026-12-18"
+    },
+    {
+      "id": "la-acadiana-tow-2026-1",
+      "kind": "tow",
+      "region": "la-acadiana",
+      "season": "2026",
+      "places": ["Lafayette"],
+      "text": "No parking on streets or sidewalks along the parade routes. Downtown meters on the Krewe des Canailles route were bagged from 1:00 pm. The Vermilion garage closes during roll-through; Buchanan garage stays open.",
+      "sources": ["lafayette-2026"],
+      "checked": "2026-12-18"
+    },
+    {
+      "id": "la-acadiana-bus-2026-1",
+      "kind": "bus",
+      "region": "la-acadiana",
+      "season": "2026",
+      "places": ["Lafayette"],
+      "text": "Lafayette Transit runs night service, 4:30 to 9:30 pm, with detours on parade nights, and does not run on Mardi Gras Day.",
+      "sources": ["lafayette-2026"],
+      "checked": "2026-12-18"
+    }
+  ]
 }

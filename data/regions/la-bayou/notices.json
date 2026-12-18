@@ -1,4 +1,25 @@
 {
   "version": 1,
-  "notices": []
+  "notices": [
+    {
+      "id": "la-bayou-tow-2026-1",
+      "kind": "tow",
+      "region": "la-bayou",
+      "season": "2026",
+      "places": ["Thibodaux"],
+      "text": "Thibodaux Police: park only in designated areas. NO PARKING signs go up along the whole route. No vehicles on the Canal Blvd median, and Lafourche school board property is fenced off. Lock your car.",
+      "sources": ["thibodaux-police-route-2026"],
+      "checked": "2026-12-18"
+    },
+    {
+      "id": "la-bayou-closure-2026-1",
+      "kind": "closure",
+      "region": "la-bayou",
+      "season": "2026",
+      "events": ["krewe-of-vuu-duu"],
+      "text": "Assumption Parish Sheriff's Office: the parade affects LA 1 traffic for short periods. Drivers should use LA 308 instead: northbound divert at the LA 1010 bridge, southbound at the LA 402 (hospital) bridge.",
+      "sources": ["krewe-of-vuu-duu-2026"],
+      "checked": "2026-12-18"
+    }
+  ]
 }

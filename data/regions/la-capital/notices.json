@@ -1,4 +1,35 @@
 {
   "version": 1,
-  "notices": []
+  "notices": [
+    {
+      "id": "la-capital-closure-2026-1",
+      "kind": "closure",
+      "region": "la-capital",
+      "season": "2026",
+      "events": ["pointe-coupee-carnival-club", "new-roads-lions-club"],
+      "text": "Pointe Coupee Sheriff's Office: once the parade routes close, roads stay closed all day, until about 4:30 pm. You cannot leave and come back or enter town after the parade. Arrive early and plan to stay.",
+      "sources": ["wbrz-new-roads-closures-2026"],
+      "checked": "2026-12-18"
+    },
+    {
+      "id": "la-capital-closure-2027-1",
+      "kind": "closure",
+      "region": "la-capital",
+      "season": "2027",
+      "events": ["addis-firemans"],
+      "text": "Addis Police Department closes First Street, the parade route, to through traffic from 12:30 to 12:45 pm while floats line up along 6th Street. Per the town's 2027 entry packet.",
+      "sources": ["addis-firemans-2027"],
+      "checked": "2026-12-18"
+    },
+    {
+      "id": "la-capital-closure-2026-2",
+      "kind": "closure",
+      "region": "la-capital",
+      "season": "2026",
+      "events": ["krewe-of-oshun-baton-rouge"],
+      "text": "State DOTD: LA 408 (Harding Blvd) at Nottingham St to US 61 at 72nd closes 11 am to 2 pm on parade day for the Oshun parade. Detours posted via I-110, US 61 and US 190. 2026 closure notice.",
+      "sources": ["dotd-oshun-2026"],
+      "checked": "2026-12-18"
+    }
+  ]
 }
