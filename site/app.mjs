@@ -21,14 +21,14 @@ import { isNoFix, isRefusal, isSlow } from "./lib/location-help.mjs";
 import { showLocationHelp, thisPlatform } from "./location-help.mjs";
 import * as live from "./live.mjs";
 import * as report from "./report.mjs";
-import { initOffline, savePacks, removePacks, refreshEstimate, checkSaved, readyFor, readyForDay, checkForUpdate, switchNow, invitation, dismissInvite, installApp, quietInvite } from "./offline.mjs";
+import { initOffline, packStatus, savePacks, removePacks, refreshEstimate, checkSaved, readyFor, readyForDay, checkForUpdate, switchNow, invitation, dismissInvite, installApp, quietInvite } from "./offline.mjs";
 
 const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
 const notices = document.getElementById("notices");
 // `via` is how the region on show was reached (lib/regions.mjs); `visiting` a place reached by a
 // link, shown for this visit only.
-const state = { region: null, via: null, visiting: null, regions: [], index: {}, drive: null, watch: [], data: null, routes: null, config: null, build: null, flags: {}, on: makeOn({}), season: "", today: "", rows: [], statuses: {}, filters: { city: null, tags: [], showPast: false } };
+const state = { region: null, via: null, visiting: null, regions: [], drive: null, watch: [], data: null, routes: null, config: null, build: null, flags: {}, on: makeOn({}), season: "", today: "", rows: [], statuses: {}, filters: { city: null, tags: [], showPast: false } };
 let current = null;
 let shownParking = null; // the parking info of the parade page on show
 let mapHandle = null; // the map on the page now, if any
@@ -76,8 +76,6 @@ async function load() {
   state.on = makeOn(state.flags);
   state.regions = list.regions;
   state.states = list.states ?? [];
-  state.index = list.index;
-  state.former = list.former ?? {};
   state.today = todayIn(state.config.timeZone);
   getJson("facts.json").catch(() => null).then((facts) => {
     state.facts = facts;
@@ -86,10 +84,10 @@ async function load() {
 }
 
 // One region's data: its series, routes, drive times and drawn closures (lib/region-split.mjs).
-async function loadRegionForVisit(id) {
+async function loadRegionForVisit(id, savedData) {
   if (!regionById(state.regions, id)) throw new Error("Unknown region");
   const dir = `data/r/${id}/`;
-  const [data, routes] = await Promise.all([getJson(dir + "events.json"), getJson(dir + "routes.json").then(decodeRoutes)]);
+  const [data, routes] = await Promise.all([savedData ?? getJson(dir + "events.json"), getJson(dir + "routes.json").then(decodeRoutes)]);
   // Drive times are optional: without the file the drive line is left out.
   const drive = await fetch(dir + "drive-times.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   // Drawn closures are optional too: without the file the closures stay in words.
@@ -99,8 +97,8 @@ async function loadRegionForVisit(id) {
   return { region: id, data, routes, drive, closures, watch: Array.isArray(watch) ? watch : [] };
 }
 
-async function loadRegion(id) {
-  Object.assign(state, await loadRegionForVisit(id));
+function useRegion(region) {
+  Object.assign(state, region);
   state.season = currentSeason(state.data.events, state.today);
   state.rows = paradeRows(state.data, state.season, state.today);
   state.notRolling = notRolling(state.data, state.season);
@@ -126,7 +124,7 @@ function suggestPlace() {
 
 // The picker: every place, what this phone holds for it, and one tap to save it for no signal.
 function regionsHtml() {
-  return regionsView({ regions: pickable(state.regions), states: state.states, state: parseHash(location.hash).state ?? null, current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], progress: offline.progress ?? null, suggest, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, index: state.index, built: state.build.built, timeZone: state.config.timeZone });
+  return regionsView({ regions: pickable(state.regions), states: state.states, state: parseHash(location.hash).state ?? null, current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], progress: offline.progress ?? null, suggest, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, built: state.build.built, timeZone: state.config.timeZone });
 }
 
 // The picker follows what is saved, but never under a finger: a redraw between a press and its release
@@ -345,9 +343,9 @@ function featureLinks() {
 }
 
 function featureContext(route) {
-  const { region, data, routes, regions, index, config, season, today, closures } = state;
+  const { region, data, routes, regions, config, season, today, closures } = state;
   return {
-    app, route, region, data, routes, regions, index, config, season, today, occurrences, say, loadRegionForVisit,
+    app, route, region, data, routes, regions, config, season, today, occurrences, say, loadRegionForVisit,
     noticesFor: (series, year) => parkingInfo(data, series, year, closures),
     load: (key) => readSaved(config.storagePrefix + key),
     save: (key, value) => save(config.storagePrefix + key, value),
@@ -373,30 +371,48 @@ async function openFeature(flag, loadModule, route, turn, rows) {
   }
 }
 
-function render() {
+// A direct link can arrive before the worker's first status reply. Ask the controller
+// before concluding there are no saved divisions, even when registration is offline.
+async function savedRegions() {
+  if (offline.controlled && !offline.saved.length) await packStatus();
+  return state.regions.filter((r) => r.id !== state.region && offline.saved.includes(`region:${r.id}`)).map((r) => r.id);
+}
+
+async function render() {
+  const turn = ++renderCount;
+  const hash = location.hash;
   document.documentElement.classList.remove("display-mode");
-  const { route: parsed, replaceWith } = resolveHash(location.hash, state.former);
+  const resolved = await resolveHash(hash, { loaded: state.data, saved: savedRegions, read: getJson, online: navigator.onLine !== false });
+  if (turn !== renderCount || location.hash !== hash) return;
+  if (!resolved) {
+    app.innerHTML = regionFailedView();
+    return;
+  }
+  const { route: parsed, replaceWith, paradeRegion } = resolved;
   if (replaceWith) history.replaceState(null, "", replaceWith);
   const { route, choice, displayed } = routeDecision(parsed, state.on, {
-    index: state.index, regions: state.regions, home: readSaved(REGION_KEY), visiting: state.visiting, picked: pickedSlug,
+    paradeRegion, regions: state.regions, home: readSaved(REGION_KEY), visiting: state.visiting, picked: pickedSlug,
   });
   // Another screen starts with the detail closed and no invite line (the detail keeps the invite).
   const screen = `${route.view}/${route.id ?? route.date ?? ""}`;
   if (screen !== readyKey) { readyKey = screen; readyOpen = false; quietInvite(); }
   // The region first: from the address, a parade's id, a place linked to this visit, home, or the
-  // only one there is. Without one, the picker. A different region's data is loaded, then this runs again.
+  // only one there is. Without one, the picker.
   pickedSlug = null;
   if (choice) noteChoice(choice);
   const wanted = choice?.id ?? null;
   if (wanted && wanted !== state.region) {
     const asked = location.hash;
-    loadRegion(wanted).then(() => { if (location.hash === asked) render(); }).catch(() => {
-      app.innerHTML = regionFailedView();
-    });
-    return;
+    try {
+      const region = await loadRegionForVisit(wanted, wanted === paradeRegion ? resolved.savedData : null);
+      if (turn !== renderCount || location.hash !== asked) return;
+      useRegion(region);
+    } catch {
+      if (turn === renderCount && location.hash === asked) app.innerHTML = regionFailedView();
+      return;
+    }
   }
   if (displayed.view === "regions") {
-    renderCount++;
     mapHandle?.destroy();
     mapHandle = null;
     live.unmount();
@@ -412,7 +428,6 @@ function render() {
     return;
   }
   suggest = null;
-  const turn = ++renderCount;
   showRegionBar(displayed.region);
   mapHandle?.destroy();
   mapHandle = null;
@@ -591,7 +606,7 @@ function parkedHtml() {
 // The route-map groups of the person's own region (home, else the one on show): where a tap starts when no position is found.
 function homeMapGroups() {
   const home = readSaved(REGION_KEY) ?? state.region;
-  return regionPacks({ needs: state.build.needs ?? {}, index: state.index, id: home }).filter((id) => id.startsWith("map:")).map((id) => id.slice(4));
+  return regionPacks({ needs: state.build.needs, packs: state.build.packs, id: home }).filter((id) => id.startsWith("map:")).map((id) => id.slice(4));
 }
 
 // The saved map that holds the car (else the person, else any saved map); never fetched at the curb.
@@ -947,7 +962,7 @@ async function pollStatuses() {
   const now = Date.now();
   if (shouldRedrawStatus({ before: statusDrawn, after: statusSig(state.statuses, now), view: parseHash(location.hash).view, busy: report.busy() })) {
     const y = window.scrollY;
-    render();
+    await render();
     window.scrollTo(0, y);
     return;
   }
@@ -1115,7 +1130,8 @@ load().then(() => {
   offline = initOffline({ config: state.config, build: state.build, onChange: offlineChanged, ui: state.on("offline-ui") });
   // A feature this phone turned on for itself is saved for no signal; a whole copy costs only a check.
   savePacks(featurePacks({ packs: state.build.packs, flags: state.flags }), { explicit: false });
-  render(); showPreviewNote(); showInstallHint(); report.showUnsent(); refreshClock();
+  showPreviewNote(); showInstallHint(); report.showUnsent(); refreshClock();
+  return render();
 }).catch(() => {
   const p = document.createElement("p");
   p.textContent = "Could not load the parade list. Check your connection and reload.";

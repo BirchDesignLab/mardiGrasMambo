@@ -204,7 +204,7 @@ test("flag events: a series of another kind reaches the phone only with the flag
   const off = planBuild(i(false)).files;
   assert.deepEqual(JSON.parse(off.get("data/r/r1/events.json")).events.map((e) => e.id), ["p1"]);
   assert.deepEqual(JSON.parse(off.get("data/r/r1/events.json")).notices, []);
-  assert.deepEqual(Object.keys(JSON.parse(off.get("data/regions.json")).index), ["p1"]);
+  assert.deepEqual(Object.keys(JSON.parse(off.get("data/index.json")).index), ["p1"]);
   const on = planBuild(i(true)).files;
   assert.deepEqual(JSON.parse(on.get("data/r/r1/events.json")).events.map((e) => e.id), ["p1", "t1"]);
   assert.deepEqual(JSON.parse(on.get("data/r/r1/events.json")).notices.map((n) => n.id), ["n-talk"]);
@@ -369,12 +369,13 @@ test("data/index.json maps every series to its region outside all packs, and eac
   assert.deepEqual(JSON.parse(files.get("data/r/r2/events.json")).former, { "old-two": "p2" });
 });
 
-test("regions: the list, each parade's region, a short address, and no files for an empty region", () => {
+test("regions: the list without parade lookups, a short address, and no files for an empty region", () => {
   const { files } = planBuild(input());
   const idx = JSON.parse(files.get("data/regions.json"));
   assert.equal(idx.season, "2027");
   assert.ok(!("year" in idx));
-  assert.deepEqual(idx.index, { p1: "r1" });
+  assert.ok(!("index" in idx));
+  assert.ok(!("former" in idx));
   assert.deepEqual(idx.regions.map((r) => [r.id, r.slug, r.count, r.first]), [["r1", "one", 1, "2027-02-06"], ["r2", "two", 0, null]]);
   assert.ok(![...files.keys()].some((p) => p.startsWith("data/r/r2/") || p.startsWith("mississippi/two/")));
   assert.match(files.get("mississippi/one/index.html"), /<title>Every parade in Region \| Parade Day<\/title>/);

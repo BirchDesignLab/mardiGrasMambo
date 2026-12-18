@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  parseHash, dayHash, paradeHash, spotHash, fixHash, savedHash, absolute, correctionsLink,
+  parseHash, resolveHash, routeDecision, dayHash, paradeHash, spotHash, fixHash, savedHash, absolute, correctionsLink,
   pagePath, pageUrl, spotUrl, seenUrl, regionUrl, feedUrl, webcalUrl, routeFromLocation, hashFor,
 } from "../lib/links.mjs";
 
@@ -151,4 +151,71 @@ test("hashFor restores the app address for a page or an overriding hash route", 
   for (const hash of ["#/", "#/about", "#/day/2027-01-30/a+b", "#/p/x/card", "#/p/x/add-place", "#/p/x/sign/30,-88"]) {
     assert.equal(hashFor(parseHash(hash)), hash);
   }
+});
+
+const coast = { events: [{ id: "waves", region: "coast" }], former: { old: "waves" } };
+const city = { events: [{ id: "lights", region: "city" }], former: { early: "lights" } };
+
+test("resolveHash: a loaded parade or former id needs neither saved packs nor the online index", async () => {
+  for (const id of ["waves", "old"]) {
+    const got = await resolveHash(paradeHash(id), { loaded: coast, online: false });
+    assert.equal(got.paradeRegion, "coast");
+    assert.equal(got.route.id, "waves");
+    assert.equal(got.replaceWith, id === "old" ? "#/p/waves" : null);
+  }
+  assert.deepEqual((await resolveHash("#/today", {})).route, { view: "today" });
+});
+
+test("resolveHash: a saved division opens offline, even on first load, and keeps a former link's suffix", async () => {
+  for (const [id, loaded] of [["lights", null], ["early", coast]]) {
+    const reads = [];
+    const got = await resolveHash(paradeHash(id) + "/at/30.40,-88.91", {
+      loaded, saved: async () => ["broken", "city", "other"], online: false,
+      read: async (path) => {
+        reads.push(path);
+        if (path === "data/r/broken/events.json") throw new Error("missing");
+        return city;
+      },
+    });
+    assert.deepEqual(reads, ["data/r/broken/events.json", "data/r/city/events.json"]);
+    assert.deepEqual(got.route, { view: "parade", id: "lights", spot: { lat: 30.4, lon: -88.91 } });
+    assert.equal(got.replaceWith, id === "early" ? "#/p/lights/at/30.40,-88.91" : null);
+    assert.equal(got.paradeRegion, "city");
+    assert.equal(got.savedData, city, "use the saved events without reading them twice");
+  }
+});
+
+test("resolveHash: another division's parade opens as a link through the online index after saved places", async () => {
+  const reads = [];
+  const got = await resolveHash("#/p/early/card", {
+    saved: async () => ["coast"], online: true,
+    read: async (path) => {
+      reads.push(path);
+      return path === "data/index.json" ? { index: { lights: "city" }, former: city.former } : coast;
+    },
+  });
+  assert.deepEqual(reads, ["data/r/coast/events.json", "data/index.json"]);
+  assert.equal(got.replaceWith, "#/p/lights/card");
+  const regions = [{ id: "coast", count: 1 }, { id: "city", count: 1 }];
+  const decision = routeDecision(got.route, () => true, { paradeRegion: got.paradeRegion, home: "coast", regions });
+  assert.deepEqual(decision.choice, { id: "city", via: "link" });
+  assert.deepEqual(decision.displayed, { view: "card", region: "city" });
+});
+
+test("resolveHash: offline with no saved match fails to load instead of falling back to home", async () => {
+  const reads = [];
+  const result = await resolveHash("#/p/unknown", {
+    saved: async () => ["coast"], online: false,
+    read: async (path) => { reads.push(path); return coast; },
+  });
+  assert.equal(result, null);
+  assert.deepEqual(reads, ["data/r/coast/events.json"]);
+});
+
+test("resolveHash: a failed request differs from an online index with no match", async () => {
+  const options = { saved: async () => [], online: true };
+  const failed = await resolveHash("#/p/unknown", { ...options, read: async () => { throw new Error("no signal"); } });
+  assert.equal(failed, null);
+  const missing = await resolveHash("#/p/constructor", { ...options, read: async () => ({ index: {}, former: {} }) });
+  assert.deepEqual(missing, { route: { view: "parade", id: "constructor" }, replaceWith: null, paradeRegion: null });
 });

@@ -8,8 +8,8 @@ const needs = {
   coast: ["map:g1", "mapcode"],
   nola: ["map:g2", "mapcode"],
 };
-const index = { a: "coast", b: "coast", c: "nola", d: "plain" };
 const packs = {
+  "region:plain": { files: [["data/r/plain/events.json", "h", 1000]] },
   "region:coast": { files: [["data/r/coast/events.json", "h", 3000]] },
   "region:nola": { files: [["data/r/nola/events.json", "h", 2000]] },
   "map:g1": { files: [["map/g/g1.aaaaaaaa.pmtiles", "h", 1500000]] },
@@ -20,13 +20,13 @@ const regions = [
   { id: "coast", slug: "coast", name: "Mississippi Coast", count: 2, first: null, last: null },
   { id: "nola", slug: "nola", name: "New Orleans area", count: 1, first: null, last: null },
 ];
-const view = (over = {}) => regionsView({ regions, current: "coast", config: { name: "Mambo" }, packs, needs, index, built: "2027-01-10T12:00:00Z", timeZone: "America/Chicago", ...over });
+const view = (over = {}) => regionsView({ regions, current: "coast", config: { name: "Mambo" }, packs, needs, built: "2027-01-10T12:00:00Z", timeZone: "America/Chicago", ...over });
 
 test("regionPacks: a region's list first, then its route maps and the map code, each once", () => {
-  assert.deepEqual(regionPacks({ needs, index, id: "coast" }), ["region:coast", "map:g1", "mapcode"]);
-  assert.deepEqual(regionPacks({ needs, index, id: "nola" }), ["region:nola", "map:g2", "mapcode"]);
-  assert.deepEqual(regionPacks({ needs, index, id: "plain" }), ["region:plain"], "a division with parades and no map");
-  assert.deepEqual(regionPacks({ needs, index, id: "none" }), []);
+  assert.deepEqual(regionPacks({ needs, packs, id: "coast" }), ["region:coast", "map:g1", "mapcode"]);
+  assert.deepEqual(regionPacks({ needs, packs, id: "nola" }), ["region:nola", "map:g2", "mapcode"]);
+  assert.deepEqual(regionPacks({ needs, packs, id: "plain" }), ["region:plain"], "a division with parades and no map");
+  assert.deepEqual(regionPacks({ needs, packs, id: "none" }), []);
   assert.deepEqual(regionPacks({}), []);
 });
 

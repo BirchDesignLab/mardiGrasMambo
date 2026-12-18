@@ -70,7 +70,7 @@ export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
     out.set(path, value);
   };
 
-  put(FILES.index(), { season: list.season, ...(list.states ? { states: list.states } : {}), regions: list.regions, index: list.index });
+  put(FILES.index(), { season: list.season, ...(list.states ? { states: list.states } : {}), regions: list.regions, index: list.index ?? fetched("data/index.json").index });
   const pickable = regionsLib.pickable(list.regions);
   put(FILES.regions(), views.regionsView({ regions: pickable, states: list.states ?? [], current: null, config }));
   const current = Object.fromEntries(TODAYS.map((t) => [t, {}]));
