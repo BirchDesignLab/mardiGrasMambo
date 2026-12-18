@@ -207,6 +207,10 @@ if (pageMatch) {
     await Promise.all(ids.slice(i, i + 4).map(async (id) => (pages[id] = await readPage(baseSources[id].url, WATCH_AGENT))));
     console.error(`pages ${Math.min(i + 4, ids.length)}/${ids.length}`);
   }
+  // A page that timed out or dropped is read once more after the others; a refusal is not.
+  const again = ids.filter((id) => pages[id]?.ok === false && /^(timed out|network error)/.test(pages[id].error));
+  for (const id of again) pages[id] = await readPage(baseSources[id].url, WATCH_AGENT);
+  if (again.length) console.error(`pages read again: ${again.length}`);
   rechecked = recheckByPages({ model: base, season: year, read: today, pages, targets, at: new Date().toISOString(), by: BY });
 }
 const after = rechecked.model;
