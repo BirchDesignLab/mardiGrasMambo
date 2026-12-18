@@ -713,6 +713,71 @@
     },
     {
       "kind": "notice",
+      "id": "la-acadiana-bus-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "la-acadiana-closure-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "la-acadiana-tow-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "la-bayou-closure-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "la-bayou-tow-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "la-capital-closure-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "la-capital-closure-2026-2",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "la-capital-closure-2027-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "la-north-closure-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "la-north-closure-2026-2",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "la-north-tow-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "la-southwest-closure-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
+      "id": "la-southwest-tow-2026-1",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "notice",
       "id": "mobile-help-lost-child-2026",
       "appeared": "2026-12-10"
     },
@@ -1910,6 +1975,11 @@
       "kind": "publisher",
       "id": "louisiana-deals",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "louisiana-dotd",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "publisher",
@@ -4288,6 +4358,11 @@
     },
     {
       "kind": "source",
+      "id": "dotd-oshun-2026",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
       "id": "downtown-br-2027",
       "appeared": "2026-12-14"
     },
@@ -5298,6 +5373,11 @@
     },
     {
       "kind": "source",
+      "id": "shreveport-spd-safety-2026",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "source",
       "id": "sjb-council-minutes-2026-11-10",
       "appeared": "2026-12-16"
     },
@@ -5485,6 +5565,11 @@
       "kind": "source",
       "id": "wbrz-new-roads-2026",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
+      "id": "wbrz-new-roads-closures-2026",
+      "appeared": "2026-12-18"
     },
     {
       "kind": "source",

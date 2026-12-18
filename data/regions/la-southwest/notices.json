@@ -1,4 +1,25 @@
 {
   "version": 1,
-  "notices": []
+  "notices": [
+    {
+      "id": "la-southwest-tow-2026-1",
+      "kind": "tow",
+      "region": "la-southwest",
+      "season": "2026",
+      "places": ["Lake Charles"],
+      "text": "Under city Ordinance 16489, no street parking on a parade route during a special event plan. Ryan St parking stalls from Pryce to Clarence closed Feb 12-17 in 2026. Unoccupied cars in violation may be towed.",
+      "sources": ["calcasieu-info-traffic-2026"],
+      "checked": "2026-12-18"
+    },
+    {
+      "id": "la-southwest-closure-2026-1",
+      "kind": "closure",
+      "region": "la-southwest",
+      "season": "2026",
+      "places": ["Lake Charles"],
+      "text": "Barricades go up on Ryan St by Feb 13, with one lane each way until the Mardi Gras Day finale. Bord du Lac Dr closes to cars during parades and lineup. Ryan St, Pine to Sallier, closes an hour before the Stroll.",
+      "sources": ["calcasieu-info-traffic-2026"],
+      "checked": "2026-12-18"
+    }
+  ]
 }

@@ -240,6 +240,18 @@
       "kind": "organiser",
       "url": "https://drive.google.com/file/d/1k683bAekovDJ1E-uFN04y77iiXFHXjnO/view",
       "publisher": "spanish-town-mardi-gras"
+    },
+    "wbrz-new-roads-closures-2026": {
+      "name": "WBRZ, Pointe Coupee Sheriff's Office road closures for New Roads parades (2026)",
+      "kind": "news",
+      "url": "https://www.wbrz.com/news/pointe-coupee-sheriff-s-office-announces-road-closures-during-new-roads-parades",
+      "publisher": "wbrz"
+    },
+    "dotd-oshun-2026": {
+      "name": "Louisiana DOTD, LA 408 and US 61 parade closure (2026)",
+      "kind": "city",
+      "url": "https://wwwapps.dotd.la.gov/administration/announcements/announcement.aspx?key=40420",
+      "publisher": "louisiana-dotd"
     }
   }
 }

@@ -1,4 +1,35 @@
 {
   "version": 1,
-  "notices": []
+  "notices": [
+    {
+      "id": "la-north-tow-2026-1",
+      "kind": "tow",
+      "region": "la-north",
+      "season": "2026",
+      "places": ["Shreveport"],
+      "text": "Clyde Fant Parkway route: no tents, RVs or space-saving items on the parkway or service road before 7 am on parade day. Reserved-space items are removed. Violators may be cited and towed.",
+      "sources": ["shreveport-spd-safety-2026"],
+      "checked": "2026-12-18"
+    },
+    {
+      "id": "la-north-closure-2026-1",
+      "kind": "closure",
+      "region": "la-north",
+      "season": "2026",
+      "places": ["Shreveport"],
+      "text": "Clyde Fant Parkway closes Friday 7 pm from Lake St to Shreveport-Barksdale Hwy, reopens 7 am for setup, closes again 8 am. All route roads hard-close at 1 pm; leave the route and you cannot re-enter.",
+      "sources": ["shreveport-spd-safety-2026"],
+      "checked": "2026-12-18"
+    },
+    {
+      "id": "la-north-closure-2026-2",
+      "kind": "closure",
+      "region": "la-north",
+      "season": "2026",
+      "events": ["pineville-night-of-lights"],
+      "text": "Main Street in Pineville closes to traffic at 6:30 pm for parade setup and safety. The Night of Lights parade starts at 7:00 pm. (Rapides Parish Journal, 2026.)",
+      "sources": ["pineville-night-of-lights-route-2026"],
+      "checked": "2026-12-18"
+    }
+  ]
 }

@@ -210,6 +210,12 @@
       "kind": "city",
       "url": "https://www.shreveportla.gov/DocumentCenter/View/23772/02012024ParadeInfoTheKreweCentaurGeminiPSA",
       "publisher": "city-of-shreveport"
+    },
+    "shreveport-spd-safety-2026": {
+      "name": "City of Shreveport, Police Department Mardi Gras safety release (2026)",
+      "kind": "city",
+      "url": "https://www.shreveportla.gov/DocumentCenter/View/29915/02032026mardigrad",
+      "publisher": "city-of-shreveport"
     }
   }
 }
