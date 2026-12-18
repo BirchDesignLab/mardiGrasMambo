@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { routeInfo } from "../lib/view-model.mjs";
 import { paradeView } from "../lib/views.mjs";
-import { mapLegend, dropBoxedLegend, boxedInLayers, positionNote } from "../lib/map-data.mjs";
-import { whereNote } from "../lib/boxed-in.mjs";
+import { boxedInLayers, positionNote, whereNote } from "../lib/map-data.mjs";
+import { mapLegend, dropBoxedLegend } from "../lib/map-legend.mjs";
 
 const EM = String.fromCharCode(0x2014);
 const streets = [[[-88.8, 30.4], [-88.8, 30.41]]];

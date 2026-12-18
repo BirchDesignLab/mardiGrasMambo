@@ -6,7 +6,7 @@ import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { regionById, regionPath, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
 import { featurePacks, installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, savedList, saveFailLine } from "./lib/offline.mjs";
-import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-data.mjs";
+import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-legend.mjs";
 import { readCard, bingoView, readSpot, parkedView, STALE_FIX_MS, fixAgeLine } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 import { decodeRoutes } from "./lib/route-code.mjs";

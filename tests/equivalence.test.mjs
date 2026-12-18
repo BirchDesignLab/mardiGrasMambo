@@ -1,9 +1,10 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
 import { compareDirs, explain, formatDiff, summaryLine } from "../scripts/ci/equivalence/compare.mjs";
 import { exportRef } from "../scripts/ci/equivalence/export.mjs";
 import { gateWindow, seasonsFor } from "../scripts/ci/equivalence/vocabulary.mjs";
@@ -206,4 +207,41 @@ test("snapshot --flags: every flag on differs from every flag off, and two runs 
   const [none, all, again] = [await snap("flags-none", "none"), await snap("flags-all", "all"), await snap("flags-all-2", "all")];
   assert.ok(compareDirs(none, all).length > 0, "a flag changes the output");
   assert.deepEqual(compareDirs(all, again), []);
+});
+
+// The tree as it stood before the legend moved out of lib/map-data.mjs: the legend words and the loop
+// test sit inside map-data.mjs and lib/map-legend.mjs does not exist.
+const REPO_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+function preSplitTree() {
+  const dir = join(base, `pre-split-${n++}`);
+  cpSync(join(REPO_ROOT, "lib"), join(dir, "lib"), { recursive: true });
+  cpSync(join(REPO_ROOT, "site"), join(dir, "site"), { recursive: true });
+  mkdirSync(join(dir, "data"), { recursive: true });
+  cpSync(join(REPO_ROOT, "data", "flags.json"), join(dir, "data", "flags.json"));
+  const legend = readFileSync(join(dir, "lib", "map-legend.mjs"), "utf8");
+  rmSync(join(dir, "lib", "map-legend.mjs"));
+  const edit = (path, fn) => writeFileSync(path, fn(readFileSync(path, "utf8")));
+  edit(join(dir, "lib", "map-data.mjs"), (t) => [t.replace('import { isLoop } from "./map-legend.mjs";\n', ""), legend].join("\n"));
+  for (const f of readdirSync(join(dir, "lib")).filter((name) => name.endsWith(".mjs"))) {
+    edit(join(dir, "lib", f), (t) => t.replaceAll("./map-legend.mjs", "./map-data.mjs").replace('"map-legend.mjs", ', ""));
+  }
+  edit(join(dir, "lib", "packs.mjs"), (t) => t.replace('["walk-rings.mjs", "map-data.mjs"]', '["walk-rings.mjs"]'));
+  return dir;
+}
+
+test("snapshot of a tree from before the split: the legend comes from map-data.mjs, and the screens match the split tree's", async () => {
+  const pre = preSplitTree();
+  assert.equal(existsSync(join(pre, "lib", "map-legend.mjs")), false);
+  assert.equal(pickAdapter(pre), "model");
+  const snap = async (name, repo) => {
+    const out = join(base, name);
+    const log = console.log;
+    console.log = () => {};
+    try { assert.equal(await main(["snapshot", out, "--repo", repo, "--model", FIXTURE_MODEL, "--flags", "all"]), 0); } finally { console.log = log; }
+    return out;
+  };
+  const before = await snap("pre-split-snap", pre);
+  const head = await snap("split-snap", REPO_ROOT);
+  assert.deepEqual(compareDirs(before, head), []);
+  assert.ok(readdirSync(head).some((f) => f === "html"), "the screens are in the comparison");
 });

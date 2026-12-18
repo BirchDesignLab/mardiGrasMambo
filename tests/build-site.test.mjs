@@ -6,7 +6,8 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { BROWSER_LIBS, planBuild, resolveCommit } from "../lib/build-site.mjs";
 import { readBuildInputs } from "../lib/build-inputs.mjs";
-import { FEATURE_PACKS, UNCACHED, mapPackName, packOf } from "../lib/packs.mjs";
+import { isPublicOnly } from "../lib/pages.mjs";
+import { FEATURE_PACKS, MAP_LIBS, UNCACHED, mapPackName, packOf } from "../lib/packs.mjs";
 import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { withRuns } from "../lib/occurrences.mjs";
@@ -48,7 +49,7 @@ const PREFIX = /*PREFIX*/;
 
 test("output paths", () => {
   const { files, version } = planBuild(input());
-  const want = ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg", ...BROWSER_LIBS.map((n) => `lib/${n}`),
+  const want = ["index.html", "app.css", "app.mjs", "sw.js", "manifest.webmanifest", "icon.svg", ...BROWSER_LIBS.filter((n) => !MAP_LIBS.includes(n)).map((n) => `lib/${n}`),
     "data/regions.json", "data/r/r1/events.json", "data/r/r1/routes.json", "data/r/r1/watch.json", "mississippi/one/index.html", "p/p1/index.html", "card/p1.svg", "data/edition.json", "facts.json", "build.json", "robots.txt"].sort();
   assert.deepEqual([...files.keys()].sort(), want);
   assert.match(version, /^[0-9a-f]{12}$/);
@@ -130,7 +131,7 @@ test("mapPacks: each group at its hashed name in its pack, the map library with 
   assert.deepEqual(files.get(name), bytes);
   const b = JSON.parse(files.get("build.json"));
   assert.deepEqual(b.packs["map:a-group"].files.map((f) => f[0]), [name]);
-  assert.deepEqual(b.packs.mapcode.files.map((f) => f[0]), ["map/layers-light.json", "map/no-fflate.mjs", "vendor/maplibre/maplibre-gl.mjs"]);
+  assert.deepEqual(b.packs.mapcode.files.map((f) => f[0]), ["lib/map-data.mjs", "lib/walk-rings.mjs", "map/layers-light.json", "map/no-fflate.mjs", "vendor/maplibre/maplibre-gl.mjs"]);
   assert.deepEqual(b.needs, { p1: ["region:r1", "map:a-group", "mapcode"] });
   const idx = JSON.parse(files.get("data/regions.json"));
   assert.deepEqual(idx.regions.map((r) => [r.id, r.map]), [["r1", true], ["r2", false]]);
@@ -471,12 +472,46 @@ test("map.mjs is copied when there is a map pack, and left out (so no orphan map
   const i = input({ mapPacks: { "a-group": Buffer.from([1]) } });
   i.siteFiles["map.mjs"] = "export const m = 1;\n";
   assert.equal(planBuild(i).files.get("map.mjs"), "export const m = 1;\n");
-  assert.deepEqual(JSON.parse(planBuild(i).files.get("build.json")).packs.mapcode.files.map((f) => f[0]), ["map.mjs"]);
+  assert.deepEqual(JSON.parse(planBuild(i).files.get("build.json")).packs.mapcode.files.map((f) => f[0]), ["lib/map-data.mjs", "lib/walk-rings.mjs", "map.mjs"]);
   const none = input();
   none.siteFiles["map.mjs"] = "export const m = 1;\n";
   const { files } = planBuild(none);
   assert.ok(!files.has("map.mjs"));
   assert.ok(!("mapcode" in packsOfBuild(files)));
+});
+
+test("a map lib goes with the map code: built with a map pack, left out without one", () => {
+  const withMap = planBuild(input({ mapPacks: { "a-group": Buffer.from([1]) } }));
+  assert.ok(withMap.files.has("lib/walk-rings.mjs"));
+  assert.ok(JSON.parse(withMap.files.get("build.json")).packs.mapcode.files.some((f) => f[0] === "lib/walk-rings.mjs"));
+  assert.ok(!JSON.parse(withMap.files.get("build.json")).packs.core.files.some((f) => f[0] === "lib/walk-rings.mjs"));
+  const { files } = planBuild(input());
+  assert.ok(!files.has("lib/map-data.mjs"));
+  assert.ok(files.has("lib/map-legend.mjs"));
+  assert.ok(!files.has("lib/walk-rings.mjs"));
+  assert.ok(!("mapcode" in packsOfBuild(files)));
+});
+
+test("a core lib importing a map lib stops the build", () => {
+  const bodies = [
+    `import { walkRings } from "./walk-rings.mjs";\nexport const x = walkRings;\n`,
+    `export const x = () => import("./walk-rings.mjs");\n`,
+    `export const x = () => import(/* optional */ "./walk-rings.mjs");\n`,
+    `export const x = () => import( /* a */ /* b */ './walk-rings.mjs');\n`,
+    // A comment match stops at its own */: it must not run on to a later import's comment and swallow
+    // the forbidden import between them.
+    `import /* note */ { walkRings } from "./walk-rings.mjs";\nexport const x = walkRings;\nexport const y = () => import(/* later */ "./tools.mjs");\n`,
+  ];
+  for (const mapPacks of [{}, { "a-group": Buffer.from([1]) }]) {
+    for (const body of bodies) {
+      const i = input({ mapPacks });
+      i.libFiles["views.mjs"] = body;
+      assert.throws(() => planBuild(i), /views\.mjs imports \.\/walk-rings\.mjs/, body);
+    }
+  }
+  const ok = input({ mapPacks: { "a-group": Buffer.from([1]) } });
+  ok.libFiles["walk-rings.mjs"] = `import { esc } from "./views.mjs";\nexport const w = esc;\n`;
+  assert.doesNotThrow(() => planBuild(ok));
 });
 
 test("offline.mjs is read from site/ and goes to dist with its comments stripped", () => {
@@ -649,4 +684,37 @@ test("with a minifier, an export no phone file imports loses export before minif
   assert.match(seen.get("lib/links.mjs"), /^export const x/);
   assert.match(seen.get("lib/regions.mjs"), /^const x/);
   assert.match(planBuild(input()).files.get("lib/regions.mjs"), /^export const x/);
+});
+
+test("the version hashes the pack assignment, so moving a file between packs sends phones an update", () => {
+  const i = input({ mapPacks: { "a-group": Buffer.from([1]) } });
+  const { files, version } = planBuild(i);
+  const body = new Map([...files].filter(([path]) => path !== "build.json" && !isPublicOnly(path)));
+  body.set("sw.js", i.siteFiles["sw.js"]);
+  const digest = (packs) => {
+    const hash = createHash("sha256");
+    for (const path of [...body.keys()].sort()) hash.update(path).update("\0").update(body.get(path)).update("\0");
+    hash.update("flags").update("\0").update(JSON.stringify({}));
+    hash.update("packs").update("\0").update(JSON.stringify(packs));
+    return hash.digest("hex").slice(0, 12);
+  };
+  const { packs } = JSON.parse(files.get("build.json"));
+  assert.equal(version, digest(packs));
+  // The same bytes with one library listed in the core instead of the map code: another version.
+  const moved = structuredClone(packs);
+  const row = moved.mapcode.files.splice(moved.mapcode.files.findIndex((f) => f[0] === "lib/walk-rings.mjs"), 1)[0];
+  moved.core.files.push(row);
+  assert.notEqual(version, digest(moved));
+});
+
+test("two builds: the same input gives the same version and packs; a changed phone file moves it", () => {
+  const make = () => input({ mapPacks: { "a-group": Buffer.from([1]) } });
+  const first = planBuild(make());
+  const second = planBuild(make());
+  assert.equal(first.version, second.version);
+  assert.deepEqual(JSON.parse(first.files.get("build.json")).packs, JSON.parse(second.files.get("build.json")).packs);
+  // A phone file changed in a second build moves the version.
+  const changed = make();
+  changed.libFiles["walk-rings.mjs"] = changed.libFiles["walk-rings.mjs"] + "\nexport const extra = 1;\n";
+  assert.notEqual(planBuild(changed).version, first.version);
 });

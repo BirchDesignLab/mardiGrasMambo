@@ -7,6 +7,7 @@ import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { dayInfo, paradeRows, routeInfo } from "../lib/view-model.mjs";
 import { listView, todayView, paradeView, signView, aboutView } from "../lib/views.mjs";
 import { FEATURE_PACKS, packOf, UNCACHED } from "../lib/packs.mjs";
+import { coreImportsOutside, strandedExports } from "../lib/tree-shake.mjs";
 
 const flags = JSON.parse(readFileSync("data/flags.json", "utf8"));
 const names = readFlagList(flags);
@@ -111,4 +112,37 @@ test("every flags-off path keeps its original pack", () => {
     else if (["vendor", "map", "map.mjs"].includes(dir)) expected = "mapcode";
     assert.equal(packOf(path, off), expected, path);
   }
+});
+
+// Core code that only the map or admin runs would be stranded in the core pack: none is allowed.
+const KNOWN = [];
+
+test("a core file imports only core files, and code only the map or admin uses is the known list", () => {
+  for (const mode of ["none", "all"]) {
+    // A stand-in map pack, so that map.mjs is built.
+    const { files } = planBuild({ ...inputs, flags: resolveFlags(names, mode), mapPacks: { standin: Buffer.from("map") }, builtIso: "2026-12-01T00:00:00Z" });
+    assert.ok(files.has("map.mjs"));
+    const code = new Map([...files].filter(([p, body]) => /\.m?js$/.test(p) && typeof body === "string" && (p === "map.mjs" || packOf(p) !== "mapcode")));
+    const flagged = resolveFlags(names, mode);
+    const pack = (p) => packOf(p, flagged);
+    assert.deepEqual(coreImportsOutside(code, pack), [], mode);
+    const stranded = [...strandedExports(code, pack)].flatMap(([path, list]) => list.map((n) => `${path}:${n}`));
+    assert.deepEqual(stranded.filter((s) => !KNOWN.includes(s)), [], mode);
+  }
+});
+
+test("planBuild stops when a core file imports a map file, an admin file or a feature file that is not core", () => {
+  const withApp = (extra, mode = "none") => () => planBuild({ ...inputs, flags: resolveFlags(names, mode), mapPacks: { standin: Buffer.from("map") },
+    siteFiles: { ...inputs.siteFiles, "app.mjs": inputs.siteFiles["app.mjs"] + "\n" + extra }, builtIso: "2026-12-01T00:00:00Z" });
+  assert.throws(withApp('import { x } from "./map.mjs";'), /app\.mjs imports map\.mjs, which is in the mapcode pack, not the core/);
+  assert.throws(withApp('import "./admin/app.mjs";'), /imports admin\/app\.mjs, which is in the admin pack/);
+  assert.throws(withApp('export * from "./near.mjs";'), /imports near\.mjs, which is in the feature:near-here pack/);
+  assert.doesNotThrow(withApp('export * from "./near.mjs";', "all"));
+  assert.doesNotThrow(withApp('const late = () => import("./map.mjs");'));
+  // A site-root path, a query suffix and a comment before the path reach the map file all the same.
+  assert.throws(withApp('import "/map.mjs";'), /app\.mjs imports map\.mjs, which is in the mapcode pack/);
+  assert.throws(withApp('import "./map.mjs?v=1";'), /app\.mjs imports map\.mjs, which is in the mapcode pack/);
+  assert.throws(withApp('import /* optional */ "./map.mjs";'), /app\.mjs imports map\.mjs, which is in the mapcode pack/);
+  // The same words inside a string are not an import.
+  assert.doesNotThrow(withApp(`const example = 'import "./map.mjs";';`));
 });

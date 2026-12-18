@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { routeBounds, inBounds, isLoop, routeMarks, mapLegend, routeLayers, mapStyle, positionNote } from "../lib/map-data.mjs";
+import { routeBounds, inBounds, routeMarks, routeLayers, mapStyle, positionNote } from "../lib/map-data.mjs";
+import { isLoop, mapLegend } from "../lib/map-legend.mjs";
 
 const line = (coords, props = {}) => ({ type: "Feature", properties: props, geometry: { type: "LineString", coordinates: coords } });
 const open = [[-88.9, 30.39], [-88.89, 30.4], [-88.88, 30.4]];
@@ -148,7 +149,8 @@ test("ringLayers: a thin dashed line and a label along it, both from the ring so
   assert.ok(!JSON.stringify(layers).includes(EM));
 });
 
-import { lotMarks, lotLayers, mapLegend as legendOf, dropLotsLegend } from "../lib/map-data.mjs";
+import { lotMarks, lotLayers } from "../lib/map-data.mjs";
+import { mapLegend as legendOf, dropLotsLegend } from "../lib/map-legend.mjs";
 
 test("lotMarks: a point per lot with its name; null when none", () => {
   const f = { geometry: { type: "LineString", coordinates: [[0, 0], [1, 1]] }, properties: { lots: { list: [{ id: 1, at: [1, 2], name: "A", metres: 40 }, { id: 2, at: [3, 4], name: "", metres: 90 }] } } };
@@ -172,4 +174,19 @@ test("mapLegend names the lots, and the page can take that sentence away", () =>
   const text = legendOf(f);
   assert.ok(text.includes("P: parking lots in open map data (not checked)"));
   assert.ok(!dropLotsLegend(text).includes("parking lots"));
+});
+
+// The legend words stay in core (lib/map-legend.mjs); these are the sentences as they were.
+test("map-legend gives the legend text it always has, for a loop and for a route with lots", () => {
+  assert.equal(mapLegend(line(loop, { directionKnown: true })), "The green dot is where it starts and ends. Arrows show the way it rolls.");
+  assert.equal(mapLegend(line(open, { directionKnown: false })), "The green dot is the start, the red dot the end. No arrows are drawn: which way round it runs is not published.");
+  const lots = line(open, { directionKnown: true, boxedIn: { streets: [1] }, lots: { list: [{ id: 1 }] } });
+  assert.equal(mapLegend(lots, { closures: true }),
+    "The green dot is the start, the red dot the end. Arrows show the way it rolls. Orange streets are boxed in while the parade runs (an estimate)."
+    + " Red dashes: other streets the city posted as closed or narrowed. P: parking lots in open map data (not checked).");
+});
+
+test("map-data no longer holds the legend words or isLoop", async () => {
+  const data = await import("../lib/map-data.mjs");
+  for (const n of ["isLoop", "mapLegend", "dropBoxedLegend", "dropClosureLegend", "dropLotsLegend", "CLOSURE_LEGEND", "LOTS_LEGEND"]) assert.equal(n in data, false, n);
 });
