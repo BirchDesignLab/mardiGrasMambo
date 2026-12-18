@@ -166,3 +166,8 @@
 {"at":"2026-12-18T07:15:17.293Z","kind":"series","id":"krewe-of-okeanos","field":"sources","from":["neworleans-com-2027"],"to":["neworleans-com-2027","okeanos-2027"],"sources":["neworleans-com-2027","okeanos-2027"],"by":"add-run"}
 {"at":"2026-12-18T07:15:17.295Z","kind":"series","id":"krewe-of-pygmalion","field":"evidence","from":"reported","to":"confirmed","sources":["neworleans-com-2027","pygmalion-2027"],"by":"add-run"}
 {"at":"2026-12-18T07:15:17.295Z","kind":"series","id":"krewe-of-pygmalion","field":"sources","from":["neworleans-com-2027"],"to":["neworleans-com-2027","pygmalion-2027"],"sources":["neworleans-com-2027","pygmalion-2027"],"by":"add-run"}
+{"at":"2026-12-18T16:24:47.032Z","kind":"series","id":"krewe-of-hermes","field":"evidence","from":"reported","to":"confirmed","sources":["neworleans-com-2027","hermes-2027"],"by":"add-run"}
+{"at":"2026-12-18T16:24:47.032Z","kind":"series","id":"krewe-of-hermes","field":"sources","from":["neworleans-com-2027"],"to":["neworleans-com-2027","hermes-2027"],"sources":["neworleans-com-2027","hermes-2027"],"by":"add-run"}
+{"at":"2026-12-18T16:24:47.032Z","kind":"series","id":"krewe-of-hermes","field":"note","from":null,"to":"Krewe home page announces Hermes Friday on this date","sources":["neworleans-com-2027","hermes-2027"],"by":"add-run"}
+{"at":"2026-12-18T16:24:48.050Z","kind":"series","id":"krewe-of-king-arthur","field":"evidence","from":"reported","to":"confirmed","sources":["neworleans-com-2027","king-arthur-2027"],"by":"add-run"}
+{"at":"2026-12-18T16:24:48.050Z","kind":"series","id":"krewe-of-king-arthur","field":"sources","from":["neworleans-com-2027"],"to":["neworleans-com-2027","king-arthur-2027"],"sources":["neworleans-com-2027","king-arthur-2027"],"by":"add-run"}

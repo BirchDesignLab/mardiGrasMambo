@@ -1647,9 +1647,9 @@
             {
               "date": "2027-01-31",
               "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-09"
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "king-arthur-2027"],
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -2081,9 +2081,10 @@
             {
               "date": "2027-02-05",
               "time": null,
-              "evidence": "reported",
-              "sources": ["neworleans-com-2027"],
-              "checked": "2026-12-16"
+              "evidence": "confirmed",
+              "sources": ["neworleans-com-2027", "hermes-2027"],
+              "checked": "2026-12-18",
+              "note": "Krewe home page announces Hermes Friday on this date"
             }
           ]
         }
