@@ -114,10 +114,8 @@ test("every flags-off path keeps its original pack", () => {
   }
 });
 
-// Today's stranded exports: core code that only the map runs. The list may shrink, never grow.
-const KNOWN = [
-  "lib/along.mjs:sliceAlong", "lib/boxed-in.mjs:whereNote",
-];
+// Core code that only the map or admin runs would be stranded in the core pack: none is allowed.
+const KNOWN = [];
 
 test("a core file imports only core files, and code only the map or admin uses is the known list", () => {
   for (const mode of ["none", "all"]) {

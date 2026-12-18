@@ -1,11 +1,9 @@
 // The map on a parade page. Thin glue over the map library; what gets drawn is decided in
 // lib/map-data.mjs. Loaded only when a parade with a route line is opened.
-import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, boxedInLayers, closureMarks, closureLayers, lotMarks, lotLayers, sitDownMarks, sitDownLayers, waitLayers, mapStyle, positionNote } from "./lib/map-data.mjs";
+import { routeBounds, routeBox, inBounds, routeMarks, routeLayers, ringLayers, boxedInLayers, closureMarks, closureLayers, lotMarks, lotLayers, sitDownMarks, sitDownLayers, waitLayers, mapStyle, positionNote, sliceAlong, whereNote } from "./lib/map-data.mjs";
 import { waitStretches } from "./lib/view-model.mjs";
-import { sliceAlong } from "./lib/along.mjs";
 import { isNoFix, isSlow } from "./lib/location-help.mjs";
 import { showLocationHelp } from "./location-help.mjs";
-import { whereNote } from "./lib/boxed-in.mjs";
 import { walkRings, RING_MINUTES } from "./lib/walk-rings.mjs";
 
 const FONT = "noto";
