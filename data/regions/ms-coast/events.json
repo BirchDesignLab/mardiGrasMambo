@@ -235,7 +235,7 @@
               "time": "14:00",
               "evidence": "confirmed",
               "sources": ["shoebeboozie", "cm-shoe-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -399,7 +399,7 @@
               "time": null,
               "evidence": "confirmed",
               "sources": ["calb-parade"],
-              "checked": "2026-12-09",
+              "checked": "2026-12-18",
               "note": "The organizer's page is headed 2027 and gives this date, though one line still calls it the 2026 parade. No time is given."
             }
           ]
@@ -563,7 +563,7 @@
               "time": null,
               "evidence": "confirmed",
               "sources": ["nereids-site"],
-              "checked": "2026-12-09"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -701,7 +701,7 @@
               "time": "12:00",
               "evidence": "confirmed",
               "sources": ["second-liners-site", "cmt-2027-season"],
-              "checked": "2026-12-09",
+              "checked": "2026-12-18",
               "note": "Lineup at 10 am at the Gruich Community Center. The 2027 poster shows the same route as 2026."
             }
           ]
@@ -801,7 +801,7 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["chandygras", "cmt-2027-season"],
-              "checked": "2026-12-16",
+              "checked": "2026-12-18",
               "note": "An event page says the parade rolls at 2 pm that day."
             }
           ]

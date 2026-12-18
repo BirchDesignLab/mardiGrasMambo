@@ -33,7 +33,7 @@
               "time": "13:00",
               "evidence": "confirmed",
               "sources": ["sobek-2027", "visit-sb-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -185,7 +185,7 @@
               "time": "15:00",
               "evidence": "confirmed",
               "sources": ["gemini-2027", "visit-sb-2027", "keel-contract-2024"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -223,7 +223,7 @@
               "time": "14:00",
               "evidence": "confirmed",
               "sources": ["highland-2027", "visit-sb-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -375,7 +375,7 @@
               "time": "14:00",
               "evidence": "confirmed",
               "sources": ["minden-main-street-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -413,7 +413,7 @@
               "time": "18:00",
               "evidence": "confirmed",
               "sources": ["janus-2027", "monroe-west-monroe-2027", "janus-parade-2027"],
-              "checked": "2026-12-17"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -701,7 +701,7 @@
               "time": "15:00",
               "evidence": "confirmed",
               "sources": ["krewe-de-riviere-2027", "krewe-de-riviere-site-2027"],
-              "checked": "2026-12-17"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -854,7 +854,7 @@
               "time": "18:00",
               "evidence": "reported",
               "sources": ["many-mardi-gras-2027"],
-              "checked": "2026-12-17"
+              "checked": "2026-12-18"
             }
           ]
         }
