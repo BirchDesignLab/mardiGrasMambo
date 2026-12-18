@@ -31,16 +31,19 @@ const HELD = ["build.json", "sw.js"];
 // One read of each held file (sizeOf reads and gzips).
 const heldFiles = (sizeOf) => HELD.flatMap((p) => { const size = sizeOf(p); return size ? [{ path: p, raw: size.raw, gz: size.gz, transfer: transferBytes(p, size) }] : []; });
 
-// What a measure of `{ build, sw, sizeOf, all }` gives: { mode, core, raw, gz, ok, region, extra, held, every, parade }.
+// What a measure of `{ build, sw, sizeOf, all }` gives: { mode, core, raw, gz, ok, coreOk, region, extra, held, every, parade }.
+// coreOk is line 1 alone; ok is line 1 and, when `all` is measured, the every-flag line (a line that
+// could not be measured does not fail it).
 // parade: { none: true, reason, ok: true } or { none: false, files, bytes, map, ok }.
 // held: build.json and sw.js, not counted in line 1.
 // `all` is a second build, every flag on: every is { gz, raw, ok, region, only } for its line 1, `only` the
 // files it has and this build's line 1 lacks; null without `all`. Only its core and largest region are
-// measured. Report only: nothing here fails on it. A second build that cannot be read or measured gives
+// measured. Over the budget it fails `ok`, as line 1 does. A second build that cannot be read or measured gives
 // every = { error } and the primary result stands (`all` may itself be { error } from a failed load).
 export function measureBuild({ build, sw, sizeOf, all }) {
   const m = measureOne({ build, sw, sizeOf });
-  return { ...m, held: heldFiles(sizeOf), every: all ? measureEvery(all, m) : null };
+  const every = all ? measureEvery(all, m) : null;
+  return { ...m, coreOk: m.ok, ok: m.ok && every?.ok !== false, held: heldFiles(sizeOf), every };
 }
 
 function measureEvery(all, m) {
