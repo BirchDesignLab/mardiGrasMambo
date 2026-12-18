@@ -33,7 +33,7 @@
               "time": "11:00",
               "evidence": "confirmed",
               "sources": ["carencro-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -223,7 +223,7 @@
               "time": "10:00",
               "evidence": "confirmed",
               "sources": ["gsw-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -348,7 +348,7 @@
               "time": "19:00",
               "evidence": "confirmed",
               "sources": ["canailles-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -397,7 +397,7 @@
               "time": "18:30",
               "evidence": "confirmed",
               "sources": ["rio-lafayette-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -435,7 +435,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["acadia-tourism-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -1508,7 +1508,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["jeanerette-mardi-gras-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -1622,7 +1622,7 @@
               "time": null,
               "evidence": "confirmed",
               "sources": ["st-martinville-newcomers-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -1698,7 +1698,7 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["sunset-kidz-wagon-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
