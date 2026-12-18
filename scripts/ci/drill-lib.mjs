@@ -109,10 +109,12 @@ export function standInPacks(inputs) {
 
 // The packs one series needs (without core) in `build`: main's older builds list them per series, this
 // one lists maps per division, so the series itself (`events`, its region's) says which maps it uses.
+// An older entry always leads with its `region:` pack; a division's list (which may share the series' id) never does.
 // Null when the build lists no needs, or the series is not in `events`.
 export function needsOfSeries(build, series, events = []) {
   if (!build.needs) return null;
-  if (Array.isArray(build.needs[series])) return build.needs[series];
+  const listed = build.needs[series];
+  if (Array.isArray(listed) && String(listed[0]).startsWith("region:")) return listed;
   const own = events.find((e) => e.id === series);
   return own ? seriesNeeds(own, build.packs ?? {}) : null;
 }

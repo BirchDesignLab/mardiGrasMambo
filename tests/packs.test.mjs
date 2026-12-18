@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { seriesNeeds } from "../lib/offline.mjs";
 import { FEATURE_PACKS, MAP_LIBS, UNCACHED, mapPackName, needsFor, packOf, planPacks } from "../lib/packs.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -115,35 +116,41 @@ test("planPacks: every cached path once; build.json, sw.js and the uncached neve
 
 const packsOf = (...ids) => Object.fromEntries(ids.map((id) => [id, { files: [] }]));
 
+const withGroups = (id, region, ...groups) => ({ id, region, ...(groups[0] ? { route: { group: groups[0] } } : {}), seasons: Object.fromEntries(groups.slice(1).map((g, i) => [String(2020 + i), { route: { group: g } }])) });
+
 test("needsFor: a division lists the maps its series use, then the map code", () => {
-  const series = [{ id: "p1", region: "ms-coast" }, { id: "p2", region: "ms-coast" }, { id: "p3", region: "la-nola" }];
-  const groups = { p1: ["biloxi-main"], p2: [], p3: [] };
-  const needs = needsFor({ series, routeGroupOf: (s) => groups[s.id], packs: packsOf("core", "region:ms-coast", "map:biloxi-main", "mapcode") });
+  const series = [withGroups("p1", "ms-coast", "biloxi-main"), withGroups("p2", "ms-coast"), withGroups("p3", "la-nola")];
+  const needs = needsFor({ series, packs: packsOf("core", "region:ms-coast", "map:biloxi-main", "mapcode") });
   assert.deepEqual(needs, { "ms-coast": ["map:biloxi-main", "mapcode"] });
 });
 
-test("needsFor: a group with no pack is left out; every group with a pack is listed once, sorted", () => {
-  const series = [{ id: "p1", region: "r" }, { id: "p2", region: "r" }, { id: "p3", region: "r" }];
-  const groups = { p1: ["no-pack", "g-b"], p2: ["g-b", "g-a"], p3: ["g-a"] };
-  const needs = needsFor({ series, routeGroupOf: (s) => groups[s.id], packs: packsOf("region:r", "map:g-a", "map:g-b", "mapcode") });
+test("needsFor: a group with no pack is left out; every group with a pack is listed once, sorted, seasons included", () => {
+  const series = [withGroups("p1", "r", "no-pack", "g-b"), withGroups("p2", "r", "g-b", "g-a"), withGroups("p3", "r", "g-a", "g-a")];
+  const needs = needsFor({ series, packs: packsOf("region:r", "map:g-a", "map:g-b", "mapcode") });
   assert.deepEqual(needs, { r: ["map:g-a", "map:g-b", "mapcode"] });
 });
 
 test("needsFor: no group at all, or no map packs in the build, lists no division", () => {
-  const series = [{ id: "p1", region: "r" }];
-  assert.deepEqual(needsFor({ series, routeGroupOf: () => [], packs: packsOf("region:r") }), {});
-  assert.deepEqual(needsFor({ series, routeGroupOf: () => ["g"], packs: packsOf("region:r") }), {});
-  assert.deepEqual(needsFor({ series, routeGroupOf: () => undefined, packs: packsOf("region:r") }), {});
+  assert.deepEqual(needsFor({ series: [withGroups("p1", "r")], packs: packsOf("region:r") }), {});
+  assert.deepEqual(needsFor({ series: [withGroups("p1", "r", "g")], packs: packsOf("region:r") }), {});
+  assert.deepEqual(needsFor({ series: [{ id: "p1", region: "r" }], packs: packsOf("region:r", "map:g", "mapcode") }), {});
+});
+
+test("needsFor: the division list is the maps of its series' seriesNeeds, so the two cannot drift", () => {
+  const series = [withGroups("p1", "r", "g-b", "g-a"), withGroups("p2", "r", "g-c")];
+  const packs = packsOf("region:r", "map:g-a", "map:g-b", "map:g-c", "mapcode");
+  const maps = new Set(series.flatMap((s) => seriesNeeds(s, packs)).filter((id) => id.startsWith("map:")));
+  assert.deepEqual(needsFor({ series, packs }).r, [...[...maps].sort(), "mapcode"]);
 });
 
 test("needsFor: a map pack with no mapcode pack in the build throws", () => {
-  assert.throws(() => needsFor({ series: [{ id: "p1", region: "r" }], routeGroupOf: () => ["g"], packs: packsOf("region:r", "map:g") }), /mapcode/);
-  assert.throws(() => needsFor({ series: [], routeGroupOf: () => [], packs: packsOf("map:g") }), /mapcode/);
+  assert.throws(() => needsFor({ series: [withGroups("p1", "r", "g")], packs: packsOf("region:r", "map:g") }), /mapcode/);
+  assert.throws(() => needsFor({ series: [], packs: packsOf("map:g") }), /mapcode/);
 });
 
 test("needsFor: keys are sorted by division, and core and the division's own pack are never listed", () => {
-  const series = [{ id: "a", region: "z" }, { id: "b", region: "a" }];
-  const needs = needsFor({ series, routeGroupOf: () => ["g"], packs: packsOf("core", "region:z", "region:a", "map:g", "mapcode") });
+  const series = [withGroups("a", "z", "g"), withGroups("b", "a", "g")];
+  const needs = needsFor({ series, packs: packsOf("core", "region:z", "region:a", "map:g", "mapcode") });
   assert.deepEqual(Object.keys(needs), ["a", "z"]);
   for (const list of Object.values(needs)) assert.ok(!list.includes("core") && !list.some((id) => id.startsWith("region:")));
 });

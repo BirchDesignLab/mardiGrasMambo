@@ -210,7 +210,7 @@ test("seriesNeeds: for every series in the real model it gives what each series 
   assert.ok(events.length > 50 && events.some((s) => before(s).length > 2), "the real model has series with maps");
   for (const s of events) assert.deepEqual(seriesNeeds(s, packs), before(s), s.id);
   // The division list build.json now holds is the maps of its series together.
-  const perDivision = needsFor({ series: events, routeGroupOf: routeGroups, packs });
+  const perDivision = needsFor({ series: events, packs });
   for (const region of new Set(events.map((e) => e.region))) {
     const maps = [...new Set(events.filter((e) => e.region === region).flatMap((e) => seriesNeeds(e, packs)).filter((id) => id.startsWith("map:")))].sort();
     assert.deepEqual(perDivision[region] ?? [], maps.length ? [...maps, "mapcode"] : [], region);
