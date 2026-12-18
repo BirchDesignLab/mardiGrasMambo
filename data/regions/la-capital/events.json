@@ -227,7 +227,7 @@
               "time": "14:00",
               "evidence": "confirmed",
               "sources": ["vbr-mardi-gras-2027", "mid-city-gras-site-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -341,7 +341,7 @@
               "time": null,
               "evidence": "confirmed",
               "sources": ["zachary-2027", "vbr-mardi-gras-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -504,7 +504,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["bogalusa-daily-news-mcca-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -858,7 +858,7 @@
               "time": "13:00",
               "evidence": "confirmed",
               "sources": ["addis-firemans-2027"],
-              "checked": "2026-12-17",
+              "checked": "2026-12-18",
               "note": "The town's 2027 entry form gives the Addis Mardi Gras parade at 1 pm; it does not use the Fireman's name."
             }
           ]
@@ -935,7 +935,7 @@
               "time": "18:30",
               "evidence": "confirmed",
               "sources": ["krewe-of-omega-hammond-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -1011,7 +1011,7 @@
               "time": "13:00",
               "evidence": "confirmed",
               "sources": ["royal-krewe-of-royalty-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
