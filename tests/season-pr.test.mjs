@@ -1,6 +1,7 @@
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { refreshFacts, keepSeasonsFrom, dataChanges, checkedOnly, confirmedCount, newParadeCandidates, prBody, stateWords, shouldOpen, MARKER } from "../lib/season-pr.mjs";
+import { refreshFacts, keepSeasonsFrom, dataChanges, checkedOnly, confirmedCount, newParadeCandidates, prBody, stateWords, shouldOpen, SCHEDULE_WEEKDAYS, SEASON_REFRESH, MARKER } from "../lib/season-pr.mjs";
 import { agree } from "../lib/agree.mjs";
 import { flat } from "../lib/data-files.mjs";
 import { slotDate, withRuns, writtenRuns } from "../lib/occurrences.mjs";
@@ -236,9 +237,9 @@ const moved = entry([{ field: "checked", old: "2026-12-01", new: "2026-12-08", f
 const none = { entries: [], newParades: [], newSources: [] };
 const change = (field, from, to) => entry([{ field, old: String(from ?? "none"), new: String(to ?? "none"), from, to }]);
 
-test("shouldOpen: a run where only checked moved opens nothing", () => {
-  assert.deepEqual(shouldOpen({ changes: { ...none, entries: [moved] }, today: "2026-12-15", refresh: true }), { open: false });
+test("shouldOpen: a run where only checked moved opens nothing with the refresh off, or out of season", () => {
   assert.deepEqual(shouldOpen({ changes: { ...none, entries: [moved] }, today: "2026-12-15", refresh: false }), { open: false });
+  assert.deepEqual(shouldOpen({ changes: { ...none, entries: [moved] }, today: "2027-03-01", refresh: true }), { open: false });
 });
 
 test("shouldOpen: a date, time, evidence, state, sources or note change opens", () => {
@@ -253,14 +254,26 @@ test("shouldOpen: a new source or a new series alone opens", () => {
   assert.deepEqual(shouldOpen({ changes: { ...none, newParades: [{ id: "p", name: "P" }] }, today: "2026-12-15", refresh: false }), { open: true, why: "changes" });
 });
 
-test("shouldOpen: with the refresh on, checked-only runs open on the first scheduled run of December, January and February", () => {
+test("shouldOpen: with the refresh on, checked-only runs open on every scheduled run in season, December 1 to Fat Tuesday", () => {
   const changes = { ...none, entries: [moved] };
-  for (const today of ["2026-12-01", "2026-12-03", "2027-01-01", "2027-01-04", "2027-02-01"]) {
+  // Monday, Wednesday and Friday runs through the season, first and later weeks alike.
+  for (const today of ["2026-12-01", "2026-12-03", "2026-12-07", "2026-12-09", "2026-12-11", "2026-12-14", "2026-12-16", "2026-12-18", "2026-12-28", "2027-01-01", "2027-01-04", "2027-01-15", "2027-01-29", "2027-02-03", "2027-02-05", "2027-02-08", "2027-02-09"]) {
     assert.deepEqual(shouldOpen({ changes, today, refresh: true }), { open: true, why: "refresh" }, today);
   }
-  for (const today of ["2026-12-07", "2027-01-07", "2027-02-04", "2026-12-08", "2027-01-31", "2027-02-08", "2027-03-01", "2027-03-05", "2026-11-03", "2026-06-02"]) {
+});
+
+test("shouldOpen: out of season, checked-only runs open nothing", () => {
+  const changes = { ...none, entries: [moved] };
+  for (const today of ["2027-02-10", "2027-02-12", "2027-03-01", "2027-03-05", "2027-05-03", "2026-11-03", "2026-11-30", "2026-06-02"]) {
     assert.deepEqual(shouldOpen({ changes, today, refresh: true }), { open: false }, today);
   }
+});
+
+test("the workflow runs Monday, Wednesday and Friday", () => {
+  const yml = readFileSync(new URL("../.github/workflows/season-data.yml", import.meta.url), "utf8");
+  assert.deepEqual([...yml.matchAll(/^\s*- cron: "([^"]+)"/gm)].map((m) => m[1]), ["41 13 * * 1,3,5"]);
+  assert.deepEqual(SCHEDULE_WEEKDAYS, [1, 3, 5]);
+  assert.equal(SEASON_REFRESH, true);
 });
 
 test("shouldOpen: with the refresh off, checked-only runs never open", () => {
@@ -289,6 +302,22 @@ test("prBody with why refresh opens with one line and lists the runs under Check
   assert.ok(!body.includes(String.fromCharCode(0x2014)));
 });
 
+test("prBody lists the runs a page still dates, and separately the runs not rechecked with their days", () => {
+  const before = fixture();
+  const after = structuredClone(before);
+  patch(after, 0, { checked: "2026-12-17" });
+  const notRechecked = [{ id: "gemini", name: "Krewe of Gemini parade", season: "2027", date: "2027-02-06", checked: "2026-12-14", days: 3, why: "gemini-site: page not read (HTTP 403)" }, { id: "x", name: "Krewe of X", season: "2027", date: "2027-02-05", checked: "2026-12-16", days: 1, why: "x-site: no date found for 2027-02-05" }];
+  const body = prBody({ read: "2026-12-17", year: "2027", changes: dataChanges(before, after), confirmed: confirmedCount(after, "2027"), why: "refresh", viaPage: [{ id: "neptune", season: "2027", source: "news-2027" }], notRechecked });
+  assert.match(body, /## Checked again \(1\)\n\n- \*\*Krewe of Neptune parade\*\* \(`neptune`\) 2027, the page `news-2027` still names the date/);
+  assert.match(body, /## Not rechecked \(2\)/);
+  assert.match(body, /- \*\*Krewe of Gemini parade\*\* \(`gemini`\) 2027, 2027-02-06: checked 2026-12-14, 3 days ago: gemini-site: page not read \(HTTP 403\)/);
+  assert.match(body, /checked 2026-12-16, 1 day ago: x-site: no date found/);
+  assert.ok(body.indexOf("## Checked again") < body.indexOf("## Not rechecked"));
+  assert.ok(!body.includes(String.fromCharCode(0x2014)));
+  assert.match(prBody({ read: "2026-12-17", year: "2027", changes: NO_CHANGES, confirmed: confirmedCount(after, "2027"), notRechecked: [] }), /## Not rechecked \(0\)\n\nEvery run with a readable page was rechecked\./);
+  assert.ok(!prBody({ read: "2026-12-17", year: "2027", changes: NO_CHANGES, confirmed: confirmedCount(after, "2027") }).includes("## Not rechecked"));
+});
+
 // The agreement rules write the season ledger (through lib/runs-edit.mjs); these tie that to the
 // decision to open, as the weekly run does.
 const reading = (source) => ({
@@ -305,14 +334,15 @@ function agreeFixture() {
 }
 const agreeOn = (m, source) => agree({ model: m, results: [reading(source)], read: "2026-12-15", at: "2026-12-15T12:00:00Z", by: "season-data-pr" });
 
-test("the cited source read again: no ledger line, and the run opens nothing outside the refresh days", () => {
+test("the cited source read again: no ledger line, and the run opens in season only with the refresh on", () => {
   const before = agreeFixture();
   const out = agreeOn(before, "news");
   assert.deepEqual(out.lines, {});
   const changes = dataChanges(before, out.model);
   assert.equal(changes.entries.length, 1);
   assert.ok(changes.entries.every(checkedOnly));
-  assert.deepEqual(shouldOpen({ changes, today: "2026-12-15", refresh: true }), { open: false });
+  assert.deepEqual(shouldOpen({ changes, today: "2026-12-15", refresh: true }), { open: true, why: "refresh" });
+  assert.deepEqual(shouldOpen({ changes, today: "2027-03-01", refresh: true }), { open: false });
   assert.deepEqual(shouldOpen({ changes, today: "2026-12-03", refresh: false }), { open: false });
   assert.deepEqual(shouldOpen({ changes, today: "2026-12-03", refresh: true }), { open: true, why: "refresh" });
 });

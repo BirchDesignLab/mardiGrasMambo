@@ -1,5 +1,7 @@
-# The season data run, twice a week, Mondays and Thursdays, in season; back to Thursdays after Fat
-# Tuesday is a one-line change. Reads the published schedules, applies the agreement rules to
+# The season data run, three times a week, Mondays, Wednesdays and Fridays, so that in season no date
+# is more than 3 days from a robot's reading. Every scheduled run in season opens or updates the one
+# pull request even when only checked dates moved. Reads the published schedules, applies the
+# agreement rules to
 # the season under way (and later ones a source already gives), and when data/ would change, puts
 # the edits on the branch bot/season-data and opens one pull request to main, or updates the body
 # of the one already open. Each change names its source; possible new parades are listed in the
@@ -17,7 +19,7 @@ name: Season data
 
 on:
   schedule:
-    - cron: "41 13 * * 1,4"
+    - cron: "41 13 * * 1,3,5"
   workflow_dispatch:
 
 permissions: {}
