@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { BROWSER_LIBS, planBuild, resolveCommit } from "../lib/build-site.mjs";
 import { readBuildInputs } from "../lib/build-inputs.mjs";
+import { isPublicOnly } from "../lib/pages.mjs";
 import { FEATURE_PACKS, MAP_LIBS, UNCACHED, mapPackName, packOf } from "../lib/packs.mjs";
 import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
@@ -490,10 +491,18 @@ test("a map lib goes with the map code: built with a map pack, left out without 
 });
 
 test("a core lib importing a map lib stops the build", () => {
+  const bodies = [
+    `import { walkRings } from "./walk-rings.mjs";\nexport const x = walkRings;\n`,
+    `export const x = () => import("./walk-rings.mjs");\n`,
+    `export const x = () => import(/* optional */ "./walk-rings.mjs");\n`,
+    `export const x = () => import( /* a */ /* b */ './walk-rings.mjs');\n`,
+  ];
   for (const mapPacks of [{}, { "a-group": Buffer.from([1]) }]) {
-    const i = input({ mapPacks });
-    i.libFiles["views.mjs"] = `import { walkRings } from "./walk-rings.mjs";\nexport const x = walkRings;\n`;
-    assert.throws(() => planBuild(i), /views\.mjs imports \.\/walk-rings\.mjs/);
+    for (const body of bodies) {
+      const i = input({ mapPacks });
+      i.libFiles["views.mjs"] = body;
+      assert.throws(() => planBuild(i), /views\.mjs imports \.\/walk-rings\.mjs/, body);
+    }
   }
   const ok = input({ mapPacks: { "a-group": Buffer.from([1]) } });
   ok.libFiles["walk-rings.mjs"] = `import { esc } from "./views.mjs";\nexport const w = esc;\n`;
@@ -670,4 +679,25 @@ test("with a minifier, an export no phone file imports loses export before minif
   assert.match(seen.get("lib/links.mjs"), /^export const x/);
   assert.match(seen.get("lib/regions.mjs"), /^const x/);
   assert.match(planBuild(input()).files.get("lib/regions.mjs"), /^export const x/);
+});
+
+test("the version hashes the pack assignment, so moving a file between packs sends phones an update", () => {
+  const i = input({ mapPacks: { "a-group": Buffer.from([1]) } });
+  const { files, version } = planBuild(i);
+  const body = new Map([...files].filter(([path]) => path !== "build.json" && !isPublicOnly(path)));
+  body.set("sw.js", i.siteFiles["sw.js"]);
+  const digest = (packs) => {
+    const hash = createHash("sha256");
+    for (const path of [...body.keys()].sort()) hash.update(path).update("\0").update(body.get(path)).update("\0");
+    hash.update("flags").update("\0").update(JSON.stringify({}));
+    hash.update("packs").update("\0").update(JSON.stringify(packs));
+    return hash.digest("hex").slice(0, 12);
+  };
+  const { packs } = JSON.parse(files.get("build.json"));
+  assert.equal(version, digest(packs));
+  // The same bytes with one library listed in the core instead of the map code: another version.
+  const moved = structuredClone(packs);
+  const row = moved.mapcode.files.splice(moved.mapcode.files.findIndex((f) => f[0] === "lib/walk-rings.mjs"), 1)[0];
+  moved.core.files.push(row);
+  assert.notEqual(version, digest(moved));
 });
