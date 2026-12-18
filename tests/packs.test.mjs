@@ -39,6 +39,7 @@ test("packOf: each row of the table", () => {
     ["app.mjs", "core"],
     ["theme.js", "core"],
     ["lib/views.mjs", "core"],
+    ["data/index.json", UNCACHED],
     ["data/regions.json", "core"],
     ["data/edition.json", "core"],
     ["fonts/hepta-slab-900.woff2", "core"],
