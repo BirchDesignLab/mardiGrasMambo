@@ -26,18 +26,45 @@ function largest(packs, prefix, key, sizeOf) {
 
 const line1 = (core) => ({ core, raw: sum(core, "raw"), gz: sum(core, "gz"), ok: sum(core, "gz") / 1024 <= CORE_BUDGET_KB });
 
-// What a measure of `{ build, sw, sizeOf }` gives: { mode, core, raw, gz, ok, region, extra, parade }.
+// What the phone also holds, outside every line: the manifest and the worker, gzipped.
+const HELD = ["build.json", "sw.js"];
+// One read of each held file (sizeOf reads and gzips).
+const heldFiles = (sizeOf) => HELD.flatMap((p) => { const size = sizeOf(p); return size ? [{ path: p, raw: size.raw, gz: size.gz, transfer: transferBytes(p, size) }] : []; });
+
+// What a measure of `{ build, sw, sizeOf, all }` gives: { mode, core, raw, gz, ok, region, extra, held, every, parade }.
 // parade: { none: true, reason, ok: true } or { none: false, files, bytes, map, ok }.
-export function measureBuild({ build, sw, sizeOf }) {
-  if (build?.packs) return measurePacks(build.packs, sizeOf);
+// held: build.json and sw.js, not counted in line 1.
+// `all` is a second build, every flag on: every is { gz, raw, ok, region, only } for its line 1, `only` the
+// files it has and this build's line 1 lacks; null without `all`. Only its core and largest region are
+// measured. Report only: nothing here fails on it. A second build that cannot be read or measured gives
+// every = { error } and the primary result stands (`all` may itself be { error } from a failed load).
+export function measureBuild({ build, sw, sizeOf, all }) {
+  const m = measureOne({ build, sw, sizeOf });
+  return { ...m, held: heldFiles(sizeOf), every: all ? measureEvery(all, m) : null };
+}
+
+function measureEvery(all, m) {
+  if (all.error) return { error: String(all.error) };
+  try {
+    const every = measureOne({ build: all.build, sw: all.sw, sizeOf: all.sizeOf, linesOnly: true });
+    const have = new Set(m.core.map((f) => f.path));
+    return { gz: every.gz, raw: every.raw, ok: every.ok, region: every.region, only: every.core.map((f) => f.path).filter((p) => !have.has(p)).sort() };
+  } catch (e) {
+    return { error: e.message };
+  }
+}
+
+function measureOne({ build, sw, sizeOf, linesOnly }) {
+  if (build?.packs) return measurePacks(build.packs, sizeOf, linesOnly);
   if (!sw) throw new Error("the build has no packs and no sw.js to read");
   return measureOld(sw, sizeOf);
 }
 
-function measurePacks(packs, sizeOf) {
+function measurePacks(packs, sizeOf, linesOnly) {
   const core = (packs.core?.files ?? []).map(([p]) => sized(sizeOf, p));
   const region = largest(packs, "region:", "gz", sizeOf);
   const m = { mode: "packs", region: region?.id ?? null, extra: [], ...line1([...core, ...(region?.files ?? [])]) };
+  if (linesOnly) return m;
   const maps = Object.keys(packs).some((id) => id.startsWith("map:"));
   if (!maps) return { ...m, parade: { none: true, reason: "the build has no map packs", ok: true } };
   const regionT = largest(packs, "region:", "transfer", sizeOf);
