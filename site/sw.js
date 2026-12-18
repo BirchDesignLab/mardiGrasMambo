@@ -25,10 +25,12 @@ class Failed extends Error {
   constructor(reason) { super(reason); this.reason = reason; }
 }
 
+// The first 32 hex of the SHA-256, the length build.json lists. A listed hash of any other length
+// (empty, short or full) never equals it, so it never matches.
 async function sha256(buf) {
   const d = new Uint8Array(await crypto.subtle.digest("SHA-256", buf));
   let out = "";
-  for (const b of d) out += b.toString(16).padStart(2, "0");
+  for (const b of d.subarray(0, 16)) out += b.toString(16).padStart(2, "0");
   return out;
 }
 

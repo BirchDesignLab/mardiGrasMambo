@@ -45,7 +45,7 @@ export function runPreflight({ dist, manifest, commit, maps = "required", drawn,
     for (const [path, hash] of pack.files) {
       const file = join(dist, path);
       if (!existsSync(file)) errors.push(`${id}: ${path} is not in ${dist}`);
-      else if (sha256(readFileSync(file)) !== hash) errors.push(`${id}: ${path}: SHA-256 differs from build.json (${hash})`);
+      else if (sha256(readFileSync(file)).slice(0, 32) !== hash) errors.push(`${id}: ${path}: SHA-256 differs from build.json (${hash})`);
     }
   }
   const mapped = new Set();

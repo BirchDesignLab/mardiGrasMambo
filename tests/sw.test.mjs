@@ -11,6 +11,7 @@ import { makeWorld, startWorker } from "./helpers/sw-world.mjs";
 // (g1 for p1 in r1, g2 for p2 in r2) with map bytes, the map library and the admin screen.
 const SW = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8");
 const sha = (body) => createHash("sha256").update(body).digest("hex");
+const sha32 = (body) => sha(body).slice(0, 32);
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 // Resolves once `world.asked` holds `path` (the helper world pushes before it awaits the hold, so the
@@ -95,7 +96,7 @@ test("sw 1: first install saves the core only, every file hash-checked; a wrong 
   await sw.install();
   const store = world.stores.get(cacheOf(a));
   assert.deepEqual([...store.keys()].sort(), [...pathsOf(a, ["core"]), "build.json"].sort());
-  for (const [path, hash] of filesOf(a, ["core"])) assert.equal(sha(store.get(path).body), hash, path);
+  for (const [path, hash] of filesOf(a, ["core"])) assert.equal(sha32(store.get(path).body), hash, path);
   assert.deepEqual(savedSet(world), { packs: [], savedAt: {} });
   assert.equal(world.registration.waiting, sw);
   // Every saved file, and build.json, is asked for fresh from the network, never from the browser's own copy.
@@ -109,6 +110,24 @@ test("sw 1: first install saves the core only, every file hash-checked; a wrong 
   await assert.rejects(sw2.install());
   assert.deepEqual([...bad.stores.keys()], []);
   assert.equal(bad.registration.waiting, null);
+});
+
+test("sw 1b: only a listed hash of exactly 32 hex matches; an empty, short or full-length one stops the install", async () => {
+  const a = version();
+  const good = JSON.parse(a.files.get("build.json"));
+  const first = good.packs.core.files[0];
+  const full = sha(a.files.get(first[0]));
+  assert.equal(first[1], full.slice(0, 32));
+  for (const listed of ["", full.slice(0, 8), full.slice(0, 31), full]) {
+    const world = makeWorld();
+    world.deploy(a);
+    const bent = structuredClone(good);
+    bent.packs.core.files[0][1] = listed;
+    world.server.set("build.json", { body: JSON.stringify(bent) });
+    const sw = startWorker(world, a.files.get("sw.js"));
+    await assert.rejects(sw.install(), undefined, JSON.stringify(listed.length));
+    assert.deepEqual([...world.stores.keys()], [], "nothing is left behind");
+  }
 });
 
 test("sw 2: save-pack caches a pack, lists it, says progress then saved; a wrong hash saves nothing; an unknown id is refused", async () => {

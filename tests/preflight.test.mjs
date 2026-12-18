@@ -30,7 +30,7 @@ function fakeDist({ build = {}, packs = PACKS } = {}) {
   for (const [group, p] of Object.entries(packs)) {
     const name = `map/g/${group}.${sha256(B(p.body)).slice(0, 8)}.pmtiles`;
     if (p.onDisk !== false) writeFileSync(join(dist, name), p.onDisk ?? p.body);
-    listed[`map:${group}`] = { files: [[name, sha256(B(p.listed ?? p.body)), p.body.length]] };
+    listed[`map:${group}`] = { files: [[name, sha256(B(p.listed ?? p.body)).slice(0, 32), p.body.length]] };
     needs[`s-${group}`] = [`region:${p.region}`, `map:${group}`, "mapcode"];
   }
   writeFileSync(join(dist, "build.json"), JSON.stringify({ version: "abc", commit: SHA, dirty: false, flags: { "preview-note": false }, packs: { core: { files: [] }, ...listed }, needs, ...build }));

@@ -98,7 +98,7 @@ function servedEdition() {
 }
 function servedBuild() {
   const text = servedEdition();
-  const entry = ["data/edition.json", createHash("sha256").update(text).digest("hex"), Buffer.byteLength(text)];
+  const entry = ["data/edition.json", createHash("sha256").update(text).digest("hex").slice(0, 32), Buffer.byteLength(text)];
   const core = { ...build.packs.core, files: build.packs.core.files.map((f) => (f[0] === entry[0] ? entry : f)) };
   return JSON.stringify({ ...build, version: servedVersion ?? build.version, packs: { ...build.packs, core } });
 }

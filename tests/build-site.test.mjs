@@ -79,7 +79,7 @@ test("build.json lists every cached file in exactly one pack, with its hash and 
       listed.set(path, id);
       assert.equal(packOf(path, JSON.parse(files.get("build.json")).flags), id, path);
       const body = files.get(path);
-      assert.equal(hash, createHash("sha256").update(body).digest("hex"), path);
+      assert.equal(hash, createHash("sha256").update(body).digest("hex").slice(0, 32), path);
       assert.equal(bytes, typeof body === "string" ? Buffer.byteLength(body) : body.length, path);
     }
     assert.deepEqual(pack.files.map((f) => f[0]), pack.files.map((f) => f[0]).sort(), `${id} is sorted`);

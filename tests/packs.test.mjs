@@ -5,6 +5,7 @@ import { seriesNeeds } from "../lib/offline.mjs";
 import { FEATURE_PACKS, MAP_LIBS, UNCACHED, mapPackName, needsFor, packOf, planPacks } from "../lib/packs.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
+const sha32 = (b) => sha(b).slice(0, 32);
 
 test("packOf: each row of the table", () => {
   const rows = [
@@ -84,7 +85,7 @@ test("mapPackName: group and the first 8 hex of the bytes' SHA-256", () => {
   assert.equal(packOf(mapPackName("biloxi-main", bytes)), "map:biloxi-main");
 });
 
-test("planPacks: [path, sha256, bytes] per file, sorted, text counted as UTF-8", () => {
+test("planPacks: [path, first 32 hex of sha256, bytes] per file, sorted, text counted as UTF-8", () => {
   const bin = Buffer.from([0, 1, 2, 255]);
   const files = new Map([
     ["index.html", "<p>café</p>"],
@@ -96,10 +97,10 @@ test("planPacks: [path, sha256, bytes] per file, sorted, text counted as UTF-8",
   ]);
   const { packs } = planPacks(files);
   assert.deepEqual(Object.keys(packs), ["admin", "core", "map:g1", "mapcode", "region:r1"]);
-  assert.deepEqual(packs.core.files, [["app.mjs", sha("export {};\n"), 11], ["index.html", sha("<p>café</p>"), Buffer.byteLength("<p>café</p>")]]);
+  assert.deepEqual(packs.core.files, [["app.mjs", sha32("export {};\n"), 11], ["index.html", sha32("<p>café</p>"), Buffer.byteLength("<p>café</p>")]]);
   assert.equal(packs.core.files[1][2], 12, "the e acute is two bytes");
-  assert.deepEqual(packs["map:g1"].files, [["map/g/g1.00000000.pmtiles", sha(bin), 4]]);
-  assert.deepEqual(packs["region:r1"].files, [["data/r/r1/events.json", sha("{}"), 2]]);
+  assert.deepEqual(packs["map:g1"].files, [["map/g/g1.00000000.pmtiles", sha32(bin), 4]]);
+  assert.deepEqual(packs["region:r1"].files, [["data/r/r1/events.json", sha32("{}"), 2]]);
 });
 
 test("planPacks: every cached path once; build.json, sw.js and the uncached never appear", () => {

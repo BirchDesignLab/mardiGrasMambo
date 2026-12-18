@@ -134,6 +134,8 @@ const packStatus = (tab) => ask(tab, { type: "pack-status" }, ["status"], 10000)
 // Every [path, sha256] of `ids` in `build`.
 const filesOf = (build, ids) => ids.flatMap((id) => (build.packs?.[id]?.files ?? []).map(([path, sha]) => [path, sha]));
 
+// A listed hash is the first 32 hex of the SHA-256; a build from before that lists all 64, so only
+// the first 32 of either are compared.
 // What is wrong with the version cache `name` against `files`: missing or wrong files. Never opens
 // a cache that is not there (opening one makes it).
 const cacheProblems = (tab, name, files) => tab.eval(`(async () => {
@@ -144,16 +146,16 @@ const cacheProblems = (tab, name, files) => tab.eval(`(async () => {
     const hit = await cache.match(new URL(path, ${JSON.stringify(BASE)}).href);
     if (!hit) { out.push(path + ' missing'); continue; }
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await hit.arrayBuffer()));
-    if ([...d].map((x) => x.toString(16).padStart(2, '0')).join('') !== want) out.push(path + ' has other bytes');
+    if ([...d].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 32) !== want.slice(0, 32)) out.push(path + ' has other bytes');
   }
   return out;
 })()`);
 
-// The SHA-256 of `path` as the page gets it (through the worker), or the error.
+// The first 32 hex of the SHA-256 of `path` as the page gets it (through the worker), or the error.
 const fetchedHash = (tab, path) => tab.eval(`fetch(${JSON.stringify(path)}).then(async (r) => {
   if (!r.ok) return 'status ' + r.status;
   const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await r.arrayBuffer()));
-  return [...d].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return [...d].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 32);
 }, (e) => 'failed: ' + e.message)`);
 
 const activeVersion = (tab) => tab.eval(`fetch('build.json').then((r) => r.json()).then((b) => b.version, () => null)`);
@@ -218,7 +220,8 @@ async function mapFromCache(tab, build, map, say) {
   const file = build.packs[map]?.files?.[0];
   if (!file) return say("Map from the cache", false, `${map} is not in this build`);
   const got = await fetchedHash(tab, file[0]);
-  say("Map from the cache", got === file[1], got === file[1] ? `${file[0]}, hash as listed` : `${file[0]}: ${got}`);
+  const listed = file[1].slice(0, 32);
+  say("Map from the cache", got === listed, got === listed ? `${file[0]}, hash as listed` : `${file[0]}: ${got}`);
 }
 
 async function onlyCaches(tab, prefix, version, say) {
