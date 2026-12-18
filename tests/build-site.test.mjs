@@ -686,6 +686,17 @@ test("with a minifier, an export no phone file imports loses export before minif
   assert.match(planBuild(input()).files.get("lib/regions.mjs"), /^export const x/);
 });
 
+test("with a minifier, sw.js is filled first and then minified; the version still hashes the unfilled template", () => {
+  const seen = new Map();
+  const minifyJs = (text, path) => { seen.set(path, text); return path === "sw.js" ? "MIN(" + text.length + ")" : text; };
+  const { files, version } = planBuild(input({ minifyJs }));
+  assert.match(seen.get("sw.js"), new RegExp(version));
+  assert.ok(!seen.get("sw.js").includes("/*VERSION*/") && !seen.get("sw.js").includes("/*PREFIX*/"));
+  assert.equal(files.get("sw.js"), "MIN(" + seen.get("sw.js").length + ")");
+  const other = planBuild(input({ minifyJs: (text, path) => (path === "sw.js" ? "other" : text) }));
+  assert.equal(other.version, version);
+});
+
 test("the version hashes the pack assignment, so moving a file between packs sends phones an update", () => {
   const i = input({ mapPacks: { "a-group": Buffer.from([1]) } });
   const { files, version } = planBuild(i);
