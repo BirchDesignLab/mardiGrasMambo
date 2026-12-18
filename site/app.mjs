@@ -360,15 +360,48 @@ const screens = {
 };
 
 async function openFeature(flag, loadModule, route, turn, rows) {
+  const hash = location.hash;
   try {
     const module = await loadModule();
-    if (turn !== renderCount) return;
+    if (turn !== renderCount || location.hash !== hash) return;
     const ctx = featureContext(route);
     if (flag === "weather") await module.attach(ctx, rows);
     else await module.show(ctx);
   } catch {
-    if (turn === renderCount && flag !== "weather") app.innerHTML = regionFailedView();
+    if (turn === renderCount && location.hash === hash && flag !== "weather") showRegionFailure();
   }
+}
+
+// Only the render that is about to replace the screen may stop its work.
+function leaveScreen(next) {
+  document.documentElement.classList.remove("display-mode");
+  mapHandle?.destroy();
+  mapHandle = null;
+  stopParked();
+  live.unmount();
+  current = null;
+  shownParking = null;
+  readyScope = null;
+  // Keep the detail open only on a redraw of the same screen.
+  const screen = next ? `${next.view}/${next.id ?? next.date ?? ""}` : null;
+  if (screen !== readyKey) { readyKey = screen; readyOpen = false; quietInvite(); }
+}
+
+function showScreen(html, route, row = null) {
+  app.innerHTML = html;
+  markTab(route?.view);
+  document.title = pageTitle(route, row, state.config, regionById(state.regions, state.region));
+  const heading = app.querySelector("h1") ?? app;
+  heading.setAttribute("tabindex", "-1");
+  heading.focus();
+  if (route?.view !== "regions") window.scrollTo(0, 0);
+}
+
+function showRegionFailure() {
+  leaveScreen(null);
+  suggest = null;
+  showRegionBar(null);
+  showScreen(regionFailedView(), null);
 }
 
 // A direct link can arrive before the worker's first status reply. Ask the controller
@@ -381,21 +414,14 @@ async function savedRegions() {
 async function render() {
   const turn = ++renderCount;
   const hash = location.hash;
-  document.documentElement.classList.remove("display-mode");
   const resolved = await resolveHash(hash, { loaded: state.data, saved: savedRegions, read: getJson, online: navigator.onLine !== false });
   if (turn !== renderCount || location.hash !== hash) return;
-  if (!resolved) {
-    app.innerHTML = regionFailedView();
-    return;
-  }
+  if (!resolved) return showRegionFailure();
   const { route: parsed, replaceWith, paradeRegion } = resolved;
   if (replaceWith) history.replaceState(null, "", replaceWith);
   const { route, choice, displayed } = routeDecision(parsed, state.on, {
     paradeRegion, regions: state.regions, home: readSaved(REGION_KEY), visiting: state.visiting, picked: pickedSlug,
   });
-  // Another screen starts with the detail closed and no invite line (the detail keeps the invite).
-  const screen = `${route.view}/${route.id ?? route.date ?? ""}`;
-  if (screen !== readyKey) { readyKey = screen; readyOpen = false; quietInvite(); }
   // The region first: from the address, a parade's id, a place linked to this visit, home, or the
   // only one there is. Without one, the picker.
   pickedSlug = null;
@@ -408,38 +434,23 @@ async function render() {
       if (turn !== renderCount || location.hash !== asked) return;
       useRegion(region);
     } catch {
-      if (turn === renderCount && location.hash === asked) app.innerHTML = regionFailedView();
+      if (turn === renderCount && location.hash === asked) showRegionFailure();
       return;
     }
   }
+  leaveScreen(route);
   if (displayed.view === "regions") {
-    mapHandle?.destroy();
-    mapHandle = null;
-    live.unmount();
-    current = null;
-    readyScope = null;
-    app.innerHTML = lastRegions = regionsHtml();
+    lastRegions = regionsHtml();
     showRegionBar(null);
-    markTab(null);
-    document.title = pageTitle(displayed, null, state.config);
-    const h = app.querySelector("h1") ?? app;
-    h.setAttribute("tabindex", "-1");
-    h.focus();
+    showScreen(lastRegions, displayed);
     return;
   }
   suggest = null;
   showRegionBar(displayed.region);
-  mapHandle?.destroy();
-  mapHandle = null;
-  stopParked();
-  live.unmount();
-  current = null;
-  shownParking = null;
   let html;
   let row = null;
   let feature = null;
   let pack = null; // the map file of the parade on show
-  readyScope = null;
   const page = screens[route.view];
   let weatherRows;
   if (page) {
@@ -518,13 +529,7 @@ async function render() {
   } else {
     html = listHtml();
   }
-  app.innerHTML = html;
-  markTab(route.view);
-  document.title = pageTitle(route, row, state.config, regionById(state.regions, state.region));
-  const heading = app.querySelector("h1") ?? app;
-  heading.setAttribute("tabindex", "-1");
-  heading.focus();
-  window.scrollTo(0, 0);
+  showScreen(html, route, row);
   // Saving starts before the map loads, so the worker fetches the map file once for both. A pack
   // already being saved is not asked for again when the screen is redrawn. It is the page's own
   // save, not the person's first one (no storage ask, no invite showing).
