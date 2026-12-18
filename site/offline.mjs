@@ -368,7 +368,7 @@ export function checkSaved() {
   check(["core", ...state.saved]);
 }
 
-// The ready check for a page that needs these packs (build.needs for a series, without core).
+// The ready check for a page that needs these packs (seriesNeeds, without core).
 // Null when the build has no packs: there is nothing to check against.
 export function readyFor(need, extra = {}) {
   if (!build?.packs) return null;
@@ -377,10 +377,11 @@ export function readyFor(need, extra = {}) {
 }
 
 // The same for a day's parades together.
-export function readyForDay(rows, extra = {}) {
+// `needs` is each series' packs by series id (seriesNeeds).
+export function readyForDay(rows, needs, extra = {}) {
   if (!build?.packs) return null;
-  check([...new Set(["core", ...rows.flatMap((r) => build.needs?.[r.id] ?? [])])]);
-  return dayReadiness(rows, { ...inputs(), needs: build.needs ?? {}, ...extra });
+  check([...new Set(["core", ...rows.flatMap((r) => needs?.[r.id] ?? [])])]);
+  return dayReadiness(rows, { ...inputs(), needs: needs ?? {}, ...extra });
 }
 
 // Asked on resume, every 15 minutes and at midnight. A newer build.json starts the browser's own

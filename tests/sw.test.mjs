@@ -402,6 +402,13 @@ test("sw 9: remove-pack removes files; the last map takes the map code with it; 
   await sw2.message({ type: "remove-pack", packs: ["region:r1"], req: 4 });
   assert.deepEqual(savedSet(w2).packs, ["map:g1", "mapcode", "region:r2"]);
   assert.equal(w2.text(cacheOf(shared), mapPath(shared, "g1")), "map g1");
+  // build.json lists g1 under both divisions; every division going takes the map and then the map code.
+  assert.deepEqual(JSON.parse(shared.files.get("build.json")).needs, { r1: ["map:g1", "mapcode"], r2: ["map:g1", "map:g2", "mapcode"] });
+  await save(sw2, ["region:r1"]);
+  await sw2.message({ type: "remove-pack", packs: ["region:r1", "region:r2"], req: 5 });
+  assert.deepEqual(w2.page.filter((m) => m.req === 5), [{ type: "removed", req: 5, packs: ["map:g1", "mapcode", "region:r1", "region:r2"] }]);
+  assert.deepEqual(savedSet(w2).packs, []);
+  assert.equal(w2.text(cacheOf(shared), mapPath(shared, "g1")), undefined);
 });
 
 test("sw 10: an older worker's picked regions become the saved set, and their data is saved (no maps)", async () => {

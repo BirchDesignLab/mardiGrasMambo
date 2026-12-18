@@ -19,7 +19,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { launch, sleep, tap } from "./chrome.mjs";
-import { REG, askScript, drillArgs, drillPick, installCheck, mapExpectation, publishDrill, readyLine, scenariosFor, serverRoutes, standInPacks, tweakData, updateVerdict } from "./drill-lib.mjs";
+import { REG, askScript, drillArgs, drillPick, installCheck, mapExpectation, needsOfSeries, publishDrill, readyLine, scenariosFor, serverRoutes, standInPacks, tweakData, updateVerdict } from "./drill-lib.mjs";
 import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
 import { seasonRows } from "../../lib/season.mjs";
 import { currentSeason } from "../../lib/occurrences.mjs";
@@ -39,6 +39,7 @@ try {
   process.exit(1);
 }
 const readJson = (dir, path) => JSON.parse(readFileSync(join(dir, path), "utf8"));
+const eventsIn = (dir) => (region) => readJson(dir, `data/r/${region}/events.json`).events ?? [];
 const dist = resolve(args.dist);
 if (!existsSync(join(dist, "build.json"))) {
   console.error(`offline drill: no build.json in ${args.dist}; build first (npm run build)`);
@@ -160,7 +161,7 @@ const activeVersion = (tab) => tab.eval(`fetch('build.json').then((r) => r.json(
 // The region picked with a tap, its parade opened, and every pack that parade needs saved. The page
 // saves on its own; whatever it has not saved after a while, the drill asks the worker for.
 async function saveOn(tab, a, say, scenario) {
-  const pick = drillPick(a.build, readJson(a.dir, "data/regions.json"));
+  const pick = drillPick(a.build, readJson(a.dir, "data/regions.json"), eventsIn(a.dir));
   const edition = readJson(a.dir, "data/edition.json");
   await tab.send("Page.navigate", { url: `${BASE}#/regions` });
   const card = `a.region-pick[href="${regionHash(pick.path)}"]`;
@@ -283,7 +284,7 @@ await scenario("The update", async (say, state) => {
   await state.tab.eval(`${REG}.then((reg) => reg?.update()).then(() => true, () => true)`);
   const waiting = await state.tab.waitFor(`${REG}.then((reg) => reg?.waiting?.state === 'installed')`, 60000);
   say("B installed beside A", waiting, waiting ? "a complete copy of B waits" : "no installed waiting worker in 60 s");
-  const needs = b.build.needs?.[pick.series] ?? [];
+  const needs = needsOfSeries(b.build, pick.series, eventsIn(b.dir)(pick.region)) ?? [];
   // A map saved on A must still be listed for the parade on B; a dropped one is a failure, not a skip.
   const expected = mapExpectation(pick.map, needs);
   say("B still lists the saved map", expected.ok, expected.detail);
@@ -382,7 +383,7 @@ if (scenariosFor(args.before).includes("Repeatable packs")) await scenario("Repe
     results.notes.push("Repeatable packs: skipped, the build has no real map packs.");
     return;
   }
-  const pick = drillPick(distBuild, readJson(dist, "data/regions.json"));
+  const pick = drillPick(distBuild, readJson(dist, "data/regions.json"), eventsIn(dist));
   let planned;
   try {
     planned = await planHere({ series: pick.series, mapPacks: distPacks(dist, distBuild) });

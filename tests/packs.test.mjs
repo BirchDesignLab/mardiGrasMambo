@@ -115,25 +115,25 @@ test("planPacks: every cached path once; build.json, sw.js and the uncached neve
 
 const packsOf = (...ids) => Object.fromEntries(ids.map((id) => [id, { files: [] }]));
 
-test("needsFor: a map pack for a group adds the pack and the map code", () => {
-  const series = [{ id: "p1", region: "ms-coast" }, { id: "p2", region: "ms-coast" }];
-  const groups = { p1: ["biloxi-main"], p2: [] };
+test("needsFor: a division lists the maps its series use, then the map code", () => {
+  const series = [{ id: "p1", region: "ms-coast" }, { id: "p2", region: "ms-coast" }, { id: "p3", region: "la-nola" }];
+  const groups = { p1: ["biloxi-main"], p2: [], p3: [] };
   const needs = needsFor({ series, routeGroupOf: (s) => groups[s.id], packs: packsOf("core", "region:ms-coast", "map:biloxi-main", "mapcode") });
-  assert.deepEqual(needs, { p1: ["region:ms-coast", "map:biloxi-main", "mapcode"], p2: ["region:ms-coast"] });
+  assert.deepEqual(needs, { "ms-coast": ["map:biloxi-main", "mapcode"] });
 });
 
-test("needsFor: a group with no pack needs only the region; every group with a pack is listed", () => {
-  const series = [{ id: "p1", region: "r" }, { id: "p2", region: "r" }];
-  const groups = { p1: ["no-pack"], p2: ["g-b", "no-pack", "g-a"] };
+test("needsFor: a group with no pack is left out; every group with a pack is listed once, sorted", () => {
+  const series = [{ id: "p1", region: "r" }, { id: "p2", region: "r" }, { id: "p3", region: "r" }];
+  const groups = { p1: ["no-pack", "g-b"], p2: ["g-b", "g-a"], p3: ["g-a"] };
   const needs = needsFor({ series, routeGroupOf: (s) => groups[s.id], packs: packsOf("region:r", "map:g-a", "map:g-b", "mapcode") });
-  assert.deepEqual(needs, { p1: ["region:r"], p2: ["region:r", "map:g-a", "map:g-b", "mapcode"] });
+  assert.deepEqual(needs, { r: ["map:g-a", "map:g-b", "mapcode"] });
 });
 
-test("needsFor: no group at all, or no map packs in the build, needs only the region", () => {
+test("needsFor: no group at all, or no map packs in the build, lists no division", () => {
   const series = [{ id: "p1", region: "r" }];
-  assert.deepEqual(needsFor({ series, routeGroupOf: () => [], packs: packsOf("region:r") }), { p1: ["region:r"] });
-  assert.deepEqual(needsFor({ series, routeGroupOf: () => ["g"], packs: packsOf("region:r") }), { p1: ["region:r"] });
-  assert.deepEqual(needsFor({ series, routeGroupOf: () => undefined, packs: packsOf("region:r") }), { p1: ["region:r"] });
+  assert.deepEqual(needsFor({ series, routeGroupOf: () => [], packs: packsOf("region:r") }), {});
+  assert.deepEqual(needsFor({ series, routeGroupOf: () => ["g"], packs: packsOf("region:r") }), {});
+  assert.deepEqual(needsFor({ series, routeGroupOf: () => undefined, packs: packsOf("region:r") }), {});
 });
 
 test("needsFor: a map pack with no mapcode pack in the build throws", () => {
@@ -141,9 +141,9 @@ test("needsFor: a map pack with no mapcode pack in the build throws", () => {
   assert.throws(() => needsFor({ series: [], routeGroupOf: () => [], packs: packsOf("map:g") }), /mapcode/);
 });
 
-test("needsFor: keys are sorted by series id and core is never listed", () => {
-  const series = [{ id: "z", region: "r" }, { id: "a", region: "r" }];
-  const needs = needsFor({ series, routeGroupOf: () => [], packs: packsOf("core", "region:r") });
+test("needsFor: keys are sorted by division, and core and the division's own pack are never listed", () => {
+  const series = [{ id: "a", region: "z" }, { id: "b", region: "a" }];
+  const needs = needsFor({ series, routeGroupOf: () => ["g"], packs: packsOf("core", "region:z", "region:a", "map:g", "mapcode") });
   assert.deepEqual(Object.keys(needs), ["a", "z"]);
-  for (const list of Object.values(needs)) assert.ok(!list.includes("core"));
+  for (const list of Object.values(needs)) assert.ok(!list.includes("core") && !list.some((id) => id.startsWith("region:")));
 });

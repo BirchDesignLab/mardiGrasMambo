@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { featurePacks, installHint, needsReload, packsToSave, bytesToFetch, listDate, mapPackOf } from "../lib/offline.mjs";
+import { fileURLToPath } from "node:url";
+import { featurePacks, installHint, needsReload, packsToSave, bytesToFetch, listDate, mapPackOf, seriesNeeds } from "../lib/offline.mjs";
+import { flat, readModel } from "../lib/data-files.mjs";
+import { routeGroups } from "../lib/occurrences.mjs";
+import { needsFor } from "../lib/packs.mjs";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
 const IPAD = "Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
@@ -31,7 +35,8 @@ test("needsReload", () => {
   assert.equal(needsReload({ currentVersion: "", fetchedVersion: "b" }), false);
 });
 
-// A build in shape S1: packs of [path, sha256, bytes], and what each series needs.
+// A build in shape S1: packs of [path, sha256, bytes]. `needs` is what each series needs, as seriesNeeds gives it
+// (build.json lists the maps per division).
 const build = {
   version: "aaaaaaaaaaaa", built: "2026-01-30T15:00:00.000Z",
   packs: {
@@ -43,11 +48,11 @@ const build = {
     mapcode: { files: [["map.mjs", "h6", 9000], ["vendor/maplibre/maplibre-gl.mjs", "h7", 1100000]] },
     admin: { files: [["admin/app.mjs", "h8", 21000]] },
   },
-  needs: {
-    "biloxi-kings": ["region:ms-coast", "map:biloxi-main", "mapcode"],
-    "no-route": ["region:ms-coast"],
-    rex: ["region:la-nola"],
-  },
+};
+const needs = {
+  "biloxi-kings": ["region:ms-coast", "map:biloxi-main", "mapcode"],
+  "no-route": ["region:ms-coast"],
+  rex: ["region:la-nola"],
 };
 const kings = { id: "biloxi-kings", routeGroup: "biloxi-main" };
 
@@ -57,26 +62,26 @@ test("packsToSave: a pick saves the region's data, and nothing it already has", 
 });
 
 test("packsToSave: opening a parade in the home region saves its map and the map code", () => {
-  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs: build.needs, saved: ["region:ms-coast"] }), ["map:biloxi-main", "mapcode"]);
-  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs: build.needs, saved: ["region:ms-coast", "mapcode"] }), ["map:biloxi-main"]);
-  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs: build.needs, saved: ["map:biloxi-main", "mapcode"] }), []);
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs, saved: ["region:ms-coast"] }), ["map:biloxi-main", "mapcode"]);
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs, saved: ["region:ms-coast", "mapcode"] }), ["map:biloxi-main"]);
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs, saved: ["map:biloxi-main", "mapcode"] }), []);
   // Never the region itself: a removed region stays removed.
-  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs: build.needs, saved: [] }), ["map:biloxi-main", "mapcode"]);
-  assert.deepEqual(packsToSave({ via: "only", region: "ms-coast", row: kings, needs: build.needs, saved: [] }), ["map:biloxi-main", "mapcode"]);
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs, saved: [] }), ["map:biloxi-main", "mapcode"]);
+  assert.deepEqual(packsToSave({ via: "only", region: "ms-coast", row: kings, needs, saved: [] }), ["map:biloxi-main", "mapcode"]);
   // A series with no map, or one the build does not list, saves nothing.
-  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: { id: "no-route" }, needs: build.needs, saved: [] }), []);
-  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: { id: "unknown" }, needs: build.needs, saved: [] }), []);
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: { id: "no-route" }, needs, saved: [] }), []);
+  assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: { id: "unknown" }, needs, saved: [] }), []);
   assert.deepEqual(packsToSave({ via: "home", region: "ms-coast", row: kings, needs: undefined, saved: [] }), []);
 });
 
 test("packsToSave: a parade in a place saved earlier (not home) saves its map too", () => {
-  assert.deepEqual(packsToSave({ via: "link", region: "ms-coast", row: kings, needs: build.needs, saved: ["region:ms-coast"] }), ["map:biloxi-main", "mapcode"]);
+  assert.deepEqual(packsToSave({ via: "link", region: "ms-coast", row: kings, needs, saved: ["region:ms-coast"] }), ["map:biloxi-main", "mapcode"]);
 });
 
 test("packsToSave: anything reached by a link saves nothing", () => {
-  assert.deepEqual(packsToSave({ via: "link", region: "ms-coast", row: kings, needs: build.needs, saved: [] }), []);
+  assert.deepEqual(packsToSave({ via: "link", region: "ms-coast", row: kings, needs, saved: [] }), []);
   assert.deepEqual(packsToSave({ via: "link", region: "ms-coast", saved: [] }), []);
-  assert.deepEqual(packsToSave({ via: "link", region: "la-nola", row: kings, needs: build.needs, saved: ["region:ms-coast"] }), []);
+  assert.deepEqual(packsToSave({ via: "link", region: "la-nola", row: kings, needs, saved: ["region:ms-coast"] }), []);
 });
 
 test("featurePacks: the left-out feature packs of flags on for this phone", () => {
@@ -107,13 +112,13 @@ test("listDate: the build day where the parades are", () => {
 });
 
 test("mapPackOf: a series' map is the pack of its route group, when its needs list it", () => {
-  assert.deepEqual(mapPackOf(build, kings), { group: "biloxi-main", path: "map/g/biloxi-main.1a2b3c4d.pmtiles" });
-  assert.equal(mapPackOf(build, { id: "no-route", routeGroup: "biloxi-main" }), null, "not in its needs");
-  assert.equal(mapPackOf(build, { id: "biloxi-kings", routeGroup: "gulfport" }), null, "a group its needs do not list");
-  assert.equal(mapPackOf(build, { id: "biloxi-kings", routeGroup: null }), null);
+  assert.deepEqual(mapPackOf(build, kings, needs), { group: "biloxi-main", path: "map/g/biloxi-main.1a2b3c4d.pmtiles" });
+  assert.equal(mapPackOf(build, { id: "no-route", routeGroup: "biloxi-main" }, needs), null, "not in its needs");
+  assert.equal(mapPackOf(build, { id: "biloxi-kings", routeGroup: "gulfport" }, needs), null, "a group its needs do not list");
+  assert.equal(mapPackOf(build, { id: "biloxi-kings", routeGroup: null }, needs), null);
   // A build with no packs or needs (before the pack manifest) has no map.
-  assert.equal(mapPackOf({ version: "x", built: "y" }, kings), null);
-  assert.equal(mapPackOf({ ...build, packs: {} }, kings), null);
+  assert.equal(mapPackOf({ version: "x", built: "y" }, kings, needs), null);
+  assert.equal(mapPackOf({ ...build, packs: {} }, kings, needs), null);
 });
 
 // The worker side is tested in tests/sw.test.mjs; the page side is driven in a real browser (scripts/ci/offline-drill.mjs, phone.mjs).
@@ -186,4 +191,34 @@ test("page: a status with no ask (activation dropped packs) changes the saved se
   say({ type: "status", req: null, version: "v1", built: null, saved: ["region:r1"], saving: [] });
   assert.deepEqual(state.saved, ["region:r1"]);
   assert.ok(seen.includes("status"));
+});
+
+test("seriesNeeds: for every series in the real model it gives what each series needed when build.json listed it per series", () => {
+  const { events } = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));
+  // Stand-in packs: a map for most route groups (every third left out), a data pack per region, the map code.
+  const groups = [...new Set(events.flatMap(routeGroups))].sort();
+  const packs = Object.fromEntries([
+    ...[...new Set(events.map((e) => e.region))].map((r) => [`region:${r}`, { files: [] }]),
+    ...groups.filter((_, i) => i % 3 !== 0).map((g) => [`map:${g}`, { files: [] }]),
+    ["mapcode", { files: [] }],
+  ]);
+  // The old per-series list: the region, the series' maps sorted, then the map code when it has any.
+  const before = (s) => {
+    const maps = routeGroups(s).sort().map((g) => `map:${g}`).filter((id) => id in packs);
+    return [`region:${s.region}`, ...maps, ...(maps.length ? ["mapcode"] : [])];
+  };
+  assert.ok(events.length > 50 && events.some((s) => before(s).length > 2), "the real model has series with maps");
+  for (const s of events) assert.deepEqual(seriesNeeds(s, packs), before(s), s.id);
+  // The division list build.json now holds is the maps of its series together.
+  const perDivision = needsFor({ series: events, routeGroupOf: routeGroups, packs });
+  for (const region of new Set(events.map((e) => e.region))) {
+    const maps = [...new Set(events.filter((e) => e.region === region).flatMap((e) => seriesNeeds(e, packs)).filter((id) => id.startsWith("map:")))].sort();
+    assert.deepEqual(perDivision[region] ?? [], maps.length ? [...maps, "mapcode"] : [], region);
+  }
+});
+
+test("seriesNeeds: no packs or no route group needs only the region", () => {
+  assert.deepEqual(seriesNeeds({ id: "a", region: "r", route: { group: "g" } }, {}), ["region:r"]);
+  assert.deepEqual(seriesNeeds({ id: "a", region: "r" }, { "map:g": {}, mapcode: {} }), ["region:r"]);
+  assert.deepEqual(seriesNeeds({ id: "a", region: "r", route: { group: "g" } }, undefined), ["region:r"]);
 });

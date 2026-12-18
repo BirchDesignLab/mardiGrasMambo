@@ -2,7 +2,7 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
-import { askScript, drillArgs, drillPick, drillReport, installCheck, mapExpectation, publishDrill, readyLine, reportNameFor, scenariosFor, serverRoutes, standInPacks, tweakData, updateVerdict } from "../scripts/ci/drill-lib.mjs";
+import { askScript, drillArgs, drillPick, drillReport, installCheck, mapExpectation, publishDrill, readyLine, reportNameFor, scenariosFor, serverRoutes, standInPacks, tweakData, updateVerdict, needsOfSeries } from "../scripts/ci/drill-lib.mjs";
 
 test("drillArgs: dist/ and no older build by default", () => {
   assert.deepEqual(drillArgs([]), { dist: "dist", before: null });
@@ -95,6 +95,17 @@ test("drillPick: the first region with a series that needs a map, and that serie
     "mob-one": ["region:al-mobile", "map:mob-main", "mapcode"],
   } };
   assert.deepEqual(drillPick(build, regions), { region: "ms-coast", slug: "coast", path: "coast", series: "coast-bil", packs: ["region:ms-coast", "map:bil-main", "mapcode"], map: "map:bil-main" });
+});
+
+test("drillPick: a build that lists maps per division gets each series' maps from the region's series", () => {
+  const build = { packs: { "map:bil-main": { files: [] }, mapcode: { files: [] } }, needs: { "ms-coast": ["map:bil-main", "mapcode"] } };
+  const events = { "la-nola": [{ id: "nola-words", region: "la-nola" }], "ms-coast": [{ id: "coast-plain", region: "ms-coast" }, { id: "coast-bil", region: "ms-coast", route: { group: "bil-main" } }], "al-mobile": [{ id: "mob-one", region: "al-mobile" }] };
+  assert.deepEqual(drillPick(build, regions, (r) => events[r]), { region: "ms-coast", slug: "coast", path: "coast", series: "coast-bil", packs: ["region:ms-coast", "map:bil-main", "mapcode"], map: "map:bil-main" });
+  assert.deepEqual(needsOfSeries(build, "coast-plain", events["ms-coast"]), ["region:ms-coast"]);
+  assert.equal(needsOfSeries(build, "unknown", events["ms-coast"]), null);
+  assert.equal(needsOfSeries({}, "coast-bil", events["ms-coast"]), null, "no needs at all");
+  // main's older build lists the series themselves
+  assert.deepEqual(needsOfSeries({ needs: { "coast-bil": ["region:ms-coast", "map:old", "mapcode"] } }, "coast-bil", []), ["region:ms-coast", "map:old", "mapcode"]);
 });
 
 test("drillPick with no map anywhere takes the first series, and with no needs says so", () => {

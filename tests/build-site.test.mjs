@@ -55,7 +55,7 @@ test("output paths", () => {
   assert.match(version, /^[0-9a-f]{12}$/);
   const b = JSON.parse(files.get("build.json"));
   assert.deepEqual(Object.keys(b), ["version", "built", "commit", "dirty", "flags", "flagWords", "minified", "packs", "needs"]);
-  assert.deepEqual({ ...b, packs: null }, { version, built: "2026-11-23T12:00:00.000Z", commit: null, dirty: null, flags: {}, flagWords: {}, minified: false, packs: null, needs: { p1: ["region:r1"] } });
+  assert.deepEqual({ ...b, packs: null }, { version, built: "2026-11-23T12:00:00.000Z", commit: null, dirty: null, flags: {}, flagWords: {}, minified: false, packs: null, needs: {} });
   assert.ok(!("map" in b) && !("maps" in b));
   assert.deepEqual(Object.keys(b.packs), ["core", "feature:display", "feature:my-block", "feature:near-here", "feature:weather", "region:r1"]);
 });
@@ -132,7 +132,7 @@ test("mapPacks: each group at its hashed name in its pack, the map library with 
   const b = JSON.parse(files.get("build.json"));
   assert.deepEqual(b.packs["map:a-group"].files.map((f) => f[0]), [name]);
   assert.deepEqual(b.packs.mapcode.files.map((f) => f[0]), ["lib/map-data.mjs", "lib/walk-rings.mjs", "map/layers-light.json", "map/no-fflate.mjs", "vendor/maplibre/maplibre-gl.mjs"]);
-  assert.deepEqual(b.needs, { p1: ["region:r1", "map:a-group", "mapcode"] });
+  assert.deepEqual(b.needs, { r1: ["map:a-group", "mapcode"] });
   const idx = JSON.parse(files.get("data/regions.json"));
   assert.deepEqual(idx.regions.map((r) => [r.id, r.map]), [["r1", true], ["r2", false]]);
 });
@@ -160,7 +160,7 @@ test("mapPacks: a series lists the pack of every group it uses in any season", (
   const p1 = i.model.events[0];
   const seasons = { 2026: { route: { status: "text", group: "b-group", note: "" } }, 2027: { runs: [run({ date: "2027-02-06", time: null, sources: ["s1"] })] } };
   i.model.events = [{ ...p1, seasons }];
-  assert.deepEqual(JSON.parse(planBuild(i).files.get("build.json")).needs, { p1: ["region:r1", "map:a-group", "map:b-group", "mapcode"] });
+  assert.deepEqual(JSON.parse(planBuild(i).files.get("build.json")).needs, { r1: ["map:a-group", "map:b-group", "mapcode"] });
 });
 
 test("mapPacks: a library file outside vendor/ and map/ throws", () => {
@@ -221,7 +221,7 @@ test("the build records its commit, and the version does not move with it", () =
   const a = planBuild(input({ commit: { sha, dirty: false } }));
   const b = planBuild(input({ commit: { sha: "b".repeat(40), dirty: true } }));
   const none = planBuild(input());
-  assert.deepEqual(JSON.parse(a.files.get("build.json")), { version: a.version, built: "2026-11-23T12:00:00.000Z", commit: sha, dirty: false, flags: {}, flagWords: {}, minified: false, packs: JSON.parse(a.files.get("build.json")).packs, needs: { p1: ["region:r1"] } });
+  assert.deepEqual(JSON.parse(a.files.get("build.json")), { version: a.version, built: "2026-11-23T12:00:00.000Z", commit: sha, dirty: false, flags: {}, flagWords: {}, minified: false, packs: JSON.parse(a.files.get("build.json")).packs, needs: {} });
   assert.equal(JSON.parse(b.files.get("build.json")).dirty, true);
   assert.equal(a.version, b.version);
   assert.equal(a.version, none.version);

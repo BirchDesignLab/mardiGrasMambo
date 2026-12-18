@@ -2,6 +2,7 @@
 // routes a request, and its report. scripts/ci/offline-drill.mjs does the rest in real Chrome.
 import { extname, join, resolve, sep } from "node:path";
 import { routeGroups } from "../../lib/occurrences.mjs";
+import { seriesNeeds } from "../../lib/offline.mjs";
 import { publish } from "./publish.mjs";
 
 // The page's registration, or null when there is none within 2 s (an eval must not hang on it).
@@ -106,16 +107,27 @@ export function standInPacks(inputs) {
   return Object.fromEntries([...groups].sort().map((g) => [g, new TextEncoder().encode(`offline drill stand-in map pack ${g}\n`)]));
 }
 
+// The packs one series needs (without core) in `build`: main's older builds list them per series, this
+// one lists maps per division, so the series itself (`events`, its region's) says which maps it uses.
+// Null when the build lists no needs, or the series is not in `events`.
+export function needsOfSeries(build, series, events = []) {
+  if (!build.needs) return null;
+  if (Array.isArray(build.needs[series])) return build.needs[series];
+  const own = events.find((e) => e.id === series);
+  return own ? seriesNeeds(own, build.packs ?? {}) : null;
+}
+
 // The region card to tap and the series to open: the first region (in the picker's order) with a
 // series that needs a map, and its first such series. With no map anywhere, the first series.
 // `packs` is null when the build lists no needs (a build from before packs).
-export function drillPick(build, regionsIndex) {
-  const needs = build.needs ?? null;
+// `eventsOf(region)` gives the region's series (data/r/<region>/events.json), for a build that lists maps per division.
+export function drillPick(build, regionsIndex, eventsOf = () => []) {
   const ids = Object.keys(regionsIndex.index);
-  const mapOf = (id) => needs?.[id]?.find((p) => p.startsWith("map:")) ?? null;
+  const needsOf = (id) => needsOfSeries(build, id, eventsOf(regionsIndex.index[id]));
+  const mapOf = (id) => needsOf(id)?.find((p) => p.startsWith("map:")) ?? null;
   const pick = (series) => {
     const r = regionsIndex.regions.find((x) => x.id === regionsIndex.index[series]);
-    return { region: r.id, slug: r.slug, path: r.path ?? r.slug, series, packs: needs?.[series] ?? null, map: mapOf(series) };
+    return { region: r.id, slug: r.slug, path: r.path ?? r.slug, series, packs: needsOf(series), map: mapOf(series) };
   };
   for (const r of regionsIndex.regions) {
     const series = ids.find((id) => regionsIndex.index[id] === r.id && mapOf(id));

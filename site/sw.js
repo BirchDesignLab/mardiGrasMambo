@@ -264,15 +264,15 @@ async function savePacks(ids, req) {
   }
 }
 
-// A region takes with it every map whose series are all in removed regions; the last map takes the
-// map code.
+// A region takes with it every map whose divisions (the regions that list it in build.json) are all
+// removed; the last map takes the map code.
 async function removePacks(ids, req) {
   const b = await ownBuild();
   const set = (await readSaved()) ?? { packs: [], savedAt: {} };
   const gone = new Set(ids.filter((id) => id !== "core"));
   for (const id of Object.keys(b?.packs ?? {}).filter((k) => k.startsWith("map:"))) {
-    const users = Object.values(b.needs ?? {}).filter((need) => need.includes(id));
-    if (users.length && users.every((need) => need.some((p) => p.startsWith("region:") && gone.has(p)))) gone.add(id);
+    const users = Object.keys(b.needs ?? {}).filter((region) => b.needs[region].includes(id));
+    if (users.length && users.every((region) => gone.has(`region:${region}`))) gone.add(id);
   }
   let kept = set.packs.filter((id) => !gone.has(id));
   if (!kept.some((id) => id.startsWith("map:"))) {
