@@ -533,7 +533,7 @@ async function render() {
   // Saving starts before the map loads, so the worker fetches the map file once for both. A pack
   // already being saved is not asked for again when the screen is redrawn. It is the page's own
   // save, not the person's first one (no storage ask, no invite showing).
-  if (row && route.view === "parade") savePacks(packsToSave({ via: state.via, region: state.region, row, needs: needsOfSeries(), saved: [...offline.saved, ...(offline.saving ?? [])] }), { explicit: false });
+  if (row && route.view === "parade") savePacks(packsToSave({ via: state.via, region: state.region, row, needs: needsOfSeries(), saved: [...offline.saved, ...(offline.saving ?? [])] }), { explicit: false, reason: "parade" });
   if (page) openFeature(route.view, page, route, turn);
   if (weatherRows && state.on("weather")) openFeature("weather", () => import("./weather.mjs"), route, turn, weatherRows);
   if (pack) startMap(pack, feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, live.mapSightings(row, feature), live.mapParking(row), readSpot(readSaved(PARKED_KEY)));
@@ -1018,7 +1018,8 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (el && el.dataset.action === "save-packs") {
-    savePacks((el.dataset.packs ?? "").split(" ").filter(Boolean)).then((reply) => { if (reply?.type !== "saved") say(saveFailLine(reply?.reason)); });
+    const reason = el.dataset.region ? `region:${el.dataset.region}` : "parade";
+    savePacks((el.dataset.packs ?? "").split(" ").filter(Boolean), { reason }).then((reply) => { if (reply?.type !== "saved") say(saveFailLine(reply?.reason)); });
     return;
   }
   if (el && el.dataset.action === "remove-packs") {

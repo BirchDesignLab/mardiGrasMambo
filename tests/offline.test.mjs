@@ -242,3 +242,25 @@ test("seriesNeeds: no packs or no route group needs only the region", () => {
   assert.deepEqual(seriesNeeds({ id: "a", region: "r" }, { "map:g": {}, mapcode: {} }), ["region:r"]);
   assert.deepEqual(seriesNeeds({ id: "a", region: "r", route: { group: "g" } }, undefined), ["region:r"]);
 });
+
+test("page: a map save tells the worker which division or parade requested it", async (t) => {
+  const sw = new EventTarget();
+  const posted = [];
+  sw.controller = { postMessage(m) {
+    posted.push(m);
+    const e = new Event("message");
+    e.data = { type: "saved", packs: m.packs, req: m.req };
+    sw.dispatchEvent(e);
+  } };
+  sw.register = () => new Promise(() => {});
+  for (const [key, value] of Object.entries({ navigator: { serviceWorker: sw }, window: {}, caches: { open: async () => ({}), delete: async () => true } })) {
+    const before = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+    t.after(() => { if (before) Object.defineProperty(globalThis, key, before); else delete globalThis[key]; });
+  }
+  const { initOffline, savePacks } = await loadPageOffline();
+  initOffline({ build: { version: "v1" } });
+  await savePacks(["map:g1"], { reason: "region:r1" });
+  await savePacks(["map:g2"], { reason: "parade", explicit: false });
+  assert.deepEqual(posted.map((m) => m.reason), ["region:r1", "parade"]);
+});

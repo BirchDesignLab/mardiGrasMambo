@@ -303,11 +303,11 @@ export async function installApp() {
 
 // `explicit` is false for a save the page makes by itself (the admin code): it is not the person's
 // first save.
-export function savePacks(ids, { explicit = true } = {}) {
+export function savePacks(ids, { explicit = true, reason } = {}) {
   if (ids.length === 0) return Promise.resolve(null);
   state.saving = [...new Set([...state.saving, ...ids])];
   changed("saving");
-  return ask({ type: "save-pack", packs: ids }, SAVE_WAIT_MS).then((reply) => {
+  return ask({ type: "save-pack", packs: ids, reason }, SAVE_WAIT_MS).then((reply) => {
     // A failed pack names only itself: the rest of this ask is no longer being saved either.
     state.saving = state.saving.filter((id) => !ids.includes(id));
     if (state.progress && ids.includes(state.progress.pack)) state.progress = null;

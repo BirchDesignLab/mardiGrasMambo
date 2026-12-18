@@ -596,3 +596,53 @@ test("sw 16: a rebuilt response keeps no content-length or content-encoding from
   await swB.install();
   for (const [path, entry] of world.stores.get(cacheOf(b))) assert.ok(!entry.headers.some(([k]) => k in stale), `${path} in B's cache`);
 });
+
+test("a shared map leaves with the last division removed in a later call", async () => {
+  const a = version((s) => { s.events.push(parade("p3", "r2", "g1")); });
+  const world = makeWorld();
+  const sw = await installed(world, a);
+  await sw.message({ type: "save-pack", packs: ["region:r1", "map:g1", "mapcode"], reason: "region:r1" });
+  assert.deepEqual(savedSet(world).mapReasons?.["map:g1"], ["region:r1"]);
+  // The picker sends only missing packs. The second save includes g1 without downloading it again.
+  await sw.message({ type: "save-pack", packs: ["region:r2", "map:g2"], reason: "region:r2" });
+  assert.deepEqual(savedSet(world).mapReasons?.["map:g1"], ["region:r1", "region:r2"]);
+  await sw.message({ type: "remove-pack", packs: ["region:r1"] });
+  assert.deepEqual(savedSet(world).mapReasons["map:g1"], ["region:r2"]);
+  assert.deepEqual(savedSet(world).packs, ["map:g1", "map:g2", "mapcode", "region:r2"]);
+  const restarted = startWorker(world, a.files.get("sw.js"));
+  await restarted.message({ type: "remove-pack", packs: ["region:r2"] });
+  assert.deepEqual(savedSet(world).packs, []);
+  for (const path of pathsOf(a, ["map:g1", "map:g2", "mapcode"])) assert.equal(world.text(cacheOf(a), path), undefined, path);
+});
+
+test("a parade save survives division removals and an update until the map is removed directly", async () => {
+  const shared = (s) => { s.events.push(parade("p3", "r2", "g1")); };
+  const world = makeWorld();
+  const sw = await installed(world, version(shared));
+  await save(sw, ["region:r1", "region:r2"]);
+  await sw.message({ type: "save-pack", packs: ["map:g1", "mapcode"], reason: "parade" });
+  await sw.message({ type: "remove-pack", packs: ["region:r1"] });
+  assert.deepEqual(savedSet(world).packs, ["map:g1", "mapcode", "region:r2"]);
+  const b = version((s) => { shared(s); s.mapPacks.g2 = Buffer.from("new map"); });
+  const next = await installed(world, b);
+  await next.message({ type: "save-pack", packs: ["region:r1"], reason: "region:r1" });
+  await next.message({ type: "remove-pack", packs: ["region:r1", "region:r2"] });
+  assert.deepEqual(savedSet(world).packs, ["map:g1", "mapcode"]);
+  assert.equal(world.text(cacheOf(b), mapPath(b, "g1")), "map g1");
+  await next.message({ type: "remove-pack", packs: ["map:g1"] });
+  assert.deepEqual(savedSet(world).packs, []);
+});
+
+test("a pre-update saved set without reasons keeps the original all-divisions removal rule", async () => {
+  const a = version((s) => { s.events.push(parade("p3", "r2", "g1")); });
+  const world = makeWorld();
+  const packs = ["map:g1", "map:g2", "mapcode", "region:r1", "region:r2"];
+  world.put("mambo-saved", "saved.json", JSON.stringify({ packs, savedAt: {} }));
+  const sw = await installed(world, a);
+  assert.deepEqual(savedSet(world).packs, packs);
+  await sw.message({ type: "remove-pack", packs: ["region:r1"] });
+  await sw.message({ type: "remove-pack", packs: ["region:r2"] });
+  assert.deepEqual(savedSet(world).packs, ["map:g1", "mapcode"]);
+  await sw.message({ type: "remove-pack", packs: ["region:r1", "region:r2"] });
+  assert.deepEqual(savedSet(world).packs, []);
+});
