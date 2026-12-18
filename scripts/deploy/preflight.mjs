@@ -45,12 +45,13 @@ export function runPreflight({ dist, manifest, commit, maps = "required", drawn,
     for (const [path, hash] of pack.files) {
       const file = join(dist, path);
       if (!existsSync(file)) errors.push(`${id}: ${path} is not in ${dist}`);
-      else if (sha256(readFileSync(file)) !== hash) errors.push(`${id}: ${path}: SHA-256 differs from build.json (${hash})`);
+      else if (sha256(readFileSync(file)).slice(0, 32) !== hash) errors.push(`${id}: ${path}: SHA-256 differs from build.json (${hash})`);
     }
   }
   const mapped = new Set();
-  for (const needed of Object.values(build.needs ?? {})) {
-    if (needed.some((p) => p.startsWith("map:") && Object.hasOwn(packs, p))) for (const p of needed) if (p.startsWith("region:")) mapped.add(p.slice("region:".length));
+  // build.json lists needs per division: { <region>: ["map:<group>", ..., "mapcode"] } (lib/packs.mjs needsFor).
+  for (const [region, needed] of Object.entries(build.needs ?? {})) {
+    if (needed.some((p) => p.startsWith("map:") && Object.hasOwn(packs, p))) mapped.add(region);
   }
   for (const id of Object.keys(checkManifest(manifest).bands)) {
     if (drawn && !drawn.includes(id)) continue;

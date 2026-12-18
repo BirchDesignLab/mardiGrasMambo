@@ -19,7 +19,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { launch, sleep, tap } from "./chrome.mjs";
-import { REG, askScript, drillArgs, drillPick, installCheck, mapExpectation, publishDrill, readyLine, scenariosFor, serverRoutes, standInPacks, tweakData, updateVerdict } from "./drill-lib.mjs";
+import { REG, askScript, drillArgs, drillPick, installCheck, mapExpectation, needsOfSeries, publishDrill, readyLine, scenariosFor, serverRoutes, standInPacks, tweakData, updateVerdict } from "./drill-lib.mjs";
 import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
 import { seasonRows } from "../../lib/season.mjs";
 import { currentSeason } from "../../lib/occurrences.mjs";
@@ -39,6 +39,7 @@ try {
   process.exit(1);
 }
 const readJson = (dir, path) => JSON.parse(readFileSync(join(dir, path), "utf8"));
+const eventsIn = (dir) => (region) => readJson(dir, `data/r/${region}/events.json`).events ?? [];
 const dist = resolve(args.dist);
 if (!existsSync(join(dist, "build.json"))) {
   console.error(`offline drill: no build.json in ${args.dist}; build first (npm run build)`);
@@ -133,6 +134,8 @@ const packStatus = (tab) => ask(tab, { type: "pack-status" }, ["status"], 10000)
 // Every [path, sha256] of `ids` in `build`.
 const filesOf = (build, ids) => ids.flatMap((id) => (build.packs?.[id]?.files ?? []).map(([path, sha]) => [path, sha]));
 
+// A listed hash is the first 32 hex of the SHA-256; a build from before that lists all 64, so only
+// the first 32 of either are compared.
 // What is wrong with the version cache `name` against `files`: missing or wrong files. Never opens
 // a cache that is not there (opening one makes it).
 const cacheProblems = (tab, name, files) => tab.eval(`(async () => {
@@ -143,16 +146,16 @@ const cacheProblems = (tab, name, files) => tab.eval(`(async () => {
     const hit = await cache.match(new URL(path, ${JSON.stringify(BASE)}).href);
     if (!hit) { out.push(path + ' missing'); continue; }
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await hit.arrayBuffer()));
-    if ([...d].map((x) => x.toString(16).padStart(2, '0')).join('') !== want) out.push(path + ' has other bytes');
+    if ([...d].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 32) !== want.slice(0, 32)) out.push(path + ' has other bytes');
   }
   return out;
 })()`);
 
-// The SHA-256 of `path` as the page gets it (through the worker), or the error.
+// The first 32 hex of the SHA-256 of `path` as the page gets it (through the worker), or the error.
 const fetchedHash = (tab, path) => tab.eval(`fetch(${JSON.stringify(path)}).then(async (r) => {
   if (!r.ok) return 'status ' + r.status;
   const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await r.arrayBuffer()));
-  return [...d].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return [...d].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 32);
 }, (e) => 'failed: ' + e.message)`);
 
 const activeVersion = (tab) => tab.eval(`fetch('build.json').then((r) => r.json()).then((b) => b.version, () => null)`);
@@ -160,7 +163,7 @@ const activeVersion = (tab) => tab.eval(`fetch('build.json').then((r) => r.json(
 // The region picked with a tap, its parade opened, and every pack that parade needs saved. The page
 // saves on its own; whatever it has not saved after a while, the drill asks the worker for.
 async function saveOn(tab, a, say, scenario) {
-  const pick = drillPick(a.build, readJson(a.dir, "data/regions.json"));
+  const pick = drillPick(a.build, readJson(a.dir, "data/regions.json"), eventsIn(a.dir));
   const edition = readJson(a.dir, "data/edition.json");
   await tab.send("Page.navigate", { url: `${BASE}#/regions` });
   const card = `a.region-pick[href="${regionHash(pick.path)}"]`;
@@ -217,7 +220,8 @@ async function mapFromCache(tab, build, map, say) {
   const file = build.packs[map]?.files?.[0];
   if (!file) return say("Map from the cache", false, `${map} is not in this build`);
   const got = await fetchedHash(tab, file[0]);
-  say("Map from the cache", got === file[1], got === file[1] ? `${file[0]}, hash as listed` : `${file[0]}: ${got}`);
+  const listed = file[1].slice(0, 32);
+  say("Map from the cache", got === listed, got === listed ? `${file[0]}, hash as listed` : `${file[0]}: ${got}`);
 }
 
 async function onlyCaches(tab, prefix, version, say) {
@@ -283,7 +287,7 @@ await scenario("The update", async (say, state) => {
   await state.tab.eval(`${REG}.then((reg) => reg?.update()).then(() => true, () => true)`);
   const waiting = await state.tab.waitFor(`${REG}.then((reg) => reg?.waiting?.state === 'installed')`, 60000);
   say("B installed beside A", waiting, waiting ? "a complete copy of B waits" : "no installed waiting worker in 60 s");
-  const needs = b.build.needs?.[pick.series] ?? [];
+  const needs = needsOfSeries(b.build, pick.series, eventsIn(b.dir)(pick.region)) ?? [];
   // A map saved on A must still be listed for the parade on B; a dropped one is a failure, not a skip.
   const expected = mapExpectation(pick.map, needs);
   say("B still lists the saved map", expected.ok, expected.detail);
@@ -382,7 +386,7 @@ if (scenariosFor(args.before).includes("Repeatable packs")) await scenario("Repe
     results.notes.push("Repeatable packs: skipped, the build has no real map packs.");
     return;
   }
-  const pick = drillPick(distBuild, readJson(dist, "data/regions.json"));
+  const pick = drillPick(distBuild, readJson(dist, "data/regions.json"), eventsIn(dist));
   let planned;
   try {
     planned = await planHere({ series: pick.series, mapPacks: distPacks(dist, distBuild) });

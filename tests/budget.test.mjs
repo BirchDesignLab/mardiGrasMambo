@@ -141,7 +141,10 @@ test("every-flag line: a second build is measured against the core budget and li
   assert.deepEqual(m.every.only, ["data/r/big/extra.json", "extra.mjs"]);
   const fat = { ...more, "extra.mjs": { raw: 900 * KB, gz: CORE_BUDGET_KB * KB } };
   const over = measureBuild({ build, sizeOf, all: { build: all, sizeOf: (p) => fat[p] ?? null } });
-  assert.equal(over.every.ok, false, "report only: the line says so, the exit code is the caller's");
+  assert.equal(over.every.ok, false);
+  assert.equal(over.coreOk, true, "line 1 alone is within budget");
+  assert.equal(over.ok, false, "an every-flag line over the budget fails the measure");
+  assert.equal(m.ok, true, "within budget on both lines passes");
   assert.equal(measureBuild({ build, sizeOf }).every, null);
 });
 

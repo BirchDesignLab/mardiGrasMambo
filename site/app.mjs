@@ -5,7 +5,7 @@ import { blockHash, changesAddress, displayHash, embedAddress, routeDecision, pr
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { regionById, regionPath, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
 import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
-import { featurePacks, installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, savedList, saveFailLine } from "./lib/offline.mjs";
+import { featurePacks, installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, savedList, saveFailLine, seriesNeeds } from "./lib/offline.mjs";
 import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-legend.mjs";
 import { readCard, bingoView, readSpot, parkedView, STALE_FIX_MS, fixAgeLine } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
@@ -187,15 +187,26 @@ const withWatch = (rows) => rows.map((r) => {
 const shownRows = () => withWatch(withStatus(state.rows, state.statuses, Date.now()));
 
 // A series' map is drawn only from its own pack in build.json; without one the route stays in words.
-const mapOf = (row) => mapPackOf(state.build, row);
+const mapOf = (row) => mapPackOf(state.build, row, needsOfSeries());
+
+// What each series on this phone needs, series id to pack ids: build.json lists maps per division, so
+// each is worked out from the series itself (kept while the data and the build are the same).
+let needsMemo = { data: null, build: null, needs: {} };
+function needsOfSeries() {
+  if (needsMemo.data !== state.data || needsMemo.build !== state.build) {
+    const packs = state.build?.packs ?? {};
+    needsMemo = { data: state.data, build: state.build, needs: Object.fromEntries((state.data?.events ?? []).map((e) => [e.id, seriesNeeds(e, packs)])) };
+  }
+  return needsMemo.needs;
+}
 
 // The ready check (flag offline-ui): one strip on a parade, a day and Today. Null when the flag is
 // off or the build has no packs to check against.
 function readyOf() {
   if (!readyScope || !state.on("offline-ui")) return null;
   const isParadeDay = state.rows.some((r) => r.date === state.today);
-  if (readyScope.kind === "parade") return readyFor(state.build.needs?.[readyScope.row.id] ?? [], { isParadeDay });
-  return readyForDay(readyScope.rows, { isParadeDay });
+  if (readyScope.kind === "parade") return readyFor(needsOfSeries()[readyScope.row.id] ?? [], { isParadeDay });
+  return readyForDay(readyScope.rows, needsOfSeries(), { isParadeDay });
 }
 
 function readyHtml() {
@@ -223,7 +234,7 @@ function refreshReadyLine() {
 
 // What this phone has saved, as the Saved on this phone screen shows it.
 function savedHtml() {
-  const list = savedList({ saved: offline.saved, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, rows: [...state.rows, ...(state.notRolling ?? [])], regions: state.regions });
+  const list = savedList({ saved: offline.saved, packs: state.build.packs ?? {}, needs: needsOfSeries(), rows: [...state.rows, ...(state.notRolling ?? [])], regions: state.regions });
   return savedView(list, { persisted: offline.persisted, estimate: offline.estimate, built: state.build.built, timeZone: state.config.timeZone });
 }
 
@@ -502,7 +513,7 @@ function render() {
   // Saving starts before the map loads, so the worker fetches the map file once for both. A pack
   // already being saved is not asked for again when the screen is redrawn. It is the page's own
   // save, not the person's first one (no storage ask, no invite showing).
-  if (row && route.view === "parade") savePacks(packsToSave({ via: state.via, region: state.region, row, needs: state.build.needs, saved: [...offline.saved, ...(offline.saving ?? [])] }), { explicit: false });
+  if (row && route.view === "parade") savePacks(packsToSave({ via: state.via, region: state.region, row, needs: needsOfSeries(), saved: [...offline.saved, ...(offline.saving ?? [])] }), { explicit: false });
   if (page) openFeature(route.view, page, route, turn);
   if (weatherRows && state.on("weather")) openFeature("weather", () => import("./weather.mjs"), route, turn, weatherRows);
   if (pack) startMap(pack, feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, live.mapSightings(row, feature), live.mapParking(row), readSpot(readSaved(PARKED_KEY)));

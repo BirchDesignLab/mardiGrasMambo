@@ -80,7 +80,11 @@ const page = createServer((req, res) => {
   }
   // A newer version is a newer worker too: the update bar shows only once one is installed and waiting.
   if (rel === "/sw.js" && servedVersion !== null) {
-    const sw = readFileSync(join(dist, "sw.js"), "utf8").replace(`const VERSION = ${JSON.stringify(build.version)};`, `const VERSION = ${JSON.stringify(servedVersion)};`);
+    // The worker may be minified (`const VERSION="...",PREFIX=...`), so the quoted version itself is swapped.
+    // A worker that does not carry it would never change, and the check below would fail for the wrong reason.
+    const text = readFileSync(join(dist, "sw.js"), "utf8");
+    if (!text.includes(JSON.stringify(build.version))) throw new Error(`live: sw.js does not carry the version ${build.version}`);
+    const sw = text.replace(JSON.stringify(build.version), JSON.stringify(servedVersion));
     res.writeHead(200, headers(rel)).end(sw);
     return;
   }
@@ -98,7 +102,7 @@ function servedEdition() {
 }
 function servedBuild() {
   const text = servedEdition();
-  const entry = ["data/edition.json", createHash("sha256").update(text).digest("hex"), Buffer.byteLength(text)];
+  const entry = ["data/edition.json", createHash("sha256").update(text).digest("hex").slice(0, 32), Buffer.byteLength(text)];
   const core = { ...build.packs.core, files: build.packs.core.files.map((f) => (f[0] === entry[0] ? entry : f)) };
   return JSON.stringify({ ...build, version: servedVersion ?? build.version, packs: { ...build.packs, core } });
 }

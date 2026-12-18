@@ -19,6 +19,7 @@ const manifest = {
   npm: { pmtiles: { version: "4.5.0", integrity: sri(B("t")) } },
 };
 
+// build.json lists `needs` per division, as lib/packs.mjs needsFor writes it: { <region>: ["map:<group>", ..., "mapcode"] }.
 // `packs` maps a map pack's group to { region, body, onDisk, listed }: the file written to dist/map/g/ (when onDisk is not
 // false) and the bytes whose hash build.json lists.
 const PACKS = { "coast-a": { region: "ms-coast", body: "coast" }, "nola-a": { region: "la-nola", body: "nola" } };
@@ -30,8 +31,8 @@ function fakeDist({ build = {}, packs = PACKS } = {}) {
   for (const [group, p] of Object.entries(packs)) {
     const name = `map/g/${group}.${sha256(B(p.body)).slice(0, 8)}.pmtiles`;
     if (p.onDisk !== false) writeFileSync(join(dist, name), p.onDisk ?? p.body);
-    listed[`map:${group}`] = { files: [[name, sha256(B(p.listed ?? p.body)), p.body.length]] };
-    needs[`s-${group}`] = [`region:${p.region}`, `map:${group}`, "mapcode"];
+    listed[`map:${group}`] = { files: [[name, sha256(B(p.listed ?? p.body)).slice(0, 32), p.body.length]] };
+    needs[p.region] = [...(needs[p.region] ?? []).filter((id) => id !== "mapcode"), `map:${group}`, "mapcode"];
   }
   writeFileSync(join(dist, "build.json"), JSON.stringify({ version: "abc", commit: SHA, dirty: false, flags: { "preview-note": false }, packs: { core: { files: [] }, ...listed }, needs, ...build }));
   return dist;
@@ -168,7 +169,7 @@ test("a needs row naming a map pack the build does not list does not count as th
   try {
     const file = join(dist, "build.json");
     const build = JSON.parse(readFileSync(file, "utf8"));
-    build.needs["s-ghost"] = ["region:la-nola", "map:nola-ghost", "mapcode"];
+    build.needs["la-nola"] = ["map:nola-ghost", "mapcode"];
     writeFileSync(file, JSON.stringify(build));
     const r = run(dist);
     assert.equal(r.code, 1);

@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { featureTours } from "./tours.mjs";
 import { sleep, tap } from "./chrome.mjs";
 import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
+import { seriesNeeds } from "../../lib/offline.mjs";
 
 export const COVERED_ELSEWHERE = [
   ["Theme switch: tap, data-theme flips, a reload keeps it", "phone.mjs, tools: the light and dark switch"],
@@ -162,7 +163,7 @@ export async function runTour(ctx) {
   };
   // A parade with a map pack: opening it is what the page saves on its own. Without map packs in the build there is none.
   const onCoast = data.events.filter((e) => e.region === coastId);
-  const withMap = onCoast.find((e) => ctx.build?.needs?.[e.id]?.some((id) => id.startsWith("map:")));
+  const withMap = onCoast.find((e) => seriesNeeds(e, ctx.build?.packs).some((id) => id.startsWith("map:")));
   const mapped = withMap ?? onCoast[0];
   const savedSet = `(async () => { const k = (await caches.keys()).find((n) => n.endsWith("saved")); const r = k && (await (await caches.open(k)).match("./saved.json")); return r ? (await r.json()).packs ?? [] : []; })()`;
   const inviteSteps = ctx.build?.flags?.["offline-ui"] === true && mapped;

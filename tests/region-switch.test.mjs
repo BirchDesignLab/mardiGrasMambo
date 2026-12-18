@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { regionPacks } from "../lib/offline.mjs";
 import { regionsView } from "../lib/views.mjs";
 
+// build.json lists a division's maps and the map code; its own data pack is implied by its id.
 const needs = {
-  a: ["region:coast", "map:g1", "mapcode"],
-  b: ["region:coast"],
-  c: ["region:nola", "map:g2", "mapcode"],
+  coast: ["map:g1", "mapcode"],
+  nola: ["map:g2", "mapcode"],
 };
-const index = { a: "coast", b: "coast", c: "nola" };
+const index = { a: "coast", b: "coast", c: "nola", d: "plain" };
 const packs = {
   "region:coast": { files: [["data/r/coast/events.json", "h", 3000]] },
   "region:nola": { files: [["data/r/nola/events.json", "h", 2000]] },
@@ -25,6 +25,7 @@ const view = (over = {}) => regionsView({ regions, current: "coast", config: { n
 test("regionPacks: a region's list first, then its route maps and the map code, each once", () => {
   assert.deepEqual(regionPacks({ needs, index, id: "coast" }), ["region:coast", "map:g1", "mapcode"]);
   assert.deepEqual(regionPacks({ needs, index, id: "nola" }), ["region:nola", "map:g2", "mapcode"]);
+  assert.deepEqual(regionPacks({ needs, index, id: "plain" }), ["region:plain"], "a division with parades and no map");
   assert.deepEqual(regionPacks({ needs, index, id: "none" }), []);
   assert.deepEqual(regionPacks({}), []);
 });

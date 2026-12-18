@@ -33,6 +33,7 @@ import { outDir, publish, kb } from "./publish.mjs";
 import { reportName } from "./report-name.mjs";
 import { seasonRows } from "../../lib/season.mjs";
 import { currentSeason } from "../../lib/occurrences.mjs";
+import { seriesNeeds } from "../../lib/offline.mjs";
 import { flat, readModel } from "../../lib/data-files.mjs";
 import { dayHash, paradeHash, regionHash, spotHash } from "../../lib/links.mjs";
 
@@ -55,7 +56,8 @@ const perDay = Object.groupBy(rowsNow, (r) => r.date);
 // A parade whose map pack holds the tour's parked car: the parked page can show a map once it is saved.
 const TOUR_CAR = { latitude: 30.396, longitude: -88.8853, accuracy: 8 };
 const holdsCar = ([w, s, e, n]) => TOUR_CAR.longitude >= w && TOUR_CAR.longitude <= e && TOUR_CAR.latitude >= s && TOUR_CAR.latitude <= n;
-const carGroup = (e) => (build.needs?.[e.id] ?? []).map((id) => id.replace(/^map:/, "")).find((g, i) => (build.needs[e.id][i].startsWith("map:")) && build.mapBounds?.[g] && holdsCar(build.mapBounds[g]));
+const needsOf = (e) => seriesNeeds(e, build.packs);
+const carGroup = (e) => needsOf(e).filter((id) => id.startsWith("map:")).map((id) => id.slice(4)).find((g) => build.mapBounds?.[g] && holdsCar(build.mapBounds[g]));
 const carParade = parades.find((e) => carGroup(e));
 const busiestDay = Object.keys(perDay).sort((a, b) => perDay[b].length - perDay[a].length || (a < b ? -1 : 1))[0];
 
@@ -412,12 +414,12 @@ try {
         if (!all) how.problems.push("the picker never said the Coast was all saved after Save for no signal");
         await save(tab, "regions-saved");
         const held = (await ask(tab, { type: "pack-status" }, ["status"], 5000))?.saved ?? [];
-        const maps = (build.needs?.[parades[0].id] ?? []).concat(...parades.map((e) => build.needs?.[e.id] ?? [])).filter((id) => id.startsWith("map:"));
+        const maps = parades.flatMap(needsOf).filter((id) => id.startsWith("map:"));
         if (maps.length && !maps.every((id) => held.includes(id))) how.problems.push("Save for no signal did not save every route map of the Coast");
       }
       await tab.eval(`location.hash = '#/'`);
       // A parade with a map, when the build has map packs: opening it saves its map.
-      const withMap = carParade ?? parades.find((e) => build.needs?.[e.id]?.some((id) => id.startsWith("map:")));
+      const withMap = carParade ?? parades.find((e) => needsOf(e).some((id) => id.startsWith("map:")));
       if (withMap) {
         await tab.eval(`location.hash = ${JSON.stringify(paradeHash(withMap.id))}`);
         if (!(await tab.waitFor(`document.querySelector('article.parade h1')`, 10000))) how.problems.push(`the parade with a map (${withMap.id}) did not open`);

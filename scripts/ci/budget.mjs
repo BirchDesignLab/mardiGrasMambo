@@ -1,5 +1,6 @@
 // CI: what a phone downloads, against two budgets, read from the build's own manifest.
 //   1. Offline core: the shared core plus the largest region's data, gzipped, against CORE_BUDGET_KB (budget-lib.mjs).
+//      With FLAGS_DIST (a build with every flag on) the same measure of that build is held to the same budget.
 //   2. One parade ready with its map: that, plus the map code and the largest map pack, as
 //      transfer bytes (the map is already compressed), against 5 MB. A build with no map packs
 //      has no such line (the map files are not in the repo, so CI may build without them).
@@ -38,7 +39,7 @@ function readOptional(dir) {
 }
 const measureDir = (dir, allDir) => measureBuild({ ...readDir(dir), all: allDir ? readOptional(allDir) : undefined });
 
-// FLAGS_DIST: a build with every flag on, to report what that adds (report only).
+// FLAGS_DIST: a build with every flag on; its line 1 is held to the same budget.
 const flagsDir = process.env.FLAGS_DIST;
 const now = measureDir(dist, flagsDir || null);
 // In CI every build is minified (tools/minify); a build.json saying otherwise fails the check.
@@ -47,7 +48,7 @@ const unminified = Boolean(process.env.CI) && builtJson.minified !== true;
 const baseDir = process.env.BASE_DIST;
 const base = baseDir && (existsSync(join(baseDir, "build.json")) || existsSync(join(baseDir, "sw.js"))) ? measureDir(baseDir) : null;
 const vs = compareBuilds(now, base);
-const ok = now.ok && now.parade.ok && !unminified;
+const ok = now.ok && now.parade.ok && !unminified; // now.ok holds line 1 and the every-flag line
 const signed = (n) => (n === 0 ? "no change" : Math.abs(n) < 100 ? `${n > 0 ? "+" : ""}${n} bytes` : `${n > 0 ? "+" : ""}${kb(n)} KB`);
 const pct = (n, of) => `${Math.round((n / of) * 100)}% used`;
 const baseOf = (path) => base?.core.find((f) => f.path === path);
@@ -59,14 +60,14 @@ const p = now.parade;
 const md = [
   "## Phone budget",
   "",
-  `### Offline core: ${now.ok ? "within budget" : "**over budget**"}`,
+  `### Offline core: ${now.coreOk ? "within budget" : "**over budget**"}`,
   "",
   unminified ? "**This build is not minified** (build.json `minified` is not true): install esbuild with `npm ci --prefix tools/minify --ignore-scripts` before the build.\n" : "",
   `To work with no signal a phone saves **${kb(now.gz)} KB** gzipped (${kb(now.raw)} KB raw, ${now.core.length} files) of a **${CORE_BUDGET_KB} KB** budget${now.region ? `: the core and the largest region, \`${now.region}\`` : ""}.`,
   "",
   `\`${bar(now.gz / 1024 / CORE_BUDGET_KB, 30)}\` ${pct(now.gz / 1024, CORE_BUDGET_KB)}`,
   "",
-  now.every?.error ? `Every flag on: not measured (${now.every.error}). Report only; it does not fail the check.` : now.every ? `Every flag on: **${kb(now.every.gz)} KB** gzipped (${kb(now.every.raw)} KB raw) of the **${CORE_BUDGET_KB} KB** budget, ${pct(now.every.gz / 1024, CORE_BUDGET_KB)}${now.every.ok ? "" : ", **over**"}${now.every.only.length ? `. Only it has: ${now.every.only.map((f) => `\`${f}\``).join(", ")}` : ""}. Report only; it does not fail the check.` : "",
+  now.every?.error ? `Every flag on: not measured (${now.every.error}). Report only; it does not fail the check.` : now.every ? `Every flag on: **${kb(now.every.gz)} KB** gzipped (${kb(now.every.raw)} KB raw) of the **${CORE_BUDGET_KB} KB** budget, ${pct(now.every.gz / 1024, CORE_BUDGET_KB)}${now.every.ok ? "" : ", **over**"}${now.every.only.length ? `. Only it has: ${now.every.only.map((f) => `\`${f}\``).join(", ")}` : ""}. ${now.every.ok ? "Within budget." : "**Over budget: this fails the check.**"}` : "",
   "",
   now.held.length ? `Also on the phone, not counted: ${now.held.map((f) => `\`${f.path}\` ${kb(f.gz)} KB`).join(", ")} gzipped.` : "",
   "",

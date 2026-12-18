@@ -25,10 +25,12 @@ class Failed extends Error {
   constructor(reason) { super(reason); this.reason = reason; }
 }
 
+// The first 32 hex of the SHA-256, the length build.json lists. A listed hash of any other length
+// (empty, short or full) never equals it, so it never matches.
 async function sha256(buf) {
   const d = new Uint8Array(await crypto.subtle.digest("SHA-256", buf));
   let out = "";
-  for (const b of d) out += b.toString(16).padStart(2, "0");
+  for (const b of d.subarray(0, 16)) out += b.toString(16).padStart(2, "0");
   return out;
 }
 
@@ -264,15 +266,15 @@ async function savePacks(ids, req) {
   }
 }
 
-// A region takes with it every map whose series are all in removed regions; the last map takes the
-// map code.
+// A region takes with it every map whose divisions (the regions that list it in build.json) are all
+// removed; the last map takes the map code.
 async function removePacks(ids, req) {
   const b = await ownBuild();
   const set = (await readSaved()) ?? { packs: [], savedAt: {} };
   const gone = new Set(ids.filter((id) => id !== "core"));
   for (const id of Object.keys(b?.packs ?? {}).filter((k) => k.startsWith("map:"))) {
-    const users = Object.values(b.needs ?? {}).filter((need) => need.includes(id));
-    if (users.length && users.every((need) => need.some((p) => p.startsWith("region:") && gone.has(p)))) gone.add(id);
+    const users = Object.keys(b.needs ?? {}).filter((region) => b.needs[region].includes(id));
+    if (users.length && users.every((region) => gone.has(`region:${region}`))) gone.add(id);
   }
   let kept = set.packs.filter((id) => !gone.has(id));
   if (!kept.some((id) => id.startsWith("map:"))) {
