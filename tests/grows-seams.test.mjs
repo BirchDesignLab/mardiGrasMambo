@@ -143,4 +143,10 @@ test("planBuild stops when a core file imports a map file, an admin file or a fe
   assert.throws(withApp('export * from "./near.mjs";'), /imports near\.mjs, which is in the feature:near-here pack/);
   assert.doesNotThrow(withApp('export * from "./near.mjs";', "all"));
   assert.doesNotThrow(withApp('const late = () => import("./map.mjs");'));
+  // A site-root path, a query suffix and a comment before the path reach the map file all the same.
+  assert.throws(withApp('import "/map.mjs";'), /app\.mjs imports map\.mjs, which is in the mapcode pack/);
+  assert.throws(withApp('import "./map.mjs?v=1";'), /app\.mjs imports map\.mjs, which is in the mapcode pack/);
+  assert.throws(withApp('import /* optional */ "./map.mjs";'), /app\.mjs imports map\.mjs, which is in the mapcode pack/);
+  // The same words inside a string are not an import.
+  assert.doesNotThrow(withApp(`const example = 'import "./map.mjs";';`));
 });

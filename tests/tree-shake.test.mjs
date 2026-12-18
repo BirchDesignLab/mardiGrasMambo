@@ -54,3 +54,77 @@ export const mapOnly = 5;`],
   ]);
   assert.deepEqual(Object.fromEntries(strandedExports(code, pack)), { "lib/m.mjs": ["both", "mapOnly"] });
 });
+
+test("coreImportsOutside: site-root paths and query or fragment suffixes are resolved to the file; bare names stay out", () => {
+  const code = new Map([
+    ["app.mjs", `import "/map.mjs";\nimport "./map.mjs?v=1";\nimport { a } from "./map.mjs#top";\nexport * from "/lib/feat.mjs?x=1";\nimport "//cdn.example/map.mjs";\nimport "https://example.test/map.mjs";\nimport "lib-thing";`],
+  ]);
+  assert.deepEqual(coreImportsOutside(code, pack), [
+    { from: "app.mjs", imports: "map.mjs", pack: "mapcode" },
+    { from: "app.mjs", imports: "map.mjs", pack: "mapcode" },
+    { from: "app.mjs", imports: "map.mjs", pack: "mapcode" },
+    { from: "app.mjs", imports: "lib/feat.mjs", pack: "feature:f" },
+  ]);
+});
+
+test("coreImportsOutside: comments between tokens are skipped; imports written inside strings, templates, comments and regexes are not imports", () => {
+  const found = (src) => coreImportsOutside(new Map([["app.mjs", src]]), pack).map((o) => o.imports);
+  assert.deepEqual(found(`import /* optional */ "./map.mjs";`), ["map.mjs"]);
+  assert.deepEqual(found(`import {\n  a, // first\n  b /* second */ } from /* where */ "./map.mjs";`), ["map.mjs"]);
+  assert.deepEqual(found(`export /* all */ * from "./map.mjs";`), ["map.mjs"]);
+  assert.deepEqual(found(`export * as ns from "./map.mjs";`), ["map.mjs"]);
+  assert.deepEqual(found(`export { a as b } from "./map.mjs";`), ["map.mjs"]);
+  assert.deepEqual(found(`import a, { b } from "./map.mjs";\nimport c, * as d from "./admin/app.mjs";`), ["map.mjs", "admin/app.mjs"]);
+  assert.deepEqual(found(`const example = 'import "./map.mjs";';`), []);
+  assert.deepEqual(found("const t = `import \"./map.mjs\"; ${1 + 2}`;"), []);
+  assert.deepEqual(found(`const d = "say \\" import './map.mjs'";`), []);
+  assert.deepEqual(found(`// import "./map.mjs";\n/* import "./map.mjs"; */\nconst r = /import "x"/.test(s) / 2;`), []);
+  assert.deepEqual(found(`const o = { import: 1 }; o.import("./map.mjs"); const late = () => import("./map.mjs");`), []);
+  assert.deepEqual(found(`const t = \`\${import("./map.mjs")}\`;\nimport "./map.mjs";`), ["map.mjs"]);
+});
+
+const stranded = (code) => Object.fromEntries(strandedExports(new Map(Object.entries(code)), pack));
+
+test("stranded: a literal or comment that repeats the name is not a use; a genuine read, spread or shorthand is", () => {
+  const map = `import { badge, read, sp, sh, tpl, keyOnly, prop } from "./lib/m.mjs";`;
+  assert.deepEqual(stranded({
+    "lib/m.mjs": `export const badge = "badge";\nexport const read = 1;\nconst x = read + 1;\nexport const sp = [];\nconst y = [...sp];\nexport const sh = 1;\nconst z = { sh };\nexport const tpl = 1;\nconst w = \`\${tpl}\`;\nexport const keyOnly = 1;\nconst k = { keyOnly: 2 };\nexport const prop = 1;\nconst q = o.prop; // prop`,
+    "map.mjs": map,
+  }), { "lib/m.mjs": ["badge", "keyOnly", "prop"] });
+});
+
+test("stranded: a dollar-prefixed name is compared as a whole identifier", () => {
+  assert.deepEqual(stranded({
+    "lib/m.mjs": `export const $price = 1;\nexport const coreValue = $price + 1;\nexport const $only = 2;`,
+    "map.mjs": `import { $price, $only } from "./lib/m.mjs";`,
+    "app.mjs": `import { coreValue } from "./lib/m.mjs";`,
+  }), { "lib/m.mjs": ["$only"] });
+});
+
+test("stranded: star re-exports count as consumers of every name; export lists and aliases declare names", () => {
+  // A core star re-export keeps the name out; a map-only star re-export leaves it in.
+  assert.deepEqual(stranded({
+    "lib/m.mjs": `export const badge = 1;`,
+    "lib/all.mjs": `export * from "./m.mjs";`,
+    "map.mjs": `import { badge } from "./lib/m.mjs";`,
+  }), {});
+  assert.deepEqual(stranded({
+    "lib/m.mjs": `export const badge = 1;`,
+    "map.mjs": `export * from "./lib/m.mjs";`,
+  }), { "lib/m.mjs": ["badge"] });
+  assert.deepEqual(stranded({
+    "lib/m.mjs": `export const badge = 1;`,
+    "map.mjs": `export * as everything from "./lib/m.mjs";`,
+  }), { "lib/m.mjs": ["badge"] });
+  // An export list, with and without an alias, and a local use of the listed name.
+  assert.deepEqual(stranded({
+    "lib/m.mjs": `const badge = 1;\nconst used = 2;\nconst other = used + 1;\nconst renamed = 3;\nexport { badge, used, renamed as shown };\nexport { other };`,
+    "map.mjs": `import { badge, used, shown } from "./lib/m.mjs";`,
+    "app.mjs": `import { other } from "./lib/m.mjs";`,
+  }), { "lib/m.mjs": ["badge", "shown"] });
+  // A named re-export of a core file's name by the map counts the map as its consumer.
+  assert.deepEqual(stranded({
+    "lib/m.mjs": `export const badge = 1;`,
+    "map.mjs": `export { badge as b } from "./lib/m.mjs";`,
+  }), { "lib/m.mjs": ["badge"] });
+});
