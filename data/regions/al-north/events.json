@@ -58,9 +58,9 @@
       },
       "usualTime": "18:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "No route published yet."
+        "status": "text",
+        "group": "carnegie-carnival-parade",
+        "note": "The organizer's 2027 parade page: Bank Street at Founder's Park, Lee Street to 2nd Avenue, ending at Grant Street. The start is placed at Bank Street and Lee Street."
       },
       "follows": null,
       "retired": null,
@@ -72,7 +72,7 @@
               "time": "18:00",
               "evidence": "confirmed",
               "sources": ["carnegie-carnival-parade-2027"],
-              "checked": "2026-12-17"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -149,7 +149,7 @@
               "time": "16:00",
               "evidence": "reported",
               "sources": ["gadsden-mardi-gras-parade-2027"],
-              "checked": "2026-12-17"
+              "checked": "2026-12-18"
             }
           ]
         }

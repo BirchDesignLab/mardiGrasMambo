@@ -3,8 +3,8 @@
   "box": {
     "south": 29.119,
     "west": -93.892,
-    "north": 32.614,
-    "east": -87.486
+    "north": 34.71,
+    "east": -86.885
   },
   "groups": {
     "abita-push-mow": {
@@ -96,6 +96,16 @@
         "east": -88.869
       },
       "start": "30.399,-88.886"
+    },
+    "carnegie-carnival-parade": {
+      "lengthMiles": 0.62,
+      "box": {
+        "south": 34.588,
+        "west": -87.005,
+        "north": 34.624,
+        "east": -86.968
+      },
+      "start": "34.610,-86.988"
     },
     "chalmette-nemesis": {
       "lengthMiles": 5.47,
@@ -1292,8 +1302,7 @@
           "runs": [
             {
               "date": "2027-01-23",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -1816,8 +1825,7 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -2319,8 +2327,7 @@
           "runs": [
             {
               "date": "2027-02-04",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -2540,8 +2547,7 @@
           "runs": [
             {
               "date": "2027-02-06",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -2574,8 +2580,7 @@
           "runs": [
             {
               "date": "2027-02-06",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -2691,8 +2696,7 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -2793,8 +2797,7 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": null,
-              "evidence": "reported"
+              "time": null
             }
           ]
         }
@@ -10464,7 +10467,7 @@
         "days": -3
       },
       "route": {
-        "group": null
+        "group": "carnegie-carnival-parade"
       },
       "retired": null,
       "seasons": {

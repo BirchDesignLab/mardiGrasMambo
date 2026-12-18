@@ -1,6 +1,7 @@
 // Keeps the public numbers in the README and docs/how-it-works.md true. Each number sits in a span,
 // `<!-- facts:<key> -->value<!-- /facts -->`, whose value is worked out here (lib/facts.mjs).
-// Run after a build: the core's size is read from dist/.
+// Run after a build: the core's size is read from dist/. Only a minified build (build.json
+// `minified: true`, as CI builds) can say it: on any other the core span is left as it is.
 //   node scripts/facts.mjs --write [--tap <file>]   rewrite every span
 //   node scripts/facts.mjs --check [--tap <file>]   print each stale span, exit 1 if any
 // --tap reads the test count from a TAP file (`# pass N`); without it the tests span is left alone.
@@ -40,6 +41,9 @@ const sizeOf = (path) => {
 const build = JSON.parse(readFileSync(join(dist, "build.json"), "utf8"));
 const sw = existsSync(join(dist, "sw.js")) ? readFileSync(join(dist, "sw.js"), "utf8") : null;
 const core = measureBuild({ build, sw, sizeOf });
+// An unminified build's core is about 20 KB larger than what a phone gets: never judge or write it.
+const minified = build.minified === true;
+if (!minified) console.log("dist/ is not minified, so the core size is not checked or written. Install the minifier with `npm ci --prefix tools/minify --ignore-scripts`, then npm run build.");
 
 const inputs = readBuildInputs(repo, { flags: {} });
 const shared = publicInputs({ model: inputs.model, edition: inputs.edition, routeFeatures: inputs.routeFeatures, flags: inputs.flags });
@@ -49,7 +53,7 @@ if (tapFile && !Number.isInteger(tests)) {
   console.error(`${tapFile} has no "# pass <n>" line`);
   process.exit(1);
 }
-const f = facts({ data: shared.data, routes: shared.routes, coreBytes: core.gz, built: build.built ?? null, today: dayIn(inputs.edition.timeZone) });
+const f = facts({ data: shared.data, routes: shared.routes, coreBytes: minified ? core.gz : null, built: build.built ?? null, today: dayIn(inputs.edition.timeZone) });
 const values = { ...readme(f, tests), budget: `${CORE_BUDGET_KB} KB`, promise: inputs.edition.about?.promise ?? "" };
 
 let stale = 0;
@@ -57,7 +61,7 @@ for (const name of FILES) {
   const file = join(root, name);
   if (!existsSync(file)) continue;
   const text = readFileSync(file, "utf8");
-  for (const key of unknownSpans(text, Object.keys(values).concat("tests"))) {
+  for (const key of unknownSpans(text, Object.keys(values).concat("tests", "core"))) {
     console.log(`${name}: facts:${key} is not a number this script knows`);
     stale++;
   }
