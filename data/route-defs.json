@@ -4557,6 +4557,48 @@
         "shreveport-centaur-gemini-psa-2024"
       ],
       "note": "Read from the Krewe of Centaur's parade day page (shown for 2027): south on Clyde Fant Parkway from Lake Street to Shreveport-Barksdale Highway, west to East Kings Highway, south on East Kings Highway, and \"The parade ENDS just before Preston St.\" The end is placed at the corner of East Preston Avenue, the nearest cross street, so the line may run a little past the true end. The city's 2024 notice gives the Krewe of Gemini the same streets and ends \"on East Preston Avenue\". The open data spells the parkway \"Clyde Fant Memorial Parkway\". The parkway and the highway meet at an interchange whose ramps the open data does not name, so the trace joins them with one straight piece of about 340 feet. That is longer than any other join in this file; check it against the map."
+    },
+    "carnegie-carnival-parade": {
+      "town": "Decatur",
+      "bbox": [
+        34.598,
+        -86.995,
+        34.615,
+        -86.972
+      ],
+      "year": 2027,
+      "review": "unreviewed",
+      "directionKnown": true,
+      "aliases": {
+        "Lee Street": [
+          "Lee Street Northeast"
+        ],
+        "2nd Avenue": [
+          "2nd Avenue Northeast",
+          "2nd Avenue Southeast"
+        ],
+        "Grant Street": [
+          "Grant Street Southeast"
+        ]
+      },
+      "start": {
+        "street": "Bank Street",
+        "cross": "Lee Street"
+      },
+      "legs": [
+        {
+          "along": "Lee Street",
+          "to": "2nd Avenue"
+        },
+        {
+          "along": "2nd Avenue",
+          "to": "Grant Street"
+        }
+      ],
+      "read from": [
+        "carnegie-carnival-parade-2027"
+      ],
+      "note": "Read from the organizer's parade page (2027): the route begins on Bank Street at Founder's Park near the Old State Bank, continues on Lee Street to 2nd Avenue and ends at Grant Street. The start is placed at the corner of Bank Street and Lee Street, the nearest cross street to the park, and the line turns south on 2nd Avenue, the street the page ends on, to Grant Street. The open data names the streets with a direction (Lee Street Northeast, 2nd Avenue Northeast and Southeast, Grant Street Southeast). Check the turn onto 2nd Avenue against the map."
     }
   },
   "pending": {}

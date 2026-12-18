@@ -48,6 +48,11 @@
     },
     {
       "kind": "group",
+      "id": "carnegie-carnival-parade",
+      "appeared": "2026-12-18"
+    },
+    {
+      "kind": "group",
       "id": "chalmette-nemesis",
       "appeared": "2026-12-10"
     },
