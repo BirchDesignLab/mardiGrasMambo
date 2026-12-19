@@ -443,10 +443,10 @@
           "runs": [
             {
               "date": "2027-01-23",
-              "time": null,
+              "time": "19:00",
               "evidence": "confirmed",
               "sources": ["neworleans-com-2027", "krewedelusion-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-19"
             }
           ]
         }
@@ -794,10 +794,10 @@
           "runs": [
             {
               "date": "2027-01-29",
-              "time": null,
+              "time": "17:00",
               "evidence": "confirmed",
               "sources": ["neworleans-com-2027", "oshun-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-19"
             }
           ]
         }
@@ -1190,10 +1190,10 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null,
+              "time": "18:30",
               "evidence": "confirmed",
               "sources": ["neworleans-com-2027", "pygmalion-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-19"
             }
           ]
         }
@@ -1483,6 +1483,17 @@
               "evidence": "confirmed",
               "sources": ["nola-council-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "11:00",
+              "evidence": "confirmed",
+              "sources": ["mystic-krewe-of-femme-fatale-2027"],
+              "checked": "2026-12-19"
             }
           ]
         }
@@ -1880,10 +1891,10 @@
           "runs": [
             {
               "date": "2027-02-04",
-              "time": null,
+              "time": "18:00",
               "evidence": "confirmed",
               "sources": ["neworleans-com-2027", "muses-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-19"
             }
           ]
         }
@@ -1955,10 +1966,10 @@
           "runs": [
             {
               "date": "2027-02-05",
-              "time": null,
+              "time": "18:00",
               "evidence": "confirmed",
               "sources": ["neworleans-com-2027", "hermes-2027"],
-              "checked": "2026-12-18",
+              "checked": "2026-12-19",
               "note": "Krewe home page announces Hermes Friday on this date"
             }
           ]
@@ -2157,10 +2168,10 @@
           "runs": [
             {
               "date": "2027-02-06",
-              "time": null,
+              "time": "12:00",
               "evidence": "confirmed",
               "sources": ["neworleans-com-2027", "tucks-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-19"
             }
           ]
         }
@@ -2380,10 +2391,10 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": null,
+              "time": "11:00",
               "evidence": "confirmed",
               "sources": ["neworleans-com-2027", "okeanos-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-19"
             }
           ]
         }
@@ -2637,6 +2648,17 @@
               "evidence": "confirmed",
               "sources": ["nola-council-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["krewe-of-orpheus-2027"],
+              "checked": "2026-12-19"
             }
           ]
         }

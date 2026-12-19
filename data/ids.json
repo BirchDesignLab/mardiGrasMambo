@@ -1903,6 +1903,11 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-orpheus",
+      "appeared": "2026-12-19"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-oshun",
       "appeared": "2026-12-17"
     },
@@ -2055,6 +2060,11 @@
       "kind": "publisher",
       "id": "monroe-west-monroe-cvb",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "mystic-krewe-of-femme-fatale",
+      "appeared": "2026-12-19"
     },
     {
       "kind": "publisher",
@@ -4823,6 +4833,11 @@
     },
     {
       "kind": "source",
+      "id": "krewe-of-orpheus-2027",
+      "appeared": "2026-12-19"
+    },
+    {
+      "kind": "source",
       "id": "krewe-of-pearl-2027",
       "appeared": "2026-12-17"
     },
@@ -5215,6 +5230,11 @@
       "kind": "source",
       "id": "mutts-parade-map",
       "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
+      "id": "mystic-krewe-of-femme-fatale-2027",
+      "appeared": "2026-12-19"
     },
     {
       "kind": "source",
