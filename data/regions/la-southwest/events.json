@@ -306,7 +306,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["visit-lake-charles-events-2027"],
-              "checked": "2026-12-14"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -355,7 +355,7 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["visit-lake-charles-events-2027", "visit-lake-charles-46273-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -457,7 +457,7 @@
               "time": "09:30",
               "evidence": "reported",
               "sources": ["visit-lake-charles-events-2027", "visit-lake-charles-46276-2027"],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -559,7 +559,7 @@
                 "visit-lake-charles-2027",
                 "visit-lake-charles-49073-2027"
               ],
-              "checked": "2026-12-16"
+              "checked": "2026-12-18"
             }
           ]
         }
@@ -695,7 +695,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["lake-arthur-mardi-gras-2027"],
-              "checked": "2026-12-17"
+              "checked": "2026-12-18"
             }
           ]
         }
