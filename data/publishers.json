@@ -789,6 +789,14 @@
     "city-of-auburn": {
       "name": "City of Auburn",
       "url": "https://www.auburnalabama.org"
+    },
+    "krewe-of-orpheus": {
+      "name": "Krewe of Orpheus",
+      "url": "https://www.kreweoforpheus.com"
+    },
+    "mystic-krewe-of-femme-fatale": {
+      "name": "Mystic Krewe of Femme Fatale",
+      "url": "https://www.mkfemmefatale.org"
     }
   }
 }

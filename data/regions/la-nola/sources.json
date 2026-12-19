@@ -480,6 +480,18 @@
       "kind": "organiser",
       "url": "https://kreweofkingarthur.com/",
       "publisher": "krewe-of-king-arthur"
+    },
+    "mystic-krewe-of-femme-fatale-2027": {
+      "name": "Mystic Krewe of Femme Fatale, 2027 parade",
+      "kind": "organiser",
+      "url": "https://www.mkfemmefatale.org/parade",
+      "publisher": "mystic-krewe-of-femme-fatale"
+    },
+    "krewe-of-orpheus-2027": {
+      "name": "Krewe of Orpheus, 2027 parade",
+      "kind": "organiser",
+      "url": "https://www.kreweoforpheus.com/parade",
+      "publisher": "krewe-of-orpheus"
     }
   }
 }
