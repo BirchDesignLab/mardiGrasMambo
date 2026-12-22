@@ -87,7 +87,7 @@ The first visit installs a service worker. What a phone saves is split into pack
 3. **One route group's map**: a small file of vector tiles cut from the region's map source by the build, fenced to that group's route box. Saved when a parade that needs it is opened, or with Save my day. Several parades on one route share one map.
 4. **The map drawing code**: saved with the first map and removed with the last.
 5. **Admin**: saved only on a maintainer's device.
-6. **A feature's own code**: a screen behind a flag that is off in the build (my block, near here, the TV display, weather) is a pack of its own, saved only by a device that turned that flag on for itself. With the flag on in the build it is part of the core.
+6. **A feature's own code**: a screen behind a flag that is off in the build (my block, near here, the TV display, weather) is a pack of its own, saved only by a device that turned that flag on for itself. With the flag on in the build it is part of the core. A build with any such feature on sends the core's modules as one file, so they fit the budget (`lib/combine-phone.mjs`); the features still off keep their own packs.
 
 The <!-- facts:budget -->160 KB<!-- /facts --> core budget replaced a temporary 200 KB in December 2026.
 

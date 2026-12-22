@@ -4,9 +4,10 @@ import { readFileSync } from "node:fs";
 import { screenFor } from "../lib/regions.mjs";
 import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, previewNote, previewNoteSafe, readyStripView, savedView, regionsView,
+  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, previewNote, previewNoteSafe, regionsView,
 } from "../lib/views.mjs";
-import { fixView, unsentBarView } from "../lib/live-views.mjs";
+import { readyStripView, savedView } from "../lib/ready-views.mjs";
+import { fixView, unsentBarView } from "../lib/report-form.mjs";
 import { CALLS, privacyLine } from "../lib/wire.mjs";
 import { makeOn, readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { run, series } from "./fixtures/build.mjs";
@@ -94,7 +95,7 @@ test("listView: filter form, rows, statuses", () => {
   assert.doesNotMatch(h, /status-reported|Reported/);
   assert.match(h, /status status-expected/);
   // only a published time is set in the heavy type; a usual time is plain, with its words
-  assert.match(h, /<span class="t-plain">[^<]+<\/span><small>usual time<\/small>/);
+  assert.match(h, /<span class="t-plain">[^<]+<\/span> <small>usual time<\/small>/);
   assert.match(h, /<small>Time not published<\/small><span class="t-plain">historically 1:00 pm<\/span>/);
   assert.match(h, /Gulfport/);
 });
@@ -162,7 +163,7 @@ test("paradeView: confirmed row", () => {
   assert.match(h, /data-action="calendar"/);
   assert.match(h, /<button[^>]*data-action="share"[^>]*>Share this parade<\/button>/);
   assert.match(h, /<button[^>]*data-action="share-spot"[^>]*>Share my spot<small>/);
-  assert.match(h, /<a href="#\/"[^>]*>Back to all parades<\/a>/);
+  assert.match(h, /<a class="back-link" data-action="back" href="#\/">← Back to all parades<\/a>/);
   assert.doesNotMatch(h, /Someone shared a spot/);
 });
 
@@ -347,7 +348,7 @@ test("paradeView: an expected row's note is not shown beside the same meaning; l
 
 // Parking and getting there.
 const ONLY_PUBLISHED = "Only what a city, the transit authority or an organizer has published. This page does not know where there are free spaces.";
-const RINGS_LINE = "The rings on the map are an estimate: about 5, 10 and 15 minutes on foot from the route, measured in a straight line. Real streets take longer.";
+const RINGS_LINE = "Choose Walking on the map to see about 5, 10 and 15 minutes on foot from the route, in a straight line. An estimate.";
 const item = (over = {}) => ({
   text: "The route closes.", timeText: null, lastSeasonYear: null, reported: false,
   sourceLinks: [{ name: "City page", url: "https://example.org/c" }], checkedText: "Mon, Nov 23, 2026", ...over,
@@ -428,12 +429,11 @@ test("parking section: values are escaped, no em dash, no claim of live", () => 
   assert.ok(!/\blive\b/i.test(h));
 });
 
-test("the map block carries the rings legend in its own removable paragraph", async () => {
-  const { MAP_RINGS } = await import("../lib/views.mjs");
-  assert.ok(MAP_RINGS.includes("An estimate."));
+test("the parade links to map layers without claiming rings on the sightings map", () => {
   const feature = { type: "Feature", properties: { group: "g", year: 2026, review: "unreviewed", directionKnown: true, lengthMiles: 1, legs: [] }, geometry: { type: "LineString", coordinates: [[0, 0], [0, 1]] } };
   const html = paradeView({ row: byId("a"), routeInfo: routeInfo(byId("a"), feature, 2027), config: { name: "N", corrections: null }, spot: null, mapLegend: "Legend." });
-  assert.ok(html.includes(`<p class="map-legend" data-rings-note>${MAP_RINGS}</p>`));
+  assert.match(html, /href="#\/p\/a\/map">Map layers/);
+  assert.doesNotMatch(html, /Dashed rings/);
 });
 
 // Something wrong?
@@ -818,19 +818,19 @@ test("regionsView: a place saved on this phone says so in its card", () => {
     { id: "la-nola", slug: "nola", name: "New Orleans area", count: 3, first: null, last: null },
   ];
   const h = regionsView({ regions, current: null, config, saved: ["region:ms-coast", "map:x"] });
-  assert.match(h, /57 parades, Jan 6 to Feb 9, saved on this phone<\/span>/);
-  assert.match(h, /3 parades<\/span>/);
-  assert.equal((h.match(/saved on this phone/g) ?? []).length, 1);
-  assert.doesNotMatch(regionsView({ regions, current: null, config }), /saved on this phone/);
+  assert.match(h, /57 parades · Jan 6 to Feb 9, saved on this phone<\/small>/);
+  assert.match(h, /3 parades<\/small>/);
+  assert.equal((h.match(/, saved on this phone/g) ?? []).length, 1);
+  assert.doesNotMatch(regionsView({ regions, current: null, config }), /, saved on this phone/);
   const bare = regionsView({ regions, current: null, config, saved: ["region:la-nola"] });
-  assert.match(bare, /3 parades, saved on this phone<\/span>/);
+  assert.match(bare, /3 parades, saved on this phone<\/small>/);
 });
 
-test("the strip sits under the date card on a parade, under the summary on a day and on Today; not on an empty day", () => {
+test("the strip sits under the time and status on a parade, under the summary on a day and on Today; not on an empty day", () => {
   const strip = "<div data-strip-here></div>";
   const row = byId("a");
   const p = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null, ready: strip });
-  assert.ok(p.indexOf(strip) > p.indexOf('class="ticket date"'));
+  assert.ok(p.indexOf(strip) > p.indexOf('class="fare"'));
   assert.ok(p.indexOf(strip) < p.indexOf("Parades get moved and rained out. Check the source on the day."));
   assert.ok(!paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null }).includes("strip-here"));
   const d = dayView({ day: dayInfo(dayRows, "2027-02-06"), config, ready: strip });
@@ -860,7 +860,7 @@ const sKey = (id = "a") => paradeRows(data, "2027", "2027-01-30").find((r) => r.
 const sParade = (row) => paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
 const BANNERS = /<p class="warn" data-status-banner>/g;
 
-test("parade page: a status shows as one .warn banner right under the date card, with the source's words and link", () => {
+test("parade page: a status shows as one .warn banner beside the roll time, with the source's words and link", () => {
   const h = sParade(sRow({ [sKey()]: sEntry({ sourceUrl: "https://biloxi.example/news" }) }));
   assert.equal(h.match(BANNERS)?.length, 1);
   const banner = h.match(/<p class="warn" data-status-banner>[^]*?<\/p>/)[0];
@@ -870,9 +870,9 @@ test("parade page: a status shows as one .warn banner right under the date card,
   assert.ok(!banner.includes("data-status-age"), "no age the list's write can reach");
   const card = h.indexOf('class="ticket date"');
   const cardEnd = h.indexOf('<div class="sources">', card);
-  assert.ok(h.indexOf("data-status-banner") > cardEnd, "after the date card");
+  assert.ok(h.indexOf("data-status-banner") > h.indexOf('class="fare"') && h.indexOf("data-status-banner") < card, "between the time and date card");
   assert.ok(h.indexOf("data-status-banner") < h.indexOf("Parades get moved and rained out"), "before the standing warning");
-  assert.equal(h.slice(card, h.indexOf("data-status-banner")).includes("Floats are late"), false, "the date card itself is unchanged");
+  assert.equal(h.slice(card, cardEnd).includes("Floats are late"), false, "the date card itself is unchanged");
 });
 
 test("parade page: each state's banner words, a link only when given, and no banner without a status", () => {
@@ -887,18 +887,19 @@ test("parade page: each state's banner words, a link only when given, and no ban
   assert.ok(!sParade(sRow({ [sKey()]: sEntry({ at: sAgo(13 * 60) }) })).includes("data-status"), "too old to show is no status");
 });
 
-test("list and Today rows: the state word as a .tag chip beside the name, source and age in the small text, said once", () => {
+test("list and Today rows: the change replaces the time, source and age in the small text, said once", () => {
   const statusRows = sRows({ [sKey()]: sEntry() });
   const h = listView({ rows: statusRows, cities: [], tags: [], filters, year: 2027, config });
   const li = h.slice(h.lastIndexOf("<li>", h.indexOf("data-status-age")), h.indexOf("</li>", h.indexOf("data-status-age")));
-  assert.match(li, /<span class="name">Bad &lt;i&gt;&quot;name&quot;&lt;\/i&gt;<\/span> <span class="tag">Delayed<\/span>/);
-  assert.match(li, /<span class="sub"><span class="city">Biloxi<\/span><span class="status[^"]*">[^<]*<\/span> <span class="live-status">From City of &lt;Biloxi&gt;, <span data-status-age="[^"]+">12 minutes ago<\/span>\.<\/span><\/span>/);
+  assert.match(li, /<span class="t-none">Delayed<\/span>[\s\S]*Bad &lt;i&gt;&quot;name&quot;&lt;\/i&gt;/);
+  assert.doesNotMatch(li, /status-confirmed/);
+  assert.match(li, /From City of &lt;Biloxi&gt;, <span data-status-age="[^"]+">12 minutes ago<\/span>\./);
   assert.equal(li.match(/Delayed/g).length, 1, "the state is said once");
   assert.equal(li.match(/City of/g).length, 1, "the source is said once");
   assert.ok(!li.includes("Floats are late"), "the note is the banner's, on the parade page");
   assert.ok(!h.includes("live-status\" data-live-status"), "no separate status line under the name");
   const t = todayView({ day: dayInfo(sRows({ [sKey()]: sEntry({ state: "cancelled" }) }), "2027-01-30"), nowMinutes: 600 });
-  assert.match(t, /<span class="tag">Canceled<\/span>/);
+  assert.match(t, /<span class="t-none">Canceled<\/span>/);
   assert.match(t, /From City of &lt;Biloxi&gt;, <span data-status-age="[^"]+">12 minutes ago<\/span>\./);
   const plain = listView({ rows: sRows({}), cities: [], tags: [], filters, year: 2027, config });
   assert.ok(!plain.includes("data-status-age") && !plain.includes('<span class="tag">'));
@@ -950,7 +951,7 @@ test("pageTitle: the list, About and the region picker each have their own title
 });
 
 test("the region picker branch titles the tab 'Pick a place' whatever route led to it", () => {
-  for (const view of ["list", "about", "parade", "regions"]) {
+  for (const view of ["list", "parade", "regions"]) {
     assert.equal(pageTitle(screenFor(view, null), null, config), "Pick a place | Mardi Gras Mambo");
   }
   assert.deepEqual(screenFor("list", "r"), { view: "list", region: "r" });
@@ -958,4 +959,13 @@ test("the region picker branch titles the tab 'Pick a place' whatever route led 
     assert.deepEqual(screenFor(view, null), { view, region: null });
     assert.deepEqual(screenFor(view, "r"), { view, region: null });
   }
+});
+
+test("a current change cannot offer the old calendar entry or window sign", () => {
+  for (const state of ["delayed", "cancelled", "moved", "postponed", "ended"]) {
+    const h = sParade(sRow({ [sKey()]: sEntry({ state }) }));
+    assert.match(h, /data-status-banner/);
+    assert.doesNotMatch(h, /data-action="(?:calendar|make-sign)"/);
+  }
+  assert.match(sParade(sRow({})), /data-action="calendar"/);
 });

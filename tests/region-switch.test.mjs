@@ -30,13 +30,12 @@ test("regionPacks: a region's list first, then its route maps and the map code, 
   assert.deepEqual(regionPacks({}), []);
 });
 
-test("picker: a place not saved says so and offers Save for no signal with its size; Show this region stays", () => {
+test("picker: a place not saved says so and offers Save for no signal with its size, beside the link to its towns", () => {
   const h = view();
   assert.match(h, /Not saved on this phone\./);
   assert.match(h, /data-action="save-packs" data-region="nola" data-packs="region:nola map:g2 mapcode">Save for no signal, 3.1 MB<\/button>/);
-  assert.match(h, /Showing now/);
-  assert.match(h, /Show this region/);
-  assert.match(h, /href="#\/r\/nola"/);
+  assert.match(h, /href="#\/r\/coast\/towns" aria-current="true"/);
+  assert.match(h, /href="#\/r\/nola\/towns">/);
 });
 
 test("picker: the list saved but not its maps offers the maps only", () => {
@@ -66,7 +65,7 @@ test("picker: one saved line per place, the list and the maps in the same words"
   const h = view({ saved: ["region:coast"] });
   assert.doesNotMatch(h, /saved on this phone<\/span>/, "the card's own line no longer says saved when the status line does");
   assert.equal((h.match(/class="sub region-keep"/g) ?? []).length, 2);
-  assert.match(view(), /Picking a place saves its list, so it opens with no signal\. Its route maps are saved with Save for no signal\./);
+  assert.match(view(), /Choose a region to save its schedule on this phone\. Save maps separately for no signal\./);
 });
 
 test("picker: progress while saving says about how much is left", () => {

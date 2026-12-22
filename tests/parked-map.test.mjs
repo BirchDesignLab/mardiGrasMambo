@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parkedMap } from "../lib/offline.mjs";
-import { parkedView, fixAgeText, fixAgeLine, STALE_FIX_MS } from "../lib/tools.mjs";
+import { parkedLive, parkedView, readSpot, fixAgeText, fixAgeLine, STALE_FIX_MS } from "../lib/tools.mjs";
 
 const build = {
   mapBounds: { east: [-88.95, 30.35, -88.8, 30.45], west: [-89.2, 30.3, -89.0, 30.4] },
@@ -33,37 +33,49 @@ test("parkedMap: with no car and no position, a saved pack shows only when the p
 
 const ready = { state: "ready", bounds: build.mapBounds.east };
 
-test("parkedView: a ready map has the block, both center buttons and the tap line", () => {
+test("My car: one map host, the pin tools, and nothing that says a tap moves the car", () => {
   const html = parkedView({ spot: car, map: ready, here: { lat: 30.401, lon: -88.9, accuracy: 10 } });
-  assert.ok(html.includes("data-parked-map"));
-  assert.ok(html.includes('data-action="map-me"') && html.includes('data-action="map-car"'));
-  assert.ok(html.includes("Tap the map to move the car pin."));
-  assert.ok(html.includes("Spot saved"));
+  assert.equal(html.split('data-map-host="car"').length, 2);
+  assert.ok(html.includes("Spot saved") && html.includes('data-action="park-here"') && html.includes('data-action="park-clear"'));
+  assert.ok(!/tap the map/i.test(html));
 });
 
-test("parkedView: no car yet, the map says to tap where it is; the car button is off", () => {
+test("My car: no car yet, the map is still there to pin by hand", () => {
   const html = parkedView({ spot: null, map: ready });
-  assert.ok(html.includes("Tap the map where your car is to save it."));
-  assert.match(html, /data-action="map-car" disabled/);
+  assert.ok(html.includes('data-map-host="car"') && html.includes("Use Pin my car under the map"));
+  assert.ok(!html.includes("park-clear"));
 });
 
-test("parkedView: an unsaved region links to the picker and keeps the distance and arrow; no empty map", () => {
+test("My car: the reminder goes with the pin, escaped, and only a string is read back", () => {
+  assert.match(parkedView({ spot: car, note: 'Level 2 "B"' }), /value="Level 2 &quot;B&quot;"/);
+  assert.equal(readSpot({ lat: 30, lon: -88, note: "Level 2" }).note, "Level 2");
+  assert.ok(!("note" in readSpot({ lat: 30, lon: -88, note: 7 })));
+});
+
+test("My car: an unsaved region links to the picker and keeps the map, distance and arrow", () => {
   const html = parkedView({ spot: car, map: { state: "unsaved" }, here: { lat: 30.41, lon: -88.9, accuracy: 10 } });
-  assert.ok(html.includes('href="#/regions"') && html.includes("Save this region for the map"));
-  assert.ok(!html.includes("data-parked-map"));
-  assert.ok(html.includes("in a straight line"));
+  assert.ok(html.includes('data-map-unsaved') && html.includes('href="#/regions"') && html.includes("Save this region for the map"));
+  assert.ok(html.includes('data-map-host="car"') && html.includes("in a straight line"));
 });
 
-test("parkedView: no permission keeps the car and says the position is not on the map; the help panel can promise the pin", () => {
+test("My car: no permission keeps the car and its map; the panel says the pin works by hand", () => {
   const html = parkedView({ spot: car, map: ready, problem: "denied" });
-  assert.ok(html.includes("data-parked-map"));
-  assert.ok(html.includes("Your position is not shown on the map."));
-  assert.ok(html.includes("You can still save the spot by tapping the map."));
-  assert.ok(!parkedView({ spot: null, problem: "denied" }).includes("tapping the map"));
+  assert.ok(html.includes("Spot saved") && html.includes('data-map-host="car"'));
+  assert.ok(html.includes("You can still pin your car on the map by hand."));
 });
 
-test("parkedView: a position outside the saved map is said, not drawn", () => {
-  assert.ok(parkedView({ spot: car, map: ready, here: { lat: 31.5, lon: -88.9, accuracy: 10 } }).includes("outside the saved map"));
+test("My car: a reading too broad for the distance points nowhere", () => {
+  const near = { lat: 30.4005, lon: -88.9 };
+  assert.match(parkedLive({ spot: car, here: { ...near, accuracy: 600 } }), /too broad to point the way/);
+  assert.ok(!parkedLive({ spot: car, here: { ...near, accuracy: 600 }, heading: 10 }).includes("parked-arrow"));
+  assert.match(parkedLive({ spot: car, here: { lat: 31.5, lon: -88.9, accuracy: 600 } }), /in a straight line/);
+});
+
+test("My car: an old reading keeps its age and loses the arrow", () => {
+  const here = { lat: 30.41, lon: -88.9, accuracy: 10 };
+  assert.ok(parkedLive({ spot: car, here, heading: 10 }).includes("parked-arrow"));
+  const old = parkedLive({ spot: car, here, heading: 10, fixAge: 5 * 60000 });
+  assert.ok(!old.includes("parked-arrow") && old.includes("about 5 minutes ago"));
 });
 
 test("parkedView: a stale fix shows its age; a fresh one says nothing", () => {
@@ -76,11 +88,9 @@ test("parkedView: a stale fix shows its age; a fresh one says nothing", () => {
   assert.equal(fixAgeText(2 * 3600000), "2 hours");
 });
 
-test("parkedView: undo shows after a pin; a failed map says so and keeps the page", () => {
+test("My car: Put the pin back shows only after a change", () => {
   assert.ok(parkedView({ spot: car, map: ready, undo: true }).includes('data-action="park-undo"'));
   assert.ok(!parkedView({ spot: car, map: ready }).includes("park-undo"));
-  const failed = parkedView({ spot: car, map: { state: "failed" } });
-  assert.ok(failed.includes("The map could not be loaded") && !failed.includes("data-parked-map"));
 });
 
 test("parkedMap: with no position, a tap starts in the person's own region when its map is saved", () => {
@@ -97,13 +107,7 @@ test("parkedMap: a spot no map holds is outside, not unsaved; no maps at all is 
 });
 
 test("parkedView: unsaved says the map for this area is not saved; outside says no map covers it", () => {
-  assert.ok(parkedView({ spot: car, map: { state: "unsaved" } }).includes("The map for this area is not saved on this phone."));
+  assert.ok(parkedView({ spot: car, map: { state: "unsaved" } }).includes("The streets here are not saved on this phone."));
   const out = parkedView({ spot: car, map: { state: "none", outside: true } });
   assert.ok(out.includes("outside the areas the maps cover") && !out.includes("Save this region"));
-});
-
-test("parkedView: the ring is labeled with the real accuracy in feet, and drawn at a visible minimum", () => {
-  const html = parkedView({ spot: car, map: ready, here: { lat: 30.401, lon: -88.9, accuracy: 8 } });
-  assert.match(html, /The ring on the map shows how sure your phone is: within about 30 feet\. It is never drawn smaller than a thumb/);
-  assert.ok(!parkedView({ spot: car, map: ready, here: { lat: 31.5, lon: -88.9, accuracy: 8 } }).includes("The ring on the map"), "no ring label when the position is off the map");
 });

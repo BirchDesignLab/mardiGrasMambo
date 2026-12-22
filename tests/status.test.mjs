@@ -182,14 +182,15 @@ test("statusSig changes with what a line says, not with its age", () => {
   assert.equal(statusSig({ [KEY]: entry({ at: ago(13 * 60) }) }, NOW), statusSig({}, NOW));
 });
 
-test("shouldRedrawStatus: only list, Today and parade, only on a change, never over work in flight", () => {
+test("shouldRedrawStatus: only screens that show a status, only on a change, never over work in flight", () => {
   const go = (over) => shouldRedrawStatus({ before: "a", after: "b", view: "list", busy: false, ...over });
   assert.equal(go({}), true);
   assert.equal(go({ view: "today" }), true);
   assert.equal(go({ view: "parade" }), true);
+  assert.equal(go({ view: "day" }), true);
   assert.equal(go({ after: "a" }), false);
   assert.equal(go({ busy: true }), false);
-  for (const view of ["fix", "admin", "day", "about", "bingo", "parked", "sign", "card", "regions"]) assert.equal(go({ view }), false, view);
+  for (const view of ["fix", "admin", "about", "bingo", "parked", "sign", "card", "regions"]) assert.equal(go({ view }), false, view);
 });
 
 test("weather passes beside statuses only for the date and region asked for", async () => {

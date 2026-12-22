@@ -8,7 +8,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { createServer } from "node:http";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { routeBox, routeMarks, routeLayers } from "../../lib/map-data.mjs";
+import { routeBox } from "../../lib/map-data.mjs";
+import { isLoop } from "../../lib/map-legend.mjs";
 import { regionOfLine } from "../../lib/region-files.mjs";
 import { tintDark } from "../../lib/map-tint.mjs";
 
@@ -384,4 +385,49 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     console.log(`\nPicker groups: ${six.join(", ")}`);
     writePage(groups, cuts, six.filter((n) => cuts[n]?.z14 && cuts[n]?.z15));
   }
+}
+
+// The route as the map library drew it at the time.
+// The line and its end marks as one GeoJSON collection. A loop gets one mark, not two on top of
+// each other. `kind` is "line", "start", "end" or "start-end"; marks carry the label to show.
+function routeMarks(feature) {
+  const coords = feature.geometry.coordinates;
+  const point = (kind, label, c) => ({ type: "Feature", properties: { kind, label }, geometry: { type: "Point", coordinates: c } });
+  const features = [{ type: "Feature", properties: { kind: "line" }, geometry: { type: "LineString", coordinates: coords } }];
+  if (isLoop(coords)) {
+    features.push(point("start-end", "Start and end", coords[0]));
+  } else {
+    features.push(point("start", "Start", coords[0]), point("end", "End", coords.at(-1)));
+  }
+  return { type: "FeatureCollection", features };
+}
+
+// Map layers for the route, drawn over the base map. `source` is the id of the routeMarks source,
+// `font` the style's font name. Arrows only where the direction is known.
+function routeLayers({ source, font, directionKnown, dark }) {
+  const line = dark ? "#ffd23f" : "#6a1b9a";
+  const halo = dark ? "#111111" : "#ffffff";
+  const isKind = (...kinds) => ["in", ["get", "kind"], ["literal", kinds]];
+  const layers = [
+    { id: "route-casing", type: "line", source, filter: isKind("line"),
+      layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": halo, "line-width": 9 } },
+    { id: "route-line", type: "line", source, filter: isKind("line"),
+      layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": line, "line-width": 5 } },
+  ];
+  if (directionKnown !== false) {
+    layers.push({ id: "route-arrows", type: "symbol", source, filter: isKind("line"),
+      layout: { "symbol-placement": "line", "symbol-spacing": 90, "text-field": ">", "text-font": [font], "text-size": 22,
+        "text-keep-upright": false, "text-allow-overlap": true, "text-ignore-placement": true },
+      paint: { "text-color": line, "text-halo-color": halo, "text-halo-width": 3 } });
+  }
+  layers.push(
+    { id: "route-start", type: "circle", source, filter: isKind("start", "start-end"),
+      paint: { "circle-radius": 8, "circle-color": "#1a7f37", "circle-stroke-color": halo, "circle-stroke-width": 3 } },
+    { id: "route-end", type: "circle", source, filter: isKind("end"),
+      paint: { "circle-radius": 8, "circle-color": "#b00020", "circle-stroke-color": halo, "circle-stroke-width": 3 } },
+    { id: "route-labels", type: "symbol", source, filter: isKind("start", "end", "start-end"),
+      layout: { "text-field": ["get", "label"], "text-font": [font], "text-size": 14, "text-offset": [0, 1.2], "text-anchor": "top", "text-allow-overlap": true },
+      paint: { "text-color": dark ? "#ffffff" : "#111111", "text-halo-color": halo, "text-halo-width": 2 } },
+  );
+  return layers;
 }

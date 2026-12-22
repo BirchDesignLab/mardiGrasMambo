@@ -1,6 +1,7 @@
 // A tiny headless Chrome driver over the DevTools protocol, using Node's built-in WebSocket.
 // Nothing to install: GitHub's Ubuntu runners come with Chrome, and so do most desks.
 // Set CHROME to a browser path to override the search.
+import { regionHash, stateHash, townsHash } from "../../lib/links.mjs";
 import { spawn, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -188,4 +189,16 @@ export async function tap(tab, selector, touch) {
     await tab.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: box.x, y: box.y, button: "left", clickCount: 1 });
   }
   return box;
+}
+
+// The picker as a person uses it: State, then Region (the pick, which saves its list), then all of its towns.
+// `path` is "mississippi/coast". True once the region's list is up.
+export async function pickPlace(tab, path, touch = true) {
+  const last = async (selector) => (await tab.waitFor(`!!document.querySelector(${JSON.stringify(selector)})`, 15000)) && tap(tab, selector, touch);
+  await tab.eval(`location.hash = '#/regions'`);
+  return Boolean(
+    (await last(`a[href="${stateHash(path.split("/")[0])}"]`)) &&
+    (await last(`a.region-pick[href="${townsHash(path)}"]`)) &&
+    (await last(`a[href="${regionHash(path)}"]`)) &&
+    (await tab.waitFor(`document.querySelectorAll('ol.parades li').length`, 15000)));
 }

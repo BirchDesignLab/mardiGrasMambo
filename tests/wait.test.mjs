@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { waitStretches, waitInfo } from "../lib/view-model.mjs";
 import { legSpans } from "../lib/along.mjs";
-import { sliceAlong, waitLayers } from "../lib/map-data.mjs";
 import { paradeRows, routeInfo } from "../lib/view-model.mjs";
 import { paradeView } from "../lib/views.mjs";
 import { fileURLToPath } from "node:url";
@@ -30,35 +29,11 @@ test("waitInfo: words with street names, labeled order not time, map line only w
   assert.match(w.lines[1], /^Most time if you are running late: the last stretch, along Beach Boulevard to Lee Street\. The parade reaches it last\./);
   assert.match(w.lines.at(-1), /the order holds but the wait does not/);
   assert.ok(!w.lines.join(" ").match(/\d{1,2}:\d{2}|\b(am|pm)\b/i), "no clock times");
-  assert.match(w.mapText, /green band is the shortest wait and the blue band the most time if late/);
+  assert.match(w.mapText, /Choose Wait on the route map/);
   assert.equal(waitInfo(straight, false).mapText, null);
   const loop = waitInfo(line([[-89, 30], [-89, 30.0145], [-88.9833, 30.0145], [-89, 30]]), true);
   assert.match(loop.lines.join(" "), /starts and ends near the same spot/);
   assert.ok(waitInfo(biloxi, true), "a real route gets it");
-});
-
-test("sliceAlong: a stretch follows the line, scaled like the legs, clamped to the ends", () => {
-  const c = straight.geometry.coordinates;
-  const a = sliceAlong(c, legs, 0, 0.5);
-  assert.deepEqual(a[0], c[0]);
-  assert.ok(Math.abs(a.at(-1)[1] - 30.00725) < 1e-4 && a.at(-1)[0] === -89, "half way up the first leg");
-  const b = sliceAlong(c, legs, 0.5, 1.5);
-  assert.deepEqual(b[1], c[1], "the corner is kept");
-  assert.ok(Math.abs(b.at(-1)[0] - -88.99165) < 1e-3);
-  const all = sliceAlong(c, legs, -1, 9);
-  assert.deepEqual([all[0], all.at(-1)], [c[0], c.at(-1)]);
-  const real = biloxi.geometry.coordinates;
-  const total = legSpans(biloxi.properties.legs).at(-1).to;
-  assert.ok(sliceAlong(real, biloxi.properties.legs, total - 0.3, total).length >= 2);
-});
-
-test("waitLayers: one wide pale line coloured by stretch, light and dark", () => {
-  for (const dark of [false, true]) {
-    const [l] = waitLayers({ source: "wait", dark });
-    assert.equal(l.type, "line");
-    assert.equal(l.paint["line-opacity"], 0.5);
-    assert.equal(l.paint["line-color"][0], "match");
-  }
 });
 
 test("parade page: the fold says it is an estimate", () => {
@@ -67,5 +42,4 @@ test("parade page: the fold says it is an estimate", () => {
   const h = paradeView({ row, routeInfo: routeInfo(row, biloxi, "2027", { hasMap: true }), config: read("data/edition.json"), spot: null, mapLegend: "x" });
   assert.match(h, /Shortest wait[\s\S]*An estimate/);
   assert.match(h, /data-wait-map/);
-  assert.match(h, /<li class="k-wait1" data-wait-map>Shortest wait<\/li><li class="k-wait2" data-wait-map>Most time if late/);
 });

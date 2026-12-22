@@ -180,7 +180,7 @@ function paradePage({ vm, views, legendLib, config, data, routes, closures, rows
   const crowdOn = Boolean(config.live) && canSee;
   return views.paradeView({
     row, routeInfo: vm.routeInfo(row, feature, season, { hasMap: withMap, parking }), config, spot: undefined,
-    mapLegend: withMap ? legendLib.mapLegend(feature, { closures: parking.closures != null }) : null,
+    mapLegend: withMap ? (legendLib.mapWords ?? legendLib.mapLegend)(feature) : null,
     parking, rules: vm.rulesInfo(data, row, season), hasRings: withMap,
     krewe: vm.kreweCardInfo(data, row, season), places: vm.placesInfo(data, row, season),
     dayOthers: vm.othersOnDay ? vm.othersOnDay(rows, row) : (vm.dayCounts(rows)[row.date] ?? 1) - 1,

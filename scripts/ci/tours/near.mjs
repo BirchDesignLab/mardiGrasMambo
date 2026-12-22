@@ -2,10 +2,9 @@ import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { launch, sleep, tap } from "../chrome.mjs";
+import { launch, pickPlace, sleep, tap } from "../chrome.mjs";
 import { flat, readModel } from "../../../lib/data-files.mjs";
 import { seasonRows } from "../../../lib/season.mjs";
-import { regionHash } from "../../../lib/links.mjs";
 import { routeFor } from "../../../lib/occurrences.mjs";
 import { decodeRoutes } from "../../../lib/route-code.mjs";
 
@@ -63,9 +62,7 @@ export async function run(build) {
     await tab.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
     await tab.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
     await tab.send("Page.navigate", { url: `${ORIGIN}#/regions` });
-    if (!(await tab.waitFor(`!!document.querySelector('a.region-pick[href=${JSON.stringify(regionHash("mississippi/coast"))}]')`, 15000))) throw new Error("the Coast picker option did not appear");
-    await tap(tab, `a.region-pick[href="${regionHash("mississippi/coast")}"]`, true);
-    if (!(await tab.waitFor(`document.querySelectorAll('ol.parades li').length > 0`, 15000))) throw new Error("the Coast list did not appear");
+    if (!(await pickPlace(tab, "mississippi/coast"))) throw new Error("the picker did not lead to the Coast list");
     const coastHome = await tab.eval(`localStorage.getItem('mambo-region')`);
     if (!String(coastHome).includes(coast.id)) throw new Error("picking the Coast did not save it as home");
 
@@ -79,7 +76,7 @@ export async function run(build) {
     writeFileSync(report("near-new-orleans.png"), await tab.screenshot());
 
     await tab.send("Page.navigate", { url: ORIGIN });
-    if (!(await tab.waitFor(`document.querySelector('[data-region-bar]')?.textContent?.includes('Mississippi') && document.querySelectorAll('ol.parades li').length > 0`, 15000))) throw new Error("returning to the bare address did not show the saved Coast list");
+    if (!(await tab.waitFor(`document.querySelector('.place-sign')?.textContent?.includes('Mississippi') && document.querySelectorAll('ol.parades li').length > 0`, 15000))) throw new Error("returning to the bare address did not show the saved Coast list");
     if (await tab.eval(`localStorage.getItem('mambo-region')`) !== coastHome) throw new Error("returning to the bare address changed the saved region");
 
     const coastRoutes = decodeRoutes(JSON.parse(readFileSync(join(root, "dist", "data", "r", coast.id, "routes.json"), "utf8")));

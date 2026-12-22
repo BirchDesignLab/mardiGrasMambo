@@ -1,13 +1,12 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
 import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
 import * as occurrences from "./lib/occurrences.mjs";
-import { blockHash, changesAddress, displayHash, embedAddress, routeDecision, printAddress, webcalUrl, parseHash, dayHash, resolveHash, pageUrl, spotUrl, signHash, regionHash, takeover } from "./lib/links.mjs";
+import { blockHash, changesAddress, displayHash, embedAddress, routeDecision, printAddress, webcalUrl, parseHash, dayHash, resolveHash, pageUrl, spotUrl, signHash, townsHash, slug, takeover } from "./lib/links.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { regionById, regionPath, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
-import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, readyStripView, savedView, previewNoteSafe, firstTimerView, cardView, signView, MAP_FAILED } from "./lib/views.mjs";
-import { featurePacks, installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, savedList, saveFailLine, seriesNeeds } from "./lib/offline.mjs";
-import { mapLegend, dropBoxedLegend, dropClosureLegend, dropLotsLegend } from "./lib/map-legend.mjs";
-import { readCard, bingoView, readSpot, parkedView, STALE_FIX_MS, fixAgeLine } from "./lib/tools.mjs";
+import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, previewNoteSafe, firstTimerView, cardView, signView, routeView, layersView, parkingView, streetsView, streetView, townsView, posterView, programView } from "./lib/views.mjs";
+import { featurePacks, installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, saveFailLine, seriesNeeds } from "./lib/offline.mjs";
+import { readCard, bingoView, readSpot, parkedView, parkedLive } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
 import { decodeRoutes } from "./lib/route-code.mjs";
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
@@ -17,10 +16,14 @@ import { newestChecked, staleLine } from "./lib/stale.mjs";
 import { planClock, shouldRerender } from "./lib/clock.mjs";
 import { withStatus, planStatusPoll, statusWanted, statusSig, statusParts, statusIndex, shouldRedrawStatus } from "./lib/status.mjs";
 import { fetchStatuses } from "./status.mjs";
-import { isNoFix, isRefusal, isSlow } from "./lib/location-help.mjs";
+import { isRefusal } from "./lib/location-help.mjs";
 import { showLocationHelp, thisPlatform } from "./location-help.mjs";
+import { fix, locate, onFix, askOnce } from "./locate.mjs";
+import { fromWorld, routeSteps, streetIndex, traced } from "./lib/passes.mjs";
+import * as chart from "./chart.mjs";
+import * as guide from "./guide.mjs";
+import * as meet from "./meet.mjs";
 import * as live from "./live.mjs";
-import * as report from "./report.mjs";
 import { initOffline, packStatus, savePacks, removePacks, refreshEstimate, checkSaved, readyFor, readyForDay, checkForUpdate, switchNow, invitation, dismissInvite, installApp, quietInvite } from "./offline.mjs";
 
 const app = document.getElementById("app");
@@ -30,8 +33,7 @@ const notices = document.getElementById("notices");
 // link, shown for this visit only.
 const state = { region: null, via: null, visiting: null, regions: [], drive: null, watch: [], data: null, routes: null, config: null, build: null, flags: {}, on: makeOn({}), season: "", today: "", rows: [], statuses: {}, filters: { city: null, tags: [], showPast: false } };
 let current = null;
-let shownParking = null; // the parking info of the parade page on show
-let mapHandle = null; // the map on the page now, if any
+let shownSpot = null; // the spot in the address of the page on show
 let renderCount = 0;
 let offline = { saved: [] }; // what site/offline.mjs knows of the saved packs and the worker
 let pickedSlug = null; // the place just tapped in the picker, until the next render reads it
@@ -47,7 +49,8 @@ const say = (text) => {
   clearTimeout(sayTimer);
   if (text) sayTimer = setTimeout(() => { statusEl.textContent = ""; }, 8000);
 };
-report.mount({ app, notices, state, say, render, addNotice });
+let readyViews = null; // the ready check's words (flag "offline-ui"), loaded only with its flag on
+let report = null; // the visitor report form (flag "reports"), loaded only with its flag on
 
 // The time of day where the parades are, in minutes after midnight.
 function minutesNow(timeZone) {
@@ -74,6 +77,7 @@ async function load() {
   try { storage = localStorage; } catch { /* storage blocked: the build's flags only */ }
   state.flags = effectiveFlags(state.build.flags ?? {}, readDeviceFlags(storage, state.config.storagePrefix));
   state.on = makeOn(state.flags);
+  if (state.on("offline-ui")) readyViews = await import("./lib/ready-views.mjs").catch(() => null);
   state.regions = list.regions;
   state.states = list.states ?? [];
   state.today = todayIn(state.config.timeZone);
@@ -103,6 +107,7 @@ function useRegion(region) {
   state.rows = paradeRows(state.data, state.season, state.today);
   state.notRolling = notRolling(state.data, state.season);
   state.filters = { city: null, tags: [], showPast: false };
+  listAt = null;
   state.statuses = {};
   armStatus();
 }
@@ -122,9 +127,12 @@ function suggestPlace() {
   }, { maximumAge: 300000, timeout: 20000 });
 }
 
+// The season the regions list is about, for screens shown before a region is picked.
+const seasonOf = () => state.regions[0]?.first?.slice(0, 4) ?? state.season;
+
 // The picker: every place, what this phone holds for it, and one tap to save it for no signal.
 function regionsHtml() {
-  return regionsView({ regions: pickable(state.regions), states: state.states, state: parseHash(location.hash).state ?? null, current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], progress: offline.progress ?? null, suggest, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, built: state.build.built, timeZone: state.config.timeZone });
+  return regionsView({ year: seasonOf(), regions: pickable(state.regions), states: state.states, state: parseHash(location.hash).state ?? null, current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], progress: offline.progress ?? null, suggest, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, built: state.build.built, timeZone: state.config.timeZone });
 }
 
 // The picker follows what is saved, but never under a finger: a redraw between a press and its release
@@ -201,7 +209,7 @@ function needsOfSeries() {
 // The ready check (flag offline-ui): one strip on a parade, a day and Today. Null when the flag is
 // off or the build has no packs to check against.
 function readyOf() {
-  if (!readyScope || !state.on("offline-ui")) return null;
+  if (!readyScope || !readyViews) return null;
   const isParadeDay = state.rows.some((r) => r.date === state.today);
   if (readyScope.kind === "parade") return readyFor(needsOfSeries()[readyScope.row.id] ?? [], { isParadeDay });
   return readyForDay(readyScope.rows, needsOfSeries(), { isParadeDay });
@@ -209,7 +217,7 @@ function readyOf() {
 
 function readyHtml() {
   const r = readyOf();
-  return r ? readyStripView(r, { open: readyOpen, sources: readyScope.kind === "parade" ? readyScope.row.sourceLinks ?? [] : [], invite: { ...invitation(), name: state.config.shortName } }) : "";
+  return r ? readyViews.readyStripView(r, { open: readyOpen, sources: readyScope.kind === "parade" ? readyScope.row.sourceLinks ?? [] : [], invite: { ...invitation(), name: state.config.shortName } }) : "";
 }
 
 // The strip is redrawn where it stands, keeping the focus on the same button.
@@ -232,8 +240,9 @@ function refreshReadyLine() {
 
 // What this phone has saved, as the Saved on this phone screen shows it.
 function savedHtml() {
-  const list = savedList({ saved: offline.saved, packs: state.build.packs ?? {}, needs: needsOfSeries(), rows: [...state.rows, ...(state.notRolling ?? [])], regions: state.regions });
-  return savedView(list, { persisted: offline.persisted, estimate: offline.estimate, built: state.build.built, timeZone: state.config.timeZone });
+  if (!readyViews) return regionFailedView();
+  const list = readyViews.savedList({ saved: offline.saved, packs: state.build.packs ?? {}, needs: needsOfSeries(), rows: [...state.rows, ...(state.notRolling ?? [])], regions: state.regions });
+  return readyViews.savedView(list, { persisted: offline.persisted, estimate: offline.estimate, built: state.build.built, timeZone: state.config.timeZone });
 }
 
 function drawSaved() {
@@ -247,75 +256,64 @@ function listHtml(filtersOpen = false) {
   const rows = filterRows(all, state.filters);
   const region = regionById(state.regions, state.region);
   const regionLine = state.via === "link" && region ? linkRegionLine({ region, home: regionById(pickable(state.regions), readSaved(REGION_KEY)) }) : "";
-  return listView({ links: featureLinks(), regionLine, rows, all, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.season, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1, notRolling: state.notRolling, stale: staleLine(newestChecked(state.data.events, state.season), state.today) });
+  return listView({ region, routes: state.routes, links: featureLinks(), regionLine, rows, all, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.season, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1, notRolling: state.notRolling, stale: staleLine(newestChecked(state.data.events, state.season), state.today) });
 }
 
 // The tab for the screen on show is marked as the current page.
 function markTab(view) {
-  const tab = { list: "tab-list", today: "tab-today", parked: "tab-parked" }[view];
+  const tab = { list: "tab-list", towns: "tab-list", regions: "tab-list", streets: "tab-list", parade: "tab-list", route: "tab-list", layers: "tab-list", parking: "tab-list", today: "tab-today", meet: "tab-meet", parked: "tab-parked" }[view];
   document.querySelectorAll(".tabs a").forEach((a) => {
     if (a.classList.contains(tab)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
 }
 
-// The map is an extra: any failure leaves one sentence in its place and the route in words.
-// Every sentence that speaks of the walk rings goes when the rings are not on the map.
-const dropBoxedNotes = () => {
-  app.querySelectorAll("[data-boxed-text]").forEach((el) => { el.textContent = el.dataset.noMap; }); // no streets marked on the map
-  app.querySelectorAll("[data-map-legend]").forEach((el) => { el.textContent = dropBoxedLegend(el.textContent); });
-  app.querySelectorAll("[data-boxed-key]").forEach((el) => el.remove());
-};
-const dropClosureNotes = () => {
-  app.querySelectorAll("[data-closure-drawn]").forEach((el) => el.remove());
-  app.querySelectorAll("[data-map-legend]").forEach((el) => { el.textContent = dropClosureLegend(el.textContent); });
-};
-const dropLotsNotes = () => app.querySelectorAll("[data-map-legend]").forEach((el) => { el.textContent = dropLotsLegend(el.textContent); });
-const dropSitNotes = () => app.querySelectorAll("[data-sit-text]").forEach((el) => { el.textContent = el.dataset.noMap; });
-const dropWaitNotes = () => app.querySelectorAll("[data-wait-map]").forEach((el) => el.remove());
-const dropRingsNotes = () => app.querySelectorAll("[data-rings-note]").forEach((el) => el.remove());
+// What the maps ask of the page (site/chart.mjs): whose route a host shows, the points on it, the streets under it.
+const closuresOf = (row) => parkingInfo(state.data, row, state.season, state.closures).closures?.shapes ?? [];
+const stepsOf = (row) => routeSteps(row, state.routes?.[row.routeGroup], state.season);
+const rowOf = (id) => pageRow(shownRows(), id) ?? state.notRolling?.find((r) => r.id === id) ?? null;
 
-function startMap(pack, feature, spot, turn, closures, sightings, parking, car) {
-  const block = app.querySelector("[data-map-block]");
-  const box = block?.querySelector("[data-map]");
-  const note = block?.querySelector("[data-map-note]");
-  if (!box) return;
-  const failed = () => {
-    if (turn !== renderCount || !block.isConnected) return;
-    const p = document.createElement("p");
-    p.className = "map-note";
-    p.textContent = `${MAP_FAILED} `;
-    if (!offline.saved.includes(`map:${pack.group}`)) {
-      const more = document.createElement("a");
-      more.href = "#/regions";
-      more.textContent = "Save this region for the map";
-      p.append(more);
-    }
-    block.replaceChildren(p);
-    dropRingsNotes(); // no map, so no rings to explain
-    dropBoxedNotes(); // no map to mark the streets on
-    dropSitNotes(); // no dots to point at
-    dropClosureNotes(); // no red lines to point at
-    dropLotsNotes(); // no squares to point at
-    dropWaitNotes(); // no bands to point at
-  };
-  sameVersionServed()
-    .then((same) => {
-      if (same) return import("./map.mjs");
-      throw new Error("newer version");
-    })
-    .then((m) => m.showMap(box, { group: pack.group, mapPath: pack.path, feature, spot, car, onPin: pinFromParade, sightings, parking, noRings: dropRingsNotes, noBoxed: dropBoxedNotes, noSit: dropSitNotes, noLots: dropLotsNotes, noWait: dropWaitNotes, closures, noClosures: dropClosureNotes, say: (text) => { if (note.isConnected) note.textContent = text; } }))
-    .then((handle) => {
-      if (turn !== renderCount) return handle.destroy(); // the person moved on while it loaded
-      mapHandle = handle;
-      note.textContent = "";
-      // Sightings and parking reports that came in while the map loaded go on it now, not at the next tick.
-      if (current) {
-        handle.setSightings?.(live.mapSightings(current, feature));
-        handle.setParking?.(live.mapParking(current));
-      }
-    })
-    .catch(failed);
+// The corner a sign names, while the route still has that stretch this season: { at, row } or null.
+function cornerOf(sign, row) {
+  const c = sign?.corner;
+  if (!c || c.parade !== row?.id || c.season !== state.season) return null;
+  const s = stepsOf(row)?.steps[c.n - 1];
+  if (!s?.corner || s.street !== c.street || s.to !== c.to) return null;
+  const end = traced(state.routes[row.routeGroup]).stretches[c.n - 1].at(-1);
+  return end ? { at: fromWorld(end) } : null;
 }
+
+const maps = {
+  cams: () => place().cams,
+  say,
+  about(id) {
+    const row = id ? rowOf(id) : null;
+    const feature = row && state.routes[row.routeGroup];
+    return feature ? { row, feature, steps: stepsOf(row), shapes: closuresOf(row) } : null;
+  },
+  marks({ row, feature, kind }) {
+    const out = [];
+    const spot = readSpot(readSaved(PARKED_KEY));
+    if (spot) out.push({ kind: "car", at: [spot.lon, spot.lat], words: "Car", go: "My car" });
+    if (!row) return out;
+    const corner = cornerOf(meet.getSign(), row);
+    if (corner) out.push({ kind: "meet", at: corner.at, words: "Meet", go: "Meeting corner" });
+    if (shownSpot) out.push({ kind: "spot", at: [shownSpot.lon, shownSpot.lat], words: "Shared spot", go: "Shared spot" });
+    if (kind === "sight" && current) {
+      for (const m of live.mapSightings(row, feature)) out.push({ kind: "sight", at: [m.lon, m.lat], words: m.text });
+      for (const m of live.mapParking(row)) out.push({ kind: m.state === "full" ? "full" : "spaces", at: [m.lon, m.lat], words: "" });
+    }
+    return out;
+  },
+  car: () => readSpot(readSaved(PARKED_KEY)),
+  pinCar, undoCar,
+  area: () => regionById(state.regions, state.region ?? readSaved(REGION_KEY))?.box ?? null,
+  hasStreets: (c) => Boolean(c.row && mapOf(c.row)),
+  async base(c) {
+    const pack = c.row ? mapOf(c.row) : parkedMapNow();
+    return pack?.path && (await sameVersionServed()) ? { group: pack.group, path: pack.path, dark: isDark() } : null;
+  },
+  mapCode: () => import("./map.mjs"),
+};
 
 // The pair named in the address when both are on this day and differ, else the default pair.
 function dayPairBlock(day, ids) {
@@ -339,6 +337,7 @@ function featureLinks() {
     changes: path && builtPage("changes") && changesAddress(state.config, path),
     embed: path && builtPage("embed") && embedAddress(state.config, path),
     near: state.on("near-here") && "#/near",
+    saved: state.on("offline-ui") && "#/saved",
   };
 }
 
@@ -375,12 +374,11 @@ async function openFeature(flag, loadModule, route, turn, rows) {
 // Only the render that is about to replace the screen may stop its work.
 function leaveScreen(next) {
   document.documentElement.classList.remove("display-mode");
-  mapHandle?.destroy();
-  mapHandle = null;
+  chart.unmount();
   stopParked();
   live.unmount();
   current = null;
-  shownParking = null;
+  shownSpot = null;
   readyScope = null;
   // Keep the detail open only on a redraw of the same screen.
   const screen = next ? `${next.view}/${next.id ?? next.date ?? ""}` : null;
@@ -393,8 +391,41 @@ function showScreen(html, route, row = null) {
   document.title = pageTitle(route, row, state.config, regionById(state.regions, state.region));
   const heading = app.querySelector("h1") ?? app;
   heading.setAttribute("tabindex", "-1");
-  heading.focus();
-  if (route?.view !== "regions") window.scrollTo(0, 0);
+  const back = place();
+  const held = back.focus && app.querySelector(back.focus);
+  if (route?.view === "list") guide.restore();
+  (held || heading).focus({ preventScroll: true });
+  chart.mount(app, maps);
+  window.scrollTo(0, back.y);
+}
+
+// Each entry in the browser's history keeps its scroll, the control last used and the maps' cameras for this
+// visit, so Back returns to the same row and the same view. history.state numbers the entries; it holds nothing else.
+const places = new Map();
+let entry = 0;
+let listAt = null; // the list's address last shown
+let listDate = null; // the day last picked on the list, for "Find my street"
+function place() {
+  if (!places.has(entry)) places.set(entry, { y: 0, focus: null, cams: {} });
+  return places.get(entry);
+}
+function arrive() {
+  if (Number.isInteger(history.state?.mambo)) entry = history.state.mambo;
+  else {
+    entry = Math.max(entry, ...places.keys(), -1) + 1;
+    places.delete(entry);
+    history.replaceState({ mambo: entry }, "");
+  }
+}
+const readdress = (hash) => history.replaceState(history.state, "", hash);
+// A selector for the control last used, that finds it again after a redraw.
+function markOf(el) {
+  const link = el?.closest?.("#app a[href], #app [data-action], #app summary");
+  if (!link) return null;
+  const href = link.getAttribute("href");
+  if (href) return `a[href="${CSS.escape(href)}"]`;
+  const { action, date } = link.dataset;
+  return action ? `[data-action="${action}"]${date ? `[data-date="${date}"]` : ""}` : null;
 }
 
 function showRegionFailure() {
@@ -418,7 +449,7 @@ async function render() {
   if (turn !== renderCount || location.hash !== hash) return;
   if (!resolved) return showRegionFailure();
   const { route: parsed, replaceWith, paradeRegion } = resolved;
-  if (replaceWith) history.replaceState(null, "", replaceWith);
+  if (replaceWith) readdress(replaceWith);
   const { route, choice, displayed } = routeDecision(parsed, state.on, {
     paradeRegion, regions: state.regions, home: readSaved(REGION_KEY), visiting: state.visiting, picked: pickedSlug,
   });
@@ -446,11 +477,9 @@ async function render() {
     return;
   }
   suggest = null;
-  showRegionBar(displayed.region);
+  showRegionBar(["list", "towns", "route", "layers", "parking", "streets", "meet", "parade", "poster", "program"].includes(displayed.view) ? null : displayed.region);
   let html;
   let row = null;
-  let feature = null;
-  let pack = null; // the map file of the parade on show
   const page = screens[route.view];
   let weatherRows;
   if (page) {
@@ -460,15 +489,15 @@ async function render() {
   } else if (route.view === "about") {
     const counts = aboutCounts(state.rows);
     // The counts for every region, from the build's facts; this region's own rows when there are none.
-    const byRegion = state.facts?.bySeason?.[state.season] ?? null;
+    const byRegion = state.facts?.bySeason?.[state.season || seasonOf()] ?? null;
     const sum = (k) => byRegion.reduce((n, r) => n + r[k], 0);
     const all = byRegion ? { total: sum("total"), confirmed: sum("confirmed"), expected: sum("expected") } : counts;
     const subscribe = state.on("subscribe") && state.region ? webcalUrl(state.config, state.region) : null;
-    html = aboutView({ links: featureLinks(), config: state.config, build: state.build, counts: all, about: state.config.about ?? null, regionCounts: byRegion, subscribe, year: state.season, region: regionById(state.regions, state.region), regions: pickable(state.regions), states: state.states, offlineUi: state.on("offline-ui"), privacy: privacyLine({ botCheck: Boolean(state.config.turnstileSiteKey) }) });
+    html = aboutView({ links: featureLinks(), config: state.config, build: state.build, counts: all, about: state.config.about ?? null, regionCounts: byRegion, subscribe, year: state.season || seasonOf(), region: regionById(state.regions, state.region), regions: pickable(state.regions), states: state.states, offlineUi: state.on("offline-ui"), privacy: privacyLine({ botCheck: Boolean(state.config.turnstileSiteKey) }) });
   } else if (route.view === "saved") {
     html = savedHtml();
   } else if (route.view === "first-time") {
-    html = firstTimerView({ posted: postedByCity(state.data, state.season), year: state.season });
+    html = firstTimerView({ posted: state.data ? postedByCity(state.data, state.season) : [], year: state.season || seasonOf() });
   } else if (route.view === "bingo") {
     html = bingoView({ card: readCard(readSaved(BINGO_KEY)) });
   } else if (route.view === "parked") {
@@ -477,36 +506,36 @@ async function render() {
     const day = dayInfo(shownRows(), state.today);
     if (day.count > 0) readyScope = { kind: "day", rows: [...day.timed, ...day.untimed] };
     weatherRows = [...day.timed, ...day.untimed];
-    html = todayView({ block: featureLinks().block, day, nowMinutes: minutesNow(state.config.timeZone), next: nextParade(state.rows, 1), ready: readyHtml() });
+    html = todayView({ region: regionById(state.regions, state.region), routes: state.routes, block: featureLinks().block, day, nowMinutes: minutesNow(state.config.timeZone), next: nextParade(state.rows, 1), ready: readyHtml() });
   } else if (route.view === "day") {
-    const day = dayInfo(state.rows, route.date);
+    const day = dayInfo(shownRows(), route.date);
     if (day.count > 0) readyScope = { kind: "day", rows: [...day.timed, ...day.untimed] };
     html = dayView({ day, config: state.config, pairBlock: dayPairBlock(day, route.pair), ready: readyHtml() });
+  } else if (route.view === "program") {
+    html = programView({ day: dayInfo(shownRows(), route.date), config: state.config });
+  } else if (route.view === "poster") {
+    row = rowOf(route.id);
+    const feature = row && state.routes[row.routeGroup];
+    html = row ? posterView({ row, feature, info: routeInfo(row, feature, state.season, { hasMap: Boolean(feature) }), config: state.config }) : notFoundView();
+  } else if (["route", "layers", "parking"].includes(route.view)) {
+    row = rowOf(route.id);
+    const feature = row && state.routes[row.routeGroup];
+    if (row && (feature || route.view === "parking")) html = placeScreen(route, row, feature);
+    else html = row ? paradeHtml(row, route) : notFoundView();
+  } else if (route.view === "streets") {
+    const streets = streetIndex(shownRows().filter((r) => r.rolling && (!listDate || r.date === listDate) && (!state.filters.city || r.city === state.filters.city)), state.routes, state.season);
+    const street = streets.find((s) => s.slug === route.street);
+    html = street ? streetView({ street, matches: street.matches }) : streetsView({ region: regionById(state.regions, state.region), rows: state.rows, streets });
+  } else if (route.view === "towns") {
+    html = townsView({ region: regionById(state.regions, state.region), rows: state.rows, year: state.season });
+  } else if (route.view === "meet") {
+    row = route.id ? rowOf(route.id) : null;
+    html = meet.view({ row, corner: row ? cornerAt(row, route.n) : null });
   } else if (route.view === "parade") {
     // A series not rolling this season still has its page, which says why.
-    const rows = shownRows();
-    row = pageRow(rows, route.id) ?? state.notRolling.find((r) => r.id === route.id) ?? null;
-    if (row) {
-      current = row;
-      feature = state.routes[row.routeGroup] ?? null;
-      pack = feature ? mapOf(row) : null;
-      const withMap = pack !== null;
-      const parking = parkingInfo(state.data, row, state.season, state.closures);
-      shownParking = parking;
-      readyScope = { kind: "parade", row };
-      const liveBlocks = live.mount({ row, feature, seen: route.seen, app, state, say, getMap: () => mapHandle, store: { read: readSaved, write: save }, parkedSpot: () => readSpot(readSaved(PARKED_KEY)) });
-      weatherRows = row;
-      html = paradeView({ weather: state.on("weather"), reports: state.on("reports"),
-        row, routeInfo: routeInfo(row, feature, state.season, { hasMap: withMap, parking }), config: state.config, spot: route.spot,
-        mapLegend: withMap ? mapLegend(feature, { closures: parking.closures != null }) : null,
-        parking, rules: rulesInfo(state.data, row, state.season), hasRings: withMap,
-        krewe: kreweCardInfo(state.data, row, state.season), places: placesInfo(state.data, row, state.season),
-        dayOthers: othersOnDay(rows, row), sightings: liveBlocks.sightings, ready: readyHtml(),
-        parkLive: liveBlocks.parkLive,
-      });
-    } else {
-      html = notFoundView();
-    }
+    row = rowOf(route.id);
+    html = row ? paradeHtml(row, route) : notFoundView();
+    weatherRows = row;
   } else if (route.view === "sign") {
     row = signRow(state.rows, route.id);
     const f = row ? state.routes[row.routeGroup] : null;
@@ -523,10 +552,13 @@ async function render() {
   } else if (route.view === "admin") {
     html = '<div id="admin-root"><h1>Admin</h1><p>Opening the admin screen...</p></div>';
   } else if (route.view === "fix" && state.on("reports")) {
-    const opened = report.open(route);
+    const opened = report?.open(route);
     row = opened?.row ?? null;
-    html = opened ? opened.html : notFoundView();
+    html = opened ? opened.html : report ? notFoundView() : "";
   } else {
+    // A town's address, or "All in ...", sets the town once; after that the filter is the person's. The Parades tab keeps it.
+    if (hash !== listAt && route.region) state.filters.city = cityList(state.rows).find((c) => slug(c) === route.town) ?? null;
+    listAt = hash;
     html = listHtml();
   }
   showScreen(html, route, row);
@@ -536,17 +568,52 @@ async function render() {
   if (row && route.view === "parade") savePacks(packsToSave({ via: state.via, region: state.region, row, needs: needsOfSeries(), saved: [...offline.saved, ...(offline.saving ?? [])] }), { explicit: false, reason: "parade" });
   if (page) openFeature(route.view, page, route, turn);
   if (weatherRows && state.on("weather")) openFeature("weather", () => import("./weather.mjs"), route, turn, weatherRows);
-  if (pack) startMap(pack, feature, route.spot ?? null, turn, shownParking?.closures?.shapes ?? null, live.mapSightings(row, feature), live.mapParking(row), readSpot(readSaved(PARKED_KEY)));
-  if (row && route.view === "parade") live.start();
-  if (row && route.view === "fix" && state.on("reports")) report.mountCheck();
+  if (current) live.start();
+  if (row && route.view === "fix") report?.mountCheck();
   if (route.view === "saved") { refreshEstimate(); checkSaved(); }
-  if (route.view === "parked") syncParkedMap();
   if (route.view === "parked" && readSpot(readSaved(PARKED_KEY))) beginParked();
   if (route.view === "admin") {
     if (state.build.packs?.admin && !offline.saved.includes("admin") && !offline.saving.includes("admin")) savePacks(["admin"], { explicit: false });
     mountAdminScreen(turn);
   }
   statusDrawn = statusSig(state.statuses, Date.now());
+}
+
+// A parade's own page, with its live parts.
+function paradeHtml(row, route) {
+  current = row;
+  shownSpot = route.spot ?? null;
+  const feature = state.routes[row.routeGroup] ?? null;
+  const parking = parkingInfo(state.data, row, state.season, state.closures);
+  const hasMap = feature !== null;
+  readyScope = { kind: "parade", row };
+  const liveBlocks = live.mount({ row, feature, seen: route.seen, app, state, say, redrawMap: chart.refresh, store: { read: readSaved, write: save }, parkedSpot: () => readSpot(readSaved(PARKED_KEY)) });
+  return paradeView({ weather: state.on("weather"), reports: state.on("reports"),
+    row, routeInfo: routeInfo(row, feature, state.season, { hasMap, parking }), config: state.config, spot: route.spot,
+    mapLegend: hasMap,
+    parking, rules: rulesInfo(state.data, row, state.season), hasRings: hasMap,
+    krewe: kreweCardInfo(state.data, row, state.season), places: placesInfo(state.data, row, state.season),
+    dayOthers: othersOnDay(state.rows, row), sightings: liveBlocks.sightings, ready: readyHtml(), parkLive: liveBlocks.parkLive,
+  });
+}
+
+// Its route by street, its map with layers, and its parking: screens of their own.
+function placeScreen(route, row, feature) {
+  const parking = parkingInfo(state.data, row, state.season, state.closures);
+  const info = routeInfo(row, feature, state.season, { hasMap: Boolean(feature), parking });
+  const steps = feature && stepsOf(row);
+  const sign = meet.getSign();
+  if (route.view === "route") return routeView({ row, info, steps, n: route.n ?? 1, config: state.config, sign, corner: cornerOf(sign, row) && sign.corner.n, parking });
+  if (route.view === "layers") return layersView({ row, info, steps, legend: "", parking });
+  current = row;
+  const { parkLive } = live.mount({ row, feature, app, state, say, redrawMap: chart.refresh, store: { read: readSaved, write: save }, parkedSpot: () => readSpot(readSaved(PARKED_KEY)) });
+  return parkingView({ row, info, steps, parking, rules: rulesInfo(state.data, row, state.season), parkLive, hasRings: Boolean(feature) });
+}
+
+// The corner at the end of one stretch, in the shape a sign keeps, only where the route can be trusted to name it.
+function cornerAt(row, n) {
+  const s = stepsOf(row)?.steps[n - 1];
+  return s?.corner ? { parade: row.id, n, street: s.street, to: s.to, place: row.city, season: state.season } : null;
 }
 
 // The admin screen is its own module (admin/app.mjs), fetched only when #/admin is opened.
@@ -560,6 +627,7 @@ function mountAdminScreen(turn) {
 // Small things kept on this phone: the bingo card and the parked spot.
 const BINGO_KEY = "mambo-bingo";
 const PARKED_KEY = "mambo-parked";
+let bingoUndo = null; // the card "Start a new card" cleared, until the page is left
 function readSaved(key) {
   try { return JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; }
 }
@@ -592,162 +660,119 @@ function onBingo(form, changed) {
   app.querySelector(`input[name='throw'][value='${changed?.value}']`)?.focus();
 }
 
-// Where I parked: the position is watched only while this page is open, and never sent anywhere.
-const parked = { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0, ask: false, timer: null, handle: null, mapEl: null, mapGroup: null, mapFailed: false, undo: null };
+// My car: one pin on this phone. Only a deliberate save or a confirmed pin moves it, and Undo puts back exactly
+// what was there. The position comes from the maps' shared reading and is never sent anywhere.
+const parked = { problem: null, heading: null, onTurn: null, drawn: 0, ask: false };
+let carUndo = null; // { was }: what the last save replaced
 const LOC_OK_KEY = "mambo-location-ok";
 const canCompass = () => typeof window.DeviceOrientationEvent === "function" && (navigator.maxTouchPoints ?? 0) > 0;
-// A refusal and a phone with Location off get one help panel ("denied"); a timeout gets it too, with
-// a "still looking" line ("slow").
-const problemOf = (err) => (isRefusal(err) ? "denied" : isSlow(err) ? "slow" : "unavailable");
-const toHere = (pos) => ({ lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy, at: pos.timestamp || Date.now() });
 
-function parkedHtml() {
+function carState() {
   const spot = readSpot(readSaved(PARKED_KEY));
-  const savedText = spot?.at ? `at ${new Date(spot.at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}` : "";
-  const map = parked.mapFailed ? { state: "failed" } : parkedMapNow(spot);
-  return parkedView({ spot, savedText, here: parked.here, problem: parked.problem, heading: parked.heading, canCompass: canCompass(), platform: thisPlatform(), ask: parked.ask, map, undo: parked.undo !== null, fixAge: parked.here?.at ? Date.now() - parked.here.at : 0 });
+  const problem = parked.problem ?? (["denied", "slow", "unavailable"].includes(fix.state) ? fix.state : null);
+  return { spot, here: fix.here, problem, heading: parked.heading, canCompass: canCompass(), platform: thisPlatform(), ask: parked.ask, fixAge: fix.here ? Date.now() - fix.here.at : 0 };
 }
 
-// The route-map groups of the person's own region (home, else the one on show): where a tap starts when no position is found.
+function parkedHtml() {
+  const now = carState();
+  const savedText = now.spot?.at ? `at ${new Date(now.spot.at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}` : "";
+  return parkedView({ ...now, savedText, note: now.spot?.note ?? "", map: parkedMapNow(), undo: carUndo !== null });
+}
+
+// The route-map groups of the person's own region (home, else the one on show): where a pin starts when no position is found.
 function homeMapGroups() {
   const home = readSaved(REGION_KEY) ?? state.region;
   return regionPacks({ needs: state.build.needs, packs: state.build.packs, id: home }).filter((id) => id.startsWith("map:")).map((id) => id.slice(4));
 }
 
 // The saved map that holds the car (else the person, else any saved map); never fetched at the curb.
-const parkedMapNow = (spot) => parkedMap({ build: state.build, saved: offline.saved, point: spot ?? parked.here, any: parked.problem !== null, prefer: homeMapGroups() });
-
-function dropParkedMap() {
-  parked.handle?.destroy();
-  Object.assign(parked, { handle: null, mapEl: null, mapGroup: null });
+function parkedMapNow() {
+  const map = parkedMap({ build: state.build, saved: offline.saved, point: readSpot(readSaved(PARKED_KEY)) ?? fix.here, any: true, prefer: homeMapGroups() });
+  return map.state === "ready" ? map : { state: map.state, outside: map.outside };
 }
 
-// Puts the map on the page after a draw: the same map element goes back into the redrawn page, so a
-// new fix moves the dots and does not rebuild the map.
-function syncParkedMap() {
-  const spot = readSpot(readSaved(PARKED_KEY));
-  const map = parkedMapNow(spot);
-  if (map.state !== "ready" || parked.mapGroup !== map.group) dropParkedMap();
-  const slot = app.querySelector("[data-parked-map]");
-  if (map.state !== "ready" || !slot) return;
-  if (parked.mapGroup === map.group) {
-    if (parked.mapEl !== slot) { slot.replaceWith(parked.mapEl); parked.handle?.resize(); }
-    parked.handle?.update({ spot, here: parked.here });
-    return;
+// Saves the pin, keeping what it replaced and the reminder that goes with it. False when the phone will not save.
+function pinCar({ lat, lon }) {
+  const was = readSaved(PARKED_KEY);
+  if (!save(PARKED_KEY, { lat, lon, at: new Date().toISOString() })) { say("This phone would not save the spot."); return false; }
+  carUndo = { was };
+  carChanged();
+  return true;
+}
+function undoCar() {
+  if (!carUndo) return;
+  save(PARKED_KEY, carUndo.was ?? null);
+  carUndo = null;
+  say("Car pin put back.");
+  carChanged();
+}
+// The words about the car are redrawn round the map, which stays as it is.
+function carChanged() {
+  chart.refresh();
+  if (parseHash(location.hash).view === "parked") drawParked();
+}
+
+function drawParked() {
+  const next = document.createElement("div");
+  next.innerHTML = parkedHtml();
+  for (const part of app.querySelectorAll("[data-car]")) {
+    const to = next.querySelector(`[data-car="${part.dataset.car}"]`);
+    if (!to || part.contains(document.activeElement) && document.activeElement.matches("input")) continue;
+    const held = part.contains(document.activeElement) ? document.activeElement.dataset.action : null;
+    part.innerHTML = to.innerHTML;
+    if (held) (part.querySelector(`[data-action="${held}"]`) ?? part.querySelector("button"))?.focus({ preventScroll: true });
   }
-  parked.mapGroup = map.group;
-  parked.mapEl = slot;
-  const mounted = () => parked.mapEl === slot && parked.mapGroup === map.group;
-  sameVersionServed()
-    .then((same) => { if (same) return import("./map.mjs"); throw new Error("newer version"); })
-    .then((m) => m.showParkedMap(slot, { group: map.group, mapPath: map.path, bounds: map.bounds, spot, here: parked.here, onPin: pinSpot }))
-    .then((handle) => {
-      if (!mounted()) return handle.destroy();
-      parked.handle = handle;
-      handle.update({ spot: readSpot(readSaved(PARKED_KEY)), here: parked.here });
-      const note = app.querySelector("[data-map-note]");
-      if (note) note.textContent = "";
-    })
-    .catch(() => { if (mounted()) { dropParkedMap(); parked.mapFailed = true; redrawParked(); } });
+}
+function drawParkedLive() {
+  const el = app.querySelector('[data-car="live"]');
+  if (!el) return;
+  const html = parkedLive(carState());
+  if (el.dataset.was !== html) { el.dataset.was = html; el.innerHTML = html; }
 }
 
-// "Pin my car here" on a parade map: the next tap saves the car there. Where I parked shows it.
-function pinFromParade(lat, lon) {
-  const button = app.querySelector("[data-action='map-pin']");
-  button?.setAttribute("aria-pressed", "false");
-  if (button) button.textContent = "Pin my car here";
-  if (!save(PARKED_KEY, { lat, lon, at: new Date().toISOString() })) { say("This phone would not save the spot."); return; }
-  mapHandle?.setCar?.({ lat, lon });
-  say("Car pinned. Where I parked shows it.");
-}
-
-// A tap on the map drops or moves the car pin; "Put the pin back" undoes it.
-function pinSpot(lat, lon) {
-  const prev = readSaved(PARKED_KEY);
-  if (!save(PARKED_KEY, { lat, lon, at: new Date().toISOString() })) { say("This phone would not save the spot."); return; }
-  parked.undo = { prev };
-  say("Car pin set where you tapped.");
-  redrawParked();
-  if (parked.watch === null && parked.problem === null) beginParked();
-}
-
-function redrawParked() {
+onFix(({ state: now }) => {
   if (parseHash(location.hash).view !== "parked") return;
-  const action = document.activeElement?.dataset?.action;
-  app.innerHTML = parkedHtml();
-  syncParkedMap();
-  if (action) app.querySelector(`[data-action='${action}']`)?.focus();
-}
+  if (now === "ok") { parked.problem = null; parked.ask = false; save(LOC_OK_KEY, true); }
+  drawParkedLive();
+});
 
 // The first ask comes from a tap (with the reason beside it). A phone that already said yes, here
 // or in an earlier visit, is not asked to tap again. Safari on iPhone may not answer the query.
 async function beginParked() {
+  if (fix.state !== "off") return;
   let known = readSaved(LOC_OK_KEY) === true;
   if (!known) {
     try { known = (await navigator.permissions?.query({ name: "geolocation" }))?.state === "granted"; } catch { known = false; }
   }
-  if (parseHash(location.hash).view !== "parked" || parked.watch !== null) return;
-  if (known) startParked();
-  else { parked.ask = true; redrawParked(); }
-}
-
-// Ask again (the Try again button, or coming back from settings) without a reload.
-function retryParked() {
   if (parseHash(location.hash).view !== "parked") return;
-  if (parked.watch !== null) navigator.geolocation?.clearWatch(parked.watch);
-  parked.watch = null;
+  if (known) locate(); else parked.ask = true;
+  drawParkedLive();
+}
+
+// Ask again (the Try again button) without a reload.
+function retryParked() {
   parked.problem = null;
-  parked.ask = false;
-  if (readSpot(readSaved(PARKED_KEY))) startParked(); else parkHere();
-  redrawParked();
-}
-
-function startParked() {
-  if (parked.watch !== null) return;
-  parked.ask = false;
-  if (!navigator.geolocation) { parked.problem = "unavailable"; redrawParked(); return; }
-  parked.watch = navigator.geolocation.watchPosition(
-    (pos) => { parked.here = toHere(pos); parked.problem = null; save(LOC_OK_KEY, true); redrawParked(); },
-    (err) => { parked.problem = problemOf(err); redrawParked(); },
-    { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 },
-  );
-  // The age of the position on show ticks by itself, in place, every 15 seconds.
-  parked.timer ??= setInterval(tickFixAge, 15000);
-}
-
-function tickFixAge() {
-  const el = app.querySelector("[data-fix-age]");
-  if (!el || !parked.here?.at) return;
-  const age = Date.now() - parked.here.at;
-  el.textContent = fixAgeLine(age);
-  el.className = age >= STALE_FIX_MS ? "warn" : "credit";
+  if (readSpot(readSaved(PARKED_KEY))) locate(); else parkHere();
+  drawParkedLive();
 }
 
 function stopParked() {
-  dropParkedMap();
-  clearInterval(parked.timer);
-  if (parked.watch !== null) navigator.geolocation?.clearWatch(parked.watch);
   if (parked.onTurn) {
     window.removeEventListener("deviceorientationabsolute", parked.onTurn);
     window.removeEventListener("deviceorientation", parked.onTurn);
   }
-  Object.assign(parked, { here: null, problem: null, heading: null, watch: null, onTurn: null, drawn: 0, ask: false, timer: null, mapFailed: false, undo: null });
+  Object.assign(parked, { problem: null, heading: null, onTurn: null, drawn: 0, ask: false });
+  carUndo = null;
 }
 
 function parkHere() {
-  if (!navigator.geolocation) { parked.problem = "unavailable"; redrawParked(); return; }
   say("Finding your position.");
-  navigator.geolocation.getCurrentPosition((pos) => {
-    const here = toHere(pos);
+  askOnce().then((here) => {
     save(LOC_OK_KEY, true);
-    if (!save(PARKED_KEY, { lat: here.lat, lon: here.lon, at: new Date().toISOString() })) { say("This phone would not save the spot."); return; }
-    say("Spot saved.");
-    parked.undo = null;
-    parked.here = here;
     parked.problem = null;
-    redrawParked();
-    startParked();
-  }, (err) => { say(""); parked.problem = problemOf(err); redrawParked(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+    if (pinCar(here)) say("Spot saved.");
+    locate();
+  }, (problem) => { say(""); parked.problem = problem; drawParked(); });
 }
 
 // The compass: an iPhone asks first and gives webkitCompassHeading; Android gives an absolute alpha.
@@ -767,11 +792,10 @@ async function startCompass() {
     const now = Date.now();
     if (now - parked.drawn < 200) return;
     parked.drawn = now;
-    redrawParked();
+    drawParkedLive();
   };
   window.addEventListener("ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation", parked.onTurn);
 }
-
 
 // `changed` is the control the person used. Safari does not focus a clicked checkbox, so the
 // focused element cannot be trusted to say which one it was.
@@ -811,26 +835,23 @@ async function copyCardCode() {
   }
 }
 
+// One reading for one act. `then` gets it; a refusal shows how to turn Location on, with a way to ask again.
+function withPosition(then, again, sorry = () => say("Your phone did not give a position.")) {
+  askOnce({ fresh: false }).then(then, (problem) => {
+    if (problem === "unavailable") sorry(); else { say(""); showLocationHelp(again, { slow: problem === "slow" }); }
+  });
+}
+
 // Where you are along the route, from one position reading. It never leaves the phone.
 function howFar(row) {
   const note = app.querySelector("[data-along-note]");
   const feature = state.routes[row.routeGroup];
   if (!note || !feature) return;
-  if (!navigator.geolocation) { note.textContent = "This phone cannot give a position."; return; }
   note.textContent = "Finding your position.";
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      if (!note.isConnected) return;
-      const p = feature.properties;
-      const at = alongRoute(feature.geometry.coordinates, p.legs, { lat: pos.coords.latitude, lon: pos.coords.longitude });
-      note.textContent = `${alongText(at, p.legs, p.directionKnown)} From your phone's position, which never leaves your phone.`;
-    },
-    (err) => {
-      if (!note.isConnected) return;
-      if (isNoFix(err)) { note.textContent = ""; showLocationHelp(() => howFar(row), { slow: isSlow(err) }); } else note.textContent = "Your position could not be found.";
-    },
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
-  );
+  withPosition((here) => {
+    const p = feature.properties;
+    note.textContent = `${alongText(alongRoute(feature.geometry.coordinates, p.legs, here), p.legs, p.directionKnown)} From your phone's position, which never leaves your phone.`;
+  }, () => howFar(row), () => { note.textContent = "Your position could not be found."; });
 }
 
 function download(row) {
@@ -848,25 +869,10 @@ function download(row) {
 // An absolute address as is; the hash form (no origin set) resolved against this page.
 const shareAddress = (u) => new URL(u, location.href).href;
 
-function shareSpot(row) {
-  const refused = (err) => (isNoFix(err) ? showLocationHelp(() => shareSpot(row), { slow: isSlow(err) }) : say("Your phone did not give a position."));
-  if (!navigator.geolocation) return refused();
-  navigator.geolocation.getCurrentPosition(
-    (pos) => share(shareAddress(spotUrl(state.config, row.id, pos.coords.latitude, pos.coords.longitude)), row.name),
-    refused,
-  );
-}
+const shareSpot = (row) => withPosition((h) => share(shareAddress(spotUrl(state.config, row.id, h.lat, h.lon)), row.name), () => shareSpot(row));
 
 // A window sign for where the phone is now: the position goes into this page's address only.
-function makeSign(row) {
-  const refused = (err) => (isNoFix(err) ? showLocationHelp(() => makeSign(row), { slow: isSlow(err) }) : say("Your phone did not give a position."));
-  if (!navigator.geolocation) return refused();
-  navigator.geolocation.getCurrentPosition(
-    (pos) => { location.hash = signHash(row.id, pos.coords.latitude, pos.coords.longitude); },
-    refused,
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
-  );
-}
+const makeSign = (row) => withPosition((h) => { location.hash = signHash(row.id, h.lat, h.lon); }, () => makeSign(row));
 
 const HINT_KEY = "mambo-hint-seen";
 
@@ -892,6 +898,7 @@ function showPreviewNote() {
 }
 
 // The bar is offered only when a complete newer copy waits on this phone (site/offline.mjs).
+let saveTrouble = null; // the words of a save that failed, taken back once the packs are here
 let barFor = null; // the waiting version the bar on show is for
 // `what` is what changed (site/offline.mjs). Saving's progress rewrites the line in place; any
 // other change redraws the strip or, on the saved screen, the list.
@@ -901,6 +908,7 @@ function offlineChanged(o, what) {
     notices.querySelector("[data-update-bar]")?.remove();
     addNotice(`<div data-update-bar>${updateBarView({ built: o.waiting.built, timeZone: state.config.timeZone })}</div>`);
   }
+  if (what === "saved" && saveTrouble && statusEl.textContent === saveTrouble) say("");
   if (what !== "verified") redrawRegions();
   if (!state.on("offline-ui")) return;
   if (what === "progress") refreshReadyLine();
@@ -937,7 +945,7 @@ function refreshClock() {
     armStatus();
   }
   const after = { today: state.today, season: state.season };
-  if (shouldRerender({ before, after, view: parseHash(location.hash).view, busy: report.busy() })) render();
+  if (shouldRerender({ before, after, view: parseHash(location.hash).view, busy: report?.busy() === true })) render();
   armClock();
 }
 
@@ -965,7 +973,7 @@ async function pollStatuses() {
   if (got.statuses === null || asked.region !== state.region || asked.date !== state.today) return;
   state.statuses = got.statuses;
   const now = Date.now();
-  if (shouldRedrawStatus({ before: statusDrawn, after: statusSig(state.statuses, now), view: parseHash(location.hash).view, busy: report.busy() })) {
+  if (shouldRedrawStatus({ before: statusDrawn, after: statusSig(state.statuses, now), view: parseHash(location.hash).view, busy: report?.busy() === true })) {
     const y = window.scrollY;
     await render();
     window.scrollTo(0, y);
@@ -998,13 +1006,22 @@ document.addEventListener("click", (e) => {
   // A tap in the picker is a pick; the same address from anywhere else is a link.
   const pick = e.target.closest?.("a.region-pick");
   if (pick) { pickedSlug = parseHash(pick.getAttribute("href")).region ?? null; return; }
+  const map = e.target.closest?.("[data-map]");
+  if (map) { chart.click(map); return; }
   const el = e.target.closest("[data-action]");
+  place().focus = markOf(e.target) ?? place().focus;
+  if (parseHash(location.hash).view === "list") listDate = history.state?.guideDate || null;
+  if (el && (guide.click(el, e) || meet.click(el, e))) return;
+  // Back to the page before when it is one of ours; opened straight from a link, the page above it.
+  if (el && el.dataset.action === "back") { if (entry > 0) { e.preventDefault(); history.back(); } return; }
+  // Another stretch of the same route: the same entry in the history, the same view of the map.
+  if (el && el.dataset.action === "step") { e.preventDefault(); keep(); readdress(el.getAttribute("href")); render(); return; }
   if (el && el.dataset.action === "theme") {
     const next = isDark() ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     save(THEME_KEY, next);
     showTheme();
-    if (mapHandle) render(); // the map redraws in the matching colours
+    if (app.querySelector("[data-map-host]")) render(); // the map redraws in the matching colours
     return;
   }
   if (el && el.dataset.action === "dismiss-hint") { el.closest(".notice")?.remove(); return; }
@@ -1019,7 +1036,7 @@ document.addEventListener("click", (e) => {
   }
   if (el && el.dataset.action === "save-packs") {
     const reason = el.dataset.region ? `region:${el.dataset.region}` : "parade";
-    savePacks((el.dataset.packs ?? "").split(" ").filter(Boolean), { reason }).then((reply) => { if (reply?.type !== "saved") say(saveFailLine(reply?.reason)); });
+    savePacks((el.dataset.packs ?? "").split(" ").filter(Boolean), { reason }).then((reply) => { if (reply?.type !== "saved") say(saveTrouble = saveFailLine(reply?.reason)); });
     return;
   }
   if (el && el.dataset.action === "remove-packs") {
@@ -1032,28 +1049,27 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (el && el.dataset.action === "keep-region") { pickRegion(el.dataset.region); render(); return; }
-  if (el && el.dataset.action === "send-queued") { report.sendQueued(); return; }
-  if (el && el.dataset.action === "discard-queued") { report.discardQueued(); return; }
-  if (el && el.dataset.action === "bingo-reset") { save(BINGO_KEY, null); render(); say("New card."); return; }
-  if (el && el.dataset.action === "park-report") { live.parkReport(el.dataset.state); return; }
-  if (el && el.dataset.action === "park-here") { parkHere(); return; }
-  if (el && el.dataset.action === "map-pin") {
-    const on = mapHandle?.togglePin?.();
-    if (on === undefined) return;
-    el.setAttribute("aria-pressed", String(on));
-    el.textContent = on ? "Tap the map to drop the pin (cancel)" : "Pin my car here";
-    say(on ? "Tap the map where your car is." : "Canceled.");
+  if (el && el.dataset.action === "send-queued") { report?.sendQueued(); return; }
+  if (el && el.dataset.action === "discard-queued") { report?.discardQueued(); return; }
+  if (el && (el.dataset.action === "bingo-reset" || el.dataset.action === "bingo-undo")) {
+    const undo = el.dataset.action === "bingo-undo";
+    const was = undo ? bingoUndo : readCard(readSaved(BINGO_KEY));
+    bingoUndo = undo ? null : was;
+    save(BINGO_KEY, undo ? was : null);
+    app.innerHTML = bingoView({ card: readCard(readSaved(BINGO_KEY)), undo: !undo && was.some(Boolean) });
+    app.querySelector(undo ? "[data-action='bingo-reset']" : "[data-action='bingo-undo'],[data-action='bingo-reset']")?.focus();
+    say(undo ? "Your card is back." : "New card.");
     return;
   }
+  if (el && el.dataset.action === "park-report") { live.parkReport(el.dataset.state); return; }
+  if (el && el.dataset.action === "park-here") { parkHere(); return; }
   if (el && el.dataset.action === "suggest-region") { suggestPlace(); return; }
   if (el && el.dataset.action === "suggest-no") { suggest = null; redrawRegions(); return; }
-  if (el && el.dataset.action === "suggest-yes") { pickedSlug = el.dataset.path; suggest = null; location.hash = regionHash(el.dataset.path); return; }
-  if (el && el.dataset.action === "map-me") { if (!parked.handle?.centerMe()) say("Your position is not known yet."); return; }
-  if (el && el.dataset.action === "map-car") { if (!parked.handle?.centerCar()) say("No car is saved yet."); return; }
-  if (el && el.dataset.action === "park-undo") { save(PARKED_KEY, parked.undo?.prev ?? null); parked.undo = null; say("Car pin put back."); redrawParked(); return; }
-  if (el && el.dataset.action === "locate-start") { startParked(); redrawParked(); return; }
+  if (el && el.dataset.action === "suggest-yes") { pickedSlug = el.dataset.path; suggest = null; location.hash = townsHash(el.dataset.path); return; }
+  if (el && el.dataset.action === "park-undo") { undoCar(); return; }
+  if (el && el.dataset.action === "locate-start") { parked.ask = false; locate(); drawParkedLive(); return; }
   if (el && el.dataset.action === "locate-retry") { retryParked(); return; }
-  if (el && el.dataset.action === "park-clear") { save(PARKED_KEY, null); stopParked(); render(); say("Spot forgotten."); return; }
+  if (el && el.dataset.action === "park-clear") { const was = readSaved(PARKED_KEY); save(PARKED_KEY, null); carUndo = { was }; carChanged(); say("Spot forgotten."); return; }
   if (el && el.dataset.action === "compass") { startCompass(); return; }
   if (el && el.dataset.action === "copy-card") { copyCardCode(); return; }
   if (el && el.dataset.action === "print") { window.print(); return; }
@@ -1079,7 +1095,6 @@ document.addEventListener("click", (e) => {
   else if (action === "share") share(shareAddress(pageUrl(state.config, current.id)), current.name);
   else if (action === "share-spot") shareSpot(current);
   else if (action === "make-sign") makeSign(current);
-  else if (action === "locate") mapHandle?.locate();
   else if (action === "how-far") howFar(current);
   else if (action === "see-front" || action === "see-end") live.see(action.slice(4));
   else if (action === "send-sighting") live.send(el.dataset.kind);
@@ -1103,23 +1118,31 @@ document.addEventListener("submit", (e) => {
   const form = e.target.closest?.("[data-form='fix']");
   if (!form) return;
   e.preventDefault();
-  report.submitFix(form);
+  report?.submitFix(form);
 });
 
 document.addEventListener("visibilitychange", () => { if (state.config) { if (document.visibilityState === "visible") refreshClock(); else armClock(); } });
 
 document.addEventListener("visibilitychange", armStatus);
 
-// Back from the phone's settings: ask again by itself when the help panel is showing.
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && (parked.problem === "denied" || parked.problem === "slow")) retryParked(); });
+// A reminder kept with the car: the level, the row, the color of the door.
+document.addEventListener("change", (e) => {
+  if (!e.target.matches?.("[data-parked-note]")) return;
+  const spot = readSaved(PARKED_KEY);
+  if (spot) save(PARKED_KEY, { ...spot, note: e.target.value.trim().slice(0, 80) || undefined });
+});
 
-window.addEventListener("hashchange", () => { say(""); if (state.config) render(); });
+// The place being left keeps its scroll; the browser has not moved the page yet.
+const keep = () => { place().y = window.scrollY; };
+history.scrollRestoration = "manual";
+window.addEventListener("hashchange", () => { keep(); arrive(); say(""); if (state.config) render(); });
 
 // Fall back to the module parser if the early script could not load.
 if (location.pathname !== "/" || location.search) {
   const { replaceWith } = takeover(location.pathname, location.hash, location.search);
-  if (replaceWith !== null) history.replaceState(null, "", replaceWith);
+  if (replaceWith !== null) readdress(replaceWith);
 }
+arrive();
 
 save("mambo-night", null); // night mode was removed; forget a setting saved before
 showTheme();
@@ -1127,16 +1150,26 @@ showTheme();
 darkQuery?.addEventListener?.("change", () => {
   if (document.documentElement.hasAttribute("data-theme")) return;
   showTheme();
-  if (mapHandle) render();
+  if (app.querySelector("[data-map-host]")) render();
 });
 
 // One message whether the data could not be fetched or the first screen could not be drawn:
 // either way there is no list to show.
 load().then(() => {
-  offline = initOffline({ config: state.config, build: state.build, onChange: offlineChanged, ui: state.on("offline-ui") });
+  // The report form follows the first screen, never holds it up.
+  if (state.on("reports")) import("./report.mjs").then((m) => {
+    report = m;
+    report.mount({ app, notices, state, say, render, addNotice });
+    report.showUnsent();
+    if (parseHash(location.hash).view === "fix") render();
+  }, () => {});
+  const tools = { app, state, say, render, read: readSaved, save, featureLinks };
+  guide.mount(tools);
+  meet.mount(tools);
+  offline = initOffline({ config: state.config, build: state.build, onChange: offlineChanged, ui: readyViews });
   // A feature this phone turned on for itself is saved for no signal; a whole copy costs only a check.
   savePacks(featurePacks({ packs: state.build.packs, flags: state.flags }), { explicit: false });
-  showPreviewNote(); showInstallHint(); report.showUnsent(); refreshClock();
+  showPreviewNote(); showInstallHint(); refreshClock();
   return render();
 }).catch(() => {
   const p = document.createElement("p");

@@ -49,6 +49,25 @@ export async function run(build) {
         throw new Error(`Weekend block missing ${selector}`);
       writeFileSync(new URL(fail ? "embed-fallback.png" : "embed.png", output), await tab.screenshot());
     }
+    // With no signal: a list opened before shows its last copy, dated; one never opened says so.
+    const tab = await chrome.newTab();
+    await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: `Date.now = () => Date.parse("${day}T18:00:00Z")` });
+    await tab.send("Page.navigate", { url: `http://localhost:${port}/` });
+    if (!await tab.waitFor("navigator.serviceWorker.controller !== null", 20000)) throw new Error("The page's worker never took over");
+    const row = `document.querySelector('#weekend li a[href="/p/${event.id}/"]') !== null`;
+    await tab.send("Page.navigate", { url });
+    if (!await tab.waitFor(row)) throw new Error("Weekend block missing before the signal went");
+    if (await tab.eval(`document.body.textContent.includes("No signal")`)) throw new Error("A fresh list says No signal");
+    const stopped = new Promise((resolve) => server.once("exit", resolve));
+    server.kill();
+    await stopped;
+    await tab.send("Page.navigate", { url: "about:blank" });
+    await tab.send("Page.navigate", { url });
+    if (!await tab.waitFor(`${row} && document.body.textContent.includes("This list was saved")`)) throw new Error("With no signal the weekend block did not show its saved list");
+    writeFileSync(new URL("embed-offline.png", output), await tab.screenshot());
+    await tab.send("Page.navigate", { url: url.replace("/coast/", "/pine-belt/") });
+    if (!await tab.waitFor(`document.body.textContent.includes("not saved on this phone")`)) throw new Error("A weekend block never opened did not say so with no signal");
+    writeFileSync(new URL("embed-never.png", output), await tab.screenshot());
   } finally {
     server.kill();
     await chrome?.close();

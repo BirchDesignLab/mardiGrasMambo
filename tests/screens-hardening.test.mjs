@@ -98,17 +98,15 @@ test("paradeView: the calendar control is a button, and a bad spot is not shown"
   assert.ok(!h.includes("Someone shared a spot"));
 });
 
-test("paradeView: a map block only when a legend is given for a route line", () => {
+test("paradeView: a map only for a route with a line", () => {
   const row = paradeRows(frozen, "2027", "2026-11-23")[0];
   const line = { kind: "line", heading: "Route", lines: ["x"], legs: [], lengthText: "1.00 miles" };
   const none = { kind: "none", heading: "Route", lines: [], legs: [], lengthText: null };
   const config = { name: "N", corrections: null };
-  const withMap = paradeView({ row, routeInfo: line, config, spot: null, mapLegend: "LEGEND <b>" });
-  assert.match(withMap, /data-map-block/);
-  assert.match(withMap, /LEGEND &lt;b&gt;/);
-  assert.match(withMap, /data-action="locate"/);
-  assert.ok(!paradeView({ row, routeInfo: line, config, spot: null }).includes("data-map-block"));
-  assert.ok(!paradeView({ row, routeInfo: none, config, spot: null, mapLegend: "L" }).includes("data-map-block"));
+  const withMap = paradeView({ row, routeInfo: line, config, spot: null, mapLegend: true });
+  assert.match(withMap, new RegExp(`data-map-host="sight" data-parade="${row.id}"`));
+  assert.ok(!paradeView({ row, routeInfo: line, config, spot: null }).includes("data-map-host"));
+  assert.ok(!paradeView({ row, routeInfo: none, config, spot: null, mapLegend: true }).includes("data-map-host"));
 });
 
 const SAFARI_IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";

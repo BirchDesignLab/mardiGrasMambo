@@ -35,6 +35,12 @@ export function weekendList(events, { from, to }) {
   return { rows, next };
 }
 
+export function savedNote(at, timeZone) {
+  if (!at || Number.isNaN(Date.parse(at))) return null;
+  const when = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date(at));
+  return `No signal. This list was saved ${when}. Changes since then are not shown.`;
+}
+
 function element(tag, text) {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -77,6 +83,9 @@ async function fill(list) {
     if (rows.length) list.replaceChildren(...rows.map(row => item(row)));
     else list.replaceChildren(next ? item(next, true) : element("li", "Nothing scheduled this weekend."));
     document.getElementById("credit").textContent = feed.attribution;
+    // The service worker dates the copies it kept: with no signal the list says how old it is.
+    const saved = savedNote(response.headers.get("x-saved"), list.dataset.zone);
+    if (saved) list.before(element("p", saved));
   } catch {
     document.getElementById("fallback").hidden = false;
   }

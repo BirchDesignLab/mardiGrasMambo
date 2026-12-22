@@ -25,6 +25,7 @@ export const overflowScript = (width) => `(() => {
   const short = (el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/)[0] : '');
   for (const el of document.body.querySelectorAll('*')) {
     if (!el.checkVisibility?.({ visibilityProperty: true })) continue;
+    if (el.ownerSVGElement) continue; // a drawing is its frame: what is drawn past the frame's edge is the art's own crop
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height || r.right <= limit) continue;
     let excused = false;

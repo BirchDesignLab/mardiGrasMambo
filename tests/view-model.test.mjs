@@ -289,10 +289,10 @@ test("routeInfo lots: with a map, unnamed lots are counted and left to the P mar
   ]);
   const { lots } = routeInfo(lotRow, f, 2026, { hasMap: true });
   assert.deepEqual(lots.rows.map((r) => r.name), ["Harbor Lot"]);
-  assert.equal(lots.moreText, "2 more lots with no name are marked P on the map.");
+  assert.equal(lots.moreText, "2 more lots with no name are marked P on the route map, under Parking.");
   const none = routeInfo(lotRow, lotFeature([{ id: 2, at: [0, 0], name: "", fee: "", metres: 200 }]), 2026, { hasMap: true }).lots;
   assert.deepEqual(none.rows, []);
-  assert.equal(none.moreText, "1 lot near the route is marked P on the map.");
+  assert.equal(none.moreText, "1 lot near the route is marked P on the route map, under Parking.");
   assert.equal(routeInfo(lotRow, f, 2026).lots.moreText, null);
 });
 

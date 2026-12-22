@@ -7,7 +7,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { featureTours } from "./tours.mjs";
-import { sleep, tap } from "./chrome.mjs";
+import { pickPlace, sleep, tap } from "./chrome.mjs";
 import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
 import { seriesNeeds } from "../../lib/offline.mjs";
 
@@ -41,7 +41,7 @@ export async function runTour(ctx) {
     return problems.length === 0;
   };
   await tab.send("Browser.grantPermissions", { permissions: ["geolocation"], origin: origin.slice(0, -1) }).catch(() => {});
-  await go("", `${LIST_ROWS} || document.querySelector('a.region-pick')`);
+  await go("", `${LIST_ROWS} || document.querySelector('.states')`);
   await tab.eval(`localStorage.clear()`);
 
   const home = () => tab.eval(`localStorage.getItem('mambo-region')`);
@@ -50,17 +50,13 @@ export async function runTour(ctx) {
   await step("Region switch: picker, Coast, a second region; the heading and first row change; home moves only on a pick", async () => {
     const out = [];
     if (!other) return ["no second region with parades to switch to"];
-    const card = (slug) => `a.region-pick[href="${regionHash(slug)}"]`;
     const heading = () => tab.eval(text("main h1"));
-    if (!(await go("#/regions", `!!document.querySelector(${JSON.stringify(card("mississippi/coast"))})`))) return ["the picker did not show"];
+    if (!(await go("#/regions", `!!document.querySelector('.states')`))) return ["the picker did not show"];
     if (await home()) out.push("a home region was saved before any pick");
-    await tap(tab, card("mississippi/coast"), true);
-    if (!(await tab.waitFor(LIST_ROWS, 15000))) return ["picking the Coast did not show its list"];
+    if (!(await pickPlace(tab, "mississippi/coast"))) return ["picking the Coast did not show its list"];
     const coast = { h1: await heading(), row: await tab.eval(FIRST_ROW) };
     if (!String(await home()).includes(coastId)) out.push("picking the Coast did not save it as home");
-    await tap(tab, "[data-region-bar]", true);
-    await tab.waitFor(`!!document.querySelector(${JSON.stringify(card(other.path))})`, 8000);
-    await tap(tab, card(other.path), true);
+    await pickPlace(tab, other.path);
     const changed = await tab.waitFor(`${LIST_ROWS} && ${FIRST_ROW} !== ${JSON.stringify(coast.row)}`, 15000);
     const nola = { h1: await heading(), row: await tab.eval(FIRST_ROW) };
     if (!changed) out.push(`the first row did not change after switching to ${other.name}`);
@@ -157,8 +153,8 @@ export async function runTour(ctx) {
     await tab.eval(`localStorage.clear(); caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k))))`);
     await sleep(300);
     // The worker must be answering this page before a save can be asked of it.
-    await go("", `${LIST_ROWS} || document.querySelector('a.region-pick')`);
-    if (!(await tab.waitFor(`navigator.serviceWorker.controller`, 8000))) { await go("", `${LIST_ROWS} || document.querySelector('a.region-pick')`); await tab.waitFor(`navigator.serviceWorker.controller`, 8000); }
+    await go("", `${LIST_ROWS} || document.querySelector('.states')`);
+    if (!(await tab.waitFor(`navigator.serviceWorker.controller`, 8000))) { await go("", `${LIST_ROWS} || document.querySelector('.states')`); await tab.waitFor(`navigator.serviceWorker.controller`, 8000); }
     await tab.eval(`localStorage.clear()`);
   };
   // A parade with a map pack: opening it is what the page saves on its own. Without map packs in the build there is none.
@@ -175,8 +171,7 @@ export async function runTour(ctx) {
     try {
       await step("Invite: a pick is the person's first save and shows the invite once", async () => {
         await freshPhone();
-        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("mississippi/coast")}"]')`);
-        await tap(tab, `a.region-pick[href="${regionHash("mississippi/coast")}"]`, true);
+        await pickPlace(tab, "mississippi/coast");
         const saved = await tab.waitFor(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`, 20000);
         return [!saved && "a region pick did not count as a first save (no invite was shown)", saved && (await shown()) !== 1 && `the invite was counted ${await shown()} times`];
       });
@@ -218,8 +213,7 @@ export async function runTour(ctx) {
 
       await step("Invite: Install uses the browser's prompt once and the invite is done for good", async () => {
         await freshPhone();
-        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("mississippi/coast")}"]')`);
-        await tap(tab, `a.region-pick[href="${regionHash("mississippi/coast")}"]`, true);
+        await pickPlace(tab, "mississippi/coast");
         await tab.waitFor(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`, 20000);
         await go(`#/p/${mapped.id}`, `document.querySelector('[data-ready]')`);
         await tap(tab, "[data-action='toggle-ready']", true);
@@ -232,8 +226,7 @@ export async function runTour(ctx) {
 
       await step("Saved screen and admin: the saved list matches what is saved; admin is saved once and is not a first save", async () => {
         await freshPhone();
-        await go("#/regions", `!!document.querySelector('a.region-pick[href="${regionHash("mississippi/coast")}"]')`);
-        await tap(tab, `a.region-pick[href="${regionHash("mississippi/coast")}"]`, true);
+        await pickPlace(tab, "mississippi/coast");
         await tab.waitFor(`localStorage.getItem(${JSON.stringify(INVITE_KEY)})`, 20000);
         const before = await shown();
         const out = [];
@@ -268,7 +261,7 @@ export async function runTour(ctx) {
     const HINT = `[...document.querySelectorAll('#notices .notice')].some((n) => /add this page to your Home Screen/.test(n.textContent))`;
     await step("Flag off (the live page): no ready strip or invite on a parade or day page, #/saved shows the list, an iPhone gets the first-paint hint once", async () => {
       const out = [];
-      await go("", `${LIST_ROWS} || document.querySelector('a.region-pick')`);
+      await go("", `${LIST_ROWS} || document.querySelector('.states')`);
       await tab.eval(`localStorage.clear(); localStorage.setItem('mambo-region', ${JSON.stringify(JSON.stringify(coastId))})`);
       const bare = `!!document.querySelector('[data-ready], [data-invite]')`;
       if (!(await go(paradeHash(mapped.id), `document.querySelector('main h1')?.textContent?.trim() === ${JSON.stringify(mapped.name)}`))) out.push("the parade page did not show");
@@ -304,8 +297,8 @@ export async function runTour(ctx) {
       let watching = true;
       const asked = [];
       tab.on("Network.requestWillBeSent", (p) => { if (watching && /\/map\.mjs(\?|$)/.test(p.request.url)) asked.push(p.request.url); });
-      const CANVAS = `!!document.querySelector('[data-map] canvas')`;
-      const FAILED = `/could not be loaded/.test(document.querySelector('[data-map-block]')?.textContent ?? '')`;
+      const CANVAS = `!!document.querySelector('[data-map-host] canvas')`;
+      const FAILED = `/could not be loaded/.test(document.querySelector('[data-map-host]')?.textContent ?? '')`;
       let hook = null;
       try {
         if (!(await go(`#/p/${withMap.id}`, `${CANVAS} || ${FAILED}`, 30000))) return ["the parade page showed neither a map nor the map's own words"];

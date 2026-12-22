@@ -57,7 +57,7 @@ test("output paths", () => {
   assert.deepEqual(Object.keys(b), ["version", "built", "commit", "dirty", "flags", "flagWords", "minified", "packs", "needs"]);
   assert.deepEqual({ ...b, packs: null }, { version, built: "2026-11-23T12:00:00.000Z", commit: null, dirty: null, flags: {}, flagWords: {}, minified: false, packs: null, needs: {} });
   assert.ok(!("map" in b) && !("maps" in b));
-  assert.deepEqual(Object.keys(b.packs), ["core", "feature:display", "feature:my-block", "feature:near-here", "feature:weather", "region:r1"]);
+  assert.deepEqual(Object.keys(b.packs), ["core", "feature:display", "feature:my-block", "feature:near-here", "feature:offline-ui", "feature:reports", "feature:weather", "region:r1"]);
 });
 
 test("facts.json is in the core, from the data, and does not move with the build clock", () => {

@@ -63,7 +63,7 @@ The deploy tool (Wrangler, pinned in `tools/deploy/`) is for the deploy workflow
 
 These conflict with what the project is, so they are closed even when the code is good:
 
-- A runtime dependency, a framework or a bundler.
+- A runtime dependency, a framework or another bundler. The pinned esbuild tool combines phone modules only when a feature with its own modules is on.
 - Analytics, tracking, ads or accounts.
 - A paid service, or anything that costs money to run.
 - A fact with no source, or a guessed time, position or station.
