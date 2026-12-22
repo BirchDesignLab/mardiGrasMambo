@@ -6635,6 +6635,32 @@
         }
       }
     },
+    "lake-charles-kpc-chicken-run": {
+      "id": "lake-charles-kpc-chicken-run",
+      "region": "la-southwest",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
     "iowa-chicken-run": {
       "id": "iowa-chicken-run",
       "region": "la-southwest",

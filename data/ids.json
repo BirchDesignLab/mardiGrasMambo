@@ -3588,6 +3588,11 @@
     },
     {
       "kind": "series",
+      "id": "lake-charles-kpc-chicken-run",
+      "appeared": "2026-12-22"
+    },
+    {
+      "kind": "series",
       "id": "lake-charles-krewe-of-barkus",
       "appeared": "2026-12-14"
     },

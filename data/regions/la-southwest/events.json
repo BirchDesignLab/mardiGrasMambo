@@ -566,6 +566,45 @@
       }
     },
     {
+      "id": "lake-charles-kpc-chicken-run",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "KPC Hall 141 Mardi Gras Chicken Run and parade",
+      "region": "la-southwest",
+      "place": "Lake Charles",
+      "counties": ["Calcasieu"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -10
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at KPC Hall, 2526 Opelousas Street. An undated tourism route sheet has it loop through the streets to the west and south and return to the hall."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["visit-lake-charles-49073-2027"],
+              "checked": "2026-12-22",
+              "note": "The page lists January 30 and 31 and puts the other parade on Sunday, so Saturday is read from that. No start time is given."
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "iowa-chicken-run",
       "was": [],
       "kind": "parade",
