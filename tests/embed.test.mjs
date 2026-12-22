@@ -4,7 +4,7 @@ import { readBuildInputs } from "../lib/build-inputs.mjs";
 import { planBuild } from "../lib/build-site.mjs";
 import { weekendOf, weekendRows, embedPage, embedFiles } from "../lib/embed.mjs";
 import { formatTime } from "../lib/view-model.mjs";
-import { weekendList } from "../site/embed.mjs";
+import { savedNote, weekendList } from "../site/embed.mjs";
 
 const zone = "America/Chicago";
 const region = { id: "ms-coast", slug: "coast", name: "Bay & Coast" };
@@ -75,4 +75,9 @@ test("embed flag alone writes a frame per region with the feed credit and no pho
   const js = files.get("embed/weekend.mjs");
   assert.doesNotMatch(js, /localStorage|sessionStorage|cookie|serviceWorker|innerHTML/);
   assert.match(js, /credentials: "omit"/);
+});
+
+test("a saved list says when it was saved, in local time, and a fresh one says nothing", () => {
+  assert.match(savedNote("2027-02-06T18:05:00.000Z", zone), /^No signal\. This list was saved Feb 6, 2027, 12:05\sPM\. Changes since then are not shown\.$/);
+  for (const none of [null, "", "soon"]) assert.equal(savedNote(none, zone), null);
 });

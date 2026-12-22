@@ -8,6 +8,7 @@ const VERSION = /*VERSION*/;
 const PREFIX = /*PREFIX*/;
 const CACHE = PREFIX + VERSION;
 const SAVED = PREFIX + "saved"; // the saved set (./saved.json), shared by every version, never deleted
+const WEEKEND = PREFIX + "weekend"; // the last weekend lists seen (flag "embed"), shared by every version
 const SAVED_KEY = "./saved.json";
 const PICKED = "./__picked-regions"; // an older worker's picked regions, migrated at install
 const BASE = new URL("./", self.location.href).href;
@@ -367,6 +368,33 @@ self.addEventListener("message", (event) => {
   }
 });
 
+// The weekend lists other sites show (flag "embed") are in no pack, so they cost a phone nothing until
+// one is opened. Fresh from the network when there is one; with no signal the last copy this phone saw,
+// dated in "x-saved" so the list can say how old it is (site/embed.mjs).
+const isWeekend = (req, path) => path.startsWith("embed/") || (req.mode !== "navigate" && /^feed\/v1\/[a-z0-9-]+\/events\.json$/.test(path));
+
+async function weekend(req, path) {
+  let res;
+  try {
+    res = await fetch(req);
+  } catch {
+    const hit = await (await caches.open(WEEKEND)).match(path);
+    if (hit) return hit;
+    if (req.mode !== "navigate") return Response.error();
+    const region = BASE + path.slice("embed/".length).replace(/(weekend\/)?index\.html$/, "");
+    return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>No signal</title><link rel="stylesheet" href="${BASE}app.css"><main id="app"><article><header class="band"><h1>No signal</h1></header><p>This weekend list is not saved on this phone.</p><p><a href="${region}" target="_blank" rel="noopener">Open the full guide</a></p></article></main></html>`, { headers: { "content-type": "text/html; charset=utf-8" } });
+  }
+  if (res.ok) {
+    // A full phone must not cost the reader the list that just arrived.
+    try {
+      const copy = rebuilt(await res.clone().arrayBuffer(), res.headers);
+      copy.headers.set("x-saved", new Date().toISOString());
+      await (await caches.open(WEEKEND)).put(path, copy);
+    } catch { /* not kept */ }
+  }
+  return res;
+}
+
 // A file this version lists comes from this version's cache. On a miss it comes from the network
 // only if its bytes are the listed ones (after a deploy the server holds the next version's), and it
 // is kept only if its pack is saved. Files build.json does not list pass through.
@@ -374,7 +402,7 @@ async function answer(req, path) {
   try {
     const b = await ownBuild();
     const listed = b && fileIndex(b).get(path);
-    if (!listed) return await fetch(req);
+    if (!listed) return await (b?.flags?.embed && isWeekend(req, path) ? weekend(req, path) : fetch(req));
     const cache = await caches.open(CACHE);
     const hit = await cache.match(path);
     if (hit) return hit;

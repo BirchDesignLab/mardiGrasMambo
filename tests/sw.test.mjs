@@ -667,3 +667,65 @@ test("a division-only save preserves unknown ownership of a legacy shared map", 
   assert.deepEqual(savedSet(world), { packs: [], savedAt: {} });
   for (const path of pathsOf(a, packs)) assert.equal(world.text(cacheOf(a), path), undefined, path);
 });
+
+// The weekend lists other sites show are in no pack: the last copy seen is kept beside the versions.
+async function withEmbed(on) {
+  const a = version();
+  const world = makeWorld();
+  world.deploy(a);
+  const build = JSON.parse(a.files.get("build.json"));
+  world.server.set("build.json", { body: JSON.stringify({ ...build, flags: { ...build.flags, embed: on } }) });
+  world.server.set("embed/one/weekend/", { body: "weekend one", headers: { "content-security-policy": "frame-ancestors https:" } });
+  world.server.set("embed/weekend.mjs", { body: "script" });
+  world.server.set("feed/v1/r1/events.json", { body: "feed 1" });
+  const sw = startWorker(world, a.files.get("sw.js"));
+  await sw.install();
+  await sw.activate();
+  return { world, sw };
+}
+const PAGE = "embed/one/weekend/";
+
+test("a weekend list opened once shows again with no signal, dated, and is fresh when there is one", async () => {
+  const { world, sw } = await withEmbed(true);
+  assert.equal(world.stores.has("mambo-weekend"), false, "nothing is kept before a list is opened");
+  assert.equal(await sw.get(PAGE, { mode: "navigate" }), "weekend one");
+  await sw.get("embed/weekend.mjs");
+  const live = await sw.fetch("feed/v1/r1/events.json");
+  assert.equal(live.headers.get("x-saved"), null, "a fresh list is not called saved");
+  world.server.set("feed/v1/r1/events.json", { body: "feed 2" });
+  assert.equal(await sw.get("feed/v1/r1/events.json"), "feed 2");
+  world.server.set("feed/v1/r1/events.json", { body: "broken", status: 500 });
+  await sw.get("feed/v1/r1/events.json");
+
+  world.signal = false;
+  const page = await sw.fetch(PAGE, { mode: "navigate" });
+  assert.equal(await page.text(), "weekend one");
+  assert.equal(page.headers.get("content-security-policy"), "frame-ancestors https:", "other sites may still show it");
+  const feed = await sw.fetch("feed/v1/r1/events.json");
+  assert.match(feed.headers.get("x-saved"), ISO);
+  assert.equal(await feed.text(), "feed 2", "an error page never replaces a good copy");
+  assert.equal(await sw.get("embed/weekend.mjs"), "script");
+
+  // A new version keeps the lists: they belong to no version.
+  world.signal = true;
+  const next = await installed(world, version((s) => { s.mapPacks.g1 = Buffer.from("new map"); }));
+  assert.equal(world.text("mambo-weekend", "feed/v1/r1/events.json"), "feed 2");
+  assert.ok(next);
+});
+
+test("a weekend list never opened says so with no signal and links to its own region", async () => {
+  const { world, sw } = await withEmbed(true);
+  world.signal = false;
+  const text = await sw.get(PAGE, { mode: "navigate" });
+  assert.match(text, /This weekend list is not saved on this phone/);
+  assert.match(text, /href="https:\/\/example\.test\/one\/" target="_blank"/);
+  assert.match(await sw.get("embed/", { mode: "navigate" }), /href="https:\/\/example\.test\/"/);
+  assert.equal(await sw.get("feed/v1/r1/events.json"), null);
+});
+
+test("with the embed flag off the worker keeps no weekend list", async () => {
+  const { world, sw } = await withEmbed(false);
+  await sw.get(PAGE, { mode: "navigate" });
+  await sw.get("feed/v1/r1/events.json");
+  assert.equal(world.stores.has("mambo-weekend"), false);
+});
