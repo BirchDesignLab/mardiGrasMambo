@@ -299,6 +299,10 @@ html:has(#guide:not([hidden])),html:has(dialog[open]) { overflow: hidden; }
 .site-header .theme-switch span { display: none; }
 .tabs a { font-family: var(--cond); }
 }
+@media(max-width:32rem){
+  :is([data-size="150"],[data-size="200"]) :is(#edition,.theme-switch span) { display: none; }
+  :is([data-size="150"],[data-size="200"]) .tabs a { font-family: var(--cond); }
+}
 @media(max-width:15rem){.tabs a::before { display: none; }
 .tabs a { font-size: .76rem; }
 .site-header { padding-inline: 2px; }
@@ -1472,7 +1476,7 @@ html.display-mode .site-header, html.display-mode .tabs, [data-weather][hidden] 
   justify-content: space-between;
 }
 .return .back-link { padding-inline: 0; border: 0; }
-#guide .return button { flex-shrink: 0; }
+#guide .return { flex-wrap: wrap; }
 #app .return .go {
   border: 0;
   font: inherit;
@@ -1947,7 +1951,7 @@ dialog.beacon {
 }
 dialog.beacon[open] { display: flex; flex-direction: column; }
 dialog .banner-sign {
-  font-size: clamp(1.2rem,6.8vmin,2rem);
+  font-size: min(8vw,clamp(1.2rem,6.8vmin,2rem));
   min-height: 52px;
   flex: none;
   letter-spacing: -.04em;
@@ -1955,7 +1959,7 @@ dialog .banner-sign {
 dialog .placard { flex: 1 0 180px; flex-direction: column; gap: 2vh; }
 dialog .placard .sign-mini { width: 98%; height: min(38dvh,80vw); }
 dialog .placard span { width: auto; font-size: min(49vw,24dvh); }
-.face-tools { gap: 0; position: sticky; bottom: 0; }
+.face-tools { flex: none; gap: 0; position: sticky; bottom: 0; }
 .face-tools button {
   background: var(--night);
   color: white;
@@ -1999,8 +2003,8 @@ dialog .placard span { width: auto; font-size: min(49vw,24dvh); }
 .reverse strong:last-of-type { transform: rotate(2deg); }
 .reverse em { font-style: normal; color: var(--mint); }
 @media(orientation:landscape){
- dialog .placard { flex-direction: row; }
- dialog .placard .sign-mini { width: 45%; height: 66dvh; }
+ dialog .placard { flex-direction: row; flex-basis: 110px; container-type: size; }
+ dialog .placard .sign-mini { width: 45%; height: 100%; }
  dialog .placard span { font-size: min(24vw,48dvh); }
  .reverse { grid-template-columns: 1fr auto 1fr; padding: 4vmin; }
  .reverse :is(b,em) { grid-column: 1/-1; }
@@ -2087,7 +2091,7 @@ dialog .placard span { width: auto; font-size: min(49vw,24dvh); }
 #app .ncard h3 { font: 800 1.3rem/1.16 var(--cond); text-transform: uppercase; }
 .placard span { letter-spacing: 0; padding-right: 0; }
 dialog .placard span { font-size: min(48vw,23dvh); }
-@media(orientation:landscape){dialog .placard span { font-size: min(23vw,48dvh); }
+@media(orientation:landscape){dialog .placard span { font-size: min(23vw,85cqh); }
 }
 @media(max-width:18rem){.band .street-art { display: none; }
 #app .parade .jump { grid-template-columns: 1fr; }
