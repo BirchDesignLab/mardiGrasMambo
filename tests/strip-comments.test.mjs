@@ -98,8 +98,8 @@ async function sameRender(transform) {
     const vA = await import("../lib/views.mjs");
     const vmB = await import(pathToFileURL(join(dir, "view-model.mjs")).href);
     const vB = await import(pathToFileURL(join(dir, "views.mjs")).href);
-    const fixA = (await import("../lib/live-views.mjs")).fixView;
-    const fixB = (await import(pathToFileURL(join(dir, "live-views.mjs")).href)).fixView;
+    const fixA = (await import("../lib/report-form.mjs")).fixView;
+    const fixB = (await import(pathToFileURL(join(dir, "report-form.mjs")).href)).fixView;
     for (const n of BROWSER_LIBS) await import(pathToFileURL(join(dir, n)).href);
 
     const data = flat(readModel(fileURLToPath(new URL("..", import.meta.url))));

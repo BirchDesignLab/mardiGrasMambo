@@ -4,7 +4,8 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { REPORT_KINDS, LIMITS, validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, queueFrom } from "../lib/report.mjs";
+import { REPORT_KINDS, LIMITS } from "../lib/report.mjs";
+import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, queueFrom } from "../lib/report-form.mjs";
 import { validate } from "../lib/wire.mjs";
 
 // site/report.mjs imports "./lib/...", the layout of dist/, so it is run from a copy laid out that way.

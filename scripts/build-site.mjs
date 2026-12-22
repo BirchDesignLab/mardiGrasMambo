@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { previewJobs } from "../lib/previews.mjs";
 import { drawPreviews } from "./draw-previews.mjs";
 import { planBuild, publicInputs, resolveCommit, writeBuild } from "../lib/build-site.mjs";
+import { combinePhone } from "../lib/combine-phone.mjs";
 import { readBuildInputs } from "../lib/build-inputs.mjs";
 import { regionOfGroups, routesOffMap } from "../lib/map-coverage.mjs";
 import { MAP_ZOOMS, cutFile, cutPacks, missingPacks, packPlan, packsOffRoute, pmtilesHeader } from "../lib/map-cut.mjs";
@@ -141,9 +142,9 @@ const previewFiles = await drawPreviews(jobs, {
 // The phone's JavaScript is minified with esbuild, pinned in tools/minify (npm ci --prefix tools/minify
 // --ignore-scripts). Without it the build still works, unminified, except in CI (GitHub sets CI): every
 // build there, the deployed one included, must be minified.
-let minifyJs = null;
+let minifyJs = null, esbuild;
 try {
-  const esbuild = createRequire(join(root, "tools", "minify", "package.json"))("esbuild");
+  esbuild = createRequire(join(root, "tools", "minify", "package.json"))("esbuild");
   minifyJs = (text, path) => esbuild.transformSync(text, { loader: "js", format: path.endsWith(".mjs") ? "esm" : undefined, minify: true, treeShaking: path.endsWith(".mjs"), charset: "utf8", legalComments: "none" }).code;
 } catch {
   if (process.env.CI) {
@@ -152,7 +153,8 @@ try {
   }
   console.warn("esbuild is not installed (npm ci --prefix tools/minify --ignore-scripts): the JavaScript goes out unminified");
 }
-const plan = planBuild({ ...inputs, previewFiles, mapPacks, builtIso: new Date().toISOString(), commit, minifyJs });
+const combined = await combinePhone(esbuild, inputs);
+const plan = planBuild({ ...inputs, combined, previewFiles, mapPacks, builtIso: new Date().toISOString(), commit, minifyJs });
 writeBuild(plan, join(root, "dist"));
 const bytes = [...plan.files.values()].reduce((n, t) => n + Buffer.byteLength(t), 0);
 console.log(`dist/: ${plan.files.size} files, ${(bytes / 1048576).toFixed(1)} MB, version ${plan.version}`);

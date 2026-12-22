@@ -12,7 +12,7 @@ import { edition, series, source } from "./fixtures/build.mjs";
 async function parkedPage(t) {
   const dir = mkdtempSync(join(tmpdir(), "app-navigation-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  for (const name of ["app", "live", "location-help", "offline", "report", "status"]) {
+  for (const name of ["app", "chart", "guide", "live", "locate", "location-help", "meet", "offline", "report", "status"]) {
     copyFileSync(new URL(`../site/${name}.mjs`, import.meta.url), join(dir, name + ".mjs"));
   }
   for (const file of BROWSER_LIBS) {
@@ -22,11 +22,12 @@ async function parkedPage(t) {
   }
 
   const noop = () => {};
-  const app = { querySelector: () => null, setAttribute: noop, focus: t.mock.fn() };
+  const app = { querySelector: () => null, querySelectorAll: () => [], addEventListener: noop, append: noop, setAttribute: noop, focus: t.mock.fn() };
   const window = new EventTarget();
   window.scrollTo = noop;
   const document = {
-    getElementById: () => app, querySelector: () => null, querySelectorAll: () => [],
+    getElementById: () => app, querySelector: () => null, querySelectorAll: () => [], body: app,
+    createElement: () => ({ setAttribute: noop, dataset: {}, close: noop }),
     addEventListener: noop, documentElement: { classList: { remove: noop }, getAttribute: () => null },
   };
   const location = { pathname: "/", hash: "#/parked" };
@@ -48,7 +49,8 @@ async function parkedPage(t) {
     setInterval(fn) { intervals.add(fn); return fn; },
     clearInterval(fn) { intervals.delete(fn); },
   };
-  for (const [key, value] of Object.entries({ window, document, location, localStorage, navigator, fetch, ...timers })) {
+  const history = { state: null, replaceState(state) { this.state = state; } };
+  for (const [key, value] of Object.entries({ window, history, document, location, localStorage, navigator, fetch, MutationObserver: class { observe() {} disconnect() {} }, ...timers })) {
     const prior = Object.getOwnPropertyDescriptor(globalThis, key);
     Object.defineProperty(globalThis, key, { value, configurable: true });
     t.after(() => {
@@ -58,7 +60,7 @@ async function parkedPage(t) {
   }
   await import(pathToFileURL(join(dir, "app.mjs")));
   await tick();
-  assert.match(app.innerHTML, /Where I parked/);
+  assert.match(app.innerHTML, /My car/);
   assert.equal(watch, 1);
   const visit = async (hash) => {
     location.hash = hash;
@@ -111,6 +113,6 @@ test("a late lookup failure leaves the newer parked screen and its watch alone",
   assert.equal(watch(), 2);
   index.reject(new Error("signal lost"));
   await tick();
-  assert.match(app.innerHTML, /Where I parked/);
+  assert.match(app.innerHTML, /My car/);
   assert.deepEqual(cleared, [1]);
 });

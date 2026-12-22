@@ -70,7 +70,7 @@ test("readSpot: only a real position", () => {
 
 test("parkedView: no spot offers to save; problems explained", () => {
   const html = parkedView({ spot: null });
-  assert.ok(html.includes("<h1>Where I parked</h1>"));
+  assert.ok(html.includes("<h1>My car</h1>"));
   assert.ok(html.includes('data-action="park-here"'));
   assert.ok(!html.includes("park-clear"));
   assert.ok(parkedView({ spot: null, problem: "denied" }).includes("Location is off for this page"));
@@ -82,7 +82,6 @@ test("parkedView: with a spot and a position, distance and direction in words", 
   const html = parkedView({ spot, savedText: "at Sat 6:00 PM", here: { ...a, accuracy: 8 } });
   assert.ok(html.includes("Spot saved at Sat 6:00 PM."));
   assert.ok(html.includes("About 0.35 miles north, in a straight line."));
-  assert.ok(html.includes("good to within about 30 feet"));
   assert.ok(html.includes("park-clear"));
   assert.ok(!html.includes("parked-arrow"));
   assert.ok(!html.includes('data-action="compass"'));

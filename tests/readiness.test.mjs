@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readiness, dayReadiness, savedList, sizeText, saveFailLine, STORAGE_KEPT, STORAGE_NOT_KEPT } from "../lib/offline.mjs";
+import { sizeText, saveFailLine } from "../lib/offline.mjs";
+import * as readyLib from "../lib/ready.mjs";
+import { readiness, dayReadiness, savedList, STORAGE_KEPT, STORAGE_NOT_KEPT } from "../lib/ready.mjs";
 
 // A build in shape S1: packs of [path, sha256, bytes], and what each series needs.
 const packs = {
@@ -281,7 +283,7 @@ async function world(t, { build = BUILD, caches: cacheStub, serviceWorker = true
   t.after(() => { for (const [k, d] of Object.entries(ORIGINAL)) { if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; } });
   const mod = await loadPageOffline();
   const changes = [];
-  const state = mod.initOffline({ config: CONFIG, build, onChange: (s, what) => changes.push(what) });
+  const state = mod.initOffline({ config: CONFIG, build, onChange: (s, what) => changes.push(what), ui: readyLib });
   await flush();
   const send = (data) => { const e = new Event("message"); e.data = data; sw.dispatchEvent(e); };
   return { mod, state, posted, send, changes, events, doc, sw };

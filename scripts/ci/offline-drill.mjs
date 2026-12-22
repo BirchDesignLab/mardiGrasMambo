@@ -18,7 +18,7 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { launch, sleep, tap } from "./chrome.mjs";
+import { pickPlace, launch, sleep, tap } from "./chrome.mjs";
 import { REG, askScript, drillArgs, drillPick, installCheck, mapExpectation, needsOfSeries, publishDrill, readyLine, scenariosFor, serverRoutes, standInPacks, tweakData, updateVerdict } from "./drill-lib.mjs";
 import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
 import { seasonRows } from "../../lib/season.mjs";
@@ -167,10 +167,15 @@ async function saveOn(tab, a, say, scenario) {
   const pick = pickIn(a.dir, a.build);
   const edition = readJson(a.dir, "data/edition.json");
   await tab.send("Page.navigate", { url: `${BASE}#/regions` });
-  const card = `a.region-pick[href="${regionHash(pick.path)}"]`;
-  say("Region picker", await tab.waitFor(`!!document.querySelector(${JSON.stringify(card)})`, 15000), `card for ${pick.region}`);
-  await tap(tab, card);
-  say("Region picked with a tap", await tab.waitFor(LIST_READY, 15000), `${pick.region}'s list`);
+  // An upgrade can start on a build that listed regions directly, before the state picker.
+  const direct = `a.region-pick[href="${regionHash(pick.path)}"]`;
+  const picker = args.before ? `.states, ${direct}` : ".states";
+  say("Region picker", await tab.waitFor(`!!document.querySelector(${JSON.stringify(picker)})`, 15000), `for ${pick.region}`);
+  const legacy = args.before && await tab.eval(`!!document.querySelector(${JSON.stringify(direct)})`);
+  const picked = legacy
+    ? await tap(tab, direct, false) && await tab.waitFor(LIST_READY, 15000)
+    : await pickPlace(tab, pick.path, false);
+  say("Region picked with taps", Boolean(picked), `${pick.region}'s list`);
   await tab.eval(`location.hash = ${JSON.stringify(paradeHash(pick.series))}`);
   const opened = await tab.waitFor(PARADE_H1, 10000);
   say("Parade opened", opened, opened || `${pick.series} did not open`);
@@ -306,7 +311,7 @@ await scenario("The update", async (say, state) => {
   say("B took over at the cold start", listed && version === b.build.version && controlled,
     `first navigation with no page open: list ${listed ? "shown" : "not shown"}, controlled ${controlled}, active version ${version}, B is ${b.build.version}`);
   if (b.tweak) {
-    const text = await tab.eval(`document.querySelector('ol.parades')?.innerText ?? ''`);
+    const text = await tab.eval(`document.querySelector('#app')?.textContent ?? ''`);
     say("The list shows B's change", text.includes(b.tweak.name), `"${b.tweak.name}"${text.includes(b.tweak.name) ? "" : " not in the list"}`);
   }
   await tab.eval(`location.hash = ${JSON.stringify(paradeHash(pick.series))}`);
@@ -373,7 +378,7 @@ if (scenariosFor(args.before).includes("A failed install")) await scenario("A fa
   const version = await activeVersion(tab);
   const homeAfter = await homeOf(tab);
   // What the page shows instead, when the list is missing: the address, the picker, control.
-  const seen = listed ? "" : await tab.eval(`JSON.stringify({ at: location.hash, picker: !!document.querySelector('a.region-pick'), controlled: !!navigator.serviceWorker.controller, text: document.body.innerText.slice(0, 160) })`).catch((e) => `page did not answer: ${e.message}`);
+  const seen = listed ? "" : await tab.eval(`JSON.stringify({ at: location.hash, picker: !!document.querySelector('.states'), controlled: !!navigator.serviceWorker.controller, text: document.body.innerText.slice(0, 160) })`).catch((e) => `page did not answer: ${e.message}`);
   say("A still works after the kill", listed && version === a.build.version, `list ${listed ? "shown" : "not shown"}, active version ${version}, A is ${a.build.version}, home before the kill ${homeBefore}, after ${homeAfter}${seen ? `; page: ${seen}` : ""}`);
   await tab.eval(`location.hash = ${JSON.stringify(paradeHash(pick.series))}`);
   const opened = await tab.waitFor(PARADE_H1, 10000);

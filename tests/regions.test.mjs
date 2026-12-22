@@ -65,9 +65,9 @@ test("links: #/r/<slug> is a region's list, #/regions the picker", () => {
 
 test("views: the picker lists places with counts and spans; the list takes the region's title", () => {
   const h = regionsView({ regions: pickable(regions), current: "la-nola", config: { name: "Mardi Gras Mambo" } });
-  assert.match(h, /href="#\/r\/coast"/);
-  assert.match(h, /57 parades, Jan 6 to Feb 9/);
-  assert.match(h, /href="#\/r\/nola" aria-current="true"/);
+  assert.match(h, /href="#\/r\/coast\/towns"/);
+  assert.match(h, /57 parades · Jan 6 to Feb 9/);
+  assert.match(h, /href="#\/r\/nola\/towns" aria-current="true"/);
   assert.doesNotMatch(h, /Mobile and Baldwin/);
   const l = listView({ rows: [], cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: {}, title: "Every parade in the New Orleans area", otherRegions: true });
   assert.match(l, /Every parade in the New Orleans area, 2027/);
@@ -164,21 +164,23 @@ test("regions by state: each region's path is its state's slug and its own; the 
   assert.equal(checkData(m).filter((p) => p.where.startsWith("regions") || p.where === "edition").length, 0, "the same slug in two states is fine");
 });
 
-test("picker: one plain heading per state; #/s/<state> shows that state's places only", () => {
+test("picker: the states first; #/s/<state> shows that state's regions only, with the way back", () => {
   const rs = [
     { id: "la-b", slug: "b", path: "louisiana/b", name: "B place", count: 2 },
     { id: "ms-a", slug: "a", path: "mississippi/a", name: "A place", count: 1 },
   ];
   const states = [{ id: "la", slug: "louisiana", name: "Louisiana", regions: ["la-b"] }, { id: "ms", slug: "mississippi", name: "Mississippi", regions: ["ms-a"] }];
   const all = regionsView({ regions: rs, states, config: { name: "Mambo" } });
-  assert.match(all, /<h2 class="region-state">Louisiana<\/h2>\n<ul class="region-list">\n<li><a class="region-pick" href="#\/r\/louisiana\/b">/);
-  assert.match(all, /<h2 class="region-state">Mississippi<\/h2>/);
+  assert.match(all, /href="#\/s\/louisiana"/);
+  assert.match(all, /href="#\/s\/mississippi"/);
+  assert.doesNotMatch(all, /region-pick/);
   assert.ok(all.indexOf("Louisiana") < all.indexOf("Mississippi"));
   const one = regionsView({ regions: rs, states, state: "mississippi", config: { name: "Mambo" } });
-  assert.match(one, /<h1>Parades in Mississippi<\/h1>/);
+  assert.match(one, /<h1>Mississippi<\/h1>/);
+  assert.match(one, /class="region-pick choice" href="#\/r\/mississippi\/a\/towns"/);
   assert.doesNotMatch(one, /louisiana\/b/);
-  assert.match(one, /<a href="#\/regions">Every place on this page<\/a>/);
-  assert.match(regionsView({ regions: rs, states, state: "nowhere", config: { name: "Mambo" } }), /Louisiana[\s\S]*Mississippi/, "an unknown state shows every place");
+  assert.match(one, /href="#\/regions"[^>]*>[^<]*All states/);
+  assert.match(regionsView({ regions: rs, states, state: "nowhere", config: { name: "Mambo" } }), /Louisiana[\s\S]*Mississippi/, "an unknown state shows the states");
 });
 
 test("region-files: a route takes its parade's region before any box", () => {

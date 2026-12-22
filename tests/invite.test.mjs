@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { platformOf, inviteFor, nextInviteStore, persistMoment, readiness } from "../lib/offline.mjs";
-import { inviteView, readyStripView } from "../lib/views.mjs";
+import { platformOf } from "../lib/offline.mjs";
+import * as ready from "../lib/ready.mjs";
+import { inviteFor, nextInviteStore, persistMoment, readiness } from "../lib/ready.mjs";
+import { inviteView, readyStripView } from "../lib/ready-views.mjs";
 
 const EM = String.fromCharCode(0x2014);
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
@@ -229,7 +231,7 @@ async function world(t, {
   t.after(() => { for (const [k, d] of Object.entries(ORIGINAL)) { if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; } });
   const mod = await loadPageOffline();
   const changes = [];
-  const state = mod.initOffline({ config: CONFIG, build: BUILD, onChange: (s, what) => changes.push(what), ui });
+  const state = mod.initOffline({ config: CONFIG, build: BUILD, onChange: (s, what) => changes.push(what), ui: ui ? ready : null });
   await flush();
   const send = (data) => { const e = new Event("message"); e.data = data; sw.dispatchEvent(e); };
   if (saved.length > 0) send({ type: "saved", req: "other", packs: saved });

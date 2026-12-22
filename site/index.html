@@ -18,10 +18,11 @@
 </head>
 <body>
 <header class="site-header">
-<a class="site-name" href="#/">{{name}}</a>
-<a class="about-link" href="#/about">About</a>
-<button type="button" class="theme-switch" data-action="theme" aria-pressed="false">Dark</button>
+<button id="crown" data-action="guide" aria-expanded="false" aria-controls="guide"><span class="jewel"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#59208c" stroke="#b87af2" d="M24 1L46 24 24 47 2 24Z"/><path d="M10 17L19 22 24 10 29 22 38 17 34 30H14Z" fill="#ffcd37"/><path d="M15 33H33L24 41Z" fill="#61ebac"/><circle cx="24" cy="24" r="3" fill="#59208c"/></svg></span><span><span id="edition">Mambo </span>Guide</span><i></i></button>
+<button id="type" data-action="guide" aria-expanded="false" aria-controls="guide" aria-label="Aa, text size">Aa</button>
+<button type="button" class="theme-switch" data-action="theme" aria-pressed="false" aria-label="Dark theme"><span>Dark</span><span>Light</span></button>
 </header>
+<nav id="guide" aria-label="Guide" hidden><a href="#/about">About Mambo</a></nav>
 <a class="region-bar" href="#/regions" data-region-bar hidden></a>
 <div id="notices"></div>
 <main id="app" tabindex="-1"></main>
@@ -30,7 +31,8 @@
 <nav class="tabs" aria-label="Main">
 <a href="#/" class="tab-list">Parades</a>
 <a href="#/today" class="tab-today">Today</a>
-<a href="#/parked" class="tab-parked">Parked</a>
+<a href="#/meet" class="tab-meet">Meet up</a>
+<a href="#/parked" class="tab-parked">My car</a>
 </nav>
 <script type="module" src="app.mjs"></script>
 </body>

@@ -1,7 +1,7 @@
 // The page's side of saving for no signal. The only module that touches the service worker and
 // Cache Storage; what to save is decided in lib/offline.mjs. Messages follow the worker's shape:
 // each ask carries a `req` id, and every reply is sent to every open page of this site.
-import { needsReload, platformOf, readiness, dayReadiness, inviteFor, nextInviteStore, persistMoment } from "./lib/offline.mjs";
+import { needsReload, platformOf } from "./lib/offline.mjs";
 
 const state = {
   controlled: false, // a worker answers this page's requests
@@ -25,7 +25,7 @@ let build = null;
 let changed = () => {};
 let reg = null;
 let fetchedVersion = null;
-let ui = false; // behind offline-ui: keeping storage, the install invite and its store
+let ui = null; // lib/ready-views.mjs, behind offline-ui: the ready check, keeping storage, the install invite and its store
 let persistAsked = false; // the browser has been asked to keep storage on this phone
 const pending = new Map(); // req id -> { wait, reply }, for the reply that ends the ask
 // An ask with no reply and no progress for this long ends with null, so nothing stays "saving"
@@ -46,10 +46,10 @@ const sws = () => ("serviceWorker" in navigator ? navigator.serviceWorker : null
 
 // `what` says what changed: a message type, "online", "offline", "visibilitychange", "saving",
 // "controlled", "storage", "estimate". The page redraws what it shows for it.
-export function initOffline({ config: c, build: b, onChange, ui: keep = false }) {
+export function initOffline({ config: c, build: b, onChange, ui: given = null }) {
   config = c ?? null;
   build = b;
-  ui = keep === true;
+  ui = given;
   changed = (what) => onChange?.(state, what);
   state.platform = platformOf({
     userAgent: navigator.userAgent, touchPoints: navigator.maxTouchPoints ?? 0, standalone: navigator.standalone === true,
@@ -64,11 +64,11 @@ export function initOffline({ config: c, build: b, onChange, ui: keep = false })
     window.addEventListener?.("appinstalled", () => {
       state.installEvent = null;
       state.inviteLine = false;
-      writeStore(nextInviteStore(readStore(), "installed", Date.now()));
+      writeStore(ui.nextInviteStore(readStore(), "installed", Date.now()));
       changed("invite");
     });
   }
-  if (ui && persistMoment({ explicitSave: false, standalone: state.standalone, asked: persistAsked })) keepStorage();
+  if (ui && ui.persistMoment({ explicitSave: false, standalone: state.standalone, asked: persistAsked })) keepStorage();
   else navigator.storage?.persisted?.().then((p) => { state.persisted = p; changed("storage"); }).catch(() => {});
   const look = (what) => { gen++; changed(what); };
   window.addEventListener?.("online", () => look("online"));
@@ -229,14 +229,14 @@ const write = (name, value) => {
   } catch { /* blocked: the invite may repeat */ }
 };
 function readStore() {
-  try { return nextInviteStore(JSON.parse(read("install") ?? "null"), null, 0); } catch { return nextInviteStore(null, null, 0); }
+  try { return ui.nextInviteStore(JSON.parse(read("install") ?? "null"), null, 0); } catch { return ui.nextInviteStore(null, null, 0); }
 }
 const writeStore = (store) => write("install", JSON.stringify(store));
 
 // The old first-paint hint's mark counts as one showing of the invite, then goes.
 function migrateHint() {
   if (read("hint-seen") === null) return;
-  writeStore(nextInviteStore(readStore(), "shown", Date.now()));
+  writeStore(ui.nextInviteStore(readStore(), "shown", Date.now()));
   write("hint-seen", null);
 }
 
@@ -261,23 +261,23 @@ export function invitation() {
     platform: state.platform, saveCount: state.saved.filter((id) => id !== "admin" && !id.startsWith("feature:")).length, saving: state.saving.length > 0,
     now: Date.now(), hasPrompt: Boolean(state.installEvent),
   };
-  return { detail: inviteFor({ ...now, store: readStore() }), line: state.inviteLine ? inviteFor({ ...now, store: {} }) : null };
+  return { detail: ui.inviteFor({ ...now, store: readStore() }), line: state.inviteLine ? ui.inviteFor({ ...now, store: {} }) : null };
 }
 
 // After a save the person asked for finishes: the first one asks for storage, and an invite shows
 // once as a line, counted as a showing.
 function afterSave() {
   if (!ui) return;
-  if (persistMoment({ explicitSave: true, standalone: state.standalone, asked: persistAsked || state.persisted === true })) keepStorage();
+  if (ui.persistMoment({ explicitSave: true, standalone: state.standalone, asked: persistAsked || state.persisted === true })) keepStorage();
   if (!invitation().detail) return;
   state.inviteLine = true;
-  writeStore(nextInviteStore(readStore(), "shown", Date.now()));
+  writeStore(ui.nextInviteStore(readStore(), "shown", Date.now()));
   changed("invite");
 }
 
 export function dismissInvite() {
   state.inviteLine = false;
-  writeStore(nextInviteStore(readStore(), "dismissed", Date.now()));
+  writeStore(ui.nextInviteStore(readStore(), "dismissed", Date.now()));
   changed("invite");
 }
 
@@ -296,7 +296,7 @@ export async function installApp() {
     await event.prompt();
     outcome = (await event.userChoice)?.outcome ?? null;
   } catch { /* the browser would not show it */ }
-  if (outcome) writeStore(nextInviteStore(readStore(), outcome === "accepted" ? "installed" : "dismissed", Date.now()));
+  if (outcome) writeStore(ui.nextInviteStore(readStore(), outcome === "accepted" ? "installed" : "dismissed", Date.now()));
   changed("invite");
   return outcome;
 }
@@ -373,7 +373,7 @@ export function checkSaved() {
 export function readyFor(need, extra = {}) {
   if (!build?.packs) return null;
   check([...new Set(["core", ...need])]);
-  return readiness({ ...inputs(), need, ...extra });
+  return ui.readiness({ ...inputs(), need, ...extra });
 }
 
 // The same for a day's parades together.
@@ -381,7 +381,7 @@ export function readyFor(need, extra = {}) {
 export function readyForDay(rows, needs, extra = {}) {
   if (!build?.packs) return null;
   check([...new Set(["core", ...rows.flatMap((r) => needs?.[r.id] ?? [])])]);
-  return dayReadiness(rows, { ...inputs(), needs: needs ?? {}, ...extra });
+  return ui.dayReadiness(rows, { ...inputs(), needs: needs ?? {}, ...extra });
 }
 
 // Asked on resume, every 15 minutes and at midnight. A newer build.json starts the browser's own

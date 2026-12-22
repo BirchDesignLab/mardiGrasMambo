@@ -1,7 +1,7 @@
 // The parade page's live parts: sightings, parking reports, the live read and the visibility hook.
 // The glue (site/app.mjs) mounts it when a parade page is drawn and unmounts it on the next screen.
 import { alongRoute } from "./lib/along.mjs";
-import { isNoFix, isSlow } from "./lib/location-help.mjs";
+import { askOnce } from "./locate.mjs";
 import { showLocationHelp } from "./location-help.mjs";
 import { seenUrl } from "./lib/links.mjs";
 import { acceptLink, keepSighting, freshSightings } from "./lib/sightings.mjs";
@@ -21,7 +21,7 @@ import { liveWindow } from "./lib/live.mjs";
 let app = null;
 let state = null;
 let say = () => {};
-let getMap = () => null;
+let redrawMap = () => {};
 let store = { read: () => null, write: () => false };
 let parkedSpot = () => null;
 let current = null;
@@ -151,13 +151,13 @@ export function mapSightings(row, feature) {
   });
 }
 
-// The banner under the date card follows the live read: written, changed or taken away in place.
+// The banner in the date card follows the live read: written, changed or taken away in place.
 function refreshBanner() {
   const html = statusBanner(withLive(current));
   const el = app.querySelector("[data-status-banner]");
   if (el && !html) el.remove();
   else if (el) writeIfChanged(el, html.replace(/^<p[^>]*>|<\/p>$/g, ""));
-  else if (html) app.querySelector(".ticket.date")?.insertAdjacentHTML("afterend", html);
+  else if (html) app.querySelector(".parade .fare")?.insertAdjacentHTML("beforeend", html);
 }
 
 function refreshSightings() {
@@ -171,13 +171,13 @@ function refreshSightings() {
   } else {
     writeIfChanged(app.querySelector("[data-sightings-list]"), sightingsList(listArgs(current, feature)));
   }
-  getMap()?.setSightings?.(mapSightings(current, feature));
+  redrawMap();
 }
 
 function refreshParking() {
   if (!current) return;
   writeIfChanged(app.querySelector("[data-park-list]"), parkingList(parkFor(current)));
-  getMap()?.setParking?.(mapParking(current));
+  redrawMap();
 }
 
 function refresh() {
@@ -219,19 +219,20 @@ function keepLate(row, occ, s) {
   say(store.write(keyOf("live-outbox"), box) ? LIVE_WORDS.noSignal : CROWD_WORDS.notSent);
 }
 
+const noPosition = (again) => (problem) => (problem === "unavailable" ? say("Your position could not be found.") : showLocationHelp(again, { slow: problem === "slow" }));
+
 // Sends one parking report from where the phone is. Asked for only on the tap; rounded before it goes.
 // Parking reports are not kept for later.
 function reportParkingHere(row, which) {
   const feature = state.routes[row.routeGroup];
   if (!feature || !crowdOn(row)) return;
   if (navigator.onLine === false) return say("No signal, so the report was not sent.");
-  if (!navigator.geolocation) return say("Your phone did not give a position.");
   say("Asking your phone for its position.");
-  navigator.geolocation.getCurrentPosition(
-    async (pos) => {
+  askOnce().then(
+    async (here) => {
       if (current !== row) return;
       const occ = occurrenceOf(row);
-      const sent = await reportParking(state.config.live, feature.geometry.coordinates, occ.o, { lat: pos.coords.latitude, lon: pos.coords.longitude }, which);
+      const sent = await reportParking(state.config.live, feature.geometry.coordinates, occ.o, here, which);
       if (sent.problem) say(sent.problem);
       else if (sent.sent) {
         say(sent.sent);
@@ -239,8 +240,7 @@ function reportParkingHere(row, which) {
         if (current === row) pollers.poller?.refresh();
       }
     },
-    (err) => (isNoFix(err) ? showLocationHelp(() => reportParkingHere(row, which), { slow: isSlow(err) }) : say("Your position could not be found.")),
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    noPosition(() => reportParkingHere(row, which)),
   );
 }
 
@@ -263,21 +263,18 @@ async function shareWithCrowd(row, sighting) {
 function seeParade(row, kind) {
   const feature = state.routes[row.routeGroup];
   if (!feature) return;
-  const refused = () => say("Your phone did not give a position.");
-  if (!navigator.geolocation) return refused();
   say("Asking your phone for its position.");
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
+  askOnce().then(
+    (here) => {
       if (current !== row) return;
-      const snapped = snapSighting(feature.geometry.coordinates, feature.properties.legs, { lat: pos.coords.latitude, lon: pos.coords.longitude }, kind, row.id, Date.now());
+      const snapped = snapSighting(feature.geometry.coordinates, feature.properties.legs, here, kind, row.id, Date.now());
       if (snapped.problem) { say(snapped.problem); return; }
       if (!keepSightingFor(row.id, snapped.sighting)) { say("This phone would not save the sighting."); return; }
       say("Saved on this phone.");
       refreshSightings();
       shareWithCrowd(row, snapped.sighting);
     },
-    (err) => (isNoFix(err) ? showLocationHelp(() => seeParade(row, kind), { slow: isSlow(err) }) : say("Your position could not be found.")),
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    noPosition(() => seeParade(row, kind)),
   );
 }
 
@@ -296,11 +293,11 @@ async function sendSighting(row, kind) {
 }
 
 // Returns { sightings, parkLive } HTML for the page to place.
-export function mount({ row, feature, seen, app: root, state: page, say: tell, getMap: map, store: kept, parkedSpot: spot }) {
+export function mount({ row, feature, seen, app: root, state: page, say: tell, redrawMap: map, store: kept, parkedSpot: spot }) {
   app = root;
   state = page;
   say = tell;
-  getMap = map;
+  redrawMap = map;
   store = kept;
   parkedSpot = spot;
   current = row;

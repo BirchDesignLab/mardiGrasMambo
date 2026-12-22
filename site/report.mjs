@@ -1,8 +1,7 @@
 // Something wrong? The form, the unsent queue (one key in localStorage) and the optional bot check.
-// The glue (site/app.mjs) mounts it once and asks it for the form's screen and the unsent bar.
-import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, queueFrom, SUBMIT_FIELDS } from "./lib/report.mjs";
+// The glue (site/app.mjs) loads it only with the flag "reports" on, mounts it once and asks it for the form's screen and the unsent bar.
+import { validateReport, addToQueue, removeFromQueue, sendOutcome, sameReport, composeSubmission, queueFrom, SUBMIT_FIELDS, fixView, unsentBarView } from "./lib/report-form.mjs";
 import { fixHash } from "./lib/links.mjs";
-import { fixView, unsentBarView } from "./lib/live-views.mjs";
 import { liveBase } from "./lib/live-fetch.mjs";
 import { pack } from "./lib/wire.mjs";
 

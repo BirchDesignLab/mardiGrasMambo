@@ -34,15 +34,15 @@ test("locationHelp: steps for the phone in hand, both when unsure, a Try again b
   assert.ok(both.includes("On an iPhone") && both.includes("On an Android phone"));
   for (const html of [ios, android, both]) {
     assert.ok(html.includes('data-action="locate-retry"') && html.includes(">Try again<") && html.includes('role="alert"'));
-    assert.ok(html.includes("cannot be saved yet") && html.includes("settings"));
+    assert.ok(html.includes("still work without it") && html.includes("settings"));
   }
-  assert.ok(locationHelp({ platform: "ios", canPin: true }).includes("tapping the map"));
+  assert.ok(locationHelp({ platform: "ios", canPin: true }).includes("on the map by hand"));
 });
 
 test("parkedView: the first ask explains why and waits for a tap; a refusal shows the panel, not the old warning", () => {
   const spot = { lat: 30.4, lon: -88.9, at: null };
   const ask = parkedView({ spot, ask: true });
-  assert.ok(ask.includes(LOCATION_WHY) && ask.includes('data-action="locate-start"') && ask.includes("Use my location"));
+  assert.ok(ask.includes("point you back to the car") && ask.includes('data-action="locate-start"') && ask.includes("Use my location"));
   assert.ok(ask.includes("stay on this phone"));
   assert.ok(!parkedView({ spot }).includes("locate-start"));
   for (const args of [{ spot, problem: "denied", platform: "ios" }, { spot: null, problem: "denied", platform: "android" }]) {

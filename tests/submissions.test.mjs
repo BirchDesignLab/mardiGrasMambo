@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { composeSubmission, validateReport, SUBMIT_FIELDS, PLACE_OFFERS, kindLabel, isSubmitKind } from "../lib/report.mjs";
+import { PLACE_OFFERS, kindLabel, isSubmitKind } from "../lib/report.mjs";
+import { composeSubmission, validateReport, SUBMIT_FIELDS } from "../lib/report-form.mjs";
 import { parseHash, fixHash } from "../lib/links.mjs";
 import { checkData } from "../lib/check-data.mjs";
 import { model, series, source } from "./fixtures/build.mjs";
 import { kreweCardInfo, placesInfo } from "../lib/view-model.mjs";
-import { fixView } from "../lib/live-views.mjs";
+import { fixView } from "../lib/report-form.mjs";
 import { validate as wireValidate } from "../lib/wire.mjs";
 import { frozenModel } from "./fixtures/model.mjs";
 

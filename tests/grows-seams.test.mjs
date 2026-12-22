@@ -114,8 +114,9 @@ test("every flags-off path keeps its original pack", () => {
   }
 });
 
-// Core code that only the map or admin runs would be stranded in the core pack: none is allowed.
-const KNOWN = [];
+// Core code that only the map or admin runs would be stranded in the core pack. The one allowed: the label of a
+// report's kind, which sits beside the kinds the wire checks (the form is a feature, the admin screen its own pack).
+const KNOWN = ["lib/report.mjs:kindLabel"];
 
 test("a core file imports only core files, and code only the map or admin uses is the known list", () => {
   for (const mode of ["none", "all"]) {

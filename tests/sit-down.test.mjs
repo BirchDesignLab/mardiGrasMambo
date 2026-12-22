@@ -4,7 +4,6 @@ import { sitDownSpots, carrySitDown } from "../lib/sit-down.mjs";
 import { sitPlaceKind, isBench } from "../lib/osm-pbf.mjs";
 import { routeInfo } from "../lib/view-model.mjs";
 import { paradeView } from "../lib/views.mjs";
-import { sitDownMarks, sitDownLayers } from "../lib/map-data.mjs";
 
 // A straight east-west route about 1.9 km long at 30.4 N, in two legs of equal length.
 const route = [[-88.9, 30.4], [-88.89, 30.4], [-88.88, 30.4]];
@@ -79,8 +78,7 @@ test("routeInfo: places to sit in words, labeled as open map data", () => {
     "2 benches along Beach Boulevard.",
   ]);
   assert.match(s.last, /not always open to the public/);
-  assert.match(s.last, /green dots on the map/);
-  assert.doesNotMatch(s.lastNoMap, /map\./);
+  assert.match(s.last, /Choose Seats on the route map/);
   assert.equal(routeInfo({}, feature(undefined), 2027).sitDown, null);
   assert.equal(routeInfo({}, undefined, 2027).sitDown, null);
 });
@@ -91,13 +89,4 @@ test("parade page: the list sits in the route section", () => {
   assert.match(html, /<h3>Places to sit nearby<\/h3>/);
   assert.match(html, /<li>Town Green, a park: about 50 feet from the route along Main Street\.<\/li>/);
   assert.match(html, /data-sit-text data-no-map="/);
-});
-
-test("sitDownMarks and sitDownLayers: named dots labeled, benches small", () => {
-  const marks = sitDownMarks(feature(found));
-  assert.deepEqual(marks.features.map((f) => [f.properties.kind, f.properties.label]), [["place", "Market Square"], ["place", "Town Green"], ["bench", ""], ["bench", ""]]);
-  assert.equal(sitDownMarks(feature(undefined)), null);
-  const layers = sitDownLayers({ source: "sit", font: "F", dark: false });
-  assert.deepEqual(layers.map((l) => l.id), ["sit-dots", "sit-labels"]);
-  assert.ok(layers.every((l) => l.source === "sit"));
 });

@@ -38,7 +38,7 @@ import { addDays } from "../../lib/calendars/dates.mjs";
 import { runs } from "../../lib/occurrences.mjs";
 import { flat, readModel } from "../../lib/data-files.mjs";
 import { CALLS, outsideHosts, privacyLine } from "../../lib/wire.mjs";
-import { launch, sleep, tap } from "./chrome.mjs";
+import { pickPlace, launch, sleep, tap } from "./chrome.mjs";
 import { publish } from "./publish.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -226,7 +226,7 @@ try {
   const status = (re, ms = 10000) => waitText("#status", re, ms);
   // Cutting the network while the map is still starting makes its worker fail to load: wait for a
   // reading on the map (drawn only after the map's load event) first. Without one this only waits.
-  const mapSettled = () => (hasMap ? tab.waitFor(`document.querySelectorAll('.map-sight').length`, 15000) : true);
+  const mapSettled = () => (hasMap ? tab.waitFor(`(() => { const host = document.querySelector('[data-map-host]'); host?.scrollIntoView({ block: 'center' }); return !!host?.querySelector('[data-base="streets"] .c-sight'); })()`, 15000) : true);
   const LIST = "[data-sightings-list]";
   const PARK = "[data-park-list]";
 
@@ -351,8 +351,8 @@ try {
     const crowd = await waitText(LIST, /2 reports: front/);
     check(A, "a second agreeing report: 2 reports", crowd, crowd || await text(LIST));
     if (hasMap) {
-      const marks = await tab.waitFor(`document.querySelectorAll('.map-sight').length >= 1 && document.querySelectorAll('.map-sight').length`, 15000);
-      check("Map", "the crowd's reading is on the map once it loads", marks, marks ? `${marks} mark(s)` : await text("[data-map-block]") || "no marks");
+      const marks = await tab.waitFor(`document.querySelectorAll('.c-sight').length >= 1 && document.querySelectorAll('.c-sight').length`, 15000);
+      check("Map", "the crowd's reading is on the map once it loads", marks, marks ? `${marks} mark(s)` : await text("[data-map-host]") || "no marks");
     }
 
     const before = captured.length;
@@ -367,8 +367,8 @@ try {
     const yours = await waitText(LIST, /You saw/, 2000);
     check(A, "your own shows as You saw", yours, yours || await text(LIST));
     if (hasMap) {
-      const marks = await tab.waitFor(`document.querySelectorAll('.map-sight').length >= 2 && document.querySelectorAll('.map-sight').length`, 3000);
-      check("Map", "your reading reaches the map at once, not at the 30 s tick", marks, marks ? `${marks} marks` : `${await tab.eval(`document.querySelectorAll('.map-sight').length`)} mark(s)`);
+      const marks = await tab.waitFor(`document.querySelectorAll('.c-sight').length >= 2 && document.querySelectorAll('.c-sight').length`, 3000);
+      check("Map", "your reading reaches the map at once, not at the 30 s tick", marks, marks ? `${marks} marks` : `${await tab.eval(`document.querySelectorAll('.c-sight').length`)} mark(s)`);
     }
   }
 
@@ -379,7 +379,7 @@ try {
     const mine = await waitText(PARK, /Your report: full/);
     check(A, "your report shows as yours", mine, mine || await text(PARK));
     if (hasMap) {
-      const dot = await tab.waitFor(`document.querySelectorAll('.map-park-full').length`, 3000);
+      const dot = await tab.waitFor(`document.querySelectorAll('.c-full').length`, 3000);
       check("Map", "your parking report reaches the map at once", dot, `${dot || 0} dot(s)`);
     }
     const other = await back("/v1/parking", { o: O, cell: CELL, state: "full" });
@@ -430,14 +430,14 @@ try {
     const slug = JSON.parse(readFileSync(join(dist, "data", "regions.json"), "utf8")).regions.find((r) => r.id === SERIES.region).path;
     const row = `a[href="#/p/${PARADE}"]`;
     await go(`#/r/${slug}`, `!!document.querySelector(${JSON.stringify(row)})`);
-    const chip = await waitText(`${row} .tag`, /Delayed/);
-    const from2 = await waitText(`${row} .live-status`, /From City of Biloxi/);
+    const ticket = `li:has(${row})`;
+    const chip = await waitText(`${ticket} .timing`, /Delayed/);
+    const from2 = await waitText(`${ticket} .live-status`, /From City of Biloxi/);
     check(A, "list: the row carries the Delayed chip and its source", chip && from2, `${chip || "no chip"}; ${from2 || "no source"}`);
     // Today shows the home region, which only a tap in the picker sets.
-    await go("#/regions", `!!document.querySelector('a.region-pick[href="#/r/${slug}"]')`);
-    await tab.eval(`(document.querySelector('a.region-pick[href="#/r/${slug}"]').click(), true)`);
+    await pickPlace(tab, slug);
     await go("#/today", `!!document.querySelector('section.today')`);
-    const today = await waitText(`section.today ${row} .tag`, /Delayed/);
+    const today = await waitText(`section.today ${ticket} .timing`, /Delayed/);
     check(A, "Today: the row carries the Delayed chip", today, today || await text(`section.today ${row}`) || "no row");
 
     const cancelled = await admin("POST", "/v1/admin/status", { o: O, state: "cancelled", source: { name: "City of Biloxi" } });

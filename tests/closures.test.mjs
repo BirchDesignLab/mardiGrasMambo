@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 import { series } from "./fixtures/build.mjs";
 import { paradeRows, parkingInfo, closureShapes } from "../lib/view-model.mjs";
 import { paradeView, esc } from "../lib/views.mjs";
-import { closureMarks, closureLayers } from "../lib/map-data.mjs";
-import { mapLegend, dropClosureLegend } from "../lib/map-legend.mjs";
 
 const data = {
   sources: { city: { name: "City page", kind: "city", url: "https://example.org/city" } },
@@ -60,31 +58,10 @@ const view = (parking, legend) => paradeView({ row: row(), routeInfo, config: cf
 test("the parking section says a notice is drawn, and that the lines are unchecked, only with a map", () => {
   const parking = info([notice("n1")]);
   const withMap = view(parking, "L");
-  assert.ok(withMap.includes("Text n1. <span data-closure-drawn>Drawn on the map in red.</span>"));
+  assert.ok(withMap.includes("Text n1. <span data-closure-drawn>On the map, under Closures.</span>"));
   assert.ok(withMap.includes(esc("The red lines were placed from the city's words and the street map. Not yet checked by someone who knows the area.")));
   const without = view(parking, null);
-  assert.ok(!without.includes("Drawn on the map in red."));
+  assert.ok(!without.includes("On the map, under Closures."));
   assert.ok(!without.includes("red lines"));
   assert.ok(!view(info([notice("n2")]), "L").includes("red lines were placed"));
-});
-
-test("map legend gains the red-dashes line only when closures are drawn, and it can be dropped", () => {
-  const f = { properties: {}, geometry: { type: "LineString", coordinates: [[0, 0], [1, 1]] } };
-  assert.ok(!mapLegend(f).includes("Red dashes"));
-  const l = mapLegend(f, { closures: true });
-  assert.ok(l.endsWith("Red dashes: other streets the city posted as closed or narrowed."));
-  assert.equal(dropClosureLegend(l), mapLegend(f));
-});
-
-test("closureMarks and closureLayers", () => {
-  assert.equal(closureMarks([]), null);
-  const c = closureMarks(info([notice("n1"), notice("n2")]).closures.shapes);
-  assert.deepEqual(c.features.map((f) => [f.geometry.type, f.properties.kind]), [["LineString", "stretch"], ["Point", "corner"]]);
-  const light = closureLayers({ source: "s", dark: false });
-  const dark = closureLayers({ source: "s", dark: true });
-  assert.equal(light[0].paint["line-color"], "#b00020");
-  assert.ok(light[0].paint["line-dasharray"]);
-  assert.equal(dark[0].paint["line-color"], "#ff6b6b");
-  assert.equal(light[1].paint["circle-stroke-color"], "#ffffff");
-  assert.notEqual(dark[1].paint["circle-stroke-color"], "#ffffff");
 });
