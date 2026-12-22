@@ -8,8 +8,8 @@
 // The font files come from the Google Fonts CSS API (fonts.googleapis.com, files on fonts.gstatic.com);
 // the licence texts from the google/fonts repository on GitHub. The downloads are kept under
 // .cache/fonts/, then cut down with fontTools (Python: pip install fonttools brotli) so they fit the
-// offline core: Archivo is pinned to its one width (Google sends the width axis whole), both keep only
-// the characters in UNICODES and kerning, and drop hinting. A letter outside UNICODES (a parade name in
+// offline core (scripts/cut-font.py): Archivo is pinned to its one width (Google sends the width axis whole), both keep only
+// the characters in UNICODES and the kerning that can be seen, and drop hinting. A letter outside UNICODES (a parade name in
 // another script) falls back to the system font for that letter alone.
 //
 // `npm run build` copies the files, licence text included, into dist/fonts/, so the published site
@@ -31,12 +31,14 @@ export const FONTS = [
   { css: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62,800&display=swap", file: "archivo-condensed-800.woff2", pin: ["wdth=62"] },
 ];
 
-// What the page sets in these faces: plain ASCII, the accented letters of French, Spanish and German
-// names, curly quotes, the en dash, the ellipsis, the middle dot, the copyright sign and a no-break space.
+// What the page sets in these faces: letters, digits and the punctuation of names and headings, the accented
+// letters of French, Spanish and German names, curly quotes, the en dash, the ellipsis, the middle dot, the
+// copyright sign and a no-break space.
 export const UNICODES = [
-  "U+0020-007E", "U+00A0", "U+00A9", "U+00B7", "U+00C0-00C2", "U+00C4", "U+00C7-00CB", "U+00CE-00CF", "U+00D1",
-  "U+00D4", "U+00D6", "U+00D9-00DC", "U+00E0-00E2", "U+00E4", "U+00E7-00EB", "U+00EE-00EF", "U+00F1", "U+00F4",
-  "U+00F6", "U+00F9-00FC", "U+00FF", "U+2013", "U+2018-201D", "U+2026",
+  "U+0020-0021", "U+0025-0029", "U+002B-003B", "U+003F", "U+0041-005A", "U+0061-007A", "U+00A0", "U+00A9", "U+00B7",
+  "U+00C0-00C2", "U+00C4", "U+00C7-00CB", "U+00CE-00CF", "U+00D1", "U+00D4", "U+00D6", "U+00D9-00DC", "U+00E0-00E2",
+  "U+00E4", "U+00E7-00EB", "U+00EE-00EF", "U+00F1", "U+00F4", "U+00F6", "U+00F9-00FC", "U+2013", "U+2018-2019",
+  "U+201C-201D", "U+2026",
 ].join(",");
 
 export const LICENCES = [
@@ -66,7 +68,7 @@ async function main() {
   const raw = join(root, ".cache", "fonts");
   mkdirSync(dir, { recursive: true });
   mkdirSync(raw, { recursive: true });
-  const py = (args) => execFileSync("python", ["-m", ...args], { stdio: ["ignore", "ignore", "inherit"] });
+  const py = (args) => execFileSync("python", args, { stdio: ["ignore", "ignore", "inherit"] });
   const report = (file, bytes) => console.log(`${file}  ${(bytes / 1024).toFixed(1)} KB`);
 
   for (const { css, file, pin } of FONTS) {
@@ -79,10 +81,10 @@ async function main() {
     let from = download;
     if (pin) {
       from = join(raw, file.replace(/\.woff2$/, ".pinned.ttf"));
-      py(["fontTools.varLib.instancer", download, ...pin, "-o", from]);
+      py(["-m", "fontTools.varLib.instancer", download, ...pin, "-o", from]);
     }
     const out = join(dir, file);
-    py(["fontTools.subset", from, `--unicodes=${UNICODES}`, "--flavor=woff2", "--layout-features=kern", "--no-hinting", "--desubroutinize", `--output-file=${out}`]);
+    py([join(root, "scripts", "cut-font.py"), from, out, UNICODES]);
     report(`${file} (downloaded ${(bytes.length / 1024).toFixed(1)} KB)`, readFileSync(out).length);
   }
   for (const { url, file } of LICENCES) {
