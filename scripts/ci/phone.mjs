@@ -512,7 +512,10 @@ try {
       await step("A parade link in another saved division", () => tab.eval(`location.hash = ${JSON.stringify(paradeHash(otherParade.id))}`),
         `document.querySelector('article.parade h1')?.textContent === ${JSON.stringify(otherParade.name)}`, null);
     }
-    await step("About", () => tab.eval(`location.hash = '#/about'`), `document.querySelector('section.about h1')`, null);
+    // By real taps: a scripted click still works on a menu a finger cannot reach.
+    await step("Text size, by touch", async () => { await tap(tab, "#type", true); await tab.waitFor(`document.activeElement?.closest('#guide')`, 4000); await tap(tab, '#guide [data-size="150"]', true); }, `document.documentElement.dataset.size === '150' && document.getElementById('guide').hidden`, null);
+    await step("Text size back, by touch", async () => { await tap(tab, "#type", true); await tab.waitFor(`document.activeElement?.closest('#guide')`, 4000); await tap(tab, '#guide [data-size="100"]', true); }, `document.documentElement.dataset.size === '100'`, null);
+    await step("About, from the guide menu by touch", async () => { await tap(tab, '[data-action="guide"]:not(#type)', true); await tab.waitFor(`document.activeElement?.closest('#guide')`, 4000); await tap(tab, '#guide a[href="#/about"]', true); }, `document.querySelector('section.about h1') && document.getElementById('guide').hidden && !document.querySelector('[data-guide-inert]')`, null);
     const errors = tab.errors.filter((e) => !/Failed to load resource|ERR_INTERNET_DISCONNECTED|ERR_CONNECTION_REFUSED/.test(e));
     results.offline = { saved: saved || 0, gone, steps, errors, how, problems: [...how.problems, !saved && "site was never saved for offline use", !gone && "the network was still reachable", ...steps.flatMap((s) => s.problems.map((p) => `${s.label}: ${p}`)), ...errors.map((e) => `console: ${e}`)].filter(Boolean) };
     await tab.close();

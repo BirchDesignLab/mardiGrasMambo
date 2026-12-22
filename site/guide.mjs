@@ -53,7 +53,7 @@ function toggle(el) {
   if (again) return;
   trigger = el;
   trigger.setAttribute("aria-expanded","true");
-  for (const node of document.querySelectorAll("body > :is(main,nav,#notices,.region-bar):not([inert])")) {
+  for (const node of document.querySelectorAll("body > :is(main,.tabs,#notices,.region-bar):not([inert])")) {
     node.inert = true;
     node.dataset.guideInert = "";
   }

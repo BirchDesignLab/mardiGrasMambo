@@ -1472,6 +1472,7 @@ html.display-mode .site-header, html.display-mode .tabs, [data-weather][hidden] 
   justify-content: space-between;
 }
 .return .back-link { padding-inline: 0; border: 0; }
+#guide .return button { flex-shrink: 0; }
 #app .return .go {
   border: 0;
   font: inherit;
