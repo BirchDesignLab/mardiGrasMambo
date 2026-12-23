@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { screenFor } from "../lib/regions.mjs";
 import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, saveLine, regionFailedView, previewNote, previewNoteSafe, regionsView,
+  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, saveLine, regionFailedView, previewNote, previewNoteSafe, regionsView, townExamples,
 } from "../lib/views.mjs";
 import { readyStripView, savedView } from "../lib/ready-views.mjs";
 import { fixView, unsentBarView } from "../lib/report-form.mjs";
@@ -862,6 +862,17 @@ test("aboutView: the no-signal sentence names what is saved and links to it only
   assert.match(off, /<p>Works with no signal once it has loaded once\.<\/p>/);
   assert.doesNotMatch(off, /#\/saved/);
   assert.ok(!on.includes(EM));
+});
+
+test("region search has the whole town list, separate from dates and save status", () => {
+  const towns = "Gulfport|Long Beach|Ocean Springs|Biloxi|Bay St. Louis";
+  const region = { id: "ms-coast", name: "Mississippi Gulf Coast", slug: "coast", count: 29, towns };
+  const html = regionsView({ regions: [region], config, saved: ["region:ms-coast"] });
+  assert.match(html, /Find a region or town/);
+  assert.match(html, /class="division" data-match="Mississippi Gulf Coast"/);
+  assert.ok(html.includes(`data-towns="${towns}">Gulfport, Long Beach, Ocean Springs + 2 more</small>`));
+  assert.equal(townExamples(towns, name => name.startsWith("B")), "Biloxi, Bay St. Louis");
+  assert.equal(townExamples(towns, name => name.includes("saved")), "");
 });
 
 test("regionsView: a place saved on this phone says so in its card", () => {

@@ -20,7 +20,41 @@
       }
     ],
     "defHash": "de8d7a19ee0567d1",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 1037014932,
+          "at": [
+            -90.0621017,
+            29.9146202
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 140
+        },
+        {
+          "id": 1173853631,
+          "at": [
+            -90.0670743,
+            29.9151033
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 210
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "worked": {
+      "boxedIn": "de8d7a19ee0567d1",
+      "lots": "de8d7a19ee0567d1",
+      "sitDown": "de8d7a19ee0567d1"
+    }
   },
   "geometry": {
     "type": "LineString",

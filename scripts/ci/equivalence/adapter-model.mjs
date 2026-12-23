@@ -133,7 +133,7 @@ export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
       put(FILES.firstTime(region.id, season), views.firstTimerView({ posted: vm.postedByCity(data, season), year: season }));
       const counts = vm.aboutCounts ? vm.aboutCounts(rows) : aboutCountsOld(rows);
       put(FILES.about(region.id, season), views.aboutView({
-        config, build: buildInfo, counts, year: season, about: config.about, regionCounts: facts?.bySeason?.[season],
+        config, build: buildInfo, counts, year: season, about: config.about, regionCounts: facts?.bySeason?.[season] ?? vm.factRows?.(facts, season, list.regions) ?? undefined,
         region: regionsLib.regionById(list.regions, region.id), regions: pickable, states: list.states ?? [],
         privacy: wire ? wire.privacyLine({ botCheck: Boolean(config.turnstileSiteKey) }) : undefined,
       }));

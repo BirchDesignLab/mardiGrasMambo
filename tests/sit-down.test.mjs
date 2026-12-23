@@ -31,6 +31,7 @@ test("sitDownSpots: benches within 30 m, each with its leg", () => {
   const out = sitDownSpots(seats, route, legs);
   assert.equal(out.benches.length, 2);
   assert.deepEqual(out.benches.map((b) => b.leg), [0, 1]);
+  assert.deepEqual(sitDownSpots({ ...seats, benches: [...seats.benches, ...seats.benches] }, route, legs), out, "a bench read twice is one bench");
   assert.deepEqual(out.places, []);
 });
 

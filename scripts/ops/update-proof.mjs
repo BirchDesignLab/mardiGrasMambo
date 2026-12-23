@@ -117,7 +117,7 @@ try {
   signal(false);
   ({ chrome } = await reopen(profile, "Update, then no signal", after.version));
   await chrome.close();
-  rmSync(profile, { recursive: true, force: true });
+  rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 
   // 2. The same update cut off at a quarter, half and nine tenths of the way.
   for (const part of cuts) {
@@ -141,7 +141,7 @@ try {
     signal(false);
     ({ chrome } = await reopen(profile, `${scene}, then no signal`, after.version));
     await chrome.close();
-    rmSync(profile, { recursive: true, force: true });
+    rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
   }
 
   // 3. A first visit whose saving is cut off: nothing is claimed, and the next visit completes it.
@@ -168,7 +168,7 @@ try {
     signal(false);
     ({ chrome } = await reopen(profile, `${scene}, later with no signal`, after.version));
     await chrome.close();
-    rmSync(profile, { recursive: true, force: true });
+    rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
   }
 } finally {
   server.close();

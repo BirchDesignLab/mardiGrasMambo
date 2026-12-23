@@ -41,7 +41,15 @@ test("picker: a place not saved says so and offers Save for no signal with its s
 test("picker: the list saved but not its maps offers the maps only", () => {
   const h = view({ saved: ["region:coast"] });
   assert.match(h, /The list is saved\. The route maps are not\./);
+  assert.match(h, /aria-label="Save the maps for no signal, 2\.1 MB, Mississippi Coast"/);
   assert.match(h, /data-packs="map:g1 mapcode">Save the maps for no signal, 2.1 MB<\/button>/);
+});
+
+test("picker: a saved street map counts only for its own region, and the next save skips it", () => {
+  const saved = ["region:coast", "map:g1", "mapcode", "region:nola"];
+  const h = view({ saved, needs: { ...needs, coast: ["map:g1", "map:g2", "mapcode"] } });
+  assert.match(h, /The list is saved\. Not all maps are saved\.[\s\S]*?data-region="coast" data-packs="map:g2"/);
+  assert.match(h, /The list is saved\. The route maps are not\.[\s\S]*?data-region="nola" data-packs="map:g2"/);
 });
 
 test("picker: everything saved says all saved, with the size and the list's date, and no button for it", () => {

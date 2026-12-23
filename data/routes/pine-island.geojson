@@ -1231,6 +1231,11 @@
       ],
       "metres": 4959,
       "review": "unreviewed"
+    },
+    "worked": {
+      "boxedIn": "3f05628aea340ef9",
+      "lots": "3f05628aea340ef9",
+      "sitDown": "3f05628aea340ef9"
     }
   },
   "geometry": {

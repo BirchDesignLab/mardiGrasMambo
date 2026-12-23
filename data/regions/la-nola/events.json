@@ -92,7 +92,19 @@
       },
       "follows": null,
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-06",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["country-roads-phunny-phorty-phellows-2027"],
+              "checked": "2026-12-23"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "funky-uptown-krewe",

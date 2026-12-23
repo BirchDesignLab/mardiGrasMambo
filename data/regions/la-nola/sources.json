@@ -516,6 +516,12 @@
       "kind": "news",
       "publisher": "country-roads",
       "url": "https://countryroadsmagazine.com/events/mande-kings-day-parade_3/"
+    },
+    "country-roads-phunny-phorty-phellows-2027": {
+      "name": "Country Roads, Phunny Phorty Phellows Streetcar Ride (2027)",
+      "kind": "news",
+      "url": "https://countryroadsmagazine.com/events/phunny-phorty-phellows-parade_2/",
+      "publisher": "country-roads"
     }
   }
 }

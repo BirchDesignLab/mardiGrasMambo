@@ -50,7 +50,240 @@
       }
     ],
     "defHash": "10dfe76bffc94bb5",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "boxedIn": {
+      "streets": [
+        [
+          [
+            -90.06438,
+            29.95842
+          ],
+          [
+            -90.06443,
+            29.95845
+          ],
+          [
+            -90.06524,
+            29.95899
+          ],
+          [
+            -90.06528,
+            29.95902
+          ]
+        ],
+        [
+          [
+            -90.06478,
+            29.958
+          ],
+          [
+            -90.06481,
+            29.95802
+          ],
+          [
+            -90.0656,
+            29.95856
+          ],
+          [
+            -90.06565,
+            29.9586
+          ]
+        ],
+        [
+          [
+            -90.06397,
+            29.95887
+          ],
+          [
+            -90.06427,
+            29.95854
+          ],
+          [
+            -90.06438,
+            29.95842
+          ]
+        ],
+        [
+          [
+            -90.06618,
+            29.95642
+          ],
+          [
+            -90.06623,
+            29.95645
+          ],
+          [
+            -90.06707,
+            29.95702
+          ]
+        ],
+        [
+          [
+            -90.06636,
+            29.95781
+          ],
+          [
+            -90.06551,
+            29.95724
+          ],
+          [
+            -90.06547,
+            29.95721
+          ]
+        ],
+        [
+          [
+            -90.06438,
+            29.95842
+          ],
+          [
+            -90.0645,
+            29.9583
+          ],
+          [
+            -90.06476,
+            29.95803
+          ],
+          [
+            -90.06478,
+            29.958
+          ]
+        ]
+      ],
+      "metres": 558,
+      "review": "unreviewed"
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 159996910,
+          "at": [
+            -90.0635889,
+            29.9550126
+          ],
+          "name": "",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 270
+        },
+        {
+          "id": 328669354,
+          "at": [
+            -90.070887,
+            29.951532
+          ],
+          "name": "E-Z Park",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 490
+        },
+        {
+          "id": 482125550,
+          "at": [
+            -90.0686147,
+            29.9495895
+          ],
+          "name": "Premium Parking Lot P296",
+          "fee": "yes",
+          "capacity": 116,
+          "access": "yes",
+          "metres": 600
+        },
+        {
+          "id": 329368899,
+          "at": [
+            -90.0717636,
+            29.9607024
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 610
+        },
+        {
+          "id": 329368896,
+          "at": [
+            -90.0689223,
+            29.9640603
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 640
+        },
+        {
+          "id": 622924368,
+          "at": [
+            -90.0722457,
+            29.9504119
+          ],
+          "name": "Premium Parking Lot",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 670
+        },
+        {
+          "id": 479583263,
+          "at": [
+            -90.0717333,
+            29.9617015
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 680
+        },
+        {
+          "id": 1199363385,
+          "at": [
+            -90.0736377,
+            29.9510837
+          ],
+          "name": "412 O'keefe Garage",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 700
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Musical Legends Park",
+          "at": [
+            -90.06846,
+            29.95584
+          ],
+          "metres": 5,
+          "leg": 2
+        },
+        {
+          "kind": "park",
+          "name": "Jackson Square",
+          "at": [
+            -90.06295,
+            29.95747
+          ],
+          "metres": 10,
+          "leg": 4
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "10dfe76bffc94bb5",
+      "lots": "10dfe76bffc94bb5",
+      "sitDown": "10dfe76bffc94bb5"
+    }
   },
   "geometry": {
     "type": "LineString",

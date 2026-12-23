@@ -8,6 +8,7 @@ import { BROWSER_LIBS, planBuild, resolveCommit } from "../lib/build-site.mjs";
 import { readBuildInputs } from "../lib/build-inputs.mjs";
 import { isPublicOnly } from "../lib/pages.mjs";
 import { FEATURE_PACKS, MAP_LIBS, UNCACHED, mapPackName, packOf } from "../lib/packs.mjs";
+import { decodeEvents } from "../lib/route-code.mjs";
 import { readFlagList, resolveFlags } from "../lib/flags.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { withRuns } from "../lib/occurrences.mjs";
@@ -64,8 +65,7 @@ test("facts.json is in the core, from the data, and does not move with the build
   const { files } = planBuild(input());
   // Only the counts About shows.
   const f = JSON.parse(files.get("facts.json"));
-  assert.deepEqual(Object.keys(f), ["bySeason"]);
-  assert.equal(f.bySeason["2027"][0].confirmed, 1);
+  assert.deepEqual(f["2027"].r1, [1, 1], "all, then confirmed");
   assert.equal(JSON.parse(files.get("build.json")).packs.core.files.some(([path]) => path === "facts.json"), true);
   assert.equal(planBuild(input({ builtIso: "2027-03-01T00:00:00.000Z" })).files.get("facts.json"), files.get("facts.json"));
 });
@@ -194,7 +194,8 @@ test("the phone gets events.json per region and the edition", () => {
   assert.deepEqual(Object.keys(phone), ["version", "region", "events", "notices", "sources", "organisers"]);
   assert.equal(phone.version, 1);
   assert.deepEqual(phone.region, { id: "r1" });
-  assert.deepEqual(phone.events.map((e) => e.id), ["p1"]);
+  assert.deepEqual(decodeEvents(phone).events.map((e) => e.id), ["p1"]);
+  assert.equal(phone.events[0].counties, undefined, "only the feeds and the data check read counties");
 });
 
 test("flag events: a series of another kind reaches the phone only with the flag on", () => {
@@ -206,16 +207,16 @@ test("flag events: a series of another kind reaches the phone only with the flag
     return x;
   };
   const off = planBuild(i(false)).files;
-  assert.deepEqual(JSON.parse(off.get("data/r/r1/events.json")).events.map((e) => e.id), ["p1"]);
+  assert.deepEqual(decodeEvents(JSON.parse(off.get("data/r/r1/events.json"))).events.map((e) => e.id), ["p1"]);
   assert.deepEqual(JSON.parse(off.get("data/r/r1/events.json")).notices, []);
   assert.deepEqual(Object.keys(JSON.parse(off.get("data/index.json")).index), ["p1"]);
   const on = planBuild(i(true)).files;
-  assert.deepEqual(JSON.parse(on.get("data/r/r1/events.json")).events.map((e) => e.id), ["p1", "t1"]);
+  assert.deepEqual(decodeEvents(JSON.parse(on.get("data/r/r1/events.json"))).events.map((e) => e.id), ["p1", "t1"]);
   assert.deepEqual(JSON.parse(on.get("data/r/r1/events.json")).notices.map((n) => n.id), ["n-talk"]);
   // A civil-calendar parade is held back the same way.
   const civil = input({ flags: { events: false } });
   civil.model = { ...civil.model, events: [...civil.model.events, { ...talk, kind: "parade", calendar: "civil" }] };
-  assert.deepEqual(JSON.parse(planBuild(civil).files.get("data/r/r1/events.json")).events.map((e) => e.id), ["p1"]);
+  assert.deepEqual(decodeEvents(JSON.parse(planBuild(civil).files.get("data/r/r1/events.json"))).events.map((e) => e.id), ["p1"]);
   // Data with only carnival parades needs no events flag; other data without one is refused.
   assert.throws(() => planBuild({ ...i(false), flags: {} }), /unknown flag: events/);
 });

@@ -40,6 +40,10 @@
           ],
           [
             -88.88715,
+            30.39678
+          ],
+          [
+            -88.88715,
             30.39716
           ],
           [
@@ -217,6 +221,11 @@
         }
       ],
       "review": "unreviewed"
+    },
+    "worked": {
+      "boxedIn": "269d0ceac4b76dce",
+      "lots": "269d0ceac4b76dce",
+      "sitDown": "269d0ceac4b76dce"
     }
   },
   "geometry": {

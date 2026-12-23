@@ -1,5 +1,5 @@
 // Thin glue: fetch the data, pick a view, put it on the page. Logic lives in lib/.
-import { paradeRows, notRolling, aboutCounts, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
+import { paradeRows, notRolling, aboutCounts, factRows, nextParade, othersOnDay, filterRows, dayInfo, doubleHeader, defaultPair, cityList, tagList, routeInfo, parkingInfo, rulesInfo, postedByCity, kreweCardInfo, placesInfo, pageRow, signRow } from "./lib/view-model.mjs";
 import * as occurrences from "./lib/occurrences.mjs";
 import { blockHash, changesAddress, displayHash, embedAddress, routeDecision, printAddress, webcalUrl, parseHash, dayHash, resolveHash, pageUrl, spotUrl, signHash, townsHash, slug, takeover } from "./lib/links.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
@@ -115,39 +115,60 @@ function useRegion(region) {
 
 // "Suggest my place": the position is asked for on the tap, worked out here against the regions' boxes, and
 // only offered; Yes is a pick, No leaves everything as it was. Never on first open, never switching alone.
+// An answer that comes after the person went on by hand is dropped.
 let suggest = null;
+let asks = 0;
 function suggestPlace() {
-  if (!navigator.geolocation) { suggest = { kind: "failed", text: "Your phone did not give a position." }; redrawRegions(); return; }
-  suggest = { kind: "asking", text: "Finding your position." };
-  redrawRegions();
-  navigator.geolocation.getCurrentPosition((pos) => {
-    suggest = suggestion(guessRegion({ regions: state.regions, lat: pos.coords.latitude, lon: pos.coords.longitude }));
-    redrawRegions();
-  }, (err) => {
-    if (isRefusal(err)) { suggest = null; redrawRegions(); showLocationHelp(suggestPlace); } else { suggest = { kind: "failed", text: "Your position could not be found." }; redrawRegions(); }
-  }, { maximumAge: 300000, timeout: 20000 });
+  const ask = ++asks;
+  const answer = (kind, text) => { if (ask === asks) { suggest = typeof kind === "string" ? { kind, text } : kind; redrawRegions(); } };
+  if (!navigator.geolocation) return answer("failed", "Your phone did not give a position.");
+  answer("asking", "Finding your position.");
+  navigator.geolocation.getCurrentPosition(
+    (pos) => answer(suggestion(guessRegion({ regions: state.regions, lat: pos.coords.latitude, lon: pos.coords.longitude }))),
+    (err) => answer("failed", isRefusal(err) ? "Location is off. Choose a state, or turn on location in settings and try again." : "Your position could not be found."),
+    { maximumAge: 300000, timeout: 20000 });
 }
 
 // The season the regions list is about, for screens shown before a region is picked.
 const seasonOf = () => state.regions[0]?.first?.slice(0, 4) ?? state.season;
 
-// The picker: every place, what this phone holds for it, and one tap to save it for no signal.
+// The picker: every place, what this phone holds for it, and one tap to save it for no signal. `picker` is the state
+// it shows and its address while it is on screen; a first visit shows it at an address that names nothing.
+let picker = null;
+// That address means the home list once a place is picked, so the entry is named before a link leaves it: Back
+// then shows the states again.
+function namePicker() {
+  if (parseHash(picker.hash).view === "regions") return;
+  readdress("#/regions");
+  picker.hash = location.hash;
+}
 function regionsHtml() {
-  return regionsView({ year: seasonOf(), regions: pickable(state.regions), states: state.states, state: parseHash(location.hash).state ?? null, current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], progress: offline.progress ?? null, suggest, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, built: state.build.built, timeZone: state.config.timeZone });
+  return regionsView({ year: seasonOf(), regions: pickable(state.regions), states: state.states, state: picker?.state ?? null, current: state.region, config: state.config, saved: offline.saved, saving: offline.saving ?? [], progress: offline.progress ?? null, suggest, packs: state.build.packs ?? {}, needs: state.build.needs ?? {}, built: state.build.built, timeZone: state.config.timeZone });
 }
 
 // The picker follows what is saved, but never under a finger: a redraw between a press and its release
-// would swallow the tap, so it waits for the release, and a redraw that changes nothing is skipped.
+// would swallow the tap, so it waits for the release, and a redraw that changes nothing is skipped. Only the
+// parts that changed are swapped, so someone typing in the search keeps the field, the keyboard and their place.
 let pressing = false;
 function redrawRegions() {
-  if (parseHash(location.hash).view !== "regions") return;
+  if (picker?.hash !== location.hash) return; // gone, or a tap has already left it
   if (pressing) { pressing = "late"; return; }
   const html = regionsHtml();
   if (html === lastRegions) return;
-  const was = document.activeElement?.dataset?.region;
-  app.innerHTML = html;
+  const parts = (text) => [...Object.assign(document.createElement("template"), { innerHTML: text }).content.firstElementChild.children];
+  const [was, fresh, shown] = [parts(lastRegions), parts(html), [...app.querySelector(":scope > section")?.children ?? []]];
   lastRegions = html;
-  if (was) app.querySelector(`[data-region="${was}"]`)?.focus();
+  if (was.length !== fresh.length || shown.length !== fresh.length) { app.innerHTML = html; return; }
+  const at = document.activeElement;
+  shown.forEach((el, i) => {
+    if (was[i].outerHTML === fresh[i].outerHTML) return;
+    const held = el.contains(at);
+    el.replaceWith(fresh[i]);
+    // The button just used may be gone (its region is being saved): the region's own link is next to it.
+    if (held) (fresh[i].querySelector(`[data-action="${at.dataset.action}"]`) ?? fresh[i].querySelector("a, button"))?.focus({ preventScroll: true });
+  });
+  const find = app.querySelector("[data-find]");
+  if (find?.value) find.dispatchEvent(new Event("input", { bubbles: true }));
 }
 let lastRegions = "";
 document.addEventListener("pointerdown", () => { pressing = true; }, true);
@@ -459,8 +480,9 @@ function arrive() {
     places.delete(entry);
     history.replaceState({ mambo: entry }, "");
   }
+  place().at = location.hash;
 }
-const readdress = (hash) => history.replaceState(history.state, "", hash);
+const readdress = (hash) => { history.replaceState(history.state, "", hash); place().at = hash; };
 // A selector for the control last used, that finds it again after a redraw.
 function markOf(el) {
   const link = el?.closest?.("#app a[href], #app [data-action], #app summary");
@@ -473,7 +495,8 @@ function markOf(el) {
 
 function showRegionFailure() {
   leaveScreen(null);
-  suggest = null;
+  picker = null;
+  asks++;
   showRegionBar(null);
   showScreen(regionFailedView(), null);
 }
@@ -518,13 +541,15 @@ async function render() {
     }
   }
   leaveScreen(route);
-  if (displayed.view === "regions") {
+  const next = displayed.view === "regions" ? { state: route.state ?? null, hash } : null;
+  if (!next || !picker || next.state !== picker.state) { suggest = null; asks++; }
+  picker = next;
+  if (picker) {
     lastRegions = regionsHtml();
     showRegionBar(null);
     showScreen(lastRegions, displayed);
     return;
   }
-  suggest = null;
   showRegionBar(["list", "towns", "route", "layers", "parking", "streets", "meet", "parade", "poster", "program"].includes(displayed.view) ? null : displayed.region);
   let html;
   let row = null;
@@ -537,7 +562,7 @@ async function render() {
   } else if (route.view === "about") {
     const counts = aboutCounts(state.rows);
     // The counts for every region, from the build's facts; this region's own rows when there are none.
-    const byRegion = state.facts?.bySeason?.[state.season || seasonOf()] ?? null;
+    const byRegion = factRows(state.facts, state.season || seasonOf(), state.regions);
     const sum = (k) => byRegion.reduce((n, r) => n + r[k], 0);
     const all = byRegion ? { total: sum("total"), confirmed: sum("confirmed"), expected: sum("expected") } : counts;
     const subscribe = state.on("subscribe") && state.region ? webcalUrl(state.config, state.region) : null;
@@ -598,7 +623,7 @@ async function render() {
     row = state.rows.find((r) => r.id === route.id) ?? null;
     html = row && state.routes[row.routeGroup] ? cardView({ row, config: state.config }) : notFoundView();
   } else if (route.view === "admin") {
-    html = '<div id="admin-root"><h1>Admin</h1><p>Opening the admin screen...</p></div>';
+    html = '<link rel="stylesheet" href="admin/admin.css"><div id="admin-root"><h1>Admin</h1><p>Opening the admin screen...</p></div>';
   } else if (route.view === "fix" && state.on("reports")) {
     const opened = report?.open(route);
     row = opened?.row ?? null;
@@ -1058,17 +1083,23 @@ async function sameVersionServed() {
 const reloadWhenReady = () => switchNow();
 
 document.addEventListener("click", (e) => {
+  if (picker && e.target.closest?.("#app a, [data-action=suggest-yes]")) namePicker();
   // A tap in the picker is a pick; the same address from anywhere else is a link.
   const pick = e.target.closest?.("a.region-pick");
-  if (pick) { pickedSlug = parseHash(pick.getAttribute("href")).region ?? null; return; }
+  if (pick) { place().focus = markOf(pick); pickedSlug = parseHash(pick.getAttribute("href")).region ?? null; return; }
   const map = e.target.closest?.("[data-map]");
   if (map) { chart.click(map); return; }
   const el = e.target.closest("[data-action]");
   place().focus = markOf(e.target) ?? place().focus;
   if (parseHash(location.hash).view === "list") listDate = history.state?.guideDate || null;
   if (el && (guide.click(el, e) || meet.click(el, e))) return;
-  // Back to the page before when it is one of ours; opened straight from a link, the page above it.
-  if (el && el.dataset.action === "back") { if (entry > 0) { e.preventDefault(); history.back(); } return; }
+  // Back to the page before when it is one of ours; opened straight from a link, the page above it. A link that
+  // names the states or the regions goes back only when that is the page before.
+  if (el && el.dataset.action === "back") {
+    const to = el.getAttribute("href");
+    if (entry > 0 && (parseHash(to).view !== "regions" || places.get(entry - 1)?.at === to)) { e.preventDefault(); history.back(); }
+    return;
+  }
   // Another stretch of the same route: the same entry in the history, the same view of the map.
   if (el && el.dataset.action === "step") { e.preventDefault(); keep(); readdress(el.getAttribute("href")); render(); return; }
   if (el && el.dataset.action === "theme") {

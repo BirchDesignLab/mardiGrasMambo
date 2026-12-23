@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   validStatusWeather, CALLS, ERRORS, OUTSIDE, RETAIN_WORDS, cell, date, fail, https, id, int, num, occ, one, opt, outsideHosts, pack, privacyLine, str, validate,
 } from "../lib/wire.mjs";
+import "../lib/wire-admin.mjs"; // adds the admin calls
 import { REPORT_KINDS, SUBMIT_KINDS } from "../lib/report.mjs";
 
 const O = "night-krewe@2027-02-06";

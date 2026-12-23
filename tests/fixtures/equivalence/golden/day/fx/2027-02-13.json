@@ -41,9 +41,7 @@
       "tags": [
         "night"
       ],
-      "counties": [
-        "A"
-      ],
+      "counties": null,
       "organiser": null,
       "region": "fx",
       "rollsBehind": null,

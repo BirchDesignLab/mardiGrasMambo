@@ -13,6 +13,7 @@ import { flat, readModel } from "../lib/data-files.mjs";
 import { extractSeats } from "../lib/osm-pbf.mjs";
 import { groupRegions, readPerRegion } from "../lib/region-files.mjs";
 import { sitDownSpots } from "../lib/sit-down.mjs";
+import { markWorked } from "../lib/trace-write.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 // --word-list <file>: the copy check's list (one regular expression per line, # for a comment). A
@@ -54,7 +55,9 @@ for (const { file, feature } of routes) {
   const before = feature.properties.sitDown;
   if (found.benches.length === 0 && found.places.length === 0) delete feature.properties.sitDown;
   else feature.properties.sitDown = found;
-  if (!same(before, feature.properties.sitDown)) {
+  const seen = feature.properties.worked?.sitDown === feature.properties.defHash;
+  markWorked(feature.properties, "sitDown");
+  if (!seen || !same(before, feature.properties.sitDown)) {
     writeFileSync(dir + file, JSON.stringify(feature, null, 2) + "\n");
     changed++;
   }

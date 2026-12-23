@@ -20,7 +20,166 @@
       }
     ],
     "defHash": "edffea475b7ec824",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "boxedIn": {
+      "streets": [
+        [
+          [
+            -86.98529,
+            34.60625
+          ],
+          [
+            -86.98513,
+            34.60601
+          ],
+          [
+            -86.98511,
+            34.60596
+          ],
+          [
+            -86.98504,
+            34.60581
+          ],
+          [
+            -86.98502,
+            34.60574
+          ]
+        ]
+      ],
+      "metres": 62,
+      "review": "unreviewed"
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 1392842340,
+          "at": [
+            -86.9835419,
+            34.6066937
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 150
+        },
+        {
+          "id": 1392842350,
+          "at": [
+            -86.9832575,
+            34.604602
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 160
+        },
+        {
+          "id": 480942880,
+          "at": [
+            -86.9859793,
+            34.5991487
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "psv",
+          "metres": 310
+        },
+        {
+          "id": 1392842349,
+          "at": [
+            -86.9816174,
+            34.6045559
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 310
+        },
+        {
+          "id": 1392842343,
+          "at": [
+            -86.9811783,
+            34.6067514
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 360
+        },
+        {
+          "id": 1392842331,
+          "at": [
+            -86.9844836,
+            34.6120884
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 420
+        },
+        {
+          "id": 673225668,
+          "at": [
+            -86.979388,
+            34.6059349
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 510
+        },
+        {
+          "id": 1392842333,
+          "at": [
+            -86.9820685,
+            34.6127253
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 640
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Walden Oaks Park",
+          "at": [
+            -86.98761,
+            34.60839
+          ],
+          "metres": 10,
+          "leg": 0
+        },
+        {
+          "kind": "park",
+          "name": "Casa Grande Park",
+          "at": [
+            -86.98476,
+            34.60227
+          ],
+          "metres": 15,
+          "leg": 1
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "edffea475b7ec824",
+      "lots": "edffea475b7ec824",
+      "sitDown": "edffea475b7ec824"
+    }
   },
   "geometry": {
     "type": "LineString",

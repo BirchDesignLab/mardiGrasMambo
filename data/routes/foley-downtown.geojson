@@ -20,7 +20,77 @@
       }
     ],
     "defHash": "3145e799ea5b0451",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 675369546,
+          "at": [
+            -87.6875489,
+            30.4072724
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 90
+        },
+        {
+          "id": 675369537,
+          "at": [
+            -87.6911173,
+            30.4078492
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 220
+        },
+        {
+          "id": 675369547,
+          "at": [
+            -87.6898453,
+            30.4103656
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 440
+        },
+        {
+          "id": 686225358,
+          "at": [
+            -87.6948968,
+            30.40638
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 520
+        },
+        {
+          "id": 686225360,
+          "at": [
+            -87.6952508,
+            30.4057552
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 560
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "worked": {
+      "boxedIn": "3145e799ea5b0451",
+      "lots": "3145e799ea5b0451",
+      "sitDown": "3145e799ea5b0451"
+    }
   },
   "geometry": {
     "type": "LineString",

@@ -210,7 +210,7 @@ test("projected publisher: a route definition may read from it", () => {
   addId(f.m, { kind: "source", id: "laid", appeared: "2026-11-23" });
   addId(f.m, { kind: "publisher", id: "laid", appeared: "2026-11-23" });
   f.routeDefs.routes.g["read from"] = ["org", "laid"];
-  f.routeFiles.g.properties.defHash = defHash(f.routeDefs.routes.g);
+  tracedNow(f);
   assert.deepEqual(checkData(f.m, { routeDefs: f.routeDefs, routeFiles: f.routeFiles }), []);
 });
 
@@ -603,10 +603,16 @@ function routeFixture() {
   };
   const file = {
     type: "Feature",
-    properties: { group: "g", year: 2026, defHash: defHash(def), lengthMiles: 1 },
+    properties: { group: "g", year: 2026, lengthMiles: 1 },
     geometry: { type: "LineString", coordinates: [[-88.8, 30.4], [-88.79, 30.41]] },
   };
-  return { m, routeDefs: { version: 1, routes: { g: def } }, routeFiles: { g: file } };
+  return tracedNow({ m, routeDefs: { version: 1, routes: { g: def } }, routeFiles: { g: file } });
+}
+// The file as traced from the definition as it stands, with every layer worked out for it.
+function tracedNow(f) {
+  const hash = defHash(f.routeDefs.routes.g);
+  Object.assign(f.routeFiles.g.properties, { defHash: hash, worked: { boxedIn: hash, lots: hash, sitDown: hash } });
+  return f;
 }
 function routeProblems(mutate) {
   const f = routeFixture();
@@ -655,6 +661,13 @@ test("routes: traced file", () => {
   assertRouteProblem((f) => { delete f.routeDefs.routes.g; }, "routes.g", "no definition for this route file");
   assert.ok(routeProblems((f) => { delete f.routeFiles.g.properties; }).length > 0);
   assert.ok(routeProblems((f) => { f.routeFiles.g = {}; }).length > 0);
+});
+
+test("routes: a traced line some layer was never worked out for fails, found or not", () => {
+  for (const [layer, script] of [["boxedIn", "build-boxed-in"], ["lots", "build-lots"], ["sitDown", "build-sit-down"]]) {
+    assertRouteProblem((f) => { delete f.routeFiles.g.properties.worked[layer]; }, "g", `${layer} not worked out for this line, run ${script}`);
+    assertRouteProblem((f) => { f.routeFiles.g.properties.worked[layer] = "an older line"; }, "g", `${layer} not worked out`);
+  }
 });
 
 test("routes: boxed-in streets and parking lots, when present", () => {

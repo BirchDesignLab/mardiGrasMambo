@@ -1,0 +1,15 @@
+/* What only the admin screen uses, loaded with it (site/app.mjs). The rest of its look is in app.css. */
+.admin #adm-status:not(:empty) {
+  margin: 12px 0;
+  padding: 8px 12px;
+  border-inline-start: 4px solid var(--line);
+  background: var(--paper-2);
+}
+.admin .adm-notes { list-style: none; padding: 0; border-top: 2px solid var(--ink); }
+.admin .adm-notes li { padding: 12px 0; border-bottom: 1px solid var(--rule-soft); }
+.admin .adm-notes p { margin: 0 0 4px; }
+.admin .adm-photo {
+  display: block;
+  max-width: 100%;
+  margin-top: 8px;
+}

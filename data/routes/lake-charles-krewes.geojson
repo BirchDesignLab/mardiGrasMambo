@@ -114,6 +114,107 @@
       "metres": 679,
       "review": "unreviewed"
     },
+    "lots": {
+      "list": [
+        {
+          "id": 743735867,
+          "at": [
+            -93.2178305,
+            30.2124773
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 80
+        },
+        {
+          "id": 1590528382,
+          "at": [
+            -93.219261,
+            30.2338706
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 110
+        },
+        {
+          "id": 973405031,
+          "at": [
+            -93.2199514,
+            30.1841383
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 130
+        },
+        {
+          "id": 465964885,
+          "at": [
+            -93.2165611,
+            30.1826074
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 220
+        },
+        {
+          "id": 973405028,
+          "at": [
+            -93.2211828,
+            30.1853774
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 250
+        },
+        {
+          "id": 1436985371,
+          "at": [
+            -93.2245533,
+            30.1999796
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 570
+        },
+        {
+          "id": 1436985373,
+          "at": [
+            -93.2257823,
+            30.2015018
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 690
+        },
+        {
+          "id": 1436985370,
+          "at": [
+            -93.2265163,
+            30.1989331
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 760
+        }
+      ],
+      "review": "unreviewed"
+    },
     "sitDown": {
       "benches": [
         {
@@ -153,6 +254,11 @@
           "leg": 2
         }
       ]
+    },
+    "worked": {
+      "boxedIn": "f923232de7e11808",
+      "lots": "f923232de7e11808",
+      "sitDown": "f923232de7e11808"
     }
   },
   "geometry": {

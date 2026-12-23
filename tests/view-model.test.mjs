@@ -108,7 +108,6 @@ test("synthetic rows: fields, sources order, follows, lastSeason", () => {
   assert.deepEqual(b.rollsBehind, { id: "a", name: "P a" });
   assert.deepEqual(b.followedBy, []);
   assert.deepEqual(b.tags, ["night", "kids"]);
-  assert.deepEqual(b.counties, ["Harrison"]);
   assert.equal(b.organiser, "Krewe X");
   assert.equal(b.region, "r");
   assert.equal(b.routeGroup, "g1");

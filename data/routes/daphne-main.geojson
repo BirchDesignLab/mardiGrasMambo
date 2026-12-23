@@ -338,6 +338,11 @@
           "leg": 0
         }
       ]
+    },
+    "worked": {
+      "boxedIn": "921ce998f3ef9261",
+      "lots": "921ce998f3ef9261",
+      "sitDown": "921ce998f3ef9261"
     }
   },
   "geometry": {

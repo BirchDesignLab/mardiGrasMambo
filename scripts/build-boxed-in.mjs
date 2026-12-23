@@ -17,6 +17,7 @@ import { extractRoads } from "../lib/osm-pbf.mjs";
 import { groupRegions, readPerRegion } from "../lib/region-files.mjs";
 import { boxedInStreets } from "../lib/boxed-in-build.mjs";
 import { feetWords } from "../lib/distance-words.mjs";
+import { markWorked } from "../lib/trace-write.mjs";
 
 const MARGIN_KM = 2;
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -53,7 +54,9 @@ for (const { file, feature } of routes) {
     const keep = before?.review === "developer-reviewed" && same(before.streets, found.streets);
     feature.properties.boxedIn = { streets: found.streets, metres: found.metres, review: keep ? "developer-reviewed" : "unreviewed" };
   }
-  if (!same(before, feature.properties.boxedIn)) {
+  const seen = feature.properties.worked?.boxedIn === feature.properties.defHash;
+  markWorked(feature.properties, "boxedIn");
+  if (!seen || !same(before, feature.properties.boxedIn)) {
     writeFileSync(dir + file, JSON.stringify(feature, null, 2) + "\n");
     changed++;
   }

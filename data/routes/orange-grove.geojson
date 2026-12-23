@@ -728,6 +728,64 @@
       ],
       "metres": 5462,
       "review": "unreviewed"
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 230003329,
+          "at": [
+            -89.0893462,
+            30.4402478
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 340
+        },
+        {
+          "id": 31575078,
+          "at": [
+            -89.0912997,
+            30.4408364
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 480
+        },
+        {
+          "id": 31574912,
+          "at": [
+            -89.090842,
+            30.4379136
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 620
+        },
+        {
+          "id": 230003330,
+          "at": [
+            -89.0912728,
+            30.4369636
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 730
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "worked": {
+      "boxedIn": "664b92ef97e5fdae",
+      "lots": "664b92ef97e5fdae",
+      "sitDown": "664b92ef97e5fdae"
     }
   },
   "geometry": {

@@ -1,5 +1,5 @@
 import { necklace, streetArt } from "./lib/art.mjs";
-import { guideView } from "./lib/views.mjs";
+import { guideView, townExamples } from "./lib/views.mjs";
 
 let ctx, trigger;
 const panel = document.getElementById("guide");
@@ -125,12 +125,17 @@ export function mount(context) {
     if(!e.target.matches("[data-find]")) return;
     if(e.target.closest(".schedule")) return narrow();
     history.replaceState({...history.state,search:e.target.value},"");
-    const normalize = s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    const normalize = s=>s.normalize("NFD").replace(/[\u0300-\u036f.'’]/g,"").toLowerCase();
     const q=normalize(e.target.value.trim());
+    const matches = name => normalize(name).includes(q);
     const scope=e.target.closest("section");
     let count=0;
     for(const a of scope.querySelectorAll("[data-match]")){
-      a.hidden=!normalize(a.textContent+" "+a.dataset.match).includes(q);
+      const towns = a.querySelector("[data-towns]");
+      if (towns) {
+        towns.textContent = townExamples(towns.dataset.towns, matches);
+        a.hidden = !towns.textContent && !matches(a.dataset.match);
+      } else a.hidden = !matches(a.textContent+" "+a.dataset.match);
       if(!a.hidden) count++;
     }
     scope.querySelector(".matching").textContent = !q ? "" : count ? count+" found" : "No matches. Try a shorter name.";

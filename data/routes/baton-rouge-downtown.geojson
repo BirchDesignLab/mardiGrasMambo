@@ -30,7 +30,200 @@
       }
     ],
     "defHash": "8da04d8315c3703e",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "boxedIn": {
+      "streets": [
+        [
+          [
+            -91.18476,
+            30.45154
+          ],
+          [
+            -91.18475,
+            30.45136
+          ],
+          [
+            -91.18474,
+            30.45105
+          ],
+          [
+            -91.18473,
+            30.45101
+          ],
+          [
+            -91.18471,
+            30.45048
+          ]
+        ],
+        [
+          [
+            -91.18346,
+            30.45051
+          ],
+          [
+            -91.18348,
+            30.45087
+          ],
+          [
+            -91.18349,
+            30.45106
+          ],
+          [
+            -91.1835,
+            30.45118
+          ],
+          [
+            -91.18353,
+            30.45157
+          ]
+        ],
+        [
+          [
+            -91.18206,
+            30.45055
+          ],
+          [
+            -91.18209,
+            30.45114
+          ],
+          [
+            -91.18209,
+            30.45118
+          ],
+          [
+            -91.18209,
+            30.45122
+          ],
+          [
+            -91.18211,
+            30.45161
+          ]
+        ]
+      ],
+      "metres": 354,
+      "review": "unreviewed"
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 1213850826,
+          "at": [
+            -91.1814335,
+            30.4489578
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 180
+        },
+        {
+          "id": 295180557,
+          "at": [
+            -91.1898891,
+            30.4527689
+          ],
+          "name": "State Welcome Center Parking Garage",
+          "fee": "",
+          "capacity": null,
+          "access": "yes",
+          "metres": 300
+        },
+        {
+          "id": 517400846,
+          "at": [
+            -91.1810523,
+            30.4477683
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 310
+        },
+        {
+          "id": 295246618,
+          "at": [
+            -91.1900065,
+            30.4497109
+          ],
+          "name": "",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 340
+        },
+        {
+          "id": 295180927,
+          "at": [
+            -91.1850157,
+            30.4562858
+          ],
+          "name": "Insurance Building Parking",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 530
+        },
+        {
+          "id": 1263586562,
+          "at": [
+            -91.1901539,
+            30.4557316
+          ],
+          "name": "",
+          "fee": "no",
+          "capacity": null,
+          "access": "yes",
+          "metres": 560
+        },
+        {
+          "id": 295245402,
+          "at": [
+            -91.1872206,
+            30.4438475
+          ],
+          "name": "East River Center Parking Garage",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 560
+        },
+        {
+          "id": 295245400,
+          "at": [
+            -91.1879928,
+            30.4438013
+          ],
+          "name": "West River Center Parking Garage",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 600
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "BREC Convention Street Park",
+          "at": [
+            -91.18371,
+            30.44876
+          ],
+          "metres": 65,
+          "leg": 3
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "8da04d8315c3703e",
+      "lots": "8da04d8315c3703e",
+      "sitDown": "8da04d8315c3703e"
+    }
   },
   "geometry": {
     "type": "LineString",

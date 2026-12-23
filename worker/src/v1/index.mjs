@@ -1,7 +1,7 @@
 // The version 1 router. Each path goes to one module with the same three arguments:
 // (request, env, deps), where deps is { store, cache, rules, now, log, ctx, env, request }. Which methods and
 // headers a path takes comes from the wire's call list, so a preflight and a 405 cannot drift from it.
-import { CALLS } from "../../../lib/wire.mjs";
+import { CALLS } from "../../../lib/wire-admin.mjs";
 import { RETAIN_COUNTERS_MS, RETAIN_READINGS_MS, RETAIN_REPORTS_MS, RETAIN_STATUS_MS } from "../../../lib/live.mjs";
 import { today } from "../../../lib/occurrences.mjs";
 import { PREFLIGHT_MAX_AGE, failReply, reply } from "./http.mjs";

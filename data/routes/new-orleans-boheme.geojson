@@ -50,7 +50,158 @@
       }
     ],
     "defHash": "ef55ba00f6702b94",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 208608974,
+          "at": [
+            -90.0674677,
+            29.9545245
+          ],
+          "name": "Hotel Monteleone Parking Garage",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 200
+        },
+        {
+          "id": 482125550,
+          "at": [
+            -90.0686147,
+            29.9495895
+          ],
+          "name": "Premium Parking Lot P296",
+          "fee": "yes",
+          "capacity": 116,
+          "access": "yes",
+          "metres": 290
+        },
+        {
+          "id": 328669357,
+          "at": [
+            -90.0650676,
+            29.9476738
+          ],
+          "name": "Harrah's New Orleans Parking Garage",
+          "fee": "",
+          "capacity": null,
+          "access": "destination",
+          "metres": 310
+        },
+        {
+          "id": 479583263,
+          "at": [
+            -90.0717333,
+            29.9617015
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 340
+        },
+        {
+          "id": 328669354,
+          "at": [
+            -90.070887,
+            29.951532
+          ],
+          "name": "E-Z Park",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 370
+        },
+        {
+          "id": 622924368,
+          "at": [
+            -90.0722457,
+            29.9504119
+          ],
+          "name": "Premium Parking Lot",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 530
+        },
+        {
+          "id": 494311088,
+          "at": [
+            -90.0527793,
+            29.9681579
+          ],
+          "name": "The New Orleans HEaling Center Side Parking Lot",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 610
+        },
+        {
+          "id": 1199363385,
+          "at": [
+            -90.0736377,
+            29.9510837
+          ],
+          "name": "412 O'keefe Garage",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 640
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Bienville Place",
+          "at": [
+            -90.0647,
+            29.95451
+          ],
+          "metres": 5,
+          "leg": 6
+        },
+        {
+          "kind": "park",
+          "name": "Washington Square",
+          "at": [
+            -90.0573,
+            29.96504
+          ],
+          "metres": 10,
+          "leg": 2
+        },
+        {
+          "kind": "park",
+          "name": "Louis Armstrong Park",
+          "at": [
+            -90.06987,
+            29.96201
+          ],
+          "metres": 25,
+          "leg": 4
+        },
+        {
+          "kind": "park",
+          "name": "Woldenberg Riverfront Park",
+          "at": [
+            -90.06182,
+            29.9549
+          ],
+          "metres": 90,
+          "leg": 6
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "ef55ba00f6702b94",
+      "lots": "ef55ba00f6702b94",
+      "sitDown": "ef55ba00f6702b94"
+    }
   },
   "geometry": {
     "type": "LineString",

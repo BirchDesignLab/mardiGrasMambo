@@ -404,7 +404,7 @@ A moved `checked` date writes no line: reading a source again is not a change. T
 
 ## `data/routes/` and its history
 
-`data/routes/<group>.geojson` is one GeoJSON line per route group. Its properties carry the group, town, season, review state, direction, each leg with its length, the total length, a hash of the definition it came from, and the OpenStreetMap attribution. `scripts/build-boxed-in.mjs` adds `boxedIn` (the boxed-in streets, their total length and their own review state). `scripts/build-sit-down.mjs` adds `sitDown` (benches and named places). Rerun the scripts instead of editing.
+`data/routes/<group>.geojson` is one GeoJSON line per route group. Its properties carry the group, town, season, review state, direction, each leg with its length, the total length, a hash of the definition it came from, and the OpenStreetMap attribution. `scripts/build-boxed-in.mjs` adds `boxedIn` (the boxed-in streets, their total length and their own review state). `scripts/build-lots.mjs` adds `lots` (the nearest parking lots, after the boxed-in streets). `scripts/build-sit-down.mjs` adds `sitDown` (benches and named places). Each also writes its name and the definition's hash under `worked`, whether or not it found anything: a route one of them has not seen since it was traced fails the data check. Rerun the scripts instead of editing.
 
 When a later season's trace replaces a line that differs, the script first copies the old one to `data/routes/history/<group>.<season>.geojson`. A history file is never deleted or overwritten, and CI fails if one that is on `main` goes missing. The group must have an entry in `data/ids.json` and the file's season must match its name.
 
