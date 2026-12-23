@@ -19,6 +19,10 @@ export function makeWorld() {
     signal: true,
     asked: [], // every network request, by path, in order
     modes: new Map(), // path -> the cache mode of its last request ("reload" asks the network, not the browser's copy)
+    browser: new Map(), // path -> { body } in the browser's own cache, which only "force-cache" reads
+    cuts: new Map(), // path -> how many more requests for it are cut off
+    open: 0, // requests in progress, and the most there have been at once
+    most: 0,
     held: new Map(), // path -> promise a request for it waits on
     stores: new Map(), // cache name -> Map(path -> { body: Uint8Array, headers })
     page: [], // messages the window received
@@ -27,10 +31,16 @@ export function makeWorld() {
   };
 
   world.fetch = async (input, init) => {
+    world.most = Math.max(world.most, ++world.open);
+    try { return await answer(input, init); } finally { world.open--; }
+  };
+  const answer = async (input, init) => {
     const path = relOf(input);
+    if (init?.cache === "force-cache" && world.browser.has(path)) return new Response(bytesOf(world.browser.get(path).body), { headers: { "x-from": "browser" } });
     world.asked.push(path);
     world.modes.set(path, init?.cache ?? input?.cache ?? "default");
     if (!world.signal) throw new TypeError("Failed to fetch");
+    if (world.cuts.get(path) > 0) { world.cuts.set(path, world.cuts.get(path) - 1); await flush(); throw new TypeError("Failed to fetch"); }
     if (world.held.has(path)) await world.held.get(path);
     if (!world.signal) throw new TypeError("Failed to fetch");
     const entry = world.server.get(path);
@@ -114,7 +124,8 @@ export function startWorker(world, swText) {
   };
   // Node's Request has no base URL for relative paths; this one resolves against the scope.
   const Request = function (input, init = {}) { return { url: new URL(String(input.url ?? input), `${ORIGIN}/`).href, method: "GET", mode: "cors", cache: "default", ...init }; };
-  vm.runInNewContext(swText, { self, caches: world.caches, fetch: world.fetch, URL, Request, Response, Headers, crypto: globalThis.crypto, TextEncoder });
+  vm.runInNewContext(swText, { self, caches: world.caches, fetch: world.fetch, URL, Request, Response, Headers, crypto: globalThis.crypto, TextEncoder,
+    setTimeout: (fn) => setTimeout(fn, 0) }); // waits between tries are not waited out
 
   const dispatch = (type, extra = {}) => {
     const waits = [];

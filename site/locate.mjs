@@ -13,8 +13,17 @@ function set(state, here = fix.here) {
   for (const fn of [...heard]) fn(fix);
 }
 
-export const readHere = (pos) => ({ lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy, at: pos.timestamp || Date.now() });
-const problem = (err) => (isRefusal(err) ? "denied" : isSlow(err) ? "slow" : "unavailable");
+let found = false; // there has been a position since the last refusal, so Location is on for this page
+export const readHere = (pos) => {
+  found = true;
+  return { lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy, at: pos.timestamp || Date.now() };
+};
+// Code 2 is a phone with Location off, or one that lost its position for a moment. After a position it is the
+// second: no one is sent to their settings for it.
+const problem = (err) => {
+  if (err?.code === 1) found = false;
+  return isSlow(err) ? "slow" : isRefusal(err) && !found ? "denied" : "unavailable";
+};
 
 function begin() {
   if (watch !== null || document.visibilityState === "hidden") return;

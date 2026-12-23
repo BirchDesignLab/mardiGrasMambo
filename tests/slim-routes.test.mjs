@@ -33,8 +33,8 @@ test("slimRoute thins lines and boxed-in streets and drops unread lot fields", (
   assert.equal(s.geometry.coordinates.length, 3);
   assert.equal(s.properties.boxedIn.streets[0].length, 3);
   assert.deepEqual(s.properties.lots.list, [
-    { id: 1, at: [-88.9, 30.4], metres: 90 },
-    { id: 2, at: [-88.9, 30.4], metres: 200, boxedIn: true, name: "Lot B", fee: "yes" },
+    { at: [-88.9, 30.4], metres: 90 },
+    { at: [-88.9, 30.4], metres: 200, boxedIn: true, name: "Lot B", fee: "yes" },
   ]);
   assert.equal(f.geometry.coordinates.length, 5); // the input is left alone
 });

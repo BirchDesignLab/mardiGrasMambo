@@ -30,7 +30,8 @@ export function findChrome() {
 }
 
 // `profile` reuses that folder (made if missing): a later launch on it finds what the browser kept.
-export async function launch({ profile: given } = {}) {
+// `flags` are more switches for the browser.
+export async function launch({ profile: given, flags = [] } = {}) {
   const path = findChrome();
   if (!path) throw new Error("No Chrome found; set CHROME to its path.");
   if (given) mkdirSync(given, { recursive: true });
@@ -39,7 +40,7 @@ export async function launch({ profile: given } = {}) {
     "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
     "--no-first-run", "--no-default-browser-check", "--hide-scrollbars",
     "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist",
-    ...(process.platform === "linux" ? ["--no-sandbox"] : []),
+    ...(process.platform === "linux" ? ["--no-sandbox"] : []), ...flags,
     "about:blank",
   ];
   const proc = spawn(path, args, { stdio: ["ignore", "ignore", "pipe"] });

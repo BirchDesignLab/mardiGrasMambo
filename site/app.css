@@ -318,7 +318,7 @@ html:has(#guide:not([hidden])),html:has(dialog[open]) { overflow: hidden; }
 #notices { display: grid; gap: 8px; padding: 12px max(16px, calc((100% - var(--col)) / 2)); }
 
 /* ---------- Bands: each screen's heading ---------- */
-.band { padding: 12px max(16px, calc((100% - var(--col)) / 2)) 16px; }
+.band { position: relative; padding: 12px max(16px, calc((100% - var(--col)) / 2)) 16px; }
 .band h1 {
   margin: 8px 0 0;
   font: 900 2.25rem/1 var(--slab);
@@ -339,14 +339,18 @@ html:has(#guide:not([hidden])),html:has(dialog[open]) { overflow: hidden; }
 }
 .back a:hover { text-decoration: underline; text-decoration-color: var(--line); }
 .beads { position: relative; height: 0; margin-bottom: 12px; }
-.band { position: relative; }
 .band .street-art { max-height: 112px; }
-.band:has(.street-art) { background: var(--field); color: var(--cream); padding-right: 26%; }
+.band:has(.street-art),#boot .band { background: var(--field); color: var(--cream); }
 
 /* Everything under the band keeps to one readable column. */
 #app > * > :not(.band, .beads), #app > p { width: min(100% - 2 * var(--edge), var(--col)); margin-inline: auto; }
 #app > * { padding-bottom: 32px; }
 .noscript { padding: 16px; }
+@media (scripting:none) { #boot { display: none; } }
+body:has(#boot:not([hidden])) :is(.site-header,.tabs) { display: none; }
+#app > #boot { padding-bottom: 4px; }
+#app #boot button { margin-top: 16px; width: 100%; background: var(--gold); color: var(--night); }
+#app [data-action=clear-name] { display: flex; margin: 0 auto 12px; }
 
 /* ---------- The list: the countdown, the next parade, the season, then the days ---------- */
 .band.hero {
@@ -1990,7 +1994,7 @@ dialog .placard span { width: auto; font-size: min(49vw,24dvh); }
   border: 1vmin solid #110820;
   transform: rotate(-3deg);
   box-shadow: 0 2vmin #150723;
-  font-size: 1.68em;
+  font-size: min(1.68em,11vw);
   text-transform: uppercase;
 }
 .reverse strong+span {
@@ -2006,7 +2010,8 @@ dialog .placard span { width: auto; font-size: min(49vw,24dvh); }
  dialog .placard { flex-direction: row; flex-basis: 110px; container-type: size; }
  dialog .placard .sign-mini { width: 45%; height: 100%; }
  dialog .placard span { font-size: min(24vw,48dvh); }
- .reverse { grid-template-columns: 1fr auto 1fr; padding: 4vmin; }
+ .reverse { grid-template-columns: 1fr auto 1fr; padding: 4vmin; font-size: clamp(min(1rem,8vmin),5.5vmin,2.5rem); }
+ .reverse strong { font-size: min(1.68em,5.3vw); }
  .reverse :is(b,em) { grid-column: 1/-1; }
 }
 @media print{dialog.beacon,body:has(dialog[open])>* { display: none!important; }

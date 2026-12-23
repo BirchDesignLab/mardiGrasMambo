@@ -185,11 +185,13 @@ test("icons: the png files in siteFiles are written but saved in no pack (the sy
 test("the phone gets events.json per region and the edition", () => {
   const { files } = planBuild(input());
   assert.ok(files.has("data/r/r1/events.json") && files.has("data/edition.json"));
-  assert.deepEqual(JSON.parse(files.get("data/edition.json")), input().edition);
+  // What only the build reads (states, old addresses, kinds, calendars) is not on the phone.
+  const { states, oldPaths, kinds, calendars, ...forPhone } = input().edition;
+  assert.deepEqual(JSON.parse(files.get("data/edition.json")), forPhone);
   const phone = JSON.parse(files.get("data/r/r1/events.json"));
   assert.deepEqual(Object.keys(phone), ["version", "region", "events", "notices", "sources", "organisers"]);
   assert.equal(phone.version, 1);
-  assert.equal(phone.region.id, "r1");
+  assert.deepEqual(phone.region, { id: "r1" });
   assert.deepEqual(phone.events.map((e) => e.id), ["p1"]);
 });
 

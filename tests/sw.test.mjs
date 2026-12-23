@@ -99,9 +99,11 @@ test("sw 1: first install saves the core only, every file hash-checked; a wrong 
   for (const [path, hash] of filesOf(a, ["core"])) assert.equal(sha32(store.get(path).body), hash, path);
   assert.deepEqual(savedSet(world), { packs: [], savedAt: {} });
   assert.equal(world.registration.waiting, sw);
-  // Every saved file, and build.json, is asked for fresh from the network, never from the browser's own copy.
-  assert.deepEqual([...world.modes].filter(([, mode]) => mode !== "reload"), []);
-  assert.ok(world.modes.has("build.json") && world.modes.size > 1);
+  // build.json says which version this is, so it always comes fresh. A file may come from the browser's own
+  // copy, since its hash is checked either way.
+  assert.equal(world.modes.get("build.json"), "reload");
+  assert.deepEqual([...new Set([...world.modes].filter(([p]) => p !== "build.json").map(([, mode]) => mode))], ["force-cache"]);
+  assert.ok(world.most > 1 && world.most <= 6, `${world.most} at once`);
 
   const bad = makeWorld();
   bad.deploy(a);
@@ -110,6 +112,38 @@ test("sw 1: first install saves the core only, every file hash-checked; a wrong 
   await assert.rejects(sw2.install());
   assert.deepEqual([...bad.stores.keys()], []);
   assert.equal(bad.registration.waiting, null);
+});
+
+test("sw 1a: a first install takes what the page just loaded from the browser, and asks the server when those bytes are old", async () => {
+  const a = version();
+  const world = makeWorld();
+  world.deploy(a);
+  world.browser.set("app.mjs", { body: a.files.get("app.mjs") });
+  world.browser.set("app.css", { body: "body{margin:9}" });
+  const sw = startWorker(world, a.files.get("sw.js"));
+  await sw.install();
+  assert.equal(world.asked.includes("app.mjs"), false, "not carried twice");
+  assert.equal(world.modes.get("app.css"), "reload");
+  for (const [path, hash] of filesOf(a, ["core"])) assert.equal(sha32(world.stores.get(cacheOf(a)).get(path).body), hash, path);
+});
+
+test("sw 1c: a file cut off twice is asked for again and the install completes; one that never comes fails it whole", async () => {
+  const a = version();
+  const world = makeWorld();
+  world.deploy(a);
+  world.cuts.set("app.css", 2);
+  const sw = startWorker(world, a.files.get("sw.js"));
+  await sw.install();
+  assert.equal(world.asked.filter((p) => p === "app.css").length, 3);
+  assert.deepEqual([...world.stores.get(cacheOf(a)).keys()].sort(), [...pathsOf(a, ["core"]), "build.json"].sort());
+
+  const bad = makeWorld();
+  bad.deploy(a);
+  bad.cuts.set("app.css", 99);
+  await assert.rejects(startWorker(bad, a.files.get("sw.js")).install());
+  assert.equal(bad.asked.filter((p) => p === "app.css").length, 3);
+  assert.deepEqual([...bad.stores.keys()], [], "nothing is left behind, not even a late write");
+  assert.equal(bad.open, 0);
 });
 
 test("sw 1b: only a listed hash of exactly 32 hex matches; an empty, short or full-length one stops the install", async () => {
