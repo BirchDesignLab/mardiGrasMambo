@@ -364,6 +364,28 @@ try {
         if (!(await friend.waitFor(`document.querySelectorAll('ol.parades li').length`, 8000)) || (await friend.eval("history.length")) !== depth) problems.push("Back inside the site did not return to the list");
       }
       await friend.close();
+      // The same link when the page's code never arrives: the parade stays readable, a tap nothing can answer leads to
+      // Try again, and Try again opens the guide.
+      const cut = await chrome.newTab();
+      await emulate(cut, DEVICES[0]);
+      await cut.send("Network.setBypassServiceWorker", { bypass: true });
+      await cut.send("Network.setCacheDisabled", { cacheDisabled: true });
+      await cut.send("Network.setBlockedURLs", { urls: ["*/app.mjs*"] });
+      await cut.send("Page.navigate", { url: `${OTHER}p/${routed.id}/` });
+      if (!(await cut.waitFor(`!!document.querySelector('#boot button')?.offsetHeight && !!document.querySelector('#boot + article.parade')`, 8000))) problems.push("a friend's link whose code did not arrive offered no Try again beside the parade");
+      else {
+        const address = await cut.eval("location.href");
+        await tap(cut, "#boot + article.parade a[href^='#/']", true);
+        await sleep(300);
+        if (!(await cut.eval(`location.href === "${address}" && document.activeElement === document.querySelector('#boot button')`))) problems.push("a tap the missing code could not answer did not lead to Try again");
+        await tap(cut, "#boot button", true);
+        await sleep(1000);
+        if (!(await cut.eval(`!!document.querySelector('#boot + article.parade') && !!document.querySelector('#boot button')`))) problems.push("Try again with still no answer took the parade off the screen");
+        await cut.send("Network.setBlockedURLs", { urls: [] });
+        await tap(cut, "#boot button", true);
+        if (!(await cut.waitFor(`!document.querySelector('#boot') && !!document.querySelector('article.parade')`, 15000))) problems.push("Try again on a friend's link did not open the guide");
+      }
+      await cut.close();
     }
     results.tools.problems.push(...problems.map((p) => `page address: ${p}`));
     await tab.close();
