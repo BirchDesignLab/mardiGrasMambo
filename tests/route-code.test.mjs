@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { decodeEvents, decodeLine, decodeRoutes, encodeEvents, encodeLine, encodeRoutes } from "../lib/route-code.mjs";
+import { decodeDrive, decodeEvents, decodeLine, decodeRoutes, encodeDrive, encodeEvents, encodeLine, encodeRoutes } from "../lib/route-code.mjs";
 import { readBuildInputs } from "../lib/build-inputs.mjs";
 import { slimRoutes } from "../lib/slim-routes.mjs";
 import { regionData } from "../lib/region-split.mjs";
@@ -48,7 +48,12 @@ test("every region's events decode to exactly what the build had, and a file wri
   for (const id of new Set(model.events.map((e) => e.region))) {
     const before = JSON.parse(JSON.stringify({ ...regionData(model, id), region: { id } }));
     const sent = JSON.parse(JSON.stringify(encodeEvents(before)));
-    assert.deepEqual(decodeEvents(sent), before, id);
+    // Sources go by their place in the list: named again, everything is as it was.
+    const names = Object.keys(before.sources);
+    const back = decodeEvents(sent);
+    assert.deepEqual(back.sources, Object.values(before.sources), id);
+    const named = JSON.parse(JSON.stringify({ ...back, sources: before.sources }, (k, v) => (k === "sources" && Array.isArray(v) ? v.map((n) => { assert.ok(names[n], `${id}: no source ${n}`); return names[n]; }) : v)));
+    assert.deepEqual(named, before, id);
     assert.deepEqual(decodeEvents(before), before, id);
     assert.ok(JSON.stringify(sent).length < JSON.stringify(before).length, id);
   }
@@ -75,4 +80,14 @@ test("decodeRoutes leaves a file from before encoding as it is", () => {
   const routes = { g: { type: "Feature", properties: { group: "g", attribution: "© OpenStreetMap contributors", review: "unreviewed", boxedIn: { review: "unreviewed", streets: [[[1, 2], [3, 4]], [[3.00001, 4], [5, 6]]] }, lots: { review: "unreviewed", list: [{ at: [1, 2], metres: 25 }] }, sitDown: { benches: [{ at: [1, 2], leg: 0, name: "x" }] } }, geometry: { type: "LineString", coordinates: [[1, 2], [3, 4]] } } };
   assert.deepEqual(decodeRoutes(routes), routes);
   assert.deepEqual(decodeRoutes(encodeRoutes(routes)), routes);
+});
+
+test("drive times pack as towns and two lists, and come back exactly", () => {
+  const pairs = { "A|B": { miles: 1.5, minutes: 5 }, "A|C": { miles: 20, minutes: 30 }, "B|D": { miles: 7, minutes: 15 } };
+  assert.deepEqual(decodeDrive(JSON.parse(JSON.stringify(encodeDrive({ pairs })))), { pairs }, "a missing pair stays missing");
+  assert.deepEqual(encodeDrive({ pairs: {} }), { towns: [], miles: [], minutes: [] });
+  assert.deepEqual(decodeDrive({ pairs }), { pairs }, "a file from before is left as it is");
+  assert.equal(decodeDrive(null), null);
+  const { driveTimes } = readBuildInputs(".");
+  assert.deepEqual(decodeDrive(encodeDrive(driveTimes)).pairs, driveTimes.pairs);
 });

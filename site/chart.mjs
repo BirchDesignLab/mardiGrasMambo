@@ -18,6 +18,7 @@ let ctx = null; // what the glue gives: { cams, car, base, open, say } (site/app
 let charts = [];
 let base = null; // { chart, handle }: the street background and the map it is under
 let ticking = 0;
+let shown; // the address the maps were last put on: the same page drawn again keeps its dot
 
 const FAR_METRES = 3200; // two miles off the line, a dot says nothing about it
 const button = (what, words, extra = "") => `<button type="button" data-map="${what}"${extra}>${words}</button>`;
@@ -34,7 +35,7 @@ function make(host) {
 <div class="chart-rail">${button("pan", "Pan", ` aria-pressed="false"`)}<div class="chart-name">${title}</div>${button("expand", "Expand", ` aria-pressed="false"`)}</div>
 ${layers.length ? `<div class="chart-layers" role="group" aria-label="Show on the map">${button("layer", "Route", ` data-layer="" aria-pressed="true"`)}${layers.map(([name, words]) => button("layer", words, ` data-layer="${name}" aria-pressed="false"`)).join("")}</div>` : ""}
 <div class="chart-view"><div class="chart-base" aria-hidden="true"></div><svg class="chart-svg" role="img" aria-label="${esc(row ? `Map of the ${row.name} route` : "Map of your car")}"></svg><div class="chart-cross" hidden aria-hidden="true"></div></div><p class="chart-credit"><a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
-<div class="chart-bar">${c.clean ? "" : button("me", "Locate me")}${button("out", "−", ` aria-label="Zoom out"`)}${button("in", "+", ` aria-label="Zoom in"`)}${button("fit", feature ? "Fit route" : "Fit all")}</div>
+<div class="chart-bar">${button("me", "Locate me")}${button("out", "−", ` aria-label="Zoom out"`)}${button("in", "+", ` aria-label="Zoom in"`)}${button("fit", feature ? "Fit route" : "Fit all")}</div>
 <div class="chart-pad" hidden role="group" aria-label="Move the map">${[["left", "←"], ["up", "↑"], ["down", "↓"], ["right", "→"]].map(([to, sign]) => button("move", sign, ` data-to="${to}" aria-label="Move ${to}"`)).join("")}</div>
 <p class="chart-key"></p>
 <div class="chart-pin" hidden></div><div class="chart-note" role="status"></div><div class="chart-help"></div><div class="chart-passes"></div><div class="chart-more"></div></div>`;
@@ -49,8 +50,8 @@ ${layers.length ? `<div class="chart-layers" role="group" aria-label="Show on th
 const part = (c, name) => c.el.querySelector(`:scope > .chart-${name}`) ?? c.view.querySelector(`.chart-${name}`);
 const write = (c, name, html) => { const el = part(c, name); if (el.dataset.was !== html) { el.dataset.was = html; el.innerHTML = html; } };
 const here = () => (fix.here ? { ...fix.here, age: Date.now() - fix.here.at } : null);
-// A card or a poster is made to hand on: it never shows where this phone, its car or its sign is.
-const hereOn = (c) => (c.clean ? null : here());
+// A card or a poster is made to hand on: it never shows this phone's car or sign, and its dot only once asked for
+// on that page (see mount). What prints or is copied is a drawing of its own, with the route alone.
 const marksOf = (c) => (c.clean ? [] : ctx.marks(c));
 
 // What "Fit" shows: the route, or with none the car, the person and the area's own box.
@@ -85,6 +86,20 @@ function look(c, cam) {
   draw(c);
 }
 
+// The window, the text size or the column changed a map's size. One nobody has moved is fitted again; a moved one
+// keeps its place. A map that is not shown (print) is left alone.
+function resized(seen) {
+  for (const c of charts) {
+    if (!seen.some((e) => e.target === c.view) || !c.view.offsetWidth) continue;
+    const { w, h } = c.size, cam = ctx.cams()[c.key];
+    measure(c);
+    if (w === c.size.w && h === c.size.h) continue;
+    if (cam) look(c, cam);
+    else { c.cam = home(c); draw(c); }
+    if (base?.chart === c) base.handle?.resize();
+  }
+}
+
 const queue = new Set();
 function draw(c) {
   if (queue.size === 0) requestAnimationFrame(() => { const all = [...queue]; queue.clear(); all.forEach(paint); });
@@ -97,7 +112,7 @@ function paint(c) {
   if (!c.host.isConnected) return;
   const { size } = c;
   const cam = camOf(c);
-  const h = hereOn(c);
+  const h = here();
   c.away = h ? offRoute(c, h) : 0;
   const me = h && c.away < FAR_METRES ? { at: [h.lon, h.lat], metres: h.accuracy, old: h.age >= STALE_FIX_MS } : null;
   const mpu = metresPerUnit(fromWorld([cam.x, cam.y])[1]);
@@ -115,11 +130,10 @@ const TROUBLE = {
   unavailable: "Your position could not be found. Try again in the open, and check that Location is on.",
 };
 function words(c, me) {
-  const h = hereOn(c);
+  const h = here();
   const shown = Boolean(me);
   const old = me?.old;
-  const meButton = c.el.querySelector("[data-map='me']");
-  if (meButton) meButton.textContent = shown ? (old ? "Last position" : "Recenter") : "Locate me";
+  c.el.querySelector("[data-map='me']").textContent = shown ? (old ? "Last position" : "Recenter") : "Locate me";
   let note = "";
   if (h && !shown) note = `You are ${distanceWords(c.away)} from this route, so you are not on this map.`;
   else if (shown) {
@@ -133,7 +147,7 @@ function words(c, me) {
   const bare = c.failed ? "The streets could not be loaded. The route still shows." : "";
   write(c, "note", [note, trouble, bare].filter(Boolean).join(" "));
   write(c, "key", ["layers", "parking"].includes(c.kind) ? mapWords(c.feature, c.shown) : "");
-  const refused = !c.clean && c.kind !== "car" && (fix.state === "denied" || fix.state === "slow"); // the car page has its own panel
+  const refused = c.kind !== "car" && (fix.state === "denied" || fix.state === "slow"); // the car page has its own panel
   write(c, "help", refused && c.asked ? `<p>${fix.state === "slow" ? "Still looking for your position." : "Location is off for this page."} ${c.feature ? "The route still works without it." : "Your saved pin has not moved."}</p><div class="chart-more">${button("again", "Try again")}${button("hide", "Use map only")}</div><details><summary>How to turn it on</summary>${locationHelp({ platform: thisPlatform(), canPin: true, slow: fix.state === "slow", bare: true })}</details>` : "");
   write(c, "passes", c.kind === "route" && shown && !old ? passWords(c, h) : "");
   const more = [];
@@ -351,17 +365,23 @@ export function frameCar() { for (const c of charts) if (!c.feature) { delete ct
 export function mount(root, given) {
   ctx = given;
   charts = [...root.querySelectorAll("[data-map-host]")].map(make);
+  // No map here, or only ones to hand on: a position asked for on another page stops at the door.
+  const page = location.hash;
+  if (charts.every((c) => c.clean && page !== shown)) stopLocating();
+  shown = page;
   for (const c of charts) { measure(c); paint(c); }
-  if (charts.length === 0) { stopLocating(); return; }
+  if (charts.length === 0) return;
   if (fix.state !== "off") charts.forEach((c) => { c.asked = true; });
   ticking ||= setInterval(() => { if (fix.here) refresh(); }, 10000);
   const watch = new IntersectionObserver((seen) => { const c = charts.find((q) => seen.some((e) => e.isIntersecting && e.target === q.host)); if (c && !base) use(c); }, { rootMargin: "100px" });
-  charts.forEach((c) => watch.observe(c.host));
-  charts.watch = watch;
+  const sizes = new ResizeObserver(resized);
+  charts.forEach((c) => { watch.observe(c.host); sizes.observe(c.view); });
+  Object.assign(charts, { watch, sizes });
 }
 
 export function unmount() {
   charts.watch?.disconnect();
+  charts.sizes?.disconnect();
   for (const c of charts.filter((q) => q.wide)) {
     document.documentElement.classList.remove("map-wide");
     for (const q of c.quiet ?? []) q.inert = false;
@@ -386,7 +406,6 @@ export function click(el) {
 }
 
 onFix(moved);
-window.addEventListener("resize", () => { for (const c of charts) { const cam = c.cam; measure(c); if (cam) look(c, cam); if (base?.chart === c) base.handle?.resize(); } });
 document.addEventListener("keydown", (e) => {
   const c = charts.find((q) => q.wide || q.el.contains(document.activeElement));
   if (!c) return;

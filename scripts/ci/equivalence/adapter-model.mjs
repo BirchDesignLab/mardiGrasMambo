@@ -20,6 +20,15 @@ function aboutCountsOld(rows) {
 
 const firstPoint = (coords) => (typeof coords[0] === "number" ? coords : firstPoint(coords[0]));
 
+// A tree that sends a source by its place in the list (lib/route-code.mjs) gets its ids back, from the repo's own list.
+function named(data, sources) {
+  if (!Array.isArray(data?.sources)) return data;
+  const key = (s) => `${s.kind} ${s.url} ${s.name}`;
+  const ids = new Map(Object.entries(sources).map(([id, s]) => [key(s), id]).reverse());
+  const names = data.sources.map((s) => ids.get(key(s)));
+  return { ...JSON.parse(JSON.stringify(data, (k, v) => (k === "sources" && typeof v[0] === "number" ? v.map((n) => names[n]) : v))), sources: Object.fromEntries(data.sources.map((s, n) => [names[n], s])) };
+}
+
 // Returns Map<path, JSON value or text>: every file and field the vocabulary names.
 export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
   const mod = (name) => import(pathToFileURL(join(repo, "lib", name)).href);
@@ -77,10 +86,11 @@ export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
 
   for (const region of pickable) {
     const dir = `data/r/${region.id}/`;
-    const data = routeCode?.decodeEvents ? routeCode.decodeEvents(fetched(`${dir}events.json`)) : fetched(`${dir}events.json`);
+    const data = named(routeCode?.decodeEvents ? routeCode.decodeEvents(fetched(`${dir}events.json`)) : fetched(`${dir}events.json`), all.sources);
     // A tree that writes its lines as strings (lib/route-code.mjs) has the page decode them on load.
     const routes = routeCode ? routeCode.decodeRoutes(fetched(`${dir}routes.json`)) : fetched(`${dir}routes.json`);
-    const drive = fetched(`${dir}drive-times.json`);
+    const written = fetched(`${dir}drive-times.json`);
+    const drive = routeCode?.decodeDrive ? routeCode.decodeDrive(written) : written;
     const closures = fetched(`${dir}closures.json`);
     const rowsOf = (season, today) => vm.paradeRows(data, season, today);
     // Trees from before the run states have no not-rolling list and no rolling-only helpers.

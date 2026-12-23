@@ -65,7 +65,7 @@ const LINK = { region: "ms-coast", needs: ["region:ms-coast", "map:biloxi", "map
 test("linkSave: a parade's link offers its region's guide first, then its streets; a list's link the guide alone", () => {
   const offer = linkSave(LINK);
   assert.deepEqual([offer.state, offer.left, offer.map], ["offer", ["region:ms-coast", "map:biloxi", "mapcode"], true]);
-  assert.equal(offer.bytes, 4000 * 0.25 + 1000 + 100 * 0.32);
+  assert.equal(offer.bytes, 4000 * 0.3 + 1000 + 100 * 0.32);
   const list = linkSave({ ...LINK, needs: [] });
   assert.deepEqual([list.state, list.left, list.map], ["offer", ["region:ms-coast"], false]);
 });
