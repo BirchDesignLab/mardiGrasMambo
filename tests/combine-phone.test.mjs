@@ -7,20 +7,15 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { CORE_BUDGET_KB } from "../scripts/ci/budget-lib.mjs";
-import { anyFeature, combinePhone } from "../lib/combine-phone.mjs";
+import { combinePhone } from "../lib/combine-phone.mjs";
 import { FEATURE_PACKS } from "../lib/packs.mjs";
 import { readBuildInputs } from "../lib/build-inputs.mjs";
 import { planBuild } from "../lib/build-site.mjs";
 
 const enabled = Object.fromEntries(Object.keys(FEATURE_PACKS).map(name => [name, true]));
 
-test("any feature on combines the modules; none, or only flags with no modules, leaves them separate", async () => {
-  for (const flags of [{}, { "preview-note": true, embed: true, events: true }]) {
-    assert.equal(anyFeature(flags), false);
-    assert.equal(await combinePhone({}, { flags }), null);
-  }
-  for (const flag of Object.keys(enabled)) assert.equal(anyFeature({ [flag]: true }), true, flag);
-  assert.equal(await combinePhone(null, { flags: enabled }), null);
+test("without the build tool the modules go out as they are", async () => {
+  for (const flags of [{}, enabled]) assert.equal(await combinePhone(null, { flags }), null);
 });
 
 const requireTool = createRequire(new URL("../tools/minify/package.json", import.meta.url));
@@ -100,15 +95,17 @@ test("a switched-off feature stays out of the combined file, shares its one copy
     }
   });
 
-test("features on one at a time, five and all fit the offline budget, and each off feature keeps its pack",
+test("no features, one at a time, five and all go out as one file and fit the offline budget, and each off feature keeps its pack",
   { skip: !tool && "The optional build tool is absent" }, async () => {
     const minifyJs = (text, path) => tool.transformSync(text, { loader: "js", format: path.endsWith(".mjs") ? "esm" : undefined, minify: true, treeShaking: path.endsWith(".mjs"), charset: "utf8", legalComments: "none" }).code;
     const base = readBuildInputs(".");
     const names = Object.keys(FEATURE_PACKS);
-    for (const on of [...names.map((n) => [n]), names.slice(1), names]) {
+    for (const on of [[], ...names.map((n) => [n]), names.slice(1), names]) {
       const inputs = { ...base, flags: Object.fromEntries(names.map((f) => [f, on.includes(f)])) };
       const { files } = planBuild({ ...inputs, combined: await combinePhone(tool, inputs), minifyJs, builtIso: "2026-12-22T12:00:00Z" });
       const { packs } = JSON.parse(files.get("build.json"));
+      // app.mjs, and the two modules the admin screen shares with it.
+      assert.deepEqual(packs.core.files.map(([p]) => p).filter((p) => p.endsWith(".mjs")), ["app.mjs", "lib/flags.mjs", "lib/report.mjs"], String(on));
       for (const f of names) assert.deepEqual(packs["feature:" + f]?.files.map(([p]) => p), on.includes(f) ? undefined : [...FEATURE_PACKS[f]].sort(), `${on}: ${f}`);
       const kb = (id) => packs[id].files.reduce((n, [p]) => n + gzipSync(files.get(p), { level: 9 }).length, 0) / 1024;
       const size = kb("core") + Math.max(...Object.keys(packs).filter((id) => id.startsWith("region:")).map(kb));
