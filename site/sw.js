@@ -105,23 +105,52 @@ async function cachedCopy(cache, path, want) {
   return (await sha256(buf)) === want ? rebuilt(buf, hit.headers) : null;
 }
 
+async function get(path, want, cache) {
+  let res, buf;
+  try {
+    res = await fetch(new URL(path, BASE), { cache });
+    buf = res.ok && (await res.arrayBuffer());
+  } catch { /* no answer, or cut off half way */ }
+  if (!buf) throw new Failed("network");
+  if ((await sha256(buf)) !== want) throw new Failed("hash");
+  return { buf, headers: res.headers };
+}
+
 // One download per file at a time: a save and the page asking for the same file share it. The
 // response is rebuilt from its bytes, so a redirect on the way leaves no mark a navigation would refuse.
+// The browser's own copy will do when its bytes are the listed ones: on a first visit the page has just
+// loaded most of the core, and a crowded network should not carry it twice. Other bytes: ask the server.
 function download(path, want) {
   const key = `${path} ${want}`;
   if (!inflight.has(key)) {
-    const job = (async () => {
-      let res;
-      try { res = await fetch(new URL(path, BASE), { cache: "reload" }); } catch { throw new Failed("network"); }
-      if (!res.ok) throw new Failed("network");
-      const buf = await res.arrayBuffer();
-      if ((await sha256(buf)) !== want) throw new Failed("hash");
-      return { buf, headers: res.headers };
-    })();
+    const job = get(path, want, "force-cache").catch((err) => {
+      if (err.reason !== "hash") throw err;
+      return get(path, want, "reload");
+    });
     inflight.set(key, job);
     job.then(() => inflight.delete(key), () => inflight.delete(key));
   }
   return inflight.get(key).then(({ buf, headers }) => rebuilt(buf, headers));
+}
+
+// Every file of an install or a save, six at a time: with a slow signal the wait for each answer is the
+// cost, not its size. A file that did not arrive is asked for twice more. The first real failure stops the
+// rest, and is thrown once nothing is still being written.
+async function each(files, keep) {
+  const left = [...files];
+  let failed = null;
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (left.length && !failed) {
+      const file = left.shift();
+      for (let again = 0; !failed; again++) {
+        try { await keep(file); break; } catch (err) {
+          if (again === 2 || err.reason !== "network" || self.navigator?.onLine === false) failed ??= err;
+          else await new Promise((r) => setTimeout(r, 500 * 3 ** again));
+        }
+      }
+    }
+  }));
+  if (failed) throw failed;
 }
 
 async function broadcast(msg) {
@@ -152,12 +181,12 @@ async function install() {
     const olders = await olderCaches();
     const saved = await readSaved();
     const migrated = saved ? [] : await picked(olders);
-    for (const [path, want] of filesOf(b, ["core", ...[...(saved?.packs ?? []), ...migrated].filter(known)])) {
-      if (await cachedCopy(cache, path, want)) continue;
+    await each(filesOf(b, ["core", ...[...(saved?.packs ?? []), ...migrated].filter(known)]), async ([path, want]) => {
+      if (await cachedCopy(cache, path, want)) return;
       let copy = null;
       for (const old of olders) if ((copy = await cachedCopy(old, path, want))) break;
       await cache.put(path, copy ?? (await download(path, want)));
-    }
+    });
     await cache.put("build.json", new Response(text, { headers: { "content-type": "application/json" } }));
     // Checked last, after every await: an older version activating meanwhile deletes every other
     // version's cache, this one included, while the held object still takes writes. Installing on
@@ -230,15 +259,16 @@ async function savePack(cache, b, id, req, reason) {
   const files = b.packs[id].files;
   let bytesLeft = files.reduce((n, f) => n + f[2], 0);
   const added = [];
+  let done = 0;
   try {
-    for (const [i, [path, want, bytes]] of files.entries()) {
+    await each(files, async ([path, want, bytes]) => {
       if (!(await cachedCopy(cache, path, want))) {
         await cache.put(path, await download(path, want));
         added.push(path);
       }
       bytesLeft -= bytes;
-      await broadcast({ type: "progress", req, pack: id, done: i + 1, total: files.length, bytesLeft });
-    }
+      await broadcast({ type: "progress", req, pack: id, done: ++done, total: files.length, bytesLeft });
+    });
   } catch (err) {
     for (const path of added) await cache.delete(path);
     throw err;

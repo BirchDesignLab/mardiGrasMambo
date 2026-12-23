@@ -1,9 +1,34 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { draftSign, readSign } from "../lib/sign.mjs";
 import { series, run } from "./fixtures/build.mjs";
 import { dayInfo, paradeRows, routeInfo } from "../lib/view-model.mjs";
 import { dayView, paradeView, guideView, signFace, meetView, streetView, routeView, cardView, posterView, programView } from "../lib/views.mjs";
+
+test("a stalled or missing guide offers a retry even when storage is unavailable", () => {
+  const script = readFileSync(new URL("../site/theme.js", import.meta.url), "utf8");
+  let delay, failure, retries = 0;
+  const line = { lastChild: {} };
+  runInNewContext(script, {
+    document: { querySelector: s => s === "#boot p" ? line : null },
+    setTimeout(fn) { delay = fn; },
+    clearTimeout() { delay = null; },
+    addEventListener(type, fn, capture) { if (type === "error" && capture) failure = fn; },
+    location: { reload() { retries++; } },
+  });
+  failure({ target: { type: "image" } });
+  assert.equal(line.innerHTML, undefined);
+  delay();
+  assert.match(line.innerHTML, /Still loading.*Try again/);
+  line.lastChild.onclick();
+  failure({ target: { type: "module" } });
+  assert.equal(delay, null);
+  assert.match(line.innerHTML, /Could not load.*Try again/);
+  line.lastChild.onclick();
+  assert.equal(retries, 2);
+});
 
 const corner = {
   parade: "second-liners", n: 4, street: "Howard Avenue", to: "Bellman Street",

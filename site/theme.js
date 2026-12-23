@@ -7,4 +7,18 @@
     var t = JSON.parse(localStorage.getItem("mambo-theme") || "null");
     if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
   } catch (e) { /* nothing kept, or storage is off: follow the phone */ }
+  // A missing import stops the guide before it can draw its own error.
+  function loading(failed) {
+    const line = document.querySelector("#boot p");
+    if (!line) return;
+    line.innerHTML = (failed ? "Could not load the guide. Check your connection." : "Still loading the guide...") + "<button>Try again</button>";
+    line.lastChild.onclick = () => location.reload();
+  }
+  const wait = setTimeout(loading, 12000);
+  addEventListener("error", e => {
+    if (e.target.type === "module") {
+      clearTimeout(wait);
+      loading(true);
+    }
+  }, true);
 })();

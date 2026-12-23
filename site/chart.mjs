@@ -112,7 +112,7 @@ function paint(c) {
 
 const TROUBLE = {
   asking: "Asking your phone for its position.",
-  unavailable: "Your position could not be found. Try again in the open.",
+  unavailable: "Your position could not be found. Try again in the open, and check that Location is on.",
 };
 function words(c, me) {
   const h = hereOn(c);
@@ -192,7 +192,14 @@ function setWide(c, on) {
   b.focus({ preventScroll: true });
 }
 
+// Further out than this a fingertip covers blocks, so no car is pinned from there.
+const PIN_ZOOM = 15;
 function setPin(c, on, done = "") {
+  if (on && camOf(c).z < PIN_ZOOM) {
+    // The car or the person, whichever is near this map: a car left in another town is no place to start.
+    const at = [ctx.car(), here()].find((p) => p && offRoute(c, p) < FAR_METRES);
+    if (at) centerOn(c, toWorld([at.lon, at.lat]));
+  }
   c.pin = on;
   setPan(c, on);
   const el = part(c, "pin");
@@ -221,12 +228,13 @@ function act(c, el) {
   else if (what === "layer") pickLayer(c, el);
   else if (what === "pin") setPin(c, true);
   else if (what === "pin-off") setPin(c, false);
+  else if (what === "pin-here" && c.cam.z < PIN_ZOOM) { look(c, { ...c.cam, z: 16 }); ctx.say("Closer now. Put the spot under the cross, then pin it."); }
   else if (what === "pin-here") {
     const [lon, lat] = fromWorld([c.cam.x, c.cam.y]);
     if (ctx.pinCar({ lat, lon })) setPin(c, false, "Car pin saved on this phone.");
   } else if (what === "pin-undo") { ctx.undoCar(); setPin(c, false); }
   if (["pin", "pin-off", "pin-here", "pin-undo", "again", "hide"].includes(what)) {
-    c.el.querySelector(what === "pin" ? "[data-map='pin-here']" : what === "pin-here" ? "[data-map='pin-undo']" : what === "again" || what === "hide" ? "[data-map='me']" : "[data-map='pin']")?.focus({ preventScroll: true });
+    c.el.querySelector(what === "pin" ? "[data-map='pin-here']" : what === "pin-here" ? `[data-map='pin-${c.pin ? "here" : "undo"}']` : what === "again" || what === "hide" ? "[data-map='me']" : "[data-map='pin']")?.focus({ preventScroll: true });
   }
 }
 
@@ -336,6 +344,8 @@ function moved() {
 }
 
 export function refresh() { charts.forEach(draw); }
+// The car was just saved where the person stands: the car's own map goes there.
+export function frameCar() { for (const c of charts) if (!c.feature) { delete ctx.cams()[c.key]; c.cam = home(c); draw(c); } }
 
 // Puts a map in every host in `root`. Hosts already filled are left as they are.
 export function mount(root, given) {

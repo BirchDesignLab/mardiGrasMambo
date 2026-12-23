@@ -44,11 +44,12 @@ let readyKey = null; // the screen the strip's detail state belongs to
 // The status line floats above the tab bar, so it is seen wherever the page is scrolled. It clears
 // itself after a while; a newer message restarts the wait.
 let sayTimer = 0;
-const say = (text) => {
+const say = (text, ms = 8000) => {
   statusEl.textContent = text;
   clearTimeout(sayTimer);
-  if (text) sayTimer = setTimeout(() => { statusEl.textContent = ""; }, 8000);
+  if (text) sayTimer = setTimeout(() => { statusEl.textContent = ""; }, ms);
 };
+const SLOW = "Getting the parades. The signal is slow.";
 let readyViews = null; // the ready check's words (flag "offline-ui"), loaded only with its flag on
 let report = null; // the visitor report form (flag "reports"), loaded only with its flag on
 
@@ -91,13 +92,10 @@ async function load() {
 async function loadRegionForVisit(id, savedData) {
   if (!regionById(state.regions, id)) throw new Error("Unknown region");
   const dir = `data/r/${id}/`;
-  const [data, routes] = await Promise.all([savedData ?? getJson(dir + "events.json"), getJson(dir + "routes.json").then(decodeRoutes)]);
-  // Drive times are optional: without the file the drive line is left out.
-  const drive = await fetch(dir + "drive-times.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  // Drawn closures are optional too: without the file the closures stay in words.
-  const closures = await fetch(dir + "closures.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  // The source watcher's notes: without the file, no note shows.
-  const watch = await fetch(dir + "watch.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  // The last three are optional: without them there is no drive line, closures stay in words, no watcher's note
+  // shows. All five are asked for at once, so a slow signal is waited on once.
+  const optional = (name) => getJson(dir + name).catch(() => null);
+  const [data, routes, drive, closures, watch] = await Promise.all([savedData ?? getJson(dir + "events.json"), getJson(dir + "routes.json").then(decodeRoutes), ...["drive-times.json", "closures.json", "watch.json"].map(optional)]);
   return { region: id, data, routes, drive, closures, watch: Array.isArray(watch) ? watch : [] };
 }
 
@@ -460,6 +458,8 @@ async function render() {
   const wanted = choice?.id ?? null;
   if (wanted && wanted !== state.region) {
     const asked = location.hash;
+    // A tap that needs the network says it was heard.
+    const slow = setTimeout(() => say(SLOW, 60000), 700);
     try {
       const region = await loadRegionForVisit(wanted, wanted === paradeRegion ? resolved.savedData : null);
       if (turn !== renderCount || location.hash !== asked) return;
@@ -467,6 +467,9 @@ async function render() {
     } catch {
       if (turn === renderCount && location.hash === asked) showRegionFailure();
       return;
+    } finally {
+      clearTimeout(slow);
+      if (turn === renderCount && statusEl.textContent === SLOW) say("");
     }
   }
   leaveScreen(route);
@@ -770,7 +773,14 @@ function parkHere() {
   askOnce().then((here) => {
     save(LOC_OK_KEY, true);
     parked.problem = null;
-    if (pinCar(here)) say("Spot saved.");
+    if (pinCar(here)) {
+      chart.frameCar();
+      say("");
+      // The page's own words say it was saved and when: they are read out and brought into view, with nothing over the map.
+      const told = app.querySelector('[data-car="head"] p');
+      told?.setAttribute("tabindex", "-1");
+      told?.focus();
+    }
     locate();
   }, (problem) => { say(""); parked.problem = problem; drawParked(); });
 }
@@ -1026,6 +1036,8 @@ document.addEventListener("click", (e) => {
   }
   if (el && el.dataset.action === "dismiss-hint") { el.closest(".notice")?.remove(); return; }
   if (el && el.dataset.action === "reload") { reloadWhenReady(); return; }
+  // Asked again in place: with no signal a reload could lose the page itself.
+  if (el && el.dataset.action === "retry") { el.disabled = true; (started ? render : start)(); return; }
   if (el && el.dataset.action === "dismiss-invite") { dismissInvite(); return; }
   if (el && el.dataset.action === "install-app") { installApp(); return; }
   if (el && el.dataset.action === "toggle-ready") {
@@ -1125,8 +1137,9 @@ document.addEventListener("visibilitychange", () => { if (state.config) { if (do
 
 document.addEventListener("visibilitychange", armStatus);
 
-// A reminder kept with the car: the level, the row, the color of the door.
-document.addEventListener("change", (e) => {
+// A reminder kept with the car: the level, the row, the color of the door. Kept as it is typed, so a phone
+// that locks before the box is left has it.
+document.addEventListener("input", (e) => {
   if (!e.target.matches?.("[data-parked-note]")) return;
   const spot = readSaved(PARKED_KEY);
   if (spot) save(PARKED_KEY, { ...spot, note: e.target.value.trim().slice(0, 80) || undefined });
@@ -1155,7 +1168,8 @@ darkQuery?.addEventListener?.("change", () => {
 
 // One message whether the data could not be fetched or the first screen could not be drawn:
 // either way there is no list to show.
-load().then(() => {
+let started = false;
+const start = () => load().then(() => {
   // The report form follows the first screen, never holds it up.
   if (state.on("reports")) import("./report.mjs").then((m) => {
     report = m;
@@ -1170,9 +1184,9 @@ load().then(() => {
   // A feature this phone turned on for itself is saved for no signal; a whole copy costs only a check.
   savePacks(featurePacks({ packs: state.build.packs, flags: state.flags }), { explicit: false });
   showPreviewNote(); showInstallHint(); refreshClock();
+  started = true;
   return render();
 }).catch(() => {
-  const p = document.createElement("p");
-  p.textContent = "Could not load the parade list. Check your connection and reload.";
-  app.replaceChildren(p);
+  app.innerHTML = '<p>Could not load the parade list. Check your connection.</p><div class="actions"><button type="button" class="primary" data-action="retry">Try again</button></div>';
 });
+start();

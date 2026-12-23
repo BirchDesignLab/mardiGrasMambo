@@ -121,6 +121,7 @@ Run by the workflows; [docs/deploy.md](../docs/deploy.md) explains the pipeline 
 | `deploy/migrations-check.mjs` | Applies every migration on a local database, over tables made by hand and on an empty one. Needs no account. |
 | `deploy/rehearse.mjs` | The rehearsal: migrations, rollback, a preview alias with its headers and a restore, on scratch names, cleaned up after. `--cleanup-only` deletes the scratch names. |
 | `ops/watch-live.mjs` | The scheduled checks: `uptime` (the page, `/build.json` and `/health` answer) and `drift` (live runs the head of `main`). |
+| `ops/weak-signal.mjs` | A first visit on a slow, lossy network, measured against a build folder: when the list shows, when the page is saved for no signal, and what it cost. |
 | `ops/keep-issue.mjs` | Keeps one open issue per label: open or refresh it, comment on it, or close it. |
 
 ## One-off scripts

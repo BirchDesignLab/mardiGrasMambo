@@ -79,6 +79,21 @@ test("esc escapes the five characters", () => {
   assert.equal(esc(`<a href="x">&'`), "&lt;a href=&quot;x&quot;&gt;&amp;&#39;");
 });
 
+test("a collapsed filter keeps search feedback and recovery outside the disclosure", () => {
+  const html = list({ region: { id: "r", name: "Coast", state: "MS" } });
+  const filter = html.match(/<details class="filter-box">[\s\S]*?<\/details>/)[0];
+  assert.match(filter, /data-find/);
+  assert.doesNotMatch(filter, /class="matching"|clear-name/);
+  assert.match(html, /class="matching" role="status"><\/p><button data-action="clear-name" hidden/);
+});
+
+test("ticket actions name the parade and retain the route year", () => {
+  const h = list({ routes: { g1: { properties: { year: 2026 } } } });
+  assert.match(h, /aria-label="2026 route for Bad &lt;i&gt;&quot;name&quot;&lt;\/i&gt;">2026 route<\/a>/);
+  assert.match(h, /aria-label="Parking for P b">Parking<\/a>/);
+  assert.match(list({ routes: {} }), /aria-label="Schedule only for P c"/);
+});
+
 test("listView: filter form, rows, statuses", () => {
   const h = list();
   assert.match(h, /<select name="city">\s*<option value="">All cities<\/option>/);
@@ -330,7 +345,9 @@ test("listView: the link-reached line sits under the band", () => {
 });
 
 test("regionFailedView: a place this phone has not saved, with no signal", () => {
-  assert.equal(regionFailedView(), "<p>This place is not saved on this phone. Get a signal and try again.</p>");
+  const html = regionFailedView();
+  assert.match(html, /This place is not saved on this phone\. Check your connection\./);
+  assert.match(html, /<button [^>]*data-action="retry">Try again<\/button>/);
 });
 
 test("paradeView: an expected row's note is not shown beside the same meaning; last season's sources are named so", () => {

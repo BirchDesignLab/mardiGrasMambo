@@ -13,7 +13,8 @@ function narrow() {
   day.hidden=!date.value;
   day.href="#/day/"+date.value;
   area.classList.toggle("one-day",!!date.value);
-  const q=area.querySelector("[data-find]").value.trim().toLowerCase();
+  const name=area.querySelector("[data-find]").value;
+  const q=name.trim().toLowerCase();
   let count=0;
   for(const group of area.querySelectorAll(".day-group")) {
     let any=false;
@@ -25,8 +26,11 @@ function narrow() {
   }
   const total=area.querySelector("[data-count]");
   total.textContent=count+" "+(total.dataset.count || "parade")+(count===1?"":"s");
-  area.querySelector(".matching").textContent=count||!q?"":"No matches. Try a shorter name.";
-  history.replaceState({...history.state,guideDate:date.value,guideName:area.querySelector("[data-find]").value},"");
+  area.querySelector(".matching").textContent=!q?"":count?count+" found":date.value?"No matches on this date. Try All dates.":"No matches. Try a shorter name.";
+  const clear=area.querySelector("[data-action=clear-name]");
+  clear.hidden=!q;
+  clear.textContent="Clear search for “"+name.trim()+"”";
+  history.replaceState({...history.state,guideDate:date.value,guideName:name},"");
 }
 
 function dateStep(by){
@@ -136,6 +140,11 @@ export function mount(context) {
 export function click(el) {
   const a=el?.dataset.action;
   if(a==="prev-date"||a==="next-date") dateStep(a==="next-date"?1:-1);
+  else if(a==="clear-name") {
+    ctx.app.querySelector("[data-find]").value="";
+    narrow();
+    ctx.app.querySelector(".filter-box summary").focus();
+  }
   else if(a==="guide") toggle(el);
   else if(a==="guide-close") close();
   else if(a==="text-size" && sizes.includes(Number(el.dataset.size))) {

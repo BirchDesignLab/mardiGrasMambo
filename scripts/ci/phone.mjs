@@ -246,6 +246,9 @@ try {
     await tab.waitFor(`document.querySelector('[data-action="park-here"]')`, 8000);
     await tap(tab, `[data-action="park-here"]`, true);
     const savedSpot = await tab.waitFor(`document.querySelector('[data-car="head"] p')?.textContent.startsWith('Spot saved') && document.querySelector('[data-action="park-clear"]')`, 8000);
+    // The map goes to the car just saved, so "Pin at the cross" cannot start from miles away.
+    const framed = await tab.waitFor(`(() => { const v = document.querySelector('.chart-view')?.getBoundingClientRect(), c = document.querySelector('.c-car')?.getBoundingClientRect(); return v && c && Math.hypot(c.x + c.width / 2 - v.x - v.width / 2, c.y + c.height / 2 - v.y - v.height / 2) < 40; })()`, 4000);
+    if (!framed) problems.push("the map did not go to the car that was just saved");
     await tab.send("Emulation.setGeolocationOverride", { ...car, latitude: car.latitude - 0.005 });
     const back = await tab.waitFor(`(() => { const t = document.querySelector('.parked-far')?.textContent ?? ''; return /north/.test(t) && /mile|feet/.test(t) && t; })()`, 8000);
     await save(tab, "tools-parked");
