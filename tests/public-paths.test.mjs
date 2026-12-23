@@ -8,7 +8,7 @@ import { measureBuild } from "../scripts/ci/budget-lib.mjs";
 import { model, series } from "./fixtures/build.mjs";
 
 test("public pages, previews, feeds and discovery files stay separate from app files", () => {
-  for (const path of ["p/x/index.html", "og/p/x.png", "feed/v1/regions.json", "sitemap.xml", "robots.txt", "_redirects", "coast/index.html", "one/index.html"]) {
+  for (const path of ["p/x/index.html", "og/p/x.png", "feed/v1/regions.json", "sitemap.xml", "robots.txt", "404.html", "_redirects", "coast/index.html", "one/index.html"]) {
     assert.equal(isPublicOnly(path), true, path);
   }
   for (const path of ["index.html", "app.mjs", "lib/views.mjs", "data/r/ms-coast/events.json", "map/layers-light.json", "map/index.html", "admin/index.html", "data/index.html", "build.json"]) {

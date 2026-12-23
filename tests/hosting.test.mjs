@@ -93,7 +93,7 @@ test("wrangler.jsonc for the page: assets, the public address, no account", () =
   const json = JSON.parse(text.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"));
   assert.equal(json.name, "mardi-gras-mambo");
   assert.equal(json.assets.directory, "./dist");
-  assert.equal(json.assets.not_found_handling, "none");
+  assert.equal(json.assets.not_found_handling, "404-page");
   assert.deepEqual(json.routes, [{ pattern: new URL(JSON.parse(read("data/edition.json")).origin).host, custom_domain: true }]);
   assert.doesNotMatch(text, /account_id|"id"\s*:/);
 });

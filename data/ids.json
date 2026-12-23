@@ -1598,6 +1598,11 @@
     },
     {
       "kind": "publisher",
+      "id": "fairhope-mardi-gras-guide",
+      "appeared": "2026-12-23"
+    },
+    {
+      "kind": "publisher",
       "id": "festivals-in-america",
       "appeared": "2026-12-16"
     },
@@ -2180,6 +2185,11 @@
       "kind": "publisher",
       "id": "royal-krewe-royalty",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "senior-bowl",
+      "appeared": "2026-12-23"
     },
     {
       "kind": "publisher",
@@ -4128,6 +4138,11 @@
     },
     {
       "kind": "series",
+      "id": "senior-bowl-player-parade",
+      "appeared": "2026-12-23"
+    },
+    {
+      "kind": "series",
       "id": "shadow-barons",
       "appeared": "2026-12-10"
     },
@@ -4490,6 +4505,11 @@
       "kind": "source",
       "id": "explore-houma-2027",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
+      "id": "fairhope-mardi-gras-guide-2027",
+      "appeared": "2026-12-23"
     },
     {
       "kind": "source",
@@ -5510,6 +5530,11 @@
       "kind": "source",
       "id": "second-liners-site",
       "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "senior-bowl-2027",
+      "appeared": "2026-12-23"
     },
     {
       "kind": "source",

@@ -10109,7 +10109,10 @@
               "date": "2027-01-30",
               "time": "18:30"
             }
-          ]
+          ],
+          "route": {
+            "group": null
+          }
         }
       }
     },
@@ -10142,7 +10145,10 @@
               "date": "2027-02-05",
               "time": "18:45"
             }
-          ]
+          ],
+          "route": {
+            "group": null
+          }
         }
       }
     },
@@ -10208,7 +10214,10 @@
               "date": "2027-02-08",
               "time": "18:45"
             }
-          ]
+          ],
+          "route": {
+            "group": null
+          }
         }
       }
     },
@@ -10704,6 +10713,31 @@
             {
               "date": "2027-02-07",
               "time": "15:00"
+            }
+          ]
+        }
+      }
+    },
+    "senior-bowl-player-parade": {
+      "id": "senior-bowl-player-parade",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:00"
             }
           ]
         }

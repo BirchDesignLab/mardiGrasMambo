@@ -97,7 +97,7 @@ test("each view renders its feature slot", () => {
 
 // Main's pack assignments grouped by path so new events and regions need no fixture edits.
 test("every flags-off path keeps its original pack", () => {
-  const uncached = ["build.json", "sw.js", "data/index.json", "_headers", "_redirects", "sitemap.xml", "robots.txt"];
+  const uncached = ["build.json", "sw.js", "data/index.json", "_headers", "_redirects", "sitemap.xml", "404.html", "robots.txt"];
   const off = resolveFlags(names, "none");
   const featureOf = new Map(Object.entries(FEATURE_PACKS).flatMap(([flag, paths]) => paths.map((p) => [p, flag])));
   for (const path of build("none").keys()) {

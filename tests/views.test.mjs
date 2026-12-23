@@ -188,6 +188,18 @@ test("paradeView: confirmed row", () => {
   assert.match(starred, /data-action="share-spot"/);
 });
 
+test("share my spot explains link access even when the ticket has no map", () => {
+  const row = byId("a");
+  for (const event of [false, true]) {
+    for (const line of [null, feature]) {
+      const ticket = { ...row, event };
+      const h = paradeView({ row: ticket, routeInfo: routeInfo(ticket, line, 2027, { hasMap: !!line }), mapLegend: !!line, config, spot: null });
+      assert.match(h, /Share my spot<small>Anyone with the link can see this spot\.<\/small>/);
+      assert.doesNotMatch(h, /at your point on the route/);
+    }
+  }
+});
+
 test("paradeView: escaping of names and source names", () => {
   const row = byId("a");
   const h = paradeView({ row, routeInfo: routeInfo(row, null, 2027), config, spot: null });
