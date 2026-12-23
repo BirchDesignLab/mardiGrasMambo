@@ -347,7 +347,8 @@ html:has(#guide:not([hidden])),html:has(dialog[open]) { overflow: hidden; }
 #app > * { padding-bottom: 32px; }
 .noscript { padding: 16px; }
 @media (scripting:none) { #boot { display: none; } }
-body:has(#boot) :is(.site-header,.tabs) { display: none; }
+body:has(#boot:not([hidden])) :is(.site-header,.tabs) { display: none; }
+#app > #boot { padding-bottom: 4px; }
 #app #boot button { margin-top: 16px; width: 100%; background: var(--gold); color: var(--night); }
 #app [data-action=clear-name] { display: flex; margin: 0 auto 12px; }
 

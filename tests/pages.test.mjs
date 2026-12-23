@@ -222,6 +222,13 @@ test("the shell is the root page's: the import map and its one CSP hash are unch
   for (const path of ["p/conf/index.html", "p/ret/index.html", "mississippi/coast/index.html"]) assert.equal(strip(files.get(path)), strip(root), path);
 });
 
+test("every pre-drawn page has an empty place to say the app did not load, and it is hidden until then", () => {
+  const { files } = build();
+  for (const path of ["p/conf/index.html", "mississippi/coast/index.html", "mississippi/index.html"]) {
+    assert.match(main(files.get(path)), /^\n<div id="boot" hidden><p role="status"><\/p><\/div>\n</, path);
+  }
+});
+
 test("the root page head holds the canonical address and the site's picture", () => {
   const root = build().files.get("index.html");
   assert.match(root, /<link rel="canonical" href="https:\/\/example\.test\/">/);

@@ -10,7 +10,7 @@ import { dayView, paradeView, guideView, signFace, meetView, streetView, routeVi
 test("a stalled or missing guide offers a retry even when storage is unavailable", () => {
   const script = readFileSync(new URL("../site/theme.js", import.meta.url), "utf8");
   let delay, failure, retries = 0;
-  const line = { lastChild: {} };
+  const line = { parentNode: {}, lastChild: {} };
   runInNewContext(script, {
     document: { querySelector: s => s === "#boot p" ? line : null },
     setTimeout(fn) { delay = fn; },
@@ -28,6 +28,66 @@ test("a stalled or missing guide offers a retry even when storage is unavailable
   assert.match(line.innerHTML, /Could not load.*Try again/);
   line.lastChild.onclick();
   assert.equal(retries, 2);
+});
+
+test("a pre-rendered ticket keeps working links and brings unavailable actions back to retry", () => {
+  const script = readFileSync(new URL("../site/theme.js", import.meta.url), "utf8");
+  const preview = {};
+  const parentNode = { hidden: true, nextElementSibling: preview };
+  const calls = [];
+  const line = {
+    parentNode,
+    lastChild: { focus() { calls.push("focus"); } },
+    scrollIntoView({ block }) { calls.push(block); },
+  };
+  let failure;
+  runInNewContext(script, {
+    document: { querySelector: () => line },
+    setTimeout() {}, clearTimeout() {},
+    addEventListener(type, fn) { if (type === "error") failure = fn; },
+  });
+  assert.equal(parentNode.hidden, true);
+  failure({ target: { type: "module" } });
+  assert.equal(parentNode.hidden, false);
+  const tap = match => preview.onclick({
+    target: { closest: selector => selector === 'button,a[href^="#/"]' && match },
+    preventDefault() { calls.push("prevent"); },
+  });
+  tap(false);
+  assert.deepEqual(calls, []);
+  tap(true);
+  assert.deepEqual(calls, ["prevent", "focus", "center"]);
+});
+
+test("a failed retry keeps the pre-rendered guide until the app answers", async () => {
+  const script = readFileSync(new URL("../site/theme.js", import.meta.url), "utf8");
+  const line = { parentNode: { nextElementSibling: {} }, firstChild: {}, lastChild: { isConnected: true } };
+  let delay, finish, retries = 0, requests = 0;
+  runInNewContext(script, {
+    document: { querySelector: () => line },
+    setTimeout(fn) { delay = fn; },
+    clearTimeout() {}, addEventListener() {}, AbortSignal,
+    fetch(url, { method }) {
+      requests++;
+      assert.equal(url, "app.mjs");
+      assert.equal(method, "HEAD");
+      return new Promise(resolve => { finish = resolve; });
+    },
+    location: { reload() { retries++; } },
+  });
+  delay();
+  const click = line.lastChild.onclick;
+  const waiting = click();
+  await click();
+  assert.equal(requests, 1);
+  finish({ ok: false });
+  await waiting;
+  assert.match(line.firstChild.data, /Try again/);
+  assert.equal(retries, 0);
+  const again = click();
+  finish({ ok: true });
+  await again;
+  assert.equal(retries, 1);
 });
 
 const corner = {
