@@ -175,7 +175,7 @@ Want to fix it yourself? [CONTRIBUTING.md](CONTRIBUTING.md) walks through changi
 
 ## Where it stands
 
-Live since Thu, Dec 10, 2026, ahead of the first parade of the 2027 season (expected Sat, Jan 2, 2027). How many dates are Confirmed changes every week: see About on the page, or run `npm run season`.
+Live since Thu, Dec 10, 2026, ahead of the first parades of the 2027 season (Wed, Jan 6, 2027). How many dates are Confirmed changes every week: see About on the page, or run `npm run season`.
 
 - **Places.** Regions grouped by state on the first screen, each with its own address (`/mississippi/coast/`) and each state with a page of its own (`/louisiana/`). Louisiana: the New Orleans area, the Bayou and River Parishes, Baton Rouge and the Florida Parishes, Acadiana, Southwest Louisiana, and North and Central Louisiana. Mississippi: the Gulf Coast, the Pine Belt and Meridian, and North Mississippi. Alabama: Mobile and Baldwin County, North Alabama, Central Alabama and the Wiregrass. Each region downloads only when it is picked.
 - **Dates.** Rechecked as each season's pages go up. Many stay Expected until the organizer or city publishes. New Orleans dates are as reported by the tourism lists until the City Council's motion in January.

@@ -33,7 +33,7 @@
               "time": "14:00",
               "evidence": "confirmed",
               "sources": ["mutts-2027", "vbr-mardi-gras-2027", "downtown-br-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -71,7 +71,7 @@
               "time": "19:00",
               "evidence": "confirmed",
               "sources": ["vbr-mardi-gras-2027", "downtown-br-2027", "artemis-2027"],
-              "checked": "2026-12-18",
+              "checked": "2026-12-22",
               "note": "The two sources give different start times, 7:00 pm and 7:30 pm."
             }
           ]
@@ -110,7 +110,7 @@
               "time": "18:30",
               "evidence": "confirmed",
               "sources": ["orion-2027", "vbr-mardi-gras-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -151,7 +151,7 @@
                 "vbr-mardi-gras-2027",
                 "visit-baton-rouge-krewe-of-oshun-parade-and-fe-2027"
               ],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -189,7 +189,7 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["downtown-br-2027", "vbr-mardi-gras-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -227,7 +227,7 @@
               "time": "14:00",
               "evidence": "confirmed",
               "sources": ["vbr-mardi-gras-2027", "mid-city-gras-site-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -265,7 +265,7 @@
               "time": null,
               "evidence": "confirmed",
               "sources": ["southdowns-2027", "southdowns-events-2027", "vbr-mardi-gras-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -303,7 +303,7 @@
               "time": "12:00",
               "evidence": "confirmed",
               "sources": ["spanish-town-2027", "vbr-mardi-gras-2027", "downtown-br-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -379,7 +379,7 @@
               "time": "19:00",
               "evidence": "confirmed",
               "sources": ["comogo-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -417,7 +417,7 @@
               "time": "18:30",
               "evidence": "confirmed",
               "sources": ["vbr-mardi-gras-2027", "shenandoah-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -556,7 +556,7 @@
                 "louisiana-record-mambo-2027",
                 "ascension-parish-tourism-krewe-of-ascension-mambo-mar-2027"
               ],
-              "checked": "2026-12-18",
+              "checked": "2026-12-22",
               "note": "The Gonzales council meeting record gives the permit request as 2 pm to 6 pm; the applicants asked there to start at 3 pm. No start time is written. The Gonzales council record (as summarized by The Louisiana Record) approves the parade for 3 pm to 5 pm; organizers asked for a 3 pm start so the city has cleanup time. No tourism page listing a 2027 time could be found, so this time rests on that one news summary. Ascension Parish tourism also lists it at 3 pm."
             }
           ]
@@ -606,7 +606,7 @@
               "time": null,
               "evidence": "confirmed",
               "sources": ["denham-springs-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -770,7 +770,7 @@
               "time": "18:00",
               "evidence": "confirmed",
               "sources": ["chemin-neuf-2027"],
-              "checked": "2026-12-18",
+              "checked": "2026-12-22",
               "slotException": "The krewe's own page gives Fri Feb 5, 2027, two weeks after its usual slot."
             }
           ]
@@ -973,7 +973,7 @@
               "time": "14:00",
               "evidence": "confirmed",
               "sources": ["krewe-of-dville-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }

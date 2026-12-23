@@ -16,6 +16,15 @@ test("legSpans and spanText: miles from the start", () => {
   assert.equal(spanText({ from: 0.6, to: 1.2 }), "0.6 to 1.2 miles from the start");
 });
 
+test("spanText: a leg too short for tenths never reads as a span of nothing", () => {
+  assert.equal(spanText({ from: 0.57, to: 0.64 }), "about 0.6 miles from the start");
+  assert.equal(spanText({ from: 0, to: 0.03 }), "the first 150 feet");
+  assert.equal(spanText({ from: 0, to: 0.001 }), "the first 50 feet");
+  assert.equal(spanText({ from: 0.02, to: 0.04 }), "close to the start");
+  assert.equal(spanText({ from: 0.03, to: 0.24 }), "to about 0.2 miles from the start");
+  assert.equal(spanText({ from: 0.3, to: 0.3 }), "", "a leg with no measured length");
+});
+
 test("alongRoute: distance along, distance off, and the leg", () => {
   const mid = alongRoute(coords, legs, { lon: -88.89, lat: 30.4 + 30 * M });
   assert.ok(Math.abs(mid.miles - 0.6) < 0.02, `miles ${mid.miles}`);

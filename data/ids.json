@@ -1563,6 +1563,11 @@
     },
     {
       "kind": "publisher",
+      "id": "country-roads",
+      "appeared": "2026-12-22"
+    },
+    {
+      "kind": "publisher",
       "id": "cullman-chamber",
       "appeared": "2026-12-17"
     },
@@ -1575,6 +1580,11 @@
       "kind": "publisher",
       "id": "downtown-baton-rouge",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "driftwood-park",
+      "appeared": "2026-12-22"
     },
     {
       "kind": "publisher",
@@ -1595,6 +1605,11 @@
       "kind": "publisher",
       "id": "foley-news",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "fools-of-misrule",
+      "appeared": "2026-12-22"
     },
     {
       "kind": "publisher",
@@ -2063,6 +2078,11 @@
     },
     {
       "kind": "publisher",
+      "id": "moss-point-main-street",
+      "appeared": "2026-12-22"
+    },
+    {
+      "kind": "publisher",
       "id": "mystic-krewe-of-femme-fatale",
       "appeared": "2026-12-19"
     },
@@ -2290,6 +2310,11 @@
       "kind": "publisher",
       "id": "wafb",
       "appeared": "2026-12-10"
+    },
+    {
+      "kind": "publisher",
+      "id": "wala",
+      "appeared": "2026-12-22"
     },
     {
       "kind": "publisher",
@@ -2720,6 +2745,11 @@
       "kind": "series",
       "id": "knights-of-chaos",
       "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "knights-of-cote-dazur",
+      "appeared": "2026-12-22"
     },
     {
       "kind": "series",
@@ -3423,6 +3453,11 @@
     },
     {
       "kind": "series",
+      "id": "krewe-of-serendipity",
+      "appeared": "2026-12-22"
+    },
+    {
+      "kind": "series",
       "id": "krewe-of-shaka",
       "appeared": "2026-12-14"
     },
@@ -3635,6 +3670,11 @@
       "kind": "series",
       "id": "legion-of-mars",
       "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "les-belles-des-camelias",
+      "appeared": "2026-12-22"
     },
     {
       "kind": "series",
@@ -3898,6 +3938,11 @@
     },
     {
       "kind": "series",
+      "id": "orange-grove-mardi-gras",
+      "appeared": "2026-12-22"
+    },
+    {
+      "kind": "series",
       "id": "order-of-angels",
       "appeared": "2026-12-09"
     },
@@ -3945,6 +3990,11 @@
       "kind": "series",
       "id": "order-of-many-faces",
       "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-misfits",
+      "appeared": "2026-12-22"
     },
     {
       "kind": "series",
@@ -4045,6 +4095,11 @@
       "kind": "series",
       "id": "royal-krewe-of-royalty",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "series",
+      "id": "salty-paws-pet-parade",
+      "appeared": "2026-12-22"
     },
     {
       "kind": "series",
@@ -4418,6 +4473,11 @@
     },
     {
       "kind": "source",
+      "id": "driftwood-park-2027",
+      "appeared": "2026-12-22"
+    },
+    {
+      "kind": "source",
       "id": "du-vieux-2027",
       "appeared": "2026-12-16"
     },
@@ -4435,6 +4495,21 @@
       "kind": "source",
       "id": "foley-mardi-gras-route-2020",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "fools-of-misrule-2027",
+      "appeared": "2026-12-22"
+    },
+    {
+      "kind": "source",
+      "id": "fox10-2027",
+      "appeared": "2026-12-22"
+    },
+    {
+      "kind": "source",
+      "id": "fox10-serendipity-2027",
+      "appeared": "2026-12-22"
     },
     {
       "kind": "source",
@@ -4485,6 +4560,11 @@
       "kind": "source",
       "id": "gretna-mardi-gras-2026",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "source",
+      "id": "gretna-tourism-2027",
+      "appeared": "2026-12-22"
     },
     {
       "kind": "source",
@@ -4978,6 +5058,11 @@
     },
     {
       "kind": "source",
+      "id": "mande-kings-day-2027",
+      "appeared": "2026-12-22"
+    },
+    {
+      "kind": "source",
       "id": "mande-kings-day-route-2023",
       "appeared": "2026-12-16"
     },
@@ -5215,6 +5300,11 @@
       "kind": "source",
       "id": "mosaique-2027",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "moss-point-main-street-2027",
+      "appeared": "2026-12-22"
     },
     {
       "kind": "source",
@@ -5668,8 +5758,23 @@
     },
     {
       "kind": "source",
+      "id": "wlox-2027",
+      "appeared": "2026-12-22"
+    },
+    {
+      "kind": "source",
+      "id": "wlox-biloxi-childrens-2027",
+      "appeared": "2026-12-22"
+    },
+    {
+      "kind": "source",
       "id": "wlox-kids-2022",
       "appeared": "2026-11-24"
+    },
+    {
+      "kind": "source",
+      "id": "wlox-orange-grove-2027",
+      "appeared": "2026-12-22"
     },
     {
       "kind": "source",

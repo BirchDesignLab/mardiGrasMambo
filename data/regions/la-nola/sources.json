@@ -492,6 +492,30 @@
       "kind": "organiser",
       "url": "https://www.kreweoforpheus.com/parade",
       "publisher": "krewe-of-orpheus"
+    },
+    "driftwood-park-2027": {
+      "name": "Driftwood Park, community events",
+      "kind": "organiser",
+      "publisher": "driftwood-park",
+      "url": "https://www.driftwoodpark.org/"
+    },
+    "fools-of-misrule-2027": {
+      "name": "St. John Fools of Misrule, calendar",
+      "kind": "organiser",
+      "publisher": "fools-of-misrule",
+      "url": "https://www.foolsofmisrule.org/"
+    },
+    "gretna-tourism-2027": {
+      "name": "City of Gretna, events",
+      "kind": "city",
+      "publisher": "city-of-gretna",
+      "url": "https://www.gretnala.com/departments/tourism/"
+    },
+    "mande-kings-day-2027": {
+      "name": "Country Roads, Mande Kings Day Parade",
+      "kind": "news",
+      "publisher": "country-roads",
+      "url": "https://countryroadsmagazine.com/events/mande-kings-day-parade_3/"
     }
   }
 }

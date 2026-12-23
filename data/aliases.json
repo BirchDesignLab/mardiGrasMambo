@@ -1,12 +1,13 @@
 {
   "version": 1,
   "aliases": {
-    "moss-point-kings": ["The Kings Parade"],
+    "moss-point-kings": ["The Kings Parade", "The King's Parade", "Mardi Gras in the River City"],
     "os-elks": ["OS Elks"],
     "pine-island": ["MKOPI"],
     "barkloxi": ["Krewe of Barkloxi PAWrade"],
     "krewe-of-elks-orleans": ["Elks", "Krewe of Elks-Orleans"],
     "king-felix-iii-and-floral": ["King Felix & Floral"],
+    "loyal-order-of-the-firetruck": ["Loyal Order of the Fire Truck"],
     "joe-cain-marchers": ["Joe Cain Procession"],
     "krewe-of-bogue-fayala": ["Krewe of Bogue Fayala"]
   }

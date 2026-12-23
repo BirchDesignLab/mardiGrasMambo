@@ -7,7 +7,7 @@
       "kind": "parade",
       "shape": "route",
       "calendar": "carnival",
-      "name": "The King's Parade",
+      "name": "Mardi Gras in the River City parade",
       "region": "ms-coast",
       "place": "Moss Point",
       "counties": ["Jackson"],
@@ -36,6 +36,19 @@
               "evidence": "reported",
               "sources": ["wlox-2026", "wxxv-2026", "cm-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["moss-point-main-street-2027", "wlox-2027"],
+              "checked": "2026-12-22",
+              "note": "Lineup at 10 am at the high school stadium. The 2027 route is not approved yet.",
+              "slotException": "The organizer's page gives January 30 for 2027, not the first Saturday of January."
             }
           ]
         }
@@ -83,10 +96,11 @@
           "runs": [
             {
               "date": "2027-01-09",
-              "time": null,
+              "time": "18:00",
               "evidence": "reported",
-              "sources": ["cmt-2027-season"],
-              "checked": "2026-12-18"
+              "sources": ["cmt-2027-season", "wlox-2027"],
+              "checked": "2026-12-22",
+              "note": "Lineup at 4 pm."
             }
           ]
         }
@@ -134,8 +148,8 @@
               "date": "2027-01-23",
               "time": null,
               "evidence": "reported",
-              "sources": ["cmt-2027-season"],
-              "checked": "2026-12-18"
+              "sources": ["cmt-2027-season", "wlox-2027"],
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -184,8 +198,8 @@
               "date": "2027-01-23",
               "time": null,
               "evidence": "reported",
-              "sources": ["cmt-2027-season"],
-              "checked": "2026-12-18"
+              "sources": ["cmt-2027-season", "wlox-2027"],
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -235,7 +249,7 @@
               "time": "14:00",
               "evidence": "confirmed",
               "sources": ["shoebeboozie", "cm-shoe-2027"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -353,6 +367,19 @@
               "checked": "2026-11-23"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["wlox-2027", "wlox-biloxi-childrens-2027"],
+              "checked": "2026-12-22",
+              "note": "Sign-in from 9 am on Howard Avenue under the I-110 overpass.",
+              "slotException": "Two WLOX reports give January 23 for 2027, a week before its usual Saturday."
+            }
+          ]
         }
       }
     },
@@ -396,11 +423,11 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null,
+              "time": "18:00",
               "evidence": "confirmed",
-              "sources": ["calb-parade"],
-              "checked": "2026-12-18",
-              "note": "The organizer's page is headed 2027 and gives this date, though one line still calls it the 2026 parade. No time is given."
+              "sources": ["calb-parade", "wlox-2027"],
+              "checked": "2026-12-22",
+              "note": "The date is on the organizer's page. The time is from WLOX's list."
             }
           ]
         }
@@ -441,6 +468,17 @@
               "checked": "2026-12-09"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "10:30",
+              "evidence": "reported",
+              "sources": ["wlox-2027"],
+              "checked": "2026-12-22"
+            }
+          ]
         }
       }
     },
@@ -479,6 +517,17 @@
               "checked": "2026-12-09"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "19:00",
+              "evidence": "reported",
+              "sources": ["wlox-2027"],
+              "checked": "2026-12-22"
+            }
+          ]
         }
       }
     },
@@ -515,6 +564,17 @@
               "evidence": "reported",
               "sources": ["wlox-2026", "wxxv-2026", "cm-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "13:30",
+              "evidence": "reported",
+              "sources": ["wlox-2027"],
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -563,7 +623,7 @@
               "time": null,
               "evidence": "confirmed",
               "sources": ["nereids-site"],
-              "checked": "2026-12-18"
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -649,8 +709,8 @@
               "date": "2027-02-05",
               "time": "18:00",
               "evidence": "confirmed",
-              "sources": ["oscarnival"],
-              "checked": "2026-12-18",
+              "sources": ["oscarnival", "wlox-2027"],
+              "checked": "2026-12-22",
               "note": "From Front Beach."
             }
           ]
@@ -701,7 +761,7 @@
               "time": "12:00",
               "evidence": "confirmed",
               "sources": ["second-liners-site", "cmt-2027-season"],
-              "checked": "2026-12-18",
+              "checked": "2026-12-22",
               "note": "Lineup at 10 am at the Gruich Community Center. The 2027 poster shows the same route as 2026."
             }
           ]
@@ -748,11 +808,11 @@
           "runs": [
             {
               "date": "2027-02-06",
-              "time": null,
+              "time": "17:30",
               "evidence": "reported",
-              "sources": ["neptune-site", "cmt-2027-season"],
-              "checked": "2026-12-18",
-              "note": "The krewe's site marks this date and the tourism list calls it a night parade. No time is stated."
+              "sources": ["neptune-site", "cmt-2027-season", "wlox-2027"],
+              "checked": "2026-12-22",
+              "note": "The date is on the krewe's site. The time is from WLOX's list."
             }
           ]
         }
@@ -801,7 +861,7 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["chandygras", "cmt-2027-season"],
-              "checked": "2026-12-18",
+              "checked": "2026-12-22",
               "note": "An event page says the parade rolls at 2 pm that day."
             }
           ]
@@ -841,6 +901,17 @@
               "evidence": "reported",
               "sources": ["wlox-2026", "wxxv-jcca-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["wlox-2027"],
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -888,8 +959,8 @@
               "date": "2027-02-06",
               "time": "12:00",
               "evidence": "confirmed",
-              "sources": ["diamondhead-city"],
-              "checked": "2026-12-18"
+              "sources": ["diamondhead-city", "wlox-2027"],
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -928,6 +999,17 @@
               "evidence": "confirmed",
               "sources": ["wlox-2026", "cta-maps-2026"],
               "checked": "2026-11-23"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["wlox-2027"],
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -973,10 +1055,10 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": null,
+              "time": "12:00",
               "evidence": "reported",
-              "sources": ["cmt-2027-season"],
-              "checked": "2026-12-18"
+              "sources": ["cmt-2027-season", "wlox-2027"],
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -1015,6 +1097,18 @@
               "evidence": "confirmed",
               "sources": ["wlox-2026", "cm-2026", "cta-maps-2026"],
               "checked": "2026-11-23"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["wlox-2027"],
+              "checked": "2026-12-22",
+              "note": "In 2026 it rolled at 1:30 pm."
             }
           ]
         }
@@ -1060,10 +1154,10 @@
           "runs": [
             {
               "date": "2027-02-08",
-              "time": null,
+              "time": "17:30",
               "evidence": "reported",
-              "sources": ["cmt-2027-season"],
-              "checked": "2026-12-18"
+              "sources": ["cmt-2027-season", "wlox-2027"],
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -1111,8 +1205,8 @@
               "date": "2027-02-09",
               "time": "13:00",
               "evidence": "confirmed",
-              "sources": ["msgcca"],
-              "checked": "2026-12-18",
+              "sources": ["msgcca", "wlox-2027"],
+              "checked": "2026-12-22",
               "note": "Downtown Biloxi."
             }
           ]
@@ -1159,10 +1253,10 @@
           "runs": [
             {
               "date": "2027-02-09",
-              "time": null,
+              "time": "13:00",
               "evidence": "reported",
-              "sources": ["cmt-2027-season"],
-              "checked": "2026-12-18"
+              "sources": ["cmt-2027-season", "wlox-2027"],
+              "checked": "2026-12-22"
             }
           ]
         }
@@ -1207,12 +1301,14 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-14",
-              "time": null,
+              "date": "2027-02-21",
+              "time": "14:00",
               "evidence": "reported",
-              "sources": ["gcw-pawseidon-2026", "cmt-2027-season"],
-              "checked": "2026-12-18",
-              "note": "A news recap and the tourism list give this date."
+              "state": "moved",
+              "movedFrom": "2027-02-14",
+              "sources": ["wlox-2027"],
+              "checked": "2026-12-22",
+              "note": "Festivities from 1 pm. The state tourism list still shows the old date."
             }
           ]
         }
@@ -1247,11 +1343,49 @@
           "runs": [
             {
               "date": "2027-01-09",
-              "time": null,
+              "time": "14:00",
               "evidence": "reported",
-              "sources": ["krewe-of-pearl-2027"],
-              "checked": "2026-12-18",
-              "note": "Date from a summary of the city council agenda, not from the krewe or the city. Check before going."
+              "sources": ["krewe-of-pearl-2027", "wlox-2027"],
+              "checked": "2026-12-22"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "orange-grove-mardi-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Orange Grove Mardi Gras parade",
+      "region": "ms-coast",
+      "place": "Gulfport",
+      "counties": ["Harrison"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts on Community Road, goes north on Klein Road, turns onto Dedeaux Road and ends at Three Rivers Road."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["wlox-2027", "wlox-orange-grove-2027"],
+              "checked": "2026-12-22",
+              "note": "Back after about ten years."
             }
           ]
         }

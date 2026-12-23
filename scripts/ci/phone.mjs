@@ -539,7 +539,7 @@ try {
       if (shot) await save(tab, shot);
       steps.push({ label, ok: Boolean(ok), problems: [!ok && "did not show", ...screenProblems(facts)].filter(Boolean) });
     };
-    const listed = await tab.eval(`document.querySelector('ol.parades li a')?.getAttribute('href') ?? null`);
+    const listed = await tab.eval(`document.querySelector("ol.parades li .inside a[href^='#/p/']")?.getAttribute('href') ?? null`);
     await tab.eval(`location.hash = '#/'`);
     await step("Parade list", () => tab.send("Page.reload", { ignoreCache: true }), LIST_READY, "offline-list");
     await step("A parade page", () => tab.eval(`location.hash = ${JSON.stringify(listed ?? `#/p/${parades[0].id}`)}`), `document.querySelector('article.parade h1')`, "offline-parade");

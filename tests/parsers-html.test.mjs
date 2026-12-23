@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { parseMardiGrasNola } from "../lib/parsers/mardigras-nola.mjs";
 import { parseNewOrleansCom } from "../lib/parsers/neworleans-com.mjs";
 import { parseNolaCouncil, parseLeg, routeKey } from "../lib/parsers/nola-council.mjs";
+import { parseMobileMask } from "../lib/parsers/mobile-mask.mjs";
 import { parseWlox } from "../lib/parsers/wlox.mjs";
 import { parseWxxv, parseWxxvLine } from "../lib/parsers/wxxv.mjs";
 import { parseTime, makeDate, htmlText, titleCase, bareTime } from "../lib/parsers/common.mjs";
@@ -134,6 +135,13 @@ test("WLOX: day headings, town in bold, rolling time from the sub-list, non-para
   assert.equal(parseWlox(html, { year: 2027 })[0].date, null, "2027's January 3 is a Sunday");
 });
 
+test("WLOX: an entry that names the festivities first gives the time the parade rolls, and a host's name is not the event", () => {
+  const html = `<title>Official 2027 South Mississippi Mardi Gras Parade Schedule</title><h3>Sunday, February 21</h3>
+    <ul><li><b>TESTVILLE: </b>Krewe of Example Pet Parade , festivities begin at 1 p.m., parade rolls at 2 p.m.</li>
+    <li><b>TESTVILLE: </b>7th annual Example Hop hosted by Testville Carnival Association , begins at 5:45 p.m.</li></ul>`;
+  assert.deepEqual(pick(parseWlox(html), ["date", "time", "name"]), [["2027-02-21", "14:00", "Krewe of Example Pet Parade"]]);
+});
+
 test("WXXV: day lines, names, places, and a time with no am or pm", () => {
   const html = `<title>Mardi Gras 2026 Schedule</title>
     <p>Fat Tuesday is on February 17. Email the newsroom to add a parade.</p>
@@ -210,4 +218,18 @@ test("City of Mobile: the StoryMap's schedule, in story order, with the default 
     ],
   );
   assert.equal(out[2].note, "LUNDI GRAS");
+});
+
+test("Mobile Mask: day headings, one line per start, two names on a line, the city left to its own schedule", () => {
+  const html = `<title>Schedule</title><h2>2027 Mobile Area Mardi Gras Parades</h2>
+    <h3>Saturday, Jan. 16</h3><p><strong>6:30 p.m. &#8211;</strong> Krewe of Example (Spanish Fort)</p>
+    <h3>Saturday, Feb. 6</h3><p><strong>Noon</strong> <strong>&#8211;</strong> Krewe of One, Two Carnival Association (Prichard)</p>
+    <p>Noon &#8211; Floral Parade, Knights of Example (Mobile, Route A)</p>
+    <h3>Friday, Feb. 7</h3><p>3 p.m. &#8211; Order of Wrong Weekday (Pirates Cove, Elberta)</p>`;
+  assert.deepEqual(pick(parseMobileMask(html), ["date", "time", "place", "name"]), [
+    ["2027-01-16", "18:30", "Spanish Fort", "Krewe of Example"],
+    ["2027-02-06", "12:00", "Prichard", "Krewe of One"],
+    ["2027-02-06", "12:00", "Prichard", "Two Carnival Association"],
+    [null, "15:00", "Elberta", "Order of Wrong Weekday"],
+  ]);
 });

@@ -797,6 +797,26 @@
     "mystic-krewe-of-femme-fatale": {
       "name": "Mystic Krewe of Femme Fatale",
       "url": "https://www.mkfemmefatale.org"
+    },
+    "moss-point-main-street": {
+      "name": "Moss Point Main Street",
+      "url": "https://mosspointmainstreet.org"
+    },
+    "wala": {
+      "name": "FOX10 (WALA)",
+      "url": "https://www.fox10tv.com"
+    },
+    "driftwood-park": {
+      "name": "Driftwood Park Civic Association",
+      "url": "https://www.driftwoodpark.org"
+    },
+    "fools-of-misrule": {
+      "name": "St. John Fools of Misrule",
+      "url": "https://www.foolsofmisrule.org"
+    },
+    "country-roads": {
+      "name": "Country Roads",
+      "url": "https://countryroadsmagazine.com"
     }
   }
 }

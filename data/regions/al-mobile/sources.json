@@ -162,6 +162,18 @@
       "kind": "news",
       "url": "https://foleynews.com/gulf-shores-expands-mardi-gras-celebration-with-new-weekend-parade/",
       "publisher": "foley-news"
+    },
+    "fox10-2027": {
+      "name": "FOX10 2027 Mobile and Baldwin parade schedule",
+      "kind": "news",
+      "publisher": "wala",
+      "url": "https://www.fox10tv.com/2026/12/17/mardi-gras-2027-parade-schedule-mobile-alabama-baldwin-county/"
+    },
+    "fox10-serendipity-2027": {
+      "name": "FOX10, first Krewe de Serendipity parade",
+      "kind": "news",
+      "publisher": "wala",
+      "url": "https://www.fox10tv.com/2026/10/27/krewe-de-serendipity-hold-first-parade-jan-16-spanish-fort/"
     }
   }
 }
