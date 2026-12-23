@@ -550,6 +550,14 @@
     "Olive Branch": [
       -89.82953,
       34.96176
+    ],
+    "Robertsdale": [
+      -87.71095,
+      30.5553
+    ],
+    "Spanish Fort": [
+      -87.90403,
+      30.67545
     ]
   },
   "pairs": {
@@ -4412,6 +4420,98 @@
     "Laurel|Meridian": {
       "miles": 57.3,
       "minutes": 55
+    },
+    "Daphne|Robertsdale": {
+      "miles": 15.7,
+      "minutes": 25
+    },
+    "Daphne|Spanish Fort": {
+      "miles": 5.3,
+      "minutes": 10
+    },
+    "Dauphin Island|Robertsdale": {
+      "miles": 61.4,
+      "minutes": 65
+    },
+    "Dauphin Island|Spanish Fort": {
+      "miles": 44.8,
+      "minutes": 50
+    },
+    "Fairhope|Robertsdale": {
+      "miles": 13.4,
+      "minutes": 25
+    },
+    "Fairhope|Spanish Fort": {
+      "miles": 11.6,
+      "minutes": 20
+    },
+    "Foley|Robertsdale": {
+      "miles": 10.9,
+      "minutes": 15
+    },
+    "Foley|Spanish Fort": {
+      "miles": 29.1,
+      "minutes": 35
+    },
+    "Fort Morgan|Robertsdale": {
+      "miles": 41.5,
+      "minutes": 50
+    },
+    "Fort Morgan|Spanish Fort": {
+      "miles": 59.7,
+      "minutes": 70
+    },
+    "Gulf Shores|Robertsdale": {
+      "miles": 20.4,
+      "minutes": 30
+    },
+    "Gulf Shores|Spanish Fort": {
+      "miles": 38.6,
+      "minutes": 45
+    },
+    "Loxley|Robertsdale": {
+      "miles": 5.3,
+      "minutes": 10
+    },
+    "Loxley|Spanish Fort": {
+      "miles": 13.1,
+      "minutes": 15
+    },
+    "Mobile|Robertsdale": {
+      "miles": 25.7,
+      "minutes": 30
+    },
+    "Mobile|Spanish Fort": {
+      "miles": 9.3,
+      "minutes": 15
+    },
+    "Orange Beach|Robertsdale": {
+      "miles": 26.6,
+      "minutes": 35
+    },
+    "Orange Beach|Spanish Fort": {
+      "miles": 46.8,
+      "minutes": 50
+    },
+    "Prichard|Robertsdale": {
+      "miles": 30.4,
+      "minutes": 35
+    },
+    "Prichard|Spanish Fort": {
+      "miles": 13.4,
+      "minutes": 20
+    },
+    "Robertsdale|Saraland": {
+      "miles": 35.6,
+      "minutes": 40
+    },
+    "Robertsdale|Spanish Fort": {
+      "miles": 18.4,
+      "minutes": 20
+    },
+    "Saraland|Spanish Fort": {
+      "miles": 19.1,
+      "minutes": 25
     }
   }
 }

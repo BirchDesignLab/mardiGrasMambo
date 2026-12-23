@@ -234,6 +234,30 @@
       "kind": "news",
       "url": "https://mytown.theboringparts.com/city/picayune.ms.us/",
       "publisher": "mytown-boring-parts"
+    },
+    "wlox-2027": {
+      "name": "WLOX 2027 parade schedule list",
+      "kind": "news",
+      "publisher": "wlox",
+      "url": "https://www.wlox.com/2026/12/21/official-2027-south-mississippi-mardi-gras-parade-schedule/"
+    },
+    "wlox-orange-grove-2027": {
+      "name": "WLOX, Orange Grove parade returns",
+      "kind": "news",
+      "publisher": "wlox",
+      "url": "https://www.wlox.com/2026/12/20/orange-grove-mardi-gras-parade-returns-after-10-years/"
+    },
+    "wlox-biloxi-childrens-2027": {
+      "name": "WLOX, Mardi Gras museum's season events",
+      "kind": "news",
+      "publisher": "wlox",
+      "url": "https://www.wlox.com/2026/12/18/coastal-mississippi-mardi-gras-museum-hold-holly-jolly-open-house-ahead-carnival-season/"
+    },
+    "moss-point-main-street-2027": {
+      "name": "Moss Point Main Street, Mardi Gras in the River City",
+      "kind": "organiser",
+      "publisher": "moss-point-main-street",
+      "url": "https://mosspointmainstreet.org/events/mardi-gras"
     }
   }
 }

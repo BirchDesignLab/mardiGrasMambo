@@ -1250,6 +1250,14 @@
               "time": "18:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": null
+            }
+          ]
         }
       }
     },
@@ -1275,6 +1283,15 @@
             {
               "date": "2026-01-10",
               "time": "15:00"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": null,
+              "evidence": "reported"
             }
           ]
         }
@@ -3354,6 +3371,14 @@
               "time": "13:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": null
+            }
+          ]
         }
       }
     },
@@ -3377,6 +3402,14 @@
             {
               "date": "2026-01-24",
               "time": "14:00"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
+              "time": null
             }
           ]
         }
@@ -7614,6 +7647,14 @@
               "time": "14:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "14:00"
+            }
+          ]
         }
       }
     },
@@ -7646,8 +7687,7 @@
           "runs": [
             {
               "date": "2027-01-09",
-              "time": null,
-              "evidence": "reported"
+              "time": "18:00"
             }
           ]
         }
@@ -7826,6 +7866,14 @@
               "time": "10:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "10:00"
+            }
+          ]
         }
       }
     },
@@ -7856,7 +7904,7 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null
+              "time": "18:00"
             }
           ]
         }
@@ -7881,6 +7929,14 @@
           "runs": [
             {
               "date": "2026-02-07",
+              "time": "10:30"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
               "time": "10:30"
             }
           ]
@@ -7909,6 +7965,14 @@
               "time": "19:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "19:00"
+            }
+          ]
         }
       }
     },
@@ -7931,6 +7995,14 @@
           "runs": [
             {
               "date": "2026-02-07",
+              "time": "13:30"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
               "time": "13:30"
             }
           ]
@@ -8089,8 +8161,7 @@
           "runs": [
             {
               "date": "2027-02-06",
-              "time": null,
-              "evidence": "reported"
+              "time": "17:30"
             }
           ]
         }
@@ -8148,6 +8219,14 @@
           "runs": [
             {
               "date": "2026-02-14",
+              "time": "12:00"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
               "time": "12:00"
             }
           ]
@@ -8209,6 +8288,14 @@
               "time": "13:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "13:00"
+            }
+          ]
         }
       }
     },
@@ -8239,8 +8326,7 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": null,
-              "evidence": "reported"
+              "time": "12:00"
             }
           ]
         }
@@ -8266,6 +8352,14 @@
             {
               "date": "2026-02-15",
               "time": "13:30"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "12:00"
             }
           ]
         }
@@ -8298,8 +8392,7 @@
           "runs": [
             {
               "date": "2027-02-08",
-              "time": null,
-              "evidence": "reported"
+              "time": "17:30"
             }
           ]
         }
@@ -8365,8 +8458,7 @@
           "runs": [
             {
               "date": "2027-02-09",
-              "time": null,
-              "evidence": "reported"
+              "time": "13:00"
             }
           ]
         }
@@ -8398,9 +8490,10 @@
         "2027": {
           "runs": [
             {
-              "date": "2027-02-14",
-              "time": null,
-              "evidence": "reported"
+              "date": "2027-02-21",
+              "time": "14:00",
+              "state": "moved",
+              "movedFrom": "2027-02-14"
             }
           ]
         }
@@ -8425,8 +8518,32 @@
           "runs": [
             {
               "date": "2027-01-09",
-              "time": null,
-              "evidence": "reported"
+              "time": "14:00"
+            }
+          ]
+        }
+      }
+    },
+    "orange-grove-mardi-gras": {
+      "id": "orange-grove-mardi-gras",
+      "region": "ms-coast",
+      "organiser": null,
+      "usualTime": "12:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
+              "time": "12:00"
             }
           ]
         }
@@ -9952,6 +10069,14 @@
               "time": "15:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "15:00"
+            }
+          ]
         }
       }
     },
@@ -9977,6 +10102,14 @@
               "time": "18:45"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "18:30"
+            }
+          ]
         }
       }
     },
@@ -9999,6 +10132,14 @@
           "runs": [
             {
               "date": "2026-02-13",
+              "time": "18:45"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
               "time": "18:45"
             }
           ]
@@ -10027,6 +10168,14 @@
               "time": "14:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "14:00"
+            }
+          ]
         }
       }
     },
@@ -10049,6 +10198,14 @@
           "runs": [
             {
               "date": "2026-02-16",
+              "time": "18:45"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
               "time": "18:45"
             }
           ]
@@ -10333,6 +10490,14 @@
               "time": "11:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "11:00"
+            }
+          ]
         }
       }
     },
@@ -10414,6 +10579,131 @@
             {
               "date": "2027-01-23",
               "time": "18:00"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-serendipity": {
+      "id": "krewe-of-serendipity",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
+              "time": "18:30"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-misfits": {
+      "id": "order-of-misfits",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:30",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
+              "time": "18:30"
+            }
+          ]
+        }
+      }
+    },
+    "salty-paws-pet-parade": {
+      "id": "salty-paws-pet-parade",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "10:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "10:00"
+            }
+          ]
+        }
+      }
+    },
+    "knights-of-cote-dazur": {
+      "id": "knights-of-cote-dazur",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "18:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "18:00"
+            }
+          ]
+        }
+      }
+    },
+    "les-belles-des-camelias": {
+      "id": "les-belles-des-camelias",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "15:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "15:00"
             }
           ]
         }
