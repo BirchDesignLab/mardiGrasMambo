@@ -4,11 +4,11 @@ import * as occurrences from "./lib/occurrences.mjs";
 import { blockHash, changesAddress, displayHash, embedAddress, routeDecision, printAddress, webcalUrl, parseHash, dayHash, resolveHash, pageUrl, spotUrl, signHash, townsHash, slug, takeover } from "./lib/links.mjs";
 import { paradeIcs, icsFileName, canDownload } from "./lib/ics.mjs";
 import { regionById, regionPath, pickable, guessRegion, suggestion, REGION_KEY } from "./lib/regions.mjs";
-import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, previewNoteSafe, firstTimerView, cardView, signView, routeView, layersView, parkingView, streetsView, streetView, townsView, posterView, programView } from "./lib/views.mjs";
-import { featurePacks, installHint, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, saveFailLine, seriesNeeds } from "./lib/offline.mjs";
+import { regionsView, listView, paradeView, dayView, todayView, pairBlock, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, saveLine, regionFailedView, previewNoteSafe, firstTimerView, cardView, signView, routeView, layersView, parkingView, streetsView, streetView, townsView, posterView, programView } from "./lib/views.mjs";
+import { featurePacks, installHint, linkSave, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, saveFailLine, seriesNeeds, sizeText } from "./lib/offline.mjs";
 import { readCard, bingoView, readSpot, parkedView, parkedLive } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
-import { decodeRoutes } from "./lib/route-code.mjs";
+import { decodeEvents, decodeRoutes } from "./lib/route-code.mjs";
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
 import { currentSeason } from "./lib/occurrences.mjs";
 import { privacyLine } from "./lib/wire.mjs";
@@ -69,6 +69,9 @@ const getJson = async (p) => {
   return res.json();
 };
 
+// A region's events.json, with its usual fields put back. Any other file passes through.
+const getEvents = (p) => getJson(p).then(decodeEvents);
+
 // What every region shares: the list of regions, the edition, the build.
 async function load() {
   let list;
@@ -95,7 +98,7 @@ async function loadRegionForVisit(id, savedData) {
   // The last three are optional: without them there is no drive line, closures stay in words, no watcher's note
   // shows. All five are asked for at once, so a slow signal is waited on once.
   const optional = (name) => getJson(dir + name).catch(() => null);
-  const [data, routes, drive, closures, watch] = await Promise.all([savedData ?? getJson(dir + "events.json"), getJson(dir + "routes.json").then(decodeRoutes), ...["drive-times.json", "closures.json", "watch.json"].map(optional)]);
+  const [data, routes, drive, closures, watch] = await Promise.all([savedData ?? getEvents(dir + "events.json"), getJson(dir + "routes.json").then(decodeRoutes), ...["drive-times.json", "closures.json", "watch.json"].map(optional)]);
   return { region: id, data, routes, drive, closures, watch: Array.isArray(watch) ? watch : [] };
 }
 
@@ -167,7 +170,7 @@ function showRegionBar(id) {
   bar.setAttribute("aria-label", `Showing ${region.name}. Change region.`);
 }
 
-// A pick (in the picker, or "Keep it on this phone") makes the place home and saves its data.
+// A pick in the picker makes the place home and saves its data.
 function pickRegion(id) {
   save(REGION_KEY, id);
   state.visiting = null;
@@ -202,6 +205,48 @@ function needsOfSeries() {
     needsMemo = { data: state.data, build: state.build, needs: Object.fromEntries((state.data?.events ?? []).map((e) => [e.id, seriesNeeds(e, packs)])) };
   }
   return needsMemo.needs;
+}
+
+// "Save for no signal" on a place reached by a link. `saveRow` is the parade on show, null on a list.
+let saveRow = null;
+let saveEnd = null; // how the last try ended and for which screen, { on, trouble }
+const saveOn = () => `${state.region} ${saveRow?.id}`;
+function linkSaveNow() {
+  return linkSave({ ...offline, region: state.region, packs: state.build.packs, needs: saveRow ? needsOfSeries()[saveRow.id] : [], trouble: saveEnd?.on === saveOn() ? saveEnd.trouble : null });
+}
+
+function saveHtml(row = null) {
+  saveRow = row;
+  const packs = state.build.packs ?? {};
+  if (state.via !== "link" || !packs[`region:${state.region}`]) return "";
+  const now = linkSaveNow();
+  const { shortName, name } = regionById(state.regions, state.region);
+  return saveLine({ ...now, size: sizeText(now.bytes), place: shortName ?? name });
+}
+
+// Rewritten in place: a screen reader hears the new state, and the focus stays on it. Progress only moves the bar.
+function refreshSave() {
+  const el = app.querySelector("[data-save-link]");
+  if (!el) return;
+  const p = offline.progress;
+  el.style.setProperty("--done", p ? `${(100 * p.done) / p.total}%` : 0);
+  const next = document.createElement("div");
+  next.innerHTML = saveHtml(saveRow);
+  const now = next.firstElementChild;
+  if (!now || now.innerHTML === el.innerHTML) return;
+  const held = el.contains(document.activeElement);
+  el.dataset.state = now.dataset.state;
+  el.innerHTML = now.innerHTML;
+  if (held) el.firstElementChild.focus({ preventScroll: true });
+}
+
+function saveLink() {
+  const on = saveOn();
+  saveEnd = null;
+  savePacks(linkSaveNow().left, { reason: saveRow ? "parade" : `region:${state.region}` }).then((reply) => {
+    if (reply?.type !== "saved") saveEnd = { on, trouble: !reply ? "unknown" : reply.reason === "quota" ? "full" : "failed" };
+    refreshSave();
+  });
 }
 
 // The ready check (flag offline-ui): one strip on a parade, a day and Today. Null when the flag is
@@ -253,7 +298,7 @@ function listHtml(filtersOpen = false) {
   const all = shownRows();
   const rows = filterRows(all, state.filters);
   const region = regionById(state.regions, state.region);
-  const regionLine = state.via === "link" && region ? linkRegionLine({ region, home: regionById(pickable(state.regions), readSaved(REGION_KEY)) }) : "";
+  const regionLine = state.via === "link" && region ? linkRegionLine({ save: saveHtml(), region, home: regionById(pickable(state.regions), readSaved(REGION_KEY)) }) : "";
   return listView({ region, routes: state.routes, links: featureLinks(), regionLine, rows, all, cities: cityList(state.rows), tags: tagList(state.rows), filters: state.filters, year: state.season, config: state.config, filtersOpen, title: region?.title, otherRegions: pickable(state.regions).length > 1, notRolling: state.notRolling, stale: staleLine(newestChecked(state.data.events, state.season), state.today) });
 }
 
@@ -443,7 +488,7 @@ async function savedRegions() {
 async function render() {
   const turn = ++renderCount;
   const hash = location.hash;
-  const resolved = await resolveHash(hash, { loaded: state.data, saved: savedRegions, read: getJson, online: navigator.onLine !== false });
+  const resolved = await resolveHash(hash, { loaded: state.data, saved: savedRegions, read: getEvents, online: navigator.onLine !== false });
   if (turn !== renderCount || location.hash !== hash) return;
   if (!resolved) return showRegionFailure();
   const { route: parsed, replaceWith, paradeRegion } = resolved;
@@ -596,7 +641,7 @@ function paradeHtml(row, route) {
     mapLegend: hasMap,
     parking, rules: rulesInfo(state.data, row, state.season), hasRings: hasMap,
     krewe: kreweCardInfo(state.data, row, state.season), places: placesInfo(state.data, row, state.season),
-    dayOthers: othersOnDay(state.rows, row), sightings: liveBlocks.sightings, ready: readyHtml(), parkLive: liveBlocks.parkLive,
+    dayOthers: othersOnDay(state.rows, row), sightings: liveBlocks.sightings, ready: saveHtml(row) || readyHtml(), parkLive: liveBlocks.parkLive,
   });
 }
 
@@ -606,7 +651,7 @@ function placeScreen(route, row, feature) {
   const info = routeInfo(row, feature, state.season, { hasMap: Boolean(feature), parking });
   const steps = feature && stepsOf(row);
   const sign = meet.getSign();
-  if (route.view === "route") return routeView({ row, info, steps, n: route.n ?? 1, config: state.config, sign, corner: cornerOf(sign, row) && sign.corner.n, parking });
+  if (route.view === "route") return routeView({ row, info, steps, n: route.n ?? 1, config: state.config, sign, corner: cornerOf(sign, row) && sign.corner.n, parking, save: saveHtml(row) });
   if (route.view === "layers") return layersView({ row, info, steps, legend: "", parking });
   current = row;
   const { parkLive } = live.mount({ row, feature, app, state, say, redrawMap: chart.refresh, store: { read: readSaved, write: save }, parkedSpot: () => readSpot(readSaved(PARKED_KEY)) });
@@ -919,7 +964,7 @@ function offlineChanged(o, what) {
     addNotice(`<div data-update-bar>${updateBarView({ built: o.waiting.built, timeZone: state.config.timeZone })}</div>`);
   }
   if (what === "saved" && saveTrouble && statusEl.textContent === saveTrouble) say("");
-  if (what !== "verified") redrawRegions();
+  if (what !== "verified") { redrawRegions(); refreshSave(); }
   if (!state.on("offline-ui")) return;
   if (what === "progress") refreshReadyLine();
   else if (parseHash(location.hash).view === "saved") { if (what !== "verified") drawSaved(); }
@@ -1060,7 +1105,14 @@ document.addEventListener("click", (e) => {
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(location.href).then(() => say("Copied."), failed); else failed();
     return;
   }
-  if (el && el.dataset.action === "keep-region") { pickRegion(el.dataset.region); render(); return; }
+  if (el && el.dataset.action === "save-link") { saveLink(); return; }
+  if (el && el.dataset.action === "show-spot") {
+    const star = app.querySelector('[data-map="mark"][data-kind="spot"]');
+    star?.click();
+    star?.closest(".chart")?.scrollIntoView({ block: "center" });
+    star?.focus({ preventScroll: true });
+    return;
+  }
   if (el && el.dataset.action === "send-queued") { report?.sendQueued(); return; }
   if (el && el.dataset.action === "discard-queued") { report?.discardQueued(); return; }
   if (el && (el.dataset.action === "bingo-reset" || el.dataset.action === "bingo-undo")) {

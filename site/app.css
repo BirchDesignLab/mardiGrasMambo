@@ -48,6 +48,7 @@
   --i-arrow: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21V3M5 10l7-7 7 7'/></svg>");
   --i-print: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z'/></svg>");
   --i-copy: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='8' y='8' width='12' height='12' rx='2'/><path d='M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2'/></svg>");
+  --i-keep: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 2h14v20l-7-4-7 4ZM12 6v8m-3-3 3 3 3-3'/></svg>");
   --i-redo: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4'/></svg>");
   --i-clock: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.5'/><path d='M12 7.5V12l3 2'/></svg>");
   --i-half: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='8' fill='none' stroke='black' stroke-width='2'/><path d='M12 4a8 8 0 0 1 0 16z' fill='black'/></svg>");
@@ -160,7 +161,7 @@ h3 { font-size: 1.125rem; font-weight: 800; margin: 24px 0 8px; }
 
 /* Every icon is a mask over the text color. */
 [data-action=calendar]::before, [data-action=share]::before, [data-action=share-spot]::before, [data-action=make-sign]::before,
-[data-action=locate]::before, [data-action=how-far]::before, [data-action=jump]::before, [data-action=print]::before,
+[data-action=locate]::before, [data-action=how-far]::before, [data-action=jump]::before, [data-action=show-spot]::before, [data-action=print]::before,
 [data-action=copy-card]::before, [data-action=park-here]::before, [data-action=compass]::before, [data-action=bingo-reset]::before,
 [data-action=theme]::before, [data-action=reload]::before,
 .tabs > *::before, .filter-box summary::before, .warn::before, .status::before, .ncard > h3::before, details.more summary::before,
@@ -182,7 +183,7 @@ h3 { font-size: 1.125rem; font-weight: 800; margin: 24px 0 8px; }
 [data-action=bingo-reset], [data-action=reload] { --ic: var(--i-redo); }
 [data-action=theme] { --ic: var(--i-half); }
 [data-to=rules] { --ic: var(--i-rules); }
-[data-to=spot] { --ic: var(--i-pin); }
+[data-to=spot], [data-action=show-spot] { --ic: var(--i-pin); }
 
 /* ---------- The masthead ---------- */
 
@@ -1257,6 +1258,47 @@ details.more.wait { --ic: var(--i-wait); }
   text-align: center;
 }
 
+/* ---------- Save for no signal: one slot, the same size in every state ---------- */
+.keep {
+  --ic: var(--i-keep);
+  width: min(100% - 2 * var(--edge), var(--col));
+  margin: 8px auto;
+  border: 2px solid;
+  background: linear-gradient(currentColor 0 0) 0 100% / var(--done, 0) 4px no-repeat var(--sheet);
+  color: var(--line);
+}
+.keep:is([data-state=saved],[data-state=streets],[data-state=guide-only]) { --ic: var(--i-check); color: var(--ok); }
+.keep:is([data-state=failed],[data-state=full],[data-state=unknown],[data-state=cannot]) { --ic: var(--i-alert); color: var(--focus); }
+#app .keep[data-save-link] > * {
+  display: grid;
+  grid-template-columns: 1.6em 1fr auto;
+  gap: 1px 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: 800 1.28rem/1.15 var(--cond);
+  text-align: left;
+}
+.keep > ::before {
+  content: "";
+  grid-row: 1 / 3;
+  height: 1.6em;
+  background: currentColor;
+  mask: var(--ic) center / contain no-repeat;
+}
+.keep b { font-size: 1rem; }
+.keep:not([data-state=offer]) b { text-decoration: underline; }
+.keep small { grid-column: 2 / 4; color: var(--ink); font: 550 .875rem/1.3 var(--sans); }
+:is([data-size="150"],[data-size="200"]) #app .keep[data-save-link] > * { grid-template-columns: 1fr; }
+:is([data-size="150"],[data-size="200"]) .keep > ::before { display: none; }
+:is([data-size="150"],[data-size="200"]) .keep small { grid-column: 1; }
+
 /* ---------- Bars, the status line and the tab bar ---------- */
 .notice {
   display: grid;
@@ -2145,7 +2187,7 @@ dialog .placard span { font-size: min(48vw,23dvh); }
 @media print{
   html:root { font-size: 11pt; color-scheme: light; }
   #app { max-width: none; background: white; }
-  #guide,.region-bar,.map-host,.chart,.editor,.parked,.spot,.spot-tools,.loc-help,.sightings,.map-note,.chart-credit,.preview-note { display: none!important; }
+  #guide,.keep,.region-bar,.map-host,.chart,.editor,.parked,.spot,.spot-tools,.loc-help,.sightings,.map-note,.chart-credit,.preview-note { display: none!important; }
   .paper,.sign-sheet,.sheet { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .paper .bill { max-width: 4.5in; margin: auto; }
   .program .bill { max-width: 3.5in; }

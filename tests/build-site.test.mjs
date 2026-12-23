@@ -62,8 +62,10 @@ test("output paths", () => {
 
 test("facts.json is in the core, from the data, and does not move with the build clock", () => {
   const { files } = planBuild(input());
+  // Only the counts About shows.
   const f = JSON.parse(files.get("facts.json"));
-  assert.deepEqual([f.series, f.regions.count, f.season, f.confirmed, f.coreKB, f.builtDate], [1, 1, "2027", 1, null, null]);
+  assert.deepEqual(Object.keys(f), ["bySeason"]);
+  assert.equal(f.bySeason["2027"][0].confirmed, 1);
   assert.equal(JSON.parse(files.get("build.json")).packs.core.files.some(([path]) => path === "facts.json"), true);
   assert.equal(planBuild(input({ builtIso: "2027-03-01T00:00:00.000Z" })).files.get("facts.json"), files.get("facts.json"));
 });
@@ -547,11 +549,11 @@ test("the report rules ship to the browser, and the report service stays off unt
   assert.equal(site.turnstileSiteKey, null);
 });
 
-test("drive-times.json keeps the region's towns, and is left out when not given", () => {
+test("drive-times.json keeps the pairs between the region's towns, and is left out when not given", () => {
   assert.equal(planBuild(input()).files.has("data/r/r1/drive-times.json"), false);
   const dt = { built: "2026-11-24", towns: { A: [0, 0], B: [1, 1] }, pairs: { "A|B": { miles: 1, minutes: 2 } } };
   const { files } = planBuild(input({ driveTimes: dt }));
-  assert.deepEqual(JSON.parse(files.get("data/r/r1/drive-times.json")), { built: "2026-11-24", towns: { A: [0, 0] }, pairs: {} });
+  assert.deepEqual(JSON.parse(files.get("data/r/r1/drive-times.json")), { pairs: {} });
 });
 
 test("the manifest's short name is the site's shortName when it has one", () => {

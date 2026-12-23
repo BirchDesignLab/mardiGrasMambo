@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { screenFor } from "../lib/regions.mjs";
 import { paradeRows, cityList, tagList, routeInfo, dayInfo } from "../lib/view-model.mjs";
 import {
-  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, regionFailedView, previewNote, previewNoteSafe, regionsView,
+  esc, listView, paradeView, dayView, todayView, aboutView, notFoundView, pageTitle, installHintView, updateBarView, linkRegionLine, saveLine, regionFailedView, previewNote, previewNoteSafe, regionsView,
 } from "../lib/views.mjs";
 import { readyStripView, savedView } from "../lib/ready-views.mjs";
 import { fixView, unsentBarView } from "../lib/report-form.mjs";
@@ -180,6 +180,12 @@ test("paradeView: confirmed row", () => {
   assert.match(h, /<button[^>]*data-action="share-spot"[^>]*>Share my spot<small>/);
   assert.match(h, /<a class="back-link" data-action="back" href="#\/">← Back to all parades<\/a>/);
   assert.doesNotMatch(h, /Someone shared a spot/);
+  // A shared spot on a mapped route takes the shortcut's place: the star first, the person's own tools further down.
+  assert.match(h, /data-action="jump" data-to="spot">Your spot</);
+  const starred = paradeView({ row, routeInfo: routeInfo(row, feature, 2027, { hasMap: true }), mapLegend: true, config, spot: { lat: 30.4, lon: -88.8 } });
+  assert.match(starred, /<button data-action="show-spot">Shared spot<\/button>/);
+  assert.doesNotMatch(starred, /data-to="spot"/);
+  assert.match(starred, /data-action="share-spot"/);
 });
 
 test("paradeView: escaping of names and source names", () => {
@@ -314,13 +320,30 @@ test("installHintView and updateBarView", () => {
 const COAST = { id: "ms-coast", slug: "coast", name: "Mississippi Gulf Coast", shortName: "the Coast" };
 const NOLA = { id: "la-nola", slug: "nola", name: "New Orleans area", shortName: "New Orleans" };
 
-test("linkRegionLine: a place reached by a link, with a way to keep it and a way home", () => {
-  const h = linkRegionLine({ region: NOLA, home: COAST });
-  assert.match(h, /<p>Showing New Orleans\.<\/p>/);
-  assert.match(h, /<button[^>]*data-action="keep-region"[^>]*data-region="la-nola"[^>]*>Keep it on this phone<\/button>/);
+const SAVE = saveLine({ state: "offer", place: "New Orleans", size: "25 KB" });
+
+test("saveLine: one button to save or try again, none while it runs or once saved, and no early claim", () => {
+  const line = (state, more = {}) => saveLine({ state, place: "the Coast", size: "1 MB", map: true, ...more });
+  const words = (h) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  assert.match(words(line("offer")), /^Save for no signal About 1 MB Coast guide and this parade.+s street map\.$/);
+  assert.equal(words(line("offer", { map: false })), "Save for no signal About 1 MB Coast times and routes.");
+  for (const state of ["offer", "guide-saved", "guide-only", "failed", "full", "unknown"]) assert.equal(line(state).split('<button type="button" data-action="save-link">').length, 2, state);
+  for (const state of ["guide", "streets", "saved", "cannot"]) assert.doesNotMatch(line(state), /<button/, state);
+  for (const state of ["guide-only", "failed", "full", "unknown"]) assert.match(line(state), /<b>Try again<\/b>/, state);
+  for (const state of ["offer", "guide", "failed", "full", "unknown", "cannot"]) assert.doesNotMatch(line(state), /guide saved|map saved/, state);
+  for (const state of ["streets", "guide-saved", "guide-only"]) { assert.match(line(state), /Coast guide saved/, state); assert.doesNotMatch(line(state), /map saved/, state); }
+  assert.match(line("saved"), /Guide and street map saved/);
+  assert.match(line("saved", { map: false }), /Coast guide saved/);
+  assert.match(line("guide-only", { full: true }), /No room/);
+  assert.match(line("guide-saved"), /<b>Save map<\/b>/, "nothing was tried, so nothing says try again");
+  assert.match(line("offer"), /role="status"/);
+});
+
+test("linkRegionLine: a place reached by a link, with the save and a way home", () => {
+  const h = linkRegionLine({ save: SAVE, region: NOLA, home: COAST });
+  assert.ok(h.startsWith(SAVE));
   assert.match(h, /<a href="#\/r\/coast">Back to the Coast<\/a>/);
-  const none = linkRegionLine({ region: NOLA, home: null });
-  assert.match(none, /Keep it on this phone/);
+  const none = linkRegionLine({ save: SAVE, region: NOLA, home: null });
   assert.doesNotMatch(none, /Back to/, "no home to go back to");
   assert.doesNotMatch(linkRegionLine({ region: NOLA, home: NOLA }), /Back to/);
   assert.ok(!h.includes(EM));
@@ -337,11 +360,11 @@ test("listView: the stale line is one note above the rows, and absent without it
 });
 
 test("listView: the link-reached line sits under the band", () => {
-  const line = linkRegionLine({ region: NOLA, home: COAST });
+  const line = linkRegionLine({ save: SAVE, region: NOLA, home: COAST });
   const l = listView({ rows: [], cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: {}, regionLine: line });
-  assert.ok(l.indexOf("Showing New Orleans.") > l.indexOf("</h1>"));
-  assert.ok(l.indexOf("Showing New Orleans.") < l.indexOf("list-tools"));
-  assert.doesNotMatch(listView({ rows: [], cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: {} }), /Showing/);
+  assert.ok(l.indexOf("Save for no signal") > l.indexOf("</h1>"));
+  assert.ok(l.indexOf("Save for no signal") < l.indexOf("list-tools"));
+  assert.doesNotMatch(listView({ rows: [], cities: [], tags: [], filters: { city: null, tags: [], showPast: false }, year: 2027, config: {} }), /Save for no signal/);
 });
 
 test("regionFailedView: a place this phone has not saved, with no signal", () => {

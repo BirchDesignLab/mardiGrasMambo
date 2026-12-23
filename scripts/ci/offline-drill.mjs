@@ -21,6 +21,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { pickPlace, launch, sleep, tap } from "./chrome.mjs";
 import { REG, askScript, drillArgs, drillPick, installCheck, mapExpectation, needsOfSeries, publishDrill, readyLine, scenariosFor, serverRoutes, standInPacks, tweakData, updateVerdict } from "./drill-lib.mjs";
 import { dayHash, paradeHash, regionHash } from "../../lib/links.mjs";
+import { decodeEvents } from "../../lib/route-code.mjs";
 import { seasonRows } from "../../lib/season.mjs";
 import { currentSeason } from "../../lib/occurrences.mjs";
 
@@ -39,7 +40,7 @@ try {
   process.exit(1);
 }
 const readJson = (dir, path) => JSON.parse(readFileSync(join(dir, path), "utf8"));
-const eventsIn = (dir) => (region) => readJson(dir, `data/r/${region}/events.json`).events ?? [];
+const eventsIn = (dir) => (region) => decodeEvents(readJson(dir, `data/r/${region}/events.json`)).events ?? [];
 const dist = resolve(args.dist);
 if (!existsSync(join(dist, "build.json"))) {
   console.error(`offline drill: no build.json in ${args.dist}; build first (npm run build)`);
@@ -318,7 +319,7 @@ await scenario("The update", async (say, state) => {
   const opened = await tab.waitFor(PARADE_H1, 10000);
   say("Parade page, offline", opened, opened || "did not open");
   await mapFromCache(tab, b.build, map, say);
-  const events = readJson(b.dir, `data/r/${pick.region}/events.json`).events ?? [];
+  const events = eventsIn(b.dir)(pick.region);
   const rows = seasonRows({ events }, currentSeason(events, new Date().toISOString().slice(0, 10)));
   const date = (rows.find((r) => r.id === pick.series) ?? rows[0])?.date;
   if (date) {

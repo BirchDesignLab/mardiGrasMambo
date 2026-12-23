@@ -142,6 +142,7 @@ const ask = (tab, msg, types, ms) => tab.eval(askScript(msg, types, ms, "phone")
 
 const results = { slow: null, devices: [], tools: null, tour: [], offline: null };
 let server = await startServer();
+let friendLink = null; // a friend's link a phone opened and saved, opened again with no signal
 const chrome = await launch();
 try {
   // 1. Slow signal, cold. Runs first, before anything is saved on the phone.
@@ -352,7 +353,7 @@ try {
       const friend = await chrome.newTab();
       await emulate(friend, DEVICES[0]);
       await friend.send("Page.navigate", { url: `${OTHER}p/${routed.id}/` });
-      await friend.waitFor(`!!document.querySelector('article.parade [data-action="back"]')`, 15000);
+      await friend.waitFor(`!document.querySelector("#boot") && !!document.querySelector('article.parade [data-action="back"]')`, 15000); // the app, not the page drawn before it
       await tap(friend, '[data-action="back"]', true);
       if (!(await friend.waitFor(`location.origin === "${OTHER.slice(0, -1)}" && document.querySelectorAll('ol.parades li').length`, 8000))) problems.push(`Back from a shared link left the site (${await friend.eval("location.href")})`);
       else {
@@ -387,6 +388,27 @@ try {
       }
       await cut.close();
     }
+    // A friend's link on a phone that has never been here (an origin of its own): it saves nothing by itself; one tap
+    // saves the guide and the parade's streets and leaves home alone. Opened again in the no-signal walk.
+    if (routed && packed) {
+      const guest = await chrome.newTab();
+      await emulate(guest, DEVICES[0]);
+      const [lon, lat] = routePoint;
+      friendLink = `http://friend.localhost:${PORT}/p/${routed.id}/#at=${lat},${lon}`;
+      await guest.send("Page.navigate", { url: friendLink });
+      if (!(await guest.waitFor(`document.querySelector('[data-save-link]')?.dataset.state === 'offer'`, 15000))) problems.push("a friend's link did not offer to save");
+      const held = async () => (await ask(guest, { type: "pack-status" }, ["status"], 15000))?.saved ?? ["no answer"];
+      await tap(guest, '[data-action="show-spot"]', true);
+      if (!(await guest.waitFor(`!!document.activeElement?.matches('[data-map="mark"][data-kind="spot"]')`, 5000))) problems.push("Shared spot did not lead to the star");
+      if ((await held()).length) problems.push("a friend's link saved something before a tap");
+      await tap(guest, '[data-action="save-link"]', true);
+      if (!(await guest.waitFor(`document.querySelector('[data-save-link]')?.dataset.state === 'saved'`, 30000))) problems.push(`one tap did not save a friend's parade (${await guest.eval("document.querySelector('[data-save-link]')?.innerText")})`);
+      const got = await held();
+      if (!got.includes(`region:${coastId}`) || !got.includes("mapcode") || !got.some((id) => id.startsWith("map:"))) problems.push(`the save said done, the worker holds ${got.join(" ")}`);
+      if (await guest.eval("localStorage.getItem('mambo-region')")) problems.push("saving a friend's parade set a home region");
+      await save(guest, "friend-saved");
+      await guest.close();
+    }
     results.tools.problems.push(...problems.map((p) => `page address: ${p}`));
     await tab.close();
   }
@@ -399,6 +421,7 @@ try {
   // 3. No signal. Wait until the phone has saved the site, then pull the plug on the server.
   {
     const tab = keep;
+    await tab.send("Page.bringToFront");
     let otherParade;
     const how = { path: packed ? "packs" : "old worker lists", notes: [], problems: [] };
     if (packed) {
@@ -499,6 +522,14 @@ try {
     server = null;
     await tab.send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
     const gone = await tab.eval(`fetch('/not-saved-${Date.now()}', { cache: 'no-store' }).then((r) => !r.ok, () => true)`);
+    if (friendLink) {
+      const again = await chrome.newTab();
+      await emulate(again, DEVICES[0]);
+      await again.send("Page.navigate", { url: friendLink }).catch(() => {});
+      if (!(await again.waitFor(`document.querySelector('[data-save-link]')?.dataset.state === 'saved' && !!document.querySelector('article.parade h1')`, 10000))) how.problems.push(`a friend's saved parade did not open with no signal (${await again.eval("document.body.innerText.slice(0, 200)").catch((e) => e.message)})`);
+      await again.close();
+      await tab.send("Page.bringToFront");
+    }
     const steps = [];
     const step = async (label, go, ready, shot) => {
       await go();
