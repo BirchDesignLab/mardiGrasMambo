@@ -2639,9 +2639,9 @@
             {
               "date": "2027-02-09",
               "time": "10:00",
-              "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2026-12-22"
+              "evidence": "confirmed",
+              "sources": ["gulf-shores-city-2027", "mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-23"
             }
           ]
         }
@@ -3089,6 +3089,199 @@
               "sources": ["senior-bowl-2027"],
               "checked": "2026-12-23",
               "note": "Rolls ahead of the Order of Inca parade."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-raskalz",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of Raskalz",
+      "region": "al-mobile",
+      "place": "Elberta",
+      "counties": ["Baldwin"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-23"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-of-the-rolling-river",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Order of the Rolling River",
+      "region": "al-mobile",
+      "place": "Theodore",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Listed on Dauphin Island Parkway, on the mainland south of Mobile. No 2027 route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-23"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "owa-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "OWA Parade",
+      "region": "al-mobile",
+      "place": "Foley",
+      "counties": ["Baldwin"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-23"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "royal-disorder-of-riff-raff",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Royal Disorder of Riff Raff",
+      "region": "al-mobile",
+      "place": "Elberta",
+      "counties": ["Baldwin"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": "15:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Listed at Pirates Cove. No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "15:00",
+              "evidence": "reported",
+              "sources": [
+                "mobile-mask-parade-schedule-routes-2027",
+                "gulf-shores-tourism-pirates-cove-2027"
+              ],
+              "checked": "2026-12-23"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "societe-du-boeuf-gras",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Société du Boeuf Gras",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "09:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Listed as downtown Mobile. No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "09:00",
+              "evidence": "reported",
+              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "checked": "2026-12-23"
             }
           ]
         }

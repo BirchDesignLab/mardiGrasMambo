@@ -192,6 +192,24 @@
       "kind": "city",
       "publisher": "city-of-fairhope",
       "url": "https://www.fairhopeal.gov/DocumentCenter/View/422/Fairhope-Albama-Visitors-Giude-PDF"
+    },
+    "gulf-shores-tourism-pirates-cove-2027": {
+      "name": "Gulf Shores & Orange Beach Tourism, Pirates Cove parade 2027",
+      "kind": "tourism",
+      "url": "https://www.gulfshores.com/events-calendar/holiday/pirates-cove-mardi-gras-parade-ball-2027/",
+      "publisher": "gulf-shores-orange-beach-tourism"
+    },
+    "mobile-route-maps-2027": {
+      "name": "City of Mobile: Mardi Gras route maps A to I (2027)",
+      "kind": "city",
+      "url": "https://open-government-cityofmobile.hub.arcgis.com/documents/cityofmobile::mardigras-route-a/explore",
+      "publisher": "city-of-mobile"
+    },
+    "gulf-shores-city-2027": {
+      "name": "City of Gulf Shores: Mardi Gras Parade (2027)",
+      "kind": "city",
+      "url": "https://gulfshoresal.gov/1427/Mardi-Gras-Parade",
+      "publisher": "city-of-gulf-shores"
     }
   }
 }

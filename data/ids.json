@@ -733,6 +733,11 @@
     },
     {
       "kind": "notice",
+      "id": "highland-closure-2027",
+      "appeared": "2026-12-23"
+    },
+    {
+      "kind": "notice",
       "id": "jefferson-bus-detours-2026",
       "appeared": "2026-12-10"
     },
@@ -855,6 +860,11 @@
       "kind": "notice",
       "id": "mobile-tow-signs-2026",
       "appeared": "2026-12-10"
+    },
+    {
+      "kind": "notice",
+      "id": "mobile-tow-signs-2027",
+      "appeared": "2026-12-23"
     },
     {
       "kind": "notice",
@@ -4043,6 +4053,16 @@
     },
     {
       "kind": "series",
+      "id": "order-of-raskalz",
+      "appeared": "2026-12-23"
+    },
+    {
+      "kind": "series",
+      "id": "order-of-the-rolling-river",
+      "appeared": "2026-12-23"
+    },
+    {
+      "kind": "series",
       "id": "order-of-venus",
       "appeared": "2026-12-09"
     },
@@ -4055,6 +4075,11 @@
       "kind": "series",
       "id": "os-night",
       "appeared": "2026-11-23"
+    },
+    {
+      "kind": "series",
+      "id": "owa-parade",
+      "appeared": "2026-12-23"
     },
     {
       "kind": "series",
@@ -4118,6 +4143,11 @@
     },
     {
       "kind": "series",
+      "id": "royal-disorder-of-riff-raff",
+      "appeared": "2026-12-23"
+    },
+    {
+      "kind": "series",
       "id": "royal-krewe-of-royalty",
       "appeared": "2026-12-16"
     },
@@ -4175,6 +4205,11 @@
       "kind": "series",
       "id": "societe-des-champs-elysee",
       "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "societe-du-boeuf-gras",
+      "appeared": "2026-12-23"
     },
     {
       "kind": "series",
@@ -4623,8 +4658,18 @@
     },
     {
       "kind": "source",
+      "id": "gulf-shores-city-2027",
+      "appeared": "2026-12-23"
+    },
+    {
+      "kind": "source",
       "id": "gulf-shores-tourism-2027",
       "appeared": "2026-12-10"
+    },
+    {
+      "kind": "source",
+      "id": "gulf-shores-tourism-pirates-cove-2027",
+      "appeared": "2026-12-23"
     },
     {
       "kind": "source",
@@ -5320,6 +5365,11 @@
       "kind": "source",
       "id": "mobile-route-i-2027",
       "appeared": "2026-12-09"
+    },
+    {
+      "kind": "source",
+      "id": "mobile-route-maps-2027",
+      "appeared": "2026-12-23"
     },
     {
       "kind": "source",
