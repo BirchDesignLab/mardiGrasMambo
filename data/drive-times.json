@@ -558,6 +558,14 @@
     "Spanish Fort": [
       -87.90403,
       30.67545
+    ],
+    "Elberta": [
+      -87.59815,
+      30.41441
+    ],
+    "Theodore": [
+      -88.17528,
+      30.54769
     ]
   },
   "pairs": {
@@ -4511,6 +4519,114 @@
     },
     "Saraland|Spanish Fort": {
       "miles": 19.1,
+      "minutes": 25
+    },
+    "Daphne|Elberta": {
+      "miles": 30.8,
+      "minutes": 40
+    },
+    "Daphne|Theodore": {
+      "miles": 26.4,
+      "minutes": 30
+    },
+    "Dauphin Island|Elberta": {
+      "miles": 78.8,
+      "minutes": 85
+    },
+    "Dauphin Island|Theodore": {
+      "miles": 25.7,
+      "minutes": 30
+    },
+    "Elberta|Fairhope": {
+      "miles": 25.8,
+      "minutes": 35
+    },
+    "Elberta|Foley": {
+      "miles": 5.2,
+      "minutes": 10
+    },
+    "Elberta|Fort Morgan": {
+      "miles": 35.5,
+      "minutes": 45
+    },
+    "Elberta|Gulf Shores": {
+      "miles": 14.4,
+      "minutes": 20
+    },
+    "Elberta|Loxley": {
+      "miles": 21,
+      "minutes": 25
+    },
+    "Elberta|Mobile": {
+      "miles": 43.1,
+      "minutes": 45
+    },
+    "Elberta|Orange Beach": {
+      "miles": 17,
+      "minutes": 25
+    },
+    "Elberta|Prichard": {
+      "miles": 47.8,
+      "minutes": 50
+    },
+    "Elberta|Robertsdale": {
+      "miles": 15.8,
+      "minutes": 20
+    },
+    "Elberta|Saraland": {
+      "miles": 53,
+      "minutes": 60
+    },
+    "Elberta|Spanish Fort": {
+      "miles": 35.9,
+      "minutes": 40
+    },
+    "Elberta|Theodore": {
+      "miles": 56.7,
+      "minutes": 60
+    },
+    "Fairhope|Theodore": {
+      "miles": 32.7,
+      "minutes": 40
+    },
+    "Foley|Theodore": {
+      "miles": 50,
+      "minutes": 55
+    },
+    "Fort Morgan|Theodore": {
+      "miles": 80.6,
+      "minutes": 90
+    },
+    "Gulf Shores|Theodore": {
+      "miles": 59.5,
+      "minutes": 65
+    },
+    "Loxley|Theodore": {
+      "miles": 34,
+      "minutes": 35
+    },
+    "Mobile|Theodore": {
+      "miles": 14.6,
+      "minutes": 20
+    },
+    "Orange Beach|Theodore": {
+      "miles": 66.9,
+      "minutes": 70
+    },
+    "Prichard|Theodore": {
+      "miles": 18.4,
+      "minutes": 20
+    },
+    "Robertsdale|Theodore": {
+      "miles": 39.3,
+      "minutes": 40
+    },
+    "Saraland|Theodore": {
+      "miles": 23.9,
+      "minutes": 25
+    },
+    "Spanish Fort|Theodore": {
+      "miles": 22.7,
       "minutes": 25
     }
   }

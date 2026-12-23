@@ -10763,6 +10763,131 @@
         }
       }
     },
+    "order-of-raskalz": {
+      "id": "order-of-raskalz",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "12:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "12:00"
+            }
+          ]
+        }
+      }
+    },
+    "order-of-the-rolling-river": {
+      "id": "order-of-the-rolling-river",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "14:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -17
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-23",
+              "time": "14:00"
+            }
+          ]
+        }
+      }
+    },
+    "owa-parade": {
+      "id": "owa-parade",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "14:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "14:00"
+            }
+          ]
+        }
+      }
+    },
+    "royal-disorder-of-riff-raff": {
+      "id": "royal-disorder-of-riff-raff",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "15:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "15:00"
+            }
+          ]
+        }
+      }
+    },
+    "societe-du-boeuf-gras": {
+      "id": "societe-du-boeuf-gras",
+      "region": "al-mobile",
+      "organiser": null,
+      "usualTime": "09:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "09:00"
+            }
+          ]
+        }
+      }
+    },
     "huntsville-mardi-gras-grand-parade": {
       "id": "huntsville-mardi-gras-grand-parade",
       "region": "al-north",

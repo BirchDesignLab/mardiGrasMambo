@@ -30,6 +30,17 @@
       "text": "Main Street in Pineville closes to traffic at 6:30 pm for parade setup and safety. The Night of Lights parade starts at 7:00 pm. (Rapides Parish Journal, 2026.)",
       "sources": ["pineville-night-of-lights-route-2026"],
       "checked": "2026-12-18"
+    },
+    {
+      "id": "highland-closure-2027",
+      "kind": "closure",
+      "region": "la-north",
+      "season": "2027",
+      "events": ["krewe-of-highland"],
+      "time": "11:00",
+      "text": "The streets on the parade route close at 11 am. Fern Avenue closes earlier, at 6:30 am.",
+      "sources": ["highland-2027"],
+      "checked": "2026-12-23"
     }
   ]
 }
