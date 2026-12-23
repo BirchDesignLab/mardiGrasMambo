@@ -2141,10 +2141,19 @@
               "date": "2027-01-30",
               "time": "18:30",
               "evidence": "reported",
-              "sources": ["fox10-2027", "mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2026-12-22"
+              "sources": [
+                "fox10-2027",
+                "mobile-mask-parade-schedule-routes-2027",
+                "fairhope-mardi-gras-guide-2027"
+              ],
+              "checked": "2026-12-23"
             }
-          ]
+          ],
+          "route": {
+            "status": "none",
+            "group": null,
+            "note": "A local guide's 2027 map has floats leave the Civic Center south on Section Street, then west on Fels Avenue and north on Church Street. They go east on Fairhope Avenue, north on Bancroft Street and west on Magnolia Avenue, then back south on Church, east on Fels and north on Section."
+          }
         }
       }
     },
@@ -2190,11 +2199,16 @@
               "date": "2027-02-05",
               "time": "18:45",
               "evidence": "reported",
-              "sources": ["fox10-2027"],
-              "checked": "2026-12-22",
+              "sources": ["fox10-2027", "fairhope-mardi-gras-guide-2027"],
+              "checked": "2026-12-23",
               "note": "A news list gives 6:30 pm."
             }
-          ]
+          ],
+          "route": {
+            "status": "none",
+            "group": null,
+            "note": "A local guide's 2027 map has floats leave the Civic Center south on Section Street, then west on Fels Avenue and north on Church Street. They go east on Fairhope Avenue, north on Bancroft Street and west on Magnolia Avenue, then back south on Church, east on Fels and north on Section."
+          }
         }
       }
     },
@@ -2289,11 +2303,16 @@
               "date": "2027-02-08",
               "time": "18:45",
               "evidence": "reported",
-              "sources": ["fox10-2027"],
-              "checked": "2026-12-22",
+              "sources": ["fox10-2027", "fairhope-mardi-gras-guide-2027"],
+              "checked": "2026-12-23",
               "note": "A news list gives 6:30 pm."
             }
-          ]
+          ],
+          "route": {
+            "status": "none",
+            "group": null,
+            "note": "A local guide's 2027 map has floats leave the Civic Center south on Section Street, then west on Fels Avenue and north on Church Street. They go east on Fairhope Avenue, north on Bancroft Street and west on Magnolia Avenue, then back south on Church, east on Fels and north on Section."
+          }
         }
       }
     },
@@ -3046,6 +3065,45 @@
               "evidence": "reported",
               "sources": ["fox10-2027", "mobile-mask-parade-schedule-routes-2027"],
               "checked": "2026-12-22"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "senior-bowl-player-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Senior Bowl Player Parade",
+      "region": "al-mobile",
+      "place": "Mobile",
+      "counties": ["Mobile"],
+      "organiser": null,
+      "tags": ["night"],
+      "slot": {
+        "type": "offset",
+        "days": -11
+      },
+      "usualTime": "18:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at the Renaissance Hotel on Royal Street and goes west on St. Francis Street past Bienville Square."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["senior-bowl-2027"],
+              "checked": "2026-12-23",
+              "note": "Rolls ahead of the Order of Inca parade."
             }
           ]
         }

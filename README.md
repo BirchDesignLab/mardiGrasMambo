@@ -105,7 +105,7 @@ flowchart LR
 
 **Getting there.** Published street closures, bus changes and tow rules, each with its season and source. Restrooms, medical help and lost-child help only where a city posts them.
 
-**On the route.** On a parade's day, what other people saw of the front and the end of the parade and parking reports from the last 30 minutes, each with its age, never as an arrival time. Share your spot, so friends open the page at your point on the route. Throw bingo for the kids.
+**On the route.** On a parade's day, what other people saw of the front and the end of the parade and parking reports from the last 30 minutes, each with its age, never as an arrival time. Share your spot with a link. Throw bingo for the kids.
 
 **The walk back.** Save where you parked, then get a distance, a direction and, with the compass, an arrow back. The position never leaves the phone.
 

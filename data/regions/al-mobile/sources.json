@@ -174,6 +174,18 @@
       "kind": "news",
       "publisher": "wala",
       "url": "https://www.fox10tv.com/2026/10/27/krewe-de-serendipity-hold-first-parade-jan-16-spanish-fort/"
+    },
+    "senior-bowl-2027": {
+      "name": "Senior Bowl, 2027 Friday night events",
+      "kind": "organiser",
+      "publisher": "senior-bowl",
+      "url": "https://www.seniorbowl.com/concert-reveal-2027/"
+    },
+    "fairhope-mardi-gras-guide-2027": {
+      "name": "Fairhope Mardi Gras guide, 2027 schedule and route map",
+      "kind": "tourism",
+      "publisher": "fairhope-mardi-gras-guide",
+      "url": "https://fairhopealmardigras.com/"
     }
   }
 }

@@ -817,6 +817,14 @@
     "country-roads": {
       "name": "Country Roads",
       "url": "https://countryroadsmagazine.com"
+    },
+    "senior-bowl": {
+      "name": "Senior Bowl",
+      "url": "https://www.seniorbowl.com"
+    },
+    "fairhope-mardi-gras-guide": {
+      "name": "Fairhope Mardi Gras guide",
+      "url": "https://fairhopealmardigras.com"
     }
   }
 }

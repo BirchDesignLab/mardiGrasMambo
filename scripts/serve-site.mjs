@@ -42,6 +42,8 @@ createServer((req, res) => {
     res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
     res.end(body);
   } catch {
-    res.writeHead(404).end("not found");
+    let page = "not found";
+    try { page = readFileSync(join(dist, "404.html")); } catch { /* a build without one */ }
+    res.writeHead(404, { "content-type": "text/html" }).end(page);
   }
 }).listen(port, "127.0.0.1", () => console.log(`serving dist/ at http://localhost:${port}/`));

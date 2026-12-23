@@ -277,6 +277,15 @@ test("sitemap: a kind that is flagged off is not listed, and is when its flag is
   assert.ok(build({ flags: { events: true }, origin: ORIGIN }).files.get("sitemap.xml").includes(`${ORIGIN}/p/talk/`));
 });
 
+test("a missing address has a page of its own: the way back, no app code, not for search engines", () => {
+  const page = build().files.get("404.html");
+  assert.match(page, /We could not find that page\./);
+  assert.match(page, /<a class="go primary" href="\/">Browse all parades<\/a>/);
+  assert.match(page, /<base href="\/">/);
+  assert.match(page, /noindex/);
+  assert.ok(!page.includes("app.mjs"));
+});
+
 test("robots: the text is exact, and with no origin there is no sitemap line and no sitemap file", () => {
   const withOrigin = build({ origin: ORIGIN }).files;
   assert.equal(withOrigin.get("robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
