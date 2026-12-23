@@ -18,6 +18,7 @@ import { flat, readModel } from "../lib/data-files.mjs";
 import { extractLots } from "../lib/osm-pbf.mjs";
 import { groupRegions, readPerRegion } from "../lib/region-files.mjs";
 import { lotsNear, sameLots } from "../lib/lots.mjs";
+import { markWorked } from "../lib/trace-write.mjs";
 
 const MARGIN_KM = 1;
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -53,7 +54,9 @@ for (const { file, feature } of routes) {
     const keep = before?.review === "developer-reviewed" && sameLots(before.list, list);
     feature.properties.lots = { list, review: keep ? "developer-reviewed" : "unreviewed" };
   }
-  if (JSON.stringify(before) !== JSON.stringify(feature.properties.lots)) {
+  const seen = feature.properties.worked?.lots === feature.properties.defHash;
+  markWorked(feature.properties, "lots");
+  if (!seen || JSON.stringify(before) !== JSON.stringify(feature.properties.lots)) {
     writeFileSync(dir + file, JSON.stringify(feature, null, 2) + "\n");
     changed++;
   }

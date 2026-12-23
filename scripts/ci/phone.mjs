@@ -304,6 +304,64 @@ try {
     await tab.close();
   }
 
+  // 2b2. A first visit's picker, at the bare address: Suggest my place answers there too, a town finds its region,
+  // an answer that comes too late says nothing, and a save in the background leaves the search as it was.
+  if (packed) {
+    const origin = `http://first.localhost:${PORT}`; // its own origin: nothing saved, nothing picked
+    const tab = await chrome.newTab();
+    await emulate(tab, DEVICES[0]);
+    await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: "navigator.geolocation.getCurrentPosition = (yes, no) => { window.fixed = (latitude, longitude) => yes({ coords: { latitude, longitude, accuracy: 20 } }); window.refused = () => no({ code: 1 }); };" });
+    const problems = results.tools.problems, need = async (what, ok) => { if (!(await ok)) problems.push(`page address, first visit: ${what}`); };
+    const list = JSON.parse(readFileSync(`${root}dist/data/regions.json`, "utf8")).regions.find((r) => r.id === coastId);
+    const town = list.towns.split("|").find((t) => !list.name.includes(t));
+    const said = `(document.querySelector('[data-suggest-text]')?.textContent ?? '')`;
+    await tab.send("Page.navigate", { url: `${origin}/` });
+    await need("no picker", tab.waitFor(`!!document.querySelector('[data-action="suggest-region"]')`, 15000));
+    await tap(tab, '[data-action="suggest-region"]', true);
+    await need("Suggest my place did not say it was looking", tab.waitFor(`${said} === 'Finding your position.'`, 4000));
+    await tab.eval(`fixed(30.396, -88.885)`);
+    await need("Suggest my place did not offer the region", tab.waitFor(`${said}.includes(${JSON.stringify(list.name)}) && !!document.querySelector('[data-action="suggest-yes"]')`, 4000));
+    await save(tab, "first-visit-suggest");
+    await tap(tab, '[data-action="suggest-no"]', true);
+    await tap(tab, '[data-action="suggest-region"]', true);
+    await tab.eval(`refused()`);
+    await need("a refusal did not say what to do", tab.waitFor(`${said}.startsWith('Location is off.') && !document.querySelector('[data-loc-help-host]')`, 4000));
+    await tap(tab, '[data-action="suggest-region"]', true);
+    await tap(tab, `a[href="${stateHash("mississippi")}"]`, true);
+    await tab.waitFor(`!!document.querySelector('[data-find]')`, 8000);
+    await tap(tab, "[data-find]", true);
+    await tab.send("Input.insertText", { text: town });
+    const shown = `[...document.querySelectorAll('.division')].filter((d) => !d.hidden).map((d) => d.dataset.match).join()`;
+    await need(`${town} did not find ${list.name} alone`, tab.waitFor(`${shown} === ${JSON.stringify(list.name)} && document.querySelector('.division:not([hidden])').innerText.includes(${JSON.stringify(town)})`, 4000));
+    await save(tab, "first-visit-town");
+    await tab.eval(`refused(); window.typing = document.querySelector('[data-find]')`);
+    const kept = `document.activeElement === typing && typing.value === ${JSON.stringify(town)} && ${shown} === ${JSON.stringify(list.name)}`;
+    await need("a late answer moved the person", tab.eval(`${kept} && !document.querySelector('[data-suggest-text], [data-loc-help-host]')`));
+    await tab.eval(`document.querySelector('button[data-action="save-packs"][data-region="${coastId}"]').click()`);
+    await need("the region did not save", tab.waitFor(`/All saved on this phone|The list is saved/.test(document.querySelector('.division:not([hidden])').innerText)`, 60000));
+    await need("a save in the background took the search away", tab.eval(kept));
+    // On to the towns, with nothing of the search, and back by the page's own links to the states.
+    await tap(tab, ".division:not([hidden]) a.region-pick", true);
+    await need("the towns did not open", tab.waitFor(`!!document.querySelector('a.choice.all')`, 15000));
+    await tab.waitFor(`!document.querySelector('.choice[data-match]:not([hidden])')`, 1500); // time for a late save to hide them
+    await need("the region search was carried to the towns", tab.eval(`document.querySelector('[data-find]').value === '' && document.querySelectorAll('.choice[data-match]:not([hidden])').length > 1`));
+    await tap(tab, 'a[data-action="back"]', true);
+    await need("Regions did not go back to the state", tab.waitFor(`document.querySelectorAll('.division').length > 1`, 8000));
+    await tap(tab, 'a[data-action="back"]', true);
+    await need("All states did not show the states", tab.waitFor(`!!document.querySelector('a[href="${stateHash("louisiana")}"]')`, 8000));
+    await save(tab, "first-visit-back");
+    // A suggested place skips the regions, and Regions there still opens them.
+    await tap(tab, '[data-action="suggest-region"]', true);
+    await tab.eval(`fixed(30.396, -88.885)`);
+    await tab.waitFor(`!!document.querySelector('[data-action="suggest-yes"]')`, 4000);
+    await tap(tab, '[data-action="suggest-yes"]', true);
+    await tab.waitFor(`!!document.querySelector('a.choice.all')`, 15000);
+    await tap(tab, 'a[data-action="back"]', true);
+    await need("Regions did not open the regions after a suggestion", tab.waitFor(`document.querySelectorAll('.division').length > 1`, 8000));
+    problems.push(...tab.errors.map((e) => `console: ${e}`));
+    await tab.close();
+  }
+
   // 2c. A page address: the app takes over at /p/<id>/#at=..., then the address shows the hash form.
   // And a query string at the root: tapping a region then keeps the page (no reload) and saves it as home.
   {

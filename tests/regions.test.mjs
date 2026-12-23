@@ -136,6 +136,13 @@ test("regionsIndex: every region with its count and span, without the parade ind
   assert.deepEqual(idx.regions.map((r) => [r.id, r.count, r.first, r.map, r.title]), [["a", 1, "2027-02-06", true, "Every parade in A"], ["b", 1, "2027-02-08", false, "Every parade in B"]]);
 });
 
+test("regionsIndex: a region's towns, the most parades first, then A to Z, with no town whose parade is off", () => {
+  const at = (id, place, state = "scheduled") => ({ ...data.events[0], id, place, seasons: { 2027: { runs: [run({ date: "2027-02-06", state })] } } });
+  const { regions } = regionsIndex({ ...data, events: [at("x1", "Pass Christian"), at("x2", "Biloxi"), at("x3", "Waveland"), at("x4", "Waveland"), at("x5", "Lizana", "cancelled")] }, "2027");
+  assert.equal(regions.find((r) => r.id === "a").towns, "Waveland|Biloxi|Pass Christian");
+  assert.equal(regions.find((r) => r.id === "b").towns, undefined);
+});
+
 test("regionsIndex: the count and span are the rolling runs only", () => {
   const d = { ...data, events: data.events.map((e) => (e.id === "p2" ? { ...e, seasons: { 2027: { runs: [run({ date: "2027-02-08", time: null, state: "cancelled" })] } } } : e)) };
   const idx = regionsIndex(d, "2027");

@@ -736,6 +736,11 @@
         }
       ],
       "review": "unreviewed"
+    },
+    "worked": {
+      "boxedIn": "ada39966f19e77dd",
+      "lots": "ada39966f19e77dd",
+      "sitDown": "ada39966f19e77dd"
     }
   },
   "geometry": {

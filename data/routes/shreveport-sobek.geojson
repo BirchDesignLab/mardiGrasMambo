@@ -20,7 +20,128 @@
       }
     ],
     "defHash": "09a69f96f7776df9",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 291431221,
+          "at": [
+            -93.7925919,
+            32.4790515
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 260
+        },
+        {
+          "id": 291431219,
+          "at": [
+            -93.7863065,
+            32.479508
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 330
+        },
+        {
+          "id": 1249672696,
+          "at": [
+            -93.7937094,
+            32.4773295
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 400
+        },
+        {
+          "id": 966088891,
+          "at": [
+            -93.796372,
+            32.4770107
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 640
+        },
+        {
+          "id": 593536946,
+          "at": [
+            -93.7794863,
+            32.487316
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 660
+        },
+        {
+          "id": 593536950,
+          "at": [
+            -93.7807554,
+            32.4861552
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 750
+        },
+        {
+          "id": 593523393,
+          "at": [
+            -93.7783435,
+            32.4864974
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 790
+        },
+        {
+          "id": 604256250,
+          "at": [
+            -93.7998921,
+            32.4838389
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 790
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Bilberry Park",
+          "at": [
+            -93.78551,
+            32.49365
+          ],
+          "metres": 10,
+          "leg": 1
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "09a69f96f7776df9",
+      "lots": "09a69f96f7776df9",
+      "sitDown": "09a69f96f7776df9"
+    }
   },
   "geometry": {
     "type": "LineString",

@@ -15,6 +15,11 @@ test("lotsNear: nearest first, metres rounded to 10, far ones left out", () => {
   assert.equal(out[0].boxedIn, undefined);
 });
 
+test("lotsNear: a lot read twice is one lot, and takes no other lot's place", () => {
+  const lots = [lot(1, 30.401), lot(2, 30.402), lot(1, 30.401), lot(3, 30.403)];
+  assert.deepEqual(lotsNear(lots, route, { limit: 3 }).map((l) => l.id), [1, 2, 3]);
+});
+
 test("lotsNear: a lot on the route itself is left out", () => {
   assert.deepEqual(lotsNear([lot(1, 30.40005), lot(2, 30.402)], route).map((l) => l.id), [2]);
 });

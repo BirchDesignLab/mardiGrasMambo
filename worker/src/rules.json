@@ -1218,7 +1218,16 @@
         "group": null
       },
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-06",
+              "time": "19:00"
+            }
+          ]
+        }
+      }
     },
     "funky-uptown-krewe": {
       "id": "funky-uptown-krewe",

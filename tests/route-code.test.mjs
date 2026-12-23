@@ -37,9 +37,9 @@ test("the phone's routes decode to exactly what the build wrote before encoding"
 
 test("a leg names its street only when it is not the one the last leg ended on", () => {
   const legs = [{ along: "A St", to: "B St", lengthMiles: 0.5 }, { along: "B St", to: "C St", lengthMiles: 0.2 }, { along: "D St", to: "A St", lengthMiles: 1 }];
-  const routes = { g: { type: "Feature", properties: { group: "g", attribution: "© OpenStreetMap contributors", legs }, geometry: { type: "LineString", coordinates: [[1, 2], [3, 4]] } } };
+  const routes = { g: { type: "Feature", properties: { group: "g", attribution: "© OpenStreetMap contributors", review: "developer-reviewed", legs }, geometry: { type: "LineString", coordinates: [[1, 2], [3, 4]] } } };
   const sent = encodeRoutes(routes);
-  assert.deepEqual(sent.g.properties, { legs: [["B St", 0.5, "A St"], ["C St", 0.2], ["A St", 1, "D St"]] });
+  assert.deepEqual(sent.g.properties, { review: "developer-reviewed", legs: [["B St", 0.5, "A St"], ["C St", 0.2], ["A St", 1, "D St"]] });
   assert.deepEqual(decodeRoutes(sent), routes);
 });
 
@@ -56,8 +56,23 @@ test("every region's events decode to exactly what the build had, and a file wri
   assert.equal(decodeEvents(index), index, "any other file passes through");
 });
 
+test("boxed-in streets, lots and seats pack small and come back exactly", () => {
+  const boxedIn = { streets: [[[-88.88, 30.4], [-88.8801, 30.40012]], [[-88.8804, 30.4002], [-88.881, 30.4]]], metres: 120, review: "unreviewed" };
+  const lots = { list: [{ at: [-88.88123, 30.40001], metres: 80, name: "Lot B", fee: "yes" }, { at: [-88.88, 30.41], metres: 790, boxedIn: true }, { at: [-88.87, 30.41], metres: 0 }], review: "developer-reviewed" };
+  const sitDown = { benches: [{ at: [-88.88001, 30.4], leg: 2 }], places: [{ kind: "park", name: "Green", at: [-88.88555, 30.40777], metres: 45, leg: 0 }] };
+  const routes = { g: { type: "Feature", properties: { group: "g", attribution: "© OpenStreetMap contributors", review: "unreviewed", boxedIn, lots, sitDown }, geometry: { type: "LineString", coordinates: [[-88.87999, 30.39999], [-88.9, 30.4]] } } };
+  const { properties } = encodeRoutes(routes).g;
+  assert.equal(typeof properties.boxedIn.streets, "string");
+  assert.equal(properties.boxedIn.streets.split(" ").length, 2);
+  assert.equal(properties.boxedIn.review, undefined);
+  assert.equal(properties.lots.review, "developer-reviewed");
+  assert.deepEqual(properties.lots.list.slice(1), [[8, 79, 0], [{ name: "Lot B", fee: "yes" }, { boxedIn: true }, 0]]);
+  assert.deepEqual(properties.sitDown.benches, [2]);
+  assert.deepEqual(decodeRoutes(JSON.parse(JSON.stringify(encodeRoutes(routes)))), routes);
+});
+
 test("decodeRoutes leaves a file from before encoding as it is", () => {
-  const routes = { g: { type: "Feature", properties: { group: "g", attribution: "© OpenStreetMap contributors", boxedIn: { streets: [[[1, 2], [3, 4]]] } }, geometry: { type: "LineString", coordinates: [[1, 2], [3, 4]] } } };
+  const routes = { g: { type: "Feature", properties: { group: "g", attribution: "© OpenStreetMap contributors", review: "unreviewed", boxedIn: { review: "unreviewed", streets: [[[1, 2], [3, 4]], [[3.00001, 4], [5, 6]]] }, lots: { review: "unreviewed", list: [{ at: [1, 2], metres: 25 }] }, sitDown: { benches: [{ at: [1, 2], leg: 0, name: "x" }] } }, geometry: { type: "LineString", coordinates: [[1, 2], [3, 4]] } } };
   assert.deepEqual(decodeRoutes(routes), routes);
   assert.deepEqual(decodeRoutes(encodeRoutes(routes)), routes);
 });

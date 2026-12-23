@@ -25,7 +25,71 @@
       }
     ],
     "defHash": "3e3da138ba774ce5",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "boxedIn": {
+      "streets": [
+        [
+          [
+            -90.35997,
+            29.9316
+          ],
+          [
+            -90.35977,
+            29.93194
+          ]
+        ],
+        [
+          [
+            -90.3606,
+            29.93227
+          ],
+          [
+            -90.36004,
+            29.93205
+          ],
+          [
+            -90.35977,
+            29.93194
+          ],
+          [
+            -90.35922,
+            29.93171
+          ]
+        ],
+        [
+          [
+            -90.3597,
+            29.93373
+          ],
+          [
+            -90.36016,
+            29.93422
+          ]
+        ]
+      ],
+      "metres": 259,
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Monsanto Park",
+          "at": [
+            -90.35969,
+            29.93185
+          ],
+          "metres": 5,
+          "leg": 1
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "3e3da138ba774ce5",
+      "lots": "3e3da138ba774ce5",
+      "sitDown": "3e3da138ba774ce5"
+    }
   },
   "geometry": {
     "type": "LineString",

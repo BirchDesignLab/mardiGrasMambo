@@ -35,7 +35,220 @@
       }
     ],
     "defHash": "483e7e16381cf09f",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 494311088,
+          "at": [
+            -90.0527793,
+            29.9681579
+          ],
+          "name": "The New Orleans HEaling Center Side Parking Lot",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 90
+        },
+        {
+          "id": 208608974,
+          "at": [
+            -90.0674677,
+            29.9545245
+          ],
+          "name": "Hotel Monteleone Parking Garage",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 270
+        },
+        {
+          "id": 482125550,
+          "at": [
+            -90.0686147,
+            29.9495895
+          ],
+          "name": "Premium Parking Lot P296",
+          "fee": "yes",
+          "capacity": 116,
+          "access": "yes",
+          "metres": 640
+        },
+        {
+          "id": 410072310,
+          "at": [
+            -90.0697578,
+            29.9582977
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 640
+        },
+        {
+          "id": 328669354,
+          "at": [
+            -90.070887,
+            29.951532
+          ],
+          "name": "E-Z Park",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 670
+        },
+        {
+          "id": 328669357,
+          "at": [
+            -90.0650676,
+            29.9476738
+          ],
+          "name": "Harrah's New Orleans Parking Garage",
+          "fee": "",
+          "capacity": null,
+          "access": "destination",
+          "metres": 730
+        },
+        {
+          "id": 328669312,
+          "at": [
+            -90.0713891,
+            29.9502947
+          ],
+          "name": "",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 780
+        },
+        {
+          "id": 1207831762,
+          "at": [
+            -90.0728876,
+            29.9546536
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 790
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [
+        {
+          "at": [
+            -90.06007,
+            29.95955
+          ],
+          "leg": 2
+        },
+        {
+          "at": [
+            -90.0601,
+            29.95954
+          ],
+          "leg": 2
+        },
+        {
+          "at": [
+            -90.06006,
+            29.95957
+          ],
+          "leg": 2
+        }
+      ],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Bienville Place",
+          "at": [
+            -90.0647,
+            29.95451
+          ],
+          "metres": 5,
+          "leg": 4
+        },
+        {
+          "kind": "park",
+          "name": "New Place de France",
+          "at": [
+            -90.06075,
+            29.95894
+          ],
+          "metres": 5,
+          "leg": 2
+        },
+        {
+          "kind": "park",
+          "name": "Oscar Dunn Park",
+          "at": [
+            -90.0621,
+            29.95693
+          ],
+          "metres": 10,
+          "leg": 3
+        },
+        {
+          "kind": "park",
+          "name": "Jackson Square",
+          "at": [
+            -90.06295,
+            29.95747
+          ],
+          "metres": 15,
+          "leg": 3
+        },
+        {
+          "kind": "park",
+          "name": "Latrobe Park",
+          "at": [
+            -90.06002,
+            29.95964
+          ],
+          "metres": 20,
+          "leg": 2
+        },
+        {
+          "kind": "plaza",
+          "name": "Mask Market",
+          "at": [
+            -90.06069,
+            29.95857
+          ],
+          "metres": 20,
+          "leg": 2
+        },
+        {
+          "kind": "park",
+          "name": "Washington Square",
+          "at": [
+            -90.0573,
+            29.96504
+          ],
+          "metres": 35,
+          "leg": 1
+        },
+        {
+          "kind": "park",
+          "name": "Woldenberg Riverfront Park",
+          "at": [
+            -90.06182,
+            29.9549
+          ],
+          "metres": 35,
+          "leg": 2
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "483e7e16381cf09f",
+      "lots": "483e7e16381cf09f",
+      "sitDown": "483e7e16381cf09f"
+    }
   },
   "geometry": {
     "type": "LineString",

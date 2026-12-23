@@ -55,7 +55,110 @@
       }
     ],
     "defHash": "d35da5d128d0f250",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 494311088,
+          "at": [
+            -90.0527793,
+            29.9681579
+          ],
+          "name": "The New Orleans HEaling Center Side Parking Lot",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 100
+        },
+        {
+          "id": 1034359489,
+          "at": [
+            -90.0460628,
+            29.965237
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 490
+        },
+        {
+          "id": 410072391,
+          "at": [
+            -90.058668,
+            29.9620114
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 540
+        },
+        {
+          "id": 410072392,
+          "at": [
+            -90.0592688,
+            29.9614864
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 620
+        },
+        {
+          "id": 410072394,
+          "at": [
+            -90.0606088,
+            29.9605168
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 790
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [
+        {
+          "at": [
+            -90.05517,
+            29.96672
+          ],
+          "leg": 6
+        },
+        {
+          "at": [
+            -90.05521,
+            29.96672
+          ],
+          "leg": 6
+        },
+        {
+          "at": [
+            -90.05511,
+            29.96673
+          ],
+          "leg": 6
+        },
+        {
+          "at": [
+            -90.05527,
+            29.96672
+          ],
+          "leg": 6
+        }
+      ],
+      "places": []
+    },
+    "worked": {
+      "boxedIn": "d35da5d128d0f250",
+      "lots": "d35da5d128d0f250",
+      "sitDown": "d35da5d128d0f250"
+    }
   },
   "geometry": {
     "type": "LineString",

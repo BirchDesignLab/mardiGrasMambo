@@ -15,7 +15,138 @@
       }
     ],
     "defHash": "b22f89318428d5b7",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 775841348,
+          "at": [
+            -90.9544427,
+            30.4834767
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 170
+        },
+        {
+          "id": 609328450,
+          "at": [
+            -90.954991,
+            30.4728139
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 170
+        },
+        {
+          "id": 436982512,
+          "at": [
+            -90.9530701,
+            30.4962293
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 310
+        },
+        {
+          "id": 616186823,
+          "at": [
+            -90.9528463,
+            30.4822956
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 320
+        },
+        {
+          "id": 609328469,
+          "at": [
+            -90.9530083,
+            30.4723389
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 360
+        },
+        {
+          "id": 609841097,
+          "at": [
+            -90.9514047,
+            30.4704785
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 500
+        },
+        {
+          "id": 609841098,
+          "at": [
+            -90.9498093,
+            30.4706327
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 650
+        },
+        {
+          "id": 612132521,
+          "at": [
+            -90.9490166,
+            30.4838738
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 690
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Train Station Park",
+          "at": [
+            -90.95566,
+            30.48426
+          ],
+          "metres": 10,
+          "leg": 0
+        },
+        {
+          "kind": "park",
+          "name": "Sanctuary Park",
+          "at": [
+            -90.95685,
+            30.48547
+          ],
+          "metres": 45,
+          "leg": 0
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "b22f89318428d5b7",
+      "lots": "b22f89318428d5b7",
+      "sitDown": "b22f89318428d5b7"
+    }
   },
   "geometry": {
     "type": "LineString",

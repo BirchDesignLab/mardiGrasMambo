@@ -15,8 +15,8 @@ const feature = (props = {}) => ({
 const parking = (items) => ({ year: 2027, empty: false, groups: [{ kind: "closure", heading: "Street closures", items }] });
 const closure = (over = {}) => ({ text: "x", timeText: "3:00 pm", lastSeasonYear: null, reported: false, sourceLinks: [], checkedText: null, ...over });
 
-const MAPPED = "Some streets are boxed in by the route: choose Parking on the route map to see them. Parked there, you cannot drive out until the last float has passed and the streets reopen.";
-const PLAIN = "Some streets are boxed in by the route: parked inside it, you cannot drive out until the last float has passed and the streets reopen.";
+const MAPPED = "The route may box in some streets. Choose Parking on the route map to see them. If you park there, you may have to wait until streets reopen.";
+const PLAIN = "The route may box in some streets. If you park inside it, you may have to wait until streets reopen.";
 const NOTE = "Worked out from the route line and the street map. An estimate: a street may have a way out this page cannot see.";
 
 test("routeInfo: no boxed-in streets means null", () => {
@@ -75,7 +75,7 @@ test("views: boxed-in words are escaped", () => {
 
 test("whereNote: inside, else a distance and a side, with rounding", () => {
   const on = [-88.8, 30.405];
-  assert.equal(whereNote(streets, route, on), "You look to be on a boxed-in street: you cannot drive out until the route reopens. An estimate.");
+  assert.equal(whereNote(streets, route, on), "You may be on a boxed-in street. You may have to wait for streets to reopen before driving out. An estimate.");
   // about 300 m west of the route line: 0.00315 deg lon at this latitude
   const west = whereNote([], route, [-88.79 - 0.00315, 30.405]);
   assert.equal(west, "You are about 1,000 feet west of the route.");

@@ -37,7 +37,8 @@ import { fileURLToPath } from "node:url";
 import { addDays } from "../../lib/calendars/dates.mjs";
 import { runs } from "../../lib/occurrences.mjs";
 import { flat, readModel } from "../../lib/data-files.mjs";
-import { CALLS, outsideHosts, privacyLine } from "../../lib/wire.mjs";
+import { outsideHosts, privacyLine } from "../../lib/wire.mjs";
+import { CALLS } from "../../lib/wire-admin.mjs";
 import { pickPlace, launch, sleep, tap } from "./chrome.mjs";
 import { publish } from "./publish.mjs";
 

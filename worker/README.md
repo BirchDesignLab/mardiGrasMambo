@@ -16,7 +16,7 @@ It is deployed only by the Deploy workflow, on every merge to `main` ([docs/depl
 
 ## The calls
 
-Every call, field and error is declared once in [`lib/wire.mjs`](../lib/wire.mjs); the worker validates with it and the page builds its requests with it. A field the call does not declare is refused (`unknown-field`).
+Every call, field and error is declared once in [`lib/wire.mjs`](../lib/wire.mjs), the admin calls in [`lib/wire-admin.mjs`](../lib/wire-admin.mjs); the worker validates with it and the page builds its requests with it. A field the call does not declare is refused (`unknown-field`).
 
 | Call | Needs | What |
 |---|---|---|

@@ -165,7 +165,7 @@ h3 { font-size: 1.125rem; font-weight: 800; margin: 24px 0 8px; }
 [data-action=copy-card]::before, [data-action=park-here]::before, [data-action=compass]::before, [data-action=bingo-reset]::before,
 [data-action=theme]::before, [data-action=reload]::before,
 .tabs > *::before, .filter-box summary::before, .warn::before, .status::before, .ncard > h3::before, details.more summary::before,
-.tile-link::before, .rows a::before, .back a::before {
+.tile-link::before, .rows a::before, .back a::before, .division button::before {
   content: ""; flex: none; width: 1.25em; height: 1.25em; background: currentColor;
   -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat;
 }
@@ -1374,20 +1374,6 @@ html.display-mode .site-header, html.display-mode .tabs, [data-weather][hidden] 
 }
 .admin input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--field); }
 .admin form.stack button[type=submit] { justify-self: start; margin-top: 8px; }
-.admin #adm-status:not(:empty) {
-  margin: 12px 0;
-  padding: 8px 12px;
-  border-inline-start: 4px solid var(--line);
-  background: var(--paper-2);
-}
-.admin .adm-notes { list-style: none; padding: 0; border-top: 2px solid var(--ink); }
-.admin .adm-notes li { padding: 12px 0; border-bottom: 1px solid var(--rule-soft); }
-.admin .adm-notes p { margin: 0 0 4px; }
-.admin .adm-photo {
-  display: block;
-  max-width: 100%;
-  margin-top: 8px;
-}
 .admin code { word-break: break-all; }
 @container (max-width: 15rem) {
   .day-strip li, .day-untimed li { grid-template-columns: minmax(0, 1fr); }
@@ -1411,7 +1397,7 @@ html.display-mode .site-header, html.display-mode .tabs, [data-weather][hidden] 
 }
 
 /* Picker and street signs */
-#app>.guide-page>:not(.inset,.pass,.meet-tile,.porches,.find,.flag-icon),#app>.list>:is(.place-sign,.dates,.tools) { width: 100%; }
+#app>.guide-page>:not(.inset,.pass,.meet-tile,.porches,.find,.flag-icon,.division),#app>.list>:is(.place-sign,.dates,.tools) { width: 100%; }
 .guide-page { container-type: inline-size; }
 .bill,.place-sign { position: relative; background: var(--night); }
 .illustration,.porches,.strand svg { width: 100%; display: block; }
@@ -1529,15 +1515,50 @@ html.display-mode .site-header, html.display-mode .tabs, [data-weather][hidden] 
   text-decoration: underline;
   padding-inline: 0;
 }
+/* Keep the save action attached to its region. Only the upper part opens the towns. */
+#app .division {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  margin-bottom: 16px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--hard);
+}
 #app .division .region-pick {
   margin: 0;
+  padding: 12px 14px;
   border: 0;
+  border-bottom: 1px dashed var(--ink);
   box-shadow: none;
-  display: flex;
-  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+.region-pick:after { content: "→"; }
+.region-pick small:empty { display: none; }
+.region-pick small { text-wrap: pretty; }
+#app .division button { --ic: var(--i-keep); padding: 6px 14px; text-align: left; }
+#app .division .region-keep { padding: 8px 14px; font-size: .86rem; }
+#app .division .region-keep:has(+.actions) { padding-bottom: 0; }
+@container (min-width: 54rem) {
+  #app .division { grid-template-columns: 1fr auto; }
+  #app .division .region-pick { grid-column: 1/-1; }
+  #app .division .region-keep:has(+.actions) { padding-block: 8px; }
+}
+@media screen and (min-width: 800px) {
+  body:has(.division,.choice.all) :is(#app,.site-header) { max-width: 1080px; }
+  body:has(.division,.choice.all) .tabs { grid-template-columns: repeat(4,minmax(0,270px)); }
+  .guide-page:has(>[data-match]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,25rem),1fr));
+    --col: 100%;
+  }
+  .guide-page:has(>[data-match])>:not([data-match]) { grid-column: 1/-1; }
+  .choice.all { border-block: 1px solid var(--ink); }
+  .choice[data-match] { border-inline: 1px solid var(--rule-soft); }
+}
+@media (hover:hover) {
+  .choice:is([data-match],.all):hover,.division .region-pick:hover { background: var(--gold); color: var(--on-gold); }
 }
 #app .division :is(.actions,.region-keep),#app .suggest .actions { margin: 0; }
-#app .division .region-keep { padding: 2px var(--edge); font-size: .86rem; }
 #app .division button,#app .suggest button {
   color: var(--line);
   font: 700 .9rem/1.2 var(--sans);
@@ -1550,6 +1571,11 @@ html.display-mode .site-header, html.display-mode .tabs, [data-weather][hidden] 
 }
 #app .suggest button { padding: 0; }
 #app .states .return:has([data-suggest-text]) { flex-direction: column; align-items: stretch; }
+@container (max-width: 22rem) {
+  .choice:is(.all,[data-match]) { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; }
+  .choice>small { grid-area: 2/1; margin: 0; text-align: left; }
+  .choice[data-match]:after { grid-area: 1/2/3; }
+}
 @container(max-width:18rem){.marquee>svg,.place .seal,.porches { display: none; }
 .marquee { padding-right: var(--edge); }
 .choice,.return { flex-wrap: wrap; }

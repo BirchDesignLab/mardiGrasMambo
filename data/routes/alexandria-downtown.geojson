@@ -26,6 +26,95 @@
     ],
     "defHash": "3d021ca1cdc93ddc",
     "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 1037458102,
+          "at": [
+            -92.4483589,
+            31.3126504
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 180
+        },
+        {
+          "id": 1378150014,
+          "at": [
+            -92.4493023,
+            31.310744
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 220
+        },
+        {
+          "id": 1311799764,
+          "at": [
+            -92.4466873,
+            31.3083584
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 230
+        },
+        {
+          "id": 586686320,
+          "at": [
+            -92.4497113,
+            31.312662
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 290
+        },
+        {
+          "id": 109285830,
+          "at": [
+            -92.4487299,
+            31.3141374
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 320
+        },
+        {
+          "id": 1062235351,
+          "at": [
+            -92.4444781,
+            31.3066624
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 360
+        },
+        {
+          "id": 109262324,
+          "at": [
+            -92.4508702,
+            31.3148284
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 530
+        }
+      ],
+      "review": "unreviewed"
+    },
     "sitDown": {
       "benches": [],
       "places": [
@@ -40,6 +129,11 @@
           "leg": 2
         }
       ]
+    },
+    "worked": {
+      "boxedIn": "3d021ca1cdc93ddc",
+      "lots": "3d021ca1cdc93ddc",
+      "sitDown": "3d021ca1cdc93ddc"
     }
   },
   "geometry": {

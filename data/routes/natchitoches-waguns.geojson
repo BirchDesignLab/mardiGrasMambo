@@ -15,7 +15,113 @@
       }
     ],
     "defHash": "fa5a51be25c43cd1",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 190615275,
+          "at": [
+            -93.0866093,
+            31.7626375
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 80
+        },
+        {
+          "id": 190615271,
+          "at": [
+            -93.0882103,
+            31.763717
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 240
+        },
+        {
+          "id": 190615274,
+          "at": [
+            -93.0884754,
+            31.7629096
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 250
+        },
+        {
+          "id": 190615273,
+          "at": [
+            -93.0888966,
+            31.7604167
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 270
+        },
+        {
+          "id": 190631688,
+          "at": [
+            -93.0820784,
+            31.7541701
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 700
+        },
+        {
+          "id": 190631694,
+          "at": [
+            -93.083649,
+            31.7532273
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 730
+        },
+        {
+          "id": 190631686,
+          "at": [
+            -93.0810343,
+            31.7539579
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 780
+        },
+        {
+          "id": 190667198,
+          "at": [
+            -93.0848753,
+            31.7523593
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 790
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "worked": {
+      "boxedIn": "fa5a51be25c43cd1",
+      "lots": "fa5a51be25c43cd1",
+      "sitDown": "fa5a51be25c43cd1"
+    }
   },
   "geometry": {
     "type": "LineString",

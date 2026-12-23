@@ -42,9 +42,7 @@
       "tags": [
         "day"
       ],
-      "counties": [
-        "A"
-      ],
+      "counties": null,
       "organiser": null,
       "region": "fx",
       "rollsBehind": null,

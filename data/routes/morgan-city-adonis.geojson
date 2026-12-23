@@ -45,7 +45,103 @@
       }
     ],
     "defHash": "262571fb64658a21",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "boxedIn": {
+      "streets": [
+        [
+          [
+            -91.21437,
+            29.70702
+          ],
+          [
+            -91.21467,
+            29.70759
+          ]
+        ],
+        [
+          [
+            -91.20406,
+            29.70472
+          ],
+          [
+            -91.20445,
+            29.70546
+          ]
+        ],
+        [
+          [
+            -91.21255,
+            29.70637
+          ],
+          [
+            -91.21258,
+            29.70644
+          ],
+          [
+            -91.21316,
+            29.70751
+          ]
+        ],
+        [
+          [
+            -91.21316,
+            29.70751
+          ],
+          [
+            -91.21354,
+            29.70827
+          ]
+        ]
+      ],
+      "metres": 393,
+      "review": "unreviewed"
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 1426549481,
+          "at": [
+            -91.2106406,
+            29.6961002
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 280
+        },
+        {
+          "id": 1068701055,
+          "at": [
+            -91.207232,
+            29.7124513
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 330
+        },
+        {
+          "id": 1426549482,
+          "at": [
+            -91.21009,
+            29.6950378
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 390
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "worked": {
+      "boxedIn": "262571fb64658a21",
+      "lots": "262571fb64658a21",
+      "sitDown": "262571fb64658a21"
+    }
   },
   "geometry": {
     "type": "LineString",

@@ -59,7 +59,7 @@ flowchart LR
 
 | When | What | Where |
 |---|---|---|
-| Once a year | Cut each region's streets out of its state file, trace every route, work out boxed-in streets, places to sit and drive times. Commit the results. | `scripts/`, writing into `data/` |
+| Once a year | Cut each region's streets out of its state file, trace every route, work out boxed-in streets, parking lots, places to sit and drive times. Commit the results. | `scripts/`, writing into `data/` |
 | Every build | Copy the page and the browser modules, write the data as JSON, stamp a version, fill the service worker's file lists. | `npm run build`, into `dist/` |
 | On the phone | Read the saved data and draw the screens. Location, compass, parked spot, bingo card and a light or dark choice stay on the phone. | `site/`, `lib/` |
 | When a report is sent | Check it, rate-limit it, store it in the backend's database for a person to read on the admin screen. | `worker/` |

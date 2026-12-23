@@ -237,6 +237,115 @@
       ],
       "metres": 905,
       "review": "unreviewed"
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 686221000,
+          "at": [
+            -87.903705,
+            30.5151776
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 430
+        },
+        {
+          "id": 686220999,
+          "at": [
+            -87.9032568,
+            30.5147136
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 480
+        },
+        {
+          "id": 558119519,
+          "at": [
+            -87.9015147,
+            30.5313475
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 480
+        },
+        {
+          "id": 558119520,
+          "at": [
+            -87.9006593,
+            30.5310769
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 490
+        },
+        {
+          "id": 686221018,
+          "at": [
+            -87.9032814,
+            30.5136753
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 590
+        },
+        {
+          "id": 1474248903,
+          "at": [
+            -87.894944,
+            30.5184453
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 770
+        },
+        {
+          "id": 1474248904,
+          "at": [
+            -87.8948918,
+            30.5190084
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 780
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Fairhoper's Community Park",
+          "at": [
+            -87.90418,
+            30.52053
+          ],
+          "metres": 10,
+          "leg": 2
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "339a72332ab84f74",
+      "lots": "339a72332ab84f74",
+      "sitDown": "339a72332ab84f74"
     }
   },
   "geometry": {

@@ -30,7 +30,51 @@
       }
     ],
     "defHash": "7add0db8d0e62f0f",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "boxedIn": {
+      "streets": [
+        [
+          [
+            -93.19353,
+            30.20954
+          ],
+          [
+            -93.19022,
+            30.20897
+          ],
+          [
+            -93.18942,
+            30.20882
+          ],
+          [
+            -93.18936,
+            30.20881
+          ]
+        ]
+      ],
+      "metres": 409,
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Huber Park",
+          "at": [
+            -93.19145,
+            30.20833
+          ],
+          "metres": 5,
+          "leg": 0
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "7add0db8d0e62f0f",
+      "lots": "7add0db8d0e62f0f",
+      "sitDown": "7add0db8d0e62f0f"
+    }
   },
   "geometry": {
     "type": "LineString",

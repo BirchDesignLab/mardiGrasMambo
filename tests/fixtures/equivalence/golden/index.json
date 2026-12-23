@@ -26,6 +26,7 @@
       "first": "2026-12-05",
       "last": "2027-02-13",
       "map": false,
+      "towns": "Biloxi|Gulfport|Ocean Springs",
       "box": [
         -88.95,
         30.34,

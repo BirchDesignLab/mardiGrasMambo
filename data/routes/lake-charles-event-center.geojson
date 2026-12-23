@@ -25,7 +25,138 @@
       }
     ],
     "defHash": "fe257129067e166b",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 1391091959,
+          "at": [
+            -93.2165555,
+            30.2279159
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 150
+        },
+        {
+          "id": 1590528383,
+          "at": [
+            -93.2201562,
+            30.233717
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 230
+        },
+        {
+          "id": 1586748550,
+          "at": [
+            -93.2165025,
+            30.22716
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 240
+        },
+        {
+          "id": 1590528367,
+          "at": [
+            -93.2176091,
+            30.2338401
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 240
+        },
+        {
+          "id": 1590528382,
+          "at": [
+            -93.219261,
+            30.2338706
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 240
+        },
+        {
+          "id": 1391091958,
+          "at": [
+            -93.2182256,
+            30.2272948
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 250
+        },
+        {
+          "id": 1593970100,
+          "at": [
+            -93.2125682,
+            30.2262433
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 260
+        },
+        {
+          "id": 1558935244,
+          "at": [
+            -93.2263051,
+            30.2364781
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 770
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Bord du Lac Park",
+          "at": [
+            -93.22174,
+            30.23243
+          ],
+          "metres": 25,
+          "leg": 2
+        },
+        {
+          "kind": "park",
+          "name": "Bark Du Lac Dog Park",
+          "at": [
+            -93.21783,
+            30.23269
+          ],
+          "metres": 95,
+          "leg": 2
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "fe257129067e166b",
+      "lots": "fe257129067e166b",
+      "sitDown": "fe257129067e166b"
+    }
   },
   "geometry": {
     "type": "LineString",

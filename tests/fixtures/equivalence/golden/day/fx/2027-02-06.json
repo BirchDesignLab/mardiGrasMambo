@@ -41,9 +41,7 @@
       "tags": [
         "day"
       ],
-      "counties": [
-        "A"
-      ],
+      "counties": null,
       "organiser": "Krewe One",
       "region": "fx",
       "rollsBehind": null,
@@ -93,9 +91,7 @@
       "tags": [
         "day"
       ],
-      "counties": [
-        "A"
-      ],
+      "counties": null,
       "organiser": null,
       "region": "fx",
       "rollsBehind": {
@@ -143,9 +139,7 @@
       "tags": [
         "night"
       ],
-      "counties": [
-        "A"
-      ],
+      "counties": null,
       "organiser": null,
       "region": "fx",
       "rollsBehind": null,

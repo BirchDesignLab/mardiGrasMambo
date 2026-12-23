@@ -67,6 +67,12 @@ test("a street the route did not touch is not boxed in, even when it is cut off 
   assert.equal(withIsland.metres, without.metres);
 });
 
+test("a street read twice, whole or in part, counts once", () => {
+  const once = boxedInStreets(gridRoads(), square, OPTS);
+  const copies = gridRoads().map((r) => ({ ...r, nodes: r.nodes.slice(3, 12), geometry: r.geometry.slice(3, 12) }));
+  assert.deepEqual(boxedInStreets([...gridRoads(), ...gridRoads(), ...copies], square, OPTS), once);
+});
+
 test("a short dead end off the route is below the minimum length", () => {
   // A 40 m stub off the outside of the route; it joins only at a removed node.
   const stub = { id: 998, highway: "residential", maxspeed: "", oneway: "", nodes: [id(5, 5), 90003], geometry: [at(5, 5), [at(5, 5)[0] - 0.0004, at(5, 5)[1]]] };

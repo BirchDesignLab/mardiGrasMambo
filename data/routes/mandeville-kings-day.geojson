@@ -20,7 +20,96 @@
       }
     ],
     "defHash": "167020d3f5e787e3",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 314498890,
+          "at": [
+            -90.064326,
+            30.3609043
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 90
+        },
+        {
+          "id": 1117910411,
+          "at": [
+            -90.0702989,
+            30.354252
+          ],
+          "name": "",
+          "fee": "no",
+          "capacity": null,
+          "access": "",
+          "metres": 210
+        },
+        {
+          "id": 314498894,
+          "at": [
+            -90.0657151,
+            30.3615788
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 240
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [
+        {
+          "at": [
+            -90.06096,
+            30.34904
+          ],
+          "leg": 0
+        }
+      ],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Mandeville Trailhead Interactive Water Feature",
+          "at": [
+            -90.06424,
+            30.36107
+          ],
+          "metres": 0,
+          "leg": 1
+        },
+        {
+          "kind": "park",
+          "name": "Mandeville Lakefront",
+          "at": [
+            -90.07699,
+            30.35668
+          ],
+          "metres": 5,
+          "leg": 0
+        },
+        {
+          "kind": "park",
+          "name": "St. Tammany Trace Mandeville Trailhead",
+          "at": [
+            -90.06423,
+            30.3611
+          ],
+          "metres": 15,
+          "leg": 1
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "167020d3f5e787e3",
+      "lots": "167020d3f5e787e3",
+      "sitDown": "167020d3f5e787e3"
+    }
   },
   "geometry": {
     "type": "LineString",

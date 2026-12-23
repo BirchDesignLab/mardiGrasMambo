@@ -40,7 +40,204 @@
       }
     ],
     "defHash": "6a191fb23e343296",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "boxedIn": {
+      "streets": [
+        [
+          [
+            -90.06328,
+            29.95965
+          ],
+          [
+            -90.06414,
+            29.96023
+          ],
+          [
+            -90.06417,
+            29.96025
+          ]
+        ],
+        [
+          [
+            -90.06186,
+            29.96122
+          ],
+          [
+            -90.06273,
+            29.96182
+          ],
+          [
+            -90.06276,
+            29.96184
+          ]
+        ],
+        [
+          [
+            -90.06345,
+            29.96106
+          ],
+          [
+            -90.06273,
+            29.96056
+          ],
+          [
+            -90.06263,
+            29.96049
+          ],
+          [
+            -90.06256,
+            29.96044
+          ]
+        ],
+        [
+          [
+            -90.06256,
+            29.96044
+          ],
+          [
+            -90.06211,
+            29.96014
+          ],
+          [
+            -90.06166,
+            29.95983
+          ]
+        ]
+      ],
+      "metres": 441,
+      "review": "unreviewed"
+    },
+    "lots": {
+      "list": [
+        {
+          "id": 329368893,
+          "at": [
+            -90.0706292,
+            29.9626483
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 330
+        },
+        {
+          "id": 329368896,
+          "at": [
+            -90.0689223,
+            29.9640603
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 330
+        },
+        {
+          "id": 159996910,
+          "at": [
+            -90.0635889,
+            29.9550126
+          ],
+          "name": "",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 370
+        },
+        {
+          "id": 410072310,
+          "at": [
+            -90.0697578,
+            29.9582977
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 390
+        },
+        {
+          "id": 479583263,
+          "at": [
+            -90.0717333,
+            29.9617015
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 400
+        },
+        {
+          "id": 329368899,
+          "at": [
+            -90.0717636,
+            29.9607024
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 410
+        },
+        {
+          "id": 208608974,
+          "at": [
+            -90.0674677,
+            29.9545245
+          ],
+          "name": "Hotel Monteleone Parking Garage",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 590
+        },
+        {
+          "id": 1207831769,
+          "at": [
+            -90.0739954,
+            29.9570508
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 780
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "sitDown": {
+      "benches": [],
+      "places": [
+        {
+          "kind": "park",
+          "name": "Jackson Square",
+          "at": [
+            -90.06295,
+            29.95747
+          ],
+          "metres": 15,
+          "leg": 5
+        },
+        {
+          "kind": "park",
+          "name": "Louis Armstrong Park",
+          "at": [
+            -90.06987,
+            29.96201
+          ],
+          "metres": 25,
+          "leg": 0
+        }
+      ]
+    },
+    "worked": {
+      "boxedIn": "6a191fb23e343296",
+      "lots": "6a191fb23e343296",
+      "sitDown": "6a191fb23e343296"
+    }
   },
   "geometry": {
     "type": "LineString",

@@ -25,7 +25,113 @@
       }
     ],
     "defHash": "a4f999927bc8f23c",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "lots": {
+      "list": [
+        {
+          "id": 517400846,
+          "at": [
+            -91.1810523,
+            30.4477683
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 160
+        },
+        {
+          "id": 1213850826,
+          "at": [
+            -91.1814335,
+            30.4489578
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 220
+        },
+        {
+          "id": 295245402,
+          "at": [
+            -91.1872206,
+            30.4438475
+          ],
+          "name": "East River Center Parking Garage",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 380
+        },
+        {
+          "id": 295245400,
+          "at": [
+            -91.1879928,
+            30.4438013
+          ],
+          "name": "West River Center Parking Garage",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 390
+        },
+        {
+          "id": 295246618,
+          "at": [
+            -91.1900065,
+            30.4497109
+          ],
+          "name": "",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 400
+        },
+        {
+          "id": 295246616,
+          "at": [
+            -91.1852984,
+            30.4517584
+          ],
+          "name": "Galvez Garage",
+          "fee": "yes",
+          "capacity": null,
+          "access": "yes",
+          "metres": 500
+        },
+        {
+          "id": 295180557,
+          "at": [
+            -91.1898891,
+            30.4527689
+          ],
+          "name": "State Welcome Center Parking Garage",
+          "fee": "",
+          "capacity": null,
+          "access": "yes",
+          "metres": 680
+        },
+        {
+          "id": 1225694114,
+          "at": [
+            -91.1902943,
+            30.4409219
+          ],
+          "name": "",
+          "fee": "",
+          "capacity": null,
+          "access": "",
+          "metres": 770
+        }
+      ],
+      "review": "unreviewed"
+    },
+    "worked": {
+      "boxedIn": "a4f999927bc8f23c",
+      "lots": "a4f999927bc8f23c",
+      "sitDown": "a4f999927bc8f23c"
+    }
   },
   "geometry": {
     "type": "LineString",

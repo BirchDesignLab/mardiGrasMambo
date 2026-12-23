@@ -1,7 +1,8 @@
 // The admin routes under /v1/admin/. Each call's method, path, fields and capabilities come from the
-// wire (lib/wire.mjs, the "admin.*" calls); can() in lib/admin.mjs is the one access check. A key
+// wire (lib/wire-admin.mjs); can() in lib/admin.mjs is the one access check. A key
 // holding a capability but not for this parade is told `scope`. Nothing here logs a body or a key.
-import { CALLS, occ, validate } from "../../../lib/wire.mjs";
+import { occ, validate } from "../../../lib/wire.mjs";
+import { CALLS } from "../../../lib/wire-admin.mjs";
 import { bearer, can, keyHash, newId, newKey, validateNewKey } from "../../../lib/admin.mjs";
 import { BATCH_MAX, NOTE_STATUSES, PHOTO_MAX_BYTES, PHOTO_TYPES, photoOk, validateNote } from "../../../lib/admin-notes.mjs";
 import { senderKey } from "../../../lib/live.mjs";
