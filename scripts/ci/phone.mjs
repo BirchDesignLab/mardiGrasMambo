@@ -347,6 +347,24 @@ try {
       if (!String(home).includes(coastId)) problems.push(`the region tapped after a query string was not saved as home (${home})`);
     }
     problems.push(...tab.errors.map((e) => `console: ${e}`));
+    // A friend's link in a tab of its own: Back goes to the list, never out of the site. From the list on, it is the browser's Back.
+    if (routed) {
+      const friend = await chrome.newTab();
+      await emulate(friend, DEVICES[0]);
+      await friend.send("Page.navigate", { url: `${OTHER}p/${routed.id}/` });
+      await friend.waitFor(`!!document.querySelector('article.parade [data-action="back"]')`, 15000);
+      await tap(friend, '[data-action="back"]', true);
+      if (!(await friend.waitFor(`location.origin === "${OTHER.slice(0, -1)}" && document.querySelectorAll('ol.parades li').length`, 8000))) problems.push(`Back from a shared link left the site (${await friend.eval("location.href")})`);
+      else {
+        await friend.eval(`document.querySelector('ol.parades li details').open = true`);
+        await tap(friend, "ol.parades li details[open] .inside a[href^='#/p/']", true);
+        await friend.waitFor(`!!document.querySelector('[data-action="back"]')`, 8000);
+        const depth = await friend.eval("history.length");
+        await tap(friend, '[data-action="back"]', true);
+        if (!(await friend.waitFor(`document.querySelectorAll('ol.parades li').length`, 8000)) || (await friend.eval("history.length")) !== depth) problems.push("Back inside the site did not return to the list");
+      }
+      await friend.close();
+    }
     results.tools.problems.push(...problems.map((p) => `page address: ${p}`));
     await tab.close();
   }

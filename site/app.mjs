@@ -400,7 +400,7 @@ function showScreen(html, route, row = null) {
 // Each entry in the browser's history keeps its scroll, the control last used and the maps' cameras for this
 // visit, so Back returns to the same row and the same view. history.state numbers the entries; it holds nothing else.
 const places = new Map();
-let entry = 0;
+let entry = -1; // the page a visit starts on is 0: nothing of ours is before it
 let listAt = null; // the list's address last shown
 let listDate = null; // the day last picked on the list, for "Find my street"
 function place() {
