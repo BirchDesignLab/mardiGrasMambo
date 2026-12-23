@@ -65,7 +65,7 @@ export async function runTour(ctx) {
     // A region reached by a link changes nothing that is saved (contracts, section 7).
     await go(regionHash("mississippi/coast"), `${LIST_ROWS} && ${FIRST_ROW} === ${JSON.stringify(coast.row)}`);
     if (!String(await home()).includes(other.id)) out.push("a region reached by a link changed the saved home");
-    if (!(await tab.eval(`!!document.querySelector('[data-action="keep-region"]')`))) out.push("a region reached by a link did not offer to keep it");
+    if (!(await tab.eval(`!!document.querySelector('[data-save-link] [data-action="save-link"], [data-save-link][data-state="saved"]')`))) out.push("a region reached by a link did not offer to save it");
     return out;
   });
 

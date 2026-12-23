@@ -267,7 +267,8 @@ async function world(t, { build = BUILD, caches: cacheStub, serviceWorker = true
   const sw = new EventTarget();
   sw.controller = { postMessage: (m) => posted.push(m) };
   sw.register = async () => {
-    if (registerFails) throw new Error("refused");
+    sw.asked = (sw.asked ?? 0) + 1;
+    if (registerFails) throw registerFails === true ? new Error("refused") : registerFails;
     return Object.assign(new EventTarget(), { waiting: null, installing: null, update: async () => {} });
   };
   sw.ready = new Promise(() => {});
@@ -345,6 +346,17 @@ test("page: a worker that never becomes ready does not hold an ask for ever", as
   await flush();
   t.mock.timers.tick(20000);
   assert.equal(await p, null);
+});
+
+test("page: a worker whose own file the signal lost is asked for again by the next save", async (t) => {
+  const w = await world(t, { caches: goodCaches(), registerFails: new TypeError("the script did not arrive") });
+  assert.ok(w.state.canStore, "a lost file is not a browser that refuses");
+  w.sw.controller = null;
+  const asked = w.sw.asked;
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  w.mod.savePacks(["region:ms-coast"]);
+  await flush();
+  assert.equal(w.sw.asked, asked + 1);
 });
 
 test("page: Cannot save when there is no worker, registration is refused, or Cache Storage throws", async (t) => {

@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { featurePacks, installHint, needsReload, packsToSave, bytesToFetch, listDate, mapPackOf, seriesNeeds } from "../lib/offline.mjs";
+import { featurePacks, installHint, needsReload, packsToSave, bytesToFetch, listDate, mapPackOf, seriesNeeds, linkSave, wireBytes } from "../lib/offline.mjs";
+import { gzipSync } from "node:zlib";
+import { readBuildInputs } from "../lib/build-inputs.mjs";
+import { planBuild } from "../lib/build-site.mjs";
 import { savedList } from "../lib/ready.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
 import { needsFor } from "../lib/packs.mjs";
@@ -56,6 +59,44 @@ const needs = {
   rex: ["region:la-nola"],
 };
 const kings = { id: "biloxi-kings", routeGroup: "biloxi-main" };
+
+const LINK = { region: "ms-coast", needs: ["region:ms-coast", "map:biloxi", "mapcode"], packs: { "region:ms-coast": { files: [["data/r/ms-coast/events.json", "h", 4000]] }, "map:biloxi": { files: [["map/g/biloxi.0.pmtiles", "h", 1000]] }, mapcode: { files: [["map.mjs", "h", 100]] } } };
+
+test("linkSave: a parade's link offers its region's guide first, then its streets; a list's link the guide alone", () => {
+  const offer = linkSave(LINK);
+  assert.deepEqual([offer.state, offer.left, offer.map], ["offer", ["region:ms-coast", "map:biloxi", "mapcode"], true]);
+  assert.equal(offer.bytes, 4000 * 0.25 + 1000 + 100 * 0.32);
+  const list = linkSave({ ...LINK, needs: [] });
+  assert.deepEqual([list.state, list.left, list.map], ["offer", ["region:ms-coast"], false]);
+});
+
+test("linkSave: the guide is saved only when the worker says so or has gone on to the streets", () => {
+  const all = ["region:ms-coast", "map:biloxi", "mapcode"];
+  const at = (x) => linkSave({ ...LINK, ...x }).state;
+  assert.equal(at({ saving: all }), "guide");
+  assert.equal(at({ saving: all, progress: { pack: "region:ms-coast", done: 1, total: 5 } }), "guide");
+  assert.equal(at({ saving: all, progress: { pack: "feature:weather", done: 1, total: 1 } }), "guide", "another save's progress says nothing about the guide");
+  assert.equal(at({ saving: all, progress: { pack: "map:biloxi", done: 0, total: 1 } }), "streets");
+  assert.equal(at({ saved: all }), "saved");
+  for (const trouble of ["failed", "full", "unknown"]) {
+    assert.equal(at({ trouble }), trouble);
+    assert.equal(at({ trouble, saved: ["region:ms-coast"] }), "guide-only", "a lost map never takes back the guide");
+  }
+  assert.equal(at({ saved: ["region:ms-coast"] }), "guide-saved", "streets nobody asked for did not fail");
+  assert.deepEqual(linkSave({ ...LINK, saved: ["region:ms-coast"], trouble: "full" }).left, ["map:biloxi", "mapcode"], "the retry asks for the streets alone");
+  assert.equal(at({ canStore: false }), "cannot");
+  assert.equal(at({ canStore: false, saved: all }), "saved");
+});
+
+test("wireBytes: about what each region costs to download, never much under", () => {
+  const { files } = planBuild({ ...readBuildInputs("."), builtIso: "2026-12-22T12:00:00Z" });
+  const { packs } = JSON.parse(files.get("build.json"));
+  for (const id of Object.keys(packs).filter((p) => p.startsWith("region:"))) {
+    const real = packs[id].files.reduce((n, [p]) => n + gzipSync(files.get(p)).length, 0);
+    const about = wireBytes([id], packs);
+    if (real > 4000) assert.ok(about > real * 0.9 && about < real * 2, `${id}: ${about} for ${real}`);
+  }
+});
 
 test("packsToSave: a pick saves the region's data, and nothing it already has", () => {
   assert.deepEqual(packsToSave({ via: "pick", region: "ms-coast", saved: [] }), ["region:ms-coast"]);

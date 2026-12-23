@@ -77,7 +77,7 @@ export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
 
   for (const region of pickable) {
     const dir = `data/r/${region.id}/`;
-    const data = fetched(`${dir}events.json`);
+    const data = routeCode?.decodeEvents ? routeCode.decodeEvents(fetched(`${dir}events.json`)) : fetched(`${dir}events.json`);
     // A tree that writes its lines as strings (lib/route-code.mjs) has the page decode them on load.
     const routes = routeCode ? routeCode.decodeRoutes(fetched(`${dir}routes.json`)) : fetched(`${dir}routes.json`);
     const drive = fetched(`${dir}drive-times.json`);

@@ -80,12 +80,20 @@ export function initOffline({ config: c, build: b, onChange, ui: given = null })
   state.controlled = Boolean(sw.controller);
   sw.addEventListener("message", (e) => heard(e.data));
   sw.addEventListener("controllerchange", () => { state.controlled = true; changed("controlled"); });
-  sw.register("sw.js").then((r) => {
+  register();
+  return state;
+}
+
+// A worker whose own file did not arrive (a TypeError) can still be had: the next save asks again. Anything else is
+// the browser refusing.
+function register() {
+  return sws().register("sw.js").then((r) => {
+    if (reg) return true; // asked again after a cut: already watched
     reg = r;
     watchWaiting();
     packStatus();
-  }).catch(() => { state.canStore = false; changed("storage"); });
-  return state;
+    return true;
+  }).catch((err) => { if (err?.name !== "TypeError") { state.canStore = false; changed("storage"); } });
 }
 
 // Private modes and some in-app browsers refuse Cache Storage: nothing can be kept there.
@@ -192,13 +200,15 @@ function forget(ids) {
 
 // The worker that answers: the page's controller, or before the page is controlled, the active
 // one, once it is ready (which a page with no worker never sees, so that wait is bounded too).
-async function worker() {
+async function worker(wait) {
   const sw = sws();
   if (!sw) return null;
   if (sw.controller) return sw.controller;
   let timer = 0;
-  const timeout = new Promise((r) => { timer = setTimeout(() => r(null), WAIT_MS); });
-  const ready = await Promise.race([sw.ready, timeout]);
+  const timeout = new Promise((r) => { timer = setTimeout(() => r(null), wait); });
+  // An install the signal cut off starts over; with no signal at all the answer is no, at once.
+  const again = !reg?.active && !reg?.installing && register().then((ok) => (ok ? sw.ready : null));
+  const ready = await Promise.race([again || sw.ready, timeout]);
   clearTimeout(timer);
   return ready?.active ?? null;
 }
@@ -206,7 +216,7 @@ async function worker() {
 // Sends one ask and resolves with the reply that ends it, or null: no worker, no reply in time.
 async function ask(msg, wait = WAIT_MS) {
   if (!state.canStore) return null;
-  const w = await worker().catch(() => null);
+  const w = await worker(wait).catch(() => null);
   if (!w) return null;
   const req = nextReq();
   return new Promise((resolve) => {
