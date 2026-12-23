@@ -12,7 +12,7 @@
 // map packs is rebuilt here, A and B both, with a stand-in pack per drawn route group. With
 // --before <dir>, only scenario 1 runs, from that older build to --dist as built, with no data change,
 // and its section is added to the report the plain run wrote.
-//   node scripts/ci/offline-drill.mjs [--dist dist] [--before <dir>]
+//   node scripts/ci/offline-drill.mjs [--dist dist] [--before <dir>] [--region <id>]
 import { createServer } from "node:http";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -47,7 +47,7 @@ if (!existsSync(join(dist, "build.json"))) {
   process.exit(1);
 }
 const distBuild = readJson(dist, "build.json");
-const pickIn = (dir, build) => drillPick(build, readJson(dir, "data/regions.json"), eventsIn(dir), () => readJson(dir, "data/index.json"));
+const pickIn = (dir, build) => drillPick(build, readJson(dir, "data/regions.json"), eventsIn(dir), () => readJson(dir, "data/index.json"), args.region);
 const scratch = join(tmpdir(), `mambo-drill-${process.pid}`);
 const mapsOf = (build) => (!build.packs ? "none" : Object.keys(build.packs).some((id) => id.startsWith("map:")) ? "real" : "stand-in");
 const results = { maps: mapsOf(distBuild), steps: [], install: null, installError: null, notes: [] };
@@ -331,7 +331,12 @@ await scenario("The update", async (say, state) => {
   await onlyCaches(tab, pick.prefix, b.build.version, say);
   if (b.build.flags?.["offline-ui"]) {
     const line = readyLine(b.build.built, pick.timeZone);
-    say("Ready strip on B", await tab.waitFor(`document.body.innerText.includes(${JSON.stringify(line)})`, 10000), line);
+    const strip = () => tab.eval(`document.querySelector("[data-ready-line]")?.textContent ?? "no strip"`);
+    const day = await strip();
+    // The day's own line counts every parade of that day; the saved parade's line is the one to hold to.
+    await tab.eval(`location.hash = ${JSON.stringify(paradeHash(pick.series))}`);
+    const ready = await tab.waitFor(`document.body.innerText.includes(${JSON.stringify(line)})`, 10000);
+    say("Ready strip on B", ready, `parade: ${ready ? line : await strip()} Its day: ${day}`);
   }
 });
 

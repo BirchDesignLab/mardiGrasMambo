@@ -1702,9 +1702,7 @@ summary::-webkit-details-marker { display: none; }
 }
 .chart-base canvas { position: absolute; inset: 0; }
 .chart-credit {
-  position: absolute;
-  bottom: 0;
-  right: 0;
+  text-align: center;
   font-size: .75rem;
   font-weight: 650;
   color: white;

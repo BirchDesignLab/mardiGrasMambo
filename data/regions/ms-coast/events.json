@@ -1370,9 +1370,9 @@
       },
       "usualTime": "12:00",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "Starts on Community Road, goes north on Klein Road, turns onto Dedeaux Road and ends at Three Rivers Road."
+        "status": "text",
+        "group": "orange-grove",
+        "note": "The line starts at Community and Klein. No source says exactly where the parade forms up on Community Road."
       },
       "follows": null,
       "retired": null,

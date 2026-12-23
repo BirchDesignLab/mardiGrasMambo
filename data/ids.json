@@ -108,6 +108,11 @@
     },
     {
       "kind": "group",
+      "id": "fairhope-downtown",
+      "appeared": "2026-12-23"
+    },
+    {
+      "kind": "group",
       "id": "fairhope-mystic-mutts",
       "appeared": "2026-12-16"
     },
@@ -465,6 +470,11 @@
       "kind": "group",
       "id": "orange-beach-perdido",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "group",
+      "id": "orange-grove",
+      "appeared": "2026-12-23"
     },
     {
       "kind": "group",
@@ -1475,6 +1485,11 @@
       "kind": "publisher",
       "id": "city-of-donaldsonville",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "city-of-fairhope",
+      "appeared": "2026-12-23"
     },
     {
       "kind": "publisher",
@@ -4509,6 +4524,11 @@
     {
       "kind": "source",
       "id": "fairhope-mardi-gras-guide-2027",
+      "appeared": "2026-12-23"
+    },
+    {
+      "kind": "source",
+      "id": "fairhope-visitors-guide",
       "appeared": "2026-12-23"
     },
     {
