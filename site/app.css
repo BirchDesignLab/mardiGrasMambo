@@ -1544,8 +1544,8 @@ html.display-mode .site-header, html.display-mode .tabs, [data-weather][hidden] 
   #app .division .region-keep:has(+.actions) { padding-block: 8px; }
 }
 @media screen and (min-width: 800px) {
-  body:has(.division,.choice.all) :is(#app,.site-header) { max-width: 1080px; }
-  body:has(.division,.choice.all) .tabs { grid-template-columns: repeat(4,minmax(0,270px)); }
+  body:has(.division,.choice.all,.schedule,.parade) :is(#app,.site-header,.region-bar) { max-width: 1080px; }
+  body:has(.division,.choice.all,.schedule,.parade) .tabs { grid-template-columns: repeat(4,minmax(0,270px)); }
   .guide-page:has(>[data-match]) {
     display: grid;
     grid-template-columns: repeat(auto-fit,minmax(min(100%,25rem),1fr));
@@ -2325,3 +2325,61 @@ dialog .placard span { font-size: min(48vw,23dvh); }
 #app .parade>.jump{margin-bottom:8px}
 #app .parade>.duet{padding-bottom:5px}
 #app .parade>.fare{padding-block:7px}
+
+@media screen and (min-width: 800px) {
+  .schedule { --col: 100%; }
+  .place-sign { background: var(--field); }
+  .place-sign a { width: 52%; }
+  .place-sign .illustration { left: auto; width: 52%; object-fit: contain; }
+  #app:has(>.parade) { container-type: inline-size; }
+  #app:has(>.parade),.schedule { container-name: guide; }
+}
+/* Keep each date with its tickets. The filter hides articles inside list items. */
+@container guide (min-width: 50rem) {
+  .schedule:not(.one-day) .day-group {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: 1.4rem;
+    border-top: 1px solid var(--ink);
+    padding-top: 10px;
+  }
+  .schedule:not(.one-day) .date-row {
+    display: block;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--mast) + 16px);
+  }
+  .schedule .date-row h2 { font-size: 1.7rem; }
+  .schedule .away,.schedule .ft-tag { display: table; margin-top: .4em; }
+  .schedule .parades {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(22rem,1fr));
+    column-gap: 20px;
+  }
+  .schedule .parades>li { display: grid; }
+  .schedule li:has(>.pass[hidden]) { display: none; }
+  .schedule .pass { display: flex; flex-direction: column; }
+  .schedule .pass details { flex: 1; }
+  .schedule .pass details:not([open]) summary { height: 100%; }
+
+  /* Leave the reading order intact. The right panel spans all optional detail
+     rows below Back and the title. Unused auto rows collapse to zero. */
+  .parade { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .parade>* { grid-column: 1; }
+  .parade>:is(.marquee,.back-link) { grid-column: 1/-1; }
+  .parade>.park-icon { margin-block: 10px; }
+  #app .parade>.print-link { width: calc(100% - 2 * var(--edge)); }
+  .parade>.map-legend { margin-block: 0; }
+  .parade>.map-legend a { display: inline-flex; min-height: 44px; align-items: center; }
+  .parade>.map-host,.parade:not(:has(.map-host))>.ticket {
+    grid-area: 3/2/span 32;
+    align-self: start;
+  }
+  .parade>.map-host:not(:has([data-wide=on])),.parade:not(:has(.map-host))>.ticket {
+    position: sticky;
+    top: var(--mast);
+    max-height: calc(100dvh - var(--mast) - var(--tab-h) - 4px);
+    overflow: auto;
+  }
+  .parade .chart:not([data-wide=on]) .chart-view { height: clamp(230px,44vh,520px); }
+}

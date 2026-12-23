@@ -35,7 +35,7 @@ import { seasonRows } from "../../lib/season.mjs";
 import { currentSeason } from "../../lib/occurrences.mjs";
 import { seriesNeeds } from "../../lib/offline.mjs";
 import { flat, readModel } from "../../lib/data-files.mjs";
-import { dayHash, layersHash, paradeHash, regionHash, spotHash, stateHash, townsHash } from "../../lib/links.mjs";
+import { dayHash, layersHash, paradeHash, regionHash, spotHash, stateHash, townsHash, cardHash, posterHash } from "../../lib/links.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const PORT = Number(process.env.PHONE_PORT ?? 4199);
@@ -362,6 +362,31 @@ try {
     await tab.close();
   }
 
+  // 2b3. A wide screen: the map beside a parade follows its panel when the text size or the window changes it.
+  if (routed) {
+    const tab = await chrome.newTab();
+    const problems = results.tools.problems;
+    const wide = (width) => tab.send("Emulation.setDeviceMetricsOverride", { width, height: 930, deviceScaleFactor: 1, mobile: false });
+    await wide(1440);
+    await tab.send("Page.navigate", { url: `http://wide.localhost:${PORT}/p/${routed.id}/` });
+    const fits = `(() => { const view = document.querySelector('article.parade .chart-view')?.getBoundingClientRect(), svg = document.querySelector('article.parade .chart-svg'); if (!view || !svg?.querySelector('path')) return false;
+      const box = svg.viewBox.baseVal, line = svg.getBBox(); return Math.abs(box.width - view.width) < 1.5 && Math.abs(box.height - view.height) < 1.5 && line.width > 40; })()`;
+    if (!(await tab.waitFor(fits, 20000))) problems.push("wide screen: the parade's map did not open at the size of its panel");
+    const was = await tab.eval(`document.querySelector('.chart-view').getBoundingClientRect().width`);
+    for (const size of [150, 200, 100]) {
+      await tab.eval(`document.querySelector('#type').click(); document.querySelector('#guide [data-size="${size}"]').click()`);
+      await sleep(300);
+      if (!(await tab.waitFor(fits, 4000))) problems.push(`wide screen: at ${size} percent text the map kept its old size`);
+      if (size === 150 && (await tab.eval(`document.querySelector('.chart-view').getBoundingClientRect().width`)) === was) problems.push("wide screen: larger text did not change the map's panel, so this proved nothing");
+      if (size === 150) await save(tab, "wide-text-150");
+    }
+    await wide(900);
+    await sleep(300);
+    if (!(await tab.waitFor(fits, 4000))) problems.push("wide screen: a narrower window left the map at its old size");
+    problems.push(...tab.errors.map((e) => `console: ${e}`));
+    await tab.close();
+  }
+
   // 2c. A page address: the app takes over at /p/<id>/#at=..., then the address shows the hash form.
   // And a query string at the root: tapping a region then keeps the page (no reload) and saves it as home.
   {
@@ -635,6 +660,18 @@ try {
       await pinTrip("My car: a plain tap does nothing, a confirmed pin moves it, Undo is exact");
       await step("Route map, with my car", () => tab.eval(`location.hash = ${JSON.stringify(layersHash(carParade.id))}`), `document.querySelector('[data-map="mark"][data-kind="car"]') && (document.querySelector('[data-map="mark"][data-kind="car"]').click(), true)`, "offline-parade-car");
       await pinTrip("Route map: the same pin rules");
+      // The poster and the route card are made to hand on. Each opens without the position the last map had, shows it only
+      // when asked there, never shows the car, and prints a drawing with the route alone.
+      for (const [name, hash] of [["Poster", posterHash(carParade.id)], ["Route card", cardHash(carParade.id)]]) {
+        const me = `document.querySelector('[data-print="clean"] .c-me')`, car = `document.querySelector('[data-print="clean"] :is(.c-car, [data-map="mark"])')`;
+        const label = `document.querySelector('[data-print="clean"] [data-map="me"]')?.textContent`;
+        await step(`${name}: opens clean`, async () => { await tab.eval(`location.hash = ${JSON.stringify(hash)}`); await tab.waitFor(label, 8000); await sleep(1500); }, `${label} === 'Locate me' && !!document.querySelector('[data-print="clean"] .chart-svg path') && !${me} && !${car}`, null);
+        await step(`${name}: Locate me, asked for there`, () => tap(tab, '[data-print="clean"] [data-map="me"]', true), `!!${me} && !${car} && ${label} === 'Recenter'`, `offline-${name === "Poster" ? "poster" : "card"}-me`);
+        await tab.send("Emulation.setEmulatedMedia", { media: "print" });
+        const printed = await tab.eval(`(() => { const seen = (el) => el.getClientRects().length > 0; return { map: [...document.querySelectorAll('.map-host, .c-me')].some(seen), route: [...document.querySelectorAll('svg.print-only, .print-only img')].some(seen) }; })()`);
+        await tab.send("Emulation.setEmulatedMedia", { media: "" });
+        steps.push({ label: `${name}: prints the route alone`, ok: !printed.map && printed.route, problems: [printed.map && "the map with the position would print", !printed.route && "no route would print"].filter(Boolean) });
+      }
       // Suggest my place with no signal: the Coast's own position offers the Coast, with no network.
       await tab.send("Emulation.setGeolocationOverride", TOUR_CAR);
       await step("Suggest my place, no signal", async () => { await tab.eval(`location.hash = '#/regions'`); await tab.waitFor(`!!document.querySelector('[data-action="suggest-region"]')`, 8000); await tap(tab, '[data-action="suggest-region"]', true); }, `/You look to be in Mississippi/.test(document.querySelector('[data-suggest-text]')?.textContent ?? '')`, "offline-suggest");

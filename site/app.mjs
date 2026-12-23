@@ -8,7 +8,7 @@ import { regionsView, listView, paradeView, dayView, todayView, pairBlock, about
 import { featurePacks, installHint, linkSave, needsReload, packsToSave, mapPackOf, parkedMap, regionPacks, saveFailLine, seriesNeeds, sizeText } from "./lib/offline.mjs";
 import { readCard, bingoView, readSpot, parkedView, parkedLive } from "./lib/tools.mjs";
 import { alongRoute, alongText, doorText } from "./lib/along.mjs";
-import { decodeEvents, decodeRoutes } from "./lib/route-code.mjs";
+import { decodeDrive, decodeEvents, decodeRoutes } from "./lib/route-code.mjs";
 import { effectiveFlags, makeOn, readDeviceFlags } from "./lib/flags.mjs";
 import { currentSeason } from "./lib/occurrences.mjs";
 import { privacyLine } from "./lib/wire.mjs";
@@ -99,7 +99,7 @@ async function loadRegionForVisit(id, savedData) {
   // shows. All five are asked for at once, so a slow signal is waited on once.
   const optional = (name) => getJson(dir + name).catch(() => null);
   const [data, routes, drive, closures, watch] = await Promise.all([savedData ?? getEvents(dir + "events.json"), getJson(dir + "routes.json").then(decodeRoutes), ...["drive-times.json", "closures.json", "watch.json"].map(optional)]);
-  return { region: id, data, routes, drive, closures, watch: Array.isArray(watch) ? watch : [] };
+  return { region: id, data, routes, drive: decodeDrive(drive), closures, watch: Array.isArray(watch) ? watch : [] };
 }
 
 function useRegion(region) {
