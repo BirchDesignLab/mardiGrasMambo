@@ -57,3 +57,11 @@ test("routeInfo: unknown direction says the order may be reversed", () => {
   assert.match(routeInfo({}, feature, 2027).along.first, /may reach these stretches in the other order/);
   assert.equal(routeInfo({}, undefined, 2027).along, undefined);
 });
+
+test("a retraced block keeps the outbound pass when both are equally near", () => {
+  const a = [-88.9, 30.4], b = [-88.89, 30.401];
+  for (let i = 1; i < 20; i++) {
+    const point = { lon: a[0] + (b[0] - a[0]) * i / 20, lat: a[1] + (b[1] - a[1]) * i / 20 };
+    assert.equal(alongRoute([a, b, a], legs, point).leg, 0);
+  }
+});

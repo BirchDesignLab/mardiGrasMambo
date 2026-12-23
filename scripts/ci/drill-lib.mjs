@@ -33,10 +33,10 @@ export const askScript = (msg, types, ms, tag) => `(async () => {
 export function drillArgs(argv) {
   const out = { dist: "dist", before: null };
   for (let i = 0; i < argv.length; i++) {
-    const m = /^--(dist|before)(?:=(.*))?$/.exec(argv[i]);
+    const m = /^--(dist|before|region)(?:=(.*))?$/.exec(argv[i]);
     if (!m) throw new Error(`unknown argument: ${argv[i]}`);
     const value = m[2] ?? argv[++i];
-    if (!value || value.startsWith("--")) throw new Error(`--${m[1]} needs a folder`);
+    if (!value || value.startsWith("--")) throw new Error(`--${m[1]} needs a ${m[1] === "region" ? "region id" : "folder"}`);
     out[m[1]] = value;
   }
   if (out.before !== null && resolve(out.before) === resolve(out.dist)) {
@@ -124,7 +124,9 @@ export function needsOfSeries(build, series, events = []) {
 // `packs` is null when the build lists no needs (a build from before packs).
 // `eventsOf(region)` gives the region's series (data/r/<region>/events.json), for a build that lists maps per division.
 // Older builds carry the index in the region list and have no separate file.
-export function drillPick(build, { regions, index }, eventsOf = () => [], readIndex) {
+// `only` names one region, for a change that touches its maps and not the first region's.
+export function drillPick(build, { regions, index }, eventsOf = () => [], readIndex, only = null) {
+  if (only) regions = regions.filter((r) => r.id === only);
   index ??= readIndex().index;
   const ids = Object.keys(index);
   const needsOf = (id) => needsOfSeries(build, id, eventsOf(index[id]));

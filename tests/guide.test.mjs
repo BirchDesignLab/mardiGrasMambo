@@ -195,3 +195,12 @@ test("mixed schedules count events and keep civil parades distinct from talks", 
   assert.match(dayView({ day: dayInfo([parade], date), config }), /1 parade in 1 town/);
   assert.doesNotMatch(posterView({ row: talk, feature: null, config }), /parade day/i);
 });
+
+test("a printed route keeps its public start caveat and omits personal markers", () => {
+  const feature = JSON.parse(readFileSync(new URL("../data/routes/second-liners.geojson", import.meta.url)));
+  const config = { name: "Mambo", origin: "https://example.org" };
+  const ticket = { ...row, routeNote: "The line begins at Main & Oak. Actual start <unknown>.", spot: { lat: 30, lon: -88 } };
+  const html = posterView({ row: ticket, info: routeInfo(ticket, feature, 2027), feature, config });
+  assert.match(html, /miles\. The line begins at Main &amp; Oak\. Actual start &lt;unknown&gt;\./);
+  assert.doesNotMatch(html, /#at=|c-spot|c-car|c-meet|<unknown>/);
+});

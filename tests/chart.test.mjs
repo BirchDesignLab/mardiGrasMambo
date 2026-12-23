@@ -83,3 +83,34 @@ test("the guide's addresses parse and print back the same", () => {
   assert.deepEqual(parseHash("#/meet/a/x"), { view: "list" });
   assert.deepEqual(parseHash("#/day/2027-02-31/print"), { view: "list" });
 });
+
+test("Fairhope: Section Street shows the selected direction, never its return on top", () => {
+  const feature = read("fairhope-downtown");
+  const route = routeSteps({ rolling: true }, feature, "2027");
+  const cam = fit(traced(feature).points, size);
+  const selected = (n) => chartSvg({ cam, size, feature, steps: route, selected: n });
+  for (const [step, angle] of [[1, 90], [9, -90]]) {
+    const svg = selected(step);
+    const lit = /c-arrow c-lit" transform="translate\(([^)]+)\) rotate\(([-\d]+)\)/.exec(svg);
+    assert.ok(lit && Math.abs(Number(lit[2]) - angle) < 5);
+    assert.equal(svg.split("translate(" + lit[1] + ")").length - 1, 1);
+  }
+  assert.equal(layerOf("wait", feature), null);
+  assert.ok(layerOf("wait", liners), "the two Howard stretches overlap only in part");
+});
+
+test("on a small map the selected arrow clears the street name", () => {
+  const small = { w: 320, h: 166 };
+  for (const [group, selected] of [["fairhope-downtown", 1], ["fairhope-downtown", 9], ["orange-grove", 2]]) {
+    const feature = read(group);
+    const steps = routeSteps({ rolling: true }, feature, "2027");
+    const cam = fit(traced(feature).points, small);
+    const svg = chartSvg({ cam, size: small, feature, steps, selected });
+    const arrow = /c-arrow c-lit" transform="translate\(\S+ ([\d.]+)\)/.exec(svg);
+    const label = /class="c-name" x="[^"]+" y="([-\d.]+)"/.exec(svg);
+    assert.ok(arrow && label);
+    const y = Number(label[1]);
+    assert.ok(y >= 14 && y < small.h, "label is inside the map");
+    assert.ok(y <= Number(arrow[1]) - 10 || y >= Number(arrow[1]) + 20, "label clears the arrow");
+  }
+});

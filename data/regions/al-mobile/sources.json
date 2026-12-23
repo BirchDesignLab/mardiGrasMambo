@@ -186,6 +186,12 @@
       "kind": "tourism",
       "publisher": "fairhope-mardi-gras-guide",
       "url": "https://fairhopealmardigras.com/"
+    },
+    "fairhope-visitors-guide": {
+      "name": "City of Fairhope visitors guide, Mardi Gras parade route",
+      "kind": "city",
+      "publisher": "city-of-fairhope",
+      "url": "https://www.fairhopeal.gov/DocumentCenter/View/422/Fairhope-Albama-Visitors-Giude-PDF"
     }
   }
 }

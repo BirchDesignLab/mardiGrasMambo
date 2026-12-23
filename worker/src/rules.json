@@ -217,6 +217,16 @@
       },
       "start": "30.381,-89.379"
     },
+    "fairhope-downtown": {
+      "lengthMiles": 2.44,
+      "box": {
+        "south": 30.505,
+        "west": -87.921,
+        "north": 30.541,
+        "east": -87.886
+      },
+      "start": "30.527,-87.903"
+    },
     "fairhope-mystic-mutts": {
       "lengthMiles": 0.64,
       "box": {
@@ -936,6 +946,16 @@
         "east": -87.57
       },
       "start": "30.263,-87.612"
+    },
+    "orange-grove": {
+      "lengthMiles": 1.19,
+      "box": {
+        "south": 30.428,
+        "west": -89.103,
+        "north": 30.463,
+        "east": -89.059
+      },
+      "start": "30.442,-89.087"
     },
     "os-downtown": {
       "lengthMiles": 2.07,
@@ -8535,7 +8555,7 @@
         "days": -24
       },
       "route": {
-        "group": null
+        "group": "orange-grove"
       },
       "retired": null,
       "seasons": {
@@ -10091,7 +10111,7 @@
         "days": -10
       },
       "route": {
-        "group": null
+        "group": "fairhope-downtown"
       },
       "retired": null,
       "seasons": {
@@ -10109,10 +10129,7 @@
               "date": "2027-01-30",
               "time": "18:30"
             }
-          ],
-          "route": {
-            "group": null
-          }
+          ]
         }
       }
     },
@@ -10127,7 +10144,7 @@
         "days": -4
       },
       "route": {
-        "group": null
+        "group": "fairhope-downtown"
       },
       "retired": null,
       "seasons": {
@@ -10145,10 +10162,7 @@
               "date": "2027-02-05",
               "time": "18:45"
             }
-          ],
-          "route": {
-            "group": null
-          }
+          ]
         }
       }
     },
@@ -10196,7 +10210,7 @@
         "days": -1
       },
       "route": {
-        "group": null
+        "group": "fairhope-downtown"
       },
       "retired": null,
       "seasons": {
@@ -10214,10 +10228,7 @@
               "date": "2027-02-08",
               "time": "18:45"
             }
-          ],
-          "route": {
-            "group": null
-          }
+          ]
         }
       }
     },

@@ -2117,9 +2117,9 @@
       },
       "usualTime": "18:45",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "In downtown Fairhope, per Bham Now's 2026 list. No route map found."
+        "status": "map-seen",
+        "group": "fairhope-downtown",
+        "note": "Floats start and finish at the Civic Center. The line starts and ends next to it, at Oak and Section."
       },
       "follows": null,
       "retired": null,
@@ -2148,12 +2148,7 @@
               ],
               "checked": "2026-12-23"
             }
-          ],
-          "route": {
-            "status": "none",
-            "group": null,
-            "note": "A local guide's 2027 map has floats leave the Civic Center south on Section Street, then west on Fels Avenue and north on Church Street. They go east on Fairhope Avenue, north on Bancroft Street and west on Magnolia Avenue, then back south on Church, east on Fels and north on Section."
-          }
+          ]
         }
       }
     },
@@ -2175,9 +2170,9 @@
       },
       "usualTime": "18:45",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "In downtown Fairhope, per Bham Now's 2026 list. No route map found."
+        "status": "map-seen",
+        "group": "fairhope-downtown",
+        "note": "Floats start and finish at the Civic Center. The line starts and ends next to it, at Oak and Section."
       },
       "follows": null,
       "retired": null,
@@ -2203,12 +2198,7 @@
               "checked": "2026-12-23",
               "note": "A news list gives 6:30 pm."
             }
-          ],
-          "route": {
-            "status": "none",
-            "group": null,
-            "note": "A local guide's 2027 map has floats leave the Civic Center south on Section Street, then west on Fels Avenue and north on Church Street. They go east on Fairhope Avenue, north on Bancroft Street and west on Magnolia Avenue, then back south on Church, east on Fels and north on Section."
-          }
+          ]
         }
       }
     },
@@ -2279,9 +2269,9 @@
       },
       "usualTime": "18:45",
       "route": {
-        "status": "none",
-        "group": null,
-        "note": "In downtown Fairhope, per Bham Now's 2026 list. No route map found."
+        "status": "map-seen",
+        "group": "fairhope-downtown",
+        "note": "Floats start and finish at the Civic Center. The line starts and ends next to it, at Oak and Section."
       },
       "follows": null,
       "retired": null,
@@ -2307,12 +2297,7 @@
               "checked": "2026-12-23",
               "note": "A news list gives 6:30 pm."
             }
-          ],
-          "route": {
-            "status": "none",
-            "group": null,
-            "note": "A local guide's 2027 map has floats leave the Civic Center south on Section Street, then west on Fels Avenue and north on Church Street. They go east on Fairhope Avenue, north on Bancroft Street and west on Magnolia Avenue, then back south on Church, east on Fels and north on Section."
-          }
+          ]
         }
       }
     },

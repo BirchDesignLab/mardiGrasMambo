@@ -12,6 +12,8 @@ test("drillArgs reads --dist and --before, spaced or with =", () => {
   assert.deepEqual(drillArgs(["--dist", "out"]), { dist: "out", before: null });
   assert.deepEqual(drillArgs(["--before", "old", "--dist", "new"]), { dist: "new", before: "old" });
   assert.deepEqual(drillArgs(["--dist=new", "--before=old"]), { dist: "new", before: "old" });
+  assert.deepEqual(drillArgs(["--dist", "new", "--region", "ms-coast"]), { dist: "new", before: null, region: "ms-coast" });
+  assert.throws(() => drillArgs(["--region"]), /--region needs a region id/);
 });
 
 test("drillArgs refuses --before naming the --dist build, however it is written", () => {

@@ -43,3 +43,10 @@ test("parade page: the fold says it is an estimate", () => {
   assert.match(h, /Shortest wait[\s\S]*An estimate/);
   assert.match(h, /data-wait-map/);
 });
+
+test("coincident wait zones give no advice to leave early on the return street", () => {
+  const same = line([[-89, 30], [-89, 30.0145], [-89, 30]]);
+  assert.equal(waitStretches(same), null);
+  assert.equal(waitInfo(same, true), null);
+  assert.ok(waitStretches(line([[-89, 30], [-89, 30.0145], [-88.98, 30.0145], [-89, 30]])));
+});
