@@ -46,7 +46,7 @@
               "time": "14:00",
               "evidence": "confirmed",
               "sources": ["moss-point-main-street-2027", "wlox-2027"],
-              "checked": "2026-12-22",
+              "checked": "2026-12-25",
               "note": "Lineup at 10 am at the high school stadium. The 2027 route is not approved yet.",
               "slotException": "The organizer's page gives January 30 for 2027, not the first Saturday of January."
             }
@@ -99,7 +99,7 @@
               "time": "18:00",
               "evidence": "reported",
               "sources": ["cmt-2027-season", "wlox-2027"],
-              "checked": "2026-12-22",
+              "checked": "2026-12-25",
               "note": "Lineup at 4 pm."
             }
           ]
@@ -149,7 +149,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["cmt-2027-season", "wlox-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -199,7 +199,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["cmt-2027-season", "wlox-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -249,7 +249,7 @@
               "time": "14:00",
               "evidence": "confirmed",
               "sources": ["shoebeboozie", "cm-shoe-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -375,7 +375,7 @@
               "time": "10:00",
               "evidence": "reported",
               "sources": ["wlox-2027", "wlox-biloxi-childrens-2027"],
-              "checked": "2026-12-22",
+              "checked": "2026-12-25",
               "note": "Sign-in from 9 am on Howard Avenue under the I-110 overpass.",
               "slotException": "Two WLOX reports give January 23 for 2027, a week before its usual Saturday."
             }
@@ -426,7 +426,7 @@
               "time": "18:00",
               "evidence": "confirmed",
               "sources": ["calb-parade", "wlox-2027"],
-              "checked": "2026-12-22",
+              "checked": "2026-12-25",
               "note": "The date is on the organizer's page. The time is from WLOX's list."
             }
           ]
@@ -476,7 +476,7 @@
               "time": "10:30",
               "evidence": "reported",
               "sources": ["wlox-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -525,7 +525,7 @@
               "time": "19:00",
               "evidence": "reported",
               "sources": ["wlox-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -574,7 +574,7 @@
               "time": "13:30",
               "evidence": "reported",
               "sources": ["wlox-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -623,7 +623,7 @@
               "time": null,
               "evidence": "confirmed",
               "sources": ["nereids-site"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -761,7 +761,7 @@
               "time": "12:00",
               "evidence": "confirmed",
               "sources": ["second-liners-site", "cmt-2027-season"],
-              "checked": "2026-12-22",
+              "checked": "2026-12-25",
               "note": "Lineup at 10 am at the Gruich Community Center. The 2027 poster shows the same route as 2026."
             }
           ]
@@ -811,7 +811,7 @@
               "time": "17:30",
               "evidence": "reported",
               "sources": ["neptune-site", "cmt-2027-season", "wlox-2027"],
-              "checked": "2026-12-22",
+              "checked": "2026-12-25",
               "note": "The date is on the krewe's site. The time is from WLOX's list."
             }
           ]
@@ -860,8 +860,8 @@
               "date": "2027-02-06",
               "time": "14:00",
               "evidence": "reported",
-              "sources": ["chandygras", "cmt-2027-season"],
-              "checked": "2026-12-22",
+              "sources": ["chandygras", "cmt-2027-season", "wlox-2027"],
+              "checked": "2026-12-25",
               "note": "An event page says the parade rolls at 2 pm that day."
             }
           ]
@@ -911,7 +911,7 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["wlox-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -960,7 +960,7 @@
               "time": "12:00",
               "evidence": "confirmed",
               "sources": ["diamondhead-city", "wlox-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1009,7 +1009,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["wlox-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1058,7 +1058,7 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["cmt-2027-season", "wlox-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1107,7 +1107,7 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["wlox-2027"],
-              "checked": "2026-12-22",
+              "checked": "2026-12-25",
               "note": "In 2026 it rolled at 1:30 pm."
             }
           ]
@@ -1157,7 +1157,7 @@
               "time": "17:30",
               "evidence": "reported",
               "sources": ["cmt-2027-season", "wlox-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1256,7 +1256,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["cmt-2027-season", "wlox-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1307,7 +1307,7 @@
               "state": "moved",
               "movedFrom": "2027-02-14",
               "sources": ["wlox-2027"],
-              "checked": "2026-12-22",
+              "checked": "2026-12-25",
               "note": "Festivities from 1 pm. The state tourism list still shows the old date."
             }
           ]
@@ -1346,7 +1346,7 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["krewe-of-pearl-2027", "wlox-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1384,7 +1384,7 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["wlox-2027", "wlox-orange-grove-2027"],
-              "checked": "2026-12-22",
+              "checked": "2026-12-25",
               "note": "Back after about ten years."
             }
           ]

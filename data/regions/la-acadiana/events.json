@@ -33,7 +33,7 @@
               "time": "11:00",
               "evidence": "confirmed",
               "sources": ["carencro-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -223,7 +223,7 @@
               "time": "10:00",
               "evidence": "confirmed",
               "sources": ["gsw-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -261,7 +261,7 @@
               "time": "13:00",
               "evidence": "confirmed",
               "sources": ["gsw-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -348,7 +348,7 @@
               "time": "19:00",
               "evidence": "confirmed",
               "sources": ["canailles-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -397,7 +397,7 @@
               "time": "18:30",
               "evidence": "confirmed",
               "sources": ["rio-lafayette-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -663,7 +663,7 @@
               "time": null,
               "evidence": "reported",
               "sources": ["st-landry-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -892,7 +892,7 @@
               "time": "11:00",
               "evidence": "reported",
               "sources": ["iberia-tourism-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -941,7 +941,7 @@
               "time": "19:00",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -990,7 +990,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1039,7 +1039,7 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1088,7 +1088,7 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1137,7 +1137,7 @@
               "time": "14:30",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1186,7 +1186,7 @@
               "time": "14:45",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1235,7 +1235,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1284,7 +1284,7 @@
               "time": "19:00",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1333,7 +1333,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1382,7 +1382,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1431,7 +1431,7 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1469,7 +1469,7 @@
               "time": "16:00",
               "evidence": "reported",
               "sources": ["bayou-mardi-gras-association-2027"],
-              "checked": "2026-12-22",
+              "checked": "2026-12-25",
               "note": "The tourism calendar lists 2027. The krewe page still lists January 16, 2026."
             }
           ]
@@ -1508,7 +1508,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["jeanerette-mardi-gras-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1622,7 +1622,7 @@
               "time": null,
               "evidence": "confirmed",
               "sources": ["st-martinville-newcomers-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
@@ -1698,7 +1698,7 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["sunset-kidz-wagon-2027"],
-              "checked": "2026-12-22"
+              "checked": "2026-12-25"
             }
           ]
         }
