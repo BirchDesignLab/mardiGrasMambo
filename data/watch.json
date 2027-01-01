@@ -1,5 +1,69 @@
 {
   "version": 1,
-  "generated": null,
-  "notes": []
+  "generated": "2027-01-01T20:58:02.554Z",
+  "notes": [
+    {
+      "key": "funky-uptown-krewe@2027-01-06",
+      "source": "neworleans-com-2027",
+      "url": "https://www.neworleans.com/events/holidays-seasonal/mardi-gras/mardi-gras-parade-schedule",
+      "changed": "2027-01-01",
+      "words": "changed"
+    },
+    {
+      "key": "jeep-a-gras@2027-01-09",
+      "source": "wlox-2027",
+      "url": "https://www.wlox.com/2026/12/21/official-2027-south-mississippi-mardi-gras-parade-schedule/",
+      "changed": "2027-01-01",
+      "words": "changed"
+    },
+    {
+      "key": "krewe-de-la-dauphine@2027-01-09",
+      "source": "mobile-mask-parade-schedule-routes-2027",
+      "url": "https://mobilemask.com/mobile-mardi-gras/parade-schedule-routes/",
+      "changed": "2027-01-01",
+      "words": "changed"
+    },
+    {
+      "key": "krewe-mosaique@2027-01-09",
+      "source": "neworleans-com-2027",
+      "url": "https://www.neworleans.com/events/holidays-seasonal/mardi-gras/mardi-gras-parade-schedule",
+      "changed": "2027-01-01",
+      "words": "changed"
+    },
+    {
+      "key": "krewe-of-joan-of-arc@2027-01-06",
+      "source": "joan-of-arc-2027",
+      "url": "https://joanofarcparade.org/who-we-are/parade-route/",
+      "changed": "2027-01-01",
+      "words": "changed"
+    },
+    {
+      "key": "krewe-of-joan-of-arc@2027-01-06",
+      "source": "neworleans-com-2027",
+      "url": "https://www.neworleans.com/events/holidays-seasonal/mardi-gras/mardi-gras-parade-schedule",
+      "changed": "2027-01-01",
+      "words": "changed"
+    },
+    {
+      "key": "krewe-of-pearl@2027-01-09",
+      "source": "krewe-of-pearl-2027",
+      "url": "https://mytown.theboringparts.com/city/picayune.ms.us/",
+      "changed": "2027-01-01",
+      "words": "changed"
+    },
+    {
+      "key": "krewe-of-pearl@2027-01-09",
+      "source": "wlox-2027",
+      "url": "https://www.wlox.com/2026/12/21/official-2027-south-mississippi-mardi-gras-parade-schedule/",
+      "changed": "2027-01-01",
+      "words": "changed"
+    },
+    {
+      "key": "many-mardi-gras@2027-01-09",
+      "source": "many-mardi-gras-2027",
+      "url": "https://happeningnext.com/event/2027-many-gras-parade-eid3a0eggptn3",
+      "changed": "2027-01-01",
+      "words": "changed"
+    }
+  ]
 }
