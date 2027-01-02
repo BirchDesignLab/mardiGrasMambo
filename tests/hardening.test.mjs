@@ -96,10 +96,13 @@ test("check-data script: clean data exits 0 with the summary line", () => {
   assert.match(r.stdout, /^\d+ series, 0 problems\s*$/);
 });
 
-test("check-data script: stale checks block shipping in season", () => {
+// The frozen model has a few problems of its own (files it does not carry), so its answer out of season is the baseline.
+test("check-data script: stale checks warn in season and add no problem", () => {
+  const before = checkAt("2026-06-01T12:00Z", "--root", MODEL_ROOT);
   const r = checkAt("2027-01-29T12:00Z", "--root", MODEL_ROOT);
-  assert.equal(r.status, 1, r.stdout);
-  assert.match(r.stdout, /was last checked .*Recheck .*https:/);
+  assert.match(r.stderr, /Warning: .* was last checked .*Recheck .*https:/);
+  assert.equal(r.stdout, before.stdout);
+  assert.equal(r.status, before.status);
 });
 
 test("check-data script: bad data exits 1, lists problems, then the summary", () => {

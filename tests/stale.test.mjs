@@ -1,15 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STALE_DAYS, STALE_FAIL_DAYS, SHOW_AGE_AFTER_DAYS, newestChecked, staleLine, oldestFirst, inSeason } from "../lib/stale.mjs";
+import { STALE_DAYS, SHOW_AGE_AFTER_DAYS, newestChecked, staleLine, oldestFirst, inSeason } from "../lib/stale.mjs";
 import { inSeason as healthInSeason } from "../lib/source-health.mjs";
 import { run, series } from "./fixtures/build.mjs";
 
 const at = (id, ...checked) => series({ id, seasons: { 2027: { runs: checked.map((c, i) => run({ date: `2027-02-0${i + 1}`, checked: c })) } } });
 const open = { inSeason: () => true };
 
-test("warn at 3 days, fail at 7 (developer, 12-17-26); the age shown on a row is unchanged", () => {
+test("warn at 3 days; the age shown on a row is unchanged", () => {
   assert.equal(STALE_DAYS, 3);
-  assert.equal(STALE_FAIL_DAYS, 7);
   assert.equal(SHOW_AGE_AFTER_DAYS, 7);
 });
 
