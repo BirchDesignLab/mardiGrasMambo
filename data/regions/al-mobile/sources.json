@@ -210,6 +210,66 @@
       "kind": "city",
       "url": "https://gulfshoresal.gov/1427/Mardi-Gras-Parade",
       "publisher": "city-of-gulf-shores"
+    },
+    "town-crier-2027-01": {
+      "name": "Town of Dauphin Island, Town Crier, January 2027",
+      "kind": "city",
+      "url": "https://www.townofdauphinisland.org/_files/ugd/222868_bcc2e1c32fb44856927ff89abb8a0e8a.pdf",
+      "publisher": "town-of-dauphin-island"
+    },
+    "fairhope-mystic-mutts-2027": {
+      "name": "City of Fairhope, Mystic Mutts",
+      "kind": "city",
+      "url": "https://www.fairhopeal.gov/Calendar.aspx?EID=1011",
+      "publisher": "city-of-fairhope"
+    },
+    "fairhope-ecor-rouge-2027": {
+      "name": "City of Fairhope, Knights of Ecor Rouge",
+      "kind": "city",
+      "url": "https://www.fairhopeal.gov/Calendar.aspx?EID=1012",
+      "publisher": "city-of-fairhope"
+    },
+    "fairhope-jubilee-2027": {
+      "name": "City of Fairhope, Maids of Jubilee",
+      "kind": "city",
+      "url": "https://www.fairhopeal.gov/Calendar.aspx?EID=1013",
+      "publisher": "city-of-fairhope"
+    },
+    "fairhope-magnolias-2027": {
+      "name": "City of Fairhope, Mystic Magnolias",
+      "kind": "city",
+      "url": "https://www.fairhopeal.gov/Calendar.aspx?EID=1014",
+      "publisher": "city-of-fairhope"
+    },
+    "loxley-cote-dazur-2027": {
+      "name": "City of Loxley, Knights of Côte d'Azur",
+      "kind": "city",
+      "url": "https://cityofloxley.com/event/the-knights-of-cote-dazur-parade/",
+      "publisher": "city-of-loxley"
+    },
+    "loxley-camelias-2027": {
+      "name": "City of Loxley, Les Belles des Camélias",
+      "kind": "city",
+      "url": "https://cityofloxley.com/event/les-belles-des-camelias-parade-2/",
+      "publisher": "city-of-loxley"
+    },
+    "pirates-cove-2027": {
+      "name": "Pirates Cove, events",
+      "kind": "organiser",
+      "url": "https://piratescoveriffraff.com/events/",
+      "publisher": "pirates-cove"
+    },
+    "nbc15-2027": {
+      "name": "NBC 15, 2027 Mobile area schedule",
+      "kind": "news",
+      "url": "https://mynbc15.com/community/mardi-gras/2027-mobile-area-mardi-gras-parade-schedule",
+      "publisher": "wpmi"
+    },
+    "fox10-prichard-2027": {
+      "name": "FOX10, Prichard parades undecided",
+      "kind": "news",
+      "url": "https://www.fox10tv.com/2026/12/30/prichard-mardi-gras-parades-undecided-amid-police-shortage/",
+      "publisher": "wala"
     }
   }
 }

@@ -829,6 +829,174 @@
     "city-of-fairhope": {
       "name": "City of Fairhope",
       "url": "https://www.fairhopeal.gov"
+    },
+    "st-bernard-parish": {
+      "name": "St. Bernard Parish Government",
+      "url": "https://www.sbpg.net"
+    },
+    "knights-of-nemesis": {
+      "name": "Knights of Nemesis",
+      "url": "https://www.knightsofnemesis.org"
+    },
+    "city-of-slidell": {
+      "name": "City of Slidell",
+      "url": "https://myslidell.com"
+    },
+    "krewe-of-argus": {
+      "name": "Krewe of Argus",
+      "url": "https://www.kreweofargus.com"
+    },
+    "krewe-of-centurions": {
+      "name": "Krewe of Centurions",
+      "url": "https://kreweofcenturions.org"
+    },
+    "krewe-of-mona-lisa-and-moonpie": {
+      "name": "Krewe of Mona Lisa and MoonPie",
+      "url": "https://www.moonpieparade.com"
+    },
+    "krewe-of-madhatters": {
+      "name": "Magical Krewe of MadHatters",
+      "url": "https://madhattersparade.com"
+    },
+    "knights-of-sparta": {
+      "name": "Knights of Sparta",
+      "url": "https://knightsofsparta.com"
+    },
+    "krewe-of-morpheus": {
+      "name": "Krewe of Morpheus",
+      "url": "https://kreweofmorpheus.org"
+    },
+    "krewe-of-mid-city": {
+      "name": "Krewe of Mid-City",
+      "url": "https://www.krewemidcity.com"
+    },
+    "childrens-museum-of-st-tammany": {
+      "name": "Children's Museum of St. Tammany",
+      "url": "https://cmstkids.org"
+    },
+    "mardi-paws": {
+      "name": "Mystic Krewe of Mardi Paws",
+      "url": "https://mardipaws.com"
+    },
+    "mystic-krewe-of-music": {
+      "name": "Mystic Krewe of Music",
+      "url": "https://www.mkom.org"
+    },
+    "wwoz": {
+      "name": "WWOZ 90.7 FM",
+      "url": "https://www.wwoz.org"
+    },
+    "new-orleans-mom": {
+      "name": "New Orleans Mom",
+      "url": "https://neworleansmom.com"
+    },
+    "saddle-tramp-riders-club": {
+      "name": "Church Point Saddle Tramp Riders Club",
+      "url": "https://www.saddletrampridersclub.org"
+    },
+    "rayne-chamber": {
+      "name": "Rayne Chamber of Commerce",
+      "url": "https://www.raynechamber.net"
+    },
+    "eunice-vieux-mardi-gras": {
+      "name": "Le Vieux Mardi Gras de Cajuns de Eunice",
+      "url": "https://www.eunicelevieuxmardigrasrun.com"
+    },
+    "krewe-de-canines": {
+      "name": "Krewe de Canines",
+      "url": "https://www.krewedecanines.com"
+    },
+    "ktbs": {
+      "name": "KTBS 3",
+      "url": "https://www.ktbs.com"
+    },
+    "city-of-pineville": {
+      "name": "City of Pineville",
+      "url": "https://pineville.net"
+    },
+    "paws-of-northeast-louisiana": {
+      "name": "PAWS of Northeast Louisiana",
+      "url": "https://pawsnela.org"
+    },
+    "krewe-of-barkus-and-meoux": {
+      "name": "Krewe of Barkus and Meoux",
+      "url": "https://www.barkusandmeoux.com"
+    },
+    "krewe-mystique": {
+      "name": "Krewe Mystique de la Capitale",
+      "url": "https://krewemystique.com"
+    },
+    "city-of-gonzales": {
+      "name": "City of Gonzales",
+      "url": "https://gonzalesla.com"
+    },
+    "visit-false-river": {
+      "name": "Visit False River",
+      "url": "https://visitfalseriver.com"
+    },
+    "louisiana-life": {
+      "name": "Louisiana Life",
+      "url": "https://www.louisianalife.com"
+    },
+    "krewe-of-chronos": {
+      "name": "Krewe of Chronos",
+      "url": "https://www.kreweofchronos.com"
+    },
+    "city-of-long-beach": {
+      "name": "City of Long Beach",
+      "url": "https://www.cityoflongbeachms.info"
+    },
+    "city-of-picayune": {
+      "name": "City of Picayune",
+      "url": "https://www.picayune.ms.us"
+    },
+    "city-of-gautier": {
+      "name": "City of Gautier",
+      "url": "https://www.gautier-ms.gov"
+    },
+    "city-of-pascagoula": {
+      "name": "City of Pascagoula",
+      "url": "https://www.cityofpascagoula.com"
+    },
+    "city-of-pass-christian": {
+      "name": "City of Pass Christian",
+      "url": "https://pass-christian.com"
+    },
+    "krewe-of-the-seahorse": {
+      "name": "Mystic Krewe of the Seahorse",
+      "url": "https://www.mkotsh.com"
+    },
+    "city-of-lake-charles": {
+      "name": "City of Lake Charles",
+      "url": "https://www.cityoflakecharles.com"
+    },
+    "kplc": {
+      "name": "KPLC 7",
+      "url": "https://www.kplctv.com"
+    },
+    "thrive-magazine": {
+      "name": "Thrive Magazine",
+      "url": "https://thriveswla.com"
+    },
+    "city-of-olive-branch": {
+      "name": "City of Olive Branch",
+      "url": "https://www.obms.us"
+    },
+    "city-of-cullman": {
+      "name": "City of Cullman",
+      "url": "https://www.cullmanal.gov"
+    },
+    "town-of-dauphin-island": {
+      "name": "Town of Dauphin Island",
+      "url": "https://www.townofdauphinisland.org"
+    },
+    "pirates-cove": {
+      "name": "Pirates Cove, Elberta",
+      "url": "https://piratescoveriffraff.com"
+    },
+    "wpmi": {
+      "name": "NBC 15",
+      "url": "https://mynbc15.com"
     }
   }
 }

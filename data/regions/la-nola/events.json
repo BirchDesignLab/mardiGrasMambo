@@ -26,7 +26,19 @@
       },
       "follows": null,
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-06",
+              "time": "19:30",
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "krewe-of-joan-of-arc",
@@ -99,7 +111,7 @@
               "date": "2027-01-06",
               "time": "19:00",
               "evidence": "reported",
-              "sources": ["country-roads-phunny-phorty-phellows-2027"],
+              "sources": ["country-roads-phunny-phorty-phellows-2027", "wwoz-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -238,10 +250,11 @@
           "runs": [
             {
               "date": "2027-01-09",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["mande-kings-day-2027"],
-              "checked": "2027-01-02"
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["mande-kings-day-2027", "mandeville-agenda-2026-11-19"],
+              "checked": "2027-01-02",
+              "note": "The city's agenda has the parade at 2 pm and the festival at 3 pm. Country Roads gives 3 pm."
             }
           ]
         }
@@ -278,8 +291,8 @@
               "date": "2027-01-09",
               "time": "18:00",
               "evidence": "confirmed",
-              "sources": ["neworleans-com-2027", "mosaique-2027"],
-              "checked": "2026-12-22"
+              "sources": ["neworleans-com-2027", "mosaique-2027", "wwoz-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -559,7 +572,19 @@
       },
       "follows": null,
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["nom-metairie-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "krewe-of-antheia",
@@ -634,7 +659,19 @@
       },
       "follows": null,
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24",
+              "time": "16:30",
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "pearl-river-lions",
@@ -669,6 +706,17 @@
               "evidence": "reported",
               "sources": ["northshore-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["nom-northshore-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -959,7 +1007,19 @@
       },
       "follows": null,
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "17:00",
+              "evidence": "confirmed",
+              "sources": ["madhatters-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "krewe-of-pontchartrain",
@@ -1094,6 +1154,17 @@
               "checked": "2026-12-09"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -1179,6 +1250,17 @@
               "evidence": "confirmed",
               "sources": ["nola-council-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "17:30",
+              "evidence": "confirmed",
+              "sources": ["sparta-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1318,6 +1400,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["moonpie-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -1354,6 +1447,17 @@
               "evidence": "reported",
               "sources": ["northshore-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["nom-northshore-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1441,6 +1545,18 @@
               "evidence": "confirmed",
               "sources": ["sbso-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "11:00",
+              "evidence": "confirmed",
+              "sources": ["st-bernard-calendar-2027", "knights-of-nemesis-2027"],
+              "checked": "2027-01-02",
+              "note": "The krewe calls the date tentative."
             }
           ]
         }
@@ -1666,6 +1782,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "13:00",
+              "evidence": "confirmed",
+              "sources": ["slidell-dionysus-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -1704,6 +1831,18 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["nom-northshore-2027"],
+              "checked": "2027-01-02",
+              "slotException": "The 2027 Northshore list gives Sunday, January 31."
+            }
+          ]
         }
       }
     },
@@ -1731,7 +1870,19 @@
       },
       "follows": null,
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-02",
+              "time": "18:30",
+              "evidence": "reported",
+              "sources": ["nom-metairie-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "krewe-of-druids",
@@ -1766,6 +1917,17 @@
               "evidence": "confirmed",
               "sources": ["nola-council-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-03",
+              "time": "17:00",
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1806,6 +1968,17 @@
               "checked": "2026-12-09"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-03",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -1844,6 +2017,17 @@
               "checked": "2026-12-09"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-04",
+              "time": "16:30",
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -1880,6 +2064,17 @@
               "evidence": "confirmed",
               "sources": ["nola-council-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-04",
+              "time": "17:30",
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1958,7 +2153,19 @@
       },
       "follows": null,
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "11:30",
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "krewe-of-hermes",
@@ -2045,6 +2252,18 @@
               "checked": "2026-12-09"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02",
+              "note": "WWOZ has it after Hermes at 6 pm; The Advocate, first at 5:30 pm."
+            }
+          ]
         }
       }
     },
@@ -2081,6 +2300,17 @@
               "evidence": "confirmed",
               "sources": ["nola-council-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["morpheus-2027", "wwoz-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -2121,6 +2351,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-05",
+              "time": "18:30",
+              "evidence": "confirmed",
+              "sources": ["slidell-selene-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -2157,6 +2398,17 @@
               "evidence": "confirmed",
               "sources": ["nola-council-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -2293,6 +2545,17 @@
               "evidence": "reported",
               "sources": ["northshore-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "09:00",
+              "evidence": "reported",
+              "sources": ["nom-northshore-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -2469,6 +2732,17 @@
               "checked": "2026-12-09"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["mid-city-2027", "wwoz-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -2505,6 +2779,17 @@
               "evidence": "confirmed",
               "sources": ["nola-council-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -2583,7 +2868,19 @@
       },
       "follows": null,
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["centurions-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "krewe-of-atlas",
@@ -2609,7 +2906,19 @@
       },
       "follows": "krewe-of-centurions",
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["nom-metairie-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "krewe-of-proteus",
@@ -2644,6 +2953,17 @@
               "evidence": "confirmed",
               "sources": ["nola-council-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "17:15",
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -2722,7 +3042,19 @@
       },
       "follows": null,
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "11:00",
+              "evidence": "confirmed",
+              "sources": ["argus-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "krewe-of-elks-jeffersonians",
@@ -2748,7 +3080,19 @@
       },
       "follows": "krewe-of-argus",
       "retired": null,
-      "seasons": {}
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["nom-metairie-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "krewe-of-zulu",
@@ -2783,6 +3127,17 @@
               "evidence": "confirmed",
               "sources": ["nola-council-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "08:00",
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -2823,6 +3178,17 @@
               "checked": "2026-12-09"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "10:30",
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -2859,6 +3225,17 @@
               "evidence": "confirmed",
               "sources": ["nola-council-2026"],
               "checked": "2026-12-09"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -2899,6 +3276,17 @@
               "checked": "2026-12-09"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["wwoz-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -2936,6 +3324,17 @@
               "sources": ["northshore-2026"],
               "checked": "2026-12-10",
               "note": "Listed together with the Mystic Krewe of Covington."
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["nom-northshore-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -3025,6 +3424,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["nom-northshore-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -3112,6 +3522,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "11:00",
+              "evidence": "confirmed",
+              "sources": ["cmst-kids-krewe-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -3150,6 +3571,17 @@
               "checked": "2026-12-10"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["bogue-falaya-king-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -3186,6 +3618,18 @@
               "evidence": "reported",
               "sources": ["northshore-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "10:00",
+              "evidence": "confirmed",
+              "sources": ["slidell-kidz-2027"],
+              "checked": "2027-01-02",
+              "note": "The city calls it Krewe of Kidz."
             }
           ]
         }
@@ -3262,6 +3706,17 @@
               "evidence": "reported",
               "sources": ["northshore-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-14",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["mardi-paws-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -3349,6 +3804,17 @@
               "evidence": "confirmed",
               "sources": ["jp-transit-2026", "wafb-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-01",
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["mkom-2027", "nom-metairie-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -3526,6 +3992,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": "10:00",
+              "evidence": "confirmed",
+              "sources": ["slidell-krewe-de-paws-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -3558,11 +4035,11 @@
           "runs": [
             {
               "date": "2027-02-06",
-              "time": null,
+              "time": "12:00",
               "evidence": "reported",
-              "sources": ["krewe-of-rosethorne-2027"],
+              "sources": ["krewe-of-rosethorne-2027", "nom-metairie-2027"],
               "checked": "2027-01-02",
-              "note": "The listing gives conflicting start times of noon and 2 pm."
+              "note": "Another list gives noon and 2 pm."
             }
           ]
         }

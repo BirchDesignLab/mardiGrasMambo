@@ -182,10 +182,10 @@
           "runs": [
             {
               "date": "2027-01-31",
-              "time": null,
+              "time": "13:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -448,10 +448,10 @@
           "runs": [
             {
               "date": "2027-02-09",
-              "time": null,
+              "time": "13:30",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -870,8 +870,8 @@
             {
               "date": "2027-02-07",
               "time": "14:00",
-              "evidence": "reported",
-              "sources": ["lafourche-tourism-krewe-of-chronos-2027"],
+              "evidence": "confirmed",
+              "sources": ["lafourche-tourism-krewe-of-chronos-2027", "chronos-calendar-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -1088,6 +1088,18 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["nom-metairie-2027"],
+              "checked": "2027-01-02",
+              "slotException": "The 2027 list gives Monday, February 8."
+            }
+          ]
         }
       }
     },
@@ -1124,6 +1136,17 @@
               "evidence": "reported",
               "sources": ["herald-guide-lul-2026", "225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["nom-metairie-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1249,6 +1272,17 @@
               "evidence": "reported",
               "sources": ["225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["nom-metairie-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }

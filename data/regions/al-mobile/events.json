@@ -955,7 +955,7 @@
     },
     {
       "id": "krewe-of-saint-jude",
-      "was": [],
+      "was": ["joy-of-life"],
       "kind": "parade",
       "shape": "route",
       "calendar": "carnival",
@@ -971,7 +971,7 @@
       },
       "usualTime": "14:00",
       "route": {
-        "status": "text",
+        "status": "map-seen",
         "group": "mobile-route-a",
         "note": ""
       },
@@ -983,10 +983,14 @@
             {
               "date": "2027-02-06",
               "time": "14:00",
-              "evidence": "reported",
-              "sources": ["visit-mobile-2027", "mobile-mask-parade-schedule-routes-2027"],
+              "evidence": "confirmed",
+              "sources": [
+                "visit-mobile-2027",
+                "mobile-mask-parade-schedule-routes-2027",
+                "mobile-city-2027"
+              ],
               "checked": "2027-01-02",
-              "note": "The City of Mobile's schedule lists Joy of Life at this time instead. Mobile Mask lists the Krewe of Saint Jude at noon on February 6; the City of Mobile's schedule PDF lists 2 pm. Check the source on the day."
+              "note": "The city lists it under its old name, Joy of Life. Mobile Mask lists noon; the city says 2 pm."
             }
           ]
         }
@@ -1717,44 +1721,6 @@
       }
     },
     {
-      "id": "joy-of-life",
-      "was": [],
-      "kind": "parade",
-      "shape": "route",
-      "calendar": "carnival",
-      "name": "Joy of Life parade",
-      "region": "al-mobile",
-      "place": "Mobile",
-      "counties": ["Mobile"],
-      "organiser": null,
-      "tags": ["day"],
-      "slot": {
-        "type": "offset",
-        "days": -3
-      },
-      "usualTime": "14:00",
-      "route": {
-        "status": "map-seen",
-        "group": "mobile-route-a",
-        "note": ""
-      },
-      "follows": null,
-      "retired": null,
-      "seasons": {
-        "2027": {
-          "runs": [
-            {
-              "date": "2027-02-06",
-              "time": "14:00",
-              "evidence": "confirmed",
-              "sources": ["mobile-city-2027"],
-              "checked": "2027-01-02"
-            }
-          ]
-        }
-      }
-    },
-    {
       "id": "krewe-de-la-dauphine",
       "was": [],
       "kind": "parade",
@@ -1795,8 +1761,8 @@
             {
               "date": "2027-01-09",
               "time": "13:00",
-              "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "evidence": "confirmed",
+              "sources": ["mobile-mask-parade-schedule-routes-2027", "town-crier-2027-01"],
               "checked": "2027-01-02"
             }
           ]
@@ -1844,8 +1810,8 @@
             {
               "date": "2027-01-16",
               "time": "13:00",
-              "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "evidence": "confirmed",
+              "sources": ["mobile-mask-parade-schedule-routes-2027", "town-crier-2027-01"],
               "checked": "2027-01-02"
             }
           ]
@@ -1892,10 +1858,11 @@
           "runs": [
             {
               "date": "2027-01-24",
-              "time": "18:30",
-              "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2027-01-02"
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": ["mobile-mask-parade-schedule-routes-2027", "town-crier-2027-01"],
+              "checked": "2027-01-02",
+              "note": "Mobile Mask lists 6:30 pm; the town says 6 pm."
             }
           ]
         }
@@ -1943,7 +1910,7 @@
               "date": "2027-02-06",
               "time": "19:00",
               "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "sources": ["mobile-mask-parade-schedule-routes-2027", "nbc15-2027"],
               "checked": "2027-01-02",
               "note": "Mobile Mask lists it on February 6 at 7 pm, not on the usual January 30 slot.",
               "slotException": "Mobile Mask's 2027 schedule gives this day; the usual slot is a week earlier"
@@ -1994,8 +1961,13 @@
               "date": "2027-02-06",
               "time": "12:00",
               "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2027-01-02"
+              "sources": [
+                "mobile-mask-parade-schedule-routes-2027",
+                "nbc15-2027",
+                "fox10-prichard-2027"
+              ],
+              "checked": "2027-01-02",
+              "note": "On December 30 Prichard had not decided whether its parades will roll, for lack of police. Check the source."
             }
           ]
         }
@@ -2043,8 +2015,13 @@
               "date": "2027-02-06",
               "time": "12:00",
               "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2027-01-02"
+              "sources": [
+                "mobile-mask-parade-schedule-routes-2027",
+                "nbc15-2027",
+                "fox10-prichard-2027"
+              ],
+              "checked": "2027-01-02",
+              "note": "On December 30 Prichard had not decided whether its parades will roll, for lack of police. Check the source."
             }
           ]
         }
@@ -2091,9 +2068,9 @@
             {
               "date": "2027-01-30",
               "time": "15:00",
-              "evidence": "reported",
-              "sources": ["fox10-2027"],
-              "checked": "2026-12-22"
+              "evidence": "confirmed",
+              "sources": ["fox10-2027", "fairhope-mystic-mutts-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -2140,11 +2117,12 @@
             {
               "date": "2027-01-30",
               "time": "18:30",
-              "evidence": "reported",
+              "evidence": "confirmed",
               "sources": [
                 "fox10-2027",
                 "mobile-mask-parade-schedule-routes-2027",
-                "fairhope-mardi-gras-guide-2027"
+                "fairhope-mardi-gras-guide-2027",
+                "fairhope-ecor-rouge-2027"
               ],
               "checked": "2027-01-02"
             }
@@ -2192,15 +2170,16 @@
           "runs": [
             {
               "date": "2027-02-05",
-              "time": "18:45",
-              "evidence": "reported",
+              "time": "18:30",
+              "evidence": "confirmed",
               "sources": [
                 "fox10-2027",
                 "fairhope-mardi-gras-guide-2027",
-                "mobile-mask-parade-schedule-routes-2027"
+                "mobile-mask-parade-schedule-routes-2027",
+                "fairhope-jubilee-2027"
               ],
               "checked": "2027-01-02",
-              "note": "A news list gives 6:30 pm."
+              "note": "Some lists give 6:45 pm; the city says 6:30 pm."
             }
           ]
         }
@@ -2295,15 +2274,16 @@
           "runs": [
             {
               "date": "2027-02-08",
-              "time": "18:45",
-              "evidence": "reported",
+              "time": "18:30",
+              "evidence": "confirmed",
               "sources": [
                 "fox10-2027",
                 "fairhope-mardi-gras-guide-2027",
-                "mobile-mask-parade-schedule-routes-2027"
+                "mobile-mask-parade-schedule-routes-2027",
+                "fairhope-magnolias-2027"
               ],
               "checked": "2027-01-02",
-              "note": "A news list gives 6:30 pm."
+              "note": "Some lists give 6:45 pm; the city says 6:30 pm."
             }
           ]
         }
@@ -2351,7 +2331,7 @@
               "date": "2027-01-29",
               "time": "18:45",
               "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "sources": ["mobile-mask-parade-schedule-routes-2027", "nbc15-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -2400,7 +2380,7 @@
               "date": "2027-02-06",
               "time": "18:45",
               "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "sources": ["mobile-mask-parade-schedule-routes-2027", "nbc15-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -2449,7 +2429,7 @@
               "date": "2027-02-07",
               "time": "14:29",
               "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "sources": ["mobile-mask-parade-schedule-routes-2027", "nbc15-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -2784,7 +2764,7 @@
               "date": "2027-02-07",
               "time": "13:00",
               "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "sources": ["mobile-mask-parade-schedule-routes-2027", "nbc15-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -2905,7 +2885,8 @@
               "sources": [
                 "fox10-serendipity-2027",
                 "fox10-2027",
-                "mobile-mask-parade-schedule-routes-2027"
+                "mobile-mask-parade-schedule-routes-2027",
+                "nbc15-2027"
               ],
               "checked": "2027-01-02",
               "note": "Its first parade."
@@ -2945,7 +2926,7 @@
               "date": "2027-01-16",
               "time": "18:30",
               "evidence": "reported",
-              "sources": ["fox10-2027", "mobile-mask-parade-schedule-routes-2027"],
+              "sources": ["fox10-2027", "mobile-mask-parade-schedule-routes-2027", "nbc15-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -2982,8 +2963,8 @@
             {
               "date": "2027-01-23",
               "time": "10:00",
-              "evidence": "reported",
-              "sources": ["fox10-2027"],
+              "evidence": "confirmed",
+              "sources": ["fox10-2027", "town-crier-2027-01"],
               "checked": "2027-01-02"
             }
           ]
@@ -3020,8 +3001,12 @@
             {
               "date": "2027-02-06",
               "time": "18:00",
-              "evidence": "reported",
-              "sources": ["fox10-2027", "mobile-mask-parade-schedule-routes-2027"],
+              "evidence": "confirmed",
+              "sources": [
+                "fox10-2027",
+                "mobile-mask-parade-schedule-routes-2027",
+                "loxley-cote-dazur-2027"
+              ],
               "checked": "2027-01-02"
             }
           ]
@@ -3058,8 +3043,12 @@
             {
               "date": "2027-02-07",
               "time": "15:00",
-              "evidence": "reported",
-              "sources": ["fox10-2027", "mobile-mask-parade-schedule-routes-2027"],
+              "evidence": "confirmed",
+              "sources": [
+                "fox10-2027",
+                "mobile-mask-parade-schedule-routes-2027",
+                "loxley-camelias-2027"
+              ],
               "checked": "2027-01-02"
             }
           ]
@@ -3136,7 +3125,7 @@
               "date": "2027-01-23",
               "time": "12:00",
               "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "sources": ["mobile-mask-parade-schedule-routes-2027", "nbc15-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -3174,7 +3163,7 @@
               "date": "2027-01-23",
               "time": "14:00",
               "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "sources": ["mobile-mask-parade-schedule-routes-2027", "nbc15-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -3212,8 +3201,9 @@
               "date": "2027-02-07",
               "time": "14:00",
               "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
-              "checked": "2027-01-02"
+              "sources": ["mobile-mask-parade-schedule-routes-2027", "nbc15-2027"],
+              "checked": "2027-01-02",
+              "note": "Another local list gives 6 pm."
             }
           ]
         }
@@ -3249,10 +3239,11 @@
             {
               "date": "2027-02-07",
               "time": "15:00",
-              "evidence": "reported",
+              "evidence": "confirmed",
               "sources": [
                 "mobile-mask-parade-schedule-routes-2027",
-                "gulf-shores-tourism-pirates-cove-2027"
+                "gulf-shores-tourism-pirates-cove-2027",
+                "pirates-cove-2027"
               ],
               "checked": "2027-01-02"
             }
@@ -3291,7 +3282,7 @@
               "date": "2027-02-09",
               "time": "09:00",
               "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027"],
+              "sources": ["mobile-mask-parade-schedule-routes-2027", "nbc15-2027"],
               "checked": "2027-01-02"
             }
           ]

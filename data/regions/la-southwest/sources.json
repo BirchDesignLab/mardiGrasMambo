@@ -144,6 +144,24 @@
       "kind": "tourism",
       "url": "https://jeffdavis.org/events/lake-arthur-mardi-gras-2/",
       "publisher": "visit-jeff-davis"
+    },
+    "lake-charles-city-2027": {
+      "name": "City of Lake Charles, park events",
+      "kind": "city",
+      "url": "https://www.cityoflakecharles.com/CivicAlerts.aspx?AID=97",
+      "publisher": "city-of-lake-charles"
+    },
+    "kplc-2027": {
+      "name": "KPLC, 2027 Lake Charles schedule",
+      "kind": "news",
+      "url": "https://www.kplctv.com/2026/12/26/city-lake-charles-2027-mardi-gras-schedule/",
+      "publisher": "kplc"
+    },
+    "thrive-2027": {
+      "name": "Thrive, 2027 Mardi Gras guide",
+      "kind": "news",
+      "url": "https://thriveswla.com/2027-mardi-gras-event-guide/",
+      "publisher": "thrive-magazine"
     }
   }
 }

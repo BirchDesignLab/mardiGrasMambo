@@ -216,6 +216,42 @@
       "kind": "city",
       "url": "https://www.shreveportla.gov/DocumentCenter/View/29915/02032026mardigrad",
       "publisher": "city-of-shreveport"
+    },
+    "ktbs-harambee-2027": {
+      "name": "KTBS, Krewe of Harambee parade",
+      "kind": "news",
+      "url": "https://www.ktbs.com/community/krewe-of-harambee-prepares-for-mlk-day-parade/article_c34c424f-2e3e-4084-996a-ba5cbe559f14.html",
+      "publisher": "ktbs"
+    },
+    "pineville-2027": {
+      "name": "City of Pineville, Night of Lights",
+      "kind": "city",
+      "url": "https://pineville.net/events/mardi-gras-parade/",
+      "publisher": "city-of-pineville"
+    },
+    "paws-nela-2027": {
+      "name": "PAWS of Northeast Louisiana, pet parade",
+      "kind": "organiser",
+      "url": "https://pawsnela.org/eventsfull.php?id=6",
+      "publisher": "paws-of-northeast-louisiana"
+    },
+    "barkus-meoux-2027": {
+      "name": "Krewe of Barkus and Meoux, calendar",
+      "kind": "organiser",
+      "url": "https://www.barkusandmeoux.com/calendar/muajg8zcqwa11dt9zsr00c544vwur6",
+      "publisher": "krewe-of-barkus-and-meoux"
+    },
+    "coushatta-2027": {
+      "name": "Red River Parish Journal, Coushatta 2027",
+      "kind": "news",
+      "url": "https://redriverparishjournal.com/2026/12/28/let-the-good-times-roll-coushatta-announces-2027-mardi-gras-parade/",
+      "publisher": "red-river-parish-journal"
+    },
+    "louisiana-life-january-2027": {
+      "name": "Louisiana Life, January 2027 festivals",
+      "kind": "news",
+      "url": "https://www.louisianalife.com/january-festivals-in-louisiana/",
+      "publisher": "louisiana-life"
     }
   }
 }

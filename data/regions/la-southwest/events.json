@@ -305,8 +305,8 @@
               "date": "2027-02-06",
               "time": "13:00",
               "evidence": "reported",
-              "sources": ["visit-lake-charles-events-2027"],
-              "checked": "2026-12-18"
+              "sources": ["visit-lake-charles-events-2027", "kplc-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -354,8 +354,12 @@
               "date": "2027-02-06",
               "time": "14:00",
               "evidence": "reported",
-              "sources": ["visit-lake-charles-events-2027", "visit-lake-charles-46273-2027"],
-              "checked": "2026-12-18"
+              "sources": [
+                "visit-lake-charles-events-2027",
+                "visit-lake-charles-46273-2027",
+                "kplc-2027"
+              ],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -455,9 +459,13 @@
             {
               "date": "2027-02-06",
               "time": "09:30",
-              "evidence": "reported",
-              "sources": ["visit-lake-charles-events-2027", "visit-lake-charles-46276-2027"],
-              "checked": "2026-12-18"
+              "evidence": "confirmed",
+              "sources": [
+                "visit-lake-charles-events-2027",
+                "visit-lake-charles-46276-2027",
+                "lake-charles-city-2027"
+              ],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -505,8 +513,8 @@
               "date": "2027-02-05",
               "time": "12:30",
               "evidence": "reported",
-              "sources": ["visit-lake-charles-family-2027"],
-              "checked": "2026-12-18"
+              "sources": ["visit-lake-charles-family-2027", "thrive-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -557,9 +565,10 @@
               "sources": [
                 "visit-lake-charles-events-2027",
                 "visit-lake-charles-2027",
-                "visit-lake-charles-49073-2027"
+                "visit-lake-charles-49073-2027",
+                "kplc-2027"
               ],
-              "checked": "2026-12-18"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -594,11 +603,10 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null,
+              "time": "11:00",
               "evidence": "reported",
-              "sources": ["visit-lake-charles-49073-2027"],
-              "checked": "2026-12-22",
-              "note": "The page lists January 30 and 31 and puts the other parade on Sunday, so Saturday is read from that. No start time is given."
+              "sources": ["visit-lake-charles-49073-2027", "kplc-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -637,6 +645,17 @@
               "evidence": "reported",
               "sources": ["nws-lake-charles-2026", "visit-jeff-davis-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["thrive-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -684,8 +703,8 @@
               "date": "2027-01-23",
               "time": null,
               "evidence": "reported",
-              "sources": ["welsh-mardi-gras-2027"],
-              "checked": "2026-12-22"
+              "sources": ["welsh-mardi-gras-2027", "thrive-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -731,9 +750,9 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": null,
+              "time": "08:00",
               "evidence": "reported",
-              "sources": ["lake-arthur-mardi-gras-2027"],
+              "sources": ["lake-arthur-mardi-gras-2027", "thrive-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -783,8 +802,8 @@
               "date": "2027-02-06",
               "time": null,
               "evidence": "reported",
-              "sources": ["welsh-mardi-gras-2027"],
-              "checked": "2026-12-22"
+              "sources": ["welsh-mardi-gras-2027", "thrive-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -861,6 +880,17 @@
               "evidence": "reported",
               "sources": ["nws-lake-charles-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "16:00",
+              "evidence": "reported",
+              "sources": ["thrive-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }

@@ -258,6 +258,72 @@
       "kind": "organiser",
       "publisher": "moss-point-main-street",
       "url": "https://mosspointmainstreet.org/events/mardi-gras"
+    },
+    "long-beach-jeep-a-gras-2027": {
+      "name": "City of Long Beach, Jeep A Gras",
+      "kind": "city",
+      "url": "https://www.cityoflongbeachms.info/event-details/jeep-a-gras-parade-2",
+      "publisher": "city-of-long-beach"
+    },
+    "picayune-agenda-2026-06-16": {
+      "name": "City of Picayune, council agenda, Jun 16 2026",
+      "kind": "city",
+      "url": "https://www.picayune.ms.us/AgendaCenter/ViewFile/Agenda/_06162026-212",
+      "publisher": "city-of-picayune"
+    },
+    "ocean-springs-calendar-2027": {
+      "name": "City of Ocean Springs, calendar, Jan 23 2027",
+      "kind": "city",
+      "url": "https://oceansprings-ms.gov/calendar.aspx?view=list&year=2027&month=1&day=23&CID=24,14",
+      "publisher": "city-of-ocean-springs"
+    },
+    "ocean-springs-agenda-2026-11-17": {
+      "name": "City of Ocean Springs, aldermen agenda, Nov 17 2026",
+      "kind": "city",
+      "url": "https://oceanspringsms.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=1754,plainText=false)",
+      "publisher": "city-of-ocean-springs"
+    },
+    "biloxi-childrens-form-2027": {
+      "name": "City of Biloxi, children's parade form 2027",
+      "kind": "city",
+      "url": "https://biloxi.ms.us/wp-content/uploads/2026/12/MardiGras-Parade-RegForm-2027_P2.pdf",
+      "publisher": "city-of-biloxi"
+    },
+    "gautier-agenda-2027-01-05": {
+      "name": "City of Gautier, council agenda, Jan 5 2027",
+      "kind": "city",
+      "url": "https://gautierms.api.civicclerk.com/v1/Meetings/GetMeetingFileStream(fileId=4735,plainText=false)",
+      "publisher": "city-of-gautier"
+    },
+    "neptune-home-2027": {
+      "name": "Krewe of Neptune",
+      "kind": "organiser",
+      "url": "https://www.kreweofneptune.org/",
+      "publisher": "krewe-of-neptune"
+    },
+    "pascagoula-calendar-2027": {
+      "name": "City of Pascagoula, calendar, February 2027",
+      "kind": "city",
+      "url": "https://www.cityofpascagoula.com/Calendar.aspx?CID=23,22,14,24,28,27,31,30,29,26&year=2027&month=2&view=list",
+      "publisher": "city-of-pascagoula"
+    },
+    "pass-christian-st-pauls-2027": {
+      "name": "City of Pass Christian, St. Paul's parade",
+      "kind": "city",
+      "url": "https://pass-christian.com/event/st-pauls-carnival-associations-parade/",
+      "publisher": "city-of-pass-christian"
+    },
+    "seahorse-2027": {
+      "name": "Mystic Krewe of the Seahorse, Lundi Gras parade",
+      "kind": "organiser",
+      "url": "https://www.mkotsh.com/lundi-gras-parade",
+      "publisher": "krewe-of-the-seahorse"
+    },
+    "wxxv-2027": {
+      "name": "WXXV, 2027 parade list",
+      "kind": "news",
+      "url": "https://www.wxxv25.com/list-mardi-gras-2027/",
+      "publisher": "wxxv"
     }
   }
 }

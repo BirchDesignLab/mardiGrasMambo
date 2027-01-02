@@ -31,9 +31,9 @@
             {
               "date": "2027-02-06",
               "time": "13:00",
-              "evidence": "reported",
-              "sources": ["olive-branch-mardi-gras-parade-2027"],
-              "checked": "2026-12-22",
+              "evidence": "confirmed",
+              "sources": ["olive-branch-mardi-gras-parade-2027", "olive-branch-city-2027"],
+              "checked": "2027-01-02",
               "note": "Historic Old Towne Olive Branch."
             }
           ]

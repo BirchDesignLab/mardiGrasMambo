@@ -68,10 +68,10 @@
           "runs": [
             {
               "date": "2027-01-18",
-              "time": null,
+              "time": "13:00",
               "evidence": "reported",
-              "sources": ["visit-sb-2027"],
-              "checked": "2026-12-22"
+              "sources": ["visit-sb-2027", "ktbs-harambee-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -145,9 +145,10 @@
             {
               "date": "2027-01-31",
               "time": null,
-              "evidence": "reported",
-              "sources": ["visit-sb-2027"],
-              "checked": "2026-12-22"
+              "evidence": "confirmed",
+              "sources": ["visit-sb-2027", "barkus-meoux-2027"],
+              "checked": "2027-01-02",
+              "note": "Gates open at noon. No parade time is given."
             }
           ]
         }
@@ -454,6 +455,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-30",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["paws-nela-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -490,6 +502,17 @@
               "evidence": "reported",
               "sources": ["rapides-journal-pineville-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "19:00",
+              "evidence": "confirmed",
+              "sources": ["pineville-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -853,7 +876,7 @@
               "date": "2027-01-09",
               "time": "18:00",
               "evidence": "reported",
-              "sources": ["many-mardi-gras-2027"],
+              "sources": ["many-mardi-gras-2027", "louisiana-life-january-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -931,6 +954,18 @@
               "evidence": "reported",
               "sources": ["krewe-of-the-9-2026"],
               "checked": "2026-12-17"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-24",
+              "time": "15:00",
+              "evidence": "reported",
+              "sources": ["coushatta-2027"],
+              "checked": "2027-01-02",
+              "slotException": "The town announced Sunday, January 24 for 2027."
             }
           ]
         }

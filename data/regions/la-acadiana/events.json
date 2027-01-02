@@ -470,10 +470,10 @@
           "runs": [
             {
               "date": "2027-01-31",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["acadia-tourism-2027"],
-              "checked": "2026-12-18"
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["acadia-tourism-2027", "rayne-rules-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -509,9 +509,10 @@
             {
               "date": "2027-02-07",
               "time": "08:00",
-              "evidence": "reported",
-              "sources": ["acadia-tourism-2027"],
-              "checked": "2026-12-22"
+              "evidence": "confirmed",
+              "sources": ["acadia-tourism-2027", "church-point-weekend-2027"],
+              "checked": "2027-01-02",
+              "note": "The run leaves at 8 am; the Main Street parade is at 1 pm."
             }
           ]
         }
@@ -547,9 +548,10 @@
             {
               "date": "2027-02-06",
               "time": "10:00",
-              "evidence": "reported",
-              "sources": ["acadia-tourism-2027"],
-              "checked": "2026-12-18"
+              "evidence": "confirmed",
+              "sources": ["acadia-tourism-2027", "church-point-weekend-2027"],
+              "checked": "2027-01-02",
+              "note": "The run leaves at 10 am; the Main Street parade is at 1 pm."
             }
           ]
         }
@@ -661,8 +663,8 @@
             {
               "date": "2027-02-09",
               "time": null,
-              "evidence": "reported",
-              "sources": ["st-landry-2027"],
+              "evidence": "confirmed",
+              "sources": ["st-landry-2027", "eunice-vieux-mardi-gras-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -1661,6 +1663,19 @@
               "evidence": "reported",
               "sources": ["krewe-chic-a-la-pie-2026"],
               "checked": "2026-12-16"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["chic-a-la-pie-2027"],
+              "checked": "2027-01-02",
+              "note": "The same site's standing page says Mardi Gras Day. Check the source.",
+              "slotException": "The parish calendar gives Monday, February 8, 2027."
             }
           ]
         }

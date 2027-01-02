@@ -128,7 +128,7 @@
       "publisher": "bogalusa-daily-news"
     },
     "mid-city-gras-site-2027": {
-      "name": "Mid City Gras, Mid City Gras (2027)",
+      "name": "Mid City Gras (2027)",
       "kind": "organiser",
       "url": "https://www.midcitygras.org/event-calendar",
       "publisher": "mid-city-gras"
@@ -252,6 +252,48 @@
       "kind": "city",
       "url": "https://wwwapps.dotd.la.gov/administration/announcements/announcement.aspx?key=40420",
       "publisher": "louisiana-dotd"
+    },
+    "krewe-de-canines-2027": {
+      "name": "Krewe de Canines",
+      "kind": "organiser",
+      "url": "https://www.krewedecanines.com/",
+      "publisher": "krewe-de-canines"
+    },
+    "krewe-mystique-route-2027": {
+      "name": "Krewe Mystique, 2027 route poster",
+      "kind": "organiser",
+      "url": "https://krewemystique.com/wp-content/uploads/2026/12/Parade-Route-2027-Krewe-Mystique-de-La-Capitale.pdf",
+      "publisher": "krewe-mystique"
+    },
+    "gonzales-agenda-2026-10-12": {
+      "name": "City of Gonzales, council agenda, Oct 12 2026",
+      "kind": "city",
+      "url": "https://gonzalesla.com/wp-content/uploads/2026/10/2026-10-12-Public-Hearing-Regular-City-Council-Meeting.pdf",
+      "publisher": "city-of-gonzales"
+    },
+    "odysseus-2027": {
+      "name": "Bogalusa Daily News, Krewe of Odysseus",
+      "kind": "news",
+      "url": "https://bogalusadailynews.com/2026/12/16/krewe-of-odysseus-makes-history-with-first-royal-couple/",
+      "publisher": "bogalusa-daily-news"
+    },
+    "vbr-guide-2027": {
+      "name": "Visit Baton Rouge, 2027 guide",
+      "kind": "tourism",
+      "url": "https://www.visitbatonrouge.com/blog/guide-to-mardi-gras-in-baton-rouge/",
+      "publisher": "visit-baton-rouge"
+    },
+    "false-river-february-2027": {
+      "name": "Visit False River, February 2027",
+      "kind": "tourism",
+      "url": "https://visitfalseriver.com/events/month/2027-02/",
+      "publisher": "visit-false-river"
+    },
+    "wafb-zachary-2027": {
+      "name": "WAFB, Zachary parade and police fee",
+      "kind": "news",
+      "url": "https://www.wafb.com/2026/12/16/will-2027-zachary-mardi-gras-parade-happen-police-organizers-odds-over-40k-fee/",
+      "publisher": "wafb"
     }
   }
 }

@@ -120,6 +120,30 @@
       "kind": "city",
       "url": "https://www.lafayettela.gov/media/m1xpsq0p/mardi-gras-map-2026.png",
       "publisher": "city-of-lafayette"
+    },
+    "church-point-weekend-2027": {
+      "name": "Church Point Saddle Tramp Riders Club, 2027 weekend",
+      "kind": "organiser",
+      "url": "https://www.saddletrampridersclub.org/schedule-of-events.html",
+      "publisher": "saddle-tramp-riders-club"
+    },
+    "rayne-rules-2027": {
+      "name": "Rayne Chamber, 2027 parade rules",
+      "kind": "organiser",
+      "url": "https://www.raynechamber.net/_files/ugd/1a0b40_4caeaf47a5d943da8eb62f7f50854fdf.pdf",
+      "publisher": "rayne-chamber"
+    },
+    "eunice-vieux-mardi-gras-2027": {
+      "name": "Le Vieux Mardi Gras de Eunice",
+      "kind": "organiser",
+      "url": "https://www.eunicelevieuxmardigrasrun.com/",
+      "publisher": "eunice-vieux-mardi-gras"
+    },
+    "chic-a-la-pie-2027": {
+      "name": "Vermilion Parish Tourism, Chic-A-La-Pie 2027",
+      "kind": "tourism",
+      "url": "https://mostcajun.com/event/krewe-chic-a-la-pie-mardi-gras-parade-3/",
+      "publisher": "vermilion-tourism"
     }
   }
 }

@@ -186,10 +186,11 @@
           "runs": [
             {
               "date": "2027-01-30",
-              "time": "14:00",
-              "evidence": "reported",
-              "sources": ["downtown-br-2027", "vbr-mardi-gras-2027"],
-              "checked": "2027-01-02"
+              "time": "16:00",
+              "evidence": "confirmed",
+              "sources": ["downtown-br-2027", "vbr-mardi-gras-2027", "krewe-mystique-route-2027"],
+              "checked": "2027-01-02",
+              "note": "Visit Baton Rouge lists 2 pm; the krewe's poster says 4 pm."
             }
           ]
         }
@@ -340,8 +341,9 @@
               "date": "2027-02-07",
               "time": null,
               "evidence": "confirmed",
-              "sources": ["zachary-2027", "vbr-mardi-gras-2027"],
-              "checked": "2026-12-18"
+              "sources": ["zachary-2027", "vbr-mardi-gras-2027", "wafb-zachary-2027"],
+              "checked": "2027-01-02",
+              "note": "On December 16 police said they would recommend postponing it unless the organizers pay for security. Check the source."
             }
           ]
         }
@@ -458,6 +460,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-29",
+              "time": "18:00",
+              "evidence": "reported",
+              "sources": ["odysseus-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -551,12 +564,13 @@
             {
               "date": "2027-01-30",
               "time": "15:00",
-              "evidence": "reported",
+              "evidence": "confirmed",
               "sources": [
                 "louisiana-record-mambo-2027",
-                "ascension-parish-tourism-krewe-of-ascension-mambo-mar-2027"
+                "ascension-parish-tourism-krewe-of-ascension-mambo-mar-2027",
+                "gonzales-agenda-2026-10-12"
               ],
-              "checked": "2026-12-22",
+              "checked": "2027-01-02",
               "note": "The Gonzales council meeting record gives the permit request as 2 pm to 6 pm; the applicants asked there to start at 3 pm. No start time is written. The Gonzales council record (as summarized by The Louisiana Record) approves the parade for 3 pm to 5 pm; organizers asked for a 3 pm start so the city has cleanup time. No tourism page listing a 2027 time could be found, so this time rests on that one news summary. Ascension Parish tourism also lists it at 3 pm."
             }
           ]
@@ -647,6 +661,18 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-20",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["krewe-de-canines-2027"],
+              "checked": "2027-01-02",
+              "slotException": "The krewe gives February 20, 2027, after Mardi Gras."
+            }
+          ]
         }
       }
     },
@@ -721,6 +747,17 @@
               "evidence": "reported",
               "sources": ["wbrz-new-roads-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["vbr-guide-2027", "false-river-february-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -810,6 +847,17 @@
               "evidence": "reported",
               "sources": ["225-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["vbr-guide-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
