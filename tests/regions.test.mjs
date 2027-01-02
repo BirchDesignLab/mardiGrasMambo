@@ -6,6 +6,7 @@ import { regionData, regionRoutes, regionDriveTimes, regionClosures, regionsInde
 import { groupRegions, readPerRegion, regionAt, regionOfBox, regionOfLine, extractUrl, stateFileUrl } from "../lib/region-files.mjs";
 import { parseHash, regionHash } from "../lib/links.mjs";
 import { regionsView, listView } from "../lib/views.mjs";
+import { seasonRoutes, seasonsOf } from "../lib/occurrences.mjs";
 import { checkData } from "../lib/check-data.mjs";
 import { model, notice, region, run, series } from "./fixtures/build.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
@@ -112,9 +113,9 @@ test("regionData with the build's day: a dated parade leaves last season's runs 
     series("retired", { 2026: { runs: [ran] }, 2027: { runs: [now] } }, { retired: { since: "2027", sources: [] } }),
     series("next-year-too", { 2027: { runs: [now] }, 2028: { runs: [{ ...now, date: "2028-02-19" }] } }),
   ], sources: { "s-2026": {}, "s-2027": {} } };
-  const seasons = (day) => Object.fromEntries(regionData(d, "a", day).events.map((e) => [e.id, Object.entries(e.seasons).map(([y, s]) => y + (s.runs ? "" : " route"))]));
+  const seasons = (day) => Object.fromEntries(regionData(d, "a", day).events.map((e) => [e.id, [...seasonsOf(e), ...seasonRoutes(e).map(([y]) => y + " route")].sort()]));
   assert.deepEqual(seasons("2027-01-02"), { dated: ["2026 route", "2027"], expected: ["2026"], "called-off": ["2026", "2027"], retired: ["2026", "2027"], "next-year-too": ["2027", "2028"] });
-  assert.deepEqual(seasons(undefined).dated, ["2026", "2027"], "without a day everything stays");
+  assert.deepEqual(seasons(undefined).dated, ["2026", "2026 route", "2027"], "without a day everything stays");
   const only = { ...d, events: [series("dated", { 2026: { runs: [ran] }, 2027: { runs: [now] } })] };
   assert.deepEqual(Object.keys(regionData(only, "a", "2027-01-02").sources), ["s-2027"], "a source only the past run cites stays behind too");
 });

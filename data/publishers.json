@@ -938,6 +938,10 @@
       "name": "Louisiana Life",
       "url": "https://www.louisianalife.com"
     },
+    "krewe-of-hercules": {
+      "name": "Krewe of Hercules",
+      "url": "https://kreweofhercules.org"
+    },
     "krewe-of-chronos": {
       "name": "Krewe of Chronos",
       "url": "https://www.kreweofchronos.com"
@@ -989,6 +993,10 @@
     "town-of-dauphin-island": {
       "name": "Town of Dauphin Island",
       "url": "https://www.townofdauphinisland.org"
+    },
+    "owa": {
+      "name": "OWA Parks & Resort",
+      "url": "https://visitowa.com"
     },
     "pirates-cove": {
       "name": "Pirates Cove, Elberta",

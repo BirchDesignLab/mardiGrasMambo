@@ -648,6 +648,12 @@
       "kind": "news",
       "url": "https://neworleansmom.com/mardi-gras-for-kids/northshore-mardi-gras-parade-schedule/",
       "publisher": "new-orleans-mom"
+    },
+    "northshore-parades-2027": {
+      "name": "Visit The Northshore, 2027 parades",
+      "kind": "tourism",
+      "url": "https://www.visitthenorthshore.com/mardi-gras/parades/",
+      "publisher": "visit-the-northshore"
     }
   }
 }

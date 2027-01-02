@@ -715,7 +715,7 @@
               "date": "2027-01-24",
               "time": "13:00",
               "evidence": "reported",
-              "sources": ["nom-northshore-2027"],
+              "sources": ["nom-northshore-2027", "northshore-parades-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -1456,7 +1456,7 @@
               "date": "2027-01-30",
               "time": "12:00",
               "evidence": "reported",
-              "sources": ["nom-northshore-2027"],
+              "sources": ["nom-northshore-2027", "northshore-parades-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -1838,7 +1838,7 @@
               "date": "2027-01-31",
               "time": "14:00",
               "evidence": "reported",
-              "sources": ["nom-northshore-2027"],
+              "sources": ["nom-northshore-2027", "northshore-parades-2027"],
               "checked": "2027-01-02",
               "slotException": "The 2027 Northshore list gives Sunday, January 31."
             }
@@ -2554,7 +2554,7 @@
               "date": "2027-02-06",
               "time": "09:00",
               "evidence": "reported",
-              "sources": ["nom-northshore-2027"],
+              "sources": ["nom-northshore-2027", "northshore-parades-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -3333,7 +3333,7 @@
               "date": "2027-02-09",
               "time": "10:00",
               "evidence": "reported",
-              "sources": ["nom-northshore-2027"],
+              "sources": ["nom-northshore-2027", "northshore-parades-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -3431,7 +3431,7 @@
               "date": "2027-02-09",
               "time": "14:00",
               "evidence": "reported",
-              "sources": ["nom-northshore-2027"],
+              "sources": ["nom-northshore-2027", "northshore-parades-2027"],
               "checked": "2027-01-02"
             }
           ]
@@ -3668,6 +3668,17 @@
               "evidence": "reported",
               "sources": ["northshore-2026"],
               "checked": "2026-12-10"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["northshore-parades-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -3952,6 +3963,18 @@
               "evidence": "reported",
               "sources": ["northshore-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "10:30",
+              "evidence": "reported",
+              "sources": ["northshore-parades-2027"],
+              "checked": "2027-01-02",
+              "note": "Right behind the Covington Lions Club, at about 10:30 am."
             }
           ]
         }

@@ -1978,6 +1978,11 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-of-hercules",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-of-highland",
       "appeared": "2026-12-14"
     },
@@ -2350,6 +2355,11 @@
       "kind": "publisher",
       "id": "order-of-cimarron",
       "appeared": "2026-12-17"
+    },
+    {
+      "kind": "publisher",
+      "id": "owa",
+      "appeared": "2027-01-02"
     },
     {
       "kind": "publisher",
@@ -4818,6 +4828,11 @@
     },
     {
       "kind": "source",
+      "id": "elton-run-2027",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "source",
       "id": "endymion-2027",
       "appeared": "2026-12-18"
     },
@@ -5265,6 +5280,11 @@
       "kind": "source",
       "id": "krewe-of-harambee-route-2026",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "krewe-of-hercules-2027",
+      "appeared": "2027-01-02"
     },
     {
       "kind": "source",
@@ -5913,6 +5933,11 @@
     },
     {
       "kind": "source",
+      "id": "northshore-parades-2027",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "source",
       "id": "nws-lake-charles-2026",
       "appeared": "2026-12-14"
     },
@@ -5985,6 +6010,11 @@
       "kind": "source",
       "id": "oshun-2027",
       "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
+      "id": "owa-parade-2027",
+      "appeared": "2027-01-02"
     },
     {
       "kind": "source",

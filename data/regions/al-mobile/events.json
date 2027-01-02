@@ -3199,11 +3199,15 @@
           "runs": [
             {
               "date": "2027-02-07",
-              "time": "14:00",
-              "evidence": "reported",
-              "sources": ["mobile-mask-parade-schedule-routes-2027", "nbc15-2027"],
+              "time": "18:00",
+              "evidence": "confirmed",
+              "sources": [
+                "mobile-mask-parade-schedule-routes-2027",
+                "owa-parade-2027",
+                "nbc15-2027"
+              ],
               "checked": "2027-01-02",
-              "note": "Another local list gives 6 pm."
+              "note": "Mobile Mask and NBC 15 list 2 pm; OWA says 6 pm."
             }
           ]
         }

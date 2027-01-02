@@ -31,9 +31,9 @@
             {
               "date": "2027-01-29",
               "time": "18:00",
-              "evidence": "reported",
-              "sources": ["explore-houma-2027"],
-              "checked": "2026-12-22"
+              "evidence": "confirmed",
+              "sources": ["explore-houma-2027", "krewe-of-hercules-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }

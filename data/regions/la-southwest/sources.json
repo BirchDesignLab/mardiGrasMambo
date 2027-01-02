@@ -162,6 +162,12 @@
       "kind": "news",
       "url": "https://thriveswla.com/2027-mardi-gras-event-guide/",
       "publisher": "thrive-magazine"
+    },
+    "elton-run-2027": {
+      "name": "Jeff Davis Parish tourism, Elton run",
+      "kind": "tourism",
+      "url": "https://jeffdavis.org/events/elton-mardi-gras-ceasers-run/",
+      "publisher": "visit-jeff-davis"
     }
   }
 }

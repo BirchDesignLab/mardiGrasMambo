@@ -844,6 +844,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["elton-run-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
