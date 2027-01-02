@@ -6,6 +6,12 @@
       "kind": "news",
       "url": "https://desotocountynews.com/desoto-county-news/olive-branch-mardi-gras-battle-bands/",
       "publisher": "desoto-county-news"
+    },
+    "olive-branch-city-2027": {
+      "name": "City of Olive Branch, calendar",
+      "kind": "city",
+      "url": "https://www.obms.us/Calendar.aspx?EID=6642",
+      "publisher": "city-of-olive-branch"
     }
   }
 }

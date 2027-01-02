@@ -156,6 +156,30 @@
       "kind": "tourism",
       "url": "https://www.lacajunbayou.com/calendar-of-events/mardi-gras/krewe-of-choupic",
       "publisher": "lafourche-tourism"
+    },
+    "krewe-of-hercules-2027": {
+      "name": "Krewe of Hercules",
+      "kind": "organiser",
+      "url": "https://kreweofhercules.org/",
+      "publisher": "krewe-of-hercules"
+    },
+    "chronos-calendar-2027": {
+      "name": "Krewe of Chronos, calendar",
+      "kind": "organiser",
+      "url": "https://www.kreweofchronos.com/calendar",
+      "publisher": "krewe-of-chronos"
+    },
+    "lafourche-gazette-2027": {
+      "name": "Lafourche Gazette, 2027 parish schedule",
+      "kind": "news",
+      "url": "https://www.lafourchegazette.com/announcements/2027-lafourche-parish-mardi-gras-schedule-released-celebrations-set-to-roll-across-the-bayou/article_85fd227f-a6bc-4ff8-ad79-f9edef0f2f67.html",
+      "publisher": "lafourche-gazette"
+    },
+    "sjb-council-minutes-2026-11-24": {
+      "name": "St. John the Baptist Parish Council, minutes, Nov 24 2026",
+      "kind": "city",
+      "url": "https://www.sjbparish.gov/files/content/public/v/145/government/st-john-parish-council/council-meeting-minutes/11-24-2026.pdf",
+      "publisher": "st-john-the-baptist-parish"
     }
   }
 }

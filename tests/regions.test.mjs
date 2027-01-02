@@ -6,6 +6,7 @@ import { regionData, regionRoutes, regionDriveTimes, regionClosures, regionsInde
 import { groupRegions, readPerRegion, regionAt, regionOfBox, regionOfLine, extractUrl, stateFileUrl } from "../lib/region-files.mjs";
 import { parseHash, regionHash } from "../lib/links.mjs";
 import { regionsView, listView } from "../lib/views.mjs";
+import { seasonRoutes, seasonsOf } from "../lib/occurrences.mjs";
 import { checkData } from "../lib/check-data.mjs";
 import { model, notice, region, run, series } from "./fixtures/build.mjs";
 import { flat, readModel } from "../lib/data-files.mjs";
@@ -98,6 +99,25 @@ test("regionData keeps the region's series, the notices naming them and only the
   assert.deepEqual(regionDriveTimes({ towns: { Town: [0, 0], Other: [1, 1] }, pairs: { "Other|Town": {} } }, a.events).towns, { Town: [0, 0] });
   assert.equal(regionDriveTimes({ towns: { Other: [1, 1] }, pairs: {} }, a.events), undefined);
   assert.deepEqual(Object.keys(regionClosures({ closures: { n1: {}, n2: {} } }, a.notices).closures), ["n1"]);
+});
+
+test("regionData with the build's day: a dated parade leaves last season's runs behind; one still expected, called off or retired keeps them", () => {
+  const ran = { date: "2026-02-07", time: null, evidence: "confirmed", sources: ["s-2026"], checked: "2026-02-01" };
+  const now = { date: "2027-01-30", time: null, evidence: "confirmed", sources: ["s-2027"], checked: "2026-12-01" };
+  const series = (id, seasons, more) => ({ id, name: id, region: "a", place: "A", calendar: "carnival", slot: { type: "offset", days: -10 }, usualTime: null, retired: null, route: { status: "none", group: null, note: "" }, seasons, ...more });
+  const past = { 2026: { runs: [ran], route: { status: "text", group: "g", note: "" } } };
+  const d = { events: [
+    series("dated", { ...past, 2027: { runs: [now] } }),
+    series("expected", { 2026: { runs: [ran] } }),
+    series("called-off", { 2026: { runs: [ran] }, 2027: { runs: [{ ...now, state: "cancelled" }] } }),
+    series("retired", { 2026: { runs: [ran] }, 2027: { runs: [now] } }, { retired: { since: "2027", sources: [] } }),
+    series("next-year-too", { 2027: { runs: [now] }, 2028: { runs: [{ ...now, date: "2028-02-19" }] } }),
+  ], sources: { "s-2026": {}, "s-2027": {} } };
+  const seasons = (day) => Object.fromEntries(regionData(d, "a", day).events.map((e) => [e.id, [...seasonsOf(e), ...seasonRoutes(e).map(([y]) => y + " route")].sort()]));
+  assert.deepEqual(seasons("2027-01-02"), { dated: ["2026 route", "2027"], expected: ["2026"], "called-off": ["2026", "2027"], retired: ["2026", "2027"], "next-year-too": ["2027", "2028"] });
+  assert.deepEqual(seasons(undefined).dated, ["2026", "2026 route", "2027"], "without a day everything stays");
+  const only = { ...d, events: [series("dated", { 2026: { runs: [ran] }, 2027: { runs: [now] } })] };
+  assert.deepEqual(Object.keys(regionData(only, "a", "2027-01-02").sources), ["s-2027"], "a source only the past run cites stays behind too");
 });
 
 test("regionData: a notice for a place reaches the phone as that place's series in the region", () => {

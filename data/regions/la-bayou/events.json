@@ -31,9 +31,9 @@
             {
               "date": "2027-01-29",
               "time": "18:00",
-              "evidence": "reported",
-              "sources": ["explore-houma-2027"],
-              "checked": "2026-12-22"
+              "evidence": "confirmed",
+              "sources": ["explore-houma-2027", "krewe-of-hercules-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -182,10 +182,10 @@
           "runs": [
             {
               "date": "2027-01-31",
-              "time": null,
+              "time": "13:00",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -448,10 +448,10 @@
           "runs": [
             {
               "date": "2027-02-09",
-              "time": null,
+              "time": "13:30",
               "evidence": "reported",
               "sources": ["explore-houma-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -538,7 +538,7 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["lafourche-tourism-krewe-of-versailles-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -587,7 +587,7 @@
               "time": "12:30",
               "evidence": "reported",
               "sources": ["lafourche-tourism-krewe-of-shaka-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -636,7 +636,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["krewe-des-couyons-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -685,7 +685,7 @@
               "time": "19:00",
               "evidence": "reported",
               "sources": ["krewe-of-athena-golden-meadow-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -785,7 +785,7 @@
               "time": "18:30",
               "evidence": "reported",
               "sources": ["krewe-du-bon-temps-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -824,6 +824,17 @@
               "evidence": "reported",
               "sources": ["225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "12:30",
+              "evidence": "reported",
+              "sources": ["lafourche-gazette-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -870,9 +881,9 @@
             {
               "date": "2027-02-07",
               "time": "14:00",
-              "evidence": "reported",
-              "sources": ["lafourche-tourism-krewe-of-chronos-2027"],
-              "checked": "2026-12-22"
+              "evidence": "confirmed",
+              "sources": ["lafourche-tourism-krewe-of-chronos-2027", "chronos-calendar-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -921,7 +932,7 @@
               "time": "18:00",
               "evidence": "reported",
               "sources": ["krewe-of-nereids-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -962,6 +973,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["lafourche-gazette-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -998,6 +1020,17 @@
               "evidence": "reported",
               "sources": ["225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["lafourche-gazette-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1046,7 +1079,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["krewe-of-choupic-2027"],
-              "checked": "2026-12-22",
+              "checked": "2027-01-02",
               "note": "The page lists it under Feb 9, 2027; its text still says Mardi Gras Day 2026."
             }
           ]
@@ -1088,6 +1121,18 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "13:00",
+              "evidence": "reported",
+              "sources": ["nom-metairie-2027"],
+              "checked": "2027-01-02",
+              "slotException": "The 2027 list gives Monday, February 8."
+            }
+          ]
         }
       }
     },
@@ -1124,6 +1169,17 @@
               "evidence": "reported",
               "sources": ["herald-guide-lul-2026", "225-bayou-2026"],
               "checked": "2026-12-14"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "12:00",
+              "evidence": "reported",
+              "sources": ["nom-metairie-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1251,6 +1307,17 @@
               "checked": "2026-12-14"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "11:00",
+              "evidence": "reported",
+              "sources": ["nom-metairie-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
         }
       }
     },
@@ -1325,7 +1392,7 @@
               "time": "11:00",
               "evidence": "reported",
               "sources": ["krewe-of-gheens-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1402,6 +1469,83 @@
               "evidence": "confirmed",
               "sources": ["krewe-of-mac-2026"],
               "checked": "2026-12-17"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-ambrosia",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Ambrosia parade",
+      "region": "la-bayou",
+      "place": "Thibodaux",
+      "counties": ["Lafourche"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published yet."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["lafourche-gazette-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-agape",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Agape parade",
+      "region": "la-bayou",
+      "place": "LaPlace",
+      "counties": ["St. John the Baptist"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Leaves the St. John Parish Civic Center on Airline Highway, then Main Street, West 5th Street and Hemlock Street. It crosses Airline onto Carrollwood, then takes Greenwood and Fairway to Belle Terre Boulevard."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": null,
+              "evidence": "confirmed",
+              "sources": ["sjb-council-minutes-2026-11-24"],
+              "checked": "2027-01-02",
+              "note": "The parish permit gives the date and route, not a time."
             }
           ]
         }

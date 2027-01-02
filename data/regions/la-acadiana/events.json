@@ -33,7 +33,7 @@
               "time": "11:00",
               "evidence": "confirmed",
               "sources": ["carencro-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -223,7 +223,7 @@
               "time": "10:00",
               "evidence": "confirmed",
               "sources": ["gsw-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -261,7 +261,7 @@
               "time": "13:00",
               "evidence": "confirmed",
               "sources": ["gsw-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -348,7 +348,7 @@
               "time": "19:00",
               "evidence": "confirmed",
               "sources": ["canailles-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -397,7 +397,7 @@
               "time": "18:30",
               "evidence": "confirmed",
               "sources": ["rio-lafayette-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -470,10 +470,10 @@
           "runs": [
             {
               "date": "2027-01-31",
-              "time": null,
-              "evidence": "reported",
-              "sources": ["acadia-tourism-2027"],
-              "checked": "2026-12-18"
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["acadia-tourism-2027", "rayne-rules-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -509,9 +509,10 @@
             {
               "date": "2027-02-07",
               "time": "08:00",
-              "evidence": "reported",
-              "sources": ["acadia-tourism-2027"],
-              "checked": "2026-12-22"
+              "evidence": "confirmed",
+              "sources": ["acadia-tourism-2027", "church-point-weekend-2027"],
+              "checked": "2027-01-02",
+              "note": "The run leaves at 8 am; the Main Street parade is at 1 pm."
             }
           ]
         }
@@ -547,9 +548,10 @@
             {
               "date": "2027-02-06",
               "time": "10:00",
-              "evidence": "reported",
-              "sources": ["acadia-tourism-2027"],
-              "checked": "2026-12-18"
+              "evidence": "confirmed",
+              "sources": ["acadia-tourism-2027", "church-point-weekend-2027"],
+              "checked": "2027-01-02",
+              "note": "The run leaves at 10 am; the Main Street parade is at 1 pm."
             }
           ]
         }
@@ -661,9 +663,9 @@
             {
               "date": "2027-02-09",
               "time": null,
-              "evidence": "reported",
-              "sources": ["st-landry-2027"],
-              "checked": "2026-12-22"
+              "evidence": "confirmed",
+              "sources": ["st-landry-2027", "eunice-vieux-mardi-gras-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -853,7 +855,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["st-landry-2027"],
-              "checked": "2026-12-22",
+              "checked": "2027-01-02",
               "note": "1 pm is the start of the whole Lebeau Mardi Gras Festival (1 pm to 8 pm on the cited page); the page gives no separate parade time."
             }
           ]
@@ -892,7 +894,7 @@
               "time": "11:00",
               "evidence": "reported",
               "sources": ["iberia-tourism-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1382,7 +1384,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1431,7 +1433,7 @@
               "time": "14:00",
               "evidence": "reported",
               "sources": ["cajun-coast-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1469,7 +1471,7 @@
               "time": "16:00",
               "evidence": "reported",
               "sources": ["bayou-mardi-gras-association-2027"],
-              "checked": "2026-12-22",
+              "checked": "2027-01-02",
               "note": "The tourism calendar lists 2027. The krewe page still lists January 16, 2026."
             }
           ]
@@ -1508,7 +1510,7 @@
               "time": "13:00",
               "evidence": "reported",
               "sources": ["jeanerette-mardi-gras-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1622,7 +1624,7 @@
               "time": null,
               "evidence": "confirmed",
               "sources": ["st-martinville-newcomers-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
             }
           ]
         }
@@ -1663,6 +1665,19 @@
               "checked": "2026-12-16"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["chic-a-la-pie-2027"],
+              "checked": "2027-01-02",
+              "note": "The same site's standing page says Mardi Gras Day. Check the source.",
+              "slotException": "The parish calendar gives Monday, February 8, 2027."
+            }
+          ]
         }
       }
     },
@@ -1698,7 +1713,45 @@
               "time": "12:00",
               "evidence": "reported",
               "sources": ["sunset-kidz-wagon-2027"],
-              "checked": "2026-12-22"
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mamou-mardi-gras-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mamou Mardi Gras Parade",
+      "region": "la-acadiana",
+      "place": "Mamou",
+      "counties": ["Evangeline"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at Lyons Market on Poinciana Avenue, turns onto Cajun Drive and ends at the Chevron on 6th Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["lafayette-travel-mamou-2027"],
+              "checked": "2027-01-02"
             }
           ]
         }

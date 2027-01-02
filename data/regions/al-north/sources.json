@@ -24,6 +24,12 @@
       "kind": "tourism",
       "url": "https://greatergadsden.com/events/mardi-gras-parade-in-downtown-gadsden/",
       "publisher": "greater-gadsden"
+    },
+    "cullman-agenda-2026-12-14": {
+      "name": "City of Cullman, council agenda, Dec 14 2026",
+      "kind": "city",
+      "url": "https://www.cullmanal.gov/AgendaCenter/ViewFile/Agenda/_12142026-134?html=true",
+      "publisher": "city-of-cullman"
     }
   }
 }

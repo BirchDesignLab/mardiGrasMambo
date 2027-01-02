@@ -56,10 +56,13 @@ export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
   // deletes a flag compares empty when both sides run with that flag on: pass --flags all (or its name).
   const flagNames = has("data", "flags.json") ? flagsLib.readFlagList(JSON.parse(read("data", "flags.json"))) : [];
   const flags = flagsLib.resolveFlags(flagNames, mode === "all" || mode === "none" ? mode : String(mode).split(",").map((s) => s.trim()).filter((n) => flagNames.includes(n)).join(",") || "none");
+  const seasons = seasonsFor(all.events.flatMap(occ.seasonsOf));
+  if (seasons.length === 0) throw new Error("no season is written in the model");
+  // Every season is drawn, so the build is from the first: a later one leaves past runs off the phone's copy.
   const plan = build.planBuild({
     siteFiles: Object.fromEntries(SITE_FILES.filter((n) => has("site", n)).map((n) => [n, read("site", n)])),
     libFiles: Object.fromEntries([...build.BROWSER_LIBS, ...(build.ADMIN_LIBS ?? [])].map((n) => [n, read("lib", n)])),
-    model: all, routeFeatures, edition: all.edition, builtIso: STAMP, flags,
+    model: all, routeFeatures, edition: all.edition, builtIso: `${seasons[0]}-01-01${STAMP.slice(10)}`, flags,
     driveTimes: dataHas("data", "drive-times.json") ? JSON.parse(dataRead("data", "drive-times.json")) : undefined,
     closures: dataHas("data", "closures.json") ? JSON.parse(dataRead("data", "closures.json")) : undefined,
   });
@@ -67,11 +70,9 @@ export async function snapshotFiles({ repo, model, flags: mode = "none" }) {
   const routeCode = has("lib", "route-code.mjs") ? await mod("route-code.mjs") : null;
   const config = fetched("data/edition.json");
   const facts = fetched("facts.json");
-  const buildInfo = fetched("build.json");
+  const buildInfo = { ...fetched("build.json"), built: STAMP };
   const list = fetched("data/regions.json");
 
-  const seasons = seasonsFor(all.events.flatMap(occ.seasonsOf));
-  if (seasons.length === 0) throw new Error("no season is written in the model");
   const [newest, next] = seasons.slice(-2);
   const out = new Map();
   const put = (path, value) => {

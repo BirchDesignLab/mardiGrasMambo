@@ -212,7 +212,7 @@ test("flag events: a series of another kind reaches the phone only with the flag
   assert.deepEqual(Object.keys(JSON.parse(off.get("data/index.json")).index), ["p1"]);
   const on = planBuild(i(true)).files;
   assert.deepEqual(decodeEvents(JSON.parse(on.get("data/r/r1/events.json"))).events.map((e) => e.id), ["p1", "t1"]);
-  assert.deepEqual(JSON.parse(on.get("data/r/r1/events.json")).notices.map((n) => n.id), ["n-talk"]);
+  assert.deepEqual(JSON.parse(on.get("data/r/r1/events.json")).notices.map((n) => n.events), [[1]], "the talk's notice came too, naming it by its place");
   // A civil-calendar parade is held back the same way.
   const civil = input({ flags: { events: false } });
   civil.model = { ...civil.model, events: [...civil.model.events, { ...talk, kind: "parade", calendar: "civil" }] };
@@ -569,8 +569,9 @@ test("closures.json keeps the region's notices without the build key, and is lef
   assert.equal(planBuild(input()).files.has("data/r/r1/closures.json"), false);
   const c = { closures: { n1: { lines: [[[-88.9, 30.39], [-88.89, 30.39]]], points: [], defHash: "abc", review: "unreviewed" }, n2: { lines: [], points: [], review: "unreviewed" } } };
   const i = input({ closures: c });
-  i.model.notices = [notice({ id: "n1", region: "r1", season: "2027", events: ["p1"], text: "x", sources: ["s2"] })];
+  i.model.notices = ["n1", "n3"].map((id) => notice({ id, region: "r1", season: "2027", events: ["p1"], text: "x", sources: ["s2"] }));
   const { files } = planBuild(i);
+  assert.deepEqual(JSON.parse(files.get("data/r/r1/events.json")).notices.map((n) => n.id), ["n1", undefined], "only a drawn closure needs its notice's id");
   const out = JSON.parse(files.get("data/r/r1/closures.json"));
   assert.deepEqual(Object.keys(out.closures), ["n1"]);
   assert.equal(out.closures.n1.defHash, undefined);
