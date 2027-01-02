@@ -324,6 +324,12 @@
       "kind": "news",
       "url": "https://www.wxxv25.com/list-mardi-gras-2027/",
       "publisher": "wxxv"
+    },
+    "pass-christian-waggus-2027": {
+      "name": "City of Pass Christian, Krewe of Waggus",
+      "kind": "city",
+      "url": "https://pass-christian.com/event/krewe-of-waggus-2/",
+      "publisher": "city-of-pass-christian"
     }
   }
 }

@@ -1396,6 +1396,45 @@
           ]
         }
       }
+    },
+    {
+      "id": "krewe-of-waggus",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Waggus pet parade",
+      "region": "ms-coast",
+      "place": "Pass Christian",
+      "counties": ["Harrison"],
+      "organiser": null,
+      "tags": ["day", "pets", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "No route published. The city lists it at Second Street and Davis Avenue."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
+              "time": "14:00",
+              "evidence": "confirmed",
+              "sources": ["pass-christian-waggus-2027", "wxxv-2027"],
+              "checked": "2027-01-02",
+              "note": "WXXV lists 1 pm; the city says 2 pm."
+            }
+          ]
+        }
+      }
     }
   ]
 }

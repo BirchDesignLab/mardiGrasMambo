@@ -1838,6 +1838,11 @@
     },
     {
       "kind": "publisher",
+      "id": "krewe-du-pooch",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "publisher",
       "id": "krewe-du-vieux",
       "appeared": "2026-12-16"
     },
@@ -2168,6 +2173,11 @@
     },
     {
       "kind": "publisher",
+      "id": "lafayette-travel",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "publisher",
       "id": "lafourche-gazette",
       "appeared": "2026-12-16"
     },
@@ -2185,6 +2195,11 @@
       "kind": "publisher",
       "id": "legion-of-mars",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "publisher",
+      "id": "les-fous-du-carnaval",
+      "appeared": "2027-01-02"
     },
     {
       "kind": "publisher",
@@ -2445,6 +2460,11 @@
       "kind": "publisher",
       "id": "talk-radio-960",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "publisher",
+      "id": "the-advocate",
+      "appeared": "2027-01-02"
     },
     {
       "kind": "publisher",
@@ -2913,6 +2933,11 @@
     },
     {
       "kind": "series",
+      "id": "half-fast-walking-club",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "series",
       "id": "hattiesburg-caerus-mardi-gras-parade",
       "appeared": "2026-12-17"
     },
@@ -3103,6 +3128,11 @@
     },
     {
       "kind": "series",
+      "id": "krewe-du-pooch",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "series",
       "id": "krewe-du-vieux",
       "appeared": "2026-12-09"
     },
@@ -3123,6 +3153,11 @@
     },
     {
       "kind": "series",
+      "id": "krewe-of-agape",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "series",
       "id": "krewe-of-alla",
       "appeared": "2026-12-09"
     },
@@ -3130,6 +3165,11 @@
       "kind": "series",
       "id": "krewe-of-amani",
       "appeared": "2026-12-14"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-ambrosia",
+      "appeared": "2027-01-02"
     },
     {
       "kind": "series",
@@ -3513,6 +3553,11 @@
     },
     {
       "kind": "series",
+      "id": "krewe-of-lafcadio",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "series",
       "id": "krewe-of-little-rascals",
       "appeared": "2026-12-09"
     },
@@ -3683,6 +3728,11 @@
     },
     {
       "kind": "series",
+      "id": "krewe-of-red-beans",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "series",
       "id": "krewe-of-rex",
       "appeared": "2026-12-09"
     },
@@ -3805,6 +3855,11 @@
       "kind": "series",
       "id": "krewe-of-vuu-duu",
       "appeared": "2026-12-17"
+    },
+    {
+      "kind": "series",
+      "id": "krewe-of-waggus",
+      "appeared": "2027-01-02"
     },
     {
       "kind": "series",
@@ -3933,6 +3988,11 @@
     },
     {
       "kind": "series",
+      "id": "les-fous-du-carnaval",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "series",
       "id": "lil-la-riviere",
       "appeared": "2026-12-14"
     },
@@ -3985,6 +4045,11 @@
       "kind": "series",
       "id": "mamga-mammoth",
       "appeared": "2026-12-09"
+    },
+    {
+      "kind": "series",
+      "id": "mamou-mardi-gras-parade",
+      "appeared": "2027-01-02"
     },
     {
       "kind": "series",
@@ -4423,6 +4488,11 @@
     },
     {
       "kind": "series",
+      "id": "societe-de-sainte-anne",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "series",
       "id": "societe-des-champs-elysee",
       "appeared": "2026-12-09"
     },
@@ -4520,6 +4590,11 @@
       "kind": "source",
       "id": "addis-firemans-2027",
       "appeared": "2026-12-17"
+    },
+    {
+      "kind": "source",
+      "id": "advocate-2027",
+      "appeared": "2027-01-02"
     },
     {
       "kind": "source",
@@ -5133,6 +5208,11 @@
     },
     {
       "kind": "source",
+      "id": "krewe-du-pooch-2027",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "source",
       "id": "krewe-mosaique-route-2027",
       "appeared": "2026-12-16"
     },
@@ -5448,6 +5528,16 @@
     },
     {
       "kind": "source",
+      "id": "lafayette-travel-mamou-2027",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "source",
+      "id": "lafourche-gazette-2027",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "source",
       "id": "lafourche-gazette-apollo-2027",
       "appeared": "2026-12-16"
     },
@@ -5495,6 +5585,11 @@
       "kind": "source",
       "id": "legion-of-mars-site-2027",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "les-fous-2027",
+      "appeared": "2027-01-02"
     },
     {
       "kind": "source",
@@ -6028,6 +6123,11 @@
     },
     {
       "kind": "source",
+      "id": "pass-christian-waggus-2027",
+      "appeared": "2027-01-02"
+    },
+    {
+      "kind": "source",
       "id": "paws-nela-2027",
       "appeared": "2027-01-02"
     },
@@ -6145,6 +6245,11 @@
       "kind": "source",
       "id": "sjb-council-minutes-2026-11-10",
       "appeared": "2026-12-16"
+    },
+    {
+      "kind": "source",
+      "id": "sjb-council-minutes-2026-11-24",
+      "appeared": "2027-01-02"
     },
     {
       "kind": "source",

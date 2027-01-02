@@ -1005,6 +1005,22 @@
     "wpmi": {
       "name": "NBC 15",
       "url": "https://mynbc15.com"
+    },
+    "les-fous-du-carnaval": {
+      "name": "Les Fous du Carnaval",
+      "url": "https://www.lesfousducarnaval.com"
+    },
+    "the-advocate": {
+      "name": "The Times-Picayune | The Advocate",
+      "url": "https://www.theadvocate.com"
+    },
+    "krewe-du-pooch": {
+      "name": "Krewe du Pooch",
+      "url": "https://krewedupooch.org"
+    },
+    "lafayette-travel": {
+      "name": "Lafayette Travel",
+      "url": "https://www.lafayettetravel.com"
     }
   }
 }

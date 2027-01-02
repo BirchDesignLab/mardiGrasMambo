@@ -4105,6 +4105,236 @@
           ]
         }
       }
+    },
+    {
+      "id": "les-fous-du-carnaval",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Les Fous du Carnaval parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["night", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -25
+      },
+      "usualTime": "20:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "From Frenchmen and Decatur Streets along Frenchmen, Royal, St. Philip and Decatur to Jackson Square."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-15",
+              "time": "20:00",
+              "evidence": "confirmed",
+              "sources": ["les-fous-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-lafcadio",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Lafcadio parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at Antoine's, 713 St. Louis Street, and ends nearby."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["advocate-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-of-red-beans",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe of Red Beans parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "usualTime": "14:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "In the Bywater and Marigny."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "14:00",
+              "evidence": "reported",
+              "sources": ["wwoz-2027", "advocate-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "half-fast-walking-club",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Half-Fast Walking Club parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": "07:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at Commander's Palace."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "07:00",
+              "evidence": "reported",
+              "sources": ["wwoz-2027", "advocate-2027"],
+              "checked": "2027-01-02",
+              "note": "The Advocate says 7:45 am."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "societe-de-sainte-anne",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Societe de Sainte Anne parade",
+      "region": "la-nola",
+      "place": "New Orleans",
+      "counties": ["Orleans"],
+      "organiser": null,
+      "tags": ["day", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "usualTime": null,
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "From the Bywater through the Marigny to the French Quarter."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported",
+              "sources": ["wwoz-2027", "advocate-2027"],
+              "checked": "2027-01-02",
+              "note": "In the morning, at no set time."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "krewe-du-pooch",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Krewe du Pooch parade",
+      "region": "la-nola",
+      "place": "Mandeville",
+      "counties": ["St. Tammany"],
+      "organiser": null,
+      "tags": ["day", "pets", "walking"],
+      "slot": {
+        "type": "offset",
+        "days": 11
+      },
+      "usualTime": "12:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at Girod and Jefferson Streets and ends at the Mandeville Trailhead."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-20",
+              "time": "12:00",
+              "evidence": "confirmed",
+              "sources": ["krewe-du-pooch-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
     }
   ]
 }

@@ -654,6 +654,24 @@
       "kind": "tourism",
       "url": "https://www.visitthenorthshore.com/mardi-gras/parades/",
       "publisher": "visit-the-northshore"
+    },
+    "les-fous-2027": {
+      "name": "Les Fous du Carnaval",
+      "kind": "organiser",
+      "url": "https://www.lesfousducarnaval.com/",
+      "publisher": "les-fous-du-carnaval"
+    },
+    "advocate-2027": {
+      "name": "The Advocate, 2027 New Orleans parades",
+      "kind": "news",
+      "url": "https://www.theadvocate.com/baton_rouge/entertainment_life/mardi-gras-2026-in-new-orleans-all-parade-dates-and-routes/article_aff8471d-63c2-50cc-81c9-f35f541f55c5.html",
+      "publisher": "the-advocate"
+    },
+    "krewe-du-pooch-2027": {
+      "name": "Krewe du Pooch",
+      "kind": "organiser",
+      "url": "https://krewedupooch.org/",
+      "publisher": "krewe-du-pooch"
     }
   }
 }

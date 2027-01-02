@@ -3915,6 +3915,157 @@
         }
       }
     },
+    "les-fous-du-carnaval": {
+      "id": "les-fous-du-carnaval",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "20:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -25
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-15",
+              "time": "20:00"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-lafcadio": {
+      "id": "krewe-of-lafcadio",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "14:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -3
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-06",
+              "time": "14:00"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-red-beans": {
+      "id": "krewe-of-red-beans",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "14:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -1
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-08",
+              "time": "14:00"
+            }
+          ]
+        }
+      }
+    },
+    "half-fast-walking-club": {
+      "id": "half-fast-walking-club",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "07:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "07:00"
+            }
+          ]
+        }
+      }
+    },
+    "societe-de-sainte-anne": {
+      "id": "societe-de-sainte-anne",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 0
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": null,
+              "evidence": "reported"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-du-pooch": {
+      "id": "krewe-du-pooch",
+      "region": "la-nola",
+      "organiser": null,
+      "usualTime": "12:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": 11
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-20",
+              "time": "12:00"
+            }
+          ]
+        }
+      }
+    },
     "krewe-of-hercules": {
       "id": "krewe-of-hercules",
       "region": "la-bayou",
@@ -4462,6 +4613,14 @@
               "time": "12:30"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
+              "time": "12:30"
+            }
+          ]
         }
       }
     },
@@ -4553,6 +4712,14 @@
               "time": "12:00"
             }
           ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
+              "time": "12:00"
+            }
+          ]
         }
       }
     },
@@ -4575,6 +4742,14 @@
           "runs": [
             {
               "date": "2026-02-17",
+              "time": "13:00"
+            }
+          ]
+        },
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-09",
               "time": "13:00"
             }
           ]
@@ -4866,6 +5041,56 @@
           "runs": [
             {
               "date": "2026-02-17",
+              "time": null
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-ambrosia": {
+      "id": "krewe-of-ambrosia",
+      "region": "la-bayou",
+      "organiser": null,
+      "usualTime": "14:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -9
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-31",
+              "time": "14:00"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-agape": {
+      "id": "krewe-of-agape",
+      "region": "la-bayou",
+      "organiser": null,
+      "usualTime": null,
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -2
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-02-07",
               "time": null
             }
           ]
@@ -6757,6 +6982,31 @@
             {
               "date": "2027-01-31",
               "time": "12:00"
+            }
+          ]
+        }
+      }
+    },
+    "mamou-mardi-gras-parade": {
+      "id": "mamou-mardi-gras-parade",
+      "region": "la-acadiana",
+      "organiser": null,
+      "usualTime": "10:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": "10:00"
             }
           ]
         }
@@ -9047,6 +9297,31 @@
             {
               "date": "2027-01-16",
               "time": "12:00"
+            }
+          ]
+        }
+      }
+    },
+    "krewe-of-waggus": {
+      "id": "krewe-of-waggus",
+      "region": "ms-coast",
+      "organiser": null,
+      "usualTime": "14:00",
+      "calendar": "carnival",
+      "slot": {
+        "type": "offset",
+        "days": -24
+      },
+      "route": {
+        "group": null
+      },
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-16",
+              "time": "14:00"
             }
           ]
         }

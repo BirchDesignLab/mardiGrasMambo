@@ -1718,6 +1718,44 @@
           ]
         }
       }
+    },
+    {
+      "id": "mamou-mardi-gras-parade",
+      "was": [],
+      "kind": "parade",
+      "shape": "route",
+      "calendar": "carnival",
+      "name": "Mamou Mardi Gras Parade",
+      "region": "la-acadiana",
+      "place": "Mamou",
+      "counties": ["Evangeline"],
+      "organiser": null,
+      "tags": ["day"],
+      "slot": {
+        "type": "offset",
+        "days": -31
+      },
+      "usualTime": "10:00",
+      "route": {
+        "status": "none",
+        "group": null,
+        "note": "Starts at Lyons Market on Poinciana Avenue, turns onto Cajun Drive and ends at the Chevron on 6th Street."
+      },
+      "follows": null,
+      "retired": null,
+      "seasons": {
+        "2027": {
+          "runs": [
+            {
+              "date": "2027-01-09",
+              "time": "10:00",
+              "evidence": "reported",
+              "sources": ["lafayette-travel-mamou-2027"],
+              "checked": "2027-01-02"
+            }
+          ]
+        }
+      }
     }
   ]
 }

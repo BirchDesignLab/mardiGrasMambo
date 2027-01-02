@@ -566,6 +566,10 @@
     "Theodore": [
       -88.17528,
       30.54769
+    ],
+    "Mamou": [
+      -92.41978,
+      30.63371
     ]
   },
   "pairs": {
@@ -2723,7 +2727,7 @@
     },
     "Baldwin|Scott": {
       "miles": 47.4,
-      "minutes": 50
+      "minutes": 55
     },
     "Baldwin|Siracusaville": {
       "miles": 32.4,
@@ -3275,7 +3279,7 @@
     },
     "Iota|Jeanerette": {
       "miles": 72.1,
-      "minutes": 75
+      "minutes": 80
     },
     "Iota|Kaplan": {
       "miles": 35.1,
@@ -3339,7 +3343,7 @@
     },
     "Jeanerette|Krotz Springs": {
       "miles": 75.9,
-      "minutes": 75
+      "minutes": 80
     },
     "Jeanerette|Lafayette": {
       "miles": 35,
@@ -3535,7 +3539,7 @@
     },
     "Lebeau|Morgan City": {
       "miles": 105.9,
-      "minutes": 105
+      "minutes": 110
     },
     "Lebeau|New Iberia": {
       "miles": 58.6,
@@ -4628,6 +4632,102 @@
     "Spanish Fort|Theodore": {
       "miles": 22.7,
       "minutes": 25
+    },
+    "Baldwin|Mamou": {
+      "miles": 96.4,
+      "minutes": 105
+    },
+    "Berwick|Mamou": {
+      "miles": 120,
+      "minutes": 125
+    },
+    "Cankton|Mamou": {
+      "miles": 39.7,
+      "minutes": 55
+    },
+    "Carencro|Mamou": {
+      "miles": 47.7,
+      "minutes": 55
+    },
+    "Church Point|Mamou": {
+      "miles": 26.9,
+      "minutes": 40
+    },
+    "Crowley|Mamou": {
+      "miles": 30.6,
+      "minutes": 45
+    },
+    "Eunice|Mamou": {
+      "miles": 10.6,
+      "minutes": 15
+    },
+    "Franklin|Mamou": {
+      "miles": 100.8,
+      "minutes": 110
+    },
+    "Iota|Mamou": {
+      "miles": 25.8,
+      "minutes": 40
+    },
+    "Jeanerette|Mamou": {
+      "miles": 88.6,
+      "minutes": 95
+    },
+    "Kaplan|Mamou": {
+      "miles": 50.2,
+      "minutes": 65
+    },
+    "Krotz Springs|Mamou": {
+      "miles": 50.8,
+      "minutes": 60
+    },
+    "Lafayette|Mamou": {
+      "miles": 50.1,
+      "minutes": 60
+    },
+    "Lebeau|Mamou": {
+      "miles": 42.3,
+      "minutes": 55
+    },
+    "Mamou|Morgan City": {
+      "miles": 121.1,
+      "minutes": 125
+    },
+    "Mamou|New Iberia": {
+      "miles": 74.1,
+      "minutes": 85
+    },
+    "Mamou|Opelousas": {
+      "miles": 31.1,
+      "minutes": 40
+    },
+    "Mamou|Patterson": {
+      "miles": 114.7,
+      "minutes": 120
+    },
+    "Mamou|Rayne": {
+      "miles": 34.8,
+      "minutes": 45
+    },
+    "Mamou|Scott": {
+      "miles": 44.7,
+      "minutes": 55
+    },
+    "Mamou|Siracusaville": {
+      "miles": 125.3,
+      "minutes": 130
+    },
+    "Mamou|St. Martinville": {
+      "miles": 69.6,
+      "minutes": 80
+    },
+    "Mamou|Sunset": {
+      "miles": 41.7,
+      "minutes": 50
+    },
+    "Mamou|Youngsville": {
+      "miles": 58.9,
+      "minutes": 75
     }
   }
 }
